@@ -64,7 +64,8 @@
     "june",
     "warm",
     "Morning! Is that for— (She takes the button. She turns it to the window.) Oh.",
-    null
+    null,
+    "hold (button)"
    ],
    [
     "l",
@@ -595,7 +596,7 @@
    ],
    [
     "*",
-    "She looks at the top page. She reads it. She puts it back exactly where it was."
+    "She looks at the top page. She reads it. She puts it back exactly where it was. | pose: caitlyn hold (page)"
    ],
    [
     "l",
@@ -743,7 +744,8 @@
     "nell",
     "neutral",
     "You want a kitchen. (She’s writing a number on her hand.) Everybody wants a kitchen.",
-    null
+    null,
+    "hold (pencil)"
    ],
    [
     "l",
@@ -914,7 +916,7 @@
   "rows": [
    [
     "*",
-    "A white line across the road. HOLLOW ACRE. Hollis, with the brush in his hand, dripping."
+    "A white line across the road. HOLLOW ACRE. Hollis, with the brush in his hand, dripping. | pose: hollis hold (brush)"
    ],
    [
     "l",
@@ -2640,11 +2642,12 @@
     "agnes",
     "neutral",
     "Give me that. (She takes the lantern off your arm.) Hold still, it drips.",
-    null
+    null,
+    "hold (lantern)"
    ],
    [
     "*",
-    "2 pose: agnes give. She fills it. She hasn’t asked what you came for. | sfx: oil, glugging | wait: 1.4"
+    "2 pose: agnes give. She fills it. She hasn’t asked what you came for. | pose: agnes give (lantern) | sfx: oil, glugging | wait: 1.4"
    ],
    [
     "?",
@@ -2807,7 +2810,7 @@
    ],
    [
     "*",
-    "4 walk: you to the table. pose: you reach. You turn it over. Inside the band, in ink: E.H. | wait: 1.4"
+    "4 walk: you to the table. pose: you reach. You turn it over. Inside the band, in ink: E.H. | pose: you hold (hat) | wait: 1.4"
    ],
    [
     "l",
@@ -2831,7 +2834,7 @@
   "rows": [
    [
     "*",
-    "1 Caitlyn is dusting round a frame that’s lying face down behind the till. She dusts round it twice. | mus: Valley low | wait: 1.2"
+    "1 Caitlyn is dusting round a frame that’s lying face down behind the till. She dusts round it twice. | pose: caitlyn hold (duster) | mus: Valley low | wait: 1.2"
    ],
    [
     "?",
@@ -2857,7 +2860,7 @@
    ],
    [
     "*",
-    "2 She lifts it, and turns it to face you. The photograph fills the view. | wait: 1.8"
+    "2 She lifts it, and turns it to face you. The photograph fills the view. | pose: caitlyn give (photograph) | wait: 1.8"
    ],
    [
     "l",
@@ -2907,7 +2910,7 @@
    ],
    [
     "*",
-    "4 walk: Tobias out. She doesn’t pick the frame up again. She puts her hand flat on the back of it. | wait: 1.2"
+    "4 walk: Tobias out. She doesn’t pick the frame up again. She puts her hand flat on the back of it. | pose: caitlyn give (her hand, on the frame) | wait: 1.2"
    ],
    [
     "l",

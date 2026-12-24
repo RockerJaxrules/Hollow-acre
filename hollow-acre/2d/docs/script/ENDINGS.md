@@ -127,7 +127,7 @@ dunn | neutral | Four times, I went. I got as far as my own office. (He looks at
 
 ```script
 @scene end_agnes_gap | the_acre, the gap
-agnes | neutral | That’s his lantern. (She puts a finger on the dent.) You’ve got a look of him, going in with that.
+agnes | neutral | That’s his lantern. (She puts a finger on the dent.) You’ve got a look of him, going in with that. | give (her hand, on the lantern)
 ? I could do what he did.
   agnes | neutral | You could. You’d be very good. You don’t have to be him, dear. That’s what we’ve all come for.
 ? It’s just the walk.
@@ -136,9 +136,9 @@ agnes | neutral | That’s his lantern. (She puts a finger on the dent.) You’v
 
 ```script
 @scene end_hollis_can | farm_lane, the gate
-hollis | neutral | What’s that for? (He knows what it’s for. He’s holding his hand out.) Leave that with me.
+hollis | neutral | What’s that for? (He knows what it’s for. He’s holding his hand out.) Leave that with me. | give (his hand)
 ? Here.
-  hollis | neutral | Thanks. (He puts it down on the far side of the truck. He’s quite careful how he breathes.) Go on up.
+  hollis | neutral | Thanks. (He puts it down on the far side of the truck. He’s quite careful how he breathes.) Go on up. | hold (oil can)
 ? I’ll hang on to it.
   hollis | cold | They’re *in* there. (He doesn’t stop you. He’s not somebody who stops people.) My granddad’s in there.
 ```
@@ -167,7 +167,7 @@ rook | neutral | (If you go back.) Ah. (He puts it in his waistcoat.) Then I don
 
 ```script
 @scene end_no_light | deep_corn, the edge
-* You hang the lantern on a hook. Tuck sits down on your foot. All of him. | wait: 1.4
+* You hang the lantern on a hook. Tuck sits down on your foot. All of him. | pose: you raise (lantern) | wait: 1.4
 caitlyn | neutral | (Behind you, a way off.) You’ve left your lamp! (She’s laughing.) You’d forget your own...
 * *It’s dark in there. Go in without a light?* **Pick it up** · Go in
 * One row. You can see it, behind you, burning straight up. | wait: play
@@ -223,7 +223,7 @@ After **The Burning** and **The Last Train** there’s no more farm talk. It goe
 
 ```script
 @scene end_keeper_scene | the_acre, then farmhouse
-* 1 cam: your hand. The bracket. The lantern goes on, with the small clink it always makes. | mus: Harvest stops, halfway through a note | light: lamps | wait: 2.0
+* 1 cam: the bracket. The lantern goes on, with the small clink it always makes. | pose: you raise (lantern) | mus: Harvest stops, halfway through a note | light: lamps | wait: 2.0
 * 2 cam: it, close. Its head comes up. | hold: 1.6
 caitlyn | neutral | What are you doing? (She’s come in from the left.) What’s that? What are you *doing*?
 ? It’ll be quiet. You’ll be safe. All of you.
@@ -232,16 +232,16 @@ caitlyn | neutral | What are you doing? (She’s come in from the left.) What’
   caitlyn | afraid | We were *all* doing the lamp! (She stops. She looks at Agnes.) Oh, don’t.
 hale | neutral | (He’s taken off his hat. He hates it. He says it.) Keeps Hollow Acre now.
 * 3 cam: from above. One of the forty lamps turns round, and goes away down the hill. Then the next. They don’t hurry. | mus: Wind | wait: 3.4
-agnes | neutral | (She’s last. She’s got the ribbon in her hand.) Good night, dear. You’ve been so kind.
+agnes | neutral | (She’s last. She’s got the ribbon in her hand.) Good night, dear. You’ve been so kind. | hold (ribbon)
 * 4 Black. Then a window, from outside. The same window, from the same place, as the first thing you ever saw in this game. Rain. | light: night | wait: 2.0
-* 5 cam: a hand on the lamp. It’s an old hand. Yours. The hair’s gray. The coat on the hook’s yours too. | mus: Valley, very slow | wait: 2.4
+* 5 cam: the porch. Somebody old’s seeing to the lamp. It’s you. The hair’s gray. The coat on the hook’s yours too. | pose: you raise (lamp) | mus: Valley, very slow | wait: 2.4
 * 6 On the sill, a letter. The stamp’s got a mountain on it. It’s been read a good many times. The drawer’s opened, and it goes in, on top of nothing. | sfx: a drawer | wait: 2.4
 everett | warm | (From the door. He’s forty. He’s got his own key, a lantern, a beard, and a can of oil.) You’re four minutes early.
 ? You didn’t have to come up.
-  everett | neutral | I know. (He puts the can down where it goes.) It’s on my way.
+  everett | neutral | I know. (He puts the can down where it goes.) It’s on my way. | hold (oil can)
 ? You’ve gone gray.
-  everett | neutral | So’ve you. (He puts the can down where it goes.) It’s on my way.
-everett | neutral | (He’s got the notebook under his arm. It’s held together with tape.) I’ve still got it. Whenever you like.
+  everett | neutral | So’ve you. (He puts the can down where it goes.) It’s on my way. | hold (oil can)
+everett | neutral | (He’s got the notebook under his arm. It’s held together with tape.) I’ve still got it. Whenever you like. | hold (notebook)
 * 7 You look at it. You look at the lamp. | hold: 2.6
 * 8 You light it. | sfx: a match | wait: 1.8
 * 9 cam: back, and back, down the lane. One window. And on the hill, facing it, one small light, answering. | mus: Valley, unfinished | hold: 3.6
@@ -256,9 +256,9 @@ hollis | cold | (At the gap.) Out. Everybody. Come on. (He counts them past him,
 agnes | neutral | (Not loud. The other side of the gate.) Don’t, dear.
 * 2 The whole hill. It goes up without a sound, for a moment, like a curtain being lifted. | light: fire | sfx: then the sound | hold: 3.0
 * 3 cam: through it. The post. It’s looking at you. The candle in it’s very small, and there’s no telling it from the rest, and then there isn’t one. | wait: 2.6
-* 4 It takes four minutes. Nobody moves. Nobody comes out. Nan’s still holding her hand as if there was a door in it. | mus: Dread, one note, fading | wait: 3.0
+* 4 It takes four minutes. Nobody moves. Nobody comes out. Nan hasn’t shut the bunker door. | mus: Dread, one note, fading | wait: 3.0
 * 5 Morning. It’s gray to the trees, and quite flat. There’s a hole where the post was. There’s nothing in the ash. You’ve looked. There’s nothing in it at all. | light: morn | mus: none | wait: 2.8
-hollis | neutral | I drove out. (He’s got his keys in his hand.) I went straight out. It’s just a road. (He says it again.) It’s just a road.
+hollis | neutral | I drove out. (He’s got his keys in his hand.) I went straight out. It’s just a road. (He says it again.) It’s just a road. | hold (keys)
 * 6 cam: the store. Everett’s at the counter. He’s got the notebook, shut. Caitlyn’s beside him. | wait: 1.6
 ? I had to.
   everett | neutral | I know. It can’t take anybody now. That’s true. That’s a good thing. (He squares it up with the edge.)
@@ -267,7 +267,7 @@ hollis | neutral | I drove out. (He’s got his keys in his hand.) I went straig
 everett | neutral | I think I’ll still say them. It isn’t for anything.
 * 7 cam: evening. Main Street, from the end of your lane. Every porch has its lamp on. They’ve put them on out of habit. | mus: Valley, one hand | light: dusk | wait: 2.2
 * 8 One goes out. Silas’s. Then the next. Otto’s. Nan’s, far off. There’s nobody to leave them on for. | wait: 3.4
-* 9 Agnes comes out. She’s got the ribbon round her wrist. She reaches up. She stands there with her hand on it for a long time. She turns it down. | hold: 3.6
+* 9 Agnes comes out. She’s got the ribbon round her wrist. She reaches up. She stands there with her hand on it for a long time. She turns it down. | pose: agnes raise (lamp) | hold: 3.6
 * 10 One’s left. The store’s. Caitlyn’s in the window. She looks at it. She leaves it on. | mus: ends | hold: 2.8
 ```
 
@@ -286,7 +286,7 @@ rook | neutral | (Going by.) Next stop’s yours. Do mind the step. There isn’
 * 4 The Unlit Halt. The doors. Snow in the air, or ash, or moths. A thread of red wool on a post. The train doesn’t wait. | sfx: the whistle, going | mus: none | wait: 2.6
 * 5 cam: a track, running into the dark. One lamp, very far along it. It’s the way she went. You’ve got one bag. | walk: you, along it | wait: 3.0
 * 6 Black. | wait: 1.4
-* 7 cam: the store. Morning. A calendar: the 31st. A hand turns the page, and it’s the 1st. Of October. | light: morn | sfx: paper | wait: 2.4
+* 7 cam: the store. Morning. A calendar: the 31st. The page goes over by itself, and it’s the 1st. Of October. | light: morn | sfx: paper | wait: 2.4
 caitlyn | neutral | (Out of sight. To somebody.) No. No, they’ll have had a reason. (A pause.) Do you want eggs?
 * 8 cam: the corkboard. Somebody’s straightened everything up. In the middle there’s a fresh white sheet, dead straight. There’s nothing on it. A roll of tape hangs from the pin. | mus: none | hold: 4.0
 ```
@@ -299,14 +299,14 @@ caitlyn | neutral | (Out of sight. To somebody.) No. No, they’ll have had a re
 * 2 sfx: you, walking. Something close by moves politely to one side. | wait: 2.4
 * 3 It gets a bit lighter. It isn’t a light. There are grown men and women in the rows, with their backs to you, a hand’s breadth apart, going on for ever. There’s a space. | wait: 2.6
 * 4 It’s about your size. | hold: 2.2
-* 5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | wait: 2.4
+* 5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | pose: you give (your hand, behind you) | wait: 2.4
 * 6 cam: the corkboard. By day. A sheet, dead straight. MISSING. **{name} HOLLOW.** It isn’t a very good likeness. Somebody took trouble over it. | light: morn | hold: 3.6
 * 7 The credits. They’re short. At the end of them, over black, footsteps on a road. | wait: 2.0
 everett | neutral | (By day. He’s walking. He’s quite brisk.) ...Marian Bell. Ruth Abernathy. {name} Hollow.
 * 8 A stalk, moved aside. | sfx: corn | wait: 1.6
 everett | neutral | (The next day.) Ruth Abernathy. {name} Hollow. (He stops walking.) {name}?
 * 9 White. | wait: 1.2
-caitlyn | warm | (She’s got you by the shoulder. It’s your own step. It’s dusk. There’s a lamp in her hand.) You nodded *off*! *Now*? Come *on*!
+caitlyn | warm | (She’s got you by the shoulder. It’s your own step. It’s dusk. There’s a lamp in her hand.) You nodded *off*! *Now*? Come *on*! | give (her hand, on your shoulder)
 ```
 
 ---

@@ -44,7 +44,7 @@
    ],
    [
     "*",
-    "She picks it up, with both arms, the way you’d carry somebody asleep, and puts it behind the till. | wait: 1.4"
+    "She looks at it for a while. Then she comes round, and stands in front of it. | wait: 1.4"
    ],
    [
     "l",
@@ -325,7 +325,7 @@
    ],
    [
     "*",
-    "He puts his lamp down on your gatepost, lit, and leaves it there, and walks home. | wait: 2.0"
+    "He puts his lamp down on your gatepost, lit, and leaves it there, and walks home. | pose: hale give (lamp) | wait: 2.0"
    ]
   ]
  },
@@ -341,7 +341,8 @@
     "everett",
     "neutral",
     "Coldwater. (He writes it on his hand.) That’s somewhere. That’s a *place*. It’s not even on my map.",
-    null
+    null,
+    "hold (pencil)"
    ],
    [
     "?",
@@ -367,7 +368,7 @@
    ],
    [
     "*",
-    "You unfold the page. Eight folds. He doesn’t touch it till he’s wiped his hands. | wait: 1.4"
+    "You unfold the page. Eight folds. He doesn’t touch it till he’s wiped his hands. | pose: you give (page) | wait: 1.4"
    ],
    [
     "l",
@@ -443,8 +444,9 @@
     "l",
     "ada",
     "neutral",
-    "She’ll be a girl still. And I’m this. (She holds up her hands and feels one with the other.) Well. She’ll know my voice.",
-    null
+    "She’ll be a girl still. And I’m this. (She holds up her hand, as if she could see it.) Well. She’ll know my voice.",
+    null,
+    "raise (her hands)"
    ]
   ]
  },
@@ -2030,7 +2032,7 @@
     "l",
     "caitlyn",
     "afraid",
-    "It was a filling night. He’d lost a tooth in the porridge. We were looking. I looked up, and it was dark.",
+    "It was a filling night. He’d lost a tooth in the porridge. I looked up, and it was dark.",
     null
    ],
    [
@@ -2042,7 +2044,7 @@
    ],
    [
     "*",
-    "2 cam: the stair. Tobias, on the third step, with a jam jar. In it, a very small tooth. He holds it up. | wait: 1.6"
+    "2 cam: the stair. Tobias, on the third step, with a jam jar. In it, a very small tooth. He holds it up. | pose: tobias raise (jar) | wait: 1.6"
    ],
    [
     "l",
@@ -2053,7 +2055,7 @@
    ],
    [
     "*",
-    "3 cam: the counter. The notebook, open. He’s got a finger on it. He turns the pages by their corners as he goes, one, two, three. | wait: 1.0"
+    "3 cam: the counter. The notebook, open. He’s got a finger on it. He turns the pages by their corners as he goes, one, two, three. | pose: everett give (his hand, on the page) | wait: 1.0"
    ],
    [
     "l",
@@ -2159,7 +2161,7 @@
    ],
    [
     "*",
-    "She’s halfway across the kitchen before she stops. She’s got her hand out. | hold: 1.6"
+    "She’s halfway across the kitchen before she stops. She’s got her hand out. | pose: caitlyn give (her hand) | hold: 1.6"
    ],
    [
     "?",
@@ -2257,7 +2259,8 @@
     "caitlyn",
     "warm",
     "No. (She fills the lamp. Her hands are quite steady.) I’ve got a hundred and ninety-two of the real ones.",
-    null
+    null,
+    "hold (oil can)"
    ]
   ]
  },
@@ -2351,13 +2354,13 @@
    ],
    [
     "*",
-    "3 pose: Everett, in his socks. He gets on a crate. Then on the counter. He opens the notebook at the page with a corner missing. | wait: 1.4"
+    "3 pose: everett hold (notebook). He’s in his socks, on a crate, and then he’s on the counter. It’s open at the page with a corner missing. | wait: 1.4"
    ],
    [
     "l",
     "everett",
     "neutral",
-    "It can’t move if you’re looking, and it won’t go in the light. With one person, it goes round the back.",
+    "It can’t move if you’re looking, and it won’t go in the light. One person, it goes round the back.",
     null
    ],
    [
@@ -2390,7 +2393,7 @@
    ],
    [
     "*",
-    "4 Nobody says anything. Hollis looks at his lamp. He turns it up. It goes round the room like a yawn: click, click, click, forty of them. | sfx: wicks | mus: Harvest, the first two notes | wait: 2.6"
+    "4 Nobody says anything. Hollis looks at his lamp. He turns it up. It goes round the room like a yawn: click, click, click, forty of them. | pose: all hold (lamp) | pose: hollis hold (lamp) | sfx: wicks | mus: Harvest, the first two notes | wait: 2.6"
    ],
    [
     "l",
@@ -2401,7 +2404,7 @@
    ],
    [
     "*",
-    "5 cam: over his shoulder, out. The last of them goes off the porch. The street’s a string of lights. He puts his hand on the glass, flat. | wait: 2.0"
+    "5 cam: over his shoulder, out. The last of them goes off the porch. The street’s a string of lights. He puts his hand on the glass, flat. | pose: everett raise (his hand, on the glass) | wait: 2.0"
    ]
   ]
  },
@@ -2521,12 +2524,12 @@
     "l",
     "caitlyn",
     "laughing",
-    "‘I found your sandwich in my coat. I’ve eaten it. You’d put *sugar* in it.’ I had! I put sugar in!",
+    "‘I found your sandwich in my coat. I’ve eaten it. You’d put *sugar* in it.’ I had! Sugar!",
     null
    ],
    [
     "*",
-    "3 She takes the next one. And the next. She’s reading bits of them, and she isn’t reading them to you. | wait: 1.2"
+    "3 She takes the next one. And the next. She’s reading bits of them, and she isn’t reading them to you. | pose: caitlyn hold (letter) | wait: 1.2"
    ],
    [
     "l",
@@ -2537,7 +2540,7 @@
    ],
    [
     "*",
-    "4 cam: her hands. They’ve got to the bottom of the first year. They slow down. | mus: the piano, on its own | wait: 1.6"
+    "4 cam: the heap. She’s got to the bottom of the first year. She slows down. | mus: the piano, on its own | wait: 1.6"
    ],
    [
     "l",
@@ -2548,14 +2551,15 @@
    ],
    [
     "*",
-    "5 pose: she puts it down on her knee. She laughs, and it goes wrong halfway, and she lets it. | hold: 2.4"
+    "5 pose: caitlyn hold (letter). It’s in her lap. She laughs, and it goes wrong halfway, and she lets it. | hold: 2.4"
    ],
    [
     "l",
     "caitlyn",
     "warm",
     "She wrote. (She wipes her face with a letter, and sees what she’s done, and dries the letter.) She always *wrote*.",
-    null
+    null,
+    "raise (letter)"
    ],
    [
     "?",

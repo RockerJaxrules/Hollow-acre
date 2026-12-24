@@ -74,7 +74,7 @@
    ],
    [
     "*",
-    "Nobody in the car looks up. Hester’s got a cup in her hand. | wait: 1.2"
+    "Nobody in the car looks up. Hester’s got a cup in her hand. | pose: hester hold (cup) | wait: 1.2"
    ]
   ]
  },
@@ -330,7 +330,8 @@
     "emmanuel",
     "warm",
     "(He has half. He eats it standing, and then he sits down.) I’ve not sat down in a while.",
-    null
+    null,
+    "hold (pie)"
    ],
    [
     "?",
@@ -341,7 +342,8 @@
     "emmanuel",
     "laughing",
     "Then I won’t ask! (He has half. He sits down to it.) I’ve not sat down in a while.",
-    null
+    null,
+    "hold (pie)"
    ],
    [
     "l",
@@ -453,7 +455,8 @@
     "hester",
     "laughing",
     "It is, isn’t it? (She puts the cup down.) I say I rode it once before. As if I’d got off in between.",
-    null
+    null,
+    "hold (cup)"
    ],
    [
     "l",
@@ -471,7 +474,8 @@
     "hester",
     "neutral",
     "Is he? (She straightens it on the counter with one finger.) Quay’s with a Q. He’s got it right.",
-    null
+    null,
+    "give (photograph)"
    ],
    [
     "?",
@@ -482,7 +486,8 @@
     "hester",
     "neutral",
     "You can tell. (She straightens it on the counter with one finger.) Quay’s with a Q. He’s got it right.",
-    null
+    null,
+    "give (photograph)"
    ]
   ]
  },
@@ -582,7 +587,8 @@
     "hester",
     "neutral",
     "We don’t say. (She puts them back in the tin, one at a time.) You’ll have to push. My hands are being silly.",
-    null
+    null,
+    "hold (tin)"
    ],
    [
     "?",
@@ -593,7 +599,8 @@
     "hester",
     "warm",
     "I do the shouting. That’s right. (She puts them back in the tin, one at a time.) My hands are being silly.",
-    null
+    null,
+    "hold (tin)"
    ]
   ]
  },
@@ -681,7 +688,8 @@
     "horace",
     "neutral",
     "Hold that lamp down. There. (He’s got his hand on a big iron wheel, the way you’d hold a horse’s nose.) That’s a brake.",
-    null
+    null,
+    "raise (the wheel)"
    ],
    [
     "?",
@@ -848,7 +856,7 @@
   "rows": [
    [
     "*",
-    "It’s cut out, very clean, with a razor. A long sheet, folded in eight. He gives it to you with both hands. | wait: 1.0"
+    "It’s cut out, very clean, with a razor. A long sheet, folded in eight. He gives it to you. | pose: hargis give (sheet) | wait: 1.0"
    ],
    [
     "l",
@@ -905,7 +913,7 @@
   "rows": [
    [
     "*",
-    "**Miss Thrale** has her hands over her ears. She won’t open for a voice. Tap on the glass, as she does: tap, tap-tap. In play: three taps she’s been doing all week."
+    "**Miss Thrale** has got a pillow on her head. She won’t open for a voice. Tap on the glass, as she does: tap, tap-tap. In play: three taps she’s been doing all week."
    ],
    [
     "l",
@@ -916,7 +924,7 @@
    ],
    [
     "*",
-    "**Mr. Bellweather** is sitting up in bed with his hat on. He shakes his head. In play: hold out a humbug. He looks at it for a long time. He takes it. | wait: play"
+    "**Mr. Bellweather** is sitting up in bed with his hat on. He shakes his head. In play: hold out a humbug. He looks at it for a long time. He takes it. | pose: you give (humbug) | wait: play"
    ],
    [
     "l",
@@ -927,7 +935,7 @@
    ],
    [
     "*",
-    "**Mrs. Rand** won’t go without him. In play: carry the urn. It’s heavy. You can’t run with it, and you can’t hold a lamp. She holds the lamp. | wait: play"
+    "**Mrs. Rand** won’t go without him. In play: carry the urn. It’s heavy. You can’t run with it, and you can’t hold a lamp. She holds the lamp. | pose: rand hold (lamp) | pose: you hold (urn) | wait: play"
    ],
    [
     "l",
@@ -1493,14 +1501,15 @@
    ],
    [
     "*",
-    "2 cam: close. His punch, and your ticket. Click. A small round of card falls on the carpet, and he picks it up. | sfx: a click | wait: 1.4"
+    "2 cam: close. His punch, and your ticket. Click. A small round of card falls on the carpet, and he picks it up. | pose: you give (ticket) | pose: rook hold (punch) | sfx: a click | wait: 1.4"
    ],
    [
     "l",
     "rook",
     "neutral",
     "That’s to say you’re aboard. (He puts the round in his waistcoat pocket.) And the bearer’s name? For the list.",
-    null
+    null,
+    "hold (ticket stub)"
    ],
    [
     "?",
@@ -1528,12 +1537,13 @@
     "l",
     "emmanuel",
     "warm",
-    "(He’s got your bags. All of them, on one arm.) Mind your feet. They’ve all got their boots out.",
-    null
+    "(He’s got your bags. All of them, in one hand.) Mind your feet. They’ve all got their boots out.",
+    null,
+    "hold (bags)"
    ],
    [
     "*",
-    "3 walk: down a dark corridor, curtains both sides. Snoring. A hand hanging out of one. He tucks it back in without stopping. | wait: 2.4"
+    "3 walk: down a dark corridor, curtains both sides. Snoring. A foot sticking out of one. He goes round it without looking. | wait: 2.4"
    ],
    [
     "*",
@@ -1568,11 +1578,11 @@
   "rows": [
    [
     "*",
-    "1 cam: hands, sorting. Yours. *Tallowbridge. Fallow Cross. Tallowbridge.* Each one flicked, and gone. | mus: Valley, quiet | sfx: paper | light: day | wait: 1.6"
+    "1 cam: the mail counter, close. Letters, going by. *Tallowbridge. Fallow Cross. Tallowbridge.* Each one flicked, and gone. | mus: Valley, quiet | sfx: paper | light: day | wait: 1.6"
    ],
    [
     "*",
-    "2 cam: you’ve stopped. A small plain envelope. *Mr. E. Hollow, Hollow Acre, Marrow Hollow.* It’s the writing in your berth. | hold: 1.8"
+    "2 cam: you’ve stopped. A small plain envelope. *Mr. E. Hollow, Hollow Acre, Marrow Hollow.* It’s the writing in your berth. | pose: you hold (letter) | hold: 1.8"
    ],
    [
     "l",
@@ -1605,7 +1615,7 @@
    ],
    [
     "*",
-    "3 pose: you kneel. You lift the lid. It’s full to the top. Two hands’ writing: small and plain, and big and round. | wait: 1.8"
+    "3 pose: you give (the lid). It comes up. It’s full to the top. Two hands’ writing: small and plain, and big and round. | wait: 1.8"
    ],
    [
     "*",
@@ -1620,7 +1630,7 @@
    ],
    [
     "*",
-    "5 You shake out June’s sack. It takes them all. It’s twenty pounds, near enough. | mus: Valley, one phrase, whole | wait: 2.0"
+    "5 You shake out June’s sack. It takes them all. It’s twenty pounds, near enough. | pose: you hold (sack) | mus: Valley, one phrase, whole | wait: 2.0"
    ]
   ]
  },
@@ -1656,7 +1666,7 @@
    ],
    [
     "*",
-    "He puts a hand up. He doesn’t look round. He’s whistling. It’s quite loud."
+    "He puts a hand up. He doesn’t look round. He’s whistling. It’s quite loud. | pose: dunn raise (his hand)"
    ],
    [
     "?",
@@ -1664,7 +1674,7 @@
    ],
    [
     "*",
-    "He puts a hand up. He doesn’t look round. He’s whistling. It’s quite loud."
+    "He puts a hand up. He doesn’t look round. He’s whistling. It’s quite loud. | pose: dunn raise (his hand)"
    ],
    [
     "*",
@@ -1722,7 +1732,7 @@
    ],
    [
     "*",
-    "7 cam: behind him in the door, Emmanuel, with your trunk on his shoulder. He puts it down on the platform. His foot’s six inches off the ground. He looks at the six inches. He puts his foot back. | hold: 2.2"
+    "7 cam: behind him in the door, Emmanuel, with your trunk by its handle. He puts it down on the platform. His foot’s six inches off the ground. He looks at the six inches. He puts his foot back. | pose: emmanuel hold (trunk) | hold: 2.2"
    ],
    [
     "*",
@@ -1757,7 +1767,8 @@
     "dunn",
     "warm",
     "Well. (He’s got hold of your arm. He’s just holding on to it.) I wrote you down as due.",
-    null
+    null,
+    "give (his hand, on your arm)"
    ],
    [
     "?",
@@ -1768,7 +1779,8 @@
     "dunn",
     "laughing",
     "You did not! (He’s got hold of your arm. He’s just holding on to it.) I wrote you down as due.",
-    null
+    null,
+    "give (his hand, on your arm)"
    ],
    [
     "l",
@@ -1782,7 +1794,8 @@
     "dunn",
     "neutral",
     "It went out. Your lamp. Last night. Everybody’s all right. (He takes his hat off.) She wants to tell you herself.",
-    null
+    null,
+    "hold (hat)"
    ]
   ]
  }

@@ -52,7 +52,8 @@
     "agnes",
     "neutral",
     "That’s his lantern. (She puts a finger on the dent.) You’ve got a look of him, going in with that.",
-    null
+    null,
+    "give (her hand, on the lantern)"
    ],
    [
     "?",
@@ -86,7 +87,8 @@
     "hollis",
     "neutral",
     "What’s that for? (He knows what it’s for. He’s holding his hand out.) Leave that with me.",
-    null
+    null,
+    "give (his hand)"
    ],
    [
     "?",
@@ -97,7 +99,8 @@
     "hollis",
     "neutral",
     "Thanks. (He puts it down on the far side of the truck. He’s quite careful how he breathes.) Go on up.",
-    null
+    null,
+    "hold (oil can)"
    ],
    [
     "?",
@@ -207,7 +210,7 @@
   "rows": [
    [
     "*",
-    "You hang the lantern on a hook. Tuck sits down on your foot. All of him. | wait: 1.4"
+    "You hang the lantern on a hook. Tuck sits down on your foot. All of him. | pose: you raise (lantern) | wait: 1.4"
    ],
    [
     "l",
@@ -349,7 +352,7 @@
   "rows": [
    [
     "*",
-    "1 cam: your hand. The bracket. The lantern goes on, with the small clink it always makes. | mus: Harvest stops, halfway through a note | light: lamps | wait: 2.0"
+    "1 cam: the bracket. The lantern goes on, with the small clink it always makes. | pose: you raise (lantern) | mus: Harvest stops, halfway through a note | light: lamps | wait: 2.0"
    ],
    [
     "*",
@@ -400,7 +403,8 @@
     "agnes",
     "neutral",
     "(She’s last. She’s got the ribbon in her hand.) Good night, dear. You’ve been so kind.",
-    null
+    null,
+    "hold (ribbon)"
    ],
    [
     "*",
@@ -408,7 +412,7 @@
    ],
    [
     "*",
-    "5 cam: a hand on the lamp. It’s an old hand. Yours. The hair’s gray. The coat on the hook’s yours too. | mus: Valley, very slow | wait: 2.4"
+    "5 cam: the porch. Somebody old’s seeing to the lamp. It’s you. The hair’s gray. The coat on the hook’s yours too. | pose: you raise (lamp) | mus: Valley, very slow | wait: 2.4"
    ],
    [
     "*",
@@ -430,7 +434,8 @@
     "everett",
     "neutral",
     "I know. (He puts the can down where it goes.) It’s on my way.",
-    null
+    null,
+    "hold (oil can)"
    ],
    [
     "?",
@@ -441,14 +446,16 @@
     "everett",
     "neutral",
     "So’ve you. (He puts the can down where it goes.) It’s on my way.",
-    null
+    null,
+    "hold (oil can)"
    ],
    [
     "l",
     "everett",
     "neutral",
     "(He’s got the notebook under his arm. It’s held together with tape.) I’ve still got it. Whenever you like.",
-    null
+    null,
+    "hold (notebook)"
    ],
    [
     "*",
@@ -495,7 +502,7 @@
    ],
    [
     "*",
-    "4 It takes four minutes. Nobody moves. Nobody comes out. Nan’s still holding her hand as if there was a door in it. | mus: Dread, one note, fading | wait: 3.0"
+    "4 It takes four minutes. Nobody moves. Nobody comes out. Nan hasn’t shut the bunker door. | mus: Dread, one note, fading | wait: 3.0"
    ],
    [
     "*",
@@ -506,7 +513,8 @@
     "hollis",
     "neutral",
     "I drove out. (He’s got his keys in his hand.) I went straight out. It’s just a road. (He says it again.) It’s just a road.",
-    null
+    null,
+    "hold (keys)"
    ],
    [
     "*",
@@ -551,7 +559,7 @@
    ],
    [
     "*",
-    "9 Agnes comes out. She’s got the ribbon round her wrist. She reaches up. She stands there with her hand on it for a long time. She turns it down. | hold: 3.6"
+    "9 Agnes comes out. She’s got the ribbon round her wrist. She reaches up. She stands there with her hand on it for a long time. She turns it down. | pose: agnes raise (lamp) | hold: 3.6"
    ],
    [
     "*",
@@ -611,7 +619,7 @@
    ],
    [
     "*",
-    "7 cam: the store. Morning. A calendar: the 31st. A hand turns the page, and it’s the 1st. Of October. | light: morn | sfx: paper | wait: 2.4"
+    "7 cam: the store. Morning. A calendar: the 31st. The page goes over by itself, and it’s the 1st. Of October. | light: morn | sfx: paper | wait: 2.4"
    ],
    [
     "l",
@@ -647,7 +655,7 @@
    ],
    [
     "*",
-    "5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | wait: 2.4"
+    "5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | pose: you give (your hand, behind you) | wait: 2.4"
    ],
    [
     "*",
@@ -684,7 +692,8 @@
     "caitlyn",
     "warm",
     "(She’s got you by the shoulder. It’s your own step. It’s dusk. There’s a lamp in her hand.) You nodded *off*! *Now*? Come *on*!",
-    null
+    null,
+    "give (her hand, on your shoulder)"
    ]
   ]
  }

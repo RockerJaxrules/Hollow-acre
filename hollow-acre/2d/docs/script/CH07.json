@@ -223,7 +223,8 @@
     "silas",
     "laughing",
     "Ha! No! Not so far! (He’s spat on both hands.)",
-    null
+    null,
+    "hold (spade)"
    ],
    [
     "l",
@@ -293,7 +294,8 @@
     "maud",
     "neutral",
     "You peel thick. (She takes the knife off you. She gives it back.) No, go on. It’s nice to see it done.",
-    null
+    null,
+    "give (knife)"
    ],
    [
     "?",
@@ -397,7 +399,7 @@
    ],
    [
     "*",
-    "You lay them together. She doesn’t use a level. She puts her hand flat on each one, and waits, and moves on. | wait: play"
+    "You lay them together. She doesn’t use a level. She puts her hand flat on each one, and waits, and moves on. | pose: maud give (her hand, on the stone) | wait: play"
    ],
    [
     "l",
@@ -423,7 +425,8 @@
     "maud",
     "neutral",
     "That’s Saul’s. (She lets it hang from her finger. It stops dead.) See that? It never takes any time to think about it.",
-    null
+    null,
+    "raise (plumb bob)"
    ],
    [
     "?",
@@ -511,7 +514,8 @@
     "ezra",
     "neutral",
     "One night she couldn’t hear G. So she went out for G. (He’s putting it on the cow. His hands are quite steady.) That’s all.",
-    null
+    null,
+    "give (cowbell)"
    ],
    [
     "*",
@@ -2329,7 +2333,7 @@
    ],
    [
     "*",
-    "2 pose: she puts her hand flat on the top stone, and pats it, twice, and steps up. | wait: 1.0"
+    "2 pose: maud give (her hand, on the stone). She pats the top stone, twice, and steps up. | wait: 1.0"
    ],
    [
     "*",
@@ -2351,7 +2355,7 @@
     "l",
     "maud",
     "neutral",
-    "Huh. (She’s looking for the way out. She goes round with her finger, the way you’d check a wall.) Huh.",
+    "Huh. (She’s looking for the way out. She goes round it out loud, the way you’d check a wall.) Huh.",
     null
    ],
    [
@@ -2375,7 +2379,8 @@
     "maud",
     "neutral",
     "Here. (Her pick. The shaft’s black from hands.) My gran’s. It rings when there’s something there.",
-    null
+    null,
+    "give (pick)"
    ],
    [
     "?",
@@ -2480,7 +2485,7 @@
    ],
    [
     "*",
-    "4 In play: dig. The pick rings. Four strokes, six. Earth coming away from sharp black letters. | wait: play"
+    "4 In play: dig. The pick rings. Four strokes, six. Earth coming away from sharp black letters. | pose: you hold (pick) | wait: play"
    ],
    [
     "l",
@@ -2545,7 +2550,7 @@
   "rows": [
    [
     "*",
-    "1 pose: maud, on her knees by the hole, her palm flat on the last line. She’s reading it with her hand. | mus: none | light: gold | wait: 2.0"
+    "1 pose: maud give (her hand, on the stone). She’s in the hole you dug, with her palm flat on the last line. She’s reading it with her hand. | mus: none | light: gold | wait: 2.0"
    ],
    [
     "l",
@@ -2563,7 +2568,8 @@
     "maud",
     "neutral",
     "I’ve got it. (She goes along it with one finger, all three lines.) I’ve got it.",
-    null
+    null,
+    "give (her hand, on the stone)"
    ],
    [
     "?",
@@ -2592,7 +2598,7 @@
    ],
    [
     "*",
-    "2 She takes out a pencil and marks the stone, a small tick, at the foot, the way you’d check a job. | wait: 1.6"
+    "2 She takes out a pencil and marks the stone, a small tick, at the foot, the way you’d check a job. | pose: maud hold (pencil) | wait: 1.6"
    ],
    [
     "l",
@@ -2642,7 +2648,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the counter. He unrolls it and puts a tin on each corner. Black crayon, and white letters coming up out of it. | mus: none | wait: 1.2"
+    "1 cam: the counter. He unrolls it and puts a tin on each corner. Black crayon, and white letters coming up out of it. | pose: everett hold (paper) | mus: none | wait: 1.2"
    ],
    [
     "l",
@@ -2689,7 +2695,8 @@
     "everett",
     "neutral",
     "‘By name.’ (He’s stopped with his finger on it.) And you’d have to know all the names.",
-    null
+    null,
+    "give (his hand, on the page)"
    ],
    [
     "*",
@@ -2760,7 +2767,8 @@
     "caitlyn",
     "neutral",
     "(She reads it. Her lips move. She puts out a hand for the chair, and it isn’t where she thinks.)",
-    null
+    null,
+    "give (her hand)"
    ],
    [
     "?",
@@ -2771,7 +2779,8 @@
     "caitlyn",
     "neutral",
     "(She reads it. Her lips move. She puts out a hand for the chair, and it isn’t where she thinks.)",
-    null
+    null,
+    "give (her hand)"
    ],
    [
     "l",
@@ -2818,7 +2827,7 @@
    ],
    [
     "*",
-    "2 pose: she folds the bag, though there’s still bread in it. She unfolds it. | wait: 1.8"
+    "2 pose: caitlyn hold (bag). She’s rolled the top down, though there’s still bread in it. She rolls it up again. | wait: 1.8"
    ],
    [
     "l",

@@ -170,19 +170,19 @@ elias | neutral | I thought she’d be cross. Forty-five years, I’ve been gett
   elias | neutral | I know. (He’s got the envelope against his front.) I couldn’t have left it, kid. Who’d have done the lamp?
 ? She wrote three times. That’s quite cross.
   elias | laughing | That’s *furious*, for her. (He’s got the envelope against his front.) I couldn’t have left it, though. Who’d have done the lamp?
-elias | neutral | Give me the pen. (He writes one line. He turns it so you can see.)
+elias | neutral | Give me the pen. (He writes one line. He turns it so you can see.) | hold (pencil)
 * *There’s a window here too. E.* | hold: 2.4
 ```
 
 ```script
 @scene ep_first_bag | post
 * The counter. The box, with its slot. The dead-letter crate, with its lid off, and there’s nothing in it. | wait: 1.2
-june | neutral | That’s all of them. Out. Thirty years. (She’s holding the sack like a baby.) I don’t know what goes in the box, now.
+june | neutral | That’s all of them. Out. Thirty years. (She won’t put the sack down.) I don’t know what goes in the box, now. | hold (sack)
 caitlyn | warm | This does. (It’s an inch thick. It’s got string round it.) It’s only the first bit.
 ? And this. Coldwater. Please.
-  june | warm | (She weighs it. She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then.
+  june | warm | (She weighs it. She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then. | give (stamp)
 ? Is it extra, for a mountain?
-  june | laughing | It’s *uphill*! (She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then.
+  june | laughing | It’s *uphill*! (She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then. | give (stamp)
 june | afraid | I’ve never said that before. (She says it again.) That’s gone.
 ```
 
@@ -229,7 +229,7 @@ elias | neutral | Not today.
   elias | neutral | Did you? (He looks down it.) I’m sorry, kid. I’d have sent a note.
 ? The egg sandwiches were good.
   elias | neutral | I heard there was *ham*. (He looks down it.) I’m sorry, kid. I’d have sent a note.
-* You shovel. It takes a while. Silas pats it flat with his hat, as promised. | wait: play
+* You shovel. It takes a while. Silas pats it flat with his hat, as promised. | pose: silas give (his hat) | pose: you hold (spade) | wait: play
 silas | laughing | What do I do with the *stone*?
 elias | neutral | Lay it flat, by my back door. It’s a good step. (He finishes his tea.) I never liked the font.
 ```
@@ -267,9 +267,9 @@ everett | neutral | So it’s just white. It’s yours. You can say what goes th
 * In play: a tree. A pumpkin. A bench. *Nothing, thanks.* | wait: play
 everett | warm | (He draws it. He uses the eraser once, very lightly.) There. I’ve got to start on the next bit, now.
 ? What’s the next bit?
-  everett | neutral | (He turns it over. The other side’s blank.) Everything after the edge.
+  everett | neutral | (He turns it over. The other side’s blank.) Everything after the edge. | hold (map)
 ? You’ve run out of valley.
-  everett | neutral | I know! (He turns it over. The other side’s blank.) So it’s everything after the edge.
+  everett | neutral | I know! (He turns it over. The other side’s blank.) So it’s everything after the edge. | hold (map)
 ```
 
 ### ep_hollis_drive
@@ -281,7 +281,7 @@ hollis | neutral | I’ve not seen it from here. (He walks round it. He walks ro
 ? You drove straight out.
   hollis | neutral | I had the sun on my left. (He’s checking.) And it stayed there. And then it was *behind* me.
 ? It was the car.
-  hollis | laughing | It was *not* the... (He sits down on the step of the truck. He laughs till he has to hold on to it.)
+  hollis | laughing | It was *not* the... (He sits down on the step of the truck. He laughs till Tuck comes to see.)
 * He’s brought a brush. On the back, for people going the other way: COME BACK. He looks at it. He adds something. | wait: 2.0
 * *COME BACK. (YOU CAN.)* | hold: 2.0
 ```
@@ -290,7 +290,7 @@ hollis | neutral | I’ve not seen it from here. (He walks round it. He walks ro
 
 ```script
 @scene ep_fallow_bridge | main_street
-corwin | neutral | I only came in for directions. (He’s got the keys. He’s shaking your hand.) I’ve had them now. Thank you very much.
+corwin | neutral | I only came in for directions. (He’s got the keys. He’s shaking your hand.) I’ve had them now. Thank you very much. | give (his hand)
 arkle | afraid | (In the passenger seat.) Is it meant to be *this* low?
 ? Will you come back?
   corwin | warm | Will I! I’ve left the kettle on. (He has.) Somebody’s got to be here if someone else wants directions.
@@ -915,15 +915,15 @@ Nothing takes a share. Nothing walks. No gifts come. No bell at three. The clock
 * 4 In play: turn it. | wait: play
 * 5 cam: close. The page comes over. NOVEMBER. A picture of a hill, with snow on. | mus: Valley, the whole of it | hold: 2.6
 * 6 cam: the door. Tuck puts one paw out. He takes it back. He puts it out again. He’s gone: a brown dog going round and round a white yard. | wait: 3.0
-* 7 cam: Main Street. Doors opening. People coming out in their nightclothes, and standing there with their hands held out. | hold: 3.4
+* 7 cam: Main Street. Doors opening. People coming out in their nightclothes, and standing there with their hands held out. | pose: all give (their hands) | hold: 3.4
 ```
 
 **The second part: the first train out** (`marrow_halt`, day 2, 9:00)
 
 ```script
 @scene ep_39_train | cut 39 | marrow_halt
-* 1 cam: the platform. The bag of letters goes up. An arm takes it. The doors. A green light. | mus: Valley | light: morn | wait: 2.0
-* 2 cam: along the windows as they start to move. Whoever you helped is waving. Mr. Hargis has got off, and he’s waving it *out*. | wait: 2.8
+* 1 cam: the platform. The bag of letters goes up. It’s taken. The doors. A green light. | pose: june give (mail bag) | mus: Valley | light: morn | wait: 2.0
+* 2 cam: along the windows as they start to move. Whoever you helped is waving. Mr. Hargis has got off, and he’s waving it *out*. | pose: hargis raise (flag) | wait: 2.8
 * 3 cam: **pull back.** The painted shot from the drive in, the very same: the pull-off, the spire, the river, the falls, the lake. There’s snow on all of it. A line of smoke, coming round the rim. | wait: 3.6
 * 4 It gets to the place where the track goes on round. It doesn’t go round. It goes **straight out**, along a line with one lamp on it, and over the edge of the picture. | mus: Valley, full | hold: 4.6
 * 5 A whistle. It’s going away. | wait: 2.0
@@ -938,13 +938,13 @@ Nothing takes a share. Nothing walks. No gifts come. No bell at three. The clock
 * 2 Agnes and Ruth, on their step, not doing anything. One lamp. A blue ribbon.
 * 3 Silas, asleep on a flat square of new turf, with his hat over his eyes and a robin on his boot.
 * 4 A church window with one plain pane. Hale and Ida, washing up. She flicks him.
-* 5 Two old men and a young one round a hole in the ice, all lying.
+* 5 Two old men and a young one round a hole in the ice, all lying. | pose: otto hold (rod)
 * 6 The mill; two chairs. The forge; two hammers. The bridge; two people measuring it, not agreeing.
 * 7 *(For each gift you took home.)* A cap on a hook. A bob on a nail. A bell on a cow. A marble, rolling.
-* 8 Nine chimneys on the plateau, smoking. Someone’s carrying in a goat.
+* 8 Nine chimneys on the plateau, smoking. Someone’s arguing with a goat.
 * 9 The Lantern. The breakfast table. Every chair.
 * 10 The drowned church, from above, through the ice: lit up like a cake.
-* 11 The store. The till lamp. Caitlyn’s writing. She stops, and laughs at something she’s put, and writes it again bigger.
+* 11 The store. The till lamp. Caitlyn’s writing. She stops, and laughs at something she’s put, and writes it again bigger. | pose: caitlyn hold (pencil)
 * 12 A map on a counter, four corners held down. Two boys and a girl with their chins on it.
 * 13 *(If you married.)* Your porch. Two on the step. One’s got the other’s scarf.
 * 14 Your table. Everybody who was ever kind to you. There’s a chair by the stove, moved four inches, and nobody’s sat in it, and there’s a dog asleep underneath. | hold: 4.0
@@ -979,7 +979,7 @@ elias | warm | It’s only dark.
 * 3 cam: the hook. The coat. The hat, set on it the way you’re meant to. | wait: 1.8
 * 4 The door’s on the latch. Tuck’s on the step, sitting very straight. One line of boots goes across the snow to the gate. It isn’t in any hurry. It stops to look at something. At the gate, it’s just snow. | wait: 3.4
 * 5 Tuck looks a bit longer. He gets up, and comes in, and lies down under the table. | wait: 2.0
-* 6 In play: sit down. Drink it. | wait: play
+* 6 In play: sit down. Drink it. | pose: you hold (cup) | wait: play
 * 7 cam: the order book, open. All his jobs, ticked. The last one’s *Keep the lamp lit.* He’s ticked that too. Underneath, in pencil: *Turnip was the right idea.* | mus: Valley, one phrase | hold: 3.2
 ```
 
@@ -989,12 +989,12 @@ Weeks later, or whenever you’ve asked for it. The scene’s already in the gam
 
 ```script
 @scene ep_40_letter | cut 40 | farm_lane
-* 1 cam: your gate, by day. June’s walked up. She’s left the truck at the bottom. She’s got one letter, and she’s holding it by the edges. | mus: Valley, one hand | light: day | wait: 1.8
+* 1 cam: your gate, by day. June’s walked up. She’s left the truck at the bottom. She’s got one letter, and she’s holding it by the edges. | pose: june hold (letter) | mus: Valley, one hand | light: day | wait: 1.8
 june | neutral | It’s Coldwater. (She sees your face.) It’s not her writing. I’m so sorry. I looked. It’s not hers.
 ? Thank you for walking up.
-  june | neutral | You don’t put a thing like that in a box. (She holds it out.) I’ll be by the gate. I’ll not be listening.
+  june | neutral | You don’t put a thing like that in a box. (She holds it out.) I’ll be by the gate. I’ll not be listening. | give (letter)
 ? It’s not a bill, is it?
-  june | neutral | I’d have brought a bill in the truck. (She holds it out.) I’ll be by the gate. I’ll not be listening.
+  june | neutral | I’d have brought a bill in the truck. (She holds it out.) I’ll be by the gate. I’ll not be listening. | give (letter)
 * 2 **From here it’s the scene the game has.** R. Kessler has written. Your grandmother went up to the old workings, on her own. The pass is closing. The company’s yours now. | wait: as now
 * 3 *(If you married.)* **The goodbye, in the yard, as now.** | wait: as now
 * 4 The car. Route 9. The sign goes by, and its back comes into the mirror: COME BACK. (YOU CAN.) | mus: Wind | wait: 2.6

@@ -84,7 +84,8 @@
     "wes",
     "neutral",
     "Twenty. (He counts them again as they go under his arm.) Twenty. And I’ve got the *rolling pin*.",
-    null
+    null,
+    "raise (the door)"
    ],
    [
     "l",
@@ -116,7 +117,7 @@
    ],
    [
     "*",
-    "Caitlyn crouches down. She does Everett’s collar. She does Tobias’s. She does Everett’s again. | wait: 2.0"
+    "Caitlyn sits down on the step. She does Everett’s collar. She does Tobias’s. She does Everett’s again. | pose: caitlyn give (his collar) | wait: 2.0"
    ],
    [
     "l",
@@ -148,7 +149,8 @@
     "caitlyn",
     "neutral",
     "(To the door.) Right. (She’s got a lamp in each hand.) *Right.* Before I think about it.",
-    null
+    null,
+    "hold (lamp)"
    ]
   ]
  },
@@ -1702,7 +1704,7 @@
   "rows": [
    [
     "*",
-    "1 cam: your hand, a match, the last lamp. It catches. | mus: none | light: dusk | wait: 1.4"
+    "1 cam: the last lamp, and a match. It catches. | pose: you raise (match) | mus: none | light: dusk | wait: 1.4"
    ],
    [
     "*",
@@ -1794,11 +1796,12 @@
     "june",
     "neutral",
     "(She’s got her half in both hands.) Mr. Amos Pruitt. West round.",
-    null
+    null,
+    "hold (half a name)"
    ],
    [
     "*",
-    "2 cam: the corn. Black. Quite still. Everybody’s holding their lamp up. Nobody’s breathing. | hold: 2.6"
+    "2 cam: the corn. Black. Quite still. Everybody’s holding their lamp up. Nobody’s breathing. | pose: all raise (lamp) | hold: 2.6"
    ],
    [
     "l",
@@ -1824,7 +1827,7 @@
    ],
    [
     "*",
-    "5 pose: June’s got it out. She can’t make her arm go. Hollis takes it out of her hand and holds it out, and Amos puts it on. | wait: 2.2"
+    "5 pose: june hold (hat). She can’t make her arm go. Then it goes. Amos puts it on. | wait: 2.2"
    ],
    [
     "l",
@@ -1861,7 +1864,8 @@
     "abel",
     "neutral",
     "(He’s opened his mouth four times. He takes the whistle out.)",
-    null
+    null,
+    "hold (whistle)"
    ],
    [
     "*",
@@ -1942,14 +1946,16 @@
     "dunn",
     "neutral",
     "I’ve got your glasses. (They’re in his hand. They’ve been in his hand all night.) I kept them clean.",
-    null
+    null,
+    "give (glasses)"
    ],
    [
     "l",
     "harlan",
     "neutral",
     "(He puts them on. He looks at the badge. He looks at who’s wearing it.) Well. Stand up straight, then.",
-    null
+    null,
+    "raise (glasses)"
    ]
   ]
  },
@@ -1982,7 +1988,8 @@
     "roy",
     "warm",
     "Did you. (She’s got his pencil out. He takes it, and puts it behind his ear, the wrong ear.) Course you did.",
-    null
+    null,
+    "hold (pencil)"
    ]
   ]
  },
@@ -2019,7 +2026,7 @@
    ],
    [
     "*",
-    "She does something with her hand. She opens it. | hold: 2.0"
+    "She does something with her hand. She opens it. | pose: nan give (her hand) | hold: 2.0"
    ]
   ]
  },
@@ -2044,15 +2051,17 @@
     "l",
     "orla",
     "afraid",
-    "(She’s got the corer held out in front of her in both hands.) No.",
-    null
+    "(She’s got the corer held out in front of her.) No.",
+    null,
+    "give (corer)"
    ],
    [
     "l",
     "hettie",
     "neutral",
     "It’s always the potato one. (She takes the corer. She looks past everybody, down the hill.) You’ve let that one go.",
-    null
+    null,
+    "hold (corer)"
    ]
   ]
  },
@@ -2064,7 +2073,8 @@
     "maud",
     "neutral",
     "Saul Thorne. (She’s holding the bob up on its string. It isn’t moving.) Come out. It’s dead plumb.",
-    null
+    null,
+    "raise (plumb bob)"
    ],
    [
     "l",
@@ -2097,7 +2107,8 @@
     "ezra",
     "neutral",
     "(To the cow.) You ask her. (He’s got the old bell in his hand. He rings it. He can’t say it.)",
-    null
+    null,
+    "raise (cowbell)"
    ],
    [
     "l",
@@ -2118,7 +2129,8 @@
     "marian",
     "warm",
     "You’ve grown. (She’s got the cow’s nose in her hand already.) Who’s *this*?",
-    null
+    null,
+    "give (her hand, to the cow)"
    ]
   ]
  },
@@ -2148,7 +2160,8 @@
     "cora",
     "warm",
     "I know. (She’s holding it out, on her palm. It’s blue all the way through.) It was to be collected.",
-    null
+    null,
+    "give (marble)"
    ],
    [
     "*",
@@ -2189,7 +2202,7 @@
     "r",
     "corwin",
     "neutral",
-    "Oh! (He finds it. He cups his hands.) *Tam!*",
+    "Oh! (He finds it. He takes a breath.) *Tam!*",
     null
    ],
    [
@@ -2200,7 +2213,7 @@
     "r",
     "corwin",
     "neutral",
-    "He’s got a horse. (He finds the other word. He cups his hands.) *Tam!*",
+    "He’s got a horse. (He finds the other word. He takes a breath.) *Tam!*",
     null
    ],
    [
@@ -2234,7 +2247,7 @@
    ],
    [
     "*",
-    "5 In play: hold the lantern up. A name lights on the sheet, and forty people shout it. *Sally! Jack! Not Bill!* They come in twos and threes and tens. | wait: play"
+    "5 In play: hold the lantern up. A name lights on the sheet, and forty people shout it. *Sally! Jack! Not Bill!* They come in twos and threes and tens. | pose: you raise (lantern) | wait: play"
    ],
    [
     "*",
@@ -2245,14 +2258,16 @@
     "lyle",
     "afraid",
     "(There’s one looking at his bag.) It’s mine, now. It’s only bandages. Look. (He opens it. It’s only bandages.)",
-    null
+    null,
+    "hold (bag)"
    ],
    [
     "l",
     "arkle",
     "neutral",
     "(He’s got a bowl. Corwin’s got hold of his sleeve.) Milk. And three sugars. How d’you know Fallow *Bridge*?",
-    null
+    null,
+    "hold (bowl)"
    ]
   ]
  },
@@ -2283,7 +2298,7 @@
    ],
    [
     "*",
-    "3 cam: a man his exact size. They look at each other. He holds out a hand, and it’s not a handshake, he wants to see the hammer. | wait: 1.8"
+    "3 cam: a man his exact size. They look at each other. He holds out a hand, and it’s not a handshake, he wants to see the hammer. | pose: elias give (his hand) | pose: gideon hold (hammer) | wait: 1.8"
    ],
    [
     "l",
@@ -2330,7 +2345,7 @@
   "rows": [
    [
     "*",
-    "1 cam: Agnes. She’s let go of Moss’s hand. She’s walked out of the ring, into the middle, by herself, with her lamp. It’s got a blue bow on. | mus: none | wait: 2.4"
+    "1 cam: Agnes. She’s let go of Moss’s hand. She’s walked out of the ring, into the middle, by herself, with her lamp. It’s got a blue bow on. | pose: agnes hold (lamp) | mus: none | wait: 2.4"
    ],
    [
     "l",
@@ -2352,7 +2367,7 @@
    ],
    [
     "*",
-    "3 cam: low. The last row. A small hand moves it aside. | mus: Harvest, piano | wait: 2.0"
+    "3 cam: low. The last row. It’s moved aside. | mus: Harvest, piano | wait: 2.0"
    ],
    [
     "l",
@@ -2374,7 +2389,7 @@
    ],
    [
     "*",
-    "5 cam: Agnes’s hands. The bow comes off the lamp. They know how. They haven’t forgotten. | wait: 2.8"
+    "5 pose: agnes give (ribbon). The bow comes off the lamp. She knows how. She hasn’t forgotten. | wait: 2.8"
    ],
    [
     "l",
@@ -2392,7 +2407,7 @@
    ],
    [
     "*",
-    "6 They go down to the house, in the light, hand in hand. Nobody in the ring’s looking at anything else. Neither’s it. | mus: Harvest, going | wait: 3.0"
+    "6 They go down to the house, in the light, side by side. Nobody in the ring’s looking at anything else. Neither’s it. | mus: Harvest, going | wait: 3.0"
    ]
   ]
  },
@@ -2439,7 +2454,7 @@
    ],
    [
     "*",
-    "3 In play: go in. The rows. His lantern, in your hand, at the height of a hand. Thirty paces. On either side the hooks, and there’s nobody under them now. Then a post, and somebody sitting at the foot of it, with his back to you, counting on his fingers. | mus: none | wait: play"
+    "3 In play: go in. The rows. His lantern, in your hand, at the height of a hand. Thirty paces. On either side the hooks, and there’s nobody under them now. Then a post, and somebody sitting at the foot of it, with his back to you, counting on his fingers. | pose: you hold (lantern) | mus: none | wait: play"
    ],
    [
     "l",
@@ -2487,7 +2502,7 @@
    ],
    [
     "*",
-    "6 pose: you’ve got the hat. You put it on him. He sets it straight with one finger. | wait: 2.0"
+    "6 pose: you give (hat). He sets it straight with one finger. | pose: elias raise (his hat) | wait: 2.0"
    ],
    [
     "l",
@@ -2546,7 +2561,8 @@
     "hale",
     "neutral",
     "(He’s walked out in front. He’s got his hat in his hands.) I said that. I’d no right to. I take it back.",
-    null
+    null,
+    "hold (hat)"
    ],
    [
     "*",
@@ -2609,7 +2625,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the store’s door. A bolt. Another bolt. The new one. Wes, with a rolling pin. He puts it down. | mus: Harvest, piano | light: dawn | wait: 1.8"
+    "1 cam: the store’s door. A bolt. Another bolt. The new one. Wes, with a rolling pin. He puts it down. | pose: wes hold (rolling pin) | mus: Harvest, piano | light: dawn | wait: 1.8"
    ],
    [
     "*",

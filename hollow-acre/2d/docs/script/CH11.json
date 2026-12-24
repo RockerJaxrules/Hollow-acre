@@ -28,7 +28,7 @@
     "r",
     "cora",
     "neutral",
-    "I know. It’s better than mine. (She’s got her arms folded, tight.) I said it was a sum.",
+    "I know. It’s better than mine. (She doesn’t take her coat off.) I said it was a sum.",
     null
    ],
    [
@@ -99,7 +99,8 @@
     "ida",
     "neutral",
     "Play. I always play. (She’s holding a chair by its back, like a dance partner.) It helps people *file*.",
-    null
+    null,
+    "hold (chair)"
    ],
    [
     "?",
@@ -110,7 +111,8 @@
     "ida",
     "laughing",
     "(Before she can help it.) Oh, he’d have a *fit*! (She’s holding a chair by its back.) I always play.",
-    null
+    null,
+    "hold (chair)"
    ],
    [
     "l",
@@ -126,7 +128,7 @@
   "rows": [
    [
     "*",
-    "He gives you the pages. He stands in front of the counter with his hands by his sides, and looks at the ceiling. | wait: 1.2"
+    "He gives you the pages. He stands in front of the counter with his hands by his sides, and looks at the ceiling. | pose: hale give (pages) | wait: 1.2"
    ],
    [
     "l",
@@ -211,7 +213,8 @@
     "silas",
     "warm",
     "It’s been company for the spades. (He holds it up.) He’d say, ‘What’s that doing on a nail? That’s a *lamp*.’",
-    null
+    null,
+    "raise (lantern)"
    ],
    [
     "l",
@@ -323,14 +326,15 @@
   "rows": [
    [
     "*",
-    "You hold it out. She doesn’t take it. She looks at it, in your hand, the right way up. | wait: 2.0"
+    "You hold it out. She doesn’t take it. She looks at it, in your hand, the right way up. | pose: you give (page) | wait: 2.0"
    ],
    [
     "l",
     "agnes",
     "neutral",
     "I don’t need the paper, dear. (She takes it.) He’s a lovely clear hand. He’s gone over the R.",
-    null
+    null,
+    "hold (page)"
    ],
    [
     "?",
@@ -458,7 +462,8 @@
     "hale",
     "neutral",
     "(He takes it. He holds it up, and the hole in the window’s behind it.) I think I’ll leave it out.",
-    null
+    null,
+    "raise (pane)"
    ],
    [
     "?",
@@ -2013,14 +2018,14 @@
     "l",
     "hale",
     "neutral",
-    "You’ve all seen the hill. It went like that thirty years ago. One man went up and stopped it. He’s not here.",
+    "You’ve all seen the hill. It did that thirty years ago. One man stopped it. He’s not here.",
     null
    ],
    [
     "l",
     "hale",
     "worried",
-    "So I must ask for the old way. One household. One name. It’s to spare the children, and I’m so very—",
+    "So I must ask for the old way. One household. One name. To spare the children. I’m so very—",
     null
    ],
    [
@@ -2058,7 +2063,7 @@
    ],
    [
     "*",
-    "5 cam: he goes on. We don’t hear them all: we see them land. A head comes up. A hand goes over a mouth. June’s lips are moving with his. Outside, a crow, and then another. It’s got lighter. | mus: Harvest, one instrument, under him | wait: 4.0"
+    "5 cam: he goes on. We don’t hear them all: we see them land. A head comes up. Somebody sits down. June’s lips are moving with his. Outside, a crow, and then another. It’s got lighter. | mus: Harvest, one instrument, under him | wait: 4.0"
    ],
    [
     "l",
@@ -2076,7 +2081,8 @@
     "caitlyn",
     "afraid",
     "(She’s up. She’s holding the pew in front.) He’s right. He’s *been* right since he was nine.",
-    null
+    null,
+    "give (her hand, on the pew)"
    ],
    [
     "l",
@@ -2155,14 +2161,15 @@
    ],
    [
     "*",
-    "10 walk: the vestry. The key, on its cord. He comes back with a big plain book in both arms. He walks past the rail, and past the hat, and he stops at you. | wait: 2.8"
+    "10 walk: the vestry. The key, on its cord. He comes back with a big plain book. He walks past the rail, and past the hat, and he stops at you. | pose: hale hold (book) | wait: 2.8"
    ],
    [
     "l",
     "hale",
     "neutral",
     "It’s every one. Who they were, and the day. (He puts it in your hands. It’s nine pounds.) Bring them home.",
-    null
+    null,
+    "give (book)"
    ]
   ]
  },
@@ -2302,7 +2309,7 @@
     "l",
     "hale",
     "neutral",
-    "I did it the night of the will. So I’d not have to do it later. I’ve very steady writing, if I’m early.",
+    "I did it the night of the will, so I’d not have to later. I’ve steady writing, if I’m early.",
     null
    ],
    [
@@ -2329,7 +2336,7 @@
    ],
    [
     "*",
-    "3 cam: the door. Everett. He’s still got pink ears. He’s holding something out. | wait: 1.2"
+    "3 cam: the door. Everett. He’s still got pink ears. He’s holding something out. | pose: everett give (rubber) | wait: 1.2"
    ],
    [
     "l",
@@ -2340,14 +2347,15 @@
    ],
    [
     "*",
-    "4 pose: Hale takes it. He leans over the page. He’s very careful. He rubs it out from the last letter to the first, and blows the crumbs off, and looks. There isn’t a mark. | sfx: rubber on paper | wait: 2.6"
+    "4 pose: hale hold (rubber). He’s very careful. He rubs it out from the last letter to the first, and blows the crumbs off, and looks. There isn’t a mark. | sfx: rubber on paper | wait: 2.6"
    ],
    [
     "l",
     "hale",
     "neutral",
     "(He holds it out. He finds he’s got to say it.) Thank you, Everett.",
-    null
+    null,
+    "give (rubber)"
    ],
    [
     "l",
@@ -2389,7 +2397,8 @@
     "agnes",
     "neutral",
     "He did stand here. (She’s got her hand on it.) I could see the one light. I thought, silly old fool, he’ll catch his death.",
-    null
+    null,
+    "give (her hand, on the post)"
    ],
    [
     "?",
@@ -2400,11 +2409,12 @@
     "agnes",
     "warm",
     "(It takes her by surprise.) It was *dry*. (She’s got her hand on it.) I could see his light from the table.",
-    null
+    null,
+    "give (her hand, on the post)"
    ],
    [
     "*",
-    "4 pose: she takes the new hook out of Gideon’s hand and hangs it herself. It’s a stretch. Nobody helps, and nobody goes away. | wait: 1.8"
+    "4 pose: agnes raise (lamp). Gideon’s hook’s in. She hangs it herself. It’s a stretch. Nobody helps, and nobody goes away. | wait: 1.8"
    ],
    [
     "l",
@@ -2432,7 +2442,7 @@
    ],
    [
     "*",
-    "They put a hand over yours. They leave it there, and eat with the other one."
+    "They put a hand over yours. They leave it there, and eat with the other one. | pose: caitlyn give (their hand)"
    ],
    [
     "?",
@@ -2440,7 +2450,7 @@
    ],
    [
     "*",
-    "They laugh. They put a hand over yours, and leave it there, and eat with the other one."
+    "They laugh. They put a hand over yours, and leave it there, and eat with the other one. | pose: caitlyn give (their hand)"
    ],
    [
     "*",

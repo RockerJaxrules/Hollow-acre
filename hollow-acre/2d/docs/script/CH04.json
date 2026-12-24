@@ -189,7 +189,8 @@
     "gideon",
     "neutral",
     "(He doesn’t look up. He holds out a hand for the lamp.) Tin.",
-    null
+    null,
+    "give (his hand)"
    ],
    [
     "?",
@@ -363,7 +364,8 @@
     "cora",
     "neutral",
     "We don’t bring marbles into— (She stops. She holds it up. It’s blue all the way through.) Oh, you’ve brought it back.",
-    null
+    null,
+    "raise (marble)"
    ],
    [
     "*",
@@ -400,7 +402,7 @@
    ],
    [
     "*",
-    "She drops it in. It rolls to the middle. She takes the card off the jar, and puts it in her drawer."
+    "She drops it in. It rolls to the middle. She takes the card off the jar, and puts it in her drawer. | pose: cora give (marble)"
    ],
    [
     "l",
@@ -419,7 +421,8 @@
     "dunn",
     "neutral",
     "Those are Dad’s. (He puts them on. He looks over the top of them.) Couldn’t see a barn without them.",
-    null
+    null,
+    "raise (glasses)"
    ],
    [
     "l",
@@ -571,8 +574,9 @@
     "l",
     "nell",
     "warm",
-    "Every one of these is mine. If it breaks, tell me. If it breaks you, tell her. (Della waves.)",
-    null
+    "Every one of these is mine. If it breaks, tell me. If it breaks you, tell her. (Della’s got an arm up.)",
+    null,
+    "raise (her arm)"
    ],
    [
     "l",
@@ -2227,7 +2231,7 @@
    ],
    [
     "*",
-    "He shakes his head, slowly. He puts one finger up beside his face, where you can see it, to where his lips would be."
+    "He shakes his head, slowly. He puts one finger up beside his face, where you can see it, to where his lips would be. | pose: elias raise (one finger)"
    ],
    [
     "?",
@@ -2248,7 +2252,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the corkboard, straight on, crowded edge to edge. Your hand comes in with a card, and there’s nowhere to put it. | mus: none | sfx: the store’s clock | wait: 1.2"
+    "1 cam: the corkboard, straight on, crowded edge to edge. You’ve a card to pin up, and there’s nowhere to pin it. | pose: you raise (card) | mus: none | sfx: the store’s clock | wait: 1.2"
    ],
    [
     "l",
@@ -2414,7 +2418,7 @@
    ],
    [
     "*",
-    "2 walk: Silas, three steps, to Grandpa’s grave. He takes off his hat. | wait: walk"
+    "2 walk: Silas, three steps, to Grandpa’s grave. He takes off his hat. | pose: silas hold (hat) | wait: walk"
    ],
    [
     "l",
@@ -2488,7 +2492,7 @@
    ],
    [
     "*",
-    "2 She puts the bag down. She takes out the tea, and puts it in its ring. She takes out the eggs. | wait: 1.8"
+    "2 She puts the bag down. She takes out the tea, and puts it in its ring. She takes out the eggs. | pose: caitlyn give (tea) | wait: 1.8"
    ],
    [
     "l",
@@ -2602,7 +2606,7 @@
    ],
    [
     "*",
-    "2 In play: unhook it. She takes the other end. Fold: walk toward each other, corners together. | wait: play"
+    "2 In play: unhook it. She takes the other end. Fold: walk toward each other, corners together. | pose: you hold (curtain) | pose: agnes hold (curtain) | wait: play"
    ],
    [
     "l",
@@ -2613,7 +2617,7 @@
    ],
    [
     "*",
-    "3 pose: you give. The hook, red with rust, on the folded cloth. | wait: 1.0"
+    "3 pose: you give. The hook, red with rust, on the folded cloth. | pose: you give (hook) | wait: 1.0"
    ],
    [
     "l",
@@ -2638,7 +2642,8 @@
     "agnes",
     "neutral",
     "(She’s rubbing the rust off with her thumb.) Nobody came.",
-    null
+    null,
+    "hold (hook)"
    ],
    [
     "?",
@@ -2649,7 +2654,8 @@
     "agnes",
     "neutral",
     "Forty. He’d counted us. (She’s rubbing it with her thumb.) Nobody came.",
-    null
+    null,
+    "hold (hook)"
    ],
    [
     "l",
@@ -2704,7 +2710,7 @@
    ],
    [
     "*",
-    "6 In play: hang the clean curtain. The window fills up with sun. | light: gold | wait: 1.0"
+    "6 In play: hang the clean curtain. The window fills up with sun. | pose: you raise (curtain) | light: gold | wait: 1.0"
    ],
    [
     "l",
@@ -2786,7 +2792,7 @@
    ],
    [
     "*",
-    "5 He gets out. He shuts the door very gently. He puts his hand flat on the bonnet. | wait: 1.6"
+    "5 He gets out. He shuts the door very gently. He puts his hand flat on the bonnet. | pose: hollis give (his hand, on the bonnet) | wait: 1.6"
    ],
    [
     "l",
@@ -2994,7 +3000,7 @@
    ],
    [
     "*",
-    "6 cam: the key, on a cord round his neck. His hand goes over it. | wait: 1.0"
+    "6 cam: the key, on a cord round his neck. His hand goes over it. | pose: hale hold (key) | wait: 1.0"
    ],
    [
     "l",

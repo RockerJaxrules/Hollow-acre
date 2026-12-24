@@ -106,11 +106,12 @@
     "june",
     "neutral",
     "(She’s got the lid of the box in her hand.) I never once thought to ask why there’s none that can’t get *in*.",
-    null
+    null,
+    "hold (lid)"
    ],
    [
     "*",
-    "She looks at the wall of pigeonholes. She puts her hand flat on it. | wait: 1.4"
+    "She looks at the wall of pigeonholes. She puts her hand flat on it. | pose: june raise (her hand, on the pigeonholes) | wait: 1.4"
    ],
    [
     "l",
@@ -155,7 +156,7 @@
    ],
    [
     "*",
-    "You oil it. You wait. You both take hold. In play: lean, and rest, and lean. An inch. An inch. | wait: play"
+    "You oil it. You wait. You both take hold. In play: lean, and rest, and lean. An inch. An inch. | pose: hollis hold (lever) | pose: you hold (lever) | wait: play"
    ],
    [
     "l",
@@ -241,7 +242,7 @@
    ],
    [
     "*",
-    "3 cam: close. *ONE, OUT. Dr. L. Ashby* and then, in a careful brown hand, *and bearer.* He blots it. | hold: 1.6"
+    "3 cam: close. *ONE, OUT. Dr. L. Ashby* and then, in a careful brown hand, *and bearer.* He blots it. | pose: lyle hold (pen) | hold: 1.6"
    ],
    [
     "l",
@@ -259,7 +260,7 @@
    ],
    [
     "*",
-    "He puts his ear to your back. He listens for a while. He doesn’t say what he heard. He gives you a tin of cough drops."
+    "He puts his ear to your back. He listens for a while. He doesn’t say what he heard. He gives you a tin of cough drops. | pose: lyle give (tin)"
    ]
   ]
  },
@@ -429,7 +430,7 @@
    ],
    [
     "*",
-    "He holds out the bag, by both handles. | wait: 1.2"
+    "He holds out the bag. | pose: wes give (bag) | wait: 1.2"
    ],
    [
     "l",
@@ -2263,7 +2264,7 @@
   "rows": [
    [
     "*",
-    "1 pose: he pulls the bottom drawer, and it’s deep. Three bags, side by side, very neatly packed. | mus: none | wait: 1.4"
+    "1 pose: dunn give (the drawer). It’s the bottom one, and it’s deep. Three bags, side by side, very neatly packed. | mus: none | wait: 1.4"
    ],
    [
     "*",
@@ -2293,14 +2294,15 @@
    ],
    [
     "*",
-    "3 He reaches in under the bear. A key, long and black, on a bit of string. | sfx: iron on wood"
+    "3 He reaches in under the bear. A key, long and black, on a bit of string. | pose: dunn hold (key) | sfx: iron on wood"
    ],
    [
     "l",
     "dunn",
     "neutral",
     "Dad’s. I go up on Sundays and check it’s locked. (He’s holding it out.) I’d like to do the other thing.",
-    null
+    null,
+    "give (key)"
    ]
   ]
  },
@@ -2313,7 +2315,7 @@
    ],
    [
     "*",
-    "2 In play: hold the gate. He oils it. He turns the key. It’s stiff, and then it isn’t. | sfx: a lock, giving | wait: play"
+    "2 In play: hold the gate. He oils it. He turns the key. It’s stiff, and then it isn’t. | pose: dunn hold (oil can) | pose: you give (the gate) | sfx: a lock, giving | wait: play"
    ],
    [
     "*",
@@ -2374,7 +2376,7 @@
   "rows": [
    [
     "*",
-    "1 cam: up the nave. A ladder against the east window, and Pastor Hale at the top of it in his shirtsleeves, with a screwdriver. He’s looked round. | mus: none | light: day | wait: 1.4"
+    "1 cam: up the nave. A ladder against the east window, and Pastor Hale at the top of it in his shirtsleeves, with a screwdriver. He’s looked round. | pose: hale raise (screwdriver) | mus: none | light: day | wait: 1.4"
    ],
    [
     "l",
@@ -2407,7 +2409,7 @@
    ],
    [
     "*",
-    "2 In play: hold the ladder. A pane comes down to you, in his handkerchief. It’s a lantern, out of a saint’s hand. | wait: play"
+    "2 In play: hold the ladder. A pane comes down to you, in his handkerchief. It’s a lantern, out of a saint’s hand. | pose: hale give (pane) | pose: you raise (the ladder) | wait: play"
    ],
    [
     "l",
@@ -2453,7 +2455,7 @@
    ],
    [
     "*",
-    "2 cam: your hand on the blanket. It’s shut. | hold: 1.8"
+    "2 cam: you, in bed, on your side. Your hand’s shut. | hold: 1.8"
    ],
    [
     "*",
@@ -2470,7 +2472,7 @@
   "rows": [
    [
     "*",
-    "1 cam: her step. She’s shelling peas. You hold it out, and she stops shelling peas. | mus: Valley low, one note | wait: 1.8"
+    "1 cam: her step. She’s shelling peas. You hold it out, and she stops shelling peas. | pose: you give (ribbon) | pose: agnes hold (bowl) | mus: Valley low, one note | wait: 1.8"
    ],
    [
     "l",
@@ -2488,7 +2490,8 @@
     "agnes",
     "neutral",
     "No, dear. No. (She’s taken it. She’s running it through her fingers.) Look at it.",
-    null
+    null,
+    "hold (ribbon)"
    ],
    [
     "?",
@@ -2499,7 +2502,8 @@
     "agnes",
     "neutral",
     "It has. (She’s running it through her fingers.) That’s what I can’t get over.",
-    null
+    null,
+    "hold (ribbon)"
    ],
    [
     "l",
@@ -2510,7 +2514,7 @@
    ],
    [
     "*",
-    "2 pose: she gets up, and lifts the lamp down off its hook. She ties the ribbon round the handle. She does it in a bow. | wait: 2.4"
+    "2 pose: agnes hold (lamp). She’s got up, and it’s off its hook. When she puts it back there’s a ribbon round the handle, in a bow. | wait: 2.4"
    ],
    [
     "l",
@@ -2548,7 +2552,8 @@
     "caitlyn",
     "neutral",
     "(She puts the knife down. She wipes her hands. She stands up straight.) Go on. Ask me.",
-    null
+    null,
+    "hold (knife)"
    ],
    [
     "?",
@@ -2559,7 +2564,8 @@
     "caitlyn",
     "neutral",
     "(She puts the knife down. She wipes her hands. She stands up straight.) Ask me properly.",
-    null
+    null,
+    "hold (knife)"
    ],
    [
     "?",
@@ -2592,7 +2598,7 @@
    ],
    [
     "*",
-    "2 You put your spare key on the counter. She puts it on her ring, between the store and the cellar. It takes her two goes. | sfx: keys | wait: 1.4"
+    "2 You put your spare key on the counter. She puts it on her ring, between the store and the cellar. It takes her two goes. | pose: caitlyn hold (keys) | pose: you give (key) | sfx: keys | wait: 1.4"
    ],
    [
     "*",
@@ -2632,11 +2638,12 @@
     "caitlyn",
     "neutral",
     "(She holds it up to the window. The light comes through it.) Red. She made it *red*. Oh, you clever thing.",
-    null
+    null,
+    "raise (wool)"
    ],
    [
     "*",
-    "4 She doesn’t cry. She goes back to the bread. She wraps two sandwiches, in two papers, and she writes on one of them. | wait: 2.2"
+    "4 She doesn’t cry. She goes back to the bread. She wraps two sandwiches, in two papers, and she writes on one of them. | pose: caitlyn hold (sandwich) | wait: 2.2"
    ],
    [
     "l",
@@ -2647,7 +2654,7 @@
    ],
    [
     "*",
-    "5 Everett comes in from the back with a sheet of paper, both sides. He gives it to you flat, like a plate. | wait: 1.0"
+    "5 Everett comes in from the back with a sheet of paper, both sides. He gives it to you flat, like a plate. | pose: everett give (paper) | wait: 1.0"
    ],
    [
     "l",
@@ -2835,7 +2842,7 @@
    ],
    [
     "*",
-    "7 pose: a man steps down. Sixty. A black coat, brushed. A wheel on his cap. He puts down a small step for you, and straightens it. | wait: 1.6"
+    "7 pose: rook hold (step). A man gets down. Sixty. A black coat, brushed. A wheel on his cap. He sets it down for you, and straightens it with his foot. | wait: 1.6"
    ],
    [
     "l",
@@ -2868,7 +2875,7 @@
    ],
    [
     "*",
-    "8 You hold it out. He reads the front. He reads the back, all of it, to the end. He takes his time. | wait: 2.2"
+    "8 You hold it out. He reads the front. He reads the back, all of it, to the end. He takes his time. | pose: rook hold (ticket) | pose: you give (ticket) | wait: 2.2"
    ],
    [
     "*",
@@ -2879,7 +2886,8 @@
     "rook",
     "neutral",
     "One, out. And bearer. (He hands it back.) That’s quite in order. We’ve kept your berth.",
-    null
+    null,
+    "give (ticket)"
    ],
    [
     "*",
@@ -2909,7 +2917,7 @@
    ],
    [
     "*",
-    "13 cam: he goes down the line of lamps and puts them out, one by one, and walks to his car in the light of it. The headlights go down nine bends, all the way to the bottom. | wait: 2.6"
+    "13 cam: he goes down the line of lamps and puts them out, one by one, and walks to his car in the light of it. The headlights go down nine bends, all the way to the bottom. | pose: dunn raise (lamp) | wait: 2.6"
    ],
    [
     "*",

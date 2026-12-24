@@ -26,7 +26,8 @@
     "hollis",
     "warm",
     "There she is. (He turns it over.) He oiled it.",
-    null
+    null,
+    "hold (jack)"
    ],
    [
     "l",
@@ -124,7 +125,8 @@
     "hollis",
     "neutral",
     "(He’s at your gate, with the rope over his shoulder.) It’s the car.",
-    null
+    null,
+    "hold (rope)"
    ],
    [
     "?",
@@ -200,7 +202,7 @@
    ],
    [
     "*",
-    "Tuck: chin on the ground. Set the tin bowl down. He looks at the bowl. He looks at you. He gets up, one leg at a time, and eats."
+    "Tuck: chin on the ground. Set the tin bowl down. He looks at the bowl. He looks at you. He gets up, one leg at a time, and eats. | pose: you give (bowl)"
    ],
    [
     "l",
@@ -747,7 +749,7 @@
    ],
    [
     "*",
-    "She lifts the lid of a box under the counter. It’s full to the top with letters. She presses yours in, flat, and smooths it."
+    "She lifts the lid of a box under the counter. It’s full to the top with letters. She presses yours in, flat, and smooths it. | pose: june give (letter)"
    ],
    [
     "l",
@@ -2752,7 +2754,7 @@
    ],
    [
     "*",
-    "4 cam: close on her hands. She picks the best of the twelve, sets it on a plate by itself, and lays a cloth over it. | wait: 1.4"
+    "4 cam: close on her hands. She picks the best of the twelve, sets it on a plate by itself, and lays a cloth over it. | pose: ida give (turnip) | wait: 1.4"
    ],
    [
     "l",
@@ -2768,7 +2770,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the counter. Everett at the till, writing. Caitlyn lines your turnips up on the wood. | mus: Valley | wait: 0.8"
+    "1 cam: the counter. Everett at the till, writing. Caitlyn lines your turnips up on the wood. | pose: everett hold (pencil) | mus: Valley | wait: 0.8"
    ],
    [
     "l",
@@ -2867,7 +2869,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the porch. The box, full. The lamp over the door, lit, in daylight. Agnes in her chair with her knitting. | light: gold | wait: 1.0"
+    "1 cam: the porch. The box, full. The lamp over the door, lit, in daylight. Agnes in her chair with her knitting. | pose: agnes hold (knitting) | light: gold | wait: 1.0"
    ],
    [
     "l",
@@ -2921,7 +2923,7 @@
    ],
    [
     "*",
-    "2 The lamps, in play: carry the flame three steps along the porch, out of the wind."
+    "2 The lamps, in play: carry the flame three steps along the porch, out of the wind. | pose: you hold (taper)"
    ],
    [
     "*",
@@ -2936,7 +2938,7 @@
    ],
    [
     "*",
-    "4 pose: agnes give. Two jars of oil and a box of tapers. | wait: 0.5"
+    "4 pose: agnes give. Two jars of oil and a box of tapers. | pose: agnes give (oil) | wait: 0.5"
    ],
    [
     "l",
@@ -2996,7 +2998,7 @@
    ],
    [
     "*",
-    "3 pose: otto give, the rod. | wait: 0.6"
+    "3 pose: otto give, the rod. | pose: otto give (rod) | wait: 0.6"
    ],
    [
     "l",
@@ -3092,7 +3094,7 @@
    ],
    [
     "*",
-    "3 cam: the chalk board. Hale’s hand, close. It says HOLLOW ACRE. Under it is a smear where another name was. He writes {name} over the smear. | sfx: chalk | wait: 1.6"
+    "3 cam: the chalk board. Hale’s hand, close. It says HOLLOW ACRE. Under it is a smear where another name was. He writes {name} over the smear. | pose: hale raise (chalk) | sfx: chalk | wait: 1.6"
    ],
    [
     "*",
@@ -3140,7 +3142,7 @@
    ],
    [
     "*",
-    "6 The salt goes along the table, hand to hand. It stops at your hand. (Pass it: in play.) It goes up the far side, and somebody sets it down by the empty place. Nobody looks at the chair. | wait: 1.0"
+    "6 The salt goes along the table, hand to hand. It stops at your hand. (Pass it: in play.) It goes up the far side, and somebody sets it down by the empty place. Nobody looks at the chair. | pose: ida give (salt) | pose: you give (salt) | wait: 1.0"
    ],
    [
     "l",
@@ -3209,7 +3211,7 @@
    ],
    [
     "*",
-    "9 mus: the fiddle starts again, where it left off. Everyone talks at once. Dunn is at the board with his sleeve pulled down over his hand, rubbing out the names. | wait: 1.0"
+    "9 mus: the fiddle starts again, where it left off. Everyone talks at once. Dunn is at the board with his sleeve pulled down over his hand, rubbing out the names. | pose: dunn raise (cloth) | wait: 1.0"
    ],
    [
     "l",
@@ -3256,7 +3258,7 @@
    ],
    [
     "*",
-    "12 cam: the head of the table. Ida lifts the plate from the empty place, and the covered loaf, and walks off by herself toward the farm road. Nobody watches her go. | mus: thins to one held note | wait: 2.0"
+    "12 cam: the head of the table. Ida lifts the plate from the empty place, and the covered loaf, and walks off by herself toward the farm road. Nobody watches her go. | pose: ida hold (plate) | mus: thins to one held note | wait: 2.0"
    ],
    [
     "l",
@@ -3272,7 +3274,7 @@
   "rows": [
    [
     "*",
-    "1 cam: wide from behind the lane. Fifteen lanterns in a row along the fence, the grown-ups of the town with their coats on. Beyond them the hill, the eight stones, the post, all black against the last of the light. | mus: Dread, very low | light: dusk | wait: 2.0"
+    "1 cam: wide from behind the lane. Fifteen lanterns in a row along the fence, the grown-ups of the town with their coats on. Beyond them the hill, the eight stones, the post, all black against the last of the light. | pose: all hold (lantern) | mus: Dread, very low | light: dusk | wait: 2.0"
    ],
    [
     "l",
@@ -3312,11 +3314,11 @@
    ],
    [
     "*",
-    "3 At the fence. One lantern left. It’s Agnes. In her other hand is another, unlit, with a dent in the lid. | mus: stops | wait: 1.0"
+    "3 At the fence. One lantern left. It’s Agnes. In her other hand is another, unlit, with a dent in the lid. | pose: agnes hold (lantern) | mus: stops | wait: 1.0"
    ],
    [
     "*",
-    "4 pose: she lights it from her own and holds it out. | light: the new flame, twice as wide | wait: 1.0"
+    "4 pose: she lights it from her own and holds it out. | pose: agnes give (lantern) | light: the new flame, twice as wide | wait: 1.0"
    ],
    [
     "l",

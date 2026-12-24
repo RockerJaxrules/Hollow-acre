@@ -69,7 +69,8 @@
     "elias",
     "neutral",
     "Give me the pen. (He writes one line. He turns it so you can see.)",
-    null
+    null,
+    "hold (pencil)"
    ],
    [
     "*",
@@ -88,8 +89,9 @@
     "l",
     "june",
     "neutral",
-    "That’s all of them. Out. Thirty years. (She’s holding the sack like a baby.) I don’t know what goes in the box, now.",
-    null
+    "That’s all of them. Out. Thirty years. (She won’t put the sack down.) I don’t know what goes in the box, now.",
+    null,
+    "hold (sack)"
    ],
    [
     "l",
@@ -107,7 +109,8 @@
     "june",
     "warm",
     "(She weighs it. She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then.",
-    null
+    null,
+    "give (stamp)"
    ],
    [
     "?",
@@ -118,7 +121,8 @@
     "june",
     "laughing",
     "It’s *uphill*! (She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then.",
-    null
+    null,
+    "give (stamp)"
    ],
    [
     "l",
@@ -315,7 +319,7 @@
    ],
    [
     "*",
-    "You shovel. It takes a while. Silas pats it flat with his hat, as promised. | wait: play"
+    "You shovel. It takes a while. Silas pats it flat with his hat, as promised. | pose: silas give (his hat) | pose: you hold (spade) | wait: play"
    ],
    [
     "l",
@@ -469,7 +473,8 @@
     "everett",
     "neutral",
     "(He turns it over. The other side’s blank.) Everything after the edge.",
-    null
+    null,
+    "hold (map)"
    ],
    [
     "?",
@@ -480,7 +485,8 @@
     "everett",
     "neutral",
     "I know! (He turns it over. The other side’s blank.) So it’s everything after the edge.",
-    null
+    null,
+    "hold (map)"
    ]
   ]
  },
@@ -517,7 +523,7 @@
     "r",
     "hollis",
     "laughing",
-    "It was *not* the... (He sits down on the step of the truck. He laughs till he has to hold on to it.)",
+    "It was *not* the... (He sits down on the step of the truck. He laughs till Tuck comes to see.)",
     null
    ],
    [
@@ -538,7 +544,8 @@
     "corwin",
     "neutral",
     "I only came in for directions. (He’s got the keys. He’s shaking your hand.) I’ve had them now. Thank you very much.",
-    null
+    null,
+    "give (his hand)"
    ],
    [
     "l",
@@ -3167,7 +3174,7 @@
    ],
    [
     "*",
-    "7 cam: Main Street. Doors opening. People coming out in their nightclothes, and standing there with their hands held out. | hold: 3.4"
+    "7 cam: Main Street. Doors opening. People coming out in their nightclothes, and standing there with their hands held out. | pose: all give (their hands) | hold: 3.4"
    ]
   ]
  },
@@ -3176,11 +3183,11 @@
   "rows": [
    [
     "*",
-    "1 cam: the platform. The bag of letters goes up. An arm takes it. The doors. A green light. | mus: Valley | light: morn | wait: 2.0"
+    "1 cam: the platform. The bag of letters goes up. It’s taken. The doors. A green light. | pose: june give (mail bag) | mus: Valley | light: morn | wait: 2.0"
    ],
    [
     "*",
-    "2 cam: along the windows as they start to move. Whoever you helped is waving. Mr. Hargis has got off, and he’s waving it *out*. | wait: 2.8"
+    "2 cam: along the windows as they start to move. Whoever you helped is waving. Mr. Hargis has got off, and he’s waving it *out*. | pose: hargis raise (flag) | wait: 2.8"
    ],
    [
     "*",
@@ -3221,7 +3228,7 @@
    ],
    [
     "*",
-    "5 Two old men and a young one round a hole in the ice, all lying."
+    "5 Two old men and a young one round a hole in the ice, all lying. | pose: otto hold (rod)"
    ],
    [
     "*",
@@ -3233,7 +3240,7 @@
    ],
    [
     "*",
-    "8 Nine chimneys on the plateau, smoking. Someone’s carrying in a goat."
+    "8 Nine chimneys on the plateau, smoking. Someone’s arguing with a goat."
    ],
    [
     "*",
@@ -3245,7 +3252,7 @@
    ],
    [
     "*",
-    "11 The store. The till lamp. Caitlyn’s writing. She stops, and laughs at something she’s put, and writes it again bigger."
+    "11 The store. The till lamp. Caitlyn’s writing. She stops, and laughs at something she’s put, and writes it again bigger. | pose: caitlyn hold (pencil)"
    ],
    [
     "*",
@@ -3362,7 +3369,7 @@
    ],
    [
     "*",
-    "6 In play: sit down. Drink it. | wait: play"
+    "6 In play: sit down. Drink it. | pose: you hold (cup) | wait: play"
    ],
    [
     "*",
@@ -3375,7 +3382,7 @@
   "rows": [
    [
     "*",
-    "1 cam: your gate, by day. June’s walked up. She’s left the truck at the bottom. She’s got one letter, and she’s holding it by the edges. | mus: Valley, one hand | light: day | wait: 1.8"
+    "1 cam: your gate, by day. June’s walked up. She’s left the truck at the bottom. She’s got one letter, and she’s holding it by the edges. | pose: june hold (letter) | mus: Valley, one hand | light: day | wait: 1.8"
    ],
    [
     "l",
@@ -3393,7 +3400,8 @@
     "june",
     "neutral",
     "You don’t put a thing like that in a box. (She holds it out.) I’ll be by the gate. I’ll not be listening.",
-    null
+    null,
+    "give (letter)"
    ],
    [
     "?",
@@ -3404,7 +3412,8 @@
     "june",
     "neutral",
     "I’d have brought a bill in the truck. (She holds it out.) I’ll be by the gate. I’ll not be listening.",
-    null
+    null,
+    "give (letter)"
    ],
    [
     "*",

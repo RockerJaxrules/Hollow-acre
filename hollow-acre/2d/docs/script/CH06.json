@@ -40,7 +40,7 @@
    ],
    [
     "*",
-    "You sit on the crate. She coils. She runs out of rope. | wait: 2.4"
+    "You sit on the crate. She coils. She runs out of rope. | pose: nan hold (rope) | wait: 2.4"
    ],
    [
     "l",
@@ -150,11 +150,12 @@
     "finn",
     "laughing",
     "(He’s a hundred foot off down the shore, holding the end in his teeth.) IS IT DONE?",
-    null
+    null,
+    "hold (rope)"
    ],
    [
     "*",
-    "She takes it. She shuts her eyes and lets the whole of it run through her hand. At sixty foot she stops. | wait: 1.8"
+    "She takes it. She shuts her eyes and lets the whole of it run through her hand. At sixty foot she stops. | pose: nan hold (rope) | wait: 1.8"
    ],
    [
     "l",
@@ -249,7 +250,7 @@
    ],
    [
     "*",
-    "Afterwards she bolts the hatch. She puts the ladder up, and she sits on it, with her knitting, under the lamp. | wait: 1.4"
+    "Afterwards she bolts the hatch. She puts the ladder up, and she sits on it, with her knitting, under the lamp. | pose: nan hold (knitting) | wait: 1.4"
    ],
    [
     "l",
@@ -539,8 +540,9 @@
     "l",
     "hale",
     "neutral",
-    "I used to think how brave. (He’s touching the page with one finger, at the edge, where there’s no writing.) I used to say good night to her.",
-    null
+    "I used to think how brave. (He’s holding the page by its edge, at the edge, where there’s no writing.) I used to say good night to her.",
+    null,
+    "hold (page)"
    ],
    [
     "?",
@@ -673,7 +675,7 @@
    ],
    [
     "*",
-    "She takes an apple off the box, and cores it in one go, and hands you half. She doesn’t make a joke. She’s thinking of one. | wait: 1.4"
+    "She takes an apple off the box, and cores it in one go, and hands you half. She doesn’t make a joke. She’s thinking of one. | pose: orla give (apple) | wait: 1.4"
    ],
    [
     "l",
@@ -2516,7 +2518,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the dock. Otto’s bench has its back to the water. He’s got a line out over his shoulder. | mus: Valley | light: day | wait: 1.0"
+    "1 cam: the dock. Otto’s bench has its back to the water. He’s got a line out over his shoulder. | pose: otto hold (rod) | mus: Valley | light: day | wait: 1.0"
    ],
    [
     "l",
@@ -2563,7 +2565,7 @@
    ],
    [
     "*",
-    "2 pose: you pick it up. The water swings, and settles. Your own face in it, and the sky. | sfx: the wind dropping | wait: 1.8"
+    "2 pose: you hold (bucket). The water swings, and settles. Your own face in it, and the sky. | sfx: the wind dropping | wait: 1.8"
    ],
    [
     "*",
@@ -2607,7 +2609,8 @@
     "otto",
     "neutral",
     "He’d come by after, every year. Soaked. He’d say, ‘Nothing biting.’ (He takes the bucket off you.) He never took a hook.",
-    null
+    null,
+    "hold (bucket)"
    ]
   ]
  },
@@ -2627,7 +2630,7 @@
    ],
    [
     "*",
-    "2 pose: he gathers it on the rod: a slow orange drop, like honey. He puts the other end in your hands. | wait: 1.4"
+    "2 pose: gideon hold (glass rod). There’s a slow orange drop on the end of it, like honey. He gives you the other end. | wait: 1.4"
    ],
    [
     "l",
@@ -2664,7 +2667,7 @@
    ],
    [
     "*",
-    "4 He cracks it off. He wipes it with his sleeve. He holds it up to the door to look for faults. | sfx: a small clean note | wait: 1.6"
+    "4 He cracks it off. He wipes it with his sleeve. He holds it up to the door to look for faults. | pose: gideon raise (glass) | sfx: a small clean note | wait: 1.6"
    ],
    [
     "*",
@@ -2791,7 +2794,7 @@
   "rows": [
    [
     "*",
-    "1 cam: straight down. The steeple beside the boat, going down and down. The hole in the slates. Your hand, the lamp, the line. | mus: Wind | light: dusk | wait: 1.4"
+    "1 cam: straight down. The steeple beside the boat, going down and down. The hole in the slates. The lamp, on its line. | mus: Wind | light: dusk | wait: 1.4"
    ],
    [
     "?",
@@ -2817,7 +2820,7 @@
    ],
    [
     "*",
-    "2 pose: the lamp goes in. It doesn’t go out. It gets smaller, and greener, and it lights a ring of water, and then a ring of slates. | sfx: line running over wood | wait: 2.4"
+    "2 pose: you hold (line). The lamp goes in. It doesn’t go out. It gets smaller, and greener, and it lights a ring of water, and then a ring of slates. | sfx: line running over wood | wait: 2.4"
    ],
    [
     "*",
@@ -2860,7 +2863,7 @@
    ],
    [
     "*",
-    "2 pose: Nan stops, with the blades out of the water. They drip. In the water, nobody. No boat at all. | wait: 2.2"
+    "2 pose: nan hold (oars). The blades are out of the water. They drip. In the water, nobody. No boat at all. | wait: 2.2"
    ],
    [
     "l",
@@ -2964,7 +2967,8 @@
     "nan",
     "neutral",
     "Well. (She picks up her lantern.) It was a good lamp.",
-    null
+    null,
+    "hold (lantern)"
    ],
    [
     "*",
@@ -2995,7 +2999,7 @@
    ],
    [
     "*",
-    "2 pose: otto works round the lid. It comes back in a long bright curl. | sfx: tin | wait: 1.8"
+    "2 pose: otto hold (tin). He works round the lid. It comes back in a long bright curl. | sfx: tin | wait: 1.8"
    ],
    [
     "*",
@@ -3053,7 +3057,7 @@
     "l",
     "nan",
     "neutral",
-    "Hollow, Hale, Thorne. (She’s counting it along her fingers.) Eighty-three. Eighty-three was us. It’d have been a Pike.",
+    "Hollow, Hale, Thorne. (She’s counting under her breath.) Eighty-three. Eighty-three was us. It’d have been a Pike.",
     null
    ],
    [
@@ -3143,7 +3147,7 @@
    ],
    [
     "*",
-    "2 He writes twelve lines. He doesn’t hurry. Tobias comes down three stairs, looks, and goes back up on tiptoe. | wait: 1.8"
+    "2 He writes twelve lines. He doesn’t hurry. Tobias comes down three stairs, looks, and goes back up on tiptoe. | pose: everett hold (pencil) | wait: 1.8"
    ],
    [
     "l",
