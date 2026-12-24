@@ -14,7 +14,7 @@
    - The icons: the battery is a battery (a cylinder, the terminal nub, a band, a plus); the hood is a hood round a lantern. ====== */
 // ---------------------------------------------------------------- the flashlight, front and back
 // (knurling is two ring lines across the barrel: a pixel checker reads as dither)
-{const _fc=liFlashCanvas;liFlashCanvas=function(dir,lit){if(dir!=='S'&&dir!=='N')return _fc(dir,lit);const sk=liSkin();const key='365d'+dir+(lit?'L':'D')+sk[2];if(LI_FC[key])return LI_FC[key];
+{const _fc=liFlashCanvas;liFlashCanvas=function(dir,lit){if(dir!=='S'&&dir!=='N')return _fc(dir,lit);const own=LI_OWNFIST,sk=liSkin();const key='365d'+dir+(lit?'L':'D')+sk[2]+(own?'o':'');if(LI_FC[key])return LI_FC[key];
   const pal=LI_FPAL[lit?'lit':'dark'];
   const R=dir==='S'?
     // the fist on top, the barrel running down out of it toward us, two rings, the chrome head flaring, the lens ellipse at the bottom
@@ -22,10 +22,12 @@
     // the bezel at the tip (its rim lit by the beam leaving it), the barrel angled up the screen and out past your hip (so the beam
     // leaves it clear of your head), two rings, your fist round it, the tail cap nearest us
     [lit?'.....kLWLk.':'...........','....kcCCCk.','.....kcHbk.','.....kHbk..','....kcHk...','....kHbk...','...kcHk....','...kHbk....','..KKKKK....','.K33332K...','.K22221K...','.K11100K...','..KKKKK....','..kcHk.....','...kk......'];
+  // held in the player's own drawn fist (LI_OWNFIST): no fist here, only the barrel that runs through it
+  if(own){if(dir==='S')R.splice(0,5);else R.splice(8,5,'...kcHk....','..kHbk.....','..kHbk.....','..kcHk.....','..kHbk.....');}
   const W=R[0].length,H=R.length;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const map={k:'#0c0c10',K:'#1a0a0a',C:pal.C,c:pal.c,L:pal.L,W:lit?pal.W:pal.L,H:pal.H,B:pal.B,b:pal.b,'0':sk[0],'1':sk[1],'2':sk[2],'3':sk[3]};
   R.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;g.fillStyle=map[ch];g.fillRect(i,j,1,1);}});
-  return LI_FC[key]=dir==='S'?{c,ax:3,ay:2,lx:3,ly:9.5}:{c,ax:4,ay:10,lx:7,ly:.5};};}
+  return LI_FC[key]=dir==='S'?own?{c,ax:3,ay:1,lx:3,ly:4.5}:{c,ax:3,ay:2,lx:3,ly:9.5}:{c,ax:4,ay:10,lx:7,ly:.5};};}
 // from the side its knurling is a ring too (its pixels alternated)
 LI_FLASH.E.rows=['.....s...kkk','kkkkkkkkkcLk','kHHHHHcHkCWk','kbbbbbHbkcWk','kkkkkkkkkcLk','.........kkk'];
 // the beam: bright from the lens itself, so it has a source you can see; facing away it leaves the bezel at the torch's tip, and

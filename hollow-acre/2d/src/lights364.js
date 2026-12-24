@@ -78,11 +78,13 @@ const LI_FLASH={
   N:{rows:['.kkk.','kcCck','kbBbk','kbBbk','kbHbk','.kkk.'],ax:2,ay:3,lx:2,ly:0,fist:[0,2]}};
 const LI_FC={};
 function liSkin(){const L=(S.look||{});const sk=/^#[0-9a-f]{6}$/i.test(L.skin||'')?L.skin:'#e8b48c';const mx=(a,b,u)=>m4mix(a,b,u);return [mx(sk,'#2a0e18',.62),mx(sk,'#3a1424',.3),sk,mx(sk,'#fff0d0',.28)];}
-function liFlashCanvas(dir,lit){const sk=liSkin();const key=dir+(lit?'L':'D')+sk[2];if(LI_FC[key])return LI_FC[key];
+let LI_OWNFIST=false;   // (true while the player's own drawn hand holds it: sh1.js puts the real fist over it, so none is painted on)
+function liFlashCanvas(dir,lit){const sk=liSkin();const own=LI_OWNFIST;const key=dir+(lit?'L':'D')+sk[2]+(own?'o':'');if(LI_FC[key])return LI_FC[key];
   const D=dir==='W'?LI_FLASH.E:LI_FLASH[dir]||LI_FLASH.S;const pal=LI_FPAL[lit?'lit':'dark'];const c=liGrid(D.rows,pal,dir==='W');const g=c.getContext('2d');
   const P=(x,y,i)=>{g.fillStyle=i<0?'#1a0a0a':sk[i];g.fillRect(dir==='W'?c.width-1-x:x,y,1,1);};
   // the fist: knuckles lit on top, the thumb along the body, the fingers' shadow under it
   const [fx,fy]=D.fist;
+  if(own){}else
   if(dir==='E'||dir==='W'){for(let x=1;x<4;x++)P(fx+x,fy-1,-1);P(fx,fy,-1);P(fx+1,fy,3);P(fx+2,fy,2);P(fx+3,fy,3);P(fx+4,fy,-1);
     P(fx,fy+1,-1);P(fx+1,fy+1,2);P(fx+2,fy+1,1);P(fx+3,fy+1,2);P(fx+4,fy+1,-1);P(fx,fy+2,-1);P(fx+1,fy+2,1);P(fx+2,fy+2,0);P(fx+3,fy+2,1);P(fx+4,fy+2,-1);for(let x=1;x<4;x++)P(fx+x,fy+3,-1);}
   else if(dir==='S'){// seen from the front: the fist above and behind the lens, knuckles toward you
