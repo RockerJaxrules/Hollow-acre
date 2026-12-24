@@ -14,6 +14,9 @@
                                               PROPOSAL on the same frame (the box without its face square, the bust
                                               standing on its top edge). The frames need still_<name>.png and stills.json
                                               in the folder: screenshots of the running game, taken once, never rebuilt
+    python3 -I bust.py drills <folder>        the three drills (bust_d.py: hair, hands, cloth) on ONE picture beside today's
+                                              portrait and round 1's bust (drills.png); check composes them, prints the hair
+                                              drill's numbers beside the reference's and rebuilds the picture byte for byte
     python3 -I bust.py view <id> <look> <out.png> [scale] [pose|-] [x0 y0 x1 y1]     one bust, or a crop of it
 """
 import os, sys
@@ -69,17 +72,23 @@ def compose(pid, look='neutral', pose=None, parts=None):
       a grid part  {'name', 'form', 'grid': (x0, y0, rows)}: letters typed whole, '.' empty
       'over': a list of letters: the part only recolours pixels that already hold one of them, and leaves their form
               alone (a shade lies on its own material, never on a line or a neighbour)
+      'on':   a list of part names: with 'over' or 'map', only pixels that one of those parts painted (one lock's
+              light never spills onto the next lock)
+      'map':  {letter: letter}: the part recolours the pixels in its runs by that table (a lock's end turns from the
+              blonde's steps to the pink's, each lock at its own height)
       'edge': False: the part draws no line of its own (glasses, an eye, a mouth)
+      'group', 'inline': against a form of the same group the line takes the part's 'inline' letter (one lock over
+              another: the hair's own dark, not the figure's line)
     THE LINE between forms is not typed: after the last part, a pixel takes the line's letter when a 4-neighbour is empty
     (the cell's bottom row is a cut, not an edge), or belongs to another form painted before it (the form on top carries
     the line on its own edge). Parts of one form never draw a line between them. Lines inside a form (locks, folds,
     fingers) are typed"""
+    plist = list(parts if parts is not None else BF.parts(pid, look, pose))
     c = np.full((CH, CW), '.', dtype='<U1')
     form = np.full((CH, CW), '', dtype=object)
-    z = np.zeros((CH, CW), int)
-    edge = np.ones((CH, CW), bool)
-    for k, part in enumerate(parts if parts is not None else BF.parts(pid, look, pose)):
-        over = part.get('over')
+    own = np.full((CH, CW), -1, int)
+    for k, part in enumerate(plist):
+        over, on, table = part.get('over'), part.get('on'), part.get('map')
         if 'grid' in part:
             x0, y0, rows = part['grid']
             rows = [r.split('|')[0].strip() for r in rows.strip('\n').split('\n')]
@@ -92,29 +101,40 @@ def compose(pid, look='neutral', pose=None, parts=None):
             for y, rr in parse_runs(part['runs']).items():
                 for a, b, letter in rr:
                     for x in range(a, b + 1):
-                        px[(x, y)] = letter or part['fill']
+                        px[(x, y)] = letter or part.get('fill')
         for (x, y), ch in px.items():
             if not (0 <= x < CW and 0 <= y < CH):
                 raise ValueError('%s: %d,%d off the cell' % (part['name'], x, y))
-            if over is not None:
-                if c[y, x] in over:
+            if over is not None or table is not None or on is not None:
+                if on is not None and (own[y, x] < 0 or plist[own[y, x]]['name'] not in on):
+                    continue
+                if table is not None:
+                    if c[y, x] in table:
+                        c[y, x] = table[c[y, x]]
+                elif over is None or c[y, x] in over:
                     c[y, x] = ch
                 continue
             c[y, x] = ch
             form[y, x] = part['form']
-            z[y, x] = k + 1
-            edge[y, x] = part.get('edge', True)
+            own[y, x] = k
     out = c.copy()
     for y in range(CH):
         for x in range(CW):
-            if c[y, x] == '.' or not edge[y, x]:
+            if c[y, x] == '.' or not plist[own[y, x]].get('edge', True):
                 continue
+            me = plist[own[y, x]]
             for u, v in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
                 if v >= CH:
                     continue
-                if not (0 <= u < CW and 0 <= v) or c[v, u] == '.' or (form[v, u] != form[y, x] and z[v, u] < z[y, x]):
+                if not (0 <= u < CW and 0 <= v) or c[v, u] == '.':
                     out[y, x] = BF.LINE
                     break
+                if form[v, u] != form[y, x] and own[v, u] < own[y, x]:
+                    other = plist[own[v, u]]
+                    same = me.get('group') and me.get('group') == other.get('group')
+                    out[y, x] = me.get('inline', BF.LINE) if same else BF.LINE
+                    if not same:
+                        break
     return out
 
 
@@ -361,10 +381,102 @@ def check(judge_dir=JUDGE):
     return bad
 
 
+# ---- the drills (bust_d.py) ---------------------------------------------------------------------------------------------
+DRILL_FOLDER = 'port_c_drills'
+DRILL_CROP = {'hair': (0, 0, 128, 172), 'hands': (4, 36, 116, 200), 'cloth': (26, 68, 102, 180)}     # x0, y0, x1, y1
+
+
+def drill(name):
+    import bust_d as BD
+    return render(compose('mae', parts=BD.DRILLS[name]), BD.palette())
+
+
+def drills(out, quiet=False):
+    """ONE picture: the three drills (hair; the hands on their whole arms; cloth) beside today's portrait of her and
+    round 1's bust, large and at 1x"""
+    from PIL import ImageDraw
+    os.makedirs(out, exist_ok=True)
+    cut = lambda a, n: a[DRILL_CROP[n][1]:DRILL_CROP[n][3], DRILL_CROP[n][0]:DRILL_CROP[n][2]]
+    ds = {n: cut(drill(n), n) for n in ('hair', 'hands', 'cloth')}
+    td = today('mae', 'neutral')
+    r1 = bust('mae', 'neutral')
+    big = [up(ds['hair'], 3, SHEET), up(ds['hands'], 3, SHEET), up(ds['cloth'], 3, SHEET), up(td, 3, SHEET), up(r1, 3, SHEET)]
+    labs = ['DRILL 1 hair (3x)', 'DRILL 2 hands, on their arms (3x)', 'DRILL 3 cloth (3x)', "today's portrait (3x)",
+            'round 1 (3x)']
+    top = row(big, labs)
+    small = row([up(ds['hair'], 1, SHEET), up(ds['hands'], 1, SHEET), up(ds['cloth'], 1, SHEET), up(td, 1, SHEET), up(r1, 1, SHEET)],
+                ['hair 1x', 'hands and arms', 'cloth', 'today', 'round 1'])
+    im = Image.new('RGBA', (max(top.width, small.width), top.height + small.height), SHEET)
+    im.alpha_composite(top, (0, 0))
+    im.alpha_composite(small, (0, top.height))
+    im.save(os.path.join(out, 'drills.png'))
+    if not quiet:
+        print('wrote', os.path.join(out, 'drills.png'), im.size)
+
+
+def drill_measures():
+    """the hair drill's own numbers, the ones counted on the reference"""
+    import bust_d as BD
+    c = compose('mae', parts=BD.DRILLS['hair'])
+    blonde = np.isin(c, list('ABCDEF'))
+    share = {L: int(round(100 * (c == L).sum() / blonde.sum())) for L in 'ABCDEF'}
+    seen = np.zeros(c.shape, bool)
+    pieces = []
+    for y, x in zip(*np.nonzero(c == 'F')):
+        if seen[y, x]:
+            continue
+        st, n = [(x, y)], 0
+        seen[y, x] = True
+        while st:
+            u, v = st.pop()
+            n += 1
+            for a, b in ((u + 1, v), (u - 1, v), (u, v + 1), (u, v - 1)):
+                if 0 <= a < CW and 0 <= b < CH and c[b, a] == 'F' and not seen[b, a]:
+                    seen[b, a] = True
+                    st.append((a, b))
+        pieces.append(n)
+    locks = [q['name'] for q in BD.DRILLS['hair'] if q.get('group') == 'hair' and 'runs' in q and 'on' not in q]
+    return dict(locks=locks, share=share, shine=sorted(pieces, reverse=True),
+                pink=int(np.isin(c, list('rstuvh')).sum()), hair=int(np.isin(c, list('ABCDEFrstuvh')).sum()))
+
+
+def check_drills(judge_dir=JUDGE):
+    import tempfile, filecmp
+    import bust_d as BD
+    bad = 0
+    pal = BD.palette()
+    for n, parts in BD.DRILLS.items():
+        c = compose('mae', parts=parts)
+        miss = sorted(str(q) for q in set(np.unique(c)) - set(pal) - {'.'})
+        if miss:
+            print('drill', n, 'letters with no colour', miss)
+            bad += 1
+    m = drill_measures()
+    print('hair drill: %d locks typed (%s); the blonde by step %s; the shine %d pieces of %s px; pink %d of %d hair px' % (
+        len(m['locks']), ' '.join(m['locks']), ' '.join('%s %d%%' % kv for kv in m['share'].items()), len(m['shine']),
+        m['shine'], m['pink'], m['hair']))
+    for k, v in BD.MEASURED.items():
+        print('   %-12s the drill %-40s the reference %s' % (k, v[0], v[1]))
+    have = os.path.join(judge_dir, DRILL_FOLDER)
+    with tempfile.TemporaryDirectory() as tmp:
+        drills(tmp, quiet=True)
+        if not os.path.isdir(have):
+            print('rebuilt drills.png; no %s to compare with' % have)
+        else:
+            same = filecmp.cmp(os.path.join(tmp, 'drills.png'), os.path.join(have, 'drills.png'), shallow=False)
+            print('%s: drills.png rebuilt, %s' % (DRILL_FOLDER, 'the same byte for byte' if same else 'DIFFERENT'))
+            bad += not same
+    print('drills check:', 'clean' if not bad else '%d problems' % bad)
+    return bad
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'check'
     if cmd == 'check':
-        sys.exit(1 if check(sys.argv[2] if len(sys.argv) > 2 else JUDGE) else 0)
+        jd = sys.argv[2] if len(sys.argv) > 2 else JUDGE
+        sys.exit(1 if check(jd) + check_drills(jd) else 0)
+    elif cmd == 'drills':
+        drills(sys.argv[2])
     elif cmd == 'judge':
         judge(sys.argv[2], sys.argv[3])
     elif cmd == 'view':

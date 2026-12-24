@@ -285,3 +285,18 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   light and the shade stay quiet and the drawing is where they meet. WINNER: shingle for bushes (two sizes, big ones on the rim), rosette for the
   oak (whorls break up a crown 150 px wide). Dash went to wool. Verdict: it worked. Oak 7 / 7 (6.5 / 6 before)
   against a best hidden tree of 7.5 / 7.5, bushes 6.5 / 6.5 (6 / 5.5 before).
+- **26, b1** (P2, the typed chat busts, after Caitlyn's round 1: the bust 4 and 4.5 against today's 5 and 5.5 and
+  hidden busts at 8 to 8.5; hair 3.5, hands 3 to 3.5, top 3.5 to 4: the gap is form, not finish): three studies typed
+  before round 2 is drawn (`tools/art2x/reset/bust_d.py`; `bust.py drills <folder>` writes ONE picture, the drills
+  beside today's portrait and round 1's bust, `check` composes them, prints the hair drill's numbers beside the
+  reference's and rebuilds the picture byte for byte). Passes when the coordinator believes each beside the reference
+  at 1x; then round 2 from a new outline (pose C). Measured first: LESSONS "P2 bust drills d1, measured first" (the
+  reference's locks, their ends, the one broken band of shine, its hands and its folds). HAIR: the blonde head, no
+  face: a dome and eight overlapping locks that bend twice and end in points, one band of shine in five pieces, a
+  deeper blonde, the pink each lock's own end with a border of teeth. HANDS: the two of pose C on their WHOLE ARMS
+  (OWNER_QUEUE 87): the near arm from shoulder to an elbow at chest height and up to the hand at her glasses' corner;
+  the far arm in one form down to the thumb in her pocket. CLOTH: the tank top on a ribcage, planes in five steps,
+  nine wedge folds from six points of tension, a 1 px lit rim. Verdict (the coordinator's own look, no score): "the jump I
+  wanted: the hair has form, the arm is an arm"; round 2 is drawn from them, with the blonde lighter (it went mustard),
+  two more fringe locks, the chest's light a step down (leather), one long fold and two wedges at the belt, the far
+  hand's fingers cut by the pocket's edge.

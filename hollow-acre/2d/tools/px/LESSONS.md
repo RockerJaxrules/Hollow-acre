@@ -2888,6 +2888,79 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   for writing, and empties it, before it reads it. My log script did that to the working LESSONS.md, which every stream
   shares: I restored it from HEAD at once, but any lines another stream had typed and not yet committed were gone. On a
   shared file read into a variable first, check its length, then write; and commit your own hunks soon after typing them.
+- [P2 busts typed r1 critics, the bust 4 and 4.5 against today's 5 and 5.5 (hidden busts 8 to 8.5); NOT IN; the new
+  FORMAT in the talk box preferred by both and DECIDED] **The gap was form, not finish**: face 5, glasses 5 to 5.5, the
+  line 5, but hair 3.5, top 3.5 to 4, hands 3 to 3.5. Typing every pixel is not enough: long straight ribbons with a
+  line between them are still strips, three lines on a mitten are still bars, a lit patch on a flat top is still a
+  rectangle. Drill the three forms on their own, measured against the reference, before the next outline.
+- [P2 busts typed r1 critics] **Hair: straight parallel strips and lines running along the outline read as flat**
+  **[repeated: P2 drill hair r6 "a filled mass with marks laid on top"]**; a tall crown over a bare forehead; the pink
+  reached by crossbars and on one side. **Hands need thumbs and grouped fingers; three deep-red lines are three red
+  bars. Folds are tapered wedges from a point of tension; rectangles and dashes are not cloth.**
+- [P2 busts typed r1 critics] **The lids must stand clear of the frame** (skin between the lash and the top bar); the
+  face wants planes under the brow, beside the nose and under the cheek, not three pale patches; a neutral face must
+  already be friendly, the lifted corner of the mouth JOINED to its line; neutral and warm must differ enough to read
+  at 1x. **A pose that leads the eye to the face beats a clear silhouette**: both critics chose C, her hand at her
+  glasses, over B, my pick.
+- [P2 busts typed r1 critics] **In the talk box a bust stands at the box's outer edge, away from the people in the
+  scene, and takes about half of the scene's light**: at full brightness she was brighter than the rain, and at the
+  left of the box she covered a mourner. Under the moon grade the blonde went grey and the pink sank into the black
+  top: a night bust needs its hair kept warm and its pink a step off the top.
+- [P2 bust drills d1, measured first] The reference's hair, hands and cloth counted at native size (Iris, Lucia, Lynn;
+  Lucia's, Iris's and Catherine's hands; Zaria's dark top, Lucia's jacket; STUDY AND MEASURE ONLY):
+
+  | what | the reference | the drill |
+  |---|---|---|
+  | big locks | 6-9, unequal, 8-22 px wide, S-curved | 8 and a wisp over a dome, 6-19 px, the long ones bending twice |
+  | how they end | a point of 1-2 px after 8-15 rows of taper; some flicked | 10 points of 1-2 px after 8-25 rows; one flicks out, three curl in |
+  | overlap | a near lock lies over the next; the line thickens to a wedge there | each lock its own form over the one behind, the hair's dark between |
+  | outline | 5-9 points, 2-4 gaps of background | 10 points, 6 gaps |
+  | shine | ONE band across the crown in 4-6 jagged pieces of 8-22 px, lower toward the sides; 2-3 dabs on the lengths | one band in 5 pieces of 10-23 px; a dab on each shoulder's crest |
+  | tones | 5-6 and the line, luma 70 to 226 | 5 and the line between locks, luma 78 to 232 |
+  | hands | 16-28 px; fingers 3-5 px, tapered, a lit top; grouped, the thumb apart; separators short | 28 and 26 px; fingers 3-5 px; short soft lines |
+  | cloth | 3-4 tones over a wide range; the body read from planes; curved wedges from a seam; a thin lit edge | 5 tones; planes, 9 wedges from 6 points; a 1 px rim |
+
+- [P2 bust drills d1, my own notes] **A lock with a line all round it is a rope; a narrow lock striped light, base,
+  shade from top to bottom is a strip** **[repeated: P2 drill hair r1 "clumps ringed by a dark line read as ropes"; r3
+  "tufts ringed by dark lines read as dreads"; P2 busts typed r1 "straight parallel strips"]**: I typed the strips
+  again twice in this drill, once as eight outlined locks and once as 7-12 px locks over two curtains, before the
+  locks got BIG (one of 6-19 px from crown to chest) and BENT (out over the shoulder, in, a point that curls or
+  flicks). What ended the stripes: a lit plane that ENDS in a point instead of running the lock's length, a crest of
+  light that CROSSES the lock where it turns over the shoulder, and shade only where the lock turns under.
+- [P2 bust drills d1, my own notes] **Dyed ends are each lock's own end, its border typed as teeth**: a lock that turns
+  pink at a row is a crossbar, even behind a peach row; pink points in a layer UNDER blonde locks read as an
+  under-layer of pink hair, not as dyed ends. A dye table over typed rows whose upper edge is pink strands reaching
+  6-10 rows up between blonde ones, each lock at its own height, reads as hair running into pink. Check the longest
+  level edge between the two colours (2 px here).
+- [P2 bust drills d1, my own notes] **A sprite's ramp is too close for a bust**: her sprite's blonde base (luma 177) is
+  the reference's LIGHT step (179), so a bust typed in it sat pale beside the reference at 1x whatever its shapes; her
+  black top in the sprite's four steps was a flat black with marks. The bust keeps her hues and takes the reference's
+  range, and the top one more step between base and light so a plane can turn. Look at 1x beside the reference BEFORE
+  judging the shapes.
+- [P2 bust drills d1, my own notes] **Both sides flicking out is a collar**: two outer points that flick out the same
+  way read as a jester's collar at 1x. One flicks out, the other turns in; the longest lock parts in two points of
+  unequal length. In a turned head the far side of the hair is the narrow one (10 px beyond the cheek against 16).
+- [P2 bust drills d1, OWNER_QUEUE 87] **A hand is drilled on its arm**: two loose hands with wrists teach nothing about
+  where the arm goes, and the owner's rule forbids a hand laid on. With her hand at her glasses the wrist is only
+  about 20 px above her shoulder, so the elbow cannot hang at her waist without a forearm of 77 px (round 1's concept
+  C): the upper arm comes FORWARD, is seen short, and the forearm rises in front of it from an elbow at chest height
+  (44 px, a hand and a half). The far arm is ONE form from shoulder to hand: a part line across the elbow reads as a
+  sleeve or a joint drawn on; three pixels of fold inside the elbow are enough.
+- [P2 bust drills d1, my own notes] **Black cloth is read from planes, then folds**: thin marks on a flat black are
+  dashes whatever their shape. Light on top of the chest, shade under it, the far side turning away; then wedges that
+  start at a seam or the belt and end in a point, each with a ridge of half-light beside it. No rim light on the
+  chest's planes (round 1's lesson: two lit ovals with crescents is rubber); the only rim is on the scoop's edge.
+- [P2 bust drills d1, the coordinator's look] **A richer blonde went mustard**: deepening her sprite's blonde toward
+  the reference's range moved it to ochre, and the far side, two steps down, to brown. A LIGHT blonde keeps its base
+  and light pale and less orange, goes near-white in the shine, and keeps ochre for the deep folds; the shaded side is
+  ONE step darker, not two. Range comes from the deep end, not from the base. **Two round lights on a black chest are
+  leather even without a rim**: one step down and broken along the form. One long fold says the arm pulls; a row of
+  three wedges at the belt is teeth, two of unequal size are folds.
+- [P2 bust drills d1, tooling] Planes typed 'on' their own part can be typed two px generous: they are cut to the
+  part, so a lit strip follows a lock's edge without retyping when the edge moves. A 'map' part (a table of letters)
+  dyes a layer without retyping its shading. A part's 'group' and 'inline' give the line between two forms of one
+  material its own dark (the hair's, not the figure's). Round-1 planes are kept to a part with on=[...] when the pose
+  under them changes.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
