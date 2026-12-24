@@ -3907,3 +3907,45 @@ PICK['N'] = [
          back=_put(13, 16, [(_PN_HIT, 0, 0)] + _steps(3, 10, 2, 0) + _steps(2, 12, 3, 0) + _steps(1, 15, 1, 0)),
          front=None, tip=(46, 24), smear=None),   # 7
 ]
+
+# ---- P1 B4 the HOE facing S and N, round 1 of the finished swings (after two concept rounds, reset/concepts_hoe.py). The
+# parked round 1 working versions are kept as HOE_S_R1 and HOE_N_R1. ONE RIGID HOE at one angle in every frame: the
+# locked side-on rest view (_HB27, its W mirror facing S), the plate hung upright under the end of a shallow haft, and
+# the haft on up to her fists at the blade's own angle (2 columns a row); no "7", no smear, no step, no placement.
+#   Facing S (grids_f THRUST_HOE_S: her passed 'strike' and 'ready' poses and 'hoestop'): the haft crosses her apron
+#   from the plate at her front right up into her right fist, both fists side by side on its end. 0 the plate standing
+#   on the ground; 1-3 lifted, the top under her chin with her shoulders up (the haft never crosses her face); 4 coming
+#   down; 5 the bite outside her right boot, the edge a row over the frame's last (the square starts 6 rows further down);
+#   6 the pull, 3 px UP the screen toward her as her arms bend, a trough left where it bit; 7 lifted off, going back.
+#   Facing N (THRUST_HOE_N; the hoe a back part, under her figure): the haft runs out of her right fist beside her
+#   waist, down and right to the plate. 0 the plate beside her right boot; 1-3 lifted, the top with her arm reaching
+#   forward and her shoulders up; 4-5 the chop carried by her body (she drops 6 px, her upper body and head 2 px to her
+#   left), the plate landing inside the square beside her waist, her fist and the haft showing; 6 the pull, 5 px toward
+#   her, still inside the square; 7 going back.
+HOE_S_R1, HOE_N_R1 = HOE['S'], HOE['N']
+_CAPW = """
+o
+o"""
+# (the main part's parts in frame px, the parts over the body, z, the tip: the middle of the plate's edge)
+_HS = {
+    0: ([(_band_w(6), 7, 49), (_HB27_W, 5, 54)], [], 'front', (9, 62)),
+    1: ([(_band_w(6), 7, 45), (_HB27_W, 5, 50)], [], 'front', (9, 58)),
+    2: ([(_band_w(5), 9, 43), (_HB27_W, 7, 47)], [], 'front', (11, 55)),
+    3: ([(_band_w(5), 6, 38), (_HB27_W, 4, 42)], [], 'front', (8, 50)),
+    4: ([(_band_w(4), 11, 46), (_HB27_W, 9, 49)], [], 'front', (13, 57)),
+    5: ([(_band_w(4), 10, 51), (_HB27_W, 8, 54), (_CLS, 4, 58), (_CL, 0, 53)], [], 'front', (12, 62)),
+    6: ([(_band_w(4), 10, 48), (_FUR_W, 7, 58), (_HB27_W, 8, 51), (_CLT_W, 1, 56)], [], 'front', (12, 59)),
+    7: ([(_band_w(6), 7, 48), (_HB27_W, 5, 53)], [], 'front', (9, 61)),
+}
+_HN = {
+    0: ([(_band(4), 34, 46), (_HB27, 36, 49)], [], 'back', (41, 57)),
+    1: ([(_band(4), 35, 41), (_HB27, 37, 44)], [], 'back', (42, 52)),
+    2: ([(_band(4), 35, 38), (_HB27, 37, 41)], [], 'back', (42, 49)),
+    3: ([(_band(7), 30, 30), (_HB27, 38, 36)], [], 'back', (43, 44)),
+    4: ([(_band(7), 30, 33), (_HB27, 38, 39)], [], 'back', (43, 47)),
+    5: ([(_band(2), 33, 39), (_HB27, 31, 40), (_CLS, 40, 45), (_CL, 42, 39)], [], 'back', (36, 48)),
+    6: ([(_band(2), 33, 41), (_FUR, 35, 40), (_HB27, 31, 42), (_CLT, 42, 44)], [], 'back', (36, 50)),
+    7: ([(_band(4), 35, 43), (_HB27, 37, 46)], [], 'back', (42, 54)),
+}
+HOE['S'] = _hoe_side(_HS, {})
+HOE['N'] = _hoe_side(_HN, {})

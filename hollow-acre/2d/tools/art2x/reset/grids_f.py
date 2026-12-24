@@ -6080,3 +6080,104 @@ THRUST_AXE_S = [
 # table of its own before (it swung on the shared THRUST_N); the parked round 3 S body is kept as THRUST_PICK_S_R3
 THRUST_PICK_S = THRUST_AXE_S
 THRUST_PICK_N = THRUST_AXE_N
+
+# ---- P1 B4 the HOE facing S and N, round 1 of the finished swings (after two concept rounds, reset/concepts_hoe.py; OWNER
+# rulings: both hands on the haft, her own limbs, her own passed head in every frame, no step and no placement: she stands
+# where a tap stands her today). The hoe's own body tables. Every part hand-typed in her letters, at the frame's own place
+# less the offset b3a_frame adds (the shoulders' dx, the drop less the rise).
+# Facing S she swings on her own passed two-handed poses, 'strike' (the arms long, the fists low) and 'ready' (the arms
+# bent, the fists at her belly), and one new part for the top of the lift:
+for _n in ('hoestop',):
+    assert _n not in B3A_ARMS_S, _n
+# 3 the top: both elbows bent, the fists side by side at the front of her right collar, her left forearm across her chest;
+# the haft comes up into her right fist from the lower left, over her right cuff
+B3A_ARMS_S['hoestop'] = (13, 37, """
+..ooo.............ooo..
+.oUUTo...........oTTRo.
+.oUTTo...........oTTRo.
+oUUTRooooooooo...oTRQo.
+oUTRo3322o3221oo.oTRQo.
+oUUUo3221o3211o21ooRRo.
+.oQRo2211o2211o2211oQo.
+..oooooooooooooo221oo..
+................ooo....
+""")
+# Facing N (from behind) her left arm reaches forward to the haft (a short sleeve); her right arm is seen whole, never out
+# of her hair: down her side at the rest; bent, the fist at her waist; the elbow out past her bob and the forearm up to the
+# fist beside her shoulder at the top; and forward and down to the fist beside her waist on the bite and the pull
+for _n in ('hoen_l', 'hoen_rh', 'hoen_rm', 'hoen_ru', 'hoen_r5'):
+    assert _n not in B3A_ARMS_N, _n
+B3A_ARMS_N['hoen_l'] = (12, 37, """
+...ooo.
+..oUUTo
+..oUTTo
+.oUTTRo
+.oUTRRo
+.oUUUoo
+.oQRRo.
+..oooo.
+""")
+B3A_ARMS_N['hoen_rh'] = (29, 37, _G.ARM_SR_EASY)       # 0 the rest: her right arm down her side to the fist at her hip
+B3A_ARMS_N['hoen_rm'] = (30, 37, """
+.ooo....
+oTTRo...
+oTTRo...
+oTRRQo..
+.oTRQo..
+.oRRQoo.
+..oQ332o
+..oo322o
+....ooo.
+""")
+B3A_ARMS_N['hoen_ru'] = (30, 37, """
+.ooo........
+oTTRo...ooo.
+oTTRRo.o332o
+.oTRRQoo322o
+..oTRRU221o.
+...oQRQ21o..
+....ooooo...
+""")
+B3A_ARMS_N['hoen_r5'] = (30, 37, """
+.ooo.....
+oTTRo....
+oTTRRo...
+.oTRRooo.
+.oQR332o.
+..oo322o.
+....ooo..
+""")
+_HSG = ('axsgap', 'top')
+THRUST_HOE_S_R1 = THRUST_HOE_S          # the parked round 1 body (tools_f HOE_S_R1's), kept for the record
+THRUST_HOE_S = [
+    dict(legs='stance', arms=[('strike', 'over'), _HSG]),
+    dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[('ready', 'over'), _HSG], hair='lag'),
+    dict(legs='stance', dy=-1, torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[('ready', 'over', -1), _HSG],
+         hair='lag'),
+    dict(legs='stance', dy=-1, torso=[(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)], arms=[('hoestop', 'over'), _HSG],
+         hair='lag'),
+    dict(legs='stance', arms=[('ready', 'over'), _HSG], hair='up'),
+    # 5 the bite: she drops 3 px and tips her shoulders and head a px into it (toward the blade), her eyes on the work
+    dict(legs='crouch3', dy=3, torso=[(0, 5, -1, -1), (5, 12, 0)], arms=[('strike', 'over', -2)], hair='up',
+         head=(0, 1)),
+    dict(legs='crouch2', dy=2, torso=[(0, 5, -1, -1), (5, 12, 0)], arms=[('ready', 'over', -1)], hair='lag',
+         head=(0, 1)),
+    dict(legs='crouch1', dy=1, arms=[('strike', 'over', -2), _HSG]),
+]
+_HNL, _HNG = ('hoen_l', 'over'), ('axngap', 'over')
+THRUST_HOE_N = [
+    dict(legs='stance', arms=[_HNL, _HNG, ('hoen_rh', 'over')]),
+    dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[_HNL, _HNG, ('hoen_rm', 'over')],
+         hair='lag'),
+    dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[_HNL, _HNG, ('hoen_rm', 'over', -3)],
+         hair='lag'),
+    dict(legs='stance', dy=-1, torso=[(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)],
+         arms=[_HNL, _HNG, ('hoen_ru', 'over')]),
+    dict(legs='stance', arms=[_HNL, _HNG, ('hoen_ru', 'over')], hair='lag'),
+    # 5 the bite: she drops, her shoulders and head 2 px to her left together; her right arm forward and down
+    dict(legs='crouch2', dy=2, torso=[(0, 6, -2, -1), (6, 10, -1), (10, 12, 0)],
+         arms=[_HNL, ('axngap', 'over', 1), ('hoen_r5', 'over', -4)], hair='up', head=(0, 1)),
+    dict(legs='crouch2', dy=2, torso=[(0, 6, -2, -1), (6, 10, -1), (10, 12, 0)],
+         arms=[_HNL, ('axngap', 'over', 1), ('hoen_r5', 'over', -2)], hair='lag', head=(0, 1)),
+    dict(legs='crouch1', dy=1, arms=[_HNL, _HNG, ('hoen_rm', 'over')]),
+]
