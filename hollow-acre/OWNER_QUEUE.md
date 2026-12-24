@@ -864,3 +864,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       elsewhere. What it changes: the drawn-on arms of the Supper's toast come out at once; every townsperson gets three poses beside standing, walking and
       sitting (HOLD: a fist before the chest or at the side; RAISE: the arm up; GIVE: the arm out), each with its hand's place; lanterns, mugs, papers,
       books, plates and tools are held only in those.
+  88. THE HENS PASS (creatures round 8). Judged against the other game's own hen, because the rule compares a piece with its own kind: ours 5.5 and 5.5, theirs
+      5.5 and 6, today's 5.5 and 5; both critics would rather have ours in the yard, nothing blocking. Its best small animals (an owl, a duck) are still
+      higher, 7 to 7.5, so the hens come round once more in the last polish. Four small fixes, then they go in behind ?v3=1. Round 7 had lost to today's hen:
+      from now on today's piece is hidden in every critics' folder.
+  89. THE PATTERN FOR REAL ARMS is Gideon (men's group, 0434e624): HOLD, RAISE and GIVE, standing and seated, each as two frames (the person, then the hand
+      alone) so that a scene puts the thing between them. Hanging things get a drawn wire or handle and hang clear of the arm; GIVE facing us is an open
+      hand. Order: Hollis, Hale, Silas, Otto; Caitlyn and Agnes (their sits first, for the Supper), Everett with his notebook, June with the button.
