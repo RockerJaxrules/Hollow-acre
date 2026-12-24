@@ -229,7 +229,8 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   // index lists them on every walking sheet and nothing on any tool sheet
   r=await A.ev(`(()=>{const P=SH.pl,n=m=>{let k=0;for(;m;m>>=1)k+=m&1;return k;},rows={},tools={};for(let r=0;r<29;r++)rows[r]=P.per[''][r]|0;
       for(const t of ['_hoe','_can','_pick','_axe','_rod'])for(let r=12;r<16;r++)tools[t]=(tools[t]|0)+n(P.per[t][r]|0);
-      const walk=Object.keys(SH.spr).filter(k=>/_f$/.test(k)&&!/_(hoe|can|pick|axe|rod)_f$/.test(k)&&!/^pl_tool_/.test(k)),tsh=Object.keys(SH.spr).filter(k=>/_(hoe|can|pick|axe|rod)_f$/.test(k));
+      const HER=k=>/^pl_(base|bottom_trousers|hair_bob|outer_apron|shoes_ridingboots|top_blouse)_/.test(k);   // (her costume's own sheets: garments, hair and hats list their own rows)
+      const walk=Object.keys(SH.spr).filter(k=>HER(k)&&/_f$/.test(k)&&!/_(hoe|can|pick|axe|rod)_f$/.test(k)&&!/^pl_tool_/.test(k)),tsh=Object.keys(SH.spr).filter(k=>HER(k)&&/_(hoe|can|pick|axe|rod)_f$/.test(k));
       const pft=Object.keys(SH.spr).filter(k=>/^pl_tool_/.test(k));
       return {rows,tools,walk:walk.map(k=>[k,JSON.stringify(SH.spr[k].frames)]),tsh:tsh.length,tdraw:tsh.filter(k=>Object.values(SH.spr[k].frames).some(m=>m)).map(k=>k+' '+JSON.stringify(SH.spr[k].frames)),
         pft:pft.map(k=>k+' '+JSON.stringify(SH.spr[k].frames)+' '+SH.spr[k].kind+'/'+SH.spr[k].part+(SH.spr[k].z?' z':''))};})()`);
@@ -299,8 +300,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   {const F=await page(b,'?sh=1&shforce=1');await F.ev(HELP);await F.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));const w=shSampleLook('f');w.it.hair='long';__sh.set(w,'f');})()`);
     const ok2=await F.ev('__sh.ready(true)');const fr=await F.ev(`__sh.frame(IMG[SPR.farmer.src],10,0)`);
     const hair=await F.ev(`(async()=>{await hdNeed([SH.spr.pl_hair_bob_f.src]);const im=HD.img[SH.spr.pl_hair_bob_f.src];const c=document.createElement('canvas');c.width=48;c.height=64;c.getContext('2d').drawImage(im,0,10*64,48,64,0,0,48,64);return Array.from(c.getContext('2d').getImageData(0,0,48,64).data);})()`);
-    const tr=truth(10,0).slice();for(let i=0;i<hair.length;i+=4)if(hair[i+3])tr[i]=tr[i+1]=tr[i+2]=tr[i+3]=0;
-    ok('shforce: a look with a layer missing draws the reset frames without it (her idle S without the hair, 0 px)',ok2&&cmp(fr,tr)===0,{ready:ok2,diff:cmp(fr,tr)});
+    // (outside her hair the lock's pixels; under it her bald head, neck and shoulders whole: no pixel lost inside her head's row span)
+    const tr=truth(10,0).slice(),f2=fr.slice();let under=0,holes=0;for(let i=0;i<hair.length;i+=4)if(hair[i+3]){if(fr[i+3])under++;tr[i]=tr[i+1]=tr[i+2]=tr[i+3]=0;f2[i]=f2[i+1]=f2[i+2]=f2[i+3]=0;}
+    for(let y=16;y<38;y++){const xs=[];for(let x=0;x<48;x++)if(fr[(y*48+x)*4+3])xs.push(x);if(xs.length&&y<34)holes+=xs[xs.length-1]-xs[0]+1-xs.length;}
+    ok('shforce: a look with a layer missing draws the reset frames without it (her idle S without the hair: the lock\'s pixels outside it, 0 px; her bald head whole under it)',ok2&&cmp(f2,tr)===0&&under>100&&holes===0,{ready:ok2,diff:cmp(f2,tr),under,holes});
     ok('shforce: no page errors',F.errs.length===0,F.errs);await F.ctx.close();}
   // the anchors, the HUD face, the sprite's fear face
   await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');})()`);await A.ev('__sh.ready(true)');await W(1200);
@@ -661,7 +664,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     const LAY=['pl_base','pl_bottom_trousers','pl_hair_bob','pl_outer_apron','pl_shoes_ridingboots','pl_top_blouse'];
     const WALK=[...LAY.map(n=>n+'_f.png'),...KINDS.flatMap(k=>[...LAY.map(n=>`${n}_${k}_f.png`),...TPARTS(k).map(p=>`pl_tool_${k}_${p}_f.png`)])].sort().join(),NS=6+6*KINDS.length+NPF;
     const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).sort();
-    let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/_(hoe|can|pick|axe|rod)_f$/.test(n)).length,copies:SH.tc.size};})()`);
+    let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/^pl_(base|bottom_trousers|hair_bob|outer_apron|shoes_ridingboots|top_blouse)_(hoe|can|pick|axe|rod)_f$/.test(n)).length,copies:SH.tc.size};})()`);
     ok(`memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, and for each per-frame tool, ${KINDS.join(' and ')}, its 6 sheets and its per-frame sheets, ${NPF} in all with the axe's bite; none of her ${30-6*KINDS.length} empty tool sheets), the per-frame sheets copied once (${NPF})`,
       r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=(6*1856+(6*KINDS.length+NPF)*256)*432*4&&r.copies===NPF,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),held:r.held,copies:r.copies});
     // once no compose has read them for 3 s they are let go; her look still draws, and the HUD face is read back from the installed sheet

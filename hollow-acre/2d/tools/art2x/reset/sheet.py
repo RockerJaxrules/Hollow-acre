@@ -1193,6 +1193,11 @@ def write(outdir, b, install=False):
         names.append(n)
     tools = {t: {'letters': tlet[t], 'tip': tips.get(t, {}), 'staging': tool_staging(T, t[1:])} for t in tlet}
     json.dump(body_json(b, letters, table, tools), open(os.path.join(outdir, 'body_%s.json' % b), 'w'), separators=(',', ':'))
+    if install and b == 'f':
+        # P1 B5 in motion: her garments' sheets, and her own costume's pieces made whole under them (garment_motion.py; her
+        # locked frames stay 0 px)
+        import garment_motion
+        names += garment_motion.overlay(outdir)
     return names
 
 
