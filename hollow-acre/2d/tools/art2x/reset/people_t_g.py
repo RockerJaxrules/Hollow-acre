@@ -4444,3 +4444,942 @@ FINN_ARM_T_N = R("""
 52 30 oo432oo
 53 31 oooo
 """)
+GIDEON_P_HOLD_S = R("""
+33 8 oooooo
+34 6 oqqqnnnn
+35 5 oqqqnnnnn
+36 4 oqqqnnnnnm
+37 4 oqqnnnnnmm
+38 3 oqqnnnnnmmo
+39 3 oqqnnnnmmo
+40 3 oqnnnnnmmooooooo
+41 3 ollllllllo444332o
+42 3 o44433333o433322o
+43 3 o443333334322222o
+44 3 o433333333443322o
+45 4 o33333322433221o
+46 4 oo2222222ooooo
+47 6 ooooooo
+""")
+GIDEON_P_LIFT_S = R("""
+27 3 oooooo
+28 2 o444332o
+29 2 o433322o
+30 2 o322222o
+31 2 o443322o
+32 2 o433221o
+33 3 o4332ooooo
+34 3 o4332oqqnnn
+35 3 o43332oqnnn
+36 2 o433332onnnn
+37 2 o433322onnnm
+38 2 o433322onnmo
+39 2 o443322onmmo
+40 2 o433322lmmo
+41 2 o43322llmo
+42 3 o3221llo
+43 4 oooooo
+""")
+GIDEON_P_RAISE_S = R("""
+16 4 oooooo
+17 3 o444332o
+18 3 o433322o
+19 3 o322222o
+20 3 o443322o
+21 3 o433221o
+22 4 o4332o
+23 3 o43332o
+24 2 o433332o
+25 2 o433332o
+26 2 o433322o
+27 1 ollllllllo
+28 1 oqqnnnnnmo
+29 1 oqqnnnnnnmo
+30 1 oqqnnnnnnnmo
+31 2 oqqnnnnnnnnm
+32 3 oqnnnnnnnnnm
+33 4 ooqnnnnnnnnm
+34 6 oonnnnnnnm
+35 8 oommnnnn
+36 10 oomm
+37 12 oo
+""")
+GIDEON_P_GIVE_S = R("""
+33 8 oooooo
+34 6 oqqqnnnn
+35 5 oqqqnnnnn
+36 4 oqqqnnnnnm
+37 4 oqqnnnnnmm
+38 3 oqqnnnnnmmo
+39 3 oqqnnnnnmmo
+40 4 oqnnnnnnmmo
+41 4 ollllllllo
+42 5 o44333322oo
+43 5 o443333332oo
+44 6 o4433333332oo
+45 7 oo44333334432o
+46 9 oo44334444332o
+47 11 oo4444443322o
+48 13 oo33332221o
+49 15 oooooooo
+""")
+GIDEON_P_HOLD_E = R("""
+33 18 oooooo
+34 16 ooqqnnnoo
+35 15 oqqqnnnnmo
+36 15 oqqqnnnnmmo
+37 15 oqqnnnnnmmo
+38 15 oqqnnnnnmmo
+39 15 oqqnnnnnmmo
+40 15 oqqnnnnnmmo 29 oooooo
+41 15 olllllllllooo444332o
+42 16 o44433333333o433322o
+43 16 o443333333334322222o
+44 16 o433333333333443322o
+45 17 o33333322222433221o
+46 18 oo222222222oooooo
+47 20 oooooooo
+""")
+GIDEON_P_LIFT_E = R("""
+27 39 oooooo
+28 38 o444332o
+29 38 o433322o
+30 38 o322222o
+31 38 o443322o
+32 38 o433221o
+33 18 oooooo 37 o4332oo
+34 16 ooqqnnnoo 36 o43332o
+35 15 oqqqnnnnnmoo 35 o43332o
+36 15 oqqqnnnnnnnmoo 33 oo43332o
+37 15 oqqnnnnnnnnnmmoo443332o
+38 15 ooqnnnnnnnnnmml4433332o
+39 16 oonnnnnnnnnmml4333322o
+40 18 oonnnnnnmmll4333322o
+41 20 oommmmmll3333222o
+42 22 oolllll332221oo
+43 24 ooooooooooo
+""")
+GIDEON_P_RAISE_E = R("""
+20 38 oooooo
+21 37 o444332o
+22 37 o433322o
+23 37 o322222o
+24 37 o443322o
+25 37 o433221o
+26 38 o43321o
+27 38 o43322o
+28 37 o43332o
+29 37 o43332o
+30 36 o443332o
+31 35 o443332o
+32 18 ooooooooooooooooo443332o
+33 16 ooqqqqqqqqqnnnnl4433322o
+34 15 oqqqqqnnnnnnnnnll433322o
+35 15 oqqqnnnnnnnnnnmll33322o
+36 15 oqqnnnnnnnnnnmmll3322o
+37 15 ooqnnnnnnnnnmmmll221o
+38 16 oonnnnnnnnmmmmlloooo
+39 18 oooommmmmmmllloo
+40 22 ooooooooooo
+""")
+GIDEON_P_GIVE_E = R("""
+33 18 oooooo
+34 16 ooqqqnnnoo
+35 15 oqqqqnnnnnooo
+36 15 oqqqnnnnnnnnoooo
+37 15 oqqnnnnnnnnnnnl4ooooo 39 ooo
+38 15 ooqnnnnnnnnnnml444433oo443oo
+39 16 oonnnnnnnnnmml4333333344332oo
+40 18 oonnnnnnmmml333333333334432o
+41 20 oommmmmmml322222333322ooo
+42 22 oollllll2222oo3322ooo
+43 24 oooooooooo 36 oooo
+""")
+GIDEON_P_HOLD_N = R("""
+33 34 oooooo
+34 34 qqqnnnno
+35 34 qqqnnnnno
+36 34 qqqnnnnnmo
+37 34 qqnnnnnmmo
+38 34 oqqnnnnnmmo
+39 35 oqqnnnnmmo
+40 35 oqnnnnnmmo
+41 35 ollllllllo
+42 35 o44333322o
+43 35 o43333221o
+44 35 oo3332221o
+45 36 oo22221oo
+46 38 ooooo
+""")
+GIDEON_P_LIFT_N = R("""
+27 39 oooooo
+28 38 o444332o
+29 38 o433322o
+30 38 o322222o
+31 38 o443322o
+32 38 o433221o
+33 34 oooooo4332o
+34 34 qqqnnno432o
+35 34 qqqnnnno32o
+36 34 qqqnnnnno32o
+37 34 qqnnnnnnmo2o
+38 34 oqqnnnnnnmoo
+39 35 oqnnnnnnmmo
+40 36 oqnnnnnmmo
+41 37 onnnnmmmo
+42 38 oommmloo
+43 40 oooo
+""")
+GIDEON_P_RAISE_N = R("""
+16 38 oooooo
+17 37 o444332o
+18 37 o433322o
+19 37 o322222o
+20 37 o443322o
+21 37 o433221o
+22 38 o4332o
+23 38 o43332o
+24 38 o433332o
+25 38 o433332o
+26 38 o433322o
+27 37 ollllllllo
+28 37 oqqnnnnmmo
+29 36 oqqnnnnnmmo
+30 35 oqqnnnnnnmmo
+31 34 qqqnnnnnnmmo
+32 33 qqqnnnnnnmmo
+33 32 qqnnnnnnnmoo
+34 32 qnnnnnnnoo
+35 32 nnnnnnoo
+36 34 mmoo
+37 34 oo
+""")
+GIDEON_P_GIVE_N = R("""
+27 37 ooooo
+28 36 o44332o
+29 36 o43322o
+30 36 o32222o
+31 36 o43321o
+32 36 o43221o
+33 34 oooooooo
+34 34 qqqnnnnnoo
+35 34 qqqnnnnnnmo
+36 34 qqqnnnnnmmo
+37 34 qqnnnnnnmmo
+38 34 oqnnnnnmmo
+39 35 oonnnmmoo
+40 37 ooooo
+""")
+GIDEON_P_HOLD_W = R("""
+40 10 oooooo
+41 9 o433322o
+42 9 o333222oo
+43 9 o322222322
+44 9 o433221322
+45 9 o322211221
+46 10 oooooo221
+47 15 oooo
+""")
+GIDEON_P_LIFT_W = R("""
+27 4 oooooo
+28 3 o433322o
+29 3 o333222o
+30 3 o322222o
+31 3 o433221o
+32 3 o332211o
+33 4 oo4322o
+34 5 o43322o
+35 6 o43322o
+36 7 o433222o
+37 8 o433222oo
+38 9 o4332222o
+39 10 oo332221
+40 12 oo22211
+41 14 ooooo
+""")
+GIDEON_P_RAISE_W = R("""
+20 5 oooooo
+21 4 o433322o
+22 4 o333222o
+23 4 o322222o
+24 4 o433221o
+25 4 o332211o
+26 5 o43322o
+27 5 o43322o
+28 6 o43322o
+29 6 o433222o
+30 7 o43322oo
+31 8 o433222o
+32 9 o433222o
+33 10 o433222
+34 11 o43322
+35 12 oo3322
+36 14 oooo
+""")
+GIDEON_P_GIVE_W = R("""
+37 6 ooo 11 ooooo
+38 5 oo43oo33332
+39 3 oo43333333322
+40 2 o4333333332222
+41 3 ooo3322222221
+42 6 oo2222oo2211
+43 8 oooo 14 ooo
+""")
+HOB_HEAD_S = R("""
+11 21 oooo
+12 20 oEFEoo
+13 19 oEFFEDCoooo
+14 14 oooooEFFEDDCDDCCoo
+15 14 oFEooDEFFEEDDCDDCCBo
+16 15 oFEEDDEFFEEDCDDCDCBo
+17 15 oDEEFDDEFECEDDCDCCBo
+18 14 oDDEEFCDEFEDEDDCDCCBo
+19 14 oDDEEDCDEEDCEDDCBCCBo
+20 14 oDDEEDCDDEDCDDCCBCBo
+21 14 oDDDDC2DDC22DDC2CCBo
+22 14 oDDDC333DC333C333CBo
+23 13 ooDDC3333C33333333CBoo
+24 12 o3oC3BBBBB3333BBBBB2Bo2o
+25 12 o32833ooo333333ooo32B21o
+26 12 o32933wji333332wji32C21o
+27 12 o2292222233333222221C11o
+28 12 ooo933333244442333328ooo
+29 12 oo66333366522566333355oo
+30 11 oo6666666666556666666555oo
+31 11 o665666666665566665665555o
+32 11 o66656696555%%%%555665555o
+33 11 o666656966566665669566555o
+34 11 o566666986666566668666555o
+35 12 o6566668666656666866555o
+36 12 oo56666866665666986655oo
+37 13 oo666659666566686655oo
+38 15 oo5665o6665666o55oo
+39 17 oooooo66566oooo
+40 23 ooooo
+""")
+HOB_HEAD_E = R("""
+11 20 oooo
+12 19 oEFEoo
+13 18 oEFFEDCooo
+14 16 ooDEFFEDDCDCoo
+15 13 oooDDEFFEEDDCDCCoo
+16 12 oEEoDEFFEEDDCDDCCCo
+17 13 oEDDEFFCEEDDCDDCCCo
+18 13 oDDEEFCEEDDDCDCCCCo
+19 13 oDDEEECDDEDDCDDCCCBo
+20 13 oDDDEECDDEDCDDCCBCBo
+21 13 oDDDEDDDCCDDCCC2C22o
+22 13 oDDDDDDCCCDCC3333333o
+23 13 oDDDDDDCCBCC33333333o
+24 13 oDDDDDC8BB33333BBBB3o
+25 13 oDDDDCC8B3443333ooo34o
+26 13 oDDDDC8B34413333wji344o
+27 14 oDDCC8B322133333223444o
+28 14 oDDCoCBB22B3333333444o
+29 14 oDooCB56663333666633o
+30 14 oo 17 oCB566666636666666o
+31 17 oBB56666666666665o
+32 18 o225666665666%%5o
+33 18 o2256666566696665o
+34 19 o256665666689655o
+35 20 o56656666596655o
+36 21 o5665666986655o
+37 22 oo5666596655oo
+38 24 o565o66655o
+39 25 ooooo665o
+40 30 ooo
+""")
+HOB_HEAD_N = R("""
+11 23 oooo
+12 22 ooEFDo
+13 18 ooooEFFEDCo
+14 16 ooEEFEDDCDDCCooooo
+15 14 oDEFFEEDDCDDCCBooCBo
+16 13 oDEFFEEDDDCDDCCCBCBo
+17 13 oDDEFFCEEDDCDDCCBCBo
+18 13 oDDEFECDEDDCDDCCBCCBo
+19 13 oDDEEDCDEDDCDDCCBCBBo
+20 14 oDDEEDCDDEDCDDCCBCBo
+21 14 oDDEDDCBDEDCBDDCCBBo
+22 14 oDDEDDCBDEDCBDDCCBBo
+23 13 ooDDEDDCBDDDCBDDCCBBoo
+24 12 o3o9DDDDCBDDDCBDCCCBBo2o
+25 12 o3299DDCCBDDCCBDCCCB821o
+26 12 o3299DDCCBCDCCBCCCBB821o
+27 12 o22o9DCCCBCDCBBCCBBBo11o
+28 12 oooCDCCBoCDCCBBoCCBBBooo
+29 12 oooCCBo22oCDCBo2oCBBBooo
+30 11 oo666Bo2222oCBo222oBB555oo
+31 11 o66666222222oo22222255555o
+32 11 o665662222222222221155555o
+33 11 o566662222222222211155555o
+34 11 o656662222222222111155555o
+35 12 o5666222222222211115555o
+36 12 ooo562222222222111155ooo
+37 15 oooo2222222111oooo
+""")
+HOB_BLINK_S = R("""
+25 18 333 27 333
+26 18 ooo 27 ooo
+""")
+HOB_BLINK_E = R("""
+25 29 333
+26 29 ooo
+""")
+HOB_BODY_S = R("""
+38 14 ooqqqnnnnnnnnnnmmmoo
+39-40 13 oqqqnnutvttvttvsnnmmmo
+41 12 oqqqnuvutvttvttvtssnnmmo
+42-50 12 oqqnmuvutvttvttvtssnnmmo
+51-55 13 oNNNuvutvttvttvtssHHGo
+56 13 oNNNrrrrrrrrrrrrrrHHGo
+57 14 oNNMMMHHo 25 oNNMMHHGo
+58 14 oZYYXXXXo 25 oYYYXXXWo
+59 13 oZYYYYXXXo 25 oYYYYXXXWo
+60 12 oZYYYYXXXXo 25 oYYYYYXXXWo
+61 12 ooooooooooo 25 ooooooooooo
+""")
+HOB_LEGS_S = R("""
+57 14 oNNMMMHHGo 24 oNMMMMHHGo
+58-59 14 oZYYYXXXXo 24 oYYYYXXXWo
+60 13 oZYYYYXXXXo 24 oYYYYYXXXWo
+61 13 ooooooooooo 24 ooooooooooo
+""")
+HOB_BODY_N = R("""
+38 14 ooqqqnnnnnnnnnnmmmoo
+39 13 oqqqnnunnnnnnnnsnnmmmo
+40-45 12 oqqqnnnunnnnnnnnsnnmmmmo
+46 12 ouuuuuuuuttttttttttsssso
+47 12 oqqqnnnnnuutttsnnnnmmmmo
+48-49 12 oqqqnnnnnunnnnsnnnnmmmmo
+50 12 ollllllllllllllllllllllo
+51-56 13 oNNNMMMMMMoMMMMMMHHHGo
+57 14 oNNMMMHHGo 24 oMMMMHHHGo
+58-59 14 oZYYXXXXWo 24 oYYYXXXXWo
+60 13 oZYYYXXXXWo 24 oYYYYXXXXWo
+61 13 ooooooooooo 24 ooooooooooo
+""")
+HOB_LEGS_N = R("""
+57 14 oNNMMMHHGo 24 oMMMMHHHGo
+58-59 14 oZYYXXXXWo 24 oYYYXXXXWo
+60 13 oZYYYXXXXWo 24 oYYYYXXXXWo
+61 13 ooooooooooo 24 ooooooooooo
+""")
+HOB_BODY_E = R("""
+38 18 ooqqqnnnnnoo
+39 17 oqqqnnnnnnutso
+40 16 oqqqnnnnnnnuytso
+41 16 oqqnnnnnnnnuyttso
+42 15 oqqnnnnnnnnnuyttyso
+43-45 15 oqqnnnnnnnnnuyttytso
+46 15 ouuutttttttsuyttytso
+47-48 15 oqqnnnnnnnnnuyttytso
+49 15 oqqnnnnnnnnnuyttyso
+50 15 ollllllllllluyttyso
+51-55 15 oNNNMMMMMMMHuyttyso
+56 15 oNNNMMMMMMMHrrrrrro
+57 16 oNNMMMHHo 25 oNNMMHHGo
+58 16 oZYYYXXXo 25 oYYYYXXXo
+59 15 oZYYYYXXXo 25 oYYYYXXXWo
+60 15 oZYYYYXXXo 25 oYYYYYXXXWo
+61 15 oooooooooo 25 ooooooooooo
+""")
+HOB_ARM_L_S = R("""
+39 12 ooo
+40 11 oqqq
+41 10 oqqqn
+42-44 9 oqqnnm
+45 9 oqqnnmo
+46 9 olllllo
+47 9 o43332o
+48 9 o43322o
+49 9 o43332o
+50-51 8 o443322o
+52 8 o433221o
+53 9 oooooo
+""")
+HOB_ARM_K_S = R("""
+39 12 ooo
+40 11 oqqq
+41 10 oqqqn
+42 9 oqqnnm
+43 8 oqqnnmo
+44 8 oqqnnmoo
+45 8 oqnnnmlo
+46 8 oolllll4443o
+47 9 ooo44333332o
+48 11 ooo332221o
+49 14 ooooooo
+""")
+HOB_ARM_K_N = R("""
+39 12 ooo
+40 11 oqqq
+41 10 oqqqn
+42 9 oqqnnm
+43-44 8 oqqnnnm
+45 8 oqnnnnmo
+46 8 ollllllo
+47 9 oo332ooo
+48 11 oooo
+""")
+HOB_ARM_K_E = R("""
+39 19 oooo
+40 18 oqqqno
+41 17 oqqqnnmo
+42-43 17 oqqnnnmo
+44 17 oqqnnnmoo
+45 17 oqnnnnnnmoo
+46 18 olllllll44433o
+47 19 ooooo44433332o
+48 24 oo4333221o
+49 26 oooooooo
+""")
+HOB_ARM_E = R("""
+39 19 oooo
+40 18 oqqqno
+41-45 17 oqqnnmo
+46 17 olllllo
+47 17 o43332o
+48 17 o43322o
+49 17 o43332o
+50 17 o443322o
+51 17 oo43221o
+52 18 oooooo
+""")
+HOB_POT_S = R("""
+41 22 oooo
+42 22 oURo
+43 19 oooooooooo
+44 18 oUUTTTTTRRQo
+45 17 oQQQQQQQQQQQQo
+46 18 oUUUTTTTRRQo
+47-49 18 oUUTTTTTRRQo
+50 18 oUTTTTTRRRQo
+51 19 oRRRRRQQQo
+52 20 oooooooo
+""")
+HOB_TOWEL_S = R("""
+37 15 ooooo
+38 14 oSSPPo
+39 13 oSSPPOo
+40-41 13 oSPPOOo
+42 13 oLLLIIo
+43 13 oSPPOOo
+44 13 oLLLIIo
+45 13 oPPOPOo
+46 13 oPoPoOo
+47 13 o 15 o 17 oo
+""")
+HOB_TOWEL_N = R("""
+37 28 ooooo
+38 28 oSPPOo
+39-41 28 oSPPOOo
+42 28 oLLLIIo
+43 28 oPPOPOo
+44 28 oPoPoOo
+45 28 o 30 o 32 oo
+""")
+HOB_TOWEL_E = R("""
+37 19 ooooo
+38 18 oSSPPOo
+39-40 18 oSPPOOo
+41 18 oLLLIIo
+42 18 oSPPOOo
+43 18 oLLLIIo
+44 18 oPPOPOo
+45 18 oPoPoOo
+46 18 o 20 o 22 oo
+""")
+HOB_LEG_E = R("""
+54-57 19 oNNMMHHo
+""")
+HOB_FLAT_E = R("""
+58 19 oZYYYXXo
+59 19 oZYYYXXXXo
+60 19 oZYYYYXXXXo
+61 19 ooooooooooo
+""")
+HOB_HEEL_E = R("""
+58 19 oZYYYXoooo
+59 19 oZYYYYXXXXo
+60 19 oZYYYYXooo
+61 20 ooooooo
+""")
+HOB_TOE_E = R("""
+58 19 oZYYYXXo
+59 19 oZYYYYYXXo
+60 20 oooYYYXXXo
+61 23 ooooooo
+""")
+HOB_HANG_E = R("""
+58 19 oZYYYXXo
+59 19 oZYYYYYXXo
+60 20 ooYYYYXXXo
+61 22 oooooooo
+""")
+HOB_AIR_L_S = R("""
+56 14 oNNMMMHHGo
+57 14 oHHHHHHHGo
+58 14 oZYYYXXXXo
+59 13 oZYYYYXXXXo
+60 13 oYYYYYXXXXo
+61 14 ooooooooo
+""")
+HOB_AIR_L_N = R("""
+56 14 oNNMMMHHGo
+57 14 oZYYYXXXXo
+58 13 oZYYYYXXXXo
+59 13 oWWWWWWWWWo
+60 13 oXXXXXWWWWo
+61 14 ooooooooo
+""")
+MOSS_HAT_S = R("""
+8 23 oooo
+9 22 oSPPOo
+10 21 oSSPPOOo
+11 21 oPPPOOLo
+12 20 oooLOOLooo
+13 18 ooPSPOPOOLoo
+14 17 oPSPOPSPOPOLOo
+15 16 oPSSPOPSPOPPOLOo
+16 15 oPSSPOPPSPOPPOLOLo
+17 15 oPSPPOPPPPOPPOLOLo
+18 14 oPPSPPOPPPPOPPOOLOLo
+19 14 oSSPSPPOPPPOPPOOLLLo
+20 14 oLOOLOOLOOLOOLOLLILo
+21 14 oooooooooooooooooooo
+""")
+MOSS_HAT_E = R("""
+8 19 oooo
+9 18 oSPPOo
+10 17 oSSPPOOo
+11 17 oPPPOOLo
+12 17 oooLOOLooo
+13 16 ooPSPOPOOLOoo
+14 15 oPSPOPSPOPOOLOo
+15 14 oPSSPOPSPOPPOOLOo
+16 14 oPSSPOPPSPOPPOOLLo
+17 13 oPSPPOPPPPOPPOOLLLo
+18 13 oPPSPPOPPPPOPPOOLLLo
+19 13 oSSPSPPOPPPOPPOOLLLo
+20 13 oLOOLOOLOOLOOLOLLLIo
+21 13 oooooooooooooooooooo
+""")
+MOSS_HEAD_S = R("""
+21 14 oDD22222222222222CBo
+22 14 oED33333333333332CBo
+23 14 oEE3BBBB3333BBBB2CBo
+24 14 oED33ooo3333ooo32CBo
+25 14 oFD33wji3332wji32CBo
+26 13 ooFD22222333222221CBoo
+27 13 oEED33333344233332CCBo
+28 13 oEFD23333222333321DCBo
+29 13 oEDD36666666666665CCBo
+30 13 oDEC66665pppp56665CBBo
+31 13 oDDo66666556666655oCBo
+32 14 oDoo666656666555ooBo
+33 14 oo 17 oo6656665655oo 32 oo
+34 19 o56666555o
+35 20 oo5655oo
+36 22 oooo
+""")
+MOSS_HEAD_N = R("""
+21 14 oDEEDDCDDDCDDCCCCBBo
+22-23 13 oDEFEDDCDDDCDDCDCCCBBo
+24-30 13 oDEFEDDCDEDCDDCDCCCBBo
+31 13 oDEFoDDCDEDCCoDCDCoBBo
+32 13 oDEo 17 oDCDEDCo 26 oDCCo 32 oBo
+33 14 oo 18 oCDEDCo 27 oCCo 32 oo
+34 19 oDEDCo 28 oo
+35 20 oDCo
+36 21 oo
+""")
+MOSS_HEAD_E = R("""
+21 14 oEEDDCDDC222222222o
+22 13 oDEFEDDCDDC333333333o
+23 13 oDEFEDDCDDC33333BBB3o
+24 12 ooEFFEDDCDDCB3333ooo3o
+25 12 oDEFFEDDCDDCB3333wji34o
+26 12 oDEFFEDDCDDCB222233344o
+27 12 oDEFEDDCCDDCB3333333344o
+28 12 oDEFEDDCCDDCB233333344o
+29 12 oDEEEDDCCDD6663336666o
+30 12 oDEEDDDCCDC666666665po
+31 13 oDEoDDCCoC6666666666o
+32 13 oDooDCCBo5666666665o
+33 14 oo 17 oCCBo 22 o566666655o
+34 18 oCBo 23 o5666655o
+35 19 oo 24 oo5555oo
+36 26 oooo
+""")
+MOSS_CROWN_S = R("""
+13 19 oooooooooo
+14 17 ooEEFFEDDDDCoo
+15 16 oEFFFEEDCDDDCCBo
+16 15 oEFFFEEDDCCDDDCCBo
+17 14 oDEFFEEDDC22CDDDCCBo
+18 14 oDEFEEDDC2222CDDCCBo
+19 14 oDEEEDC2333332CDCCBo
+20 14 oDEED23333333332DCBo
+21 14 oDD33333333333333CBo
+""")
+MOSS_CROWN_E = R("""
+13 18 ooooooooo
+14 16 ooEEFFEDDDCoo
+15 15 oEFFFEEDDDCCCoo
+16 14 oDEFFFEEDDDDCCCCo
+17 13 oDEFFEEDDDCDDCCC22o
+18 13 oDEFFEDDDCCDDCC2222o
+19 13 oDEFEEDDCCDDC333333o
+20 13 oDEFEDDCCDDC33333333o
+21 13 oDEFEDDCDDC333333333o
+""")
+MOSS_CROWN_N = R("""
+13 19 oooooooooo
+14 17 ooEEFFEDDDDCoo
+15 16 oEFFFEEDCDDDCCBo
+16 15 oEFFFEEDDCDDDCCCBo
+17 14 oDEFFEEDDCDDDDCCCCBo
+18-20 14 oDEFFEDDCDDEDCDCCCBo
+""")
+MOSS_BLINK_S = R("""
+24 19 333 26 333
+25 19 ooo 26 ooo
+""")
+MOSS_BLINK_E = R("""
+24 29 333
+25 29 ooo
+""")
+MOSS_BODY_S = R("""
+35-37 20 oo1111oo
+38 17 ooqqstttsrnmoo
+39 15 oqqqnnuttttsrnnmmo
+40 14 oqqqnnnuttsrnnnnmmmo
+41 14 oqqynnnnutsnnnnymmmo
+42 14 oqqynnnnnsnnnnnymmmo
+43-44 14 oqqynnnnnlnnnnnymmmo
+45 15 oqvynnnnlnnnnnymmo
+46 15 oqynnnnnlnnnnnymmo
+47 15 oyyyyyyv99vyyyyyxo
+48 15 oqnnnnnnlnnnnnmmmo
+49-52 14 oqqnnnnnnlnnnnnnmmmo
+53 14 oqlnlqlnlnlnlnlnlmlo
+54 14 ollllllllllllllllllo
+55-57 16 oNNMMHGo 25 oNMMHHGo
+58 16 oZZYYXXo 25 oZYYXXWo
+59 16 oZYYXXXo 26 oYYYXXXo
+60 15 oZYYYXXXo 26 oYYYYXXXWo
+61 15 ooooooooo 26 oooooooooo
+""")
+MOSS_LEGS_S = R("""
+55-57 16 oNNMMHGo 24 oNMMHHGo
+58 16 oZZYYXXo 24 oZYYXXWo
+59 16 oZYYXXXo 24 oYYYXXWo
+60 15 oZYYYXXXo 24 oYYYYXXWo
+61 15 ooooooooo 24 ooooooooo
+""")
+MOSS_BODY_N = R("""
+31-36 18 o2222222211o
+37 17 oo2222221111oo
+38 17 ooqqqnnnnnmmoo
+39 15 oqqqnnnnnnnnnmmmmo
+40-46 14 oqqqnnnnnnnnnnnmmmmo
+47 15 oyyyyyyyyyyyyyyyxo
+48 15 oqqnnnnnlnnnnnmmmo
+49-52 14 oqqnnnnnnlnnnnnnmmmo
+53 14 oqlnlqlnlnlnlnlnlmlo
+54 14 ollllllllllllllllllo
+55-57 15 oNNMMHGo 25 oMMMHHGo
+58-59 15 oZYYXXWo 25 oYYYXXWo
+60 14 oZYYYXXWo 25 oYYYXXXWo
+61 14 ooooooooo 25 ooooooooo
+""")
+MOSS_LEGS_N = R("""
+55-57 16 oNNMMHGo 24 oMMMHHGo
+58-60 16 oZYYXXWo 24 oYYYXXWo
+61 16 oooooooo 24 oooooooo
+""")
+MOSS_BODY_E = R("""
+32-36 20 o3222221o
+37 20 ouutttsso
+38 18 ooqqnnuttsoo
+39 17 oqqqnnnnntsmo
+40 16 oqqqnnnnnnnsmmo
+41-44 16 oqqnnynnnnnnmmo
+45 16 oqqnnnnnnnnnmmo
+46 16 oqnnnnnnnnnmmo
+47 16 oyyyyyyyyyyv9o
+48 16 oqqnnnnnnnnmmo
+49-52 15 oqqnnnnnnnnnnmmmo
+53 15 oqlnlnlnlnlnlnlmo
+54 15 olllllllllllllllo
+55-57 17 oNNMMHo 25 oNMMHGo
+58 17 oZYYXXo 25 oZYYXXo
+59 17 oZYYYXXo 25 oYYYXXXo
+60 16 oZYYYYXXo 25 oYYYYXXXWo
+61 16 ooooooooo 25 oooooooooo
+""")
+MOSS_ARM_L_S = R("""
+39 13 ooo
+40 12 oqqq
+41 11 oqqqn
+42 10 oqqnnm
+43-47 10 oqqnmo
+48 10 ollllo
+49 10 o4332o
+50 9 o44322o
+51 9 o43221o
+52 10 ooooo
+""")
+MOSS_ARM_S_S = R("""
+39 31 ooo
+40 31 nnmo
+41 32 nnmmo
+42 27 ooooonnnmmo
+43 26 o4433lnnnnmmo
+44 26 o44332lnnnnmmo
+45 26 o33221lnnnmmmo
+46 27 ooooollnnmmmo
+47 32 oolllloo
+48 34 oooo
+""")
+MOSS_ARM_S_N = R("""
+39 13 ooo
+40 12 oqqq
+41 11 oqqqn
+42 10 oqqnnm
+43 9 oqqnnm
+44 8 oqqnnnm
+45 8 oqqnnnnm
+46 8 ooqnnnmo
+47 9 oollloo
+48 11 oooo
+""")
+MOSS_ARM_S_E = R("""
+38 19 oooo
+39 18 oqqqno
+40 17 oqqqnmo
+41 17 oqqnnmo 25 oooo
+42 17 oqqnnmo 24 o4433o
+43 17 oqqnnnmoo4332o
+44 17 oqqnnnnnl3221o
+45 18 oqnnnnnnloooo
+46 18 oolllllloo
+47 20 oooooo
+""")
+MOSS_ARM_E = R("""
+39 19 oooo
+40 18 oqqnno
+41 18 oqqnnmo
+42-44 17 oqqnnmo
+45-47 17 oqqnmo
+48 17 ollllo
+49 17 o4332o
+50 17 o44322o
+51 17 oo3221o
+52 18 ooooo
+""")
+MOSS_PACK_S = R("""
+35 10 oooooooooooooooooooooooooooo
+36 9 o9998998999899899989998998898o
+37 8 o99899989998999899989998999898o
+38 8 o989989989989998998998998K8K88o
+39 8 o898898K898898898898898K8K8K88o
+40 9 o8K88K8K88K8K88K8K88K8K88K8Ko
+41 10 oooooooooooooooooooooooooooo
+""")
+MOSS_PACK_N = R("""
+35 11 oooooooooooooooooooooooooo
+36 11 998998yv9989989989yv9898K8
+37 10 9998998yv9989989989yv9898K8K
+38 10 9899899yv8998998998yv898K8K8
+39 10 8998988yx989889K898yx8K8K88K
+40 11 8K8988yx8K889K8K88yxK88K8K
+41 11 oooooooooooooooooooooooooo
+42 15 oUUUUTTTTTTTTRRRQo
+43 15 oQQQQQQQQQQQQQQQQo
+44 16 oUTRTUTRTTRTRRQo
+45 16 oTRTUTRTTRTTRRQo
+46 16 oUTRTUTRTTRTRRQo
+47 16 oTRTUTRTTRTTRRQo
+48 16 oUTRTUTRTTRTRRQo
+49 16 oTRTUTRTTRTTRRQo
+50 16 oUTRTUTRTTRTRRQo
+51 16 oRRRRRRRRRRQQQQo
+52 17 oooooooooooooo
+""")
+MOSS_PACK_E = R("""
+34 10 oooooo
+35 9 o99898Ko
+36 8 o998K8998o
+37 8 o98KooK89o
+38 8 o99oKKo8Ko
+39 8 o98KooK8Ko
+40 9 o8K8888o
+41 9 ooooooooooo
+42 9 oUUTTTTTRRo
+43 9 oQQQQQQQQQo
+44 10 oUTRTUTRTRo
+45 10 oTRTUTRTRRo
+46 10 oUTRTUTRTRo
+47 10 oTRTUTRTRRo
+48 10 oUTRTUTRTRo
+49 10 oTRTUTRTRRo
+50 10 oUTRTUTRTRo
+51 10 oRRRRRRQQQo
+52 11 ooooooooo
+""")
+MOSS_LEG_E = R("""
+52-57 20 oNMMHo
+""")
+MOSS_FLAT_E = R("""
+58 20 oZYYXXo
+59 20 oZYYYXXXo
+60 20 oZYYYYXXXo
+61 20 oooooooooo
+""")
+MOSS_HEEL_E = R("""
+58 20 oZYYXoooo
+59 20 oZYYYXXXXo
+60 20 oZYYYXooo
+61 21 oooooo
+""")
+MOSS_TOE_E = R("""
+58 20 oZYYXXo
+59 20 oZYYYYXXo
+60 21 oooYYXXXo
+61 24 oooooo
+""")
+MOSS_HANG_E = R("""
+58 20 oZYYXXo
+59 20 oZYYYYXXo
+60 21 ooYYYXXXo
+61 23 ooooooo
+""")
+MOSS_AIR_L_S = R("""
+55-56 16 oNNMMHGo
+57 16 oZZYYXXo
+58 16 oZYYXXXo
+59 15 oZYYYXXXo
+60 15 oYYYYXXXo
+61 16 ooooooo
+""")
+MOSS_AIR_L_N = R("""
+55 16 oNNMMHGo
+56-57 16 oZYYXXWo
+58 15 oZYYYXXXo
+59 15 oWWWWWWWo
+60 15 oXXXXWWWo
+61 16 ooooooo
+""")
+MOSS_CROWN_W = R("""
+13 22 ooooooooo
+14 20 ooEEFEDDDCCoo
+15 19 ooEFFEEDDDCCCBo
+16 18 ooEFFEEDDDDCCCCBo
+17 17 o22EFFEEDDCDDCCCCBo
+18 16 o2222EFEDDCDDDCCCCBo
+19 16 o333333EEDDCDDCCCCBo
+20 15 o33333333EEDDCDDCCCBo
+21 15 o333333333EDDCDDCCCBo
+""")
