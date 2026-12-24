@@ -1,0 +1,181 @@
+{
+"t": "The No. 9",
+"card": ["Nine", "The No. 9", "ch9_31_ring"],
+"start": {"flag": ["ch9"], "mark": "ch9", "call": "n9board"},
+"when": {"d1": {"trip": [1, 1.4]}, "d2": {"trip": [2, 2.4]}, "d3": {"trip": [3, 3.4]}, "d4": {"trip": [4, 4.4]}, "d5": {"trip": [5, 5.4]}, "d6": {"trip": [6, 6.4]}},
+"idle": "The next stop’s tomorrow.",
+"items": {
+ "letters_eleanor": ["Grandma’s letters", "it_mail", "Three of them. Small and plain. Opened before, very carefully, and stuck down again."],
+ "letters_caitie": ["Caitie-Lynn’s letters", "it_mail", "A hundred and ninety-two, tied up by the year. Every one’s to Miss C. Coyle."],
+ "eleanor_strip": ["A strip of paper", "it_mail", "Six little squares, in pencil. A bridge, corn, rock, lamps, bog, black. And then, underlined: a bridge."],
+ "eleven_done": ["Everett’s sheet, filled in", "it_mail", "He put a space for the address. I’ve written ‘the train’ nine times. The other two say Coldwater."],
+ "manifest": ["The manifest", "it_mail", "A page out of the Company’s book. It’s the same names, with one more column. Answers to."],
+ "rook_ticket": ["A new ticket", "it_mail", "There isn’t a hole in it. They all come back for it, he says."],
+ "mail_sack": ["June’s mail sack", "basket", "It folds up to nothing. It’ll take about twenty pounds of mail."],
+ "good_line": ["Thirty foot of the good line", "rope", "Nan’s. There’s a knot every ten feet."],
+ "tin_opener": ["Otto’s thing for tins", "nails3", "It’s done a church. It’s not frightened of anything."],
+ "humbugs": ["A candle, and some humbugs", "candle", "Silas’s. It’s just what he’s got."],
+ "hob_pie": ["Hob’s pie", "bread", "In a cloth. Don’t let anyone tell you what’s in it."],
+ "facts_two": ["FACTS. Volume Two", "t_books", "Vera’s. A page for every window."],
+ "sandwich_two": ["Two sandwiches", "bread", "That’s cheese. The other one’s not for you."]
+},
+"odd": {
+ "window9": "Scratched in the panel by my bunk: E.H. And under it: yes, it’s a window.",
+ "track9": "The No. 9’s all one curve. It never straightens out. Mr. Hargis put his ear to the floor.",
+ "bridge9": "Day six, out of the window: a bridge. It was the first thing I drew.",
+ "blankets9": "They had blankets. Something had put blankets on them.",
+ "dark9": "Six nights I looked for the lamp, from the bridge. On the sixth it wasn’t lit."
+},
+"quests": [
+{"id": "ch9_aboard", "night": 1, "mine": "E.H. She’d have been lying where I’m lying.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "label": "Find your number", "g": "Follow the porter. Berth 197’s been kept for you.", "play": "ch9_28_berth", "fx": {"odd": "window9"}},
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "skip": {"flag": "things8"}, "label": "Look on the rack", "sfx": "page", "g": "There’s more on the rack than you put there.", "tell": ["It’s the heap off your own step. A pie in a cloth, a line, a bell, a thing for tins, dry socks. A mail sack.", "Luggage left on the bench will be sent on."], "fx": {"give": {"I:hob_pie": 1, "I:mail_sack": 1, "I:good_line": 1, "I:tin_opener": 1, "I:humbugs": 1, "I:facts_two": 1}, "flag": ["things8"]}},
+  {"do": "until", "is": {"trip": [1]}, "idle": 1}]},
+
+{"id": "ch9_first_day", "gate": {"done": "ch9_aboard"}, "mine": "He tapped his cap with the teaspoon.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [1.5]}, "label": "Here", "g": "Be at your berth for roll call. It’s at seven.", "play": "ch9_roll_1"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 14.4, "z": 1.7}, "h": [7, 21], "skip": {"trip": [1.5]}, "label": "Take the tray", "g": "Emmanuel, the porter, has a tray and a great deal to do.", "play": "ch9_porter"},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 3.4, "z": 1.6}, "h": [7, 21], "skip": {"trip": [1.5]}, "label": "Black, three sugars", "g": "Take Mr. Gedge, the guard, his tea. He’s two cars up. Shut the doors.", "play": "ch9_gedge"},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 1.2, "z": 1.6}, "h": [7, 22], "skip": {"trip": [1.5]}, "label": "Try the bolt", "sfx": "scrape", "g": "Try the bolt on every door, on the way back. The dining car’s first."},
+  {"do": "use", "at": {"r": "n9n_sleeper", "x": 16.8, "z": 1.6}, "h": [7, 22], "skip": {"trip": [1.5]}, "label": "Try the bolt", "sfx": "scrape", "g": "Try the next bolt. Two of four."},
+  {"do": "use", "at": {"r": "n9n_sleeper", "x": 1.2, "z": 1.6}, "h": [7, 22], "skip": {"trip": [1.5]}, "label": "Try the bolt", "sfx": "scrape", "g": "And the next. Three of four."},
+  {"do": "use", "at": {"r": "n9n_third", "x": 16.8, "z": 1.6}, "h": [7, 22], "skip": {"trip": [1.5]}, "label": "Try the bolt", "sfx": "scrape", "g": "And your own. Four of four."}]},
+
+{"id": "ch9_eleven", "gate": {"trip": [1]}, "mine": "He put a space for the address. I’ve written ‘the train’ nine times.",
+ "wait": {"thrale": "ch9_passengers", "fell": "ch9_passengers", "hargis": "ch9_passengers", "winifred": "ch9_passengers"},
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_dining", "x": 15.8, "z": 1.3}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Look in the galley", "g": "Everett’s sheet: eleven people, and a space for the address. Somebody’s singing in the galley.", "play": "ch9_jean"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 1.8, "z": 1.7}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Show her the sheet", "g": "That’s one. Ask Hester, at the buffet, what’s wrong with your sheet.", "play": "ch9_hester"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 6.45, "z": 1.6}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Hargis, berth 199. He’s got his ear to the floor. That’s three of eleven.", "play": [["hargis", "w", "“Arthur Hargis. Laying track. They sent for navvies.” He’s got his ear to the floor. “Listen. It’s all the one curve. It never straightens out.”"]], "alt": [{"trip": [3]}, [["", "The bunk’s been made, with the corners in. His boots are gone. You write him down anyway."]]], "fx": {"odd": "track9"}},
+  {"do": "use", "at": {"r": "n9n_sleeper", "x": 13.45, "z": 1.3}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Fell, the barber, in the sleeper. That’s four.", "play": [["fell", "w", "“Percy Fell. Sit down. When did somebody last do the back?” He sees it. “Was it a relation?”"]], "alt": [{"trip": [4]}, [["", "The strop’s still swinging, on its hook. There’s nobody in the chair. You write him down anyway."]]]},
+  {"do": "use", "at": {"r": "n9n_third", "x": 4.4, "z": 1.7}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Pitt, berth 203. He used to be the brakeman. That’s five.", "play": [["horace", "n", "“Pitt. Horace.” He’s polishing a button. “I get off tomorrow.” He looks at the button. “I’ve been saying that.”"]], "alt": [{"trip": [5]}, [["", "His cap’s on the bench. He won’t be wanting it. You write, he got off."]]]},
+  {"do": "use", "at": {"r": "n9n_third", "x": 9, "z": 1.6}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Miss Thrale’s by the window, tapping on the glass. That’s six.", "play": [["thrale", "n", "“Constance Thrale. Telegraph.” She’s tapping the glass. “I’m not nervous. I’m talking. It’s only that nobody’s on.”"]]},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 7.4, "z": 1.6}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Bellweather’s at the second table, with a case of brushes. That’s seven.", "play": [["", "He’s got the case open. He doesn’t sell you one. He opens his mouth. He shuts it. He shakes his head."]]},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 11.4, "z": 1.6}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mrs. Rand’s at the third table. She’s laid for two. That’s eight.", "play": [["rand", "w", "“You’ll excuse the place, dear. It’s for my husband.” It’s an urn. It’s got a napkin. “He’s a slow eater.”"]]},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 10.8, "z": 1.7}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Lyman’s in the lounge, at the piano. That’s nine.", "play": [["lyman", "n", "“Is it for an address?” He doesn’t stop playing. “Put, the piano. I’ve been here all week.”"]]},
+  {"do": "until", "is": {"any": [{"item": {"I:letters_caitie": 1}}, {"done": "ch9_mail"}]}, "idle": 1, "tell": ["Nine of them say the train. The last two aren’t aboard. Eleanor Hollow, Coldwater. Caitie-Lynn Coyle, Coldwater."], "fx": {"give": {"I:eleven_done": 1}, "flag": ["eleven9"], "heart": {"pip": 100}}}]},
+
+{"id": "ch9_window", "gate": {"trip": [1]}, "mine": "I put the first page next to the last page. It’s the same page.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_obs", "x": 6.6, "z": 1.7}, "h": [6.5, 18], "if": {"trip": [1, 1.4]}, "skip": {"trip": [1.5]}, "label": "Draw it", "sfx": "page", "g": "Vera wants a picture of what’s outside. The observation car’s best. 1 of 6.", "tell": ["The Gorge. A long way down past a bridge there’s a gate, a bare hill, and a house. There’s a lamp in the window, and it isn’t dark yet.", "Under it you write: Somebody’s lit up early."]},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 6.6, "z": 1.7}, "h": [6.5, 18], "if": {"trip": [2, 2.4]}, "skip": {"trip": [2.5]}, "label": "Draw it", "sfx": "page", "g": "Draw what’s out of the window, in the observation car. 2 of 6.", "tell": ["The Corn Plains. Corn. There’s a path worn round the edge of it, and stones, painted white.", "I counted eight. Then we’d gone by."]},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 6.6, "z": 1.7}, "h": [6.5, 18], "if": {"trip": [3, 3.4]}, "skip": {"trip": [3.5]}, "label": "Draw it", "sfx": "page", "g": "Draw what’s out of the window, in the observation car. 3 of 6.", "tell": ["The Stannick Range. Rain, and a cut rock face. A hut with a stovepipe, and a big rock sitting on the step like a dog.", "It looks like a Gerald."]},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 6.6, "z": 1.7}, "h": [6.5, 18], "if": {"trip": [4, 4.4]}, "skip": {"trip": [4.5]}, "label": "Draw it", "sfx": "page", "g": "Draw what’s out of the window, in the observation car. 4 of 6.", "tell": ["Fallow Cross. A town with every lamp lit, at noon. A woman on a stepladder’s polishing one.", "Thirty-one."]},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 6.6, "z": 1.7}, "h": [6.5, 18], "if": {"trip": [5, 5.4]}, "skip": {"trip": [5.5]}, "label": "Draw it", "sfx": "page", "g": "Draw what’s out of the window, in the observation car. 5 of 6.", "tell": ["Mirewood. Boards across a bog, and a rag tied to every post. When it clears there’s a lake, and a light at the bottom.", "I’ve walked on that."]},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 6.6, "z": 1.7}, "h": [6.5, 18], "if": {"trip": [6, 6.4]}, "skip": {"trip": [6.5]}, "label": "Draw it", "sfx": "page", "g": "Draw what’s out of the window, in the observation car. 6 of 6.", "tell": ["The Burn. Flat black ground, and ash. Nine smokes, going straight up. I lit those.", "The next thing out of the window’s a bridge."], "fx": {"odd": "bridge9", "heart": {"vera": 100}}}]},
+
+{"id": "ch9_one_true_thing", "gate": {"trip": [1]}, "mine": "He never lies in that chair. He gets up, and then he does.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 8.55, "z": 2.1}, "h": [15, 16.2], "if": {"trip": [1, 1.4]}, "skip": {"trip": [1.5]}, "label": "Sit across from him", "g": "Conductor Rook’s in the lounge, by the window, at three. He’ll answer one question.", "before": [{}, "ch9_true_ask"], "play": [["?", [["Who did you say good evening to?", [["rook", "n", "“The landlord.”"]]], ["What’s in the soup?", [["rook", "w", "“I’ve never asked, Doctor. You’ll notice I don’t have it.”"]]]]]]},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 8.55, "z": 2.1}, "h": [15, 16.2], "if": {"trip": [2, 2.4]}, "skip": {"trip": [2.5]}, "label": "Sit across from him", "play": [["?", [["What was it, last night?", [["rook", "n", "“The Company wrote to the landlord. It asked for something to keep the passengers. That’s what came.”"]]], ["What’s knocking?", [["rook", "n", "“The porter’s got a key. I’ve got a key. So it’s nobody who ought to come in.”"]]]]]]},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 8.55, "z": 2.1}, "h": [15, 16.2], "if": {"trip": [3, 3.4]}, "skip": {"trip": [3.5]}, "label": "Sit across from him", "play": [["?", [["Where does this train go?", [["rook", "w", "“Oh, it doesn’t go to. It’s a common mistake.”"]]], ["Are you ever late?", [["rook", "c", "“No.” He’s hurt. “No.”"]]]]]]},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 8.55, "z": 2.1}, "h": [15, 16.2], "if": {"trip": [4, 4.4]}, "skip": {"trip": [4.5]}, "label": "Sit across from him", "play": [["?", [["Has anybody ever got off?", [["rook", "n", "“Twice. I had the lamp taken out at that halt, both times. It keeps being there.”"]]], ["What’s Mr. Pitt done?", [["rook", "n", "“He was my brakeman. He set the brake for a lady. Four minutes. I took his whistle.”"]]]]]]},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 8.55, "z": 2.1}, "h": [15, 16.2], "if": {"trip": [5, 5.4]}, "skip": {"trip": [5.5]}, "label": "Sit across from him", "play": [["?", [["What do you do at those doors?", [["rook", "n", "“I ask to see the ticket. You’d be surprised how few people can find it.”"]]], ["Do you ever sleep?", [["rook", "n", "“I’ve sat down. Once.”"]]]]]]},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 8.55, "z": 2.1}, "h": [15, 16.2], "if": {"trip": [6, 6.4]}, "skip": {"trip": [6.5]}, "label": "Sit across from him", "play": [["?", [["What’s it like, being right on time?", [["rook", "n", "“Quiet.”"]]], ["Does it end?", [["rook", "n", "“I should think you’d know that better than I would.” He puts his cap on. “Your stop, I believe.”"]]]]]]}]},
+
+{"id": "ch9_night_1", "night": 1, "gate": {"done": "ch9_first_day"}, "mine": "His cap was on the hook. He’d hung it up. Or something had.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [18, 22], "skip": {"any": [{"not": {"item": {"I:hob_pie": 1}}}, {"trip": [1.5]}]}, "need": {"I:hob_pie": 1}, "take": {"I:hob_pie": 1}, "label": "Unwrap the pie", "g": "Hob’s pie, at your berth, when the lamps are lit. Share it.", "play": "ch9_pie"},
+  {"do": "until", "is": {"trip": [2]}, "if": {"trip": [1.5, 1.9]}, "g": "Get to morning. Hide, or keep a lamp lit. Berth four’s got a false back."}]},
+
+{"id": "ch9_second_day", "gate": {"done": "ch9_night_1"}, "mine": "She’d put three sugars out. She put them back, one at a time.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [2.5]}, "label": "Here", "g": "Be at your berth for roll call. There’s a seat empty.", "play": "ch9_roll_2"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 2.6, "z": 1.8}, "h": [7, 21], "skip": {"trip": [2.5]}, "label": "Take the other handle", "g": "Hester’s standing by the tea trolley, and it isn’t moving.", "play": "ch9_trolley"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 9.6, "z": 1.8}, "h": [7, 21.8], "skip": {"trip": [2.5]}, "label": "Tea?", "sfx": "scrape", "g": "Push the trolley for Hester. Your own car first."},
+  {"do": "use", "at": {"r": "n9n_sleeper", "x": 9, "z": 1.8}, "h": [7, 21.8], "skip": {"trip": [2.5]}, "label": "Tea?", "sfx": "scrape", "g": "Push the trolley on, to the sleeper."},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 9, "z": 1.8}, "h": [7, 21.8], "skip": {"trip": [2.5]}, "label": "Tea?", "sfx": "scrape", "g": "Push the trolley on, to the dining car."},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 7, "z": 2.2}, "h": [7, 21.8], "skip": {"trip": [2.5]}, "label": "Tea?", "sfx": "scrape", "g": "The lounge is the last of it. Mind the piano."},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 14.6, "z": 1.5}, "h": [7, 21.9], "skip": {"trip": [2.5]}, "label": "Look on the hook", "g": "Look for Mr. Gedge’s keys, in the dining car.", "tell": ["His cap’s on its hook. The keys are under it. You leave the cap."], "fx": {"flag": ["keys9"]}}]},
+
+{"id": "ch9_night_2", "night": 1, "gate": {"done": "ch9_second_day"}, "mine": "He’d said he’d be up at five, to see the points. His boots were by the bed.",
+ "steps": [{"do": "until", "is": {"trip": [3]}, "if": {"trip": [2.5, 2.9]}, "g": "Don’t answer the door. If somebody speaks, it’s a person."}]},
+
+{"id": "ch9_mail", "gate": {"done": "ch9_night_2"}, "mine": "It doesn’t stop there, so they don’t get off there. It’s nobody’s fault. It’s just the timetable.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [3.5]}, "label": "Here", "g": "Be at your berth for roll call.", "play": "ch9_roll_3"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 14.4, "z": 1.7}, "h": [7, 21], "skip": {"trip": [3.5]}, "label": "See what he wants", "g": "Emmanuel’s looking at June’s mail sack.", "play": "ch9_mail_ask"},
+  {"do": "use", "at": {"r": "n9n_u4", "x": 9, "z": 1.6}, "n": 5, "h": [7, 21.9], "skip": {"trip": [3.5]}, "label": ["Tallowbridge", "Fallow Cross", "Tallowbridge", "Coldwater", "Marrow Hollow"], "sfx": "page", "g": "Sort the morning’s mail. The mail car’s right up at the front. {n} of 5.", "play": "ch9_29_letters", "fx": {"give": {"I:letters_eleanor": 1, "I:letters_caitie": 1}, "mark": "letters9"}},
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.9}, "skip": {"item": {"I:letters_caitie": 1}}, "label": "Look in the hamper", "g": "Somebody’s left a big hamper outside your berth.", "play": [["emmanuel", "n", "“I thought you’d have come,” says Emmanuel. “They’re all Marrow Hollow. We don’t stop there.”"], ["", "Two hands’ writing. Small and plain, and big and round. Miss C. Coyle. Miss C. Coyle. Miss C. Coyle."], ["", "You shake out June’s sack. It takes them all. It’s twenty pounds, near enough."]], "fx": {"give": {"I:letters_eleanor": 1, "I:letters_caitie": 1}, "mark": "letters9"}}]},
+
+{"id": "ch9_panel", "gate": {"done": "ch9_mail"}, "mine": "She’d drawn six windows. She’d drawn the first one again.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "skip": {"trip": [6.5]}, "label": "Read them", "sfx": "page", "g": "Read Grandma’s three letters, in your berth.", "tell": ["Elias. This is Coldwater. It’s a mountain with some people on it. They’ve got a mine, and nobody who can add up, so I’ve got a job. There’s a window. E.", "Elias. You’ve got a baby. Seven pounds, and your chin, I’m sorry to say. I said its whole name, in the road, at the top of my voice. Nothing happened.", "Elias, or whoever’s got this. Get off at the dark one. It’s the only one that isn’t on the way round. Look behind the panel under my letters.", "That stone of yours. It never bought our name, Elias. It’s only wearing it. You lend a man a coat, you can ask for the coat. It’d have to be a Hollow that asked."]},
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "skip": {"trip": [6.5]}, "label": "Push the panel", "sfx": "thud", "g": "Look behind the panel in berth 197.", "tell": ["It’s a slot the width of a pencil. There’s a strip of paper in it, with six little squares. A bridge, corn, rock, lamps, bog, black.", "And then, small, at the end, and underlined: a bridge."], "fx": {"give": {"I:eleanor_strip": 1}}}]},
+
+{"id": "ch9_night_3", "night": 1, "gate": {"done": "ch9_mail"}, "mine": "He’d said he’d do my hair tomorrow.",
+ "steps": [{"do": "until", "is": {"trip": [4]}, "if": {"trip": [3.5, 3.9]}, "g": "Get to morning. In the tunnel you can’t hear it. It can’t see you."}]},
+
+{"id": "ch9_slower", "gate": {"done": "ch9_night_3"}, "mine": "He’s not allowed a whistle any more. He whistles.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [4.5]}, "label": "Here", "g": "Be at your berth for roll call.", "play": "ch9_roll_4"},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 10.8, "z": 1.7}, "h": [7, 21], "skip": {"trip": [4.5]}, "label": "Turn the page for him", "g": "Somebody’s playing the piano, forward, in the lounge. The same eight bars.", "play": "ch9_lyman"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 16.8, "z": 1.6}, "h": [7, 21.9], "skip": {"trip": [4.5]}, "label": "Hold the lamp for him", "g": "Hold a lamp for Horace. He’s at the end of your car, with the brake.", "play": "ch9_horace", "fx": {"flag": ["horace"]}}]},
+
+{"id": "ch9_night_4", "night": 1, "gate": {"done": "ch9_slower"}, "mine": "I left the sandwich. There was wool on the post.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "if": {"trip": [4.5, 4.9]}, "skip": {"any": [{"flag": "horace"}, {"trip": [5]}]}, "label": "Sit up", "g": "Somebody’s sitting on the end of your bunk, with his cap on.", "play": "ch9_horace_bunk"},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 16.8, "z": 1.7}, "if": {"trip": [4.5, 4.9]}, "skip": {"trip": [5]}, "label": "Tie on, and step down", "g": "Walk Horace to the back of the train, by one. It’ll stand there twenty minutes.", "play": "ch9_30_halt", "fx": {"mark": "unlit"}},
+  {"do": "use", "at": {"r": "n9n_obs", "x": 16.8, "z": 1.7}, "if": {"trip": [4.5, 4.9]}, "skip": {"trip": [5]}, "n": 2, "label": ["Put down the other sandwich", "Back, before the second blast"], "sfx": "plant", "g": "There’s a bench out there, like the Halt’s. You’ve still got the other sandwich.", "tell": ["There’s a lamp post with no lamp. Red wool’s tied round it, faded pink. You put it on the bench. It’s in its paper, with her writing on.", "One blast. You go back up the line, hand over hand. In the windows, one after another, there’s a tall shape, keeping up with you on the inside.", "Two blasts. You’re on. It’s at the glass. It looks past you, at the dark. It doesn’t seem to know what that is."], "fx": {"flag": ["left9"]}},
+  {"do": "until", "is": {"trip": [5]}, "if": {"trip": [4.5, 4.9]}, "g": "Get to morning."}]},
+
+{"id": "ch9_one_over", "gate": {"done": "ch9_night_4"}, "mine": "He keeps the Company’s books. He’s the only one who’s read them.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [5.5]}, "label": "Here", "g": "Be at your berth for roll call.", "play": "ch9_roll_5"},
+  {"do": "use", "at": {"r": "n9n_u3", "x": 9, "z": 1.6}, "h": [7, 21.5], "skip": {"trip": [5.5]}, "label": "See what he’s counting", "g": "Mr. Stroud’s counting trunks, in the baggage car, out loud. It’s up at the front.", "play": "ch9_stroud"},
+  {"do": "use", "at": {"r": "n9n_u3", "x": 9, "z": 1.6}, "n": 4, "h": [7, 21.9], "skip": {"trip": [5.5]}, "label": ["Forty-nine", "Fifty", "Fifty-one", "And yours"], "sfx": "thud", "g": "Count them with him. {n} of 4 rows.", "play": "ch9_stroud/2"}]},
+
+{"id": "ch9_night_5", "night": 1, "gate": {"done": "ch9_one_over"}, "mine": "He held a door for me. He said, ‘After you, Doctor.’",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_u3", "x": 9, "z": 1.6}, "if": {"trip": [5.5, 5.9]}, "skip": {"trip": [6]}, "label": "Take the page", "g": "Fetch the page from Mr. Stroud, in the baggage car, at eleven.", "play": "ch9_manifest", "fx": {"give": {"I:manifest": 1}, "mark": "manifest"}},
+  {"do": "use", "at": {"r": "n9n_third", "x": 9, "z": 1.6}, "n": 3, "if": {"trip": [5.5, 5.9]}, "skip": {"trip": [6]}, "label": ["Tap", "Tap-tap", "She’s heard"], "sfx": "thud", "g": "Keep ahead of the punch. Tap on Miss Thrale’s glass, the way she does.", "play": "ch9_move_three/2"},
+  {"do": "use", "at": {"r": "n9n_sleeper", "x": 5, "z": 1.6}, "if": {"trip": [5.5, 5.9]}, "skip": {"trip": [6]}, "label": "Hold out a humbug", "g": "Mr. Bellweather won’t come for being told to. You’ve got humbugs.", "play": "ch9_move_three/3"},
+  {"do": "use", "at": {"r": "n9n_sleeper", "x": 10.4, "z": 1.6}, "if": {"trip": [5.5, 5.9]}, "skip": {"trip": [6]}, "label": "Carry the urn", "g": "Mrs. Rand won’t go without her husband. He’s an urn. Carry him.", "play": "ch9_move_three/4"},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 15.8, "z": 1.3}, "if": {"trip": [5.5, 5.9]}, "skip": {"trip": [6]}, "label": "Get them all in", "g": "Get them to the galley. Jean’s got the lamp turned up.", "play": "ch9_galley_full", "fx": {"flag": ["moved9"]}},
+  {"do": "until", "is": {"trip": [6]}, "if": {"trip": [5.5, 5.9]}, "g": "Get to morning. He does his rounds at eleven, at one, and at three."},
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "skip": {"item": {"I:manifest": 1}}, "label": "Unfold it", "sfx": "page", "g": "There’s a long sheet on your bunk, folded in eight.", "tell": ["It’s the Company’s page, cut out, very clean, with a razor. It’s the same names. But there’s one more column.", "Answers to. Thomas Arkle, Tam. Sarah Pell, Sally. John Reed, Jack. William Oakes, Not Bill."], "fx": {"give": {"I:manifest": 1}, "mark": "manifest"}}]},
+
+{"id": "ch9_4409", "gate": {"done": "ch9_night_5"}, "mine": "They had blankets. Something had put blankets on them.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_u115", "x": 9, "z": 1.3}, "h": [8, 18], "skip": {"trip": [6.5]}, "label": "Slide the grille", "sfx": "scrape", "g": "Something’s breathing, in Boxcar 4409, behind the seal. There’s a grille.", "tell": ["There’s a row of seats out of an old coach, and people on them, side by side, asleep, with their hats on their knees. Mr. Gedge. Mr. Hargis. Mr. Fell.", "They’ve each got a blanket, tucked in all the way round. Mr. Gedge has a bandage on his arm. It’s been done in a bow.", "On the floor in front of them, with its chin on its hands, like a dog that’s been told, there’s the thing from the night. It’s asleep as well."], "fx": {"odd": "blankets9", "flag": ["six9"]}},
+  {"do": "use", "at": {"r": "n9n_third", "x": 14.4, "z": 1.7}, "h": [8, 21.5], "skip": {"trip": [6.5]}, "label": "Ask about the blankets", "g": "Emmanuel’s folding blankets. He’s got a pile of them.", "play": "ch9_4409_after"}]},
+
+{"id": "ch9_night_6", "night": 1, "gate": {"done": "ch9_night_5"}, "mine": "It sat down. It put its chin on its hands and looked at the corn.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [6.5]}, "label": "Here", "g": "Be at your berth for roll call. It’s the last one.", "play": "ch9_roll_6"},
+  {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.9}, "if": {"trip": [6.5, 6.9]}, "skip": {"trip": [7]}, "label": "Put the corn in the doorway", "sfx": "plant", "g": "Three knocks, on your own frame. There’s one thing left in the case. It’s corn.", "tell": ["It comes down the car at a run. It gets to the corn, and stops so short that it slides.", "It looks at the corn. It looks at you. It sits down on its side of it, and puts its chin on its hands."]},
+  {"do": "use", "at": {"r": "n9n_third", "x": 9, "z": 1.6}, "if": {"trip": [6.5, 6.9]}, "skip": {"trip": [7]}, "label": "Look for the lamp", "g": "It’s two. The bridge is coming round. Look for the lamp.", "tell": ["The bridge. The gate. The bare hill, and the house.", "It isn’t lit."], "fx": {"odd": "dark9", "flag": ["dark9"]}},
+  {"do": "until", "is": {"trip": [7]}, "if": {"trip": [6.5, 6.9]}, "g": "Get to morning."}]},
+
+{"id": "ch9_off", "night": 1, "gate": {"done": "ch9_night_6"}, "mine": "There was a red light. Somebody had kept it lit.",
+ "steps": [
+  {"do": "use", "at": {"r": "n9n_third", "x": 16.8, "z": 1.6}, "label": "Get off", "fade": 1, "g": "It’s slowing down. It never slows down. Get off.", "play": "ch9_31_ring", "fx": {"give": {"I:rook_ticket": 1}, "call": "n9off", "to": ["marrow_halt", "platform"], "mark": "off9"}},
+  {"do": "use", "at": ["marrow_halt", "view", 1.4, 0.4], "label": "Wake him", "g": "There’s a man in a hat, asleep on the bench.", "play": "ch9_dunn_wakes", "fx": {"heart": {"dunn": 100}, "card": 1}}]}
+],
+"cast": [
+ {"who": "dunn", "at": ["marrow_halt", "view", 1.4, 0], "dir": "S", "if": {"step": ["ch9_off", 1]}}
+],
+"looks": [
+ {"at": {"r": "n9n_third", "x": 14.4, "z": 0.9}, "label": "Read the timetable", "say": "Six stops, and every one of them says tomorrow."},
+ {"at": {"r": "n9n_third", "x": 6.45, "z": 0.9}, "label": "Look at the boots", "if": {"trip": [1, 2.4]}, "say": "Berth 199. A navvy’s boots, side by side, toes out. They never leave them untidy."},
+ {"at": {"r": "n9n_sleeper", "x": 13.45, "z": 0.8}, "label": "Look in the barber’s mirror", "if": {"trip": [4]}, "say": "The strop’s still swinging, on its hook. There’s nobody in the chair."},
+ {"at": {"r": "n9n_obs", "x": 14.8, "z": 1.6}, "label": "Look at the rails", "say": "They come out from under you, and go back the way you’ve been. They bend. They always bend the same way."},
+ {"at": ["marrow_halt", "line"], "label": "Get back on", "if": {"not": {"done": "ch9_off"}, "out": true}, "call": "n9board"}
+],
+"beats": [
+ {"if": {"trip": [1.5, 1.5], "room": "n9n_third"}, "say": ["The lamps tick before they go. That’s your warning. It’s always the same one."]},
+ {"if": {"trip": [2.5, 2.5], "room": "n9n_third"}, "say": ["It knocks, quite politely. It hasn’t got a voice. That’s how you’ll know."]},
+ {"if": {"trip": [5.5, 5.5], "room": "n9n_sleeper"}, "say": ["Click. Click. Click. Always three, and always from the front of the train."]}
+],
+"told": {
+ "ch9_28_berth": {"3": "He takes you down a dark corridor, with curtains both sides. There’s snoring. There’s a foot sticking out of one, and he goes round it without looking.", "4": "There’s a brass plate. 197. There’s a made bed, with the corner turned down, and a case on the rack above it.", "6": "There’s something scratched in the panel, by a careful person lying on their left side. E.H. And under it, yes, it’s a window."},
+ "ch9_29_letters": {"1": "Tallowbridge. Fallow Cross. Tallowbridge. You flick each one, and it’s gone.", "3": "You lift the lid. It’s full to the top. Two hands’ writing: small and plain, and big and round."},
+ "ch9_30_halt": {"1": "You’re on the rear platform. No board. No lamp. Bare trees, white with frost. The rails shine off into the ring, both ways.", "2": "There’s another pair of rails. They’re brown. They go straight on, into the trees, and don’t bend.", "3": "Along them, a very long way off, there’s a light. One. It’s yellow, and it isn’t moving."},
+ "ch9_31_ring": {"1": "Trees go by your window, grey. They’re going by slower. A cup on the shelf stops rattling.", "4": "They’re in the corridor, with their hats on: Hester, Jean, Mr. Lyman, Miss Thrale. They’re looking at the open door. Not one of them moves.", "5": "Rook’s on the platform, with the little step. He straightens it.", "9": "There’s the rails, and then there’s the place where the train was. On the far bench there’s a man in a hat, asleep, with a lever handle across his knees."},
+ "ch9_roll_6": {"#1": "Miss Thrale’s at breakfast. So’s Mr. Bellweather. He looks at each of them, and makes a very small mark, and goes by the empty seats."},
+ "ch9_manifest": {"#1": "It’s been cut out, very clean, with a razor. A long sheet, folded in eight. He gives it to you.", "#2": "Number, name, trade, from, called. And a sixth column. Answers to.", "#3": "Thos. Arkle, Tam. Sarah Pell, Sally. Jno. Reed, Jack. Wm. Oakes, Not Bill. All the way down."},
+ "ch9_move_three": {"#1<": "Miss Thrale’s got a pillow on her head. She won’t open for a voice.", "#1": "Tap. Tap-tap. She’s been doing it all week.", "#2<": "Mr. Bellweather’s sitting up in bed with his hat on. He shakes his head.", "#2": "He looks at it for a long time. He takes it.", "#3<": "Mrs. Rand won’t go without him.", "#3": "It’s heavy. You can’t run with it, and you can’t hold a lamp. She holds the lamp."}
+}
+}

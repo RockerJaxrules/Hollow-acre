@@ -32,7 +32,8 @@ for(const k of ['mill','della_house'])MARKS[k]=new Set([...(MARKS[k]||[]),'door'
 for(let i=1;i<=40;i++)(MARKS.deep_corn=MARKS.deep_corn||new Set()).add('hook'+i);
 const hasMark=(p,m)=>!!MARKS[p]&&(MARKS[p].has(m)||(/\d+$/.test(m)&&MARKS[p].has(m.replace(/\d+$/,'')+'#')));
 const ROOMS=new Set(),FURN={};
-for(const [,s] of ALL){for(const m of s.matchAll(/ROOMS\.(\w+)\s*=/g))ROOMS.add(m[1]);for(const m of s.matchAll(/\b((?:home|back|cellar)_\w+)['"]?\s*[:,]\s*(?:\{|Object\.assign|HROOM|')/g))ROOMS.add(m[1]);for(const m of s.matchAll(/mk\('(\w+)'/g))ROOMS.add(m[1]);for(const m of s.matchAll(/room:'(\w+)'/g))ROOMS.add(m[1]);}
+for(const [,s] of ALL){for(const m of s.matchAll(/ROOMS\.(\w+)\s*=/g))ROOMS.add(m[1]);for(const m of s.matchAll(/\b((?:home|back|cellar)_\w+)['"]?\s*[:,]\s*(?:\{|Object\.assign|HROOM|')/g))ROOMS.add(m[1]);for(const m of s.matchAll(/mk\('(\w+)'/g))ROOMS.add(m[1]);for(const m of s.matchAll(/room:'(\w+)'/g))ROOMS.add(m[1]);for(const m of s.matchAll(/\bca[rb]\('(n9n_\w+)'/g))ROOMS.add(m[1]);}
+for(let u=1;u<=190;u++)ROOMS.add('n9n_u'+u);   // the No. 9's cars, made when you come to them
 for(const m of read('interior.js').matchAll(/^\s*(\w+):\{ox:/gm))ROOMS.add(m[1]);
 const SPRS=new Set();for(const [,s] of ALL)for(const m of s.matchAll(/['"\s,{(]((?:in|f2|rg|wk|it|v3|n3|st37|g)_\w+|[a-z]+(?:_[a-z0-9]+)*)['"]/g))SPRS.add(m[1]);
 try{for(const f of fs.readdirSync(path.join(R,'spr')))SPRS.add(f.replace(/\.\w+$/,''));}catch(e){}
@@ -64,14 +65,14 @@ function world(D,who,done,opt){
   const run=s=>vm.runInContext(s,ctx);
   run(`const V3={on:false};var S={day:1,hour:6.3,room:null,mode:'play',basket:[],inv:{},seeds:{},slots:[],coins:0,energy:9,energyMax:9,q:{},benches:{},furnPlaced:[],fishCaught:0,giftsTotal:0,shipped:0,gifted:{},v3:{}};
     var ST3={cast:{},busy:false,b:{id:'promises'}},TK3={on:false},TK3_ODD={},CUT3={scenes:{},cur:null},ROOMS={},ITEMS={},FESTS={},SEEDS={},SPR={},PLACES={},PLACE_MARKS={},P={x:0,z:0,fx:0,fz:1},KP3={},NM3={on:false,at:[0,0],pile:[0,0]},interact=[],tiles=[],ST3_ROOMS={},ST3_BY={},PEOPLE={};
-    var SFX=new Proxy({},{get:(o,k)=>()=>{},has:()=>true}),nop=()=>{},npcs={};
+    var SFX=new Proxy({},{get:(o,k)=>()=>{},has:()=>true}),nop=()=>{},npcs=[],LIFE={},talkingTo=null;
     function v3S(){return S.v3;}function st3Has(){return true;}function st3S(){const v=v3S();v.story=v.story||{kept:{},tools:{}};return v.story;}function st3Is(){return false;}function st3Done(){return false;}
     function kp3S(){const v=v3S();v.keep=v.keep||{seen:{},near:0,kept:0,lamp:{lit:0,oil:9}};return v.keep;}function nm3S(){const v=v3S();v.nell=v.nell||{s:0,n:0};return v.nell;}function sto3S(){const v=v3S();v.store=v.store||{things:[]};return v.store;}
     function kp3Bn(){return 0;}function kp3B(){return {};}function kp3Stones(){return [{x:9,z:9}];}function bn3Stands(){return !!W.facts.bench;}function bn3Spot(){return {x:1,z:1};}function bn3Pos(){return {x:1,z:1};}function bn3Teach(k){W.taught=W.taught||{};W.taught[k]=1;}
     function bn3InBag(k){return W.items[k]|0;}function bn3Look(k){return {name:k};}function sto3Give(k,n){W.items[k]=(W.items[k]|0)+n;}function sto3Out(k,n){W.items[k]=Math.max(0,(W.items[k]|0)-n);}
     function v3Tell(k,d){W.log.push('tell '+k+' '+JSON.stringify(d));}function v3On(){}function v3Has(){return false;}function v3Part(){}function cut3Play(){return false;}
     function st3Save(){}function st3Say(t){W.said=t;}function st3Odd(k){if(!TK3_ODD[k])W.unknown.add('odd '+k);}function st3Card(a,b){W.log.push('card '+a+' '+b);}function st3Use(o){}function st3To(p,r){return {x:p.x,z:p.z,room:r||null};}function st3Pad(){return false;}function st3Lit(){return true;}
-    function st3Near(p,r){return !!p&&Math.hypot(p.x-P.x,p.z-P.z)<=r;}function st3Mark(){return true;}function v3At(){return {x:0,z:0};}function npcById(id){return npcs[id]||(npcs[id]={x:0,z:0,def:{id,name:id},vis:true});}
+    function st3Near(p,r){return !!p&&Math.hypot(p.x-P.x,p.z-P.z)<=r;}function st3Mark(){return true;}function v3At(){return {x:0,z:0};}function npcById(id){let n=npcs.find(n=>n.def.id===id);if(!n)npcs.push(n={x:0,z:0,def:{id,name:id},vis:true});return n;}
     var spots={},spotN=0;const spot=k=>spots[k]||(spots[k]={x:(++spotN)*40,z:0});function st3At(p,m){const q=spot(p+'.'+(m||''));return {x:q.x,z:q.z};}function st3Rm(r){return spot('room.'+r);}function st3Obj(r,s){const q=spot('room.'+r+'.'+s);return {x:q.x,z:q.z};}
     function st3Bed(){return spot('room.cabin.in_bed');}function st3LampAt(){return spot('room.cabin.lamp');}function st3Put(id,x,z){ST3.cast[id]={x,z};const n=npcById(id);n.x=x;n.z=z;return ST3.cast[id];}function st3Off(id){delete ST3.cast[id];}function st3Walk(id){st3Off(id);}
     function fade(){}function faceTo(){}function burst(){}function startAnim(a,t,at,f){f&&f();}function addFriend(k,n){W.hearts=W.hearts||{};W.hearts[k]=(W.hearts[k]||0)+n;}function fearAdd(){}function updateHud(){}function syncSlots(){}function renderHotbar(){}function mg4Run(o,n,cb){cb(W.fail?.1:1);}const m4ico=k=>k;function henSync(){}
@@ -91,8 +92,9 @@ function world(D,who,done,opt){
 
 // a condition the player can go and make true: made, grown, built, seen to. True if it holds afterwards
 // words still to be built that mean the calendar, and can't be hurried
-const NEWC={mday:'([a,b])=>{const d=(S.day-1)%31+1;return d>=a&&d<=b;}'};
-const TIME=new Set(['mday','day','h','after','since','out','room']);
+const NEWC={mday:'([a,b])=>{const d=(S.day-1)%31+1;return d>=a&&d<=b;}',
+  trip:'([a,b])=>{const d0=(S.v3.chap.f["@ch9"]||S.day),t=S.day-d0+1+(S.hour>=22||S.hour<5?.5:0);return t>=a&&(b===undefined||t<=b);}'};
+const TIME=new Set(['mday','trip','day','h','after','since','out','room']);
 function make(W,c,q,built){if(!c)return true;if(Array.isArray(c))return c.some(x=>make(W,x,q,built));let ok=true;
   for(const k in c){const v=c[k];W.ctx.__c={[k]:v};W.ctx.__q=q;const has=W.has.c.includes(k);if(has&&W.run('cp3Is(__c,__q)'))continue;
     if(k==='any'){ok=v.some(x=>make(W,x,q,built))&&ok;continue;}if(k==='all'){ok=v.every(x=>make(W,x,q,built))&&ok;continue;}

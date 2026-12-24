@@ -24,6 +24,9 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ○ | `brass` | `fx.call` | the window lamp is mended in brass: two nights on one fill, and its light reaches further down the yard | `ch4_lamp_brass` |
 | ○ | `storm` | `fx.call` | the storm glass on it: three nights on one fill, and it never leans | `ch6_glass` |
 | ○ | `hearth` | `fx.call` | the cabin's hearth is slate from now on: the fire's in till dawn, and if the window lamp dies there's still a light behind it (one night's grace, once) | `ch7_slate` |
+| ● | `trip` | a condition: `{"trip": [3]}`, `{"trip": [3, 3.4]}` | how far the No. 9 has got, as one number: 1 is the first day, 1.5 its night, 2 the second day, to 7, the last dawn. True from the first number on, and up to the second if there is one. `S.n9.trip` has both halves: `d`, and `ph` (`day`, `night`) | all of ch 9 |
+| ● | `n9board` | `fx.call`, and a look's | you're aboard: `n9jBoard` with this chapter's coat on (berth 197; the porter takes no bags; the first morning's bell waits until you've found your berth). Pressed again while you're aboard it does nothing | the start of ch 9; the platform, if a save's come back there |
+| ● | `n9off` | `fx.call` | the trip's over: `n9jStepDown`, but `S.day` goes on by six, with the farm looked after (`CH08.md` §1): fed, watered, the ripe things boxed in the barn, the lamp lit for five of the nights | `ch9_off` |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -32,13 +35,14 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 
 1. **● Open errands go with you when a chapter's card comes** (decided; `cp3Chapter` empties `s.q` and `s.jobs` today). Keep the open ones, and look their quest up in the chapter it came from. Every table is written as if it's there: whatever's optional is given *before* the card, so it's open and comes along.
 2. **Chapters 5, 6 and 7 are played one after another** (decided). The first errand of each has no gate. The script's lines for "if it's second or third" aren't in the tables.
-3. **● A step with several spots can lock.** If the last spot is used and the game is closed while its words are still up, every spot is marked used and the step can't finish. *Simplest:* on loading, a step whose count is full finishes. The tables here avoid it by never putting words on such a step.
-4. **○ A scene in your sleep.** Dreams and 3 a.m. scenes play when you wake, because a table can only start at dawn. *Simplest:* if a step has `"sleep": 1` and you lie down, play it before the day turns.
-5. **○ Somebody stood in a room** by a table's `cast` counts as out of doors (`cp3Who` looks for `loc:'in'`), so the marker points at a wall outside. The tables use a thing in the room instead. *Simplest:* the cast remembers the room it was put in.
-6. **○ The line when there's nothing to do.** Each table has an `idle` line; the engine says its own. *Simplest:* say the table's.
-7. **○ Children go home by six** on every day, festivals too. The tables say so in their hours. Today's festivals keep them out till 19:45.
-8. **○ `harvest_eve`** is nobody's chapter: any night of the 31st from chapter 2 to 11, three times at most, while the story isn't finished. At midnight the clock goes the other way, and the calendar says October 1. Crops, promises, hearts and counts all stand; it costs a little energy and leaves one gray streak in the glass. The words are `harvest_eve_1` to `_3` in `CH04.json`. *Simplest:* a small part of its own that turns the calendar back, and lets those people say those lines the next day.
-9. **○ Nights in town after chapter 4** (`CH04.md` §5): some nights at three the bell rings once and it walks the town till four. Lit porches are walls to it. *Simplest:* the farm's own night rules, with porches where the farm has posts.
+3. **● What an earlier chapter gave you keeps its name.** After a reload only the chapter you're in is fetched, so a thing from two chapters back (the ticket, page seven, the letters) has no entry in `ITEMS`: no icon, no name. *Simplest:* `mkscript.py` puts the `items` (and `odd`) of every earlier table into each chapter's file.
+4. **Several spots in one step.** Out of doors a step can have several; in rooms it can't yet (`cp3Spots` takes a list of marks, not of `{r:…}`), so the tables give each its own step there. (A full step that was closed while its words were up now finishes by itself: done in `chap3.js`.)
+5. **○ A scene in your sleep.** Dreams and 3 a.m. scenes play when you wake, because a table can only start at dawn. *Simplest:* if a step has `"sleep": 1` and you lie down, play it before the day turns.
+6. **○ Somebody stood in a room** by a table's `cast` counts as out of doors (`cp3Who` looks for `loc:'in'`), so the marker points at a wall outside. The tables use a thing in the room instead. *Simplest:* the cast remembers the room it was put in.
+7. **○ The line when there's nothing to do.** Each table has an `idle` line; the engine says its own. *Simplest:* say the table's.
+8. **○ Children go home by six** on every day, festivals too. The tables say so in their hours. Today's festivals keep them out till 19:45.
+9. **○ `harvest_eve`** is nobody's chapter: any night of the 31st from chapter 2 to 11, three times at most, while the story isn't finished. At midnight the clock goes the other way, and the calendar says October 1. Crops, promises, hearts and counts all stand; it costs a little energy and leaves one gray streak in the glass. The words are `harvest_eve_1` to `_3` in `CH04.json`. *Simplest:* a small part of its own that turns the calendar back, and lets those people say those lines the next day.
+10. **○ Nights in town after chapter 4** (`CH04.md` §5): some nights at three the bell rings once and it walks the town till four. Lit porches are walls to it. *Simplest:* the farm's own night rules, with porches where the farm has posts.
 
 ## 3. Gestures
 
@@ -214,6 +218,35 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **Simplest:** six lamps with a state each (lit, dipping, out), a timer, a bench that speeds the clock. The Hollow is one standing picture under whichever lamp is out, or a glow in the trees. *In the table now:* the same evening in touches, one after another, and it can't be missed.
 - **For whoever finds it too much:** the Fear setting keeps it to two dips, and Dunn offers to do the far end himself, whistling.
 
+### Chapter 9 · The train that's there (all of it) ●
+The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a coat on top of it. It asks for the three small words above, and for two things that go with them:
+
+- **The day** is the built day, with its bells and meals. Its toasts can stay; the roll call is in the talk box now (`ch9_roll_1` to `_6`, a touch at your berth), so the built one, with its "{Title} Marsh", goes quiet.
+- **The nights** are the built nights, whole: every rule, every checkpoint. The table only says what tonight's is, in one line, and waits for morning (`until {"trip": [n]}`). Nothing in it can be missed for good: whatever a player didn't get to by day comes to them (the hamper outside the berth, the page on the bunk).
+- **Sitting it out.** Berth four, from ten to half past five: the night at four times the speed, and nothing finds you.
+- **The people aboard are people to the engine:** Rook, Emmanuel, Hester, Jean, Winifred, Bastien, Lyman, Thrale, Bellweather, Rand, Horace, Stroud, Gedge, Hargis, Fell. Then they say their day's line (`d1` to `d6`) when you talk to them, and `wait` works. *In the table now:* their scenes are touches at the spot where they are, so none of it waits for this.
+- **Rooms.** `n9n_third`, `n9n_sleeper`, `n9n_dining`, `n9n_lounge`, `n9n_obs`; `n9n_u3` is the baggage car, `n9n_u4` the mail, `n9n_u115` Boxcar 4409, made when you come to them.
+
+### Chapter 9 · Sorting (`ch9_mail`) ○
+- **You do:** read the address, throw it in its slot. Eleven slots, and a hamper on the floor. It speeds up. Then there's a hand you know, and it stops.
+- **When it goes wrong:** a letter in the wrong slot. Emmanuel moves it without a word.
+- **Simplest:** four slots, twelve letters, a swipe or an arrow for each. *In the table now:* five touches, each with its town on.
+
+### Chapter 9 · The Unlit Halt (`ch9_night_4`) ●
+- **You do:** out along the line, a knot every ten feet; thirty feet of platform, a post, a bench; one blast, and back, hand over hand, with something tall keeping pace inside the lit windows.
+- **When it goes wrong:** late, and Emmanuel's got hold of the line, and he pulls.
+- **Simplest:** one outdoor strip, dark, forty paces long, and two sounds. *In the table now:* the scene, two touches, the words.
+
+### Chapter 9 · The Rounds (`ch9_night_5`) ○
+- **You do:** get three people to the galley ahead of a man with a punch: tap back to one, hold out a humbug to one, carry an urn for the third.
+- **When it goes wrong:** he meets you, and walks you to your berth. You've lost two minutes. Whoever you didn't reach is in 4409 in the morning with a blanket on.
+- **Simplest:** the built night, with these three touches in it, and the three taps as three touches in time. *In the table now:* that, without the clock.
+
+### Chapter 9 · Corn on a doorstep (`ch9_night_6`) ○
+- **You do:** put it down. It stops, sits, and looks at it, for four minutes. Once.
+- **When it goes wrong:** you can only do it once.
+- **Simplest:** a lure of the built kind that it never tires of for four minutes. *In the table now:* a touch, and the words.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -364,3 +397,28 @@ Each of these has a plain version in the table already, so the chapter plays wit
 **The Hollow, in chapter 8:** a post at a bend with a coat on, gone by in a second; a yellow glow in the trees; standing under a dead lamp with its back to the rail; from above, at the edge, one hand up flat as if to shade its eyes. Four drawings, no walk.
 
 **Sounds:** a signal arm dropping; a lock giving; a key on string; gravel; a radio that isn't on, being turned off; a small brass bell, two beats, one beat; a hum in a rail; iron going by, and going by; brakes, a long note; a bell from five miles down, one, two, three.
+
+## 10. Chapter 9, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ● | `ch9_28_berth` (cut 28): a door shutting by itself; a punch, and a round of card on a carpet; a dark corridor of curtains; a brass plate, **197**; four letters scratched in wood, lit from the side | cutscene | `ch9_aboard` | the words |
+| ● | Your own berth, with its plate changed to 197, a panel with a slot behind it, the case on the rack and a clean shirt a day on the end of the bunk | place | all chapter | berth seven |
+| ○ | Your ticket, from the bag, with one more punched letter each morning: H, HO, HOL… | close-up (`n9art.js` has the alphabet) | the roll calls | the words, on day 6 |
+| ○ | A tray; a trolley with a second handle | props | `ch9_first_day`, `ch9_second_day` | the built trolley |
+| ○ | Everett's sheet with its addresses going in | close-up | `ch9_eleven` | the words |
+| ○ | Six drawings, in pencil, two to a page: a bridge and a house; corn and white stones; rock and a hut; a town with its lamps lit; boards on a bog; nine smokes. And the first again | pages | `ch9_window` | the words |
+| ○ | The same six things outside the real windows, once a day each | place | the same | the built country |
+| ● | `ch9_29_letters` (cut 29): letters flicked past; one stopped; a hamper full to the top; big round writing whose dots stop being circles; June's sack, full | cutscene | `ch9_mail` | the words |
+| ○ | Three letters to read, in Eleanor's hand; her strip of six squares | close-ups | `ch9_panel` | the words |
+| ● | `ch9_30_halt` (cut 30): a rear platform; frost; bright rails that bend, and brown rails that don't; one far yellow light; an old man walking away down them, one hand up | cutscene | `ch9_night_4` | the words |
+| ○ | The Unlit Halt: a post with pink wool on, a bench, no lamp | place | the same | the words |
+| ○ | The manifest: six columns, the last one *Answers to* | close-up | `ch9_night_5`; chapters 11, 12 | the words |
+| ● | **The bridge at two in the morning:** a hill, a house, a lamp. Lit for five nights, dark on the sixth | place, one picture | every night; `ch9_night_6` | the words |
+| ○ | Boxcar 4409 through a grille: a row of coach seats, sleepers with their hats on their knees and a blanket each, the thing from the night lying down asleep | one picture | `ch9_4409` | the words |
+| ● | `ch9_31_ring` (cut 31): a red light past the glass; a board sliding in a letter at a time; hats on, and nobody moving; a little step; a porter's foot six inches off the ground; a face at every window; Dunn asleep on a bench | cutscene | `ch9_off` | the words |
+| ○ | Faces, six each: Rook, Emmanuel, Hester, Jean, Lyman. One each: the other ten | portraits | the chapter | theirs from the train, or none |
+
+**The one on the train** isn't the Hollow, and it's built. One new pose for it: lying down with its chin on its hands. **The Hollow** isn't aboard at all.
+
+**Sounds:** a punch, three clicks; a pencil; eight bars of a hymn; a song about a boat, through a door; a whistle through somebody's teeth; one blast, two blasts; brakes; three strokes from five miles down.
