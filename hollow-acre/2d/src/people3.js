@@ -37,6 +37,10 @@ const PEOPLE3={
   pip:pe3Row('pip',{h:41,fps:12,ns:13.3,eye:[-26,-6,6],hand:{S:[-8,-8],N:[7,-9],E:[-1,-8],W:[1,-8]}}),
   ida:pe3Row('ida',{h:45,fps:11,ns:13.3,eye:[-32,-8,8],hand:{S:[-9,-9],N:[8,-10],E:[-1,-9],W:[1,-9]},book:1}),
   cora:pe3Row('cora',{h:49,fps:10,ns:13.3,eye:[-32,-7,7,-4,3],hand:{S:[-10,-10],N:[8,-10],E:[-2,-10],W:[2,-10]}}),
+  nell:pe3Row('nell',{h:45,fps:12,ns:13.3,eye:[-32,-9,8],hand:{S:[-9,-11],N:[8,-12],E:[-4,-13],W:[-3,-11]}}),
+  orla:pe3Row('orla',{h:48,fps:10,ns:13.3,eye:[-32,-9,8],hand:{S:[0,-13],N:[0,-13],E:[8,-14],W:[-8,-14]}}),
+  della:pe3Row('della',{h:46,fps:10,ns:13.3,eye:[-33,-8,8,-4,3],hand:{S:[-11,-11],N:[10,-11],E:[-2,-11],W:[2,-11]}}),
+  maud:pe3Row('maud',{h:50,fps:10,ns:13.3,eye:[-32,-9,8],hand:{S:[-9,-12],N:[7,-12],E:[-2,-12],W:[2,-12]}}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered

@@ -125,8 +125,11 @@ def cut(p, a, b):
     return 0, a, rows[a - y:b - y + 1] if b >= a else []
 
 
-def dim(p):
-    return p[0], p[1], [r.translate(SHADE) for r in p[2]]
+CLOTH = {ord(c): SHADE[ord(c)] for c in 'KJIHQPN'}
+
+
+def dim(p, by=SHADE):
+    return p[0], p[1], [r.translate(by) for r in p[2]]
 
 
 def sealed(c):
@@ -184,7 +187,9 @@ def idle(who, f, k=0, look='day'):
         p = worn(who, f, n, look)
         if p is None:
             continue
-        if k in (1, 2) and n.startswith('arm'):
+        if k in (1, 2) and n == 'held':
+            L.append(moved(p, 0, 1))
+        elif k in (1, 2) and n.startswith('arm'):
             L += [moved(p, 0, 1), (p[0], p[1], p[2][:4])]
         else:
             L.append(p)
@@ -207,6 +212,7 @@ SWING = {'mid': ((0,), ()), 'fwd1': ((0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4), ()), 'fw
          'back1': ((0, 0, 0, 0, -1, -1, -2, -2, -3, -3, -4), ()), 'back2': ((0, 0, 0, -1, -2, -3, -4, -4, -5, -5, -5), (6,))}
 SIDE = ['back2', 'back1', 'mid', 'fwd1', 'fwd2', 'fwd1', 'mid', 'back1']
 FRONT = ['back', 'back', 'mid', 'fwd', 'fwd', 'fwd', 'mid', 'back']
+CARRY = (-1, -1, 0, 1, 1, 1, 0, -1)                           # side on, a hand with something in it: px ahead of where it hangs (it and the thing)
 GAIT = {'fps': 10, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'sway': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 3, 'drop': (5, 7), 'small': 0, 'low': 0}
 
 
@@ -219,6 +225,8 @@ def side_leg(who, f, i, look='day', dark=False):
     G = GR[who]
     leg = G['E leg']
     path, shoe, lift = PATH[i] if i is not None else ((0,) * 8, 'flat', 0)
+    if i == 6 and gait(who).get('pass'):                    # the foot in the air is still behind the other as they pass: both are seen
+        path = (0, 1, 1, 1, 0, -1, -2, -2)
     foot = G.get('E ' + shoe) or G['E flat']
     _, y0, rows = full(leg)
     top, end = gait(who).get('hip', y0), y0 + len(rows) - 1
@@ -230,6 +238,19 @@ def side_leg(who, f, i, look='day', dark=False):
     if dark:
         p = [dim(q) for q in p]
     return [west(q) if f == 'W' else q for q in p]
+
+
+def swung(p, pose, t, g, held=False):
+    """facing us or away: (the arm at this pose, how far its hand has gone). 't' is the side the body is on"""
+    if pose == 'mid':
+        return p, (0, 0)
+    if not g.get('swing'):
+        return (bend(p, (0, 0, 0, 0, 0) + (t,) * 12), (t, 0)) if pose == 'fwd' else (bend(p, (0,), g['drop']), (0, -len(g['drop'])))
+    if pose == 'back':
+        return bend(p, (0,), g['drop']), (0, -len(g['drop']))
+    x, y, rows = p                                            # nearer to us: a row longer, and in across the hip
+    far = 1 if held else 2
+    return bend((x, y, rows[:5] + [rows[4]] + rows[5:]), [t * min(far, max(0, j - 2) // 3) for j in range(24)]), (t * far, 1)
 
 
 def front_leg(who, f, side, i):
@@ -250,6 +271,7 @@ def walk(who, f, k, look='day'):
     up, roll, sway = g['bob'][i % 4], g['roll'][i], g['sway'][i]
     todo = names(who, f, look)
     carry = 'W arm' in GR[who] and (look == 'day' or 'bag' not in D.BLACK_SKIP.get(who, ()))      # (typed for W with what it carries, and still)
+    hold = g.get('held', {}).get(f) if 'held' in todo else None      # the arm whose hand has the thing: the part 'held' goes where the hand goes
     if f in 'EW':
         s = 1 if f == 'E' else -1
         small = lambda a: a.replace('2', '1') if g['small'] else a
@@ -257,16 +279,21 @@ def walk(who, f, k, look='day'):
         arm = going(who, 'E', 'arm', look)
         turn = (lambda p: west(p)) if f == 'W' else (lambda p: p)
         for n in todo:
-            if n == 'armf' and (f == 'E' and carry or not arm):
+            if hold and n in (hold, 'held'):
+                d, p = s * CARRY[i if hold == 'arm' else (i + 4) % 8], part(who, f, n)
+                L.append(moved(p, d, up) if n == 'held' else moved(bend(p, [int(round(d * min(j, 9) / 9.0)) for j in range(24)]), 0, up))
+                continue
+            if n == 'armf' and (hold == 'armb' or not hold and f == 'E' and carry or not arm):
                 continue
             if n == 'armf' and n not in still:
                 ahead = g['reach'] * back.startswith('fwd')
-                L.append(moved(turn(moved(dim(bend(arm, *SWING[back])), ahead)), 0, up))
+                far = dim(bend(arm, *SWING[back]))
+                L.append(moved(turn(moved(dim(far, CLOTH) if g.get('far') else far, ahead)), 0, up))
             elif n == 'legf':
                 L += side_leg(who, f, (i + 4) % 8, look, True)
             elif n == 'leg':
                 L += side_leg(who, f, i, look)
-            elif n == 'arm' and not (f == 'W' and carry) and n not in still:
+            elif n == 'arm' and (hold or not (f == 'W' and carry)) and n not in still:
                 L.append(moved(turn(bend(arm, *SWING[near])), 0, up))
             else:
                 p = part(who, f, '%s%d' % (n, i % 4 + 1)) or going(who, f, n, look)
@@ -281,17 +308,19 @@ def walk(who, f, k, look='day'):
             L += legs
         elif n == 'legr':
             continue
-        elif n in side and n not in still:
-            pose = FRONT[i if side[n] == 'l' else (i + 4) % 8]
-            if 'bag' in todo and carry and n == 'arml':
+        elif (n in side or n == 'held') and n not in still:
+            q = hold if n == 'held' else n
+            left = (side[q] == 'l') != (f == 'N')               # on the viewer's left (seen from behind that is arml): it goes against the foot under it
+            pose = FRONT[i if (left if g.get('swing') else side[q] == 'l') else (i + 4) % 8]
+            if not hold and 'bag' in todo and carry and n == 'arml':
                 pose = 'mid'
             if f == 'N':
                 pose = {'back': 'fwd', 'fwd': 'back', 'mid': 'mid'}[pose]
             p = going(who, f, n, look)
             if p:
-                t = 1 if side[n] == 'l' else -1
-                p = bend(p, (0, 0, 0, 0, 0) + (t,) * 12) if pose == 'fwd' else bend(p, (0,), g['drop']) if pose == 'back' else p
-                L.append(moved(p, sway, up))
+                t = (1 if left else -1) if g.get('swing') else 1 if side[n] == 'l' else -1
+                arm, d = swung(p, pose, t, g, q == hold)
+                L.append(moved(p, sway + d[0], up + d[1]) if n == 'held' else moved(arm, sway, up))
         else:
             p = part(who, f, '%s%d' % (n, i % 4 + 1)) or going(who, f, n, look)
             if p:
