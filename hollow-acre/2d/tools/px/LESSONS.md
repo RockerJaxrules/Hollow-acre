@@ -7944,3 +7944,30 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (the carry), or the elbow low and the forearm up to the fist on the handle (the raised can), each in three rows of
   sleeve with the cuff at the wrist; from behind it joins the shoulder under the bob. A hip band moved a pixel toward
   the far leg carries the full can's weight facing S; from behind the locked hem leaves a bare pixel there (lint).
+- [P1 B4 hoe facing S and N, concepts r1 critic: SA 2.0, SB 4.0, SC 3.5; NA 3.5, NB 2.5, NC 3.0; picks SB and NA, neither
+  ready] **Nothing landed inside the square where the game stands her**, so nothing read as tilling it: facing S every
+  blade stopped 5 rows short, from behind NA fell just past its right edge and NB and NC hit the air. **Facing S, toward
+  her is UP the screen**: SB's 3 px drag went sideways and read as a golf putt (BLOCKING). **The hoe's "7" beside her is
+  a hook** and flips the blade's angle between frames; a plate on its face is a bell or a dustpan and drops on her own
+  boots; one arm with the hoe out to her side is a cane or a sweep; a raised hoe whose handle runs in behind her hair
+  sprouts from her head; a blade that stays within 3 columns all the way is a pump. Two hands won in both facings.
+- [P1 B4 hoe facing S and N, concepts r2, my own notes; not judged: the hoe went on to finished frames] **One blade angle
+  through the swing fixes the top of the lift**: at the rest view's angle the haft runs up and in from the blade, so a
+  blade lifted past her chest sends the haft across her jaw; the top is where her upper fist is under her chin, about 12
+  px over the ground. **From behind, a 4 px lean of her upper body opens a pocket beside her waist that is inside the
+  square** (columns 31-39): the only place a blade can both show and land on it without a step (decision 30).
+- [P1 B4 hoe facing S and N, finished frames r1, my own notes] **Her passed two-handed poses carry a new tool if the haft
+  is laid to their fists**: 'strike' (arms long, fists low) for the rest and the bite, 'ready' (arms bent, fists at her
+  belly) for the lift, the strike and the pull, so the pull is her arms bending, and one new part for the top. The fists
+  sit side by side, so the haft ends in them: its line cannot pass through both. **The rest view cannot stand lower than
+  y 54**: its outline row is the frame's last, so the edge is on row 62, 6 rows short of the square. **From behind, the
+  square's last row is 10 px over her feet, so a blade inside it hangs from a fist no lower than her shoulder**: the arm
+  reaches forward, short on screen, and the chop is carried by her drop and a 2 px lean of torso and head together, not
+  by the blade's travel (4-5 px). **A haft that leaves her fist up and in passes over her shoulder into her bob**: at
+  the wind-up that is the hoe carried on her shoulder; watch it for "through her head".
+- [P1 B4 hoe facing S and N, finished frames r1, found building the comparison] **Today's stamped hoe is not held to her
+  cell**: the engine stamps it wherever the swing puts it, so facing S today's blade reaches into the square, 20 px
+  under the feet, and the new sheet art, held to 48x64, cannot. The comparison shows both on the same ground.
+- [P1 B4 hoe facing S and N, finished frames r1, tooling] A part's box counts its outline: `sample.py check` refused the
+  plate a row under the frame and a column past it. reset/hoe_sn_judge.py builds the neutral folder (K ours, M today's,
+  the same views for both, the game's ground from concepts_hoe's ports) and verifies it byte for byte.

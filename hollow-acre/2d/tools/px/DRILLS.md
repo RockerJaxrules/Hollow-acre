@@ -218,7 +218,21 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   her frame lands within 3 px of her soles and 6 rows short of the square at the tap's stand; facing N every landing
   that shows is past the square's right edge. So each option is shown with and without a walk-in spot (facing S the
   square's near edge at her heels; facing N she stands 18 px west of its middle line). My pick: SB facing S, NA facing
-  N, each with its spot. Verdict: pending.
+  N, each with its spot. Verdict (one blind critic): SA 2.0, SB 4.0, SC 3.5; NA 3.5, NB 2.5, NC 3.0; SB and NA picked, neither ready: nothing
+  landed inside the square at today's spot, and the placement was then ruled out (decision 30).
+- **21, e2** (the coordinator's rulings on e1's verdict; OWNER_QUEUE decision 30, no placement and no step): two options
+  per facing at today's spot, two hands everywhere, under neutral names (`concepts_hoe.py review2` builds
+  judge/concept_e2: flat strips, soil strips with the engine's soil burst from the square's near edge, contact sheets
+  that show the motion without a GIF, path pictures; `check2` measures the grip, the face and the landing). S1 the
+  critic's path for SB at one blade angle, the pull up the screen; S2 a longer reach and a 7 px pull; N1 the critic's
+  staging, a 4 px lean opening a pocket beside her waist inside the square; N2 the rest view only, a 2 px lean. Not
+  judged: the hoe went on to finished frames (the owner: people use their own limbs), drawn from S2's and N2's staging.
+- **21, e3** (finished frames, round 1; tools_f HOE['S'] and HOE['N'] on grids_f THRUST_HOE_S and THRUST_HOE_N): one
+  rigid hoe at one angle in every frame, both hands on the haft, her own passed head and her passed two-handed poses
+  with the haft laid to their fists; facing S the top under her chin with her shoulders up, the bite outside her right
+  boot, the pull up the screen as her arms bend; from behind the haft on her shoulder at the wind-up, the bite beside
+  her waist inside the square with her fist and the haft showing. judge/hoe_SN_r1 (`hoe_sn_judge.py`): ours and
+  today's under neutral names on the same ground. Verdict: pending.
 - **22, r1** (P1 B4, her fishing rod facing S and N, concept-first as the axe was, OWNER_QUEUE decisions 16 and 26; drill
   18's method on a tool the ENGINE finishes: the line and float are drawn by the game from the drawn tip): the whole
   cast, frames 0-7, staged three ways per facing as flat silhouettes (`tools/art2x/reset/concepts_rod.py`; `review
