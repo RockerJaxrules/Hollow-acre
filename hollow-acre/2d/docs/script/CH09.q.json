@@ -46,7 +46,7 @@
 {"id": "ch9_eleven", "gate": {"trip": [1]}, "mine": "He put a space for the address. I’ve written ‘the train’ nine times.",
  "wait": {"thrale": "ch9_passengers", "fell": "ch9_passengers", "hargis": "ch9_passengers", "winifred": "ch9_passengers"},
  "steps": [
-  {"do": "use", "at": {"r": "n9n_dining", "x": 15.8, "z": 1.3}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Look in the galley", "g": "Everett’s sheet: eleven people, and a space for the address. Somebody’s singing in the galley.", "play": "ch9_jean"},
+  {"do": "use", "at": {"r": "n9n_dining", "x": 15.8, "z": 1.3}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Look in the galley", "g": "Everett’s sheet: eleven people, and a space for the address. Somebody’s singing in the galley.", "play": "ch9_jean", "fx": {"flag": ["jean9"]}},
   {"do": "use", "at": {"r": "n9n_third", "x": 1.8, "z": 1.7}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Show her the sheet", "g": "That’s one. Ask Hester, at the buffet, what’s wrong with your sheet.", "play": "ch9_hester"},
   {"do": "use", "at": {"r": "n9n_third", "x": 6.45, "z": 1.6}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Hargis, berth 199. He’s got his ear to the floor. That’s three of eleven.", "play": [["hargis", "w", "“Arthur Hargis. Laying track. They sent for navvies.” He’s got his ear to the floor. “Listen. It’s all the one curve. It never straightens out.”"]], "alt": [{"trip": [3]}, [["", "The bunk’s been made, with the corners in. His boots are gone. You write him down anyway."]]], "fx": {"odd": "track9"}},
   {"do": "use", "at": {"r": "n9n_sleeper", "x": 13.45, "z": 1.3}, "h": [6.5, 22], "skip": {"trip": [6.5]}, "label": "Write it down", "sfx": "page", "g": "Mr. Fell, the barber, in the sleeper. That’s four.", "play": [["fell", "w", "“Percy Fell. Sit down. When did somebody last do the back?” He sees it. “Was it a relation?”"]], "alt": [{"trip": [4]}, [["", "The strop’s still swinging, on its hook. There’s nobody in the chair. You write him down anyway."]]]},
@@ -111,7 +111,7 @@
 {"id": "ch9_slower", "gate": {"done": "ch9_night_3"}, "mine": "He’s not allowed a whistle any more. He whistles.",
  "steps": [
   {"do": "use", "at": {"r": "n9n_third", "x": 12.65, "z": 1.7}, "h": [6.4, 12], "skip": {"trip": [4.5]}, "label": "Here", "g": "Be at your berth for roll call.", "play": "ch9_roll_4"},
-  {"do": "use", "at": {"r": "n9n_lounge", "x": 10.8, "z": 1.7}, "h": [7, 21], "skip": {"trip": [4.5]}, "label": "Turn the page for him", "g": "Somebody’s playing the piano, forward, in the lounge. The same eight bars.", "play": "ch9_lyman"},
+  {"do": "use", "at": {"r": "n9n_lounge", "x": 10.8, "z": 1.7}, "h": [7, 21], "skip": {"trip": [4.5]}, "label": "Turn the page for him", "g": "Somebody’s playing the piano, forward, in the lounge. The same eight bars.", "play": "ch9_lyman", "fx": {"flag": ["lyman9"]}},
   {"do": "use", "at": {"r": "n9n_third", "x": 16.8, "z": 1.6}, "h": [7, 21.9], "skip": {"trip": [4.5]}, "label": "Hold the lamp for him", "g": "Hold a lamp for Horace. He’s at the end of your car, with the brake.", "play": "ch9_horace", "fx": {"flag": ["horace"]}}]},
 
 {"id": "ch9_night_4", "night": 1, "gate": {"done": "ch9_slower"}, "mine": "I left the sandwich. There was wool on the post.",
