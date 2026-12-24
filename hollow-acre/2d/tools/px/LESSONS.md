@@ -6530,6 +6530,37 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes r10, tooling] **A fix pass replaces its round's sections in place**: appending the fixed sections after
   round 10's left every drawing defined twice in the file. Replacing round 10's item sections in HEAD's text keeps one
   definition each, makes the commit's diff exactly the fix, and leaves round 10's drawings in git history.
+- [P1 B5 clothes b1, my own notes] **A dark coat needs its sleeve tops lit where the bob lies**: the shared sleeve fronts
+  (the cardigan's) carry the mid and shade steps on the upper arm, fine in a light ramp; in navy those steps sat on the
+  hair's dark strands by moonlight (0.039). The peacoat has its own sleeve fronts, lit along the upper arm under the bob.
+- [P1 B5 clothes b1, my own notes] **The outline counts in the night median**: an item's layer includes its outline
+  pixels, a fifth of a coat seen from behind; with them, a back drawn half in the light step still measured at its mid step
+  and sat on her skin's value. Push a clear majority to one side: the open shirt's right side and lower back went to a
+  darker shade step, lit from the left blade only.
+- [P1 B5 clothes b1, my own notes] **Off-white cloth has a narrow night window**: by moonlight her skin is 0.418 from the
+  front and 0.305 from behind, so a light shirt's median must sit under 0.338 in front and under 0.225 (or over 0.385)
+  from behind; the long tee passes the same way, mid in front and shade behind.
+- [P1 B5 clothes b1, my own notes] **A drape over the arms is linted over her bare arms too**: the shawl's parts over her
+  arms, drawn against the long tee's sleeves, stood a pixel past her bare arms in the look alone. A fringe strand or a
+  stripe end must sit inside both the sleeve and the bare arm, or carry its own outline.
+- [P1 B5 clothes b1, my own notes] **Stripes at one height read as bars across her**: the shawl's stripes on both arms and
+  both ends on the same rows made horizontal bars across the figure. Dropping the ends' stripes two rows below the arms'
+  breaks the line.
+- [P1 B5 clothes b1, tooling] **Count every row's pieces**: rows built as counted pieces over a fixed window (W(n, ...),
+  asserted) caught every miscount at the line that made it, across six coats in four facings.
+- [P1 B5 clothes b1, the critics] **One body, one sleeve, one cuff at three lengths is one garment**: both critics named
+  it for the whole set. Six coats on the cardigan's sleeve with its rib cuff, on one boxy body, read as one garment cut to
+  three lengths. Each garment needs its OWN sleeve, cuff and hem in the outline (a turned-back cuff, a rolled sleeve over a
+  bare forearm, a strapped cuff, a flared one; a hem that parts, curves or flares), one bold trim or second material that
+  reads at 1x, and folds that follow the drape, not light, mid and dark strips standing side by side.
+- [P1 B5 clothes b1, the critics] **A mirrored W view lights the rows that should stay dark**: swapping the light and shade
+  steps to relight a side view also swaps a hem's shade row and a puffer's seams into the light step (the peacoat's lit
+  hem, part of the puffer's knit read). Hems and seams are kept out of the swap (mirror_w keep_rows).
+- [P1 B5 clothes b1, the critics] **A hood or a flare inside the back is not in the outline**: the raincoat's hood lying
+  on its back left its outline the trench's. A hood must rise over the nape (a part over her neck, painted after her
+  head), and a flare must reach two or three pixels out by the hem, to show in black.
+- [P1 B5 clothes b1, the critics] **Row labels on a cold sheet are read**: both critics could read the item names on the
+  sheets they read cold. The sheets go to them unlabelled, with the row order in the brief.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
