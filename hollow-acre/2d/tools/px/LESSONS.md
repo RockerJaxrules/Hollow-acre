@@ -7390,6 +7390,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   rules: nobody opens after dark, so the doors are shut and the light is in the cracks.
 - [P4 street2 r1, my own drafts; the critics said it harder, above] **Moss and rust cut from noise are camouflage.** Moss takes whole shingles, more toward the gutter; rust
   starts at a lap and runs the way the rain goes, each streak its own length.
+- [P4 street3 r1, my own drafts; pending] Moss coloured in shingle by shingle is a green brick, even when it sits at the eave. Draw it as it grows: round
+  cushions heaped in the gutter, lit on their upper left, over the joints. Loose tufts higher up read as butterflies: leave them off.
+- [P4 street3 r1, my own drafts; pending] A plate under a plain white cloth is a small ghost. One blue stripe across the cloth makes it linen, so tell the
+  colour count which rare colours are small on purpose.
+- [P4 street3 r1, my own drafts; pending] When two dark ramps nearly meet (slate's darkest and window glass), merging colours turns joints navy. Move one ramp's
+  end before merging, don't raise the tolerance.
+- [P4 street3 r1, my own drafts; pending] A trodden yard has no contour lines. Roughen the distance itself with small noise before cutting it into tones.
+- [P4 street3 r1, my own drafts; pending] A fire that has to breathe is drawn by taking differences: draw the room cold, draw it lit, keep only the pixels that
+  changed. The layer then can't miss what the fire lights, and cold plus layer is the lit room to the pixel.
 - [P4 street2 r1, my own draft; no critic tripped on it after the fix] A pale face with two dark eyes under a rope is a hanging skeleton. Sit an owl on something, warm all of it, and
   leave nothing over its head.
 - [P4 street r1, both critics] When one light matters to the story, turn every other light near it DOWN, and say which pixels burn: the wall
