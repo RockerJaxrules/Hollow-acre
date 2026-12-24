@@ -2961,6 +2961,33 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   dyes a layer without retyping its shading. A part's 'group' and 'inline' give the line between two forms of one
   material its own dark (the hair's, not the figure's). Round-1 planes are kept to a part with on=[...] when the pose
   under them changes.
+- [P2 busts typed r2, the coordinator's look] **Hair hidden behind an arm must not come out again as a loose end**: the
+  drill's near locks, kept behind the raised arm, showed only their pink under her elbow: "a feather duster hanging
+  from the arm". The eye must follow ONE lock from the crown to its end: the near lock now comes forward over her
+  shoulder, between forearm and neck, and ends on her chest, as the far one does. What an arm hides, it hides to the
+  end, or the lock is led round it.
+- [P2 busts typed r2, the coordinator's look] **The upper lid on the iris reads drowsy, and with a smile, smug; red-brown
+  strokes round an eye read as sore lids.** Eyes that carry a face at 1x: a BLACK upper lash that thickens and lifts
+  at the outer corner, the whole iris under it, a dark pupil, one clear light of two or three px, a bright white on the
+  near side, more colour in the iris than the sprite has; a soft skin shadow above the lash and one short light line
+  below. In a smile the LOWER lid comes up over the iris and the upper one stays open. Put the eyes beside today's
+  portrait at 1x before anything else on a face is judged.
+- [P2 busts typed r2, the coordinator's look] **Worried needs three things at once at 1x**: the inner brows up and
+  together (a crease between them), white over the iris, the lips parted. Slanted brows and a small mouth alone were
+  too little. A middle lock of fringe that ends between the brows is an arrow: sweep its tip to a side.
+- [P2 busts typed r2, my own notes] **Glasses turn with the head by three small things**: the far lens narrower (11 px
+  against 14), the far frame's bars one row closer together than the near one's, and the far frame's outer bar at the
+  cheek's line. The eyes sit inside with one row of skin under the top bar; the lash line cannot go higher than that.
+- [P2 busts typed r2, the talk box] **A bust takes half of the scene's light, measured, not guessed**: the rain in the
+  still was read off the speaker's own walker (two of her sprite's blondes against the same pixels in the frame gave
+  an overlay of about (38, 41, 56) at 37%); the bust is moved half of the way to it. **Half of a moon grade greys a
+  light blonde** (10% saturation): the night bust takes half of the grade's darkness and blue and none of its greying.
+- [P2 busts typed r2, tooling] A new round of a bust goes in its own file (bust_mae.py) and bust_f.parts() hands it
+  out; the earlier round's parts stay where the drills and the concept poses use them, and the drills picture names
+  round 1 itself (bust_f.round1), so it still rebuilds byte for byte. **A folder to be read cold** carries no labels
+  on its sheets and no moods in its file names, holds today's portrait as an unnamed piece among the hidden ones, and
+  keeps the game's stills (which show today's portrait) in a folder beside it; its brief asks for the reading first
+  and names the moods after a line.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

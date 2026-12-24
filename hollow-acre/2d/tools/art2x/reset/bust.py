@@ -6,14 +6,17 @@
                                               concept pose composes; prints the figure's own numbers beside the
                                               reference's (size, colours, the line) and the typed measures; then REBUILDS
                                               the critic folder into a scratch folder and compares it byte for byte with
-                                              <judge dir>/port_c_r1 (the hand-written brief, the game's stills and the
-                                              coordinator's hidden pieces left out). Exit 1 on a problem
-    python3 -I bust.py judge <id> <folder>    the critic's folder: the concept sheet, the bust in each face at 1x and
-                                              4x, the faces close, grey and under the moon grade, today's whole portrait,
-                                              and the talk box: the game's own frame with today's portrait and THE
-                                              PROPOSAL on the same frame (the box without its face square, the bust
-                                              standing on its top edge). The frames need still_<name>.png and stills.json
-                                              in the folder: screenshots of the running game, taken once, never rebuilt
+                                              <judge dir>/port_c_r2 (the hand-written brief and the coordinator's
+                                              hidden pieces left out). Exit 1 on a problem
+    python3 -I bust.py judge <id> <folder>    the critic's folder, made to be read cold: the bust in its three faces at
+                                              1x and 4x, the faces close, grey and at night (its share of the moon
+                                              grade), with no labels and no moods in the file names; today's whole
+                                              portrait as one unnamed piece (piece_x); and the talk box: THE PROPOSAL
+                                              on the game's own frames (the box without its face square, the bust
+                                              standing on its top edge at the box's outer end, under half of the
+                                              scene's light). The frames come from <judge dir>/port_c_stills
+                                              (still_<name>.png, stills.json): screenshots of the running game, taken
+                                              once, never rebuilt, and never put in the critic folder
     python3 -I bust.py drills <folder>        the three drills (bust_d.py: hair, hands, cloth) on ONE picture beside today's
                                               portrait and round 1's bust (drills.png); check composes them, prints the hair
                                               drill's numbers beside the reference's and rebuilds the picture byte for byte
@@ -159,7 +162,8 @@ def on_ground(a, ground=(62, 60, 70, 255), scale=1):
 # ---- pictures -----------------------------------------------------------------------------------------------------------
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 JUDGE = os.path.join(HERE, '..', 'judge')
-FOLDER = {'mae': 'port_c_r1'}
+FOLDER = {'mae': 'port_c_r2'}
+STILLS = 'port_c_stills'            # the game's own frames, kept beside the critic folders, never inside one
 LOOKS = ('neutral', 'warm', 'worried')
 POSES = (('A', 'A  her arm down'), ('B', 'B  her hand on her hip (picked)'), ('C', 'C  her hand at her glasses'))
 # today's sheet: the script's faces on today's portraits (src/chap3.js CP3_X: neutral, warm -> happy, worried -> think)
@@ -170,7 +174,7 @@ FONT = os.path.join(ROOT, 'spr', 'fonts', 'HollowPixel-Regular.ttf')
 
 
 def bust(pid, look='neutral', pose=None):
-    return render(compose(pid, look, pose), BF.palette(pid))
+    return render(compose(pid, look, pose), BF.palette(pid) if pose else BF.bust_palette(pid))
 
 
 def today(pid, look):
@@ -194,6 +198,35 @@ def night(a):
     """the game's moon grade, approximately (core.night): darker, blue-shifted, desaturated"""
     import core
     return core.night(a)
+
+
+LIGHT = 0.5         # a bust in the talk box takes this much of the scene's light: it stands in front of the scene
+
+
+def lit(a, to, share=LIGHT):
+    """a bust under part of a scene's light: each pixel moved `share` of the way to what the scene's grade makes of it.
+    to: the graded picture (the moon grade), or (r, g, b, alpha), a scene's flat overlay as measured on a still (the
+    rain's: its colour and how much of it lies over the sprites)"""
+    f = a.astype(float)
+    if isinstance(to, (tuple, list)):
+        r, g, b, al = to
+        t = f.copy()
+        for i, v in enumerate((r, g, b)):
+            t[..., i] = f[..., i] * (1 - al) + v * al
+    else:
+        t = to.astype(float)
+    out = f + (t - f) * share
+    out[..., 3] = f[..., 3]
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
+def moonlit(a):
+    """the bust as the talk box shows it at night: its share of the moon grade's darkness and its blue, and none of its
+    greying, so the blonde stays blonde and the pink pink (the moon grade on white gives the three factors)"""
+    w = night(np.full((1, 1, 4), 255, np.uint8))[0, 0, :3].astype(float) / 255
+    out = a.astype(float)
+    out[..., :3] *= 1 - LIGHT * (1 - w)
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
 def up(a, k=1, ground=None):
@@ -226,7 +259,9 @@ HEAD = (22, 2, 106, 92)                # x0, y0, x1, y1: her head and shoulders,
 def chat_box(still, box, su, name, text, bust_im, k, flip=False, fs=18, ns=15, pad=(14, 12)):
     """THE PROPOSAL on a still of the running game: the talk box (src/cut3.js #cut3Say) redrawn at its own place and size
     without its face square, the name and the words from its left edge, and the bust standing on its top edge at k
-    screen px an art px (whole px). still: the game's own frame with today's box; box: the box's rectangle in it"""
+    screen px an art px (whole px), at the box's OUTER edge (the figure's own outermost pixel over the box's outer
+    ring: as far from the people in the middle of the scene as the box reaches). still: the game's own frame with
+    today's box; box: the box's rectangle in it; bust_im: the bust, already under its share of the scene's light"""
     from PIL import ImageDraw, ImageFont
     im = still.convert('RGBA').copy()
     d = ImageDraw.Draw(im)
@@ -252,14 +287,15 @@ def chat_box(still, box, su, name, text, bust_im, k, flip=False, fs=18, ns=15, p
     b = up(bust_im, k)
     if flip:
         b = b.transpose(Image.FLIP_LEFT_RIGHT)
-    bx = x + int(round(10 * su))
+    left = int(np.nonzero(np.asarray(b)[..., 3].any(axis=0))[0][0])            # the figure's own outermost column
+    bx = x - (r1 + r2 + r3) - left
     im.alpha_composite(b, (bx, y - (r1 + r2 + r3) - b.height))
     return im
 
 
 def stills(folder):
-    """the game's own frames kept in the critic folder (taken once from the running game, not rebuilt): {name: (image, box,
-    interface scale)} from still_<name>.png and stills.json"""
+    """the game's own frames (taken once from the running game, not rebuilt): {name: (image, box, interface scale)} from
+    still_<name>.png and stills.json. They show today's portrait in today's box, so they stay out of the critic folder"""
     import json
     p = os.path.join(folder, 'stills.json')
     if not os.path.exists(p):
@@ -269,36 +305,36 @@ def stills(folder):
 
 
 def judge(pid, out, src=None, quiet=False):
-    """the critic's folder. src: the folder that holds the game's stills (default: out)"""
+    """the critic's folder, made to be READ COLD: no labels on the sheets and no moods in the file names (the three
+    faces stand left to right in the order of LOOKS), and today's portrait goes in unnamed, as one of the pieces
+    (piece_x). src: the folder that holds the game's stills (default: STILLS beside the critic folder)"""
     os.makedirs(out, exist_ok=True)
     save = lambda im, n: im.save(os.path.join(out, n))
-    # the concept sheet: three poses, flat values, at native size
-    cs = [bust(pid, pose=p) for p, _ in POSES]
-    for k in (1, 4):
-        save(row([up(a, k, SHEET) for a in cs], [lab if k > 1 else lab[:1] for _, lab in POSES]), 'concept_%dx.png' % k)
+    bare = [''] * len(LOOKS)
     # the finished bust in its three faces
     bs = {f: bust(pid, f) for f in LOOKS}
     for k in (1, 4):
-        save(row([up(bs[f], k, SHEET) for f in LOOKS], LOOKS), 'bust_%dx.png' % k)
+        save(row([up(bs[f], k, SHEET) for f in LOOKS], bare), 'bust_%dx.png' % k)
     x0, y0, x1, y1 = HEAD
     for k in (1, 6):
-        save(row([up(bs[f][y0:y1, x0:x1], k, SHEET) for f in LOOKS], LOOKS), 'faces_%dx.png' % k)
-    save(row([up(grey(bs[f]), 4, SHEET) for f in LOOKS], LOOKS), 'bust_grey_4x.png')
+        save(row([up(bs[f][y0:y1, x0:x1], k, SHEET) for f in LOOKS], bare), 'faces_%dx.png' % k)
+    save(row([up(grey(bs[f]), 4, SHEET) for f in LOOKS], bare), 'bust_grey_4x.png')
     for k in (1, 4):
-        save(row([up(night(bs[f]), k, (16, 18, 30, 255)) for f in LOOKS], LOOKS, ground=(16, 18, 30, 255)), 'bust_night_%dx.png' % k)
-    # today's portrait, whole, the same three faces
+        save(row([up(moonlit(bs[f]), k, (16, 18, 30, 255)) for f in LOOKS], bare, ground=(16, 18, 30, 255)),
+             'bust_night_%dx.png' % k)
+    # today's portrait, whole, the same three faces: a piece among the hidden pieces
     td = {f: today(pid, f) for f in LOOKS}
     for k in (1, 4):
-        save(row([up(td[f], k, SHEET) for f in LOOKS], ['%s (today: %s)' % (f, TODAY_FACE[f]) if k > 1 else f for f in LOOKS]),
-             'today_%dx.png' % k)
-    # the talk box: the game's own frame with today's portrait, and the proposal on the same frame
-    for n, (still, v) in sorted(stills(src or out).items()):
-        save(still.convert('RGBA'), 'chat_%s_today.png' % n)
+        save(row([up(td[f], k, SHEET) for f in LOOKS], bare), 'piece_x_%dx.png' % k)
+    # the talk box: THE PROPOSAL on the game's own frames, the bust under half of that scene's light (stills.json
+    # 'light': the scene's overlay as measured on a sprite in the still)
+    for n, (still, v) in sorted(stills(src or os.path.join(os.path.dirname(os.path.abspath(out)), STILLS)).items()):
         dpr = v.get('dpr', 1)
-        for f in LOOKS:
-            save(chat_box(still, [q * dpr for q in v['box']], v['su'] * dpr, BF.NAME[pid], BF.CHAT_LINE[f], bs[f],
+        for i, f in enumerate(LOOKS):
+            b = lit(bs[f], tuple(v['light'])) if v.get('light') else bs[f]
+            save(chat_box(still, [q * dpr for q in v['box']], v['su'] * dpr, BF.NAME[pid], BF.CHAT_LINE[f], b,
                           BF.CHAT_SCALE[n] * dpr, fs=v.get('fs', 18), ns=v.get('ns', 15), pad=tuple(v.get('pad', (14, 12)))),
-                 'chat_%s_new_%s.png' % (n, f))
+                 'chat_%s_%d.png' % (n, i + 1))
     if not quiet:
         print('wrote', out, len(os.listdir(out)), 'files')
 
@@ -307,11 +343,11 @@ def judge(pid, out, src=None, quiet=False):
 def measures(pid):
     """the bust's own numbers, the ones measured on the reference (the table in bust_f.py)"""
     c = compose(pid)
-    a = render(c, BF.palette(pid))
+    a = render(c, BF.bust_palette(pid))
     op = c != '.'
     ys, xs = np.nonzero(op)
     lum = lambda h: 0.299 * int(h[1:3], 16) + 0.587 * int(h[3:5], 16) + 0.114 * int(h[5:7], 16)
-    dark = np.isin(c, [k for k, v in BF.palette(pid).items() if lum(v) <= 45])
+    dark = np.isin(c, [k for k, v in BF.bust_palette(pid).items() if lum(v) <= 45])
     pad = np.pad(op, 1)
     edge = op & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
     edge[-1, :] = False
@@ -326,7 +362,7 @@ def check(judge_dir=JUDGE):
     import tempfile, filecmp
     bad = 0
     for pid in BF.BUST:
-        pal = BF.palette(pid)
+        pal = BF.bust_palette(pid)
         base = compose(pid, 'neutral')
         nocol = False
         for look in LOOKS:
@@ -364,13 +400,13 @@ def check(judge_dir=JUDGE):
             print('   %-14s hers %-22s the reference %s' % (k, v[0], v[1]))
         have = os.path.join(judge_dir, FOLDER[pid])
         with tempfile.TemporaryDirectory() as tmp:
-            judge(pid, tmp, src=have, quiet=True)
+            judge(pid, tmp, src=os.path.join(judge_dir, STILLS), quiet=True)
             mine = sorted(os.listdir(tmp))
             if not os.path.isdir(have):
                 print('rebuilt %d files; no %s to compare with' % (len(mine), have))
                 continue
-            # left out: the hand-written brief, the game's stills, and the hidden pieces the coordinator adds (piece_*)
-            keep = {'brief.txt', 'stills.json'} | {x for x in os.listdir(have) if x.startswith(('still_', 'piece_'))}
+            # left out: the hand-written brief, and the hidden pieces the coordinator adds (piece_* that are not mine)
+            keep = {'brief.txt'} | {x for x in os.listdir(have) if x.startswith('piece_') and x not in mine}
             theirs = sorted(x for x in os.listdir(have) if x not in keep)
             diff = [x for x in mine if x not in theirs or not filecmp.cmp(os.path.join(tmp, x), os.path.join(have, x), shallow=False)]
             extra = [x for x in theirs if x not in mine]
@@ -399,7 +435,7 @@ def drills(out, quiet=False):
     cut = lambda a, n: a[DRILL_CROP[n][1]:DRILL_CROP[n][3], DRILL_CROP[n][0]:DRILL_CROP[n][2]]
     ds = {n: cut(drill(n), n) for n in ('hair', 'hands', 'cloth')}
     td = today('mae', 'neutral')
-    r1 = bust('mae', 'neutral')
+    r1 = render(compose('mae', parts=BF.round1('mae', 'neutral')), BF.palette('mae'))
     big = [up(ds['hair'], 3, SHEET), up(ds['hands'], 3, SHEET), up(ds['cloth'], 3, SHEET), up(td, 3, SHEET), up(r1, 3, SHEET)]
     labs = ['DRILL 1 hair (3x)', 'DRILL 2 hands, on their arms (3x)', 'DRILL 3 cloth (3x)', "today's portrait (3x)",
             'round 1 (3x)']
@@ -483,7 +519,7 @@ if __name__ == '__main__':
         pid, look, out = sys.argv[2:5]
         k = int(sys.argv[5]) if len(sys.argv) > 5 else 3
         pose = sys.argv[6] if len(sys.argv) > 6 and sys.argv[6] != '-' else None
-        a = render(compose(pid, look, pose), BF.palette(pid))
+        a = bust(pid, look, pose)
         if len(sys.argv) > 7:                       # a crop x0 y0 x1 y1
             x0, y0, x1, y1 = map(int, sys.argv[7:11])
             a = a[y0:y1, x0:x1]

@@ -1,6 +1,8 @@
 """The CHAT PORTRAITS, redrawn from scratch and TYPED (OWNER_QUEUE decisions 45 and 69): busts in the manner of the
 reference's chat busts, at their own native size. Round 1: CAITLYN (game id mae), three concept poses in flat values, then
 the picked pose finished with three faces (neutral, warm, worried). bust.py composes, checks and writes the pictures.
+ROUND 2 of her bust is a new outline in its own file, bust_mae.py (after the drills, bust_d.py); parts() below hands it
+out. Round 1's parts stay here: the three concept poses, and the body the drills and round 2 stand on.
 
 Why typed: the last portraits (P2a, tools/art2x/bust3d, never shipped) were shapes lit by formulas and read as "pale flat
 vector art" beside the reference (LESSONS "Chat portraits v2"). Nothing here is lit, shaded or outlined by a formula: every
@@ -89,24 +91,34 @@ CHAT_LINE = {'neutral': '\u201cThere\u2019s a wake at mine. Hot food, warm stove
 # THE PROPOSAL for the talk box: screen px an art px (css px; whole device px either way)
 CHAT_SCALE = {'desktop': 2, 'phone': 1}
 # where a face may change (the brows to the chin, inside the hair), and its three parts by rows
-FACE_BOX = {'mae': (38, 41, 79, 72)}
-FACE_ROWS = {'mae': {'brows': (41, 46), 'eyes': (47, 59), 'mouth': (60, 72)}}
+FACE_BOX = {'mae': (48, 40, 79, 74)}
+FACE_ROWS = {'mae': {'brows': (40, 45), 'eyes': (48, 58), 'mouth': (66, 74)}}
 
 # her own numbers beside the reference's (the table in the docstring), printed by bust.py check
 MEASURED = {'mae': {
     'cell': ('128 x 200, cut at the hips', 'women 97-202 x 176-237; plain figures 97-128 x 188-197'),
-    'head': ('71 px with hair (y5-75), 0.36', '67-80 px, 0.35-0.37 of the height'),
-    'face': ('47 tall, 39 wide at the eyes', '39-48 tall, 30-38 wide'),
-    'eyes': ('12 and 9 px wide, 8 rows', '10-14 px with the lash, the far one 8; 6-9 rows'),
-    'brows': ('9-10 px, 2 px, 3 rows up', '10-12 px, 1-2 px, 2-4 rows over the lash'),
-    'mouth': ('10 px', '9-10 px'),
-    'shoulders': ('65 px, 91 with the arms', 'about 77 at three-quarter'),
+    'head': ('69 px with hair (y8-76), 0.35', '67-80 px, 0.35-0.37 of the height'),
+    'face': ('49 tall, 39 wide at the eyes', '39-48 tall, 30-38 wide'),
+    'eyes': ('11 and 9 px wide, 8 rows with the lash', '10-14 px with the lash, the far one 8; 6-9 rows'),
+    'brows': ('13 and 10 px, 2 px', '10-12 px, 1-2 px'),
+    'mouth': ('12 px', '9-10 px'),
+    'shoulders': ('65 px, 92 with the arms', 'about 77 at three-quarter'),
     'waist': ('34 px', 'about 40'),
-    'hand': ('16 px, fingers 3 px', '16-28 px, fingers 3-4 px'),
-    'line': ('#2e1a01 between forms', '#2a1800 / #2e1a01 on 75-100% of the silhouette'),
+    'hand': ('28 px at her glasses, fingers 3-5 px', '16-28 px, fingers 3-4 px'),
+    'forearm': ('44 px, a hand and a half', 'about a hand and a half'),
+    'line': ('#2e1a01 between forms, the hair\'s own dark between locks', '#2a1800 / #2e1a01 on 75-100% of the silhouette'),
 }}
 
 def palette(pid):
+    """her sprite's colours: the concept poses and the drills' base"""
+    return PAL[pid]
+
+
+def bust_palette(pid):
+    """the finished bust's colours: the sprite's, and the wider range agreed for the busts (bust_mae.py)"""
+    if pid == 'mae':
+        import bust_mae
+        return bust_mae.palette()
     return PAL[pid]
 
 
@@ -1220,5 +1232,13 @@ def parts(pid, look='neutral', pose=None):
     """the parts of a bust, first to last: a concept pose (flat), or the finished bust with a look's eyes and mouth"""
     if pose:
         return CONCEPT[pid][pose]
+    if pid == 'mae':                                    # round 2: a new outline, in its own file
+        import bust_mae
+        return bust_mae.parts(look)
+    return round1(pid, look)
+
+
+def round1(pid, look='neutral'):
+    """round 1's finished bust (the drills' picture shows it beside them)"""
     table = {'eyes': _EYES, 'mouth': _MOUTH}
     return [table[q].get(look, table[q]['neutral']) if isinstance(q, str) else q for q in BUST[pid]]
