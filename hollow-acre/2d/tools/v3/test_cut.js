@@ -10,7 +10,7 @@ const SNAP=`(()=>{const st=JSON.stringify(S,(k,v)=>k==='mode'||k==='flashlight'?
 async function run(b,name,o){const ctx=await b.newContext(o);await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
   const pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e).slice(0,300)));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|WebSocket|fonts\.g/.test(m.text()))errs.push(m.text().slice(0,300));});
   const ev=c=>pg.evaluate(c=>__game.ev(c),c);
-  await pg.goto(url,{timeout:90000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:90000});
+  await pg.goto(url,{timeout:300000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:300000});
   await pg.evaluate(s=>{window.__snap=s;},SNAP);await ev(`(()=>{startCine=()=>{};GDA.shown=true;$('title').hidden=true;S.mode='play';if(typeof val3New==='function')try{val3New();}catch(e){}S.hour=11;S.paused=false;fade(0);setInterval=()=>0;CUT3.manual=true;CUT3.mute=true;CUT3.keepArt=1;window.__step=(id,skipAt,pick)=>{const a=eval(window.__snap);let n=0,sk=null;CUT3.auto=.05;CUT3.pick=pick;
     if(!cut3Play(id,s=>{n++;sk=s;}))return 'none';let t=0,q=0;const T=900;while(CUT3.cur&&t<T){if(skipAt>=0&&t>=skipAt){skipAt=-1;cut3Skip();}if((q++&7)&&skipAt!==0)cut3Step(CUT3.cur,1/20);else cut3Tick(1/20);t+=1/20;}return JSON.stringify({a,z:eval(window.__snap),t:+t.toFixed(1),n,sk,stuck:!!CUT3.cur});};})()`);
   const ids=(await ev('Object.keys(CUT3.scenes).join()')).split(',').filter(k=>!only.length||only.includes(k)),t0=Date.now();

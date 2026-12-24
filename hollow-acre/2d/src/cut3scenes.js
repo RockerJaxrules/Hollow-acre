@@ -937,18 +937,6 @@ const cut3Sup=o=>{const r={};for(const [id,at] of Object.entries(CUT3_SEAT))r[id
 // (a redrawn person whose sheet has no sit yet stands behind their chair)
 const cut3Stands=id=>{const q=cut3Person(id);return !!q&&!q.sit;};
 const cut3SitAll=C=>{for(const a of Object.values(C.act)){const q=CUT3_SEAT[a.id];if(q&&a.x===q[0]&&a.z===q[1]&&!cut3Stands(a.id))cut3Pose(a,'sit');}};
-// what's on the cloths: a plate for everyone who sits there, and down the middle what the town has cooked
-const CUT3_DISH={plate(g,x,y,i){cut3P(g,x-6,y-1,12,4,'#2a1810');cut3P(g,x-5,y-1,10,3,'#e6ddcc');cut3P(g,x-3,y-2,3,2,['#a85a2c','#8a3c22','#c07a34'][i%3]);cut3P(g,x,y-2,3,2,['#6a8a34','#e0b048','#d8c898'][i%3]);cut3P(g,x-1,y,3,1,['#e0b048','#6a8a34','#8a3c22'][i%3]);},
-  pie(g,x,y){cut3P(g,x-7,y-3,14,6,'#2a1810');cut3P(g,x-6,y-3,12,4,'#c88238');cut3P(g,x-5,y-4,10,1,'#2a1810');cut3P(g,x-5,y-3,10,1,'#e8b45c');cut3P(g,x-3,y-2,2,2,'#8a2a1c');cut3P(g,x+1,y-2,2,2,'#8a2a1c');cut3P(g,x-6,y+1,12,1,'#8a8a92');},
-  loaf(g,x,y){cut3P(g,x-6,y-4,13,7,'#2a1810');cut3P(g,x-5,y-4,11,6,'#b87430');cut3P(g,x-4,y-4,9,2,'#e0a858');for(let i=0;i<3;i++)cut3P(g,x-3+i*3,y-4,1,3,'#8a4e1e');},
-  roast(g,x,y){cut3P(g,x-9,y,18,3,'#2a1810');cut3P(g,x-8,y,16,2,'#c8c4bc');cut3P(g,x-6,y-6,12,7,'#2a1810');cut3P(g,x-5,y-6,10,6,'#a4501e');cut3P(g,x-4,y-6,6,2,'#d88a3c');cut3P(g,x+4,y-7,3,3,'#e8dcc8');cut3P(g,x-7,y-1,2,1,'#5a7a2c');cut3P(g,x+6,y-1,2,1,'#5a7a2c');},
-  jug(g,x,y){cut3P(g,x-3,y-9,7,11,'#2a1810');cut3P(g,x-2,y-8,5,9,'#8a94a8');cut3P(g,x-2,y-8,2,8,'#c4ccd8');cut3P(g,x+4,y-7,2,5,'#2a1810');},
-  apples(g,x,y){cut3P(g,x-6,y-2,12,5,'#2a1810');cut3P(g,x-5,y-1,10,3,'#8a5a2c');for(const [i,j,c] of [[-4,-3,'#c03424'],[-1,-4,'#d84a2c'],[2,-3,'#b02a20'],[-2,-2,'#e8a83c'],[1,-2,'#c03424']])cut3P(g,x+i,y+j,3,3,c);cut3P(g,x-3,y-3,1,1,'#f0a088');cut3P(g,x,y-4,1,1,'#f0a088');},
-  candle(g,x,y,i,t){cut3P(g,x-3,y,7,2,'#2a1810');cut3P(g,x-2,y,5,1,'#c89a4a');cut3P(g,x-1,y-7,3,7,'#efe4c8');cut3P(g,x,y-9,1,2,'#2a1810');cut3P(g,x,y-10-(Math.floor(t*6+i)&1),1,3,'#ffd060');cut3P(g,x-1,y-9,3,2,'#ff9a30');cut3P(g,x,y-9,1,1,'#fff4c0');},
-  mug(g,x,y){cut3P(g,x-2,y-4,6,6,'#2a1810');cut3P(g,x-1,y-3,4,4,'#a8703c');cut3P(g,x-1,y-3,4,1,'#f0e4c8');}};
-const cut3Table=(z,far,near,mid)=>({key:'food',x:0,z,dz:.03,life:1e9,draw(g,X,Y,t,C){const at=(x,f,y,i)=>CUT3_DISH[f](g,Math.round(X+x*PPM),Y+y,i,t);far.forEach((x,i)=>{at(x,'plate',-23,i);at(x+.34,'mug',-22,i);});mid.forEach(([f,x],i)=>at(x,f,-19,i));near.forEach((x,i)=>at(x,'plate',-17,i+1));
-    if(z>3){if(!C.headGone){at(-5.92,'plate',-20,0);at(-5.86,'loaf',-14,0);}at(-5.92,'mug',-24,0);if(C.saltSet)CUT3_SALT(g,Math.round(X-6.02*PPM)+12,Y-22);}},
-  glow(C){for(const [f,x] of mid)if(f==='candle')cut3Glow(C,x,z,-27,30,[255,206,130],.5*cut3Flick(C.t+x));}});
 // the square's own tables come laid and lit; what's ours on them is the place at the head: a linen cloth, a plate with a helping on it, a loaf, a mug, and the salt when it gets there
 const cut3Rows=(g,x,y,L,P)=>L.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(P[r[i]])cut3P(g,x+i,y+j,1,1,P[r[i]]);});
 const CUT3_HEAD={P:{o:'#2a1810',w:'#f4f0e6',g:'#a9a6a8',d:'#77747c',b:'#a8582a',B:'#d68a44',m:'#7a3a1c',v:'#6a8a34',V:'#8fae4a',y:'#e8c46a',s:'#5c3a1e',a:'#b0743a',A:'#dca45c',f:'#f0e4c8',c:'#e6e2da',C:'#b9b4b4',r:'#a83a2c'},
@@ -958,29 +946,24 @@ const CUT3_HEAD={P:{o:'#2a1810',w:'#f4f0e6',g:'#a9a6a8',d:'#77747c',b:'#a8582a',
 const cut3Head={key:'food',x:-4.5,z:3.61,dz:.03,life:1e9,draw(g,X,Y,t,C){const H=CUT3_HEAD;cut3P(g,X-54,Y-43,20,12,'#8a6428');cut3P(g,X-54,Y-44,20,12,'#d9cdb2');cut3P(g,X-54,Y-44,19,11,'#efe6d2');cut3P(g,X-53,Y-43,17,1,'#c0594a');cut3P(g,X-53,Y-35,17,1,'#c0594a');
     if(!C.headGone){cut3Rows(g,X-54,Y-43,H.plate,H.P);cut3Rows(g,X-56,Y-33,H.loaf,H.P);}cut3Rows(g,X-40,Y-42,H.mug,H.P);if(C.saltSet)CUT3_SALT(g,X-30,Y-32);}};
 const cut3Flames={key:'flames',x:0,z:3.61,life:1e9,draw(){},glow(C){for(const z of [.39,3.61])for(const x of [-4.5,0,4.5])for(const d of [-.94,.65])cut3Glow(C,x+d,z,-58,34,[255,206,130],.45*cut3Flick(C.t+x+d));}};
+// a mug by the plate of everyone who sits facing us, and Hale's at his end of the table; the ones who aren't grown (Everett twelve, Tobias nine, Wes seventeen) have a tin cup of milk
+const CUT3_CUP={P:{o:'#2a1810',w:'#fbf8ee',T:'#dfe6ea',t:'#a9b4bc',D:'#76828c',a:'#c8843a',A:'#ecb860',b:'#96581f'},L:['.oooo..','owwwwo.','oTttDoo','oTttDoo','.oooo..'],M:['.ooooo..','owwwwwo.','owwTwwoo','oAaaabooo','oAaaabo.o','oAaaaboo.','.ooooo..']};
+const cut3Mugs=(z,L)=>({key:'mugs',x:0,z,dz:.02,life:1e9,draw(g,X,Y){for(const [x,k] of L)cut3Rows(g,Math.round(X+x*PPM)-3,Y-(k?51:53),k?CUT3_CUP.L:CUT3_CUP.M,CUT3_CUP.P);}});
+const CUT3_MUGS=[cut3Mugs(.39,[[-4.72,0],[-3.18,0],[-.22,1],[1.32,0],[4.28,1],[5.82,0]]),cut3Mugs(3.61,[[-6,0],[-4.32,0],[-3.18,0],[-1.48,0],[.28,0],[1.4,1],[2.96,0],[4.68,0],[5.82,0]])];
 const CUT3_SALT=(g,x,y)=>{cut3P(g,x-2,y-7,5,8,'#2a1810');cut3P(g,x-1,y-5,3,5,'#f4f0e6');cut3P(g,x-1,y-6,3,2,'#8a94a8');cut3P(g,x,y-6,1,1,'#dfe6ee');};
 CUT3_H.salt={front(g,x,y){CUT3_SALT(g,x+7,y-17);}};
 CUT3_H.fork={front(g,x,y,C,a){const h=cut3Hand(a),X=x+h[0]-1,Y=y+h[1]-(a.grip?3:0);cut3P(g,X,Y-8,1,9,'#d8dce4');cut3P(g,X-1,Y-11,1,3,'#d8dce4');cut3P(g,X+1,Y-11,1,3,'#d8dce4');cut3P(g,X-1,Y-8,3,1,'#9aa2b0');cut3P(g,X-1,Y-2,3,3,'#e8b48c');}};
-// a mug held up: the hand and the sleeve are the wearer's own, [skin, sleeve]
-const CUT3_ARM={mae:['#e6aa86','#e6aa86'],pip:['#e2a884','#3f7c3c'],hollis:['#d89a74','#8c8a84'],agnes:['#e6b496','#5f9a88'],silas:['#c08a64','#56565e'],june:['#e2a884','#31486c'],ezra:['#d89a74','#743024'],dunn:['#d89a74','#8a6a44'],bram:['#d89a74','#b8402a'],gideon:['#7c4a30','#7c4a30'],otto:['#d89a74','#c8983a'],orla:['#c88a68','#7c4434'],
-  maud:['#b0744e','#5c3c2e'],della:['#a06a4a','#7a5c7c'],wes:['#e2a884','#d8ccb0'],cora:['#e2a884','#6c2840'],tobias:['#e2a884','#cc8630'],nan:['#a06c50','#7c8894'],tess:['#e2a884','#2f6c42'],nell:['#d89a74','#356c34'],hale:['#e2b496','#2a2a34']};
-CUT3_H.toast={front(g,x,y,C,a){const s=a.dir==='W'?-1:1,sd=a.dir==='N'||a.dir==='S',Y=y-(a.pose==='sit'?18:24)+(a.kid?3:0),[k,c]=CUT3_ARM[a.id]||['#d89a74','#5a4636'],o='#2a1810',X=x+s*15,r=(u,v,w,h,q)=>cut3P(g,s>0?u:2*x-u-w+1,v,w,h,q);
-  const x0=x+(sd?6:3),x1=x+15;r(x0,Y-3,x1-x0-3,6,o);r(x0+3,Y-5,x1-x0-1,7,o);r(x1-4,Y-11,7,11,o);r(x0,Y-2,x1-x0-3,4,c);r(x0+3,Y-4,x1-x0-2,5,c);r(x1-3,Y-10,5,9,c);r(x1-3,Y-13,5,4,o);r(x1-2,Y-13,4,4,k);
-  r(x1-5,Y-22,9,10,o);r(x1-4,Y-21,7,8,'#a8703c');r(x1-4,Y-21,7,2,'#f4ead2');r(x1-4,Y-19,2,6,'#d09a5c');r(x1+4,Y-19,3,6,o);r(x1+4,Y-18,2,4,'#a8703c');r(x1-3,Y-14,5,2,k);}};
 // a fiddle under the chin, and the bow going over it for as long as the tune does
 CUT3_H.fiddle={front(g,x,y,C,a){if(a.dir==='N')return;const on=C.mus==='supper',u=on?Math.round(Math.sin(C.t*9)*4):3,X=x-3,Y=y-22;cut3P(g,X+4,Y-2,9,3,'#2a120a');cut3P(g,X-4,Y-3,9,7,'#2a120a');cut3P(g,X-3,Y-2,7,5,'#a4481c');cut3P(g,X-2,Y-2,3,2,'#d07a34');cut3P(g,X+5,Y-1,7,1,'#6a4a30');for(let i=0;i<13;i++)cut3P(g,X-6+i+(on?0:4),Y+5-i+u+(on?0:6),1,1,'#efe4c8');}};
 // the empty chair, pushed in close
-const cut3Sq3=()=>typeof PLACE_MARKS!=='undefined'&&!!(PLACE_MARKS.square&&PLACE_MARKS.square.plan);
 const cut3Chair={key:'chair',x:-6.6,z:3.2,life:1e9,draw(g,X,Y){cut3P(g,X-9,Y-3,20,4,'rgba(8,6,12,.3)');drawSpr('in_chairE',X,Y,null,null,0,{ctx:g});}};
 // one thing going from hand to hand: L is the hands, [x, z, seconds to the next]
-const cut3Pass=L=>({key:'salt',x:L[0][0],z:3.62,dz:.05,life:1e9,draw(g,X,Y){let T=this.t,i=0;while(i<L.length-1&&T>L[i][2]){T-=L[i][2];i++;}const a=L[i],b=L[Math.min(L.length-1,i+1)],hold=.36,u=i<L.length-1?cut3E.io(cut3Cl((T/a[2]-hold)/(1-hold),0,1)):0,h=cut3Sq3()?46:24;
+const cut3Pass=L=>({key:'salt',x:L[0][0],z:3.62,dz:.05,life:1e9,draw(g,X,Y){let T=this.t,i=0;while(i<L.length-1&&T>L[i][2]){T-=L[i][2];i++;}const a=L[i],b=L[Math.min(L.length-1,i+1)],hold=.36,u=i<L.length-1?cut3E.io(cut3Cl((T/a[2]-hold)/(1-hold),0,1)):0,h=46;
     CUT3_SALT(g,Math.round(X+(a[0]+(b[0]-a[0])*u-L[0][0])*PPM),Math.round(Y-h+a[1]+(b[1]-a[1])*u-Math.sin(u*Math.PI)*5));}});
-const CUT3_FEAST=[cut3Table(.4,[-5.2,-3.8,-.9,.8,3.6,4.9],[-4.4,4.2],[['pie',-4.9],['jug',-3.35],['candle',-5.75],['roast',0],['candle',1.35],['loaf',-1.3],['apples',3.2],['candle',4.35],['pie',5.55]]),
-  cut3Table(3.6,[-5.6,-4.5,-3.4,-1.15,0,1.15,3.4,4.5,5.6],[-4.9,-3.6,3.8,5.2],[['jug',-5.1],['candle',-4],['roast',-3.95],['pie',-.62],['candle',.52],['apples',-1.5],['loaf',.95],['pie',3.95],['candle',5.05],['jug',3.05]])];
 // the square made ready: its tables held lit for as long as the scene lasts, the strings of lamps on our side out of the picture (they'd hang across it), and the head's place laid
 const cut3Strs=(C,L)=>{for(const o of OBJ)if(o.v3string)o.hide=L.includes(o.v3string);};
 const cut3Bow={key:'bow',x:0,z:0,life:1e9,tick(q,dt,C){const a=C.act.abel,p=C.mus==='supper'?'play':'fiddle';if(a&&(!a.pose||a.pose.n!==p))cut3Pose(a,p);}};   // Abel plays while the tune does, and holds the fiddle still when it stops
-const cut3Lay=C=>{C.fx.push(Object.assign({t:0},cut3Bow));const P=cut3Sq3();for(const f of P?[cut3Head,cut3Flames,cut3Chair]:[...CUT3_FEAST,cut3Chair])C.fx.push(Object.assign({t:0},f));if(!P)return;
+const cut3Lay=C=>{for(const f of [cut3Bow,cut3Head,...CUT3_MUGS,cut3Flames,cut3Chair])C.fx.push(Object.assign({t:0},f));
   if(typeof val3Tables==='function'){val3Tables('lit');(C.save.undo=C.save.undo||[]).push(()=>val3Tables());}for(const o of OBJ)if(o.v3string&&!o.hide)C.save.out.push(o);cut3Strs(C,[3,4,5]);};
 // the seating board, close: everyone's name, and HOLLOW ACRE over a smear where another name was. A hand writes yours on the smear
 const cut3Chalk=(str,size,col,seed,al)=>{const c=cut3Mk(1,1);c.g.font=size+"px 'Hollow Pixel',monospace";const w=Math.ceil(c.g.measureText(str).width)+8;c.width=w;c.height=Math.round(size*1.5);const g=c.getContext('2d');g.font=size+"px 'Hollow Pixel',monospace";g.fillStyle=col;g.textBaseline='alphabetic';g.fillText(str,3,Math.round(size*1.1));
@@ -999,8 +982,7 @@ CUT3.wides.supper_board={w:760,h:560,anchor:[380,280],rest:{x:380,y:282,z:1},vig
       let hx=X,hy=292+(u>0&&u<1?Math.sin(T*24)*9:0);if(T<W0){const k=1-cut3E.out(cut3Cl(T/W0,0,1));hx=x0+2+k*330;hy=292+k*150;}else if(u>=1){const k=cut3E.io(cut3Cl((T-W0-D-.35)/.9,0,1));hx=X+k*380;hy=292+k*170;}
       if(T>0&&hx<880){g.globalAlpha=.3;g.drawImage(cut3Shade(hand),Math.round(hx-82+12),Math.round(hy-84+12));g.globalAlpha=1;cut3P(g,Math.round(hx-1),Math.round(hy-1),5,4,'#fbf4e4');cut3P(g,Math.round(hx+1),Math.round(hy-4),6,5,'#e8e0d0');g.drawImage(hand,Math.round(hx-82),Math.round(hy-84));
         if(u>0&&u<1&&T%.08<.05)for(let i=0;i<3;i++)cut3P(g,Math.round(hx-4+cut3Hn(T*60,i)*10),Math.round(hy+8+cut3Hn(i,T*60)*16),1,1,'rgba(251,244,228,.8)');}}}];}};
-const CUT3_STR=[['f_lanterns',143,40.8],['f_lanterns',143,47.6],['f_lanterns',157,47.6]];   // the strings of lamps that would hang in front of the board, the chair and the pastor
-CUT3.scenes['ch2_11_supper']={real:1,place:'square',mark:'view',hour:17,out:CUT3_STR,mus:'supper',fadeIn:1.4,cast:cut3Sup({you:{at:[-2.25,6.4,'N']},hale:{at:[-5.1,-3.3,'N']},ida:{at:[2.35,1.6,'W'],hold:CUT3_H.plate},abel:{at:[1.74,-2.3,'S'],hold:CUT3_H.fiddle}}),beats:[
+CUT3.scenes['ch2_11_supper']={real:1,place:'square',mark:'view',hour:17,mus:'supper',fadeIn:1.4,cast:cut3Sup({you:{at:[-2.25,6.4,'N']},hale:{at:[-5.1,-3.3,'N']},ida:{at:[2.35,1.6,'W'],hold:CUT3_H.plate},abel:{at:[1.74,-2.3,'S'],hold:CUT3_H.fiddle}}),beats:[
   {run(C){cut3Lay(C);cut3SitAll(C);},pre:['supper_board'],cam:{x:0,z:-2.4,k:1,t:0},wait:.5},{cam:{x:0,z:1.2,k:1,t:4.4,e:'io'},wait:2.4},
   {walk:{you:[[-2.25,1.62],[-.1,1.62],[0,2.32]]},sp:2.3,face:{you:'S'},wait:1.2},{dir:{mae:'E'},sfx:'foot',emo:{mae:'heart'},wait:'walk'},
   {pose:{you:'sit'},cam:{x:0,z:1.75,k:2,t:1.6,e:'io'},wait:1.1},
@@ -1018,14 +1000,6 @@ CUT3.scenes['ch2_11_supper']={real:1,place:'square',mark:'view',hour:17,out:CUT3
   {flash:'#000',ft:.1,mus:'supper',dir:{agnes:'S',hollis:'S',you:'E',pip:'E',ida:'E'},cam:{x:2.6,z:1.95,k:1.5,t:0,xp:3,kp:1},run(C){for(const id of ['dunn','ezra','june'])C.act[id].dir='E';C.fx.push(Object.assign({t:0},cut3Pass([[6.5,6,.9],[5.7,0,.7],[4.56,0,.7],[3.4,0,1],[1.28,0,.8],[.22,0,1]])));},wait:1.6},
   {dir:{dunn:'W'},wait:.7},{dir:{ezra:'W',dunn:'S'},wait:.7},{dir:{june:'W',ezra:'S'},cam:{x:.6,z:1.75,k:2,t:1.8,e:'io'},wait:1},{dir:{pip:'W',june:'S'},wait:.9},
   {run(C){C.fx=C.fx.filter(f=>f.key!=='salt');},hold:{you:CUT3_H.salt},dir:{you:'S',pip:'S'},sfx:'clink',wait:1.4}]};
-// the toast, from where you sit: the whole town, smiling at you, and nobody blinks
-CUT3.wides.supper_faces={w:760,h:520,anchor:[380,260],rest:{x:380,y:262,z:1.02},vig:.6,make(){const R=cut3Ras(760,520),S=cut3Rmp('#1a0e0c','#2e1a14','#46281a','#643a20','#8a5428');for(let y=0;y<520;y++)for(let x=0;x<760;x++)R.set(x,y,R.q(S,cut3Cl(.62-Math.hypot((x-380)/560,(y-250)/420)*.6+(cut3Vn(x/60,y/60)-.5)*.2,0,.99),x,y,.8));
-    const rows=[[['otto','nan','bram','orla','ezra'],112,.62],[['wes','della','june','maud','nell','dunn'],196,.8],[['ida','agnes','hale','mae','hollis','silas'],296,1]];
-    return [{c:R.done(),p:1},{p:1,draw(g,t){const im=PORTHD.ready&&PORTHD.imgs.day;if(!im)return;const e=Math.max(0,PORTRAITS_HD.expr.indexOf('happy'));g.imageSmoothingEnabled=false;
-      rows.forEach(([L,y,l],k)=>{for(let i=0;i<9;i++){const x=Math.round(380+(i%5-2+(i>4?0:0))*24+((i*97)%7-3)*70),b=(t*1.1+i*.13)%1;cut3P(g,x-24,y-50+((i*31)%44),3,3,'rgba(255,190,96,.16)');}
-        L.forEach((id,i)=>{const r=PORTHD.row[id];if(r===undefined)return;const x=Math.round(380+(i-(L.length-1)/2)*(104+k*5)-64),c=cut3Face1(im,e,r,l);g.drawImage(c,x,y);});});}},{p:1.06,draw(g,t){cut3P(g,-40,414,840,3,'#2a1810');cut3P(g,-40,417,840,130,'#8a7a5c');cut3P(g,-40,417,840,24,'#c4b48c');cut3P(g,-40,441,840,2,'#5c4c38');for(let i=0;i<30;i++)cut3P(g,-30+i*28+((i*7)%9),443,3,110,i&1?'#75664a':'#9c8c68');
-      g.save();g.scale(3,3);for(const [f,x,y] of [['mug',62,143],['plate',84,146],['candle',106,145],['jug',122,145],['pie',142,145],['mug',160,143],['candle',182,145],['loaf',200,146],['plate',34,146],['apples',14,145],['plate',226,146],['mug',242,143]])CUT3_DISH[f](g,x,y,1,t);g.restore();}}];}};
-const CUT3_F1=new Map(),cut3Face1=(im,e,r,l)=>{const k=e+'|'+r+'|'+l+'|'+(im.src||'').length;let c=CUT3_F1.get(k);if(c)return c;c=cut3Mk(128,128);c.g.drawImage(im,e*128,r*128,128,128,0,0,128,128);if(l<1){c.g.globalCompositeOperation='source-atop';c.g.fillStyle=`rgba(26,12,10,${(1-l)*.9})`;c.g.fillRect(0,0,128,128);}CUT3_F1.set(k,c);return c;};
 // up: there isn't a cloud
 CUT3.wides.supper_sky={w:760,h:820,anchor:[380,600],rest:{x:380,y:640,z:1},vig:.4,make(){const W=760,H=820,R=cut3Ras(W,H),S=cut3Rmp('#3e5c8c','#4e6c9a','#6280a8','#7c94b2','#98a6b6','#b4b4b0','#cfbea0','#e4c48c','#f0c678','#f4c068');for(let y=0;y<H;y++)for(let x=0;x<W;x++)R.set(x,y,R.q(S,cut3Cl((y-60)/640,0,.99),x,y,1));
     const T=[cut3Rmp('#6a4a3a','#7e5a42','#96704e'),cut3Rmp('#2e1a18','#44261c','#643a22','#8a5428')],top=(x,s,h,b)=>b-Math.abs(cut3Vn(x/s,h)-.2)*h-cut3Vn(x/9,h+3)*9;
@@ -1038,28 +1012,30 @@ const cut3Panes=(n,x,z,W)=>({key:'panes',x,z,dz:.01,life:1e9,draw(g,X,Y){const m
   glow(C){const m=SPR[n];if(m)for(const [a,b,w,h,t0] of W)if(this.t>t0)cut3Glow(C,x+(a+w/2-m.ax)/PPM,z,b+h/2-m.ay,w*.9,[255,196,112],.6*cut3Cl((this.t-t0)*4,0,1));}});
 const cut3Chat=C=>{for(const [id,d] of Object.entries({maud:'E',della:'W',wes:'E',cora:'W',tobias:'E',nan:'W',bram:'E',gideon:'W',otto:'E',orla:'W',hollis:'E',agnes:'W',june:'E',ezra:'W'}))if(C.act[id])C.act[id].dir=d;};
 CUT3_MUS.held={b:10,own:1,p(i,v){v(67,6.4,'fiddle',.011);v(55,6.4,'pad',.02);}};
-CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,out:CUT3_STR,mus:'supper',fadeIn:.7,cast:cut3Sup({you:{at:[0,2.32,'S']},hale:{at:[6.95,3.1,'W']},ida:{at:[2.35,1.6,'W']},abel:{at:[1.74,-2.3,'S'],hold:CUT3_H.fiddle}}),beats:[
-  {run(C){cut3Lay(C);cut3SitAll(C);cut3Pose(C.act.you,'sit');cut3Chat(C);C.act.hollis.dir=C.act.agnes.dir='S';C.fx.push(Object.assign({t:0},cut3Pass([[-.22,0,.5],[-1.2,0,1],[-3.46,0,.7],[-4.6,0,.7],[-5.56,0,.7],[-5.44,14,1]])));},pre:['supper_faces','supper_sky'],cam:{x:-1.6,z:2.1,k:2,t:0},wait:.5},
+CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,mus:'supper',fadeIn:.7,cast:cut3Sup({you:{at:[0,2.32,'S']},hale:{at:[6.95,3.1,'W']},ida:{at:[2.35,1.6,'W']},abel:{at:[1.74,-2.3,'S'],hold:CUT3_H.fiddle}}),beats:[
+  {run(C){cut3Lay(C);cut3SitAll(C);cut3Pose(C.act.you,'sit');cut3Chat(C);C.act.hollis.dir=C.act.agnes.dir='S';C.fx.push(Object.assign({t:0},cut3Pass([[-.22,0,.5],[-1.2,0,1],[-3.46,0,.7],[-4.6,0,.7],[-5.56,0,.7],[-5.44,14,1]])));},pre:['supper_sky'],cam:{x:-1.6,z:2.1,k:2,t:0},wait:.5},
   {cam:{x:-5.6,z:2.35,k:2,t:2.8,e:'io'},dir:{mae:'W'},wait:1},{dir:{silas:'W',mae:'S'},wait:.7},{dir:{agnes:'W',silas:'S'},wait:.7},{dir:{hollis:'W',agnes:'S'},wait:1.1},{run(C){C.saltSet=1;C.fx=C.fx.filter(f=>f.key!=='salt');},dir:{hollis:'E',agnes:'W'},sfx:'clink',wait:1.3},
   {flash:'#000',ft:.1,dir:{pip:'S',you:'E'},cam:{x:.2,z:1.75,k:2,t:0},wait:.5},{say:['pip','“Nobody’s in that chair. They still pass it the salt.”','think']},
-  {flash:'#000',ft:.1,run(C){C.hr={a:S.hour,b:17.35,t:0,T:26};},cam:{x:4.6,z:1.6,k:1.5,t:0},sfx:'creak',walk:{hale:[6.7,2.9]},sp:1.2,face:{hale:'W'},wait:.8},{run(C){for(const a of Object.values(C.act))if(!['you','ida','abel'].includes(a.id)){a.hold=CUT3_H.toast;a.dir=a.z<2.6&&a.z>2&&a.x<6?'E':a.dir;}C.act.pip.kid=1;C.act.tobias.kid=1;},dir:{you:'E'},sfx:[['creak'],'clink'],wait:.7},
-  {say:['hale','“To a good harvest.”','happy']},{say:['all','“A good harvest.”']},{say:['hale','“And to the Keeper.”','happy']},
+  {flash:'#000',ft:.1,run(C){C.hr={a:S.hour,b:17.35,t:0,T:26};},cam:{x:4.6,z:1.6,k:1.5,t:0},sfx:'creak',walk:{hale:[6.7,2.9]},sp:1.2,face:{hale:'W'},wait:.8},{dir:{you:'E',mae:'E',pip:'E',june:'E',ezra:'E'},sfx:[['creak'],'clink'],wait:.6},
+  {say:['hale','“To a good harvest.”','happy']},
+  // nobody lifts anything. They all look the one way: at the chair. And along the candles, to a plate somebody has filled
+  {flash:'#000',ft:.05,run(C){for(const id in CUT3_SEAT){const q=C.act[id];if(q)q.dir='W';}},sfx:'heads',cam:{x:0,z:1,k:1,t:0},wait:.9},{say:['all','“A good harvest.”']},
+  {flash:'#000',ft:.05,cam:{x:3.4,z:2.1,k:2,t:0},wait:.2},{cam:{x:-5.9,z:2.45,k:3,t:5.2,e:'io'},wait:5.5},{say:['hale','“And to the Keeper.”','happy']},
   // the tune stops in the middle of a bar, and every face at every table is turned to you
-  {mus:'',mt:.05,run(C){cut3AllTo(C,'you',['you']);for(const a of Object.values(C.act)){a.emo=null;if(CUT3_SEAT[a.id]&&!cut3Stands(a.id))cut3Pose(a,'sit');}},sfx:'heads',cam:{x:0,z:1,k:1,t:0},wait:1.4},{cam:{x:0,z:1.4,k:1.5,t:3,e:'lin'},wait:1.5},
-  {flash:'#000',ft:.05,card:'supper_faces',run(C){cut3PanTo(C,{x:380,y:266,z:1.08,t:7,e:'lin'});},wait:1.1},{run(C){if(!cut3Tall())cut3PanTo(C,{x:380,y:345,z:1.12,t:1.1,e:'io'});},wait:1.1},{say:['all','“The Keeper.”']},{wait:.9},
-  {flash:'#000',ft:.05,card:'',dir:{you:'S'},cam:{x:.2,z:1.75,k:2,t:0},wait:.4},
+  {mus:'',mt:.05,flash:'#000',ft:.05,run(C){cut3AllTo(C,'you',['you']);for(const a of Object.values(C.act)){a.emo=null;if(CUT3_SEAT[a.id]&&!cut3Stands(a.id))cut3Pose(a,'sit');}},dir:{you:'S'},sfx:'heads',cam:{x:0,z:1,k:1,t:0},wait:1.8},
+  {cam:{x:.1,z:1.75,k:2,t:4,e:'io'},wait:2.6},{say:['all','“The Keeper.”']},{wait:1},
   {ask:[['“I’m only here till the road opens.”',[{say:['hale','“Of course you are.”','happy']}]],['“I grow turnips.”',[{say:['hollis','“So did he.”']}]]]},
-  {flash:'#000',ft:.1,mus:'supper',run(C){for(const a of Object.values(C.act))if(a.hold===CUT3_H.toast)a.hold=null;cut3Chat(C);const d=C.act.dunn;d.x=-5.06;d.z=-3.34;d.dir='N';cut3Pose(d,'push');cut3Strs(C,[1,3,4,5]);},cam:{x:-3.6,z:-3.2,k:1.5,t:0},wait:1.5},{pose:{dunn:null},dir:{dunn:'S'},wait:.3},
+  {flash:'#000',ft:.1,mus:'supper',run(C){cut3Chat(C);const d=C.act.dunn;d.x=-5.06;d.z=-3.34;d.dir='N';cut3Pose(d,'push');cut3Strs(C,[1,3,4,5]);},cam:{x:-3.6,z:-3.2,k:1.5,t:0},wait:1.5},{pose:{dunn:null},dir:{dunn:'S'},wait:.3},
   {say:['dunn','“I’ll just get these down, before the rain.”']},
   {flash:'#000',ft:.1,card:'supper_sky',run(C){cut3PanTo(C,{x:380,y:240,z:1,t:3.4,e:'io'});},wait:4},
-  {flash:'#000',ft:.1,card:'',run(C){const p=(id,x,z,d)=>{const a=C.act[id];a.x=x;a.z=z;a.dir=d;a.pose=null;};p('cora',-2.2,5.7,'E');p('tobias',-.9,5.9,'W');p('pip',.1,5.5,'W');p('wes',-3.4,5.4,'E');p('mae',1.35,5.8,'W');p('you',2.6,5.6,'W');p('dunn',5.54,2.32,'S');cut3Pose(C.act.dunn,'sit');for(const id of ['bram','gideon','otto','orla'])delete C.act[id];},hold:{mae:CUT3_H.plate},cam:{x:-.4,z:4.9,k:2,t:0,kp:1.5},wait:.7},
+  {flash:'#000',ft:.1,card:'',run(C){const p=(id,x,z,d)=>{const a=C.act[id];a.x=x;a.z=z;a.dir=d;a.pose=null;};p('cora',-2.2,5.7,'E');p('tobias',-.9,5.9,'W');p('pip',.1,5.5,'W');p('wes',-3.4,5.4,'E');p('mae',1.35,5.8,'W');p('you',2.6,5.6,'W');p('dunn',5.54,2.32,'S');cut3Pose(C.act.dunn,'sit');for(const id of ['gideon','otto','orla'])delete C.act[id];p('bram',-4.5,5.85,'E');},hold:{mae:CUT3_H.plate},cam:{x:-.4,z:4.9,k:2,t:0,kp:1.5},wait:.7},
   {say:['cora','“Coats, children. I make it nineteen. I’ll make it nineteen at the door.”','happy']},{dir:{tobias:'E'},wait:.3},{say:['tobias','“But there’s pie.”','sad']},
   {say:['mae','“The pie’s going with you. Look. It’s got its own box.”','happy']},{hold:{mae:null,tobias:CUT3_H.plate},sfx:'cloth',dir:{pip:'E'},wait:.6},{say:['pip','“It’s eight stones. Don’t lose count.”','think']},
   // two by two up Main Street, and in, while it is still light
-  {flash:'#000',ft:.15,run(C){C.kids=1;const p=(id,x,z,s,b)=>{const a=C.act[id]||cut3Actor(C,id,{at:[x,z,'W'],s,skin:b});a.x=x;a.z=z;a.dir='W';a.pose=null;};p('cora',-27.5,-18.4);p('tobias',-26.2,-18.9);p('pip',-26,-18.05);p('k3',-24.8,-18.9,'finn');p('k4',-24.6,-18.05,'tobias','black');p('k5',-20.3,-18.9,'pip','black');p('k6',-20.1,-18.05,'finn','black');p('wes',-18.8,-18.4);cut3Go(C,-30.6,-22.4,1);S.hour=16.9;
+  {flash:'#000',ft:.15,run(C){C.kids=1;const p=(id,x,z,s,b)=>{const a=C.act[id]||cut3Actor(C,id,{at:[x,z,'W'],s,skin:b});a.x=x;a.z=z;a.dir='W';a.pose=null;};p('cora',-27.5,-18.4);p('tobias',-26.2,-18.9);p('pip',-26,-18.05);p('k3',-24.8,-18.9,'finn');p('bram',-24.6,-18.05);p('k5',-20.3,-18.9,'pip','black');p('k6',-20.1,-18.05,'finn','black');p('wes',-18.8,-18.4);cut3Go(C,-30.6,-22.4,1);S.hour=16.9;
       for(const f of [cut3Panes('v3_post',-22,-21.4,[[34,130,44,40,2.5],[174,130,28,34,3.1]]),cut3Panes('v3_store',-34,-22.4,[[34,146,72,64,5.2],[107,146,75,46,5.2],[183,146,72,64,5.7],[114,70,24,28,6.7]])])C.fx.push(Object.assign({t:0},f));},cam:{x:-30.6,z:-22.4,k:1,t:0,xp:-32,zp:-22},mus:'',mt:2.5,wait:.05},
-  {walk:{cora:[[-32.6,-18.4]],tobias:[[-33.6,-18.9],[-34,-21.3],[-34,-22.2]],pip:[[-34.3,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k3:[[-33.8,-18.9],[-34,-21.3],[-34,-22.2]],k4:[[-34.4,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k5:[[-21.9,-18.9],[-22,-21.2]],k6:[[-21.8,-18.05],[-22,-21.2]],wes:[[-23.4,-18.4]]},sp:2.5,face:{cora:'N',wes:'N'},wait:2.05},
-  {gone:['k5','k6'],sfx:'latch',wait:2.35},{gone:['tobias'],sfx:'latch',wait:.6},{gone:['pip','k3'],wait:.65},{gone:['k4'],sfx:'latch',wait:.5},{sfx:'latch',wait:.4},{sfx:'latch',wait:1.2},
+  {walk:{cora:[[-32.6,-18.4]],tobias:[[-33.6,-18.9],[-34,-21.3],[-34,-22.2]],pip:[[-34.3,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k3:[[-33.8,-18.9],[-34,-21.3],[-34,-22.2]],bram:[[-34.4,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k5:[[-21.9,-18.9],[-22,-21.2]],k6:[[-21.8,-18.05],[-22,-21.2]],wes:[[-23.4,-18.4]]},sp:2.5,face:{cora:'N',wes:'N'},wait:2.05},
+  {gone:['k5','k6'],sfx:'latch',wait:2.35},{gone:['tobias'],sfx:'latch',wait:.6},{gone:['pip','k3'],wait:.65},{gone:['bram'],sfx:'latch',wait:.5},{sfx:'latch',wait:.4},{sfx:'latch',wait:1.2},
   // and the plate from the empty place
   {flash:'#000',ft:.15,mus:'held',run(C){S.hour=17.75;for(const id of ['cora','wes'])delete C.act[id];const a=C.act.ida;a.x=-6.72;a.z=3.62;a.dir='E';a.pose=null;cut3Strs(C,[3,4,5]);cut3Go(C,-6.2,2.5,2);for(const [id,d] of [['hollis','E'],['agnes','E'],['silas','E']])if(C.act[id])C.act[id].dir=d;},cam:{x:-6.2,z:2.5,k:2,t:0},wait:1.2},
   {run(C){C.headGone=1;},hold:{ida:CUT3_H.plate},sfx:'clink',wait:.9},{walk:{ida:[[-8.2,5.2],[-15,5.4]]},sp:1.35,cam:{x:-8.4,z:2.9,k:1,t:5,e:'io'},wait:4.2},
