@@ -85,6 +85,8 @@ if(V3.on){
     ['Jars, floor to ceiling, each labelled','Jars, floor to ceiling, each labelled in Ida’s round hand. Plum. Plum. Plum. Damson. Plum.'],
     ['The town’s real records','The town’s records. It’s drains, mostly. Every page has been stamped by somebody who enjoyed it.'],
     ['The platform scale the share','A platform scale. It’s out by half a pound. Somebody’s chalked that on the side.'],
+    ['Nine names, cut deep. A tenth','A black stone, half as tall again as you, and narrow at the top. The letters want a better light than this.'],
+    ['A hearthstone, swept clean. Every other','The biggest hearth of the nine. Somebody’s swept it.'],
     ['Tallies scratched along the stone','Tallies scratched along the stone, five and five and five. Lamps, by the look of it: carried in full, carried out empty.'],
     ['A jar for every year','A shelf of jars, all of them washed, all of them empty.'],
     ['Chained since the vote','Chained shut. TOWN MEETING, POSTPONED. Through the gap there are rows of chairs facing a stage, every one of them dusted.'],

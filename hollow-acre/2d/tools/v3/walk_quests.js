@@ -25,6 +25,7 @@ const uniq=L=>[...new Set(L)],arr=v=>Array.isArray(v)?v:[v];
 const MARKS={},PLACE=new Set();
 for(const m of read('place2.js').matchAll(/(\w+):\[-?[\d.]+,-?[\d.]+\]/g))PLACE.add(m[1]);
 for(const [,s] of ALL)for(const part of s.split('v3Marks(').slice(1)){const id=(part.match(/^'(\w+)'/)||[])[1];if(!id)continue;PLACE.add(id);const M=MARKS[id]=MARKS[id]||new Set(),t=part.split('\n').slice(0,12).join('\n');
+  const V=(part.match(/^'\w+',(\w+)\)/)||[])[1];if(V)for(const m of s.matchAll(new RegExp('\\b'+V+"\\['(\\w+)'\\+\\(?i",'g')))M.add(m[1]+'#');   /* marks named by a counter: K['knock'+(i+1)] */
   for(const m of t.matchAll(/(?:get )?(\w+)(?:\(\)\{|:\[|:v3Cy|:G\b)/g))M.add(m[1]);for(const m of t.matchAll(/val3Named\('(\w+)'/g))M.add(m[1]+'#');}
 for(const m of read('valley3.js').matchAll(/Object\.assign\(PLACES,\{([^}]*)\}/g))for(const k of m[1].matchAll(/(\w+):\[/g))PLACE.add(k[1]);for(const m of read('valley3.js').matchAll(/PLACES\.(\w+)=/g))PLACE.add(m[1]);
 for(const k of ['mill','della_house'])MARKS[k]=new Set([...(MARKS[k]||[]),'door','step','view']);

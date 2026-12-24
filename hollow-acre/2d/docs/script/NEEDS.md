@@ -16,13 +16,14 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `count: "ship"` | a step | the goal line's `{n}` is `S.shipped` | "Ship a hundred and fifty crops. {n} so far." |
 | ○ | `gift` | a condition: `{"gift": ["gift_marble", "left"]}` | how far that gift has got: `left` (it's lying there, or it's further on), `taken` (or home), `home`. `gifts3.js` already tells all three | every gift from ch 4 on |
 | ○ | `mday` | a condition: `{"mday": [21, 21]}` | the day of the month, so a table never needs to know which month it is | the Lantern Dance, the Hollow Fair; ch 12's Harvest Night ● |
-| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing | ch 5, 6; ch 7's stair ● |
+| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing, and `{"stair": 1}`, the rockfall gone (`val3Open('stair')`) ● | ch 5, 6, 7 |
 | ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7 |
 | ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it |
 | ○ | `lastoil` | a condition: `{"lastoil": 1}` | you're not on the farm, nobody's sitting, and there's one night's oil left in the window lamp | Tuck comes to fetch you, ch 5 to 7 |
 | ○ | `names` | `fx` | how many of the hundred names Everett's list has: `{"names": 69}` sets it. The notebook shows the count | ch 5; ch 11 and 12 ● |
 | ○ | `brass` | `fx.call` | the window lamp is mended in brass: two nights on one fill, and its light reaches further down the yard | `ch4_lamp_brass` |
 | ○ | `storm` | `fx.call` | the storm glass on it: three nights on one fill, and it never leans | `ch6_glass` |
+| ○ | `hearth` | `fx.call` | the cabin's hearth is slate from now on: the fire's in till dawn, and if the window lamp dies there's still a light behind it (one night's grace, once) | `ch7_slate` |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -181,6 +182,27 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **When it goes wrong:** it doesn't. Nothing's there. It's only him.
 - **Simplest:** the stroke again, on your own, with no second boat. *In the table now:* one touch, and the words.
 
+### Chapter 7 · Wedges (`ch7_rockfall`, day one) ○
+- **You do:** six wedges in a chalk line. Tap them down the row, one each, never the same one twice running. The note goes up a little each time round, till one's low and long, and the rock says yes.
+- **When it goes wrong:** the same one twice, and it jumps out. "It heard you being in a hurry," says Maud, and you start that round again.
+- **Simplest:** six spots on one picture, three rounds, six notes. *In the table now:* six touches along the rock.
+
+### Chapter 7 · Props before digging (`ch7_rockfall`, days two and three) ○
+- **You do:** look at the overhang, and stand a timber where it's thickest. Then take the stones out, any you like. Wood talks before it goes: a creak, and that prop wants a wedge.
+- **When it goes wrong:** a creak you didn't answer, and a bit comes down in front of you, never on anybody. That's that hour's work again.
+- **Simplest:** the `level` game four times for the props; the digging as it is. *In the table now:* four touches, then six.
+
+### Chapter 7 · The fog (`ch7_fog`) ●
+- **You do:** it comes in thick for ten seconds and thins for six, and the falls tell you which: quiet when it's coming, back when it's going. Thick, stand in the ring of a lit fire. Thin, look where it is, and go to the next hearth. A lit fire's four paces of clear air for good. Lost: knock on a stone, three, and Maud knocks back from the stair. If you hear two, that isn't her.
+- **When it goes wrong:** it gets to you in the open. White, a rush of straw, and you wake on the second bunk at Maud's. The fires you lit are still lit, and the next clear morning's tomorrow.
+- **Simplest:** a white sheet over the screen with a hole round you (two paces thick, eight thin) and one round each fire. The Hollow stands in one of nine places, always a doorway you aren't at, and changes only while it's thick; it's drawn standing, never between. Five fires reach Josiah's; all nine light the town's evening. *In the table now:* eight touches in any order, then Josiah's, by day, and it can't be lost.
+- **For whoever finds it too much:** the Fear setting makes the thin longer and the smudge fainter, and draws a line on the ground between lit fires.
+
+### Chapter 7 · A step for every line (`ch7_covenant`) ●
+- **You do:** hold the light on a line of the stone and it comes clear. You're looking at the stone, so you aren't looking at it. Six lines, six steps on the ash behind you. Then dig, and the pick rings on every stroke; then read the last three, which play as yours.
+- **When it goes wrong:** it can't. Turn round whenever you like: it's still, a step nearer, with its head on one side, listening.
+- **Simplest:** the scene as written, with a tap for each line, and the glow at its edge a little bigger each time. The step back happens behind a drift of white. *In the table now:* the scene, five touches, the second half of the scene.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -274,3 +296,33 @@ Each of these has a plain version in the table already, so the chapter plays wit
 **The Hollow, in chapter 6:** two drawings that must never be one. The standing pose, small, on a roof, its candle lit. And its reflection, upside down, in five places along the roofs; once it's stopped, and bent, with its hands on its knees, looking up. The standing one never moves. Between two places the reflection isn't drawn walking either: it's in one, and then in the next.
 
 **Sounds:** oars, dripping; the wind stopping; line running over wood; solder tearing; a small clean note off new glass; a dock board, and then the next one; a bell under water, felt first, a shade flat. No music from the bell to the dock.
+
+## 8. Chapter 7, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ● | The rockfall in four sizes: whole; split, with a chalk line and six wedges in it; propped, eight timbers; gone, with steps going up into spray, and ten of them missing near the top | place | `ch7_rockfall` | the fall that's there, whole or gone |
+| ○ | Wedges, props, a heap that gets smaller by itself if you leave it to Maud | props | the same | nothing drawn |
+| ○ | Maud's hut to go into: a stove, two bunks, a slab for a table, nineteen stones along the window ledge (Gerald's the nineteenth), a nail by the door and a wall that's half an inch out | room | `ch7_hut`, the bob, every night up there | its step, and the words |
+| ○ | A stone bench beside the hut, to square a stone at | prop | `ch7_slate` | a touch by the step |
+| ○ | `ch7_potatoes`' ledger page: two entries in two inks, and a drawing of a tall stone with a line ruled two-thirds of the way down | close-up | `ch7_hut` | the words |
+| ○ | The way behind the water: a wet ledge, pencil on the wall at an old man's shoulder, a walking stick stood in the last corner | place | `ch7_behind` | the rock beside the falls, four touches |
+| ● | `ch7_25_plateau` (cut 25): **the painted valley.** The town, the river, the lake with one bright dot of steeple, the corn going over in the wind; the roads, bending, a wheel; a bare round hill at the hub with a post on it, thin as a pin; a bright thread round the rim and a scrap of smoke on it. The same painting comes back in the epilogue | cutscene | `ch7_lookout` | the words |
+| ● | Nine footings about the stone, each a doorstep with a name cut in it, a hearth laid (sticks, crossways, a twist of newspaper) or lit, and its one thing to see: a flour jar, a slate, a door bar, eight flat stones, a notched post, a boat in frame, a chisel, a planed plank | place | `ch7_nine_houses`, `ch7_fog` | the nine chimneys that are there; the words |
+| ● | Josiah's: the biggest hearth, J.H. and M.H. (nearly worn away), a clean tall shape on a sooty wall with two small burnt rings under it, a shelf with a jar | place | the same | the hearthstone that's there |
+| ○ | A burnt oak, forty crows in it, and the same oak with none | prop | the lookout on | the words |
+| ● | The old stone, half as tall again as you, narrow at the top, black, with deep square letters; and with a hole dug at its foot. (The one that's there now says *nine names, a tenth chiselled out*: that line belongs to today's story, and mustn't show in the rebuild) | place | `ch7_covenant` | the memorial that's there |
+| ● | `ch7_crows`: Josiah's doorstep from inside; the oak, half the oak, white | cutscene | `ch7_fog` | the words |
+| ● | `ch7_26_covenant` (cut 26), two parts: the stone by firelight, line by line, and a yellow smudge in the white behind it; then the last three lines, and the coat at the edge of the fire with its candle gone down to a blue bead | cutscene | `ch7_covenant` | the words |
+| ● | `ch7_down` (the card): Maud in the hole with her palm on the stone; then the lookout at dusk, and every door in the valley open | cutscene | `ch7_down` | the words |
+| ○ | Nine smokes on the plateau, seen from the square, from then on | place | after `ch7_fog` | a line in the square |
+| ○ | `ch7_page_seven`: the rubbing on the counter with a tin on each corner; page seven, grey edge to edge with a small arrow | cutscene, page | `ch7_page_seven` | the words |
+| ○ | The cabin's hearth in two states: brick, slate. And banked: grey with one red eye | prop | `ch7_slate` on | the stove that's there |
+| ○ | Your window from the lookout after dusk, one yellow grain: steady, blinking on its last night, or out, and then there's one on the hill behind the house | prop | `ch7_lookout` on | a line at the lookout |
+| ○ | A row of Josiah's pumpkins, very good ones, each with one rib that's a bit flat | prop | `ch7_lanterns` | the field's own |
+| ○ | Two gifts: `gift_bob` (a mason's plumb line from the beam over your bed, not swinging), `gift_bell` (a cowbell on Tuck, who's delighted) | gifts (`GF3_LIST`) | their errands | the errands wait |
+| ○ | Faces, six each: Maud; Silas laughing | portraits | from `ch7_page` | today's |
+
+**The Hollow, in chapter 7:** in white, a coat with no edges and a soft yellow hole where its head is. Standing in a doorway; standing with one bone hand flat on Hale's plank; standing at the stone with its head on one side; the same with its candle blue. Four drawings, no walk.
+
+**Sounds:** a rock saying yes; props creaking; forty crows, and then not; the falls shut off like a door, and let back in; three knocks, and two, dull; one stick on ash, and the other; a pick on slate; a crayon; a cowbell, G.
