@@ -16,12 +16,13 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `count: "ship"` | a step | the goal line's `{n}` is `S.shipped` | "Ship a hundred and fifty crops. {n} so far." |
 | ○ | `gift` | a condition: `{"gift": ["gift_marble", "left"]}` | how far that gift has got: `left` (it's lying there, or it's further on), `taken` (or home), `home`. `gifts3.js` already tells all three | every gift from ch 4 on |
 | ○ | `mday` | a condition: `{"mday": [21, 21]}` | the day of the month, so a table never needs to know which month it is | the Lantern Dance, the Hollow Fair; ch 12's Harvest Night ● |
-| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), and `{"greyfield": 1}`, its gate | ch 5; ch 6's shaft and ch 7's rockfall the same way |
+| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing | ch 5, 6; ch 7's stair ● |
 | ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7 |
 | ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it |
 | ○ | `lastoil` | a condition: `{"lastoil": 1}` | you're not on the farm, nobody's sitting, and there's one night's oil left in the window lamp | Tuck comes to fetch you, ch 5 to 7 |
 | ○ | `names` | `fx` | how many of the hundred names Everett's list has: `{"names": 69}` sets it. The notebook shows the count | ch 5; ch 11 and 12 ● |
 | ○ | `brass` | `fx.call` | the window lamp is mended in brass: two nights on one fill, and its light reaches further down the yard | `ch4_lamp_brass` |
+| ○ | `storm` | `fx.call` | the storm glass on it: three nights on one fill, and it never leans | `ch6_glass` |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -154,6 +155,32 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **When it goes wrong:** you walk in the quiet, and two sticks on brick, one, then the other, come nearer and stop. The second time, everything goes black, and you're back at the last lamp you lit. The third time, Moss: the boards at dawn, his coat on you, the book in your arms (`ch5_moss_dawn`), and the chapter goes on.
 - **Simplest:** one straight passage, a bell that rings for eight seconds and rests for five, three lamps. If you move in the rest, you're back at the lamp. It's **never seen**: a light on the wall, and the sound. *In the table now:* the same walk in touches, in the room that's there.
 
+### Chapter 6 · Sand and glass (`ch6_glass`) ○
+- **You do:** keep the bellows steady; then the rod's in your hands, and you turn it, and don't stop turning, from orange to honey to nothing at all.
+- **When it goes wrong:** it droops. You bring it round. If it drops, he puts it back in: "It knows."
+- **Simplest:** the bellows game, then the crank game with a glass bubble drawn for the wheel. *In the table now:* the bellows.
+
+### Chapter 6 · The stroke (`ch6_row_out`, `ch6_row_home`) ●
+- **You do:** the boat from straight above, Nan at the oars, you in the bow. Tap each time her blades come clear. Everything on the lake is there twice.
+- **When it goes wrong:** you've missed one, and the boat turns a little. She says nothing. It can't be lost.
+- **Simplest:** the water's a flat picture with a second boat drawn upside down under the first, and it copies her a set time later: in time with you, half a beat late by the spire, not turning when you turn, not there on the way home. *In the table now:* touches at the end of the dock.
+
+### Chapter 6 · The lamp and the line (`ch6_spire`) ●
+- **You do:** hold, and the lamp goes down. While you hold, you're looking at the water, and in the water somebody in a long coat walks from roof to roof. Let go, look up at the roof Nan's just named, and there it stands, as still as a chimney, for as long as you look. Four lengths of line; five roofs.
+- **When it goes wrong:** it gets to the spire. Both lanterns go down to blue, straw on the water, and you wake in the loft at dawn with the lamp dry on its hook. "Tomorrow," says Nan. The lengths you'd let down are chalked, and go twice as quick. The third time it can't get past the lych-gate.
+- **Simplest:** the lake as one wide picture and two buttons, *hold: down* and *look up*; the walker upside down in five places, the standing one in the same five the right way up, never drawn moving. Nan's calls (`ch6_calls`) are the warning, and every one comes in time. *In the table now:* seven touches, down and up by turns, and it can't be lost.
+- **For whoever finds it too much:** the Fear setting stops the bend at the knees, and *hold* can be *tap once*.
+
+### Chapter 6 · Splicing, weaving (`ch6_rope`, `ch6_reeds`) ○
+- **You do:** over one, under one, pull. The `braid` game, slowly.
+- **When it goes wrong:** Nan waits. Finn says BANG again.
+- **Simplest:** `braid` and `knot` as they are. *In the table now:* four touches, three touches.
+
+### Chapter 6 · Rowing it yourself (`ch6_otto_boat`) ○
+- **You do:** noon, a flat lake, Otto facing the shore. Row to the buoy; you can rest the oars, and he goes on talking.
+- **When it goes wrong:** it doesn't. Nothing's there. It's only him.
+- **Simplest:** the stroke again, on your own, with no second boat. *In the table now:* one touch, and the words.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -218,3 +245,32 @@ Each of these has a plain version in the table already, so the chapter plays wit
 **The count.** The posters in chapter 4 and the register have to agree: sixty-nine in the Company's book (three of the seventy-two walked out), thirty-one after it, a hundred.
 
 **Sounds:** Wickham's bell, near, and a mile off, struck well, tired, and badly; frogs, and frogs stopping; a round clock starting up; a shutter coming down slowly; two sticks on bare boards behind a door; a voice across water, and the very same voice again, breath and all; a man reading a list.
+
+## 7. Chapter 6, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ○ | Otto's bench on the end of his dock with its back to the water, a bucket beside it; the bench turned round after `ch6_otto_boat` | prop | `ch6_page` | he stands on the dock |
+| ● | `ch6_otto_tells`: the bucket from above. For one frame, somebody a head taller behind your shoulder | cutscene | the same | the words |
+| ● | Nan's boathouse: the front (a nail by the door for her papers; a rail with thirty-nine floats on it and one bare nail) and the loft (two bunks, a ladder, a hatch, Finn's shelf: a doorknob, a hinge, a spoon, a boot, half a plate with half a bird on) | place, room | from `ch6_nan` on | `black_lake`'s house; `home_pike` |
+| ○ | Faces, six each: Nan and Finn | portraits | the same | today's |
+| ○ | A line, a hundred foot of it, from the boathouse along the shore, Finn on the end | prop | `ch6_rope` | he stands there |
+| ○ | `ch6_glass_pour`, two parts: the crucible, white; Gideon's eye through the new glass | cutscene | `ch6_glass` | the words |
+| ○ | The storm lamp in your window | prop | the same | the one that's there |
+| ○ | The reed bed | prop | `ch6_reeds` | the shore |
+| ○ | The boat, and the red and white buoy | prop | `ch6_otto_boat` | the end of the dock |
+| ● | **The lake with a street under it.** Two levels of water, two feet apart. Six dry places in a line once it's down (the mill, the baker's, two chimneys, the inn, the lych-gate), then the spire with its ball and a hole in the slates; a road sign, LOWER MARROW · DRIVE SLOW; a weathercock | place | `ch6_dam` on | the words |
+| ○ | The dam: a walkway, a wheel on a post, a brass plate. Corwin's pump with a calendar in the window | place | the same | the mark `dam`; the wheel isn't drawn |
+| ● | `ch6_row`, two parts; `ch6_23_spire` (cut 23): straight down the side of a steeple into dark water | cutscene | `ch6_row_out`, `ch6_spire` | the words |
+| ● | Six long windows, red and blue and yellow, lighting up one after another a hundred foot down. One stays lit for the rest of the game, seen from the dock after dusk | place | `ch6_spire` on | the words, and a line at the dock |
+| ● | `ch6_24_bell` (cut 24): the bell, and one round ring going out over all the stars | cutscene | `ch6_row_home` | the words |
+| ● | `ch6_towel` (the card): Caitlyn on the end of the dock in her good coat, a lantern held up, a towel | cutscene | the same | the words |
+| ○ | `ch6_tin`: a tin on a bench, four people round it; the book, and its fourth column | cutscene | the same | the words |
+| ○ | `ch6_twelve`: the counter, and page six: a duck, and the same duck upside down, waving | cutscene, page | the same | the words |
+| ○ | `ch6_silence`: an empty church, the front pew | cutscene | the same | the words |
+| ○ | Your own window, upside down in the water at dusk, off the end of Nan's dock. Lit, shaking or dark, as your lamp is | prop | `ch6_loft` on | a line at the dock (it says lit or dark) |
+| ○ | Two gifts: `gift_float` (red and white, in the toe of your left boot), `gift_corer` (in the pocket of the coat on the hook) | gifts (`GF3_LIST`) | their errands | the errands wait |
+
+**The Hollow, in chapter 6:** two drawings that must never be one. The standing pose, small, on a roof, its candle lit. And its reflection, upside down, in five places along the roofs; once it's stopped, and bent, with its hands on its knees, looking up. The standing one never moves. Between two places the reflection isn't drawn walking either: it's in one, and then in the next.
+
+**Sounds:** oars, dripping; the wind stopping; line running over wood; solder tearing; a small clean note off new glass; a dock board, and then the next one; a bell under water, felt first, a shade flat. No music from the bell to the dock.

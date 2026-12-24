@@ -1,0 +1,171 @@
+{
+"t": "Black Lake",
+"card": ["Six", "Black Lake", "ch6_towel"],
+"start": {"flag": ["ch6"], "mark": "ch6"},
+"when": {"after": {"done": "ch6_tin"}, "home": {"done": "ch5_welcome"}, "stuck": {"not": {"done": "ch5_welcome"}}},
+"dog": {"is": "tuck"},
+"idle": "There’s a line out, off the end of Otto’s dock. It’s got a float on it, today.",
+"hours": {
+ "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
+ "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18, "store"]],
+ "agnes": [[8, 18, "home"]], "dunn": [[9, 15, "hall"]], "cora": [[8, 16, "school"]], "hale": [[9, 12, "church"], [13.5, 16.5, "church"]],
+ "tess": [[6, 23, "home"]], "hob": [[6, 23, "home"]], "lyle": [[9, 18, "home"]], "quinn": [[8, 20, "home"]], "ada": [[9, 18, "home"]],
+ "pip": [[15, 18, "store"], [18, 24, "home"], [0, 7, "home"]], "tobias": [[17.8, 24, "home"], [0, 7, "home"]], "bram": [[17.8, 24, "home"], [0, 7, "home"]], "finn": [[17.8, 24, "home"], [0, 7, "home"]], "vera": [[17.8, 24, "home"], [0, 7, "home"]]
+},
+"items": {
+ "boat_line": ["Hundred foot of line", "rope", "Spliced twice. She’s been over every inch of it with her thumb."],
+ "lake_sand": ["Lake sand", "stone", "From where the water’s just been. It’s still cold."],
+ "ash_jar": ["Jar of ash", "jam", "From your own stove."],
+ "lamp_glass": ["Lamp glass", "lamp", "Gideon’s. There isn’t a bubble in it."],
+ "reed": ["Reeds", "fiber", "Cut where Finn pointed. He pointed a lot."],
+ "grandpa_reel": ["Grandpa’s reel", "bait", "It’s been in Otto’s drawer, oiled, for four years."],
+ "sluice_handle": ["Sluice handle", "iron", "Left lets it out. Right’s for good."],
+ "sealed_tin": ["Sealed tin", "in_trapchest", "Soldered shut. It’s tied with a very neat knot. It isn’t yours, and it isn’t Nan’s."],
+ "drowned_register": ["The book from the lake", "t_books", "Baptised. Married. Buried. And a fourth column, ruled in afterwards. Dry as toast."],
+ "page_6": ["Everett’s page six", "it_mail", "A duck. Upside down under it, the same duck, waving. Reflections don’t count."],
+ "squeegee": ["A squeegee", "leg3", "It was in the dead car. It’s got a C on it."],
+ "free_mirror": ["Mirror, large", "in_painting_a", "There’s a sheet round it. She said to leave the sheet."]
+},
+"odd": {
+ "sign6": "There’s a road sign in the lake. It says DRIVE SLOW.",
+ "ball6": "The ball on top of the steeple’s dry, and bright on one side only. Something leans on it.",
+ "knot6": "That isn’t the knot I tied. Nan says it isn’t hers either.",
+ "lid6": "The lid on Orla’s third rain barrel has a brick on it. The others haven’t."
+},
+"quests": [
+{"id": "ch6_page", "mine": "He said good evening to them. I’d like to know who.",
+ "knock": {"since": ["ch6", 2], "h": [6.5, 10], "who": "otto", "at": ["farm_lane", "gate"], "step": 0, "play": [["otto", "n", "“It’s a normal size,” he says. He’s holding up a fish. “I thought you’d want to hear me say that. Once.”"], ["otto", "n", "“You’ll have got to the page with the lake on. Come down to the pond. I’ll tell you with my back to it.”"]]},
+ "steps": [{"do": "talk", "who": "otto", "h": [[5.5, 11], [15, 18]], "g": "Ask Otto, at the pond, who rowed Grandpa.", "play": "ch6_otto_tells", "fx": {"heart": {"otto": 50}, "mark": "otto6"}}]},
+
+{"id": "ch6_nan", "gate": {"done": "ch6_page"}, "mine": "Rope. Glass. Oil. And somebody who can sit still.",
+ "knock": {"since": ["otto6", 2], "h": [9, 14], "who": "finn", "at": ["farm_lane", "gate"], "step": 0, "play": [["finn", "l", "“Nan says to give you this and not say anything!” It’s a luggage label, on a bit of string. It says: Well?"], ["finn", "n", "“I’ve not said anything,” he says. “You heard me not.”"]]},
+ "steps": [{"do": "talk", "who": "nan", "at": ["black_lake", "step"], "h": [7, 17], "g": "Ask Nan to row you. Her boathouse is on Black Lake.", "play": "ch6_nan_asks", "fx": {"mark": "nan6"}}]},
+
+{"id": "ch6_rope", "gate": {"done": "ch6_nan"}, "mine": "She found the one bad inch. She found it with her thumb.",
+ "wait": {"mae": "ch6_off"},
+ "steps": [
+  {"do": "until", "is": {"item": {"I:rope": 1}}, "has": {"I:fiber": 3}, "skip": {"any": [{"item": {"I:rope": 1}}, {"seen": "job_nan"}]}, "at": {"is": "farmbench"}, "g": "Make a coil of rope at Grandpa’s workbench."},
+  {"do": "talk", "who": "nan", "at": ["black_lake", "step"], "h": [7, 16.5], "need": {"I:rope": 1}, "take": {"I:rope": 1}, "skip": {"seen": "job_nan"}, "g": "Take the rope to Nan.", "play": [["nan", "n", "“That’s a rope.” She’s got one end of it already. “Now it wants to be a line. Finn! Take the other.”"]]},
+  {"do": "go", "at": ["black_lake", "shore"], "r": 4, "h": [7, 17], "g": "Walk Nan’s line out along the shore, to Finn.", "say": "It’s a hundred foot, near enough. Finn’s got the end in his teeth."},
+  {"do": "use", "at": ["black_lake", "step", 1.6, 0.8], "n": 4, "h": [7, 17], "label": ["Over one", "Under one", "Pull", "Over one"], "sfx": "plant", "g": "Splice it with Nan. {n} of 4.", "play": "ch6_splice", "fx": {"give": {"I:boat_line": 1}, "heart": {"nan": 50}}}]},
+
+{"id": "ch6_glass", "gate": {"done": "ch6_nan"}, "mine": "He held it up to look through. He looked at me through it. It was the first time.",
+ "steps": [
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0.9, "dz": 0.4}, "label": "Fill a jar with ash", "sfx": "scrape", "g": "A jar of ash from your own stove, for Gideon’s glass.", "fx": {"give": {"I:ash_jar": 1}}},
+  {"do": "use", "at": [["black_lake", "shore"], ["black_lake", "stand1"], ["black_lake", "stand3"], ["black_lake", "stand5"]], "n": 4, "h": [6, 19], "each": {"I:lake_sand": 2}, "skip": {"item": {"I:lake_sand": 8}}, "label": "Dig sand", "anim": "hoe", "sfx": "till", "g": "Eight sand from the lake’s edge, where the water’s just been. {n} of 4."},
+  {"do": "talk", "who": "gideon", "h": [7, 17], "need": {"I:lake_sand": 8, "I:ash_jar": 1}, "take": {"I:lake_sand": 8, "I:ash_jar": 1}, "g": "The sand and the ash, to Gideon.", "play": "ch6_glass_pour"},
+  {"do": "game", "at": {"r": "shop_forge", "spr": "in_forgehearth", "dx": 0.6, "dz": 0.9}, "h": [7, 18.5], "label": "Work the bellows", "g": "Keep the bellows steady while he turns it. Don’t stop.", "scene": "forge", "name": "The lamp glass", "icon": "lamp", "steps": [{"k": "bellows", "t": "Keep it orange. Don’t stop", "band": [0.5, 0.82]}], "low": [["gideon", "n", "“It knows.” He puts the rod back in."]], "play": "ch6_glass_pour/2", "fx": {"give": {"I:lamp_glass": 1}, "call": "storm", "heart": {"gideon": 100}, "say": "Two glasses. Yours is on your window lamp: three nights to a fill, and it won’t lean."}}]},
+
+{"id": "ch6_loft", "gate": {"done": "ch6_nan"}, "mine": "A doorknob, a spoon, a boot, half a plate. He’s got most of a house.",
+ "later": {"finn": "ch6_window"},
+ "steps": [
+  {"do": "until", "is": {"item": {"P:fish": 3}}, "skip": {"item": {"P:fish": 3}}, "at": ["black_lake", "dock_end"], "h": [6, 19], "g": "Catch three fish for supper. Nan’s dock is as good as any."},
+  {"do": "use", "at": {"r": "home_pike", "x": 3.9, "z": 3.4}, "h": [16.5, 20], "need": {"P:fish": 3}, "take": {"P:fish": 3}, "label": "Stay to supper", "g": "Take three fish in to Nan’s, from half past four, and stay to supper.", "play": "ch6_supper", "fx": {"flag": ["loft"], "mark": "loft", "heart": {"finn": 50, "nan": 50}, "sleep": ["black_lake", "step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "The bottom bunk’s yours now, any night. It creaks."}}]},
+
+{"id": "ch6_reeds", "gate": {"done": "ch6_loft"}, "mine": "He gets sixty per cent. He’s the talent.",
+ "later": {"nan": "ch6_mat_nan"},
+ "steps": [
+  {"do": "talk", "who": "finn", "at": ["black_lake", "stand2"], "h": [9, 16.5], "g": "Finn’s got a business. He’s in the reeds, by day.", "play": [["finn", "l", "“You cut, and I say where. There. No. There.” He’s got a pencil behind his ear. It’s a reed."]]},
+  {"do": "use", "at": [["black_lake", "stand1"], ["black_lake", "stand3"], ["black_lake", "stand4"], ["black_lake", "stand5"]], "n": 4, "h": [6, 17.5], "each": {"I:reed": 3}, "label": "Cut reeds", "anim": "hoe", "sfx": "plant", "skip": {"item": {"I:reed": 12}}, "g": "Cut a dozen reeds where Finn points. {n} of 4."},
+  {"do": "use", "at": ["black_lake", "stand2", 0.9, 0.5], "n": 3, "h": [8, 17.5], "need": {"I:reed": 12}, "take": {"I:reed": 12}, "label": ["Over", "Under", "Bang it down"], "sfx": "thud", "g": "Make a mat with Finn. {n} of 3.", "play": "ch6_mat", "fx": {"coins": 12, "heart": {"finn": 100}, "say": "12 coins. That’s your forty per cent."}}]},
+
+{"id": "ch6_otto_boat", "gate": {"done": "ch6_loft"}, "mine": "He looked in. It was only him. He said, ‘He’s got old.’",
+ "steps": [
+  {"do": "talk", "who": "otto", "h": [[5.5, 11], [15, 18]], "g": "Ask Otto, at the pond, to come as far as Nan’s dock.", "play": [["otto", "n", "“The lake? I couldn’t go on the lake.” He looks at his line. “I could look at the dock. It’s got good paint, that dock.”"], ["otto", "n", "“Tomorrow. Dinner time. When there’s no shadows.”"]]},
+  {"do": "until", "is": {"after": 1}, "idle": 1},
+  {"do": "talk", "who": "otto", "at": ["black_lake", "dock"], "h": [9.5, 14], "g": "Otto’s come to look at Nan’s dock. He’s there till two.", "play": "ch6_otto_dock"},
+  {"do": "use", "at": ["black_lake", "dock_end"], "h": [9.5, 15], "label": "Hand him into the boat", "sfx": "splash", "fade": 1, "g": "Row Otto out to the buoy, and back.", "play": "ch6_otto_buoy", "fx": {"give": {"I:grandpa_reel": 1}, "heart": {"otto": 100}, "say": "Grandpa’s own reel. Otto’s had it in a drawer."}}]},
+
+{"id": "ch6_dam", "gate": {"done": "ch6_nan"}, "mine": "Chimneys. I’d thought they were rocks.",
+ "later": {"nan": "ch6_roofs"},
+ "steps": [
+  {"do": "talk", "who": "corwin", "h": [7, 18], "g": "Ask Corwin for the sluice handle. He keeps the gas pump, by the lake.", "play": "ch6_corwin", "fx": {"give": {"I:sluice_handle": 1}, "heart": {"corwin": 50}}},
+  {"do": "use", "at": ["black_lake", "dam"], "n": 4, "h": [6, 18.5], "label": ["Fit the handle", "Wind it to the left", "And again", "And again"], "sfx": "scrape", "g": "Let two foot of water out of Black Lake. The wheel’s on the dam. {n} of 4.", "tell": ["A chimney. Another chimney. You’d thought they were rocks.", "A long ridge with a hole in it. Then a road sign, straight up out of the water, with weed on it: LOWER MARROW. DRIVE SLOW.", "Last of all, a weathercock."], "fx": {"open": {"lake": 1}, "mark": "dam6", "odd": "sign6", "heart": {"nan": 50}}}]},
+
+{"id": "ch6_row_out", "night": 1, "gate": {"done": ["ch6_rope", "ch6_glass", "ch6_loft", "ch6_dam"]}, "mine": "There’s another boat, underneath. It keeps time with us.",
+ "steps": [
+  {"do": "use", "at": {"is": "lamp3"}, "h": [5, 18.2], "label": "See to the lamp", "sfx": "plant", "g": "See to your own lamp first. Nan’s sure to ask.", "tell": ["You fill it, and trim it, and wipe the glass. It didn’t need it."]},
+  {"do": "use", "at": ["black_lake", "dock"], "h": [16.8, 20], "hold": 19, "label": "Get in, and sit still", "g": "Nan’s dock, from five. She’ll row you out as far as the spire.", "tell": ["Finn’s in town for the night, on Tobias’s floor. Cora’s stopping with the lot of them. He’s taken the doorknob."], "play": "ch6_row"},
+  {"do": "use", "at": ["black_lake", "dock_end"], "n": 6, "h": [16.8, 21], "hold": 19, "label": "Tap when she’s clear", "sfx": "splash", "g": "Keep the stroke for her. {n} of 6.", "play": "ch6_row/2", "fx": {"odd": "ball6"}}]},
+
+{"id": "ch6_spire", "night": 1, "gate": {"done": "ch6_row_out"}, "mine": "That isn’t the knot I tied.",
+ "steps": [
+  {"do": "use", "at": ["black_lake", "dock_end"], "h": [16.8, 22], "hold": 19.2, "label": "Say good evening", "g": "Say good evening to them. It’s what he did.", "play": "ch6_23_spire"},
+  {"do": "use", "at": ["black_lake", "dock_end"], "n": 7, "h": [16.8, 23], "hold": 19.4, "label": ["Let the lamp down", "Look up! At the mill", "Let it down", "Look up! At the chimney", "Let it down", "Look up! At the lych-gate", "The last of the line"], "sfx": "plant", "g": "Let the lamp down to the street. When Nan speaks, look up, not at the water.", "tell": ["Six long windows light up, one after another, red and blue and yellow, a hundred foot down.", "The color comes up through the water, all round the boat. There’s a street. It’s got a step at every door. It’s tidy, and nobody’s there.", "The line goes slack. It isn’t resting on anything. Then two small tugs."]},
+  {"do": "use", "at": ["black_lake", "dock_end"], "n": 3, "h": [16.8, 23], "hold": 19.5, "label": "Haul it in", "sfx": "plant", "g": "Bring up the line. {n} of 3.", "tell": ["The windows stay lit. There’s no lamp on the end of the line. There’s a flat tin, soldered shut.", "Nan looks at the knot. “That isn’t one of mine,” she says.", "Over your head, on the lych-gate, it’s stopped with one foot over the edge. The lake’s a lamp, now. It can’t come into it."], "fx": {"give": {"I:sealed_tin": 1}, "odd": "knot6", "mark": "spire6"}}]},
+
+{"id": "ch6_row_home", "night": 1, "gate": {"done": "ch6_spire"}, "mine": "It rang all the way home. She never looked round.",
+ "later": {"pip": "ch6_map"},
+ "steps": [
+  {"do": "use", "at": ["black_lake", "dock_end"], "n": 5, "h": [16.8, 24], "hold": 19.7, "label": "Tap when she’s clear", "sfx": "splash", "g": "Keep the stroke. {n} of 5.", "play": "ch6_24_bell"},
+  {"do": "use", "at": ["black_lake", "dock"], "h": [16.8, 25], "hold": 19.8, "label": "Get out of the boat", "g": "There’s somebody on the dock with a lamp, held high.", "play": "ch6_towel", "fx": {"flag": ["lakelit"], "mark": "lake6", "heart": {"nan": 100, "mae": 50}, "sleep": ["black_lake", "step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "Nobody puts a lamp out tonight, either side of the water."}}]},
+
+{"id": "ch6_tin", "gate": {"after": ["ch6_row_home", 1]}, "mine": "One from each house. Then round again. They took turns.",
+ "steps": [{"do": "talk", "who": "nan", "at": ["black_lake", "step"], "h": [9, 17], "need": {"I:sealed_tin": 1}, "take": {"I:sealed_tin": 1}, "one": 1, "g": "Get the tin open, at Nan’s. Otto’s there. He’s got a thing for tins.", "play": "ch6_tin", "fx": {"give": {"I:drowned_register": 1}, "heart": {"nan": 100, "otto": 100}, "mark": "tin6"}}]},
+
+{"id": "ch6_silence", "gate": {"done": "ch6_tin"}, "mine": "They’d told him she went to the city.",
+ "steps": [{"do": "talk", "who": "hale", "h": [[9, 12], [13.5, 16.5]], "g": "Show Pastor Hale the second name in the book from the lake.", "play": "ch6_silence", "fx": {"flag": ["silence"]}}]},
+
+{"id": "ch6_gift_float", "gate": {"gift": ["gift_float", "left"]}, "mine": "It was in the toe. I’d put my foot in before I felt it.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_float", "taken"]}, "at": {"is": "gift3"}, "g": "There’s something in the toe of your left boot."},
+  {"do": "talk", "who": "nan", "at": ["black_lake", "step"], "h": [7, 17], "skip": {"gift": ["gift_float", "home"]}, "g": "A cork float, red and white. Nan will know whose.", "play": "ch6_float", "fx": {"flag": ["n_jory"], "heart": {"nan": 100}}}]},
+
+{"id": "ch6_gift_corer", "gate": {"gift": ["gift_corer", "left"]}, "mine": "She left it in my pocket. That’d be right.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_corer", "taken"]}, "at": {"is": "gift3"}, "g": "There’s something in the pocket of the coat on the hook."},
+  {"do": "talk", "who": "orla", "skip": {"gift": ["gift_corer", "home"]}, "h": [8, 17.5], "g": "An apple corer. That’s easy. Orla, at the orchard.", "play": "ch6_corer", "fx": {"flag": ["n_hettie"], "heart": {"orla": 100}}}]},
+
+{"id": "ch6_twelve", "gate": {"done": "ch6_tin"}, "mine": "He asked if they’d had a school. I said I thought I saw the roof.",
+ "wait": {"gideon": "ch6_the_book_goes_by", "ezra": "ch6_the_book_goes_by", "cora": "ch6_the_book_goes_by", "abel": "ch6_the_book_goes_by", "silas": "ch6_the_book_goes_by", "maud": "ch6_the_book_goes_by"},
+ "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "g": "Show Everett the book from the lake. He’s home from school at three.", "before": [{"done": "ch6_tin"}, "ch6_twelve"], "play": "ch6_twelve_sum", "fx": {"give": {"I:page_6": 1}, "heart": {"pip": 100}, "names": 81, "mark": "twelve", "card": 1}}]}
+],
+"cast": [
+ {"who": "nan", "at": ["black_lake", "step", 0.9, 0.5], "dir": "S", "hold": "rope", "if": {"h": [7, 16.8]}},
+ {"who": "nan", "at": ["black_lake", "dock", 0.8, 0.4], "dir": "S", "hold": "lantern", "if": {"any": [{"step": ["ch6_row_out", 1, 2]}, {"step": ["ch6_spire", 0, 2]}, {"step": ["ch6_row_home", 0, 1]}], "h": [16.8, 25]}},
+ {"who": "finn", "at": ["black_lake", "shore", 1.2, 0.3], "dir": "W", "hold": "rope", "if": {"step": ["ch6_rope", 2, 3], "h": [7, 17]}},
+ {"who": "finn", "at": ["black_lake", "stand2"], "dir": "S", "if": {"step": ["ch6_reeds", 0, 2], "h": [8.8, 17.5]}},
+ {"who": "finn", "at": ["black_lake", "step", -1.4, 0.8], "dir": "E", "if": {"step": ["ch6_tin", 0], "h": [8.8, 17.2]}},
+ {"who": "otto", "at": ["black_lake", "dock"], "dir": "N", "if": {"step": ["ch6_otto_boat", 2, 3], "h": [9, 15.2]}},
+ {"who": "otto", "at": ["black_lake", "step", 2, 0.9], "dir": "W", "hold": "tin", "if": {"step": ["ch6_tin", 0], "h": [8.8, 17.2]}},
+ {"who": "mae", "at": ["black_lake", "dock", -0.9, 0.3], "dir": "S", "hold": "lantern", "if": {"step": ["ch6_row_home", 1], "h": [16.8, 25]}}
+],
+"looks": [
+ {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "call": "board"},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": ["black_lake", "dam", 1.6, 0], "label": "Read the plate", "say": "BLACK LAKE RESERVOIR. Built by the Railway and Land Company for the benefit of the valley. The village of Lower Marrow was removed by agreement. Somebody’s scratched under it, with a nail: no it was not."},
+ {"at": ["pond", "dock_end"], "label": "Look in the bucket", "if": {"done": "ch6_page", "h": [6, 18]}, "say": "Sky. You. You put your thumb in it, and it’s only a bucket."},
+ {"at": {"r": "home_pike", "x": 5.6, "z": 1.6}, "label": "Finn’s shelf", "if": {"done": "ch6_loft"}, "say": "A doorknob. A hinge. A spoon, a boot, and half a plate with half a bird on. Somebody’s dusted them."}
+],
+"jobs": {
+ "nan": {"say": "Rope. You know how long.", "pay": 60, "steps": [{"do": "talk", "who": "nan", "need": {"I:rope": 1}, "take": {"I:rope": 1}, "g": "A coil of rope to Nan. You can make one at Grandpa’s workbench."}]},
+ "finn": {"say": "MATS. GOOD ONES. ASK FINN.", "pay": 18, "if": {"done": "ch6_reeds"}, "steps": [
+  {"do": "talk", "who": "finn", "h": [8, 17.8], "g": "Get three mats off Finn, to sell in town.", "play": [["finn", "n", "“Three. Say they’re good. Say WHO SAYS they’re good, if they ask. Me.”"]]},
+  {"do": "use", "at": [["agnes_house", "step"], ["forge", "step"], ["school", "step"]], "n": 3, "h": [8, 17.5], "label": "Sell them a mat", "sfx": "coin", "g": "Sell Finn’s mats in town, door to door. {n} of 3."}]},
+ "otto": {"say": "Worms, for a man who has started fishing again.", "pay": 30, "if": {"done": "ch6_page"}, "steps": [{"do": "use", "at": [["farm_yard", "patch1"], ["farm_yard", "patch3"], ["farm_yard", "patch5"]], "n": 3, "h": [6, 18.5], "label": "Dig for worms", "anim": "hoe", "sfx": "till", "g": "Dig up some worms for Otto. {n} of 3."}, {"do": "talk", "who": "otto", "h": [[5.5, 11], [15, 18]], "g": "The worms, to Otto.", "play": [["otto", "l", "“Look at the size of that one! It’s... it’s about the right size.”"]]}]},
+ "gideon": {"say": "Sand.", "pay": 48, "if": {"done": "ch6_glass"}, "steps": [{"do": "use", "at": [["black_lake", "shore"], ["black_lake", "stand1"], ["black_lake", "stand3"], ["black_lake", "stand5"]], "n": 4, "h": [6, 19], "each": {"I:lake_sand": 3}, "label": "Dig sand", "anim": "hoe", "sfx": "till", "g": "A dozen sand from the lake’s edge. {n} of 4."}, {"do": "talk", "who": "gideon", "h": [7, 17.5], "need": {"I:lake_sand": 12}, "take": {"I:lake_sand": 12}, "g": "The sand, to Gideon."}]},
+ "corwin": {"say": "Windscreen squeegee. Yours if you bring back mine.", "pay": 20, "steps": [{"do": "use", "at": ["garage", "car"], "h": [6, 19], "label": "Look under the seat", "sfx": "scrape", "g": "Find Corwin’s squeegee. It’s in the dead car, at Hollis’s.", "fx": {"give": {"I:squeegee": 1}}}, {"do": "talk", "who": "corwin", "h": [7, 18], "need": {"I:squeegee": 1}, "take": {"I:squeegee": 1}, "g": "The squeegee, to Corwin.", "play": [["corwin", "l", "“That’s mine!” He wipes your lantern with it. “There. That’s clean on Thursday’s money.”"]]}]},
+ "della": {"say": "Something to cover a basin with.", "pay": 24, "steps": [{"do": "talk", "who": "della", "need": {"I:cloth": 1}, "take": {"I:cloth": 1}, "g": "A cloth to Della, to cover a basin with."}]},
+ "iris": {"say": "Mirror, large, free. Collect it yourself. Bring a sheet.", "pay": 5, "steps": [{"do": "talk", "who": "iris", "h": [8, 17], "g": "Fetch Iris’s mirror away. She’s put a sheet round it.", "play": [["iris", "n", "“It’s a perfectly good mirror. I’ve gone off it.” She’s turned it to the wall already. “Don’t unwrap it by the lake.”"]], "fx": {"give": {"I:free_mirror": 1}}}]},
+ "orla": {"say": "Rain barrels, lids for. Six.", "pay": 54, "steps": [{"do": "talk", "who": "orla", "h": [8, 17.5], "need": {"I:plank": 12}, "take": {"I:plank": 12}, "g": "Twelve planks to Orla, for lids.", "play": [["orla", "n", "“Six lids. And a brick. The brick’s for the third one.” She doesn’t make a joke about the third one."]], "fx": {"odd": "lid6"}}]},
+ "hollis": {"say": "One windscreen. Don’t ask.", "pay": 45, "if": {"done": "ch6_glass"}, "steps": [{"do": "talk", "who": "gideon", "h": [7, 17.5], "g": "Ask Gideon for a windscreen, for Hollis.", "play": [["gideon", "n", "“Again?” It’s leaning by the door. He’s got two more behind it."]]}, {"do": "talk", "who": "hollis", "h": [7, 18], "g": "Tell Hollis it’s ready."}]}
+},
+"beats": [
+ {"if": {"done": "ch6_loft", "h": [17.6, 20.2], "is": "lamplit", "near": [["black_lake", "dock_end"], 3]}, "daily": 1, "say": ["There’s a window in the water, a small square one, upside down, with a lamp in it. It’s yours. You look up at the bank, and it’s trees."]},
+ {"if": {"done": "ch6_loft", "h": [17.6, 20.2], "not": {"is": "lamplit"}, "near": [["black_lake", "dock_end"], 3]}, "daily": 1, "say": ["There’s a window in the water, a small square one, upside down. It’s dark. You can see the shape of the frame."]},
+ {"if": {"done": "ch6_dam", "not": {"done": "ch6_row_out"}, "h": [7, 17], "near": [["black_lake", "dock_end"], 3]}, "say": ["Six dry places in the lake, in a line, from the dam to the spire. They’re about a step apart."]},
+ {"if": {"flag": "lakelit", "h": [18.4, 24], "near": [["black_lake", "dock"], 6]}, "daily": 1, "say": ["One window lit, a hundred foot down. Somebody’s keeping it."]},
+ {"if": {"done": "ch6_otto_boat", "h": [6, 11], "near": [["pond", "dock"], 5]}, "say": ["Otto’s turned his bench round. It’s facing the water."]},
+ {"if": {"step": ["ch6_dam", 1], "near": [["black_lake", "dam"], 7]}, "say": ["A wheel, on a post, with no handle on it. It’s been painted every year."]}
+],
+"told": {
+ "ch6_otto_tells": {"1": "Otto’s bench has its back to the water. He’s got a line out over his shoulder.", "2": "You pick the bucket up. The water swings, and settles. Your own face in it, and the sky.", "3": "For as long as a blink, there’s somebody behind your shoulder. A head taller."},
+ "ch6_glass_pour": {"1": "The crucible’s white. He’s got his back to you."},
+ "ch6_row": {"1": "Two lanterns in the boat. Two more in the water.", "3": "The wind drops. The lake goes flat, from the middle out, like a sheet being pulled straight."},
+ "ch6_23_spire": {"1": "The steeple goes down beside the boat, and down, and down. There’s a hole in the slates as big as a door.", "2": "You put the lamp in. It doesn’t go out. It gets smaller, and greener, and it lights a ring of water, and then a ring of slates.", "3": "In the water, past the lamp, there’s the shore, upside down, and the mill roof. Somebody’s on it.", "5": "You look up. The mill roof. A coat, a grin, a small light in it. It isn’t walking. It’s standing exactly where the one in the water has got to."},
+ "ch6_24_bell": {"1": "Dark water, and the edge of the red and blue going away behind.", "3": "The bell. It’s under you. You feel it in the boards before you hear it. One stroke, very slow, a shade flat."},
+ "ch6_towel": {"#1": "Caitlyn’s on the end of the dock, in her good coat, with a towel.", "#3": []},
+ "ch6_tin": {"1": "The tin’s on the bench. Four people round it, and nobody’s touching it.", "2": "He works round the lid. It comes back in a long bright curl.", "3": "Oilcloth, folded like a parcel. Inside it, a book, dry as toast.", "4": "Baptised. Married. Buried. And a fourth column, ruled in afterwards by hand. Given."},
+ "ch6_twelve": {"1": "The oilcloth’s on the counter, folded square. He’s put on a clean collar.", "3": "On the page there’s a duck. Upside down under it, the same duck, waving. Reflections don’t count."}
+}
+}
