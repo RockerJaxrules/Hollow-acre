@@ -13,7 +13,7 @@
      each of any other row is today's, pixel for pixel; the run's unplayed col 0 is today's); with one frame taken from one layer's
      index (the hair's walk S 5) the walk S row is today's, whole, while idle S stays new; with the breath taken out of the index the
      idle S row is today's, whole (never new rest, today's breath, new blink), while walk S, which shares its col 0, stays new;
-   - the whole-look fallback: a look with one layer that has no reset sheet (long hair) is today's, whole; the male body (no reset
+   - the whole-look fallback: a look with one layer that has no reset sheet (wavy hair) is today's, whole; the male body (no reset
      sheets) wearing her costume is today's, whole;
    - shforce: that look with the missing layer left out (her frames without the hair);
    - recolouring: at the first picks the art draws as drawn (the lock check); another bodice colour changes only the bodice's
@@ -280,11 +280,11 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('complete-row rule: with the index put back her rows are new again',back.newRows.length===14&&back.mixed.length===0,{newRows:back.newRows});}
   // the whole-look fallback
   r=await A.ev(`(async()=>{const out={};const whole=(w,bd)=>{const T=__sh.today(w,''),I=IMG[SPR.farmer.src];const a=T.getContext('2d').getImageData(0,0,432,1856).data,b=I.getContext('2d').getImageData(0,0,432,1856).data;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;};
-    let w=__sh.her();w.it.hair='long';__sh.set(w,'f');await __sh.ready();out.longhair={plan:!!shPlan(w),pl:!!SH.pl,diff:whole(w,'f')};
+    let w=__sh.her();w.it.hair='wavy';__sh.set(w,'f');await __sh.ready();out.longhair={plan:!!shPlan(w),pl:!!SH.pl,diff:whole(w,'f')};
     w=__sh.her();__sh.set(w,'m');await __sh.ready();out.male={plan:!!shPlan(S.look.w),pl:!!SH.pl,diff:whole(S.look.w,'m')};
     w=__sh.her();w.it.dye='tips';__sh.set(w,'f');await __sh.ready();out.dye={plan:!!shPlan(w),diff:whole(w,'f')};
     w=__sh.her();w.pat={top:'plaid'};__sh.set(w,'f');await __sh.ready();out.pattern={plan:!!shPlan(w),diff:whole(w,'f')};return out;})()`);
-  ok('whole-look fallback: one layer with no reset sheet (long hair) draws today\'s sheet, whole',!r.longhair.plan&&!r.longhair.pl&&r.longhair.diff===0,r.longhair);
+  ok('whole-look fallback: one layer with no reset sheet (wavy hair) draws today\'s sheet, whole',!r.longhair.plan&&!r.longhair.pl&&r.longhair.diff===0,r.longhair);
   ok('whole-look fallback: the male body (no reset sheets) in her costume draws today\'s, whole',!r.male.plan&&!r.male.pl&&r.male.diff===0,r.male);
   ok('a second hair colour or a pattern keeps the look today\'s, whole',!r.dye.plan&&r.dye.diff===0&&!r.pattern.plan&&r.pattern.diff===0,{dye:r.dye,pattern:r.pattern});
   // recolouring: another bodice colour changes only the bodice's keyed pixels, never the outline
@@ -297,7 +297,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     for(let i=0;i<base.length;i+=4){if(!base[i+3])continue;const a=hx(base,i),c=hx(rec,i);if(a!==c){ch++;if(!keys.top.includes(a))stray++;}if(a==='#2e1a01'&&c!==a)ol++;}
     ok('recolour: another bodice colour changes only the bodice\'s keyed pixels (the outline never)',ch>20&&stray===0&&ol===0,{changed:ch,stray,outline:ol});}
   // shforce: the missing layer is left out
-  {const F=await page(b,'?sh=1&shforce=1');await F.ev(HELP);await F.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));const w=shSampleLook('f');w.it.hair='long';__sh.set(w,'f');})()`);
+  {const F=await page(b,'?sh=1&shforce=1');await F.ev(HELP);await F.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));const w=shSampleLook('f');w.it.hair='wavy';__sh.set(w,'f');})()`);
     const ok2=await F.ev('__sh.ready(true)');const fr=await F.ev(`__sh.frame(IMG[SPR.farmer.src],10,0)`);
     const hair=await F.ev(`(async()=>{await hdNeed([SH.spr.pl_hair_bob_f.src]);const im=HD.img[SH.spr.pl_hair_bob_f.src];const c=document.createElement('canvas');c.width=48;c.height=64;c.getContext('2d').drawImage(im,0,10*64,48,64,0,0,48,64);return Array.from(c.getContext('2d').getImageData(0,0,48,64).data);})()`);
     // (outside her hair the lock's pixels; under it her bald head, neck and shoulders whole: no pixel lost inside her head's row span)
@@ -632,7 +632,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     await M.pg.click('#wdRoot [data-bd="m"]');await W(300);r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
     ok('default look: back on Male, untouched, it is today\'s default again',r.st.b==='m'&&r.st.enc===r.def&&r.st.hist===1,r.st);
     // a look you changed: picking the body leaves it alone
-    r=await M.ev(`(()=>{wduSet('hair','long');const a=__mk.st();document.querySelector('#wdRoot [data-bd="f"]').click();const b=__mk.st();wduUndo();document.querySelector('#wdRoot [data-bd="m"]').click();return {a,b,def:__mk.def(),c:__mk.st()};})()`);
+    r=await M.ev(`(()=>{wduSet('hair','wavy');const a=__mk.st();document.querySelector('#wdRoot [data-bd="f"]').click();const b=__mk.st();wduUndo();document.querySelector('#wdRoot [data-bd="m"]').click();return {a,b,def:__mk.def(),c:__mk.st()};})()`);
     ok('default look: a look you changed is never swapped when the body is picked',r.a.enc!==r.def&&r.b.b==='f'&&r.b.enc===r.a.enc&&r.c.enc===r.def,{changed:r.a.enc,afterFemale:r.b.enc,undoneOnMale:r.c.enc===r.def});
     // Drive in her look: the look, the stored look and the save keep it, and the world draws her reset frames
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');await W(1500);

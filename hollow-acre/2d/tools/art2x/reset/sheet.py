@@ -1198,6 +1198,9 @@ def write(outdir, b, install=False):
         # locked frames stay 0 px)
         import garment_motion
         names += garment_motion.overlay(outdir)
+        # P1 B6: her hairstyles' sheets, and her bald head at a head key of its own (hair_install.py; her locked frames stay 0 px)
+        import hair_install
+        names += hair_install.overlay(outdir)
     return names
 
 

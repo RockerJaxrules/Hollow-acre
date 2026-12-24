@@ -78,8 +78,9 @@ def head_box(f):
     return x0, y0, len(rows[0]), len(rows)
 
 
-def bald(f):
-    x0, y0, rows = HF.BALD[f]
+def bald(f, key=None):
+    """her bald head facing f; at a head key whose face is not the rest key's (hair_f.BALD_KEY: E_up), that key's own"""
+    x0, y0, rows = getattr(HF, 'BALD_KEY', {}).get(key) or HF.BALD[f]
     return C.part(rows), x0, y0
 
 
@@ -100,10 +101,19 @@ def item(hid, f):
     return C.part(rows), x0, y0
 
 
+def brows(f):
+    """her brows facing f (hair_f.BROWS: hair-letter pixels her bob's layer carries, facing S only), or None"""
+    g = getattr(HF, 'BROWS', {}).get(f)
+    return (C.part(g[2]), g[0], g[1]) if g else None
+
+
 def head_layers(hid, f):
-    """the head as worn: the bald head, then the item over it (Z base 10 < hair 65)"""
+    """the head as worn: the bald head, her brows (under every style but her bob, whose own drawing has them), then the
+    item over it (Z base 10 < hair 65)"""
     out = [bald(f)]
     it = item(hid, f)
+    if it and hid != 'bob' and brows(f):
+        out.append(brows(f))
     return out + ([it] if it else [])
 
 
@@ -171,14 +181,14 @@ def check_bald():
             print('bald', f, 'letters outside the base', set(np.unique(b)) - set('.o1234wgijpb'))
             bad += 1
         # every key of her body at this facing (rest, lag, the breath's, the flung-up tips): the face kept, and bald +
-        # the bob's hair == the head part. Round 1 draws the rest keys, so only the rest key must pass; a key whose face
-        # differs from the rest key's (grids_f.HEM_E_UP's row y30 is typed 1 px left of HEAD_E's) needs a bald key of
-        # its own when the animation rounds draw the other keys: reported, not failed
+        # the bob's hair == the head part. A key whose face differs from the rest key's (grids_f.HEM_E_UP's row y30 is
+        # typed 1 px left of HEAD_E's) has a bald head of its own (hair_f.BALD_KEY), so every key passes
         keys = [k for k in SH.head_key_parts(B) if k.split('_')[0] == f]
         ok = []
         for key in keys:
             ch, lay, _ = head_split(f, key)
             base = lay == 'base'
+            b = C.compose([bald(f, key)])              # the key's own bald head where it has one (E_up)
             moved = int((b[base] != ch[base]).sum())
             comp = b.copy()
             comp[lay == 'hair'] = ch[lay == 'hair']
@@ -348,7 +358,8 @@ def motion_frames(hid):
         rows = parts[key]['head'][0]
         i = [k for k, l in enumerate(layers) if l[0] == rows]
         assert len(i) == 1, (name, key, i)
-        worn = [(r, x0 + dx, y0 + dy) for r, x0, y0 in head_layers(hid, f)]
+        hl = [bald(f, key)] + head_layers(hid, f)[1:]              # the key's own bald head where it has one (E_up)
+        worn = [(r, x0 + dx, y0 + dy) for r, x0, y0 in hl]
         out[name] = (C.compose(layers[:i[0]] + worn + layers[i[0] + 1:]), C.compose(layers), f, (dx, dy))
     return out
 

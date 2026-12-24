@@ -5477,6 +5477,34 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair b1 critics] **A long back with no locks is a cape**: one curtain with a split read as an empty slab; three
   or four unequal tapering locks and an uneven hem. **From behind two styles must part by outline alone** (crop and buzz
   nearly matched in W), and **black and blue sink into the dark at night from behind**: keep one lit edge.
+- [P1 B6 hair install, found] **Her brows are hair-letter pixels of the hair layer**: facing S only, five pixels on row 25
+  that her bob's sheet carries. Her bald head has none, so a style laid on it loses them unless it wears them:
+  hair_f.BROWS, laid over the bald head and under every style, in the style's own sheet (they follow the hair colour, as
+  under her bob). A bald pick has no brows until they move to the base as a key of their own.
+- [P1 B6 hair install] **One overlay module a stream; sheet.py only calls them**: garment_motion.overlay lays her bald
+  head into the base and makes her costume whole under the hair; hair_install.overlay, called right after it, writes
+  pl_hair_<the maker's id>[_<tool>]_f for hair_f.INSTALL in her bob's cells with her bob's keys, cut where a part painted
+  after her head covers the style, and stops unless its own proofs hold: under her bob every installed cell is her lock;
+  each style by depth is the frame painted in its own order. Her bob's six sheets stay byte for byte.
+- [P1 B6 hair install] **A head key whose face is not the rest key's needs a bald head of its own**: at E_up
+  (grids_f.HEM_E_UP's row y30 one pixel left of HEAD_E's) the rest key's bald head put 7 px of her face a pixel off in 8
+  installed cells; hair_f.BALD_KEY['E_up'] is BALD['E'] with that one row moved, and bald + her bob is her head part at
+  21 of 21 keys (hair.py check).
+- [P1 B6 hair install, a misread of my own] **The shared thrust rows are not installed**: the raised hands the motion
+  check counts (thrust S and N frames 2-4) are in no installed cell; the tools' rows are the tools' own tables. What IS
+  bare under a lower crown in installed cells: one pixel of her blouse's trim in the axe's swing facing N, frames 2 and 4
+  (the garments' to outline), and two outline pixels of her bob's kept in her apron's layer (axe S frames 2 and 4).
+- [P1 B6 hair install, the test] **A composed tool sheet is the whole sheet**: farmer_<tool> as the game composes it has
+  every row, its own cells at rows 12-15 and the walking sheet's elsewhere; my first test read it as four rows and failed
+  its own comparison. test_hair1.js reads hair_install.py expect (each installed cell by depth) and checks the reset path,
+  960 cells at 0 px, every other row today's, 14 hair colours on each style (no pixel gained or lost, nothing outside the
+  style changes), the maker's figure in every clip, and the rows the world draws.
+- [P1 B6 hair install, found] **The maker's cards draw today's art**: wduThumb passes its own source table to wdFrame and
+  sh1's wrapper skips the reset path whenever one is passed, so a style's card shows today's hair while the figure
+  shows the new one (523-589 px of 1920 differ). A sh1.js change, not a sheet.
+- [P1 B6 hair install] **Make the sheets from an export of HEAD at commit time**: HEAD moved three times while the tests
+  waited in the queue; the last run's export is the one whose sheets go in, and only the files that differ from HEAD's
+  (the new styles' sheets, the base where E_up changed it, the index) are committed.
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)
