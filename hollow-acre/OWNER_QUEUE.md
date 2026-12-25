@@ -903,3 +903,19 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       upright and sideways.
   101. THE NORMAL GAME'S OLD SCENES lose their painted arms too: the wedding's crowd turns and leaves fall; in the church the hand on your shoulder becomes a
       dark shape in the pew behind you that is gone when you turn (no face, nobody else reacts).
+
+## 2026-12-25: the owner's rules for the rebuild (their words: "none of the old games textures should be left in or animations"; "trees are placed in middle of paths ...
+## signs in middle of road fences hovering over water"; "The game should not be relying on any old outdated bad mechanics or systems"; "all placeholder textures have a
+## symbol on them"; "Characters also shouldn't be teleporting around ... proper motion and physics"; "the male player character designs haven't been added in at all";
+## "under no circumstances is Any art to be left in I want you to ke p it organized")
+  102. NO OLD ART IN THE NEW GAME, WITHOUT EXCEPTION: no picture, animation, close-up, portrait, icon or room of the old game. One register lists what is left
+      (docs/OLD_LEFT.md, written by a tool from the running game, never by hand), with an owner for each line. The new game may not replace the old one, and the
+      switch ?v3=1 may not go, until every count in it is zero.
+  103. EVERY PLACEHOLDER WEARS A SYMBOL in the playtest: old art, stand-ins that haven't passed, and old animations are marked in the picture itself, on by
+      default, with a switch in the settings.
+  104. THE MAP IS CHECKED BY A TOOL, whole, on every build: nothing solid stands on a road, path, bridge, door step or stair; nothing stands in or hangs over
+      water unless it belongs there (dock, boat, reeds); no two things stand in each other; nothing floats. The owner never has to find such a thing first.
+  105. NO OLD SYSTEMS UNDER THE NEW GAME: a list of what the rebuild still leans on, each kept because it is good (and why), rebuilt, or taken out.
+  106. NOBODY TELEPORTS: whoever changes place walks there, through doors, at a walking pace, with feet that hold the ground; nobody appears, vanishes, slides or
+      jumps in sight, in play or in a scene.
+  107. THE MALE PLAYER is drawn like the female one (body, hair, clothes, tools) and goes into a playable version; he no longer waits for the end of the wardrobe.
