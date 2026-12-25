@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw
 import rest_f as R
+from touch import touch
 
 NOTE = {'linen': "sheets to the ceiling. The way out is behind the pile at the bottom left", 'counter': 'the ledge of the ticket window, and the drawer', 'bed': 'eleven of the twelve', 'bed_boots': "the ninth: a man's boots under it, his days scratched on the post at the right, in fives",
         'supper': 'laid for twelve', 'chairs_far': "six, beyond the table: draw them before it (they stand further up the room)", 'chairs_near': 'five, and room for the sixth', 'chair_out': 'the one pulled out', 'bench': 'the waiting room: two of them, one behind the other',
@@ -111,7 +112,7 @@ def Rw(x0, z0, x1, z1):
 
 def export(out):
     os.makedirs(out, exist_ok=True)
-    J = {'about': "Greyfield Rest in one room, in place of rg_dorm's picture and furniture. 1 px = 1 game px, 32 px a pace. foot = the point inside the picture that stands at (x, z); place = paces from the floor's top left corner; box = solid px round the foot; "
+    J = {'about': "Greyfield Rest in one room, in place of rg_dorm's picture and furniture. 1 px = 1 game px, 32 px a pace. foot = the point inside the picture that stands at (x, z); touch = [x0, x1, y] of whatever touches the floor; place = paces from the floor's top left corner; box = solid px round the foot; "
                   "stand = paces from the foot to where somebody stands to look at it",
          'shell': {'room_greyfield': {'src': 'room_greyfield.png', 'night': 'room_greyfield_n.png', 'fw': 472, 'fh': 368, 'side': 12, 'top': 100, 'room': {'w': 14, 'd': 8, 'door': 7, 'windows': [[3.3, 0]]}}}, 'pieces': {}, 'place': [list(p) for p in R.PLACE],
          'wall': {'hooks': {'x': [2.6, 8.3], 'forty_four': round((R.hook_at(44)[0] - R.X0) / 32, 2)}, 'clock': 6.0, 'slate': 7.6, 'hands_wanted': 4.67, 'far_door': round((sum(R.DOOR) / 2 - R.X0) / 32, 2)}}
@@ -120,7 +121,7 @@ def export(out):
     for n in R.MAKE:
         c = piece(n)
         Image.fromarray(c.a).save(os.path.join(out, 'rest_%s.png' % n))
-        J['pieces'][n] = {'src': 'rest_%s.png' % n, 'w': c.w, 'h': c.h, 'foot': list(R.FEET[n]), 'box': list(BOX[n]), 'note': NOTE[n], **({'stand': list(STAND[n])} if n in STAND else {})}
+        J['pieces'][n] = {'src': 'rest_%s.png' % n, 'w': c.w, 'h': c.h, 'foot': list(R.FEET[n]), 'touch': touch(c, R.FEET[n], 6 if n == 'chair_out' else 3), 'box': list(BOX[n]), 'note': NOTE[n], **({'stand': list(STAND[n])} if n in STAND else {})}
     json.dump(J, open(os.path.join(out, 'rest.json'), 'w'), indent=1)
     print('%d pieces, %d files' % (len(J['pieces']), len(os.listdir(out))))
 

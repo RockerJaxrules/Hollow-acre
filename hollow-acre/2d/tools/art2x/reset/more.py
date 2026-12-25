@@ -16,6 +16,7 @@ import town as Q
 import street_f as S
 import street as M1
 import more_f as U
+from touch import touch
 
 I, put = Q.I, Q.put
 AG, SQ = M1.AG, Q.SQ
@@ -145,7 +146,7 @@ def export(out):
         m = n != 'agnes_open_fire'
         if m:
             Image.fromarray(Z.moon(c, 1.0)).save(os.path.join(out, n + '_moon.png'))
-        J['pieces'][n] = {'src': n + '.png', **({'moon': n + '_moon.png'} if m else {}), 'w': c.w, 'h': c.h, 'foot': list(ft), 'state': 'new', 'note': note, **({'box': BOX[n]} if n in BOX else {})}
+        J['pieces'][n] = {'src': n + '.png', **({'moon': n + '_moon.png'} if m else {}), 'w': c.w, 'h': c.h, 'foot': list(ft), **({} if n.startswith('agnes') else {'touch': touch(c, ft)}), 'state': 'new', 'note': note, **({'box': BOX[n]} if n in BOX else {})}
     J['place'] = {'headchair': list(HEAD_AT), 'the head table': [145.5, 45.61], 'oilcloth': 'a, b, c on the near three as table_laid_*; b, c2, ringed: the letters and the ringed one go where table_laid_* go'}
     json.dump(J, open(os.path.join(out, 'more.json'), 'w'), indent=1)
     print('%d pieces, %d files' % (len(P_), len(os.listdir(out))))
