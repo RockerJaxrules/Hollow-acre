@@ -42,6 +42,7 @@ RAMPS = {
     # Hale: pale, grey-haired, in black
     'skin.pale': [T('skin', 'light', 1), T('skin', 'light', 2), T('skin', 'light', 3), T('skin', 'light', 5)],
     'hair.grey': [mix(T('hair', 'grey', 1), T('hair', 'grey', 2), 0.25), T('hair', 'grey', 2), mix(T('hair', 'grey', 2), T('hair', 'grey', 3), 0.7), mix(T('hair', 'grey', 3), T('hair', 'grey', 4), 0.7), T('hair', 'grey', 4)],
+    'hair.silver': ['#6b6870', '#949198', '#b9b6b8', '#d9d6d2', '#f3f0e8'],      # Hale's: white, with body
     'coat.black': _black,
     'hat.black': [_black[0]] + _black,
     'trousers.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
@@ -71,6 +72,7 @@ RAMPS = {
                    mix(T('cloth', 'navy', 3), T('cloth', 'grey', 2), 0.7), mix(T('cloth', 'denim', 4), T('cloth', 'grey', 3), 0.75)],      # cold, never the grass's own green
     'cap.charcoal': [T('cloth', 'black', 1), T('cloth', 'black', 2), mix(T('cloth', 'black', 2), T('cloth', 'black', 3), 0.7), T('cloth', 'black', 4), T('cloth', 'grey', 3)],
     'wool.ochre': [mix(T('cloth', 'ochre', 1), T('cloth', 'brown', 1), 0.3), mix(T('cloth', 'ochre', 2), T('cloth', 'brown', 2), 0.25), mix(T('cloth', 'ochre', 3), T('cloth', 'tan', 3), 0.25), mix(T('cloth', 'ochre', 4), T('cloth', 'tan', 4), 0.3)],
+    'wool.amber': ['#7a4c1c', '#a06d2a', '#cc9139', '#f0bc5c'],      # Silas's scarf: the one warm thing on him
     'wool.grey': [mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.4), T('cloth', 'grey', 2), T('cloth', 'grey', 3), T('hair', 'grey', 4)],
     'trousers.brown': [mix(T('cloth', 'brown', 1), T('cloth', 'black', 2), 0.3), mix(T('cloth', 'brown', 2), T('cloth', 'grey', 1), 0.3), mix(T('cloth', 'brown', 3), T('cloth', 'grey', 1), 0.25), mix(T('cloth', 'brown', 4), T('cloth', 'grey', 2), 0.3)],      # they must hold on the grass by night
     'clay': [T('cloth', 'ochre', 1), T('cloth', 'ochre', 2), mix(T('cloth', 'ochre', 1), T('cloth', 'brown', 1), 0.5)],
@@ -80,6 +82,7 @@ RAMPS = {
     'fleece.black': [T('cloth', 'black', 1), T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.7), T('hair', 'grey', 2)],
     'fleece.dusk': [T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.5), mix(T('cloth', 'grey', 2), T('cloth', 'grey', 3), 0.35), T('cloth', 'grey', 4)],      # the man's collar: one lighter edge
     'canvas.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'black', 3), mix(T('cloth', 'grey', 2), T('cloth', 'grey', 3), 0.4)],      # Hollis's bib: the same
+    'plaid.dusk.black': ['#26222a', mix(T('cloth', 'black', 4), T('cloth', 'grey', 1), 0.6), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.6), mix(T('cloth', 'grey', 2), T('cloth', 'grey', 3), 0.35)],      # Hollis's sleeves in mourning: a step off his overalls, so the bent arm shows
     'plaid.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.7)],
     'band.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'black', 3)],
     # round 3: his beard goes with his hair, not with his jacket
@@ -89,18 +92,18 @@ RAMPS = {
 LOOK = {
     'man': {'skin': 'skin.tan', 'hair': 'hair.brown', 'beard': 'beard.brown', 'shirt': 'shirt.teal', 'trousers': 'jeans.faded',
             'boots': 'boots.brown', 'coat': 'jacket.oxblood', 'collar': 'fleece.cream', 'hat': 'straw', 'accent': 'gold'},
-    'hale': {'skin': 'skin.pale', 'hair': 'hair.grey', 'beard': 'beard.auburn', 'shirt': 'linen.white', 'trousers': 'trousers.ash',
+    'hale': {'skin': 'skin.pale', 'hair': 'hair.silver', 'beard': 'beard.auburn', 'shirt': 'linen.white', 'trousers': 'trousers.ash',
              'boots': 'boots.worn', 'coat': 'coat.black', 'collar': 'linen.white', 'hat': 'hat.black', 'accent': 'band.red'},
     'hollis': {'skin': 'skin.tan', 'hair': 'hair.dark', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'canvas.brown',
                'boots': 'boots.brown', 'coat': 'check.grey', 'collar': 'rag.blue', 'hat': 'cap.oxblood', 'accent': 'kerchief.red'},
     'silas': {'skin': 'skin.sallow', 'hair': 'hair.dusty', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'trousers.brown',
-              'boots': 'boots.dark', 'coat': 'coat.slate', 'collar': 'wool.ochre', 'hat': 'cap.charcoal', 'accent': 'clay'},
+              'boots': 'boots.dark', 'coat': 'coat.slate', 'collar': 'wool.amber', 'hat': 'cap.charcoal', 'accent': 'clay'},
 }
 # the funeral: the same drawings in mourning. Each black is its own ramp, so a coat, a collar and trousers still part
 FUNERAL = {
     'man': {'coat': 'coat.black', 'collar': 'fleece.dusk', 'shirt': 'plaid.black', 'trousers': 'trousers.black', 'boots': 'boots.black'},
     'hale': {'accent': 'band.black'},
-    'hollis': {'coat': 'plaid.black', 'trousers': 'canvas.black', 'boots': 'boots.black', 'hat': 'hat.black', 'accent': 'band.black', 'collar': 'fleece.black'},
+    'hollis': {'coat': 'plaid.dusk.black', 'trousers': 'canvas.black', 'boots': 'boots.black', 'hat': 'hat.black', 'accent': 'band.black', 'collar': 'fleece.black'},
     'silas': {'coat': 'coat.black', 'collar': 'fleece.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'hat.black'},
 }
 
@@ -108,11 +111,13 @@ FUNERAL = {
 # each man's own eyes: the whites, the iris in two steps, the glint; and his lip
 EYES = {
     'man': {'w': mix(T('cloth', 'white', 4), T('skin', 'tan', 4), 0.3)},                     # tired: the whites dimmed
-    'hale': {'w': T('cloth', 'white', 5), 'i': T('cloth', 'black', 1), 'j': T('hair', 'grey', 3), 'p': mix(T('skin', 'light', 2), T('skin', 'light', 1), 0.45),
+    'hale': {'w': '#e9ece6', 'g': '#ffffff', 'i': '#27304a', 'j': '#6f8fb4', '7': mix(T('skin', 'light', 3), T('cloth', 'red', 4), 0.2),
+             'p': mix('#c98d7c', T('skin', 'light', 2), 0.45),
              '8': mix(T('cloth', 'brown', 3), T('cloth', 'oxblood', 2), 0.35), '9': mix(T('cloth', 'brown', 4), T('cloth', 'oxblood', 4), 0.3)},   # his Bible's cover
-    'hollis': {'g': T('skin', 'light', 5), 'i': C.OUTLINE, '7': mix(_m['3'], T('cloth', 'red', 4), 0.3),
+    'hollis': {'w': '#efe9dc', 'g': '#ffffff', 'i': '#1f4a5c', 'j': '#5fa0ae', '7': mix(_m['3'], T('cloth', 'red', 4), 0.3),
                'J': T('cloth', 'grey', 3), '8': mix(T('metal', 'iron', 4), T('cloth', 'grey', 3), 0.5), '9': mix(T('metal', 'iron', 5), T('cloth', 'white', 3), 0.35)},       # and his ruddy cheeks; his spanner
-    'silas': {'i': T('cloth', 'moss', 1), 'j': mix(T('cloth', 'moss', 4), T('cloth', 'tan', 4), 0.5),
+    'silas': {'w': '#dcd9ca', 'g': '#e9e6d4', 'i': '#36402a', 'j': '#78894f', '7': mix(T('skin', 'medium', 3), T('cloth', 'red', 4), 0.17),
+              '0': mix(mix(T('skin', 'medium', 2), T('skin', 'tan', 2), 0.35), T('hair', 'black', 2), 0.17),                       # a light stubble
               'p': mix(T('skin', 'medium', 2), T('skin', 'medium', 1), 0.6), '8': T('metal', 'iron', 3), '9': T('metal', 'iron', 4)},     # his spade
 }
 

@@ -1,5 +1,9 @@
 """people_t_judge.py: the critic's folder for a group of the town's men (people_t.py review <folder> [who,who]). Part One is blind: each
-man's new drawing and the figure the game draws today, in an order that changes from sheet to sheet (the key is ORDER, not in the folder)."""
+man's new drawing and the figure the game draws today, in an order that changes from sheet to sheet (the key is ORDER, not in the folder).
+
+people_t.py looks <folder> <who,who> <letters>: the folder that asks only whether they are good to look at. Every piece is one figure without a
+name, standing and in four steps, S E N W; the letters say which is which: a capital is the figure today, a small one the new drawing, in the
+order of the pieces (h for the first man named, i for the second...); the key is what you typed, not in the folder."""
 import os
 import numpy as np
 from PIL import Image
@@ -8,6 +12,9 @@ import people_m as P
 import people_t as M
 
 WHAT = {
+    'hale': 'PASTOR HALE, past seventy: warm, dry, a little deaf when it suits him (hale)',
+    'hollis': 'HOLLIS, fifty-five, who keeps the garage: broad, wry, good with his hands (hollis)',
+    'silas': 'SILAS, about fifty, the gravedigger: lean, quiet, watchful, kinder than he looks (silas)',
     'gideon': 'GIDEON, the blacksmith, about fifty: huge, slow and silent; he never looks up from his work (gideon)',
     'abel': 'ABEL, the miller, about fifty: heavy, careful, dusty with flour (abel)',
     'otto': 'OTTO, the old fisherman, past seventy: short and round, tells tall stories about fish (otto)',
@@ -107,3 +114,50 @@ def review(out, who):
     with open(p('brief.txt'), 'w') as fh:
         fh.write(BRIEF % {'n': M.WHO.index(who[0]) // 4 + 1, 'earlier': {0: 'four', 4: 'eight', 8: 'twelve', 12: 'sixteen'}[len(first)], 'names': ', '.join(w.upper() for w in who), 'cold': 2 * len(who), 'what': '\n'.join('       ' + WHAT[w] for w in who),
                           'day': 'By day they have with them: ' + ', '.join(BY_DAY[w] for w in who if w in BY_DAY)})
+
+
+LOOKS = '''MEN OF A VILLAGE. World sprites for a farming game with a horror story, seen at 1x on a 640 x 360 screen (shown enlarged on the player's
+display). Every piece_<letter> is one figure by himself: the first column he stands, the next four he walks; rows S (facing us), E, N (from
+behind), W. Different hands, different times, nothing tells you which. The people who play will meet these men every day.
+
+PART ONE, the pieces alone. For every piece, piece_<letter>_1x first, then _4x:
+  1. Is he GOOD TO LOOK AT? Yes or no, and out of 10. Would you like to talk to him? (Old, worn, stout or stern is fine: ugly is not.)
+  2. Is ANYTHING DEFORMED? The skull, the jaw, the eyes, the nose, the neck, the shoulders, an elbow or a wrist missing, a hand like a paddle, a
+     leg out of its place, in any facing or step. Name the facing, the column and the px. Anything deformed or ugly is BLOCKING.
+  3. In a few words: who is he, how old, what is he like?
+Then put all the pieces in one order, best first.
+
+PART TWO shows only the drawings proposed now; finish Part One first. They are %(names)s.
+  4. <who>_head_8x (S, E, N, W): the face from close by: is it only his? Is it his age? One FIRST FIX each.
+  5. walk_<who>_4x: standing, then the eight steps, rows S, E, N, W: arms with a shoulder, an elbow and a wrist in every step? Does he walk?
+  6. together_1x, _3x, _night_1x, _night_3x: on grass beside the player: one hand, one scale? Does each part from the ground by moonlight?
+  7. funeral_1x, _4x: the same men in mourning, men across, facings down: does a face or a shape sink into the black?
+
+Mark every BLOCKING point as such, best and weakest facing of each man. Don't soften anything.
+'''
+
+
+def piece(who, new):
+    """one figure: standing and four steps, S E N W"""
+    if new:
+        return [[M.rgba(who, f, k, 'walk') for k in (0, 1, 3, 5, 7)] for f in 'SENW']
+    im = Image.open(os.path.join(P.LPC, who + '.png')).convert('RGBA')
+    at = lambda r, k: np.array(im.crop((k * C.FW, r * C.FH, (k + 1) * C.FW, (r + 1) * C.FH)))
+    return [[at('NWSE'.index(f), k) for k in (0, 1, 3, 5, 7)] for f in 'SENW']
+
+
+def looks(out, who, key):
+    os.makedirs(out, exist_ok=True)
+    p = lambda n: os.path.join(out, n)
+    green = (96, 122, 84, 255)
+    for i, c in enumerate(key):
+        P.save(P.grid(piece(who['hijklmnopqrstuv'.index(c.lower())], c.islower()), (0, 4, 48, 64), 2, green), p('piece_' + 'abcdefghijklmnopqrstuvwxyz'[i]))
+    for w in who:
+        P.save(P.grid([[M.rgba(w, f) for f in 'SENW']], (0, 2, 48, 46), 2, green), p(w + '_head'), (8,))
+        P.save(P.grid([[M.rgba(w, f, k, 'walk') for k in range(9)] for f in 'SENW'], (0, 4, 48, 64), 2, green), p('walk_' + w), (4,))
+    line = [M.rgba(w, 'S') for w in who] + [P.draw('her', 'S')]
+    P.save(P.on_grass(line), p('together'), (1, 3))
+    P.save(P.on_grass(line, night=True), p('together_night'), (1, 3))
+    P.save(P.grid([[M.rgba(w, f, 0, 'idle', True) for w in who] for f in 'SENW'], (0, 4, 48, 64), 2, green), p('funeral'))
+    with open(p('brief.txt'), 'w') as fh:
+        fh.write(LOOKS % {'names': '; '.join(WHAT[w][:WHAT[w].rindex(' (')] for w in who)})

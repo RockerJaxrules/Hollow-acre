@@ -8,6 +8,8 @@ the fill's deep step on the left and on top, its darkest on the right and undern
 that meets the upper left edge is typed right to the edge, no line. The line's letters: skin a A, hair h V, beard e f, shirt d c,
 trousers z @, boots ( ), coat < >, collar [ ], hat { }, accent / =, tool + -.
 Bodies: weight on one leg and the other foot turned out, air between arm and side, a bent elbow, a shoulder down."""
+import re
+
 from people_m_g import R
 
 INK = {'skin': 'aA', 'hair': 'hV', 'beard': 'ef', 'shirt': 'dc', 'trousers': 'z@', 'boots': '()', 'coat': '<>', 'collar': '[]',
@@ -371,53 +373,51 @@ HALE_HAT = R("""
 21 12 oooooooooooooooooooooooo
 """)
 HALE_HEAD_S = R("""
-22 14 oED22222222222222CBo      | the brim's shade
-23 13 oEDC3333BB33BB3333CCBo      | the brows pinched up in the middle: uneasy
-24 13 oEDC3BBB333333BBB3CCBo
-25 13 oDCBKKKKKK33KKKKKKCBBo      | square dark rims
-26 12 o32CBKwwijKKKKwwijKBB21o      | he looks past you, never at you; the hair stops at his ears
-27 12 o332BK2wiiK33K2wiiKB221o
-28 12 o3233K2222K34K2222K3221o
-29 13 oo33KKKKKK34KKKKKK32oo
-30 15 o3443333342233322o
-31 15 o3332333223332222o
-32 16 o33233pppp33222o
-33 17 o333322223322o
-34 18 oo34433322oo
+22 12 oFFED22222222222222DCCBo
+23 11 oFFFEDC3344443333332DDCCBo
+24 11 oFEFFD3CCCC3333CCCC2EDDCBo
+25 11 oFFEEDKKKKKK33KKKKKKDEDCBo
+26 11 oFEFDKKwgiwK34KwgiwKKDDCBo
+27 11 oEFEDCKwjiwK34KwjiwKCDCBBo
+28 12 oEDC3K3jj3K44K3jj3K3CCBo
+29 12 ooDC23KKKK3443KKKK32BCoo
+30 14 ooo77333422333772ooo
+31 16 o73233333323372o
+32 16 o33323ppp323322o
+33 17 o333332233322o
+34 18 oo33333322oo
 35 20 oooooooo
 """)
 HALE_HEAD_N = R("""
-22 14 oDDEEDDDDCDEEEDDDCBo
-23 13 oDDEEEDDDCCDEEEDDDCCBo
-24 13 DDDEEDDDCCBDDEEDDDDCBo
-25 13 DDDDDDDCCBCDDDEDDDDCBo
-26 12 o3BDDDDDCCBCDDDDDDCCBB2o
-27 12 o32BCDDCCBBCCDDDDCCCB21o
-28 12 oo2BCCCCBBCDCCCCDCCCB1oo
-29 14 oBCCCBB2BCCCBBCCCCBo
-30 15 oBBCB2222BCBB22CBo
-31 16 oo222222222211oo
-32 18 o2222222211o
-33 18 o2222222211o
-34 18 o1222222111o
-35 18 o1111111111o
+22 13 oFEEEDEFEEDDEEDCCCCBo
+23 12 oFFEEEDFFEEDDEEDDCCCBBo
+24 11 oFFFEEDEFFEEDDEEDDCCCCBBo
+25 11 oFFEEEDEFFEEDDEEDDCDCCBBo
+26 11 oEFFEEDEFEEDDDEEDCDCCCBBo
+27 12 oEFEEDDEEEDCDDDDCCCCBBo
+28 12 oDEEEDCEEDDCDDDCCBCCBBo
+29 13 oDEEDCDEDDCCDDCCBBBBo
+30 14 oDEDCDDDCCDDCCBBBBo
+31 15 ooDCCDDCCCDCCBBoo
+32 17 oo2CC22CC2Coo
+33-34 19 o3222221o
+35 18 oo3222221oo
 """)
 HALE_HEAD_E = R("""
-22 15 oEDDCDDDCC2222222o
-23 15 oEDCDDDDCC3333BB3o      | the brow climbs toward the nose
-24 15 oDDCDDCDC333BB333o
-25 15 oDCDDDCDB33KKKKK34o      | a hooked nose, high at the bridge
-26 15 oDCDB44KKKKKwwiK334o
-27 15 oCCDB421333KKwiK3334o
-28 16 oCCB321333KKKKK3334o
-29 17 oBCB11333333333322o
-30 18 oBB2333333322322o
-31 19 o2233333333322o
-32 19 o22233333333ppo
-33 19 o1122223333333o
-34 19 o111222233333o
-35 19 o1111oo2233oo
-36 25 oooooo
+22 14 oFFEEDDCC222222222o
+23 13 oFFFEEDDCC333334443o
+24 13 oFEFFEDDDCB333CCCC3o
+25 13 oFEEFFEDDCB33KKKKK3o
+26 13 oEFEEFDDKKKKKKwgiK34o
+27 13 oEEFEDC322333KwjiK334o
+28 14 oDEDDC312333K3jjK334o
+29 15 oDDCC2237733KKK332o
+30 16 ooCB237773333332o
+31 18 o2233333323332o
+32 19 o233333332pppo
+33 19 o223333333333o
+34 19 o2222223333oo
+35 19 o2222ooooooo
 """)
 HALE_BODY_S = R("""
 35 18 oooooooooooo
@@ -425,73 +425,62 @@ HALE_BODY_S = R("""
 37 15 ooqqnnnuuttnnnmmoo
 38 15 oqqqnnnnllnnnnmmmo
 39 16 oqqnnnnnlnnnnmmo
-40 17 oqqnnnnlnnnmmo
-41 17 oqqnnnnlnnnmmo
+40-41 17 oqqnnnnlnnnmmo
 42 17 oqnnnnnlnnnmmo
 43 17 oqnnnnqlnnnmmo
-44 17 oqnnnnnlnnnmmo
-45 17 oqnnnnnlnnnmmo
-46 17 oqnnnnnlnnnmmo
+44-46 17 oqnnnnnlnnnmmo
 47 17 oqnnnnqlnnnmmo
 48 17 oqnnnnnlnnnmmo
 49 17 olllllllllllmo
 50 16 oqqnnnloolnnmmmo
-51 16 oqnnnloHHolnnmmo      | a coat to mid thigh, open over his trousers
-52 15 ooooooMHHGooooooo
+51 16 oqqnnloHHolnnmmo
+52 16 ooooooMHHGoooooo
 53 19 oNMMHHMHHGGo
 54 19 oNMMHooMHHGo
 55 19 oMMMHooHHGGo
-56 19 oMMHo 26 oHGGo
-57 19 oMMHo 26 oHGGo
-58 19 oMMHo 26 oHGGo
+56-58 19 oMMHo 26 oHGGo
 59 18 oZYYXo 26 oYXXWo
 60 17 oZYYYXo 26 oYYXXXoo
 61 17 ooooooo 26 oooooooo
 """)
 HALE_ARM_HANG = R("""
-37 13 ooo
-38 12 oqqno
-39 11 oqqnno
-40 11 oqnnmo
-41 10 oqnnmo
-42 10 oqnmo
-43 10 oqnmo
-44 10 oqnmo
-45 10 oqnmo
-46 10 oqnmo
-47 10 ottso
-48 9 o4333o
-49 9 o4322o
-50 9 o332oo
-51 10 ooo
+38 13 oooo
+39 12 oqqnn
+40 11 oqqnnm
+41 11 oqnnnmo
+42-43 10 oqqnnmo
+44-45 10 oqnnnmo
+46 11 oqnnnmo
+47-48 12 oqnnmo
+49 12 ottsso
+50 12 o4333o
+51 12 o43322o
+52 13 o3221o
+53 14 oooo
 """)
 HALE_ARM_BOOK = R("""
-37 32 ooo
-38 32 nmmo
-39 32 onmmo
-40 32 onnmmo
-41 32 onnmmo
-42 32 onnmmo
-43 32 onnmmo
-44 32 onnmmo
-45 32 onnmmo
-46 32 onnmmo
-47 31 onnnmmo
-48 30 onnnnmmo
-49 27 onnnnnmmoo
-50 26 ottsnnmmoo
-51 26 oooooooo
+37 30 nnooo
+38 30 nnnmmo
+39-41 31 oqnmmo
+42-44 32 oqnmmo
+45 32 oqnnmo
+46 32 oqnnnmo
+47 30 ooonnnmmo
+48 28 ottsnnnmmo
+49 28 ottsnnnmo
+50 28 ottsnmmo
+51 28 oooooooo
 """)
 HALE_BOOK_S = R("""
-39 21 ooooooooooo
-40 21 o9999999sso
-41-42 21 o988tt88sso
-43-44 21 o9ttttttsso
-45-47 21 o988tt88sso
-48 21 o9888888sso
-49 20 o43332oooooo
-50 20 o33322o
-51 21 ooooo
+39 20 oooooooooo
+40 20 o999999sso
+41-42 20 o98tt88sso
+43-44 20 o9tttt8sso
+45-46 20 o98tt88sso
+47 20 o98o444oso
+48 20 oooo43322o
+49 23 o33322o
+50 24 ooooo
 """)
 HALE_BODY_N = R("""
 36 18 ouuttttttsso
@@ -524,51 +513,47 @@ HALE_BODY_N = R("""
 HALE_BODY_E = R("""
 36 19 ouuuttso
 37 17 ooqqnnnnnmoo
-38 17 oqqnnnnnnmmmo
-39 17 oqqnnnnnnmmmo
-40 17 oqnnnnnnnmmlo
-41 17 oqnnnnnnnmmlo
-42 17 oqnnnnnnnmmlo
-43 17 oqnnnnnnnmmlo
+38-39 17 oqqnnnnnnmmmo
+40-43 17 oqnnnnnnnmmlo
 44 18 oqnnnnnnmmlo
-45 18 oqnnnnnmmlo
-46 18 oqnnnnnmmlo
-47 18 oqnnnnnmmlo
+45-47 18 oqnnnnnmmlo
 48 18 olllllllllo
 49 17 oqnnnnnnmmlo
-50 17 oqnnnnnnnmmlo
-51 15 oommmmmmmmmmlllo
-52 15 oooooooooooooooo
+50 16 oqqnnnnnnmmllo
+51 16 oqnnnnnnnmmllo
+52 16 oooooooooooooo
 53 18 oNMMHHHHGGo
 54 18 oNMHo 23 ooHGo
 55 18 oMMHo 25 oHGo
-56 18 oMMHo 26 oHGo
-57 18 oMMHo 26 oHGo
+56-57 18 oMMHo 26 oHGo
 58 17 oMMHo 27 oHGo
 59 16 oZYYYXoo 27 oYXXooo
 60 16 oZYYYYXXo 27 oYXXXXWo
 61 16 ooooooooo 27 oooooooo
 """)
 HALE_ARM_E = R("""
-38 20 oqqnmo
-39-40 19 oqqnnmo
-41-44 19 oqnnmo
-45 19 oqnnnmo
-46 20 oqnnnmo
-47 21 oqnnnmo
-48 22 ottsso
-49 22 o433o
-50 22 o4332o
-51 23 o32o
-52 23 ooo
+38 19 oqqnmo
+39 18 oqqnnmo
+40-43 17 oqqnnmo
+44 17 oqnnnmo
+45-46 18 oqnnnmo
+47 19 oqnnmo
+48 19 ottsso
+49 19 o4333o
+50 19 o43322o
+51 20 o3221o
+52 21 oooo
 """)
 HALE_BOOK_E = R("""
-40 22 oooooooooo
-41 22 o999999sso
-42 22 o98tt88sso
-43-44 22 o9tttt8sso
-45-47 22 o98tt88sso
-48 22 oooooooooo
+40 26 oooooooooo
+41 26 o999999sso
+42 26 o98tt88sso
+43-44 26 o9tttt8sso
+45 26 o98tt8o44oo
+46 26 o98tt8o433o
+47 26 o98888o332o
+48 26 oooooooo22o
+49 33 oooo
 """)
 HALE_BOOK_W = R("""
 39 17 oooooooooo
@@ -646,39 +631,20 @@ HOLLIS_HAT_N = R("""
 """)
 HOLLIS_HEAD_S = R("""
 25 13 oC 33 Bo
-26 13 oCB2222222222222222CBo
-27 13 oCB33BBBB3333BBBB33CBo      | the brows up and arched, their outer ends lower: kind
-28 13 oCB3BB3333333333BB3CBo
-29 12 o2CB3333gi3333gi3333BC2o
-30 12 o2CB3333ji3333ji3333BC1o
-31 12 o22C3777334443337773C21o
-32 13 oCB3777331221337773CBo
-33 13 oCB5333333223333335CBo
-34 14 oB5536666666666355Bo
-35 14 o555666665566666555o
-36 15 o566555%%%%555665o
-37 16 o56665555556655o
-38 17 o566666666555o
-39 18 o5666666655o
-40 20 oooooooo
-""")
-HOLLIS_HEAD_W = R("""
-25 17 o22222BCCCBCCCCBo
-26 17 o2BBB3BCCCBCCCCBo
-27 17 o3333B3BCCBBCCCBo
-28 16 o3333333BCCCBBCCBo
-29 15 o33gi3333B33CBCCBo
-30 14 o333ji333335332BCBo
-31 13 o33333337773552BCBo
-32 13 oo1233337773555BBo
-33 15 o2333333555555o
-34 14 o56666665555565o
-35 13 o56666665566665o
-36 13 o5%%55555666655o
-37 13 o5665556666665o
-38 14 o55666666665o
-39 15 oo566665oo
-40 17 oooooo
+26 13 oDC2222222222CCCC22CBo
+27 13 oDJ3CCCC33333333C2JBo
+28 13 oCJ33oooo3333oooo32JBo
+29 12 o2JC3owgiw3443wgiwo2CJ1o
+30 12 o32C33wjiw3443wjiw32C21o
+31 12 o32C333jj334433jj332C21o
+32 13 oCD3777333223337772DBo
+33 13 o5J6E33EEEEEEEE33E6J5o
+34 14 o6J6EE66666666EE6J5o
+35 14 o5666666%%%666666J5o
+36 15 o5J66666556666J55o
+37 16 o5JJ66666666J55o
+38 17 oo5566666555oo
+39 19 oooooooooo
 """)
 HOLLIS_BODY_S = R("""
 37 15 oooooooooooooooooo
@@ -708,20 +674,20 @@ HOLLIS_BODY_S = R("""
 61 10 oooooooooooo 25 ooooooooooo
 """)
 HOLLIS_ARM_HIP = R("""
-38 12 ooo
-39 10 ooqnm
+38 11 oooo
+39 10 oqqnm
 40 9 oqqnnm
-41 8 oqqnnmo
-42 7 oqqnnmo
-43 6 oqqnnmo
-44 5 oqqnnmo
-45 4 oqqnnmo
-46 4 oqnnnnmoooo
-47 4 olqnnnnnmmo
-48 5 oolqqnnnm433o
-49 7 ooolll4332o
-50 9 ooooo321o
-51 14 ooo
+41 8 oqqnnnm
+42 7 oqqnnnmo
+43 6 oqqnnnmo
+44 6 oqnnnmo
+45 5 oqqnnmmo
+46 5 oqnnnnmmooooo
+47 5 oqnnnnnnl443o
+48 6 ooqnnnnml4332o
+49 8 oolmmml3321o
+50 10 oooooo221o
+51 15 oooo
 """)
 HOLLIS_ARM_RAG = R("""
 38 34 ooo
@@ -766,10 +732,10 @@ HOLLIS_BODY_N = R("""
 """)
 HOLLIS_BODY_E = R("""
 34 18 ooo
-35 17 ovvy
-36 16 ovvyyy
-37 16 ovvyyyyyyyyy
-38 15 oooNNvvyyyyyyyyyyxxo
+35 17 oyyx
+36 16 oyyxxy
+37 16 oyxxyyyyyyyyoooooo
+38 15 oooNNxyyyyyyyyyyyxxo
 39 15 oqqNNHnvvvyyyyyyyxxo
 40 15 oqqnNNHnnnvvyyyyxxmo
 41 16 oqqnnNNHnnNNvyxMHHo
@@ -795,21 +761,22 @@ HOLLIS_BODY_E = R("""
 61 14 oooooooooooo 28 ooooooooooo
 """)
 HOLLIS_ARMS_E = R("""
-37 17 oooo
-38 16 ooqqnmo
-39 15 oqqqqnnmo
-40 14 oqqqqnnmo
-41 13 oqqqnnmo
-42 12 oqqnnmo
-43 11 oqqnnmo
-44 10 oqqnnmo
-45 9 oqqnnmo
-46 8 oqqnnmo
-47 7 oqqnnmoo
-48 7 olqqnnnnnnnnmoo
-49 8 oollqqnnnnnm44332o
-50 10 oooooolll43321o
-51 19 ooooo
+37 18 oooo
+38 17 oqqnno
+39 16 oqqnnnmo
+40 15 oqqnnnnmo
+41 14 oqqnnnnmo
+42 13 oqqnnnnmo
+43 12 oqqnnnnmo
+44 11 oqqnnnnmo
+45 11 oqnnnnmo
+46 10 oqqnnnmo
+47 10 oqnnnnmmooooo
+48 10 ooqnnnnnnnl443o
+49 12 ooqnnnnmml4332o
+50 14 oollmmml3321o
+51 16 ooooooo221o
+52 23 oooo
 """)
 HOLLIS_ARMS_W = R("""
 39 22 oqqqnmo
@@ -837,24 +804,24 @@ SILAS_HAT_S = R("""
 22 16 oooooooooooooooo
 """)
 SILAS_HAT_E = R("""
-15 22 oooooooooo
-16 18 ooooPPPOOOOOLLoo
-17 16 ooPPPPOOOOOOOLLLLoo
-18 15 oPPPPOOOOOOOOOLLLLIoo
-19 15 oPPPOOOOOOOOOLLLLLIPPoo
-20 15 ooOOOOOOOLLLLLLIIIPPPPOo
-21 16 ooIIIIIIIIIIIIoooOOLLLo
-22 17 ooooooooooooooooooooo
+15 20 oooooooooo
+16 16 ooooPPPOOOOOLLoo
+17 14 ooPPPPOOOOOOOLLLLoo
+18 13 oPPPPOOOOOOOOOLLLLIoo
+19 13 oPPPOOOOOOOOOLLLLLIPPoo
+20 13 ooOOOOOOOLLLLLLIIIPPPPOo
+21 14 ooIIIIIIIIIIIIoooOOLLLo
+22 15 ooooooooooooooooooooo
 """)
 SILAS_HAT_W = R("""
-15 17 oooooooooo
-16 15 ooPPPPOOOOLLoooo
-17 14 ooPPPPOOOOOOOLLLLoo
-18 13 ooPPPPPOOOOOOOLLLLLIo
-19 11 ooPPIPPPPOOOOOOOLLLLLIo
-20 10 oPPPPOIIIOOOOOLLLLLLLIoo
-21 10 oPPPOoooIIIIIIIIIIIIIoo
-22 11 ooooooooooooooooooooo
+15 19 oooooooooo
+16 17 ooPPPPOOOOLLoooo
+17 16 ooPPPPOOOOOOOLLLLoo
+18 15 ooPPPPPOOOOOOOLLLLLIo
+19 13 ooPPIPPPPOOOOOOOLLLLLIo
+20 12 oPPPPOIIIOOOOOLLLLLLLIoo
+21 12 oPPPOoooIIIIIIIIIIIIIoo
+22 13 ooooooooooooooooooooo
 """)
 SILAS_HAT_N = R("""
 14 19 oooooooooo
@@ -869,20 +836,20 @@ SILAS_HAT_N = R("""
 """)
 SILAS_HEAD_S = R("""
 21 13 oD 33 Bo
-22 13 oDDCB222222222222BCCBo
-23 13 oDDCCCBBB222222222BCBo      | the hair falls across to one side: no horns
-24 13 oDDCCBBCBB33333332BCBo
-25 13 oDDCBBB333333BBBB2BCBo
-26 13 oDCBBBBB3333332222BCBo
-27 13 oDCB2oooo3333oooo2BCBo
-28 13 oDCB2wjiw3343wjiw2BCBo
-29 13 oCCB2jiij3443jiij2BCBo
-30 13 oCCB32112334321123BCBo
-31 13 oBCB24333334333231BCBo
-32 14 oCB01333332133210BBo
-33 14 ooo03300000003300ooo
-34 16 o00000pppp00000o
-35 17 o000002200000o
+22 13 oDDCB2222222222222CCBo
+23 13 oDDFECBB3333333332BCBo
+24 13 oDFFCBB33333333332BEBo
+25 13 oEFCBB333333333322BEBo
+26 13 oFEC2BBBB3333BBBB2BEBo
+27 13 oFEB1oooo3443oooo1BEBo
+28 13 oFEB3wgiw3443wgiw2BEBo
+29 13 oFEB33jj334433jj32BEBo
+30 13 oEDB32223344332222BDBo
+31 13 oCBo23333323333322oBBo
+32 13 oBo0223333223333220oBo
+33 14 oo0023233333323200oo
+34 16 o00033pppp33000o
+35 17 o000333333000o
 36 18 oo00000000oo
 37 20 oooooooo
 """)
@@ -891,49 +858,32 @@ SILAS_HEAD_N = R("""
 23 13 oCDDDCCCBCDDDDCCBCDDBo
 24 13 oDDDDCCBBCDDEDCCBCDCBo
 25 13 oDDEDCCBCDDEDCCBBCDCBo
-26 13 oDDDCCBBCDDDDCCBCCDCBo
-27 13 oCDDCCBCCDDDCCBBCCDCBo
-28 13 oCCCCBBCCCDDCCBCCCCBBo
-29 13 oBCCCBCCCCDCCBBCCCCBBo
-30 13 oBCCBBCCCCCCCBCCCCCBBo
-31 13 oBBCBBBCCCCCBBBCCCBBBo
-32 14 oBCB22BCCCCB2BCCCB2o
+26 13 oEDDCCBBCDDDDCCBCCDDBo
+27 13 oEDCCBCCDDDCCBBCCCDDBo
+28 13 oFECCBBCCCDDCCBCCCCEBo
+29 13 oFECCBCCCCDCCBBCCCCEBo
+30 13 oEDCBBCCCCCCCBCCCCCDBo
+31 13 oCBCBBBCCCCCBBBCCCBBBo
+32 13 ooBCB22BCCCCB2BCCCBBoo
 33 14 ooB222BBCCB222BCB2oo
-34 16 o22222BB2222221o
+34 16 o32222BB2222222o
 """)
 SILAS_HEAD_E = R("""
-23 16 oDDCCCBCCB2222222o
-24 16 oDDDCCBCCCB222222o
-25 16 oDDCCBBCDCB3BBBB2o
-26 16 oDCCCBCDDCB333322o
-27 16 oDCCBBCDCB3333ooo3o
-28 16 oCCCBCCDCB3333jiw3o
-29 16 oCCCBCCCB23333jiw34o
-30 17 oCCBCCB033211233334o
-31 17 oCBCCB000333333333o
-32 18 oBCCB0000000333oo
-33 19 oBo000000000000o
-34 21 o000000000pp0o
-35 22 o10000000000o
-36 21 o112oo0000ooo
-37 27 oooo
-""")
-SILAS_HEAD_W = R("""
-23 15 o2222222BCCCBCCCBo
-24 15 o222222BDDCCBCCCBo
-25 15 o2BBBB3BDDCBBCCCBo
-26 15 o223333BDDCCBCCCBo
-27 14 o3ooo3333BDCBBCCCBo
-28 14 o3wij3333BDCCBCCCBo
-29 13 o43wij33332BCCCBCCBo
-30 12 o433332112330BCCBCCo
-31 13 o333333333000BCCBCo
-32 14 oo3330000000BCCBo
-33 14 o000000000000oBo
-34 14 o0pp000000000o
-35 14 o000000000011o
-36 15 ooo0000oo211o
-37 18 oooo
+23 14 oDDFCCBCCB2222222o
+24 14 oDDFECBCCCB333333o
+25 14 oDFFCBBCCCB333333o
+26 14 oDFEEBCDCB33BBBB3o
+27 14 oDFFEECDCB333ooo3o
+28 14 oCFFFECCDB333wgi3o
+29 14 oCCFFECCB33333jj33o
+30 15 oCCFECB3333322234o
+31 15 oCBCCB0322333334o
+32 16 oBCCB0032233332o
+33 17 oBB00003223333o
+34 18 o0000000033ppo
+35 19 o1000000000o
+36 19 o112oo0000oo
+37 25 oooo
 """)
 SILAS_BODY_S = R("""
 36 17 oouuttttttssoo
@@ -981,18 +931,19 @@ SILAS_TOOL_S = R("""
 61 38 ooooo
 """)
 SILAS_ARM_HANG = R("""
-42 14 oqn
-43 13 oqnn
-44 12 oqnno
-45 11 oqnno
-46 11 oqnno
-47 10 oqnno
-48 10 oqnmo
-49 10 olllo
-50 9 o433o
-51 8 o4332o
-52 9 o322o
-53 10 ooo
+40 14 ooo
+41 13 oqqn
+42 12 oqqnn
+43 12 oqnnmo
+44 11 oqqnnmo
+45 11 oqnnnmo
+46 11 oqnnmo
+47-49 12 oqnmo
+50 12 olllo
+51 11 oo433o
+52 11 o43322o
+53 12 o3221o
+54 13 oooo
 """)
 SILAS_ARM_SPADE = R("""
 40 31 ooo
@@ -1062,20 +1013,19 @@ SILAS_TAIL_E = R("""
 46 28 oo.o
 """)
 SILAS_ARM_E = R("""
-40 15 oooo
-41 14 oqqnnmo
-42 14 oqqnnmo
-43 13 oqqnnmo
-44 13 oqnnnmo
-45 13 oqnnnmo
-46 13 oqnnmo
-47 13 oqnnmo
-48 13 oqnnmo
-49 13 ollllo
-50 12 o4333o
-51 12 o4322o
-52 12 o332oo
-53 13 ooo
+40 17 oooo
+41 16 oqqnnmo
+42 15 oqqnnnmo
+43-44 14 oqqnnnmo
+45 14 oqnnnmo
+46 15 oqnnnmo
+47 16 oqnnnmo
+48 17 oqnnmo
+49 17 ollllo
+50 17 o4333o
+51 17 o43322o
+52 18 o3322o
+53 19 oooo
 """)
 SILAS_ARM_FAR_E = R("""
 42 31 ooo
@@ -1108,29 +1058,12 @@ SILAS_ARM_FREE_W = R("""
 51 20 o332o
 52 21 ooo
 """)
-HALE_HEAD_W = R("""
-22 16 o2222222CCDDDCDDBo
-23 16 o3BB3333CCDDDDCDBo
-24 16 o433BB33BCDCDDCDBo
-25 15 o43KKKKK33BDCDDDCBo
-26 14 o433KiwwKKKK42BDDCBo
-27 13 o4333KiwKK333421BDCCo
-28 13 o4333KKKKK333321BCCo
-29 13 o223333333333321BCo
-30 14 o2233333333332BBo
-31 15 o2233333333322o
-32 15 opp33333333322o
-33 15 o3333333222211o
-34 16 o333332222111o
-35 17 oo3322oo1111o
-36 18 oooooo
-""")
 HOLLIS_HEAD_N = R("""
 26 13 oCDDDCCCBCDDDCCCBCDCBo
-27 13 oDDDDCCBBCDDDCCBBCDCBo
-28 13 oDDDCCCBCCDDCCCBCCCCBo
-29 12 o3BDDCCBBCCDDCCBBCCCB22o
-30 12 o32BCCCBCCCDCCCBCCCCB21o
+27 13 oJDDDCCBBCDDDCCBBCDJBo
+28 13 oJJDCCCBCCDDCCCBCCCJBo
+29 12 o3BJJCCBBCCDDCCBBCCJJ22o
+30 12 o32BJCCBCCCDCCCBCCCJB21o
 31 12 o325BCCBCCCCBCCCBCCB521o
 32 12 oo55BBCBBCCCBBCCBBCB55oo
 33 13 o55BBBCBBCCCBBCCBBBB5o
@@ -1147,22 +1080,21 @@ HOLLIS_HEAD_N = R("""
 44 22 oooo
 """)
 HOLLIS_HEAD_E = R("""
-25 15 oDDCCCBCCCB22222o
-26 15 oDDCCCBCCCB3BBB2o
-27 15 oDCCCBBCCB3B3333o
-28 15 oCCCBBCCCB3333333o
-29 16 oCCCBC33B33333gi3o
-30 16 oBCCB323533333ji33o
-31 17 oBCB25537773333332o
-32 18 oBBB5553777333321o
-33 19 o5555553333332oo
-34 19 o55655555666665o      | the beard stands out in front of him
-35 20 o55666655666665o
-36 20 o55666655555%%5o
-37 21 o5666666555665o
-38 22 o56666666655o
-39 24 oo566665oo
-40 26 oooooo
+25 15 oDDCCCBCC22222222o
+26 15 oDDCCBCCB233CCC32o
+27 15 oDDCCJJCB33C333C3o
+28 15 oDCCJJJCB3333ooo3o
+29 16 oCCC332B3333wgi34o
+30 16 oCCB321B3333wji334o
+31 17 oCB321533333jj334o
+32 17 oCBC655377733332o
+33 18 oCJ6E6EE3EEEEEo
+34 18 oBJJ66666666%%o
+35 18 oB2J6666666665o
+36 18 oB2566666J655o
+37 18 oBB26666JJ55o
+38 18 oBBoo55555oo
+39 23 ooooo
 """)
 
 
@@ -1180,36 +1112,50 @@ BLINK = {'man': {'S': R("""
 29 18 222
 30 18 ooo
 """)}, 'hale': {'S': R("""
-26 18 3333 26 3333
+26 18 2222 26 2222
 27 18 oooo 26 oooo
+28 18 3333 26 3333
 """), 'E': R("""
-26 27 333
+26 27 222
 27 27 ooo
-"""), 'W': R("""
-26 19 333
-27 19 ooo
+28 27 333
 """)}, 'hollis': {'S': R("""
-29 20 33 26 33
-30 19 ooo 26 ooo
+28 18 3333 26 3333
+29 17 32222 26 22223
+30 17 ooooo 26 ooooo
+31 19 33 27 33
 """), 'E': R("""
-29 30 33
-30 29 ooo
-"""), 'W': R("""
-29 18 33
-30 18 ooo
+28 28 333
+29 28 222
+30 28 ooo
+31 29 33
 """)}, 'silas': {'S': R("""
-27 18 3333 26 3333
+27 17 33333 26 33333
 28 18 2222 26 2222
-29 18 oooo 26 oooo
+29 17 ooooo 26 ooooo
+30 19 33 27 33
 """), 'E': R("""
-27 30 333
-28 30 222
-29 30 ooo
-"""), 'W': R("""
-27 16 333
-28 16 222
-29 16 ooo
+27 27 333
+28 27 222
+29 27 ooo
+30 28 33
 """)}}
+
+
+def about(part, pivot=48, keep='BCDEF'):
+    """a head typed facing E, facing W: the px mirrored (x' = pivot - x), but a stretch of hair keeps its order, so the light still falls from the left"""
+    x0, y0, rows = part
+    out = []
+    for r in rows:
+        r = (('.' * x0 + r).ljust(49, '.')[:49])[::-1]
+        r = (r + '.' * 49)[48 - pivot:][:48]
+        out.append(re.sub('[%s]+' % keep, lambda m: m.group()[::-1], r))
+    return 0, y0, out
+
+
+for _who in ('hale', 'hollis', 'silas'):
+    BLINK[_who]['W'] = about(BLINK[_who]['E'])
+HALE_HAT_W = turn(HALE_HAT, 48)
 
 
 def shift(part, dx):
@@ -1237,7 +1183,7 @@ def men():
         for n in names:
             back = n.startswith('<')                              # '<': the front view's part, turned for the view from behind
             n = n.lstrip('<')
-            p = (not back and g.get('%s_%s_%s' % (who, n, f))) or (f == 'W' and '%s_%s_E' % (who, n) in g and turn(g['%s_%s_E' % (who, n)], 48)) or g.get('%s_%s' % (who, n)) or g['%s_%s_S' % (who, n)]
+            p = (not back and g.get('%s_%s_%s' % (who, n, f))) or (f == 'W' and n == 'HEAD' and about(g['%s_HEAD_E' % who])) or (f == 'W' and '%s_%s_E' % (who, n) in g and turn(g['%s_%s_E' % (who, n)], 48)) or g.get('%s_%s' % (who, n)) or g['%s_%s_S' % (who, n)]
             out.append((n, ink(turn(p, 47) if back else p, face=n == 'HEAD' and f != 'N')))
         return out
     m = {'man': {'S': of('MAN', 'S', 'BODY', 'ARM_HANG', 'ARM_POCKET', 'COLLAR', 'HEAD'),
@@ -1246,7 +1192,7 @@ def men():
                  'W': of('MAN', 'W', 'BODY', 'ARMS', 'COLLAR', 'HEAD')},
          'hale': {'S': of('HALE', 'S', 'BODY', 'ARM_HANG', 'ARM_BOOK', 'BOOK', 'HEAD', 'HAT'),
                   'E': of('HALE', 'E', 'BODY', 'BOOK', 'ARM', 'HEAD', 'HAT'),
-                  'N': of('HALE', 'N', '<ARM_BOOK', 'BODY', '<ARM_HANG', 'HEAD', 'HAT'),
+                  'N': of('HALE', 'N', 'ARM_BOOK', 'BODY', '<ARM_HANG', 'HEAD', 'HAT'),
                   'W': of('HALE', 'W', 'BODY', 'BOOK', 'ARM', 'HEAD', 'HAT')},
          'hollis': {'S': of('HOLLIS', 'S', 'BODY', 'ARM_HIP', 'TOOL', 'ARM_HANG', 'HEAD', 'HAT'),
                     'E': of('HOLLIS', 'E', 'TOOL', 'ARM_FAR', 'BODY', 'ARMS', 'HEAD', 'HAT'),
@@ -1276,15 +1222,15 @@ SILAS_ARM_SPADE_N = R("""
 45 5 ooooooo
 """)
 HOLLIS_ARM_HANG = R("""
-38 34 ooo
-39 33 nnmmo
-40 33 nnnmmo
-41 33 onnnmmo
-42 34 oonnmmo
-43 36 onnmmo
-44-46 37 onnmmo
-47 37 onmmmo
-48 37 oqqnmo
+38 34 oooo
+39 33 nnnmoo
+40 33 nnnnmmo
+41 33 onnnnmmo
+42 34 onnnmmo
+43 34 onnnnmmo
+44-45 35 onnnmmo
+46 35 ollllllo
+47-48 36 o4332o
 49 36 o44332o
 50 36 o43322o
 51 36 oo3221o
@@ -1334,7 +1280,7 @@ def without_spanner():
 
 def without_spade():
     """Silas as the scenes use him: the spade left at home, both arms hanging"""
-    hang = {'S': ink(turn(SILAS_ARM_HANG, 47)), 'N': ink(SILAS_ARM_HANG), 'W': ink(SILAS_ARM_FREE_W)}
+    hang = {'S': ink(turn(SILAS_ARM_HANG, 47)), 'N': ink(SILAS_ARM_HANG), 'W': ink(turn(SILAS_ARM_E))}
     out = {}
     for f, have in men()['silas'].items():
         out[f] = []
@@ -1550,4 +1496,17 @@ HOLLIS_ARM_HIP_N = R("""
 49 31 o433lllooo
 50 31 oo32oooo
 51 32 ooo
+""")
+HALE_ARM_BOOK_N = R("""
+37 14 ooonn
+38-40 13 oqqnnn
+41 12 oqqnnnn
+42 11 oqqnnnnn
+43 10 oqqnnnnnn
+44 9 oqqnnnnnnn
+45 9 oqnnnnnnnn
+46 9 oqnnnnnnnm
+47 10 oonnnnnmm
+48 12 ooonnmm
+49 15 oooo
 """)

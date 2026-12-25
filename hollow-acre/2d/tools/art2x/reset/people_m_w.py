@@ -301,32 +301,32 @@ SILAS_LEG = [R(t) for t in ("""
 
 # Hale's coat below the belt, facing E: at the longest step, a frame later, and under him (the hem follows the legs)
 HALE_SKIRT_E = {'long': R("""
-49 17 oqnnnnnnnmmmmmo
-50 16 oqqnnnnnnnmmmmmmo
-51 15 ommmmmmmmmmmllllllo
-52 15 ooooooooooooooooooo
+49 17 oqnnnnnnnmmlo
+50 16 oqqnnnnnnnmmmlo
+51 15 oqqnnnnnnnnmmmllo
+52 15 ooooooooooooooooo
 """), 'late': R("""
-49 17 oqnnnnnnnmmmmmo
-50 16 oqnnmnnnnnnmmmmmo
-51 16 ommmmmmmmmmllllllo
-52 16 oooooooooooooooooo
-"""), 'under': R("""
-49 17 oqnnnnnnnmmmmo
-50 16 oqnnnmnnnnnmmmmo
-51 16 ommmmmmmmmmllllo
+49 17 oqnnnnnnnmmlo
+50 16 oqqnnnnnnnmmmlo
+51 16 oqnnnnnnnnmmmllo
 52 16 oooooooooooooooo
+"""), 'under': R("""
+49 17 oqnnnnnnnmmlo
+50 17 oqnnnnnnnmmmlo
+51 16 oqqnnnnnnnmmllo
+52 16 ooooooooooooooo
 """), 'on': R("""
-49 17 oqnnnnnnnmmmmo
-50 16 oqnnmnnnnnnmmmmo
-51 16 ommmmmmmmmmlllllo
-52 16 ooooooooooooooooo
+49 17 oqnnnnnnnmmlo
+50 16 oqqnnnnnnnmmmlo
+51 16 oqnnnnnnnnmmmllo
+52 16 oooooooooooooooo
 """)}
 # facing us it is open in front. The hem swings up on the side whose foot is higher up the screen (L, R: viewer left and right), so that foot shows
 HALE_SKIRT_S = {'0': R("""
 49 17 olllllllllllmo
 50 16 oqqnnnloolnnmmmo
 51 16 oqnnnloHHolnnmmo
-52 15 ooooooMHHGooooooo
+52 15 ooooooooooooooooo
 """), 'R': R("""
 49 17 ollllloooooooo
 50 16 oqqnnnlo
@@ -382,58 +382,55 @@ LEG = {
 STEP = {'S': [62, 61, 60, 59, 58, 58, 58, 60], 'N': [58, 59, 60, 61, 62, 61, 59, 58]}
 
 # ---- the arms ------------------------------------------------------------------------------------------------------------
-HOLLIS_SIDE = {n: R("39 19 oqqnnmo\n40-41 18 oqqqnnmo\n" + t) for n, t in {
+HOLLIS_SIDE = {n: R("39 19 oqqnnmo\n40-41 18 oqqqnnmo\n" + t) for n, t in {          # the upper arm swings from the shoulder, the elbow bends, the forearm hangs or reaches
     'back2': """42 15 ooqqnnnmo
-43 14 oqqnnnoo
-44 12 ooqqnnnmo
-45 11 oqqnnnmo
-46 10 oqqnnmoo
-47 9 oqqnmoo
-48 8 o44332o
-49 8 o43322o
-50 8 o33221o
-51 9 ooooo
+43 14 oqqnnnnmo
+44 13 oqqnnnnmo
+45 12 oqqnnnnmo
+46 11 oqqnnnmo
+47 11 oqnnnmo
+48 12 ooooooo
+49 11 o44332o
+50 11 o43322o
+51 11 o33221o
+52 12 ooooo
 """, 'back1': """42 17 oqqnnnmo
-43 16 oqqnnnmo
-44 15 oqqnnnmo
-45 14 oqqnnnmo
-46 14 oqqnnmo
-47 13 oqqnnmo
-48 13 ooooooo
-49 12 o44332o
-50 12 o43322o
-51 12 o33221o
-52 13 ooooo
-""", 'mid': """42 18 oqqnnnmo
-43-44 18 oqqnnnmo
-45-46 18 oqqnnnmo
-47 19 oqqnnmo
+43 16 oqqnnnnmo
+44-45 15 oqqnnnnmo
+46 15 oqqnnnmo
+47 16 oqqnnmo
+48 17 ooooooo
+49 17 o44332o
+50 17 o43322o
+51 17 o33221o
+52 18 ooooo
+""", 'mid': """42-44 18 oqqnnnmo
+45-46 17 oqqnnnmo
+47 18 oqqnnmo
 48 19 ooooooo
 49 19 o44332o
 50 19 o43322o
 51 19 o33221o
 52 20 ooooo
 """, 'fwd1': """42 18 oqqnnnmo
-43 19 oqqnnnmo
-44 20 oqqnnnmo
-45 21 oqqnnnmo
-46 22 oqqnnmo
-47 23 oqqnnmo
-48 24 oooooo
+43-44 18 oqqnnnnmo
+45 19 oqqnnnnmo
+46 20 oqnnnnnmo
+47 22 oqnnnnmo
+48 24 ooooooo
 49 24 o44332o
-50 25 o43322o
-51 25 o33221o
-52 26 ooooo
-""", 'fwd2': """42 19 oqqnnnmo
-43 20 oqqnnnmo
-44 21 oqqnnnmo
-45 23 oqqnnmo
-46 25 oqqnnmo
-47 26 ooqnmoo
-48 28 o44332o
-49 28 o43322o
-50 28 o33221o
-51 29 ooooo
+50 24 o43322o
+51 24 o33221o
+52 25 ooooo
+""", 'fwd2': """42 18 oqqnnnmo
+43 18 oqqnnnnmo
+44 18 oqqnnnnnmo
+45 19 oqqnnnnnnmoooo
+46 20 ooqnnnnnnmo332o
+47 22 oonnnnnmo43322o
+48 25 oonnmmo43321o
+49 27 ooooo3221o
+50 32 oooo
 """}.items()}
 HOLLIS_SIDE['far'] = R("""
 43 32 ooo
@@ -446,66 +443,127 @@ HOLLIS_SIDE['far'] = R("""
 50 36 oooo
 """)
 SILAS_SIDE = {n: R("41 19 oqqnmo\n42 18 oqqnnmo\n" + t) for n, t in {
-    'back2': """43 16 oqqnnmo
-44 14 oqqnnmo
-45 12 ooqnno
-46 11 oqqnmo
-47 10 olllo
-48 9 o433o
-49 8 o4321o
-50 8 o221o
-51 9 ooo
+    'back2': """43 16 oqqnnnmo
+44 15 oqqnnnmo
+45 14 oqqnnnmo
+46 13 oqnnnmo
+47 13 oqnnmo
+48 13 oqnnmo
+49 13 olllo
+50 12 o4333o
+51 12 o4321o
+52 13 o221o
+53 14 ooo
 """, 'back1': """43 17 oqqnnmo
-44 16 oqqnnmo
-45 15 oqqnmo
-46 14 oqqnmo
-47 14 oqnnmo
-48 14 olllo
-49 13 o433o
-50 12 o4321o
-51 13 o221o
-52 14 ooo
-""", 'mid': """43-45 18 oqqnnmo
-46 19 oqqnmo
-47 19 oqnnmo
-48 20 olllo
-49 20 o433o
-50 20 o4321o
-51 21 o221o
-52 22 ooo
-""", 'fwd1': """43 19 oqqnnmo
-44 20 oqqnnmo
-45 21 oqqnmo
-46 22 oqqnmo
-47 23 oqnnmo
-48 24 olllo
-49 25 o433o
+44 16 oqqnnnmo
+45 15 oqqnnnmo
+46 16 oqnnnmo
+47 16 oqnnmo
+48 17 oqnnmo
+49 18 olllo
+50 17 o4333o
+51 17 o4321o
+52 18 o221o
+53 19 ooo
+""", 'mid': """43-44 18 oqqnnmo
+45 17 oqqnnnmo
+46 18 oqnnnmo
+47 18 oqnnmo
+48 19 oqnnmo
+49 20 olllo
+50 19 o4333o
+51 19 o4321o
+52 20 o221o
+53 21 ooo
+""", 'fwd1': """43 18 oqqnnmo
+44 18 oqqnnnmo
+45 19 oqqnnnmo
+46 20 oqnnnnmo
+47 22 oonnnmo
+48 24 oolllo
+49 25 o4333o
 50 25 o4321o
 51 26 o221o
 52 27 ooo
-""", 'fwd2': """43 20 oqqnnmo
-44 21 oqqnnmo
-45 23 oqqnmo
-46 25 oqnnmo
-47 27 olllo
-48 28 o433o
-49 28 o4321o
-50 29 o221o
-51 30 ooo
+""", 'fwd2': """43 18 oqqnnmo
+44 18 oqqnnnmo
+45 19 oqqnnnnmo
+46 20 oqnnnnnmo
+47 21 ooqnnnnmoo
+48 23 oonnnmlo33o
+49 25 ooonmlo332o
+50 28 ooo3221o
+51 30 o221o
+52 31 ooo
 """}.items()}
 SILAS_SIDE['far'] = R("""
-43 30 ooo
-44 30 onmo
-45 30 onmmo
-46 31 onmmo
-47 32 olllo
-48 33 o332o
+44 30 ooo
+45 30 onmo
+46 30 onmmo
+47 30 onmmooo
+48 31 oolo332o
 49 33 o3221o
 50 34 o21o
 51 35 oo
 """)
+HALE_SIDE = {n: R("38 19 oqqnmo\n39 18 oqqnnmo\n" + t) for n, t in {
+    'back2': """40 17 oqqnnmo
+41 15 ooqnnnmo
+42 14 oqqnnnmo
+43 13 oqqnnnmo
+44 13 oqnnnmo
+45 13 oqnnmo
+46 13 oqnnmo
+47 13 ottsso
+48 13 o4333o
+49 13 o4321o
+50 14 o221o
+51 15 ooo
+""", 'back1': """40 17 oqqnnmo
+41 16 oqqnnnmo
+42-43 15 oqqnnnmo
+44 15 oqnnnmo
+45 16 oqnnmo
+46-47 17 oqnnmo
+48 17 ottsso
+49 17 o4333o
+50 17 o4321o
+51 18 o221o
+52 19 ooo
+""", 'mid': """40-42 18 oqqnnmo
+43 17 oqqnnmo
+44 17 oqnnnmo
+45-46 18 oqnnnmo
+47 19 oqnnmo
+48 19 ottsso
+49 19 o4333o
+50 19 o4321o
+51 20 o221o
+52 21 ooo
+""", 'fwd1': """40-41 18 oqqnnmo
+42 18 oqqnnnmo
+43 18 oqqnnnmo
+44 19 oqnnnmo
+45 20 oqnnnmo
+46 21 oqnnnmo
+47 23 oqnnmo
+48 24 ottsso
+49 24 o4333o
+50 24 o4321o
+51 25 o221o
+52 26 ooo
+""", 'fwd2': """40-41 18 oqqnnmo
+42 18 oqqnnnmo
+43 18 oqqnnnnmo
+44 19 oqqnnnnmo
+45 20 oqnnnnnmoooo
+46 22 oonnnnto333o
+47 24 oonntso4322o
+48 26 oooooo3221o
+49 31 oooo
+"""}.items()}
 # where Hollis's fist is on each of those (its left px and lowest row), so the spanner hangs from it
-HAND = {'back2': (8, 50), 'back1': (12, 51), 'mid': (19, 51), 'fwd1': (25, 51), 'fwd2': (28, 50), 'far': (35, 49)}
+HAND = {'back2': (11, 51), 'back1': (17, 51), 'mid': (19, 51), 'fwd1': (24, 51), 'fwd2': (32, 49), 'far': (35, 49)}
 # facing us: the arm that comes toward us is long and low, the one that goes back short and high. From behind the other way
 HOLLIS_FRONT = {'L': {'fwd': R("""
 38 11 ooo
@@ -587,77 +645,56 @@ HOLLIS_FRONT = {'L': {'fwd': R("""
 49 35 oooo
 """)}}
 SILAS_FRONT = {'L': {'fwd': R("""
-41 15 oo
-42 14 oqo
-43-45 13 oqno
-46 13 oqnlo
-47 14 oqnlo
-48 14 oqnmo
-49 15 olllo
-50 15 o433o
-51 14 o4332o
-52 14 o3322o
-53 15 o22o
-54 16 oo
-"""), 'mid': R("""
-41 15 oo
-42 14 oqo
-43-45 13 oqno
-46-47 12 oqnlo
-48 12 oqnmo
-49 12 ollo
-50 11 o433o
-51 11 o332o
-52 12 o22o
-53 13 oo
-"""), 'back': R("""
-41 15 oo
-42 14 oqo
-43-44 13 oqno
-45-46 12 oqnlo
-47 12 oqnmo
-48 12 olllo
-49 12 o332o
-50 12 o221o
-51 13 ooo
-""")}, 'R': {'fwd': R("""
-41 31 oo
-42 31 omo
-43-45 31 onmo
-46 30 onmmo
-47 29 onmmo
-48 29 onmmo
-49 28 olllo
-50 28 o433o
-51 28 o4332o
-52 28 o3322o
-53 29 o22o
-54 30 oo
-"""), 'mid': R("""
-41 31 oo
-42 31 omo
-43-45 31 onmo
-46-48 31 onmmo
-49 32 ollo
-50 32 o332o
-51 32 o3221o
-52 33 o21o
-53 33 ooo
-"""), 'back': R("""
-41 31 oo
-42 31 omo
-43-44 31 onmo
-45-47 31 onmmo
-48 31 olllo
-49 31 o322o
-50 31 o221o
-51 32 ooo
+40 14 ooo
+41 13 oqqn
+42 12 oqqnn
+43 12 oqnnmo
+44 12 oqqnnmo
+45 12 oqnnnmo
+46-47 13 oqnnmo
+48-49 14 oqnmo
+50 14 olllo
+51 14 oo433o
+52-53 14 o43322o
+54 15 o3221o
+55 16 oooo
+"""), 'mid': G.SILAS_ARM_HANG, 'back': R("""
+40 14 ooo
+41 13 oqqn
+42 12 oqqnn
+43 12 oqnnmo
+44 11 oqqnnmo
+45-46 11 oqnnmo
+47 11 oqnmo
+48 11 ollllo
+49 11 o4332o
+50 11 o3221o
+51 12 oooo
 """)}}
+SILAS_FRONT['R'] = {n: G.turn(p, 47) for n, p in SILAS_FRONT['L'].items()}
 # ---- putting a step together -------------------------------------------------------------------------------------------
 def cut(part, a, b):
     x, y, rows = part
     a, b = max(a, y), min(b, y + len(rows) - 1)
     return x, a, rows[a - y:b - y + 1] if b >= a else []
+
+
+def other(part, pivot=48):
+    """an arm with its hand, turned to the other side: every stretch of sleeve and of skin stays where the mirror puts it and keeps its own order,
+    so the light still falls from the left (G.turn puts the skin at the elbow where forearm and fist lie in one row)"""
+    x0, y0, rows = part
+    kind = lambda c: None if c in '.ol' else G.SLOT.get(c, c)
+    out = []
+    for r in rows:
+        r = (('.' * x0 + r).ljust(pivot + 1, '.')[:pivot + 1])[::-1]
+        x, new = 0, ''
+        while x < len(r):
+            e = x + 1
+            while e < len(r) and kind(r[x]) and kind(r[e]) == kind(r[x]):
+                e += 1
+            new, x = new + r[x:e][::-1], e
+        out.append(new[:48].ljust(48, '.'))
+    return 0, y0, out
 
 
 def far(part):
@@ -711,19 +748,22 @@ def walk(who, f, k, black=False):
             L.append((rows, x, y))
     side = f in 'EW'
     turn = (lambda p: G.ink(G.turn(p))) if f == 'W' else G.ink
+    arm = (lambda p: G.ink(other(p))) if f == 'W' else G.ink
     s = -1 if f == 'W' else 1                                 # forward
     if side:
         legs = {'hale': HALE_LEG, 'hollis': HOLLIS_LEG, 'silas': SILAS_LEG}[who]
-        arms = {'hollis': HOLLIS_SIDE, 'silas': SILAS_SIDE}.get(who)
-        lean = 1 if who == 'silas' else 0
+        arms = {'hollis': HOLLIS_SIDE, 'silas': SILAS_SIDE, 'hale': HALE_SIDE}[who]
         ahead = i in (0, 1, 7)
         if who == 'hollis' and f == 'E' and 'TOOL' in d and i not in (2, 6):      # the spanner is in his far hand
             x, y = HAND['far' if ahead else SWING[(i + 4) % 8]]
             put(d['TOOL'], x - 36 + (-1 if i in (1, 7) else 0), min(0, y - 50 + up))
-        if arms and ahead:
-            put(turn(arms['far']), s * lean + (0 if i == 0 else -s), up)
-        elif arms:
-            put(turn(far(arms[SWING[(i + 4) % 8]])), s * lean, up)
+        if who == 'hale':                                        # the Bible is in his left hand, whichever way he goes: the far one facing E, the near one W
+            if f == 'W' and not ahead:
+                put(arm(far(arms[SWING[(i + 4) % 8]])), 0, up)
+        elif ahead:
+            put(arm(arms['far']), 0 if i == 0 else -s, up)
+        else:
+            put(arm(far(arms[SWING[(i + 4) % 8]])), 0, up)
         put(turn(far(legs[(i + 4) % 8])))
         if who == 'hollis':
             put((17, 52, ['@' * 16]) if f == 'E' else (16, 52, ['@' * 16]), 0, up)
@@ -733,21 +773,22 @@ def walk(who, f, k, black=False):
             put(cut(d['BODY'], 0, 48), 0, up)
             sway = s * (-1, -1, 0, 0, 1, 1, 0, 0)[i]                         # arm and Bible go a px with his step, a frame late
             put(d['BOOK'], sway, BOB['hale'][(i - 1) % 4])
-            put(d['ARM'], sway, BOB['hale'][(i - 1) % 4], True)
+            if f == 'E':
+                put(arm(arms[SWING[i]]), 0, up, True)
+            else:
+                put(d['ARM'], sway, BOB['hale'][(i - 1) % 4], True)
         elif who == 'hollis':
             put(cut(d['BODY'], 0, 51), 0, up)
             if f == 'W' and 'TOOL' in d:                                     # in his near one
                 x, y = HAND[SWING[i]]
                 put(d['TOOL'], 42 - x - 18, min(0, y - 52 + up))
-            put(turn(arms[SWING[i]]), 0, up, True)
+            put(arm(arms[SWING[i]]), 0, up, True)
         else:
-            put(cut(d['BODY'], 44, 49), 0, up)
-            put(cut(d['BODY'], 0, 43), s, up)
-            put(d['TAIL'], s + (0, 0, -s, -s)[i % 4], up)
-            put(turn(arms[SWING[i]]), s, up, True)
-        h = s * 2 if who == 'silas' else 0
-        put(d['HEAD'], h, up + (who == 'silas'))
-        put(d['HAT'], h, up + (who == 'silas'))
+            put(cut(d['BODY'], 0, 49), 0, up)
+            put(d['TAIL'], (0, 0, -s, -s)[i % 4], up)
+            put(arm(arms[SWING[i]]), 0, up, True)
+        put(d['HEAD'], 0, up + (who == 'silas'))
+        put(d['HAT'], 0, up + (who == 'silas'))
         return C.compose(L)
     step = STEP[f]
     sole = {'L': step[i], 'R': step[(i + 4) % 8]}
@@ -803,6 +844,7 @@ def rgba(who, f, k, clip='walk', funeral=False):
 
 
 def install(out=OUT):
+    """(whose poses with a hand are on their sheet, POSED in people_t.py, is installed from there: this knows only the walk, the idle and the sit)"""
     os.makedirs(out, exist_ok=True)
     for who in WHO:
         for funeral, tail in ((False, ''), (True, '_black')):
@@ -903,7 +945,7 @@ def check():
             for funeral, tail in ((False, ''), (True, '_black')):
                 im = np.array(Image.open(os.path.join(OUT, who + tail + '.png')).convert('RGBA'))
                 clips = (('walk', 9), ('idle', 4)) + ((('sit', 4),) if who in SIT else ())
-                same = im.shape == (4 * len(clips) * FH, 9 * FW, 4) and all(
+                same = im.shape[0] >= 4 * len(clips) * FH and im.shape[1:] == (9 * FW, 4) and all(
                     (im[r * FH:(r + 1) * FH, k * FW:(k + 1) * FW] == rgba(who, f, k, clip, funeral)).all()
                     for q, (clip, n) in enumerate(clips) for r, f in enumerate('NWSE', 4 * q) for k in range(n))
                 if not same:
