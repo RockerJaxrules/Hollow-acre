@@ -3,7 +3,7 @@
 
     python3 -I creatures.py check            every pose: the letters, the lint, the outline, colours, the locks between day and night
     python3 -I creatures.py view <outdir>    working views: 1x, 4x, grey and night of every pose
-    python3 -I creatures.py judge <folder> [dog | growl | hen | cow]   the critic folder (creatures_judge.py); dog: Tuck's round 6 alone; growl: that pose alone; hen: the hens; cow: the cow
+    python3 -I creatures.py judge <folder> [dog | growl | hen | cow | goat | sheep]   the critic folder (creatures_judge.py); dog: Tuck's round 6 alone; growl: that pose alone; hen: the hens; cow: the cow; goat: the goat; sheep: the sheep
 Nothing is drawn here: every pixel is one typed in creatures_f.py.
 """
 import os, re, sys
@@ -15,7 +15,7 @@ import core as C
 import creatures_f as G
 
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-CELL = {'hollow': (96, 176, 48, 171), 'crow': (24, 20, 12, 17), 'tuck': (48, 40, 24, 37), 'hen': (24, 22, 12, 20), 'cow': (80, 56, 31, 50)}   # w, h, anchor x, anchor y
+CELL = {'hollow': (96, 176, 48, 171), 'crow': (24, 20, 12, 17), 'tuck': (48, 40, 24, 37), 'hen': (24, 22, 12, 20), 'cow': (80, 56, 31, 50), 'goat': (56, 48, 22, 44), 'sheep': (56, 46, 21, 42)}   # w, h, anchor x, anchor y
 RUN = re.compile(r'([a-zA-Z])(\d*)')
 
 
@@ -157,7 +157,7 @@ def poses(who, f):
 
 
 TODAY = {'hollow': os.path.join(REPO, 'spr', 'lpc', 'hollow.png'), 'scare': os.path.join(REPO, 'spr', 'lpc', 'obj', 'scarecrow.png')}
-GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm'), 'hen': set('e'), 'cow': set('eiK')}      # the letters that may stand alone (glow, eyes, teeth)
+GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm'), 'hen': set('e'), 'cow': set('eiK'), 'goat': set('eywbvcdKnrR'), 'sheep': set('wenKk')}      # the letters that may stand alone (glow, eyes, teeth)
 
 
 def chars(who, pose, f):

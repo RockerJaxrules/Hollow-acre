@@ -3430,3 +3430,688 @@ COW['lietail'] = """
 48 9-14:oPQ3o
 49 10-13:o4
 """
+TUCK['snarl_E'] = """
+14 22-23:o2 26-26:o
+15 21-28:oC2o2Co2
+16 20-29:oC8o
+24 40-45:Go5
+25 40-45:ow2mwo
+"""
+
+
+# ---------------------------------------------------------------- the goat: one drawing, with her bell and without it (chapter 7 hangs it on the door)
+# L A B C D the hide, from its lit top to its shade; p P Q the black: back, ears, belly and legs; c d the white of her face and beard; h H the horns; r R the strap, b v the bell;
+# y w e the eye, amber with a light in it and a bar across; k K the hooves; n the tongue. The edge: q lit, o in the shade
+GOAT_PAL = {'L': '#c19463', 'A': '#a2734c', 'B': '#83593f', 'C': '#634238', 'D': '#4a323b', 'p': '#5f4e4e', 'P': '#453739', 'Q': '#30262d', 'c': '#ecdfc6', 'd': '#c3b19d', 'h': '#d9c9a3', 'H': '#93806a', 'r': '#5d4034', 'R': '#432f2c', 'b': '#e6b552', 'v': '#a5752f', 'y': '#e8b04a', 'w': '#fdf6e3', 'e': '#17100f', 'k': '#7a675c', 'K': '#4a3d3b', 'n': '#b9786c', 'o': '#2b1f24', 'q': '#6f5650', 'u': '#3d2f38'}
+GOAT_COATS = {'belled': {}, 'bare': {'r': '#a2734c', 'R': '#83593f', 'b': '#a2734c', 'v': '#83593f'}}
+GOAT_EDGE = set('oqukK')
+GOAT = {}
+GOAT['body'] = """
+16 10-15:q6
+17 9-17:qp6q2
+18 8-19:qP9q2 26-31:q6
+19 7-32:qLP11q6p4P2q
+20 7-34:qL3P21A2q
+21 7-35:qAL5AP13LA6q
+22 7-36:qA2L5A2L9AL3A6q
+23 8-37:qA3L3A3L7A2L4A6o
+24 8-38:oA10L5A4L2A7Bo
+25 8-38:oA7BA19B2o
+26 7-38:oBA7BA19B2o
+27 7-38:oBA6B2A11BA6B3o
+28 7-38:oB2A5B3A10B2A4B3Co
+29 8-38:oB3A2B5A8B10Co
+30 8-37:oCB4C2B6A2B12Co
+31 9-36:oC7B14C5o
+32 9-35:oC4DP2C10P3C5o
+33 10-34:oC2DoP15oC3o
+34 11-13:o3 15-33:o2P5o2P4o6
+35 17-21:o5 24-27:o4
+"""
+GOAT['head'] = """
+2 23-25:q3
+3 23-27:qd2q2
+4 24-29:qHhdq2
+5 25-30:qoHhdq
+6 27-31:oHh2q
+7 28-32:oHdhq
+8 29-33:oHh2q
+9 30-36:oHdhq3
+10 30-39:oPHhP3q3
+11 24-41:q6P10q2
+12 23-42:qPp2P5Ac3P6q
+13 23-43:oQPA2P3A3cy2wcP4q
+14 24-44:o2QP2A5ye2ycAP3Aq
+15 26-45:o2A7o3Ac2A4q
+16 27-46:qA12c2A3cq
+17 26-47:qLA13c6q
+18 26-46:qLA6BA6c4Ko
+19 26-47:L2A6Bo3BA2Bc5o
+20 26-35:LA6B2o 37-46:oB3o6
+21 25-35:L2RA5B2o 38-45:o2c4o2
+22 25-35:LA2r2A3BRo 40-45:oc3do
+23 24-35:L2A4r4Ro 40-44:oc2do
+24 24-35:LA6Bb2Bo 41-44:ocdo
+25 24-36:A7BbvbBo 42-43:o2
+26 25-35:A6Bb2vo
+27 26-35:A5B2vBo
+28 27-33:A4B2o
+"""
+GOAT['chew'] = """
+2 23-25:q3
+3 23-27:qd2q2
+4 24-29:qHhdq2
+5 25-30:qoHhdq
+6 27-31:oHh2q
+7 28-32:oHdhq
+8 29-33:oHh2q
+9 30-36:oHdhq3
+10 30-39:oPHhP3q3
+11 24-41:q6P10q2
+12 23-42:qPp2P5Ac3P6q
+13 23-43:oQPA2P3A3cy2wcP4q
+14 24-44:o2QP2A5ye2ycAP3Aq
+15 26-45:o2A7o3Ac2A4q
+16 27-46:qA12c2A3cq
+17 26-47:qLA13c6q
+18 26-46:qLA6BA6c4Ko
+19 26-47:L2A6Bo3BA2Bc5o
+20 26-35:LA6B2o 37-46:oB3co5
+21 25-35:L2RA5B2o 38-46:o2Bc4o2
+22 25-35:LA2r2A3BRo 39-46:oc5do
+23 24-35:L2A4r4Ro 39-45:oc3do2
+24 24-35:LA6Bb2Bo 40-44:oc2do
+25 24-36:A7BbvbBo 41-43:o3
+26 25-35:A6Bb2vo
+27 26-35:A5B2vBo
+28 27-33:A4B2o
+"""
+GOAT['bleat'] = """
+2 23-25:q3
+3 23-27:qd2q2
+4 24-29:qHhdq2
+5 25-30:qoHhdq
+6 27-31:oHh2q
+7 28-32:oHdhq
+8 29-33:oHh2q
+9 30-36:oHdhq3
+10 30-39:oPHhP3q3
+11 24-41:q6P10q2
+12 23-42:qPp2P5Ac3P6q
+13 23-43:oQPA2P3A3cy2wcP4q
+14 24-44:o2QP2A5ye2ycAP3Aq
+15 26-45:o2A7o3Ac2A4q
+16 27-46:qA12c2A3cq
+17 26-47:qLA13c6q
+18 26-47:qLA6BA6c5Ko
+19 25-47:qL2A6Bo2BA2Bc6o
+20 26-35:qA6B2o 37-47:oBK2o7
+21 25-35:qLRA5B2o 37-43:oBK4o
+22 25-35:LA2r2A3BRo 37-44:oBKn3Ko
+23 24-35:L2A4r4Ro 38-44:oB2n2Ko
+24 24-35:LA6Bb2Bo 39-45:oBc4o
+25 24-36:A7BbvbBo 40-45:oc3do
+26 25-35:A6Bb2vo 41-45:oc2do
+27 26-35:A5B2vBo 42-44:oco
+28 27-33:A4B2o 43-43:o
+"""
+GOAT['neck'] = """
+16 30-32:q3
+17 28-33:q2A3q
+18 27-34:qLA5q
+19 26-35:qLA7q
+20 26-35:L2A6Bo
+21 25-35:L2A6B2o
+22 25-35:LA7B2o
+23 24-35:L2A6B3o
+24 24-35:rA7B2ro
+25 24-35:Ar2A4Br2Bo
+26 25-35:A2r6B2o
+27 26-35:A4R3B2o
+28 27-34:A2Rb3RB
+29 28-34:Rb4vR
+30 28-34:Rb2Rv2R
+31 29-33:Rv3R
+"""
+GOAT['face'] = """
+2 25-27:q3 42-44:q3
+3 25-29:qd2q2 40-44:q2d2q
+4 26-31:qh2dq2 38-43:q2dhHq
+5 27-32:oHdh2q 37-42:qh2dHo
+6 28-33:oHh3q 36-41:qh3Ho
+7 29-40:oHdh2q2h2dHo
+8 30-39:oHh2P2h2Ho
+9 31-38:oP6o
+10 26-29:q4 31-38:qP6q 40-43:q4
+11 25-44:qpA3q2P6q2A3Pq
+12 25-44:oP2A3c3P2c3A2BP2o
+13 26-43:o2P2Awy2P2wy2ABPo2
+14 28-41:o2Aye2APe2yAo2
+15 29-40:qA3cA2cA2Bo
+16 29-40:oA3cA2cAB2o
+17 30-39:oA2c4ABo
+18 30-39:oAc6Bo
+19 31-39:oc6do
+20 31-39:ocKc2Kcdo
+21 31-39:odc4d2o
+22 32-38:oK4o2
+23 32-38:oc4do
+24..25 33-37:oc2do
+26 34-36:o3
+"""
+GOAT['faceflick'] = """
+2 25-27:q3 42-44:q3
+3 25-29:qd2q2 40-44:q2d2q
+4 26-31:qh2dq2 38-43:q2dhHq
+5 27-32:oHdh2q 37-42:qh2dHo
+6 28-33:oHh3q 36-41:qh3Ho
+7 29-40:oHdh2q2h2dHo
+8 30-39:oHh2P2h2Ho
+9 31-38:oP6o
+10 31-38:qP6q 40-43:q4
+11 26-44:q6P6q2A3Pq
+12 25-44:qpA4c3P2c3A2BP2o
+13 25-43:o2A4wy2P2wy2ABPo2
+14 27-41:o3Aye2APe2yAo2
+15 29-40:qA3cA2cA2Bo
+16 29-40:oA3cA2cAB2o
+17 30-39:oA2c4ABo
+18 30-39:oAc6Bo
+19 31-39:oc6do
+20 31-39:ocKc2Kcdo
+21 31-39:odc4d2o
+22 32-38:oK4o2
+23 32-38:oc4do
+24..25 33-37:oc2do
+26 34-36:o3
+"""
+GOAT['graze'] = """
+10 39-42:q4
+11 39-43:qd2hq
+12 40-44:qh2dq
+13 41-45:qHh2q
+14 41-45:oHdhq
+15 42-46:oHh2q
+16 42-46:oHhdq
+17 43-46:oHhq
+18 29-31:q3 43-47:oHh2q
+19 28-34:qL3q3 43-47:oHdhq
+20 28-37:L7q3 43-47:oHh2q
+21 28-47:AL9q5P2Hhq
+22 28-48:A3L9P8q
+23 28-49:A6L4AP10q
+24 28-50:A11P11q
+25 28-50:A8q3P5Ac3P2q
+26 28-51:BA5qp3P4A2cy2wcP2q
+27 28-51:B2A3oP5QA4ye3cP2q
+28 28-51:CB2A3o2Q3oA7c2P2q
+29 29-52:CB3A3o3A8c2P3q
+30 30-52:CB2Rr4B2A8c2P2q
+31 31-52:CRb3RBo2BA7c3Pq
+32 32-38:Rb3vRo 40-52:oBA6c4q
+33 32-38:RbRv2Ro 40-52:oBA7c3q
+34 33-37:Rv2Ro 41-53:oBA5c5q
+35 34-36:o3 41-53:oB2A4c5q
+36 42-53:oB2A3c4Ko
+37 42-53:oB3A2c5o
+38 43-53:o2B2c2o5
+39 44-52:o2c5do
+40 45-51:oc4do
+41 45-50:oc3do
+42 46-50:oc2do
+43 46-49:ocdo
+44 47-48:o2
+"""
+GOAT['hind'] = """
+27 10-14:A5
+28 9-15:A7
+29 8-16:oA7B
+30 8-16:oA6B2
+31 8-16:oA5B2o
+32 8-16:oBA4B2o
+33 9-15:oBA2B2o
+34 9-14:op2ABo
+35 10-14:op2Po
+36..37 9-13:op2Po
+38..41 9-12:opPo
+42 9-13:op2Po
+43 9-13:ok2Ko
+44 9-13:o5
+"""
+GOAT['hindup'] = """
+27 10-14:A5
+28 9-15:A7
+29 8-16:oA7B
+30 8-16:oA6B2
+31 8-16:oA5B2o
+32 8-16:oBA4B2o
+33 9-16:oBA3B2o
+34 10-15:op2ABo
+35 10-14:op2Po
+36 9-13:op2Po
+37 8-12:op2Po
+38 8-11:opPo
+39 8-12:ok2Ko
+40 9-11:o3
+"""
+GOAT['hindreach'] = """
+27 10-14:A5
+28 9-15:A7
+29 8-16:oA7B
+30 8-16:oA6B2
+31 8-16:oA5B2o
+32 8-16:oBA4B2o
+33 9-16:oBA3B2o
+34 10-16:op2A2Bo
+35 11-16:op3Po
+36..37 11-15:op2Po
+38..41 12-16:op2Po
+42 12-16:ok2Ko
+43 12-16:o5
+"""
+GOAT['fore'] = """
+29 29-32:A4
+30 28-33:A5B
+31 28-34:A5Bo
+32 28-34:oA3B2o
+33 28-34:opA2BPo
+34 29-34:op3Po
+35..36 29-33:op2Po
+37..38 29-34:op3Po
+39..41 30-33:opPo
+42 30-34:op2Po
+43 30-34:ok2Ko
+44 30-34:o5
+"""
+GOAT['foreup'] = """
+29 29-32:A4
+30 28-33:A5B
+31 28-34:A5Bo
+32 28-34:oA3B2o
+33 28-34:oA2p2Po
+34 29-35:op4Po
+35 30-36:op4Po
+36 31-36:op3Po
+37 30-35:op2Po2
+38 29-33:op2Po
+39 29-33:ok2Ko
+40 30-32:o3
+"""
+GOAT['forereach'] = """
+29 29-32:A4
+30 28-33:A5B
+31 28-34:A5Bo
+32 28-34:oA3B2o
+33 28-34:opA2BPo
+34 29-34:op3Po
+35 30-35:op3Po
+36 31-36:op3Po
+37 32-37:op3Po
+38..41 33-37:op2Po
+42 33-37:ok2Ko
+43 33-37:o5
+"""
+GOAT['tail'] = """
+12 5-6:q2
+13 4-7:qp2q
+14 4-8:qp2Pq
+15 5-9:qpP2q
+16 6-10:oP3q
+17 7-11:oP3q
+18 8-11:oP3
+"""
+GOAT['tail2'] = """
+10 5-7:q3
+11 4-8:qp2Pq
+12 4-8:qpP2q
+13 4-8:qpP2o
+14 5-9:qpP2o
+15 6-9:qP2q
+16 6-10:oP3q
+17 7-11:oP3q
+18 8-11:oP3
+"""
+GOAT['liebody'] = """
+28 10-15:q6
+29 9-17:qp6q2
+30 8-19:qP9q2 26-31:q6
+31 7-32:qLP11q6p4P2q
+32 7-34:qL3P21A2q
+33 7-35:qAL5AP13LA6q
+34 7-36:qA2L5A2L9AL3A6q
+35 8-37:qA3L3A3L7A2L4A6o
+36 8-38:oA10L5A4L2A7Bo
+37 8-38:oA7BA19B2o
+38 7-38:oBA7BA19B2o
+39 7-38:oBA6B2A11BA6B3o
+40 7-38:oB2A5B3A10B2A4B3Co
+41 8-38:oB3A2B5A8B10Co
+42 8-36:oCB4C2B19Co
+43 9-35:oC8P11C6o
+44 10-35:o26
+"""
+GOAT['lielegs'] = """
+36 17-20:L4
+37 15-22:L2A4B2
+38 14-24:LA8BC
+39 14-25:A9B2C
+40 14-25:BA8B2C
+41 14-26:CBA6B2C3
+42 14-30:oCB6p4o5
+43 15-32:o2C3p3P4ok4o
+44 17-32:o16
+"""
+GOAT['lielegf'] = """
+38 33-36:o4
+39 31-38:o2p4o2
+40 30-39:op5P3o
+41 30-40:op2P7o
+42 29-40:ok2oP6Qo
+43 28-39:ok3Ko2Q4o
+44 29-33:o5 35-38:o4
+"""
+GOAT['lietail'] = """
+27 3-4:q2
+28 2-5:qp2q
+29 2-9:qpP2q4
+30 3-9:oP6
+31 4-9:o3P3
+"""
+
+
+# ---------------------------------------------------------------- the sheep: one drawing in two fleeces, white and brown
+# L A B C D the fleece, from its lit top to its shade; p P Q the bare face, ears and legs; n the nose; w e the eye; k K the hooves. The edge: q lit, o in the shade, u under her
+SHEEP_PAL = {'L': '#f7f1e2', 'A': '#e4dac9', 'B': '#c4b6b0', 'C': '#9b8c98', 'D': '#6f6278', 'p': '#74636a', 'P': '#4f4248', 'Q': '#332a35', 'n': '#a87a78', 'w': '#fdf8ea', 'e': '#140f14', 'k': '#5b4d50', 'K': '#2c242c', 'o': '#2b2230', 'q': '#84747c', 'u': '#574a5e'}
+SHEEP_COATS = {'white': {}, 'brown': {'L': '#c09d7f', 'A': '#9d7961', 'B': '#7b5a4e', 'C': '#5c4646', 'D': '#41323b', 'p': '#5f4f55', 'P': '#3b3137', 'Q': '#262029', 'q': '#7a6058', 'u': '#3b2d36'}}
+SHEEP_EDGE = set('oqukKQ')
+SHEEP = {}
+SHEEP['body'] = """
+11 13-16:q4 21-25:q5
+12 10-29:q3L4q4L5q4
+13 9-31:qL20q2
+14 7-33:q2L23q2
+15 6-34:qL26Aq
+16 6-35:qL26A2q
+17 5-35:qL21A2L3A3q
+18 5-36:qL22A3LA4q
+19 5-36:qL7A2L16A5q
+20 5-36:qL3A2L3A3L11A8q
+21 6-36:oA5L7A3L4A10o
+22 5-36:oA9L4A5LA11o
+23 5-36:oA24B2A2B2o
+24 5-36:oBA23B2AB3o
+25 5-36:oB2A8B2A13B5o
+26 6-35:oB2A8B3A6BA3B5o
+27 6-35:oB4A4B6A4B8C2o
+28 5-35:oCB15A2B8C3o
+29 5-34:oC2B10CB11C4o
+30 6-34:oC4B2C8B3C9Do
+31 6-33:oDC23D2o
+32 7-32:oD2C2oD2C4oD2C4oDCD2o2
+33 8-11:o4 13-18:o3D2o 20-25:o3D2o 27-30:o4
+34 16-17:o2 23-24:o2
+"""
+SHEEP['head'] = """
+9 32-36:q5
+10 30-38:q2L5q2
+11 29-39:qL9q
+12 28-40:qL7A2L2q
+13 28-41:qL2AL7A2q
+14 27-42:qL2A3L2A3L2APq
+15 27-43:qL6A6P3q
+16 27-44:qA2L3P2QA2P6q
+17 27-45:oA3LP4QP2weP4q
+18 28-46:oA2pP4QP2e2P2pP2o
+19 28-47:oBApP3QP7p2P2o
+20 29-48:oBP4QP8p2P2o
+21 29-48:oBP3QAP9pPno
+22 28-48:oBAP2QA3QP9no
+23 28-48:oB2Q2A3B2Q2P5Q3o
+24 27-47:oB2A5B3o2Q2P5o
+25 27-38:oB3A3B3Co 41-46:o6
+26 28-38:oB7C2o
+27 28-37:oC2B3C3o
+28 29-36:o2C4o2
+"""
+SHEEP['chew'] = """
+9 32-36:q5
+10 30-38:q2L5q2
+11 29-39:qL9q
+12 28-40:qL7A2L2q
+13 28-41:qL2AL7A2q
+14 27-42:qL2A3L2A3L2APq
+15 27-43:qL6A6P3q
+16 27-44:qA2L3P2QA2P6q
+17 27-45:oA3LP4QP2weP4q
+18 28-46:oA2pP4QP2e2P2pP2o
+19 28-47:oBApP3QP7p2P2o
+20 29-48:oBP4QP8p2P2o
+21 29-48:oBP3QAP9pPno
+22 28-48:oBAP2QA3QP9no
+23 28-48:oB2Q2A3B2Q2P6K2o
+24 27-47:oB2A5B3o2Q2P5o
+25 27-38:oB3A3B3Co 40-46:oQP4o
+26 28-38:oB7C2o 41-45:o5
+27 28-37:oC2B3C3o
+28 29-36:o2C4o2
+"""
+SHEEP['neck'] = """
+15 31-35:q5
+16 30-36:qL5q
+17 29-37:qL7q
+18 28-38:qL8Aq
+19 28-39:qL3A2L3A2q
+20 28-40:oL2A3L2A4o
+21..22 28-40:oA9B2o
+23 28-40:oBA4BA3B2o
+24 28-40:oB2A2B3AB2Co
+25 29-40:oB8C2o
+26 29-39:oCB6C2o
+27 30-38:oC2B2C3o
+28 31-37:o2C3o2
+"""
+SHEEP['face'] = """
+7 34-39:q6
+8 32-41:q2L6q2
+9 31-42:qL10q
+10 30-43:qL11Aq
+11 30-44:qL2A2L4A2L2Aq
+12 29-45:qL2A3L4A3LA2q
+13 29-45:qL6A2L4A3q
+14 29-45:qAL3P2A2P2L2A3q
+15 27-46:q4A2P8A2q4
+16 27-47:op3qP10QpP2Qo
+17 27-47:oP5we2P3e2wP4Qo
+18 28-46:oQ2P2e3P3e3P2Q2o
+19 29-45:o2QPp3P3p3PQo2
+20 31-43:oP11o
+21 32-43:oP9Qo
+22 32-43:oP4pP4Qo
+23 32-42:oP3p2P3Qo
+24 33-42:oPnKnKnPQo
+25 33-42:oP2n3P2Qo
+26 33-41:oQPK3PQo
+27 34-40:oQP3Qo
+28 35-39:o5
+"""
+SHEEP['faceflick'] = """
+7 34-39:q6
+8 32-41:q2L6q2
+9 31-42:qL10q
+10 30-43:qL11Aq
+11 30-44:qL2A2L4A2L2Aq
+12 29-45:qL2A3L4A3LA2q
+13 29-45:qL6A2L4A3q
+14 29-45:qAL3P2A2P2L2A3q
+15 31-46:A2P8A2q4
+16 29-47:q3P10QpP2Qo
+17 28-47:qp2P2we2P3e2wP4Qo
+18 27-46:opP4e3P3e3P2Q2o
+19 27-45:oPQ3Pp3P3p3PQo2
+20 28-43:o4P11o
+21 32-43:oP9Qo
+22 32-43:oP4pP4Qo
+23 32-42:oP3p2P3Qo
+24 33-42:oPnKnKnPQo
+25 33-42:oP2n3P2Qo
+26 33-41:oQPK3PQo
+27 34-40:oQP3Qo
+28 35-39:o5
+"""
+SHEEP['graze'] = """
+18 30-35:L4q2
+19 29-37:L7q2
+20 28-42:L10q5
+21 28-44:L15q2
+22 28-45:L2A2L13q
+23 28-46:ALA3L13q
+24 28-47:A6L9AL2Aq
+25 28-48:A9oL4A3L2Aq
+26 28-49:BA9oqA4L2A3q
+27 28-50:B2A8oP2qA6P2q
+28 28-51:CB2A6oP4QA2P6q
+29 28-52:C2B3A4oP4QP9q
+30 29-52:oC2B5oQP3QP2weP5q
+31 30-53:o2C2B3CoQP2QP2e2P6o
+32 32-53:o2C5oQ2oQP2pP6o
+33 34-41:o8 43-53:oP9o
+34 43-54:oQP9o
+35 44-54:oP9o
+36 44-54:oQP8o
+37 44-54:oQ2P6no
+38 45-54:oQP5n2o
+39 45-54:oQ2P6o
+40 46-54:oQ2P3K2o
+41 47-53:oQ4Po
+42 48-52:o5
+"""
+SHEEP['hind'] = """
+30..31 10-14:oP3o
+32..33 10-14:opP2o
+34..39 10-13:opPo
+40 10-14:opP2o
+41 10-14:ok2Ko
+42 10-14:o5
+"""
+SHEEP['hindup'] = """
+30..31 10-14:oP3o
+32 10-14:opP2o
+33..34 11-14:opPo
+35 10-13:opPo
+36 9-12:opPo
+37 9-12:okKo
+38 10-11:o2
+"""
+SHEEP['hindreach'] = """
+30 10-14:oP3o
+31 10-14:opP2o
+32 11-15:opP2o
+33..34 12-15:opPo
+35..36 13-16:opPo
+37..38 14-17:opPo
+39 14-18:opP2o
+40 14-18:ok2Ko
+41 14-18:o5
+"""
+SHEEP['fore'] = """
+30..31 28-32:oP3o
+32..33 28-32:opP2o
+34..39 28-31:opPo
+40 28-32:opP2o
+41 28-32:ok2Ko
+42 28-32:o5
+"""
+SHEEP['foreup'] = """
+30 28-32:oP3o
+31 28-32:opP2o
+32 28-33:opP3o
+33 29-33:opP2o
+34 30-33:opPo
+35 29-32:opPo
+36 28-31:opPo
+37 28-31:okKo
+38 29-30:o2
+"""
+SHEEP['forereach'] = """
+30 28-32:oP3o
+31 28-32:opP2o
+32 29-33:opP2o
+33..34 30-33:opPo
+35..36 31-34:opPo
+37..38 32-35:opPo
+39 32-36:opP2o
+40 32-36:ok2Ko
+41 32-36:o5
+"""
+SHEEP['tail'] = """
+18 3-4:q2
+19 2-5:qLAq
+20 2-6:qLA2o
+21 2-6:qA3o
+22 2-6:oA2Bo
+23 2-6:oAB2o
+24 2-6:oB3o
+25 2-5:oBCo
+26 3-4:o2
+"""
+SHEEP['tail2'] = """
+17 2-4:q3
+18 1-6:qL2Aq2
+19 1-6:qLA4
+20 1-6:oA3B2
+21 2-6:oAB3
+22 3-6:oB3
+23 4-6:oC2
+24 5-6:o2
+"""
+SHEEP['liebody'] = """
+20 13-16:q4 21-25:q5
+21 10-29:q3L4q4L5q4
+22 9-31:qL20q2
+23 7-33:q2L23q2
+24 6-34:qL26Aq
+25 6-35:qL26A2q
+26 5-35:qL21A2L3A3q
+27 5-36:qL22A3LA4q
+28 5-36:qL7A2L16A5q
+29 5-36:qL3A2L3A3L11A8q
+30 6-36:oA5L7A3L4A10o
+31 5-36:oA9L4A5LA11o
+32 5-36:oA24B2A2B2o
+33 5-36:oBA23B2AB3o
+34 5-36:oB2A8B2A13B5o
+35 6-35:oB2A8B3A6BA3B5o
+36 6-35:oB4A4B6A4B8C2o
+37 5-35:oCB15A2B8C3o
+38 5-34:oC2B10CB11C4o
+39 6-34:oC4B2C8B3C9Do
+40 5-36:oDC7B2C7BC10D2o
+41 6-35:oD2C4D3C5D2C5D3C3Do
+42 7-35:oD5o3D2C2D2o2D5o3D2o2
+43 8-12:o5 16-21:o6 24-28:o5 32-33:o2
+"""
+SHEEP['lielegh'] = """
+39 14-18:o5
+40 13-21:opP4o3
+41 13-24:oQP7k2o
+42 14-25:oQ2P4ok2Ko
+43 15-24:o10
+"""
+SHEEP['lielegf'] = """
+38 33-37:o5
+39 32-39:op3P2o2
+40 31-40:opP7o
+41 30-41:k2oP7Qo
+42 29-41:ok2KoQ7o
+43 30-40:o11
+"""
+SHEEP['liechest'] = """
+33 28-40:LA10Bo
+34 28-40:A11Bo
+35 28-40:A10B2o
+36 28-40:BA2BA4BAB2o
+37 28-40:B2AB2A3B3Co
+38 29-40:CB8C2o
+39 30-39:C2B2C2B2Co
+40 32-33:o2 36-38:o3
+"""

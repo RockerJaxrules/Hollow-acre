@@ -125,6 +125,10 @@ def rounds(who, cols, rows, s, tw):
 WAY = {'E': (1, 0), 'W': (-1, 0), 'S': (0, 1), 'N': (0, -1)}
 
 
+# the shadow under four hooves: half its width, and how flat it lies
+HOOVES = {'cow': (25, .18), 'goat': (16, .2), 'sheep': (16, .2)}
+
+
 def gif(out, who, clip, f, back=False, loops=1):
     """the clip as the game plays it. A walk stays in the middle and the ground goes by under it, by the clip's own track"""
     w, h, ax, ay = K.CELL[who]
@@ -133,7 +137,7 @@ def gif(out, who, clip, f, back=False, loops=1):
     order = [i for _ in range(loops) for i in range(len(fr))]
     if back:
         order += order[-2:0:-1]
-    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5, 'hen': 5, 'cow': 3}[who], w + 24, h + 24
+    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5, 'hen': 5, 'cow': 3, 'goat': 4, 'sheep': 4}[who], w + 24, h + 24
     x = y = 0
     ims, ms = [], []
     for i in order:
@@ -141,7 +145,7 @@ def gif(out, who, clip, f, back=False, loops=1):
         g = K.farm_ground(W, H, x, y)
         up = lift[i] if lift else 0
         if not (who == 'hollow' and clip == 'off' and i == 5):
-            K.foot_shadow(g, 12 + ax, 12 + ay + (0 if who == 'cow' else 2), *((25, .18) if who == 'cow' else (w // 7,)))
+            K.foot_shadow(g, 12 + ax, 12 + ay + (0 if who in HOOVES else 2), *HOOVES.get(who, (w // 7,)))
         K.over(g, C.render(c, pal), 12, 12 - up)
         ims.append(Image.fromarray(g.astype(np.uint8)).resize((W * big, H * big), Image.NEAREST))
         ms.append(t or 900)
@@ -305,25 +309,55 @@ def hen(out):
     print('wrote', sorted(os.listdir(out)))
 
 
-def cow(out):
-    """the cow, one drawing in two coats: each clip a row, and both of them on the farm beside her, Tuck and a hen. Nothing is labelled: the critics say what each row is"""
+def herd(out, who, rows, two, farm):
+    """one animal in two coats: `rows` of (clip, frame), `two` the poses shown in both coats, `farm` its rows on the grass: (clip, frame, coat, turned round, x), or a sprite of
+    somebody else's as day() takes it. Nothing is labelled: the critics say what each row is"""
     os.makedirs(out, exist_ok=True)
-    G = K.G
-    coat = lambda k: dict(G.COW_PAL, **list(G.COW_COATS.values())[k])
-    P = lambda c, i, k=0, w=False: (lambda a: a[:, ::-1] if w else a)(C.render(Q.frames('cow', c, 'E')[i][0], coat(k)))
-    rows = [[('stand', i) for i in (0, 1, 4, 5)], [('look', 0), ('look', 1)], [('graze', 0), ('graze', 1)], [('walk', i) for i in range(4)], [('walk', i) for i in range(4, 8)],
-            [('lie', 0), ('lie', 1), ('lielook', 0), ('lielook', 1)]]
+    G, W = K.G, who.upper()
+    w, h, ax, ay = K.CELL[who]
+    pals = [dict(getattr(G, W + '_PAL'), **c) for c in getattr(G, W + '_COATS').values()]
+    P = lambda c, i, k=0, back=False: (lambda a: a[:, ::-1] if back else a)(C.render(Q.frames(who, c, 'E')[i][0], pals[k]))
     fr = [[P(*q) for q in r] for r in rows]
-    two = [[P(c, i, k) for c, i in (('stand', 0), ('look', 0), ('graze', 0), ('lie', 0), ('lielook', 0))] for k in range(2)]
     for s in (1, 4):
-        grid(fr, [''] * len(fr), [''] * 4, s, 4).save(os.path.join(out, 'cow_%dx.png' % s))
+        grid(fr, [''] * len(fr), [''] * 4, s, 4).save(os.path.join(out, '%s_%dx.png' % (who, s)))
     for nm, fn in (('', lambda a: a), ('_grey', C.grey), ('_night', on_grass_night)):
-        grid([[fn(a) for a in r] for r in two], [''] * 2, [''] * 5, 3, 4).save(os.path.join(out, 'cow_coats%s_3x.png' % nm))
-    her, HA, CA, CW, T, SH = K.her('S'), (24, 60), (31, 50), (49, 50), (24, 37), (25, .18)
-    first = [(P('stand', 0), CA, 40, SH, 0), (her, HA, 112, 9, 0), (P('look', 0, 1, True), CW, 186, SH, 0), (Q.rgba('tuck', 'stand', 'E')[0], T, 246, 17, 0),
-             (Q.rgba('hen', 'stand', 'E')[0], (12, 20), 290, 6, 0)]
-    then = [(P('graze', 0, 1), CA, 40, SH, 0), (P('walk', 2), CA, 124, SH, 0), (P('lie', 0), CA, 206, SH, 0), (P('lielook', 0, 1, True), CW, 302, SH, 0)]
-    both(np.vstack([day(first, 340, 84, 74), day(then, 340, 64, 56)]), out, 'cow_farm')
-    for c in ('walk', 'stand', 'look', 'graze', 'lie'):
-        gif(out, 'cow', c, 'E', loops=2 if c == 'walk' else 1)
+        grid([[fn(P(c, i, k)) for c, i in two] for k in range(2)], [''] * 2, [''] * len(two), 3, 4).save(os.path.join(out, '%s_coats%s_3x.png' % (who, nm)))
+    put = lambda q: (P(*q[:4]), (w - ax if q[3] else ax, ay), q[4], HOOVES[who], 0) if isinstance(q[0], str) else q
+    both(np.vstack([day([put(q) for q in r], 340, H, base) for r, H, base in farm]), out, who + '_farm')
+    for c in ('walk', 'stand', 'look', 'graze', 'lie', 'bleat'):
+        if c in Q.CLIPS[who]:
+            gif(out, who, c, 'E', loops=2 if c == 'walk' else 1)
     print('wrote', sorted(os.listdir(out)))
+
+
+HER = lambda x: (K.her('S'), (24, 60), x, 9, 0)
+TUCK = lambda x: (Q.rgba('tuck', 'stand', 'E')[0], (24, 37), x, 17, 0)
+HEN = lambda x: (Q.rgba('hen', 'stand', 'E')[0], (12, 20), x, 6, 0)
+
+
+def cow(out):
+    herd(out, 'cow', [[('stand', i) for i in (0, 1, 4, 5)], [('look', 0), ('look', 1)], [('graze', 0), ('graze', 2)], [('walk', i) for i in range(4)], [('walk', i) for i in range(4, 8)],
+                      [('lie', 0), ('lie', 1), ('lielook', 0), ('lielook', 1)]],
+         [('stand', 0), ('look', 0), ('graze', 0), ('lie', 0), ('lielook', 0)],
+         [([('stand', 0, 0, False, 40), HER(112), ('look', 0, 1, True, 186), TUCK(246), HEN(290)], 84, 74),
+          ([('graze', 0, 1, False, 40), ('walk', 2, 0, False, 124), ('lie', 0, 0, False, 206), ('lielook', 0, 1, True, 302)], 64, 56)])
+
+
+def goat(out):
+    """the goat, with her bell and without; beside the player, the cow and Tuck"""
+    cow1 = (Q.rgba('cow', 'stand', 'E')[0], (31, 50), 118, HOOVES['cow'], 0)
+    herd(out, 'goat', [[('stand', i) for i in (0, 1, 5)], [('look', 0), ('look', 1), ('bleat', 0), ('bleat', 1)], [('graze', 0), ('graze', 2)], [('walk', i) for i in range(4)],
+                       [('walk', i) for i in range(4, 8)], [('lie', 0), ('lie', 1), ('lielook', 0), ('lielook', 1)]],
+         [('stand', 0), ('look', 0), ('graze', 0), ('lie', 0), ('lielook', 0)],
+         [([HER(30), ('look', 0, 0, False, 70), cow1, ('stand', 0, 1, True, 206), TUCK(256), HEN(300)], 84, 74),
+          ([('graze', 0, 0, False, 24), ('walk', 2, 0, False, 90), ('bleat', 0, 0, True, 160), ('lie', 0, 0, False, 214), ('lielook', 0, 0, True, 290)], 64, 56)])
+
+
+def sheep(out):
+    """the sheep, white and brown; beside the player, the goat, the cow and Tuck"""
+    cow1, goat1 = (Q.rgba('cow', 'stand', 'E')[0], (31, 50), 170, HOOVES['cow'], 0), (Q.rgba('goat', 'look', 'E')[0], (22, 44), 112, HOOVES['goat'], 0)
+    herd(out, 'sheep', [[('stand', i) for i in (0, 1, 5)], [('look', 0), ('look', 1)], [('graze', 0), ('graze', 2)], [('walk', i) for i in range(4)],
+                        [('walk', i) for i in range(4, 8)], [('lie', 0), ('lie', 1), ('lielook', 0), ('lielook', 1)]],
+         [('stand', 0), ('look', 0), ('graze', 0), ('lie', 0), ('lielook', 0)],
+         [([HER(24), ('stand', 0, 0, False, 62), goat1, cow1, ('look', 0, 1, True, 256), TUCK(306)], 84, 74),
+          ([('graze', 0, 0, False, 24), ('walk', 2, 1, False, 88), ('walk', 5, 0, True, 160), ('lie', 0, 0, False, 214), ('lielook', 0, 0, True, 296)], 64, 56)])

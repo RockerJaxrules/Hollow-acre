@@ -21,7 +21,7 @@ import core as C
 import creatures as K
 import creatures_f as G
 
-TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW}
+TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW, 'goat': G.GOAT, 'sheep': G.SHEEP}
 LR = {'w': 'v', 'v': 'w'}                      # a stick mirrored: the lit letter back to the left
 FAR = {'w': 'v', 'v': 'u'}                     # the far stick, a step darker
 NEAR = {'v': 'w', 'u': 'v'}
@@ -244,6 +244,10 @@ def frames(who, clip, f):
         return [(draw(who, p), G.HEN_PAL, ms) for p, ms in HEN[clip][f]]
     if who == 'cow':
         return [(shut(draw(who, p), 36, G.COW_EDGE), G.COW_PAL, ms) for p, ms in COW[clip][f]]
+    if who == 'goat':
+        return [(shut(draw(who, p), 32, G.GOAT_EDGE), G.GOAT_PAL, ms) for p, ms in GOAT[clip][f]]
+    if who == 'sheep':
+        return [(shut(draw(who, p), 32, G.SHEEP_EDGE), G.SHEEP_PAL, ms) for p, ms in SHEEP[clip][f]]
     side = f == 'E' and clip in ('walk', 'trot', 'leafwalk')
     return [(shut(draw(who, p)) if side else draw(who, p), G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
 
@@ -431,8 +435,84 @@ COW = {
     'lie': {'E': [(cowlie(), 1500), (cowlie('chew_E'), 260), (cowlie(), 260), (cowlie('chew_E'), 260)]},
     'lielook': {'E': [(cowlie('face'), 2400), (cowlie('faceflick'), 150)]},
 }
+# ================================================================================================ the goat
+# the cow's four beats on finer legs. She is the one who looks straight at you
+GOATFAR = {'A': 'C', 'B': 'D', 'C': 'D', 'L': 'B', 'P': 'Q', 'p': 'Q', 'k': 'K'}
+
+
+def goatleg(kind, ph, far=False):
+    ph %= 8
+    dx, dy, op = ({'hind': 3, 'fore': -2}[kind], -2, {'swap': GOATFAR}) if far else (0, 0, {})
+    if ph < 6:
+        return (kind, dx, dy, dict(op, swing=(32, 41, 5 - 2 * ph)))
+    if ph == 6:
+        return (kind + 'up', dx + (-1 if kind == 'hind' else -4 if far else 1), dy + (2 if far else 0), op)
+    return (kind + 'reach', dx, dy, op)
+
+
+def goatwalk(i):
+    return [goatleg('hind', i - 4, True), goatleg('fore', i - 6, True), ('body', 0, 0), ('tail', 0, -int(i % 4 in (1, 2))), goatleg('hind', i), goatleg('fore', i - 2), ('head', 0, (0, 1, 1, 0)[i % 4])]
+
+
+def goathead(head, dx=0, dy=0):
+    return ([('neck', dx, dy)] if head[:4] == 'face' else []) + [(head, dx, dy)]
+
+
+def goat(head='head', dx=0, dy=0, tail='tail'):
+    return [('hind', 6, -2, {'swap': GOATFAR}), ('fore', -5, -2, {'swap': GOATFAR}), ('body', 0, 0), (tail, 0, 0), ('hind', 0, 0), ('fore', 0, 0)] + goathead(head, dx, dy)
+
+
+def goatlie(head='head'):
+    return [('liebody', 0, 0), ('lielegs', 0, 0), ('lielegf', 0, 0), ('lietail', 0, 0)] + goathead(head, 0, 12)
+
+
+GOAT = {
+    'stand': {'E': [(goat(), 1100), (goat('chew'), 190), (goat(), 190), (goat('chew'), 190), (goat(), 700), (goat(tail='tail2'), 110), (goat(), 110), (goat(tail='tail2'), 110)]},
+    'look': {'E': [(goat('face'), 2600), (goat('faceflick'), 130), (goat('face'), 900), (goat('faceflick'), 130)]},
+    'bleat': {'E': [(goat('bleat', 0, -2), 420), (goat('bleat', 0, -1, 'tail2'), 260), (goat(), 500)]},
+    'graze': {'E': [(goat('graze'), 380), (goat('graze', -1), 90), (goat('graze', -2, -1), 150)]},      # or eats what she is given, or shouldn't
+    'walk': {'E': [(goatwalk(i), 130) for i in range(8)]},
+    'lie': {'E': [(goatlie(), 1300), (goatlie('chew'), 210), (goatlie(), 210), (goatlie('chew'), 210)]},
+    'lielook': {'E': [(goatlie('face'), 2600), (goatlie('faceflick'), 130)]},
+}
+# ================================================================================================ the sheep
+# the same four beats, all four legs coming out from under the fleece, which rides up and down on them
+SHEEPFAR = {'P': 'Q', 'k': 'K', 'p': 'Q'}
+
+
+def sheepleg(kind, ph, far=False):
+    ph %= 8
+    dx, dy, op = ({'hind': 1, 'fore': -1}[kind], -2, {'swap': SHEEPFAR}) if far else (0, 0, {})
+    if ph < 6:
+        return (kind, dx, dy, dict(op, swing=(32, 40, 5 - 2 * ph)))
+    if ph == 6:
+        return (kind + 'up', dx + (-1 if kind == 'hind' or far else 1), dy + (2 if far else 0), op)
+    return (kind + 'reach', dx, dy, op)
+
+
+def sheepwalk(i):
+    b = int(i % 4 in (1, 2))
+    return [sheepleg('hind', i - 4, True), sheepleg('fore', i - 6, True), sheepleg('hind', i), sheepleg('fore', i - 2), ('tail', 0, -b), ('body', 0, -b), ('head', 0, (0, 0, 1, 1)[i % 4] - b)]
+
+
+def sheep(head='head', dx=0, dy=0, tail='tail'):
+    return [('hind', 6, -2, {'swap': SHEEPFAR}), ('fore', -6, -2, {'swap': SHEEPFAR}), ('hind', 0, 0), ('fore', 0, 0), (tail, 0, 0), ('body', 0, 0)] + goathead(head, dx, dy)
+
+
+def sheeplie(head='head'):
+    return [('tail', 0, 9), ('liebody', 0, 0), ('lielegh', 0, 0), ('lielegf', 0, 0), ('liechest', 0, 0)] + goathead(head, 0, 8)
+
+
+SHEEP = {
+    'stand': {'E': [(sheep(), 1500), (sheep('chew'), 230), (sheep(), 230), (sheep('chew'), 230), (sheep(), 900), (sheep(tail='tail2'), 120), (sheep(), 120), (sheep(tail='tail2'), 120)]},
+    'look': {'E': [(sheep('face'), 2800), (sheep('faceflick'), 140)]},
+    'graze': {'E': [(sheep('graze'), 360), (sheep('graze', -1), 90), (sheep('graze', -2, -1), 140)]},
+    'walk': {'E': [(sheepwalk(i), 140) for i in range(8)]},
+    'lie': {'E': [(sheeplie(), 1700), (sheeplie('chew'), 250), (sheeplie(), 250), (sheeplie('chew'), 250)]},
+    'lielook': {'E': [(sheeplie('face'), 3000), (sheeplie('faceflick'), 140)]},
+}
 CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}, 'hen': {k: ''.join(v) for k, v in HEN.items()},
-         'cow': {k: ''.join(v) for k, v in COW.items()}}
+         'cow': {k: ''.join(v) for k, v in COW.items()}, 'goat': {k: ''.join(v) for k, v in GOAT.items()}, 'sheep': {k: ''.join(v) for k, v in SHEEP.items()}}
 # ================================================================================================ the game's pictures
 def on_post(body, head):
     """a body on the post with another head"""
@@ -550,8 +630,8 @@ def pictures():
             del T['tuck'][clip]
     P['tuck'] = sheet(cells, 48, 40, 8, r)
     P['tuck_night'] = sheet(dark, 48, 40, 8, r)
-    # the hens and the cow: the same rows once for each coat, one block under another. W is E turned round
-    for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS)):
+    # the hens, the cow, the goat and the sheep: the same rows once for each coat, one block under another. W is E turned round
+    for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS), ('goat', GOAT, G.GOAT_COATS), ('sheep', SHEEP, G.SHEEP_COATS)):
         if who in HOLD:
             continue
         cells, T[who], r = {}, {'coats': list(coats), 'px': TRACK[who, 'walk', 'E'][0], 'clip': {}}, 0
@@ -609,7 +689,7 @@ LOOPS = ('walk', 'trot', 'leafwalk', 'fly', 'tail', 'growl', 'back')      # play
 # px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
 TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
          ('hollow', 'walk', 'N'): (3, 4, 3, 2) * 2, ('tuck', 'walk', 'E'): (2,) * 8, ('tuck', 'trot', 'E'): (6,) * 6,
-         ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4, ('cow', 'walk', 'E'): (2,) * 8}
+         ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4, ('cow', 'walk', 'E'): (2,) * 8, ('goat', 'walk', 'E'): (2,) * 8, ('sheep', 'walk', 'E'): (2,) * 8}
 TRACK.update({('tuck', 'leafwalk', f): TRACK['tuck', 'walk', f] for f in 'ESN'})
 
 
@@ -646,11 +726,11 @@ def check():
                     if miss:
                         fail(who, clip, f, i, 'letters with no colour', miss)
                         continue
-                    e = C.lint(c, edge_ok={'hen': G.HEN_EDGE, 'cow': G.COW_EDGE}.get(who, {'o'}))
+                    e = C.lint(c, edge_ok={'hen': G.HEN_EDGE, 'cow': G.COW_EDGE, 'goat': G.GOAT_EDGE, 'sheep': G.SHEEP_EDGE}.get(who, {'o'}))
                     if e:
                         fail(who, clip, f, i, 'fill open to the outside:', [(int(x), int(y), str(ch)) for _, x, y, ch in e][:8])
                     ln = K.lone(c, K.GLINT[who])
-                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03, 'cow': .02}[who] * (c != '.').sum():
+                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03, 'cow': .02, 'goat': .03, 'sheep': .03}[who] * (c != '.').sum():
                         fail(who, clip, f, i, len(ln), 'lone pixels')
                     ys, xs = np.nonzero(c != '.')
                     if clip == 'walk' and who == 'hollow' and not (xs.min() > 0 and xs.max() < w - 1):

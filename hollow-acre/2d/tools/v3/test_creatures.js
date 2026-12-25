@@ -80,6 +80,15 @@ let bad=0;const say=(ok,t,x)=>{if(!ok)bad++;console.log((ok?'ok    ':'FAIL  ')+t
   say(vc[0]>0&&vc[1]===Array(vc[0]).fill('lie').join(),'the valley’s own cows are hers too, and lie when a chapter says so',vc);
   say(JSON.stringify(r)===JSON.stringify([true,['walk','E',1],['walk','W',1],['look','W',1],['lie','W',1]]),'the pens’ cows are the new one: they walk the way they go, look round when you come close, and lie when a chapter says so',r);
   }
+  // the goat and the sheep: nobody stands anywhere yet; a chapter puts one down with beast3
+  for(const [who,w,h,ax,ay] of [['goat',56,48,22,44],['sheep',56,46,21,42]]){
+  r=await ev(`(()=>{const e=[],T=CRT3_T.${who},k=document.createElement('canvas');k.width=${w};k.height=${h};const g=k.getContext('2d'),at=(c,d,t,o)=>{g.clearRect(0,0,${w},${h});${who}3Draw(d==='W'?${w-ax}:${ax},${ay},c,d,t,Object.assign({ctx:g},o));return k.toDataURL();};
+    for(const c of Object.keys(T.clip))for(const d of ['W','E'])for(const coat of [0,1])if(at(c,d,0,{coat})!==__sheet('${who}',${w},${h},0,T.clip[c].row[d][0]+coat*T.rows))e.push('cell '+c+d+coat);
+    if(at('walk','E',0)===at('walk','E',T.px/PPM+1e-6)||at('walk','E',0)!==at('walk','E',8*T.px/PPM+1e-6))e.push('walk by the ground');if(at('stand','E',0,{coat:0})===at('stand','E',0,{coat:1}))e.push('two coats');return e;})()`);
+  say(!r.length,'the '+who+': every clip, both ways and both coats draw, and her walk goes by the ground',r);
+  r=await ev(`(()=>{const _h=${who}3Draw,L=[];${who}3Draw=function(x,y,c,d,t,o){L.push([c,d,o.coat]);return _h.apply(this,arguments);};const K=[P.x,P.z],e={x:P.x+8,z:P.z,coat:1},put=()=>{beast3('${who}',e);return L.pop();};
+    try{put();e.x+=.03;const b=put();e.x-=.03;const c=put();e.c3.at=-9;P.x=e.x+1;const d=put();e.clip3='lielook';const f=put();return [b,c,d,f,L.length];}finally{${who}3Draw=_h;[P.x,P.z]=K;}})()`);
+  say(JSON.stringify(r)===JSON.stringify([['walk','E',1],['walk','W',1],['look','W',1],['lielook','W',1],0]),'put down by a chapter, the '+who+' walks the way she goes, looks round at you, and keeps to the clip she is given',r);}
   r=await ev("npcs.concat([]).some(n=>/tuck/i.test(n.def.id))||__drew().some(k=>/tuck/.test(k))");say(r===false,'Tuck is nowhere until a chapter puts him somewhere',r);
   if(SH){await ev(`__at(5,10);__go(3,1.6,'S');window.__ld=lifeDrawables;lifeDrawables=function(D){__ld.apply(this,arguments);[['stand','S',-2.6,.6,0],['walk','E',-1.2,1.6,.2],['sit','E',1.4,.5,9],['lie','W',2.8,1.5,9],['growl','S',4,.4,.1],['growl','E',-3.4,2.6,.1],['lean','E',-TUCK3_AT.lean/PPM,0,9],['eat','W',5.2,2.6,0],['watch','S',-2.4,3.4,0],['lie','S',4.4,3.6,9],['lean','W',TUCK3_AT.lean/PPM,0,9],['trot','W',2.6,2.8,.2],['stand','N',.6,2.6,0]].forEach(([c,d,x,z,t])=>D.push({z:P.z+z,mind:1,draw(){const X=sx(P.x+x),Y=sz(P.z+z);shadow(X,Y,8);tuck3Draw(X,Y,c,d,t);}}));};__step(3);1`);await shot('tuck_farm');await ev('lifeDrawables=__ld;1');}
   say(!G.errs.length,'no page error with the switch on',G.errs.slice(0,4));await G.c.close();

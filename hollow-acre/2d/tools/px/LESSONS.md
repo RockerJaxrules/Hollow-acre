@@ -8035,3 +8035,8 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   is held to the ground.
 - [P4.9 creatures] **A scratch script that writes into the art files must do it under `if __name__ == '__main__'`.** An old one with a common name was imported by
   mistake and put a discarded growl back into Tuck. The check caught it, because it compares every sheet with its drawing.
+- [P4.9 creatures, r11-r12] **Head down is the standing head, turned, not a new head.** Keep its size and bring horn, ear and bonnet with it; slope the neck from
+  the withers. Drawn afresh, all three animals came out as another beast: a horse, a hook on a tube, a hose.
+- [P4.9 creatures, r12] Wool is one quiet lit mass. Put a few uneven locks along the edge of the shade; ticks spread evenly over it read as a pattern.
+- [P4.9 creatures, r11] Nothing red round an animal's neck but a whole collar. Where a head hides most of it, the scrap left over looks like a cut: use leather.
+- [P4.9 creatures, r11] Two dark eyes and two dark ear-bottoms on one row make sunglasses. Keep a pixel of face between eye and outline.
