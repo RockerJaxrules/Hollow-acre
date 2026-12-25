@@ -86,8 +86,8 @@ def mix(a, b, t):
     return '#%02x%02x%02x' % tuple(int(round(x + (y - x) * t)) for x, y in zip(pa, pb))
 
 
-def drawn(a, r0, nrows):
-    """row -> 9-bit mask of the frames with any opaque pixel"""
+def drawn(a, r0, nrows, FW=FW, FH=FH):
+    """row -> 9-bit mask of the frames with any opaque pixel (a tool kind's own cell: FW, FH)"""
     out = {}
     for r in range(nrows):
         m = 0
@@ -218,11 +218,20 @@ def check_tool_sheet(n):
         errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16])' % (n, js.get('rows')))
     if js.get('tool') != kind or js.get('part') != part:
         errs.append('%s: its JSON says tool %r, part %r' % (n, js.get('tool'), js.get('part')))
-    if im.size != (432, 256):
-        errs.append('%s: %dx%d, wanted 432x256' % (n, im.size[0], im.size[1]))
+    # a kind's own cell ("cell": [w, h], absent = 48x64): wider by an even number of columns (half on each side of her 48),
+    # taller by rows at the bottom; never smaller. The sheet is 9 x 4 of them
+    cell = js.get('cell')
+    if cell is not None and not (isinstance(cell, list) and len(cell) == 2 and all(isinstance(v, int) for v in cell)
+                                 and cell[0] >= FW and cell[1] >= FH and (cell[0] - FW) % 2 == 0 and cell != [FW, FH]):
+        errs.append('%s: cell %r (a tool kind\'s own cell is [w, h], w 48 or more by an even number, h 64 or more; absent for 48x64)'
+                    % (n, cell))
+        return None, errs, notes
+    cw, chh = cell or (FW, FH)
+    if im.size != (9 * cw, 4 * chh):
+        errs.append('%s: %dx%d, wanted %dx%d' % (n, im.size[0], im.size[1], 9 * cw, 4 * chh))
         return None, errs, notes
     a = np.array(im.convert('RGBA'))
-    px = drawn(a, 12, 4)
+    px = drawn(a, 12, 4, cw, chh)
     fr = {int(r): v for r, v in js.get('frames', {}).items()}
     for r, v in px.items():
         if v & ~fr.get(r, 0):
@@ -289,6 +298,8 @@ def check_tool_sheet(n):
         entry['shaft'] = shaft
     if part in Z_OF:
         entry['z'] = z
+    if cell:
+        entry['cell'] = cell
     return entry, errs, notes
 
 

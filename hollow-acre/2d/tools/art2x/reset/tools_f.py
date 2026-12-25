@@ -43,6 +43,11 @@ PAL['o'] = C.OUTLINE
 PAL['h'] = '#cc9e62'      # round 2: the haft's lit edge (a pale worn wood, L* about 67), never recoloured
 SMEAR_LETTERS = 'lm'
 TOOLS = ('axe', 'pick', 'hoe')
+# a kind's own tool cell, for a tool that does not fit beside or under her in 48x64: {kind: (w, h)}, absent = 48x64. The
+# extra columns lie half on each side of her frame and the extra rows at the bottom, so her anchor stays (24, 60) and a
+# part's origin may be negative by up to (w - 48) / 2. Only the kind's per-frame tool sheets grow (sample.tool_cell_of,
+# sheet.py folder_cell from the lock's tools.json "cell", sh_index.py, src/sh1.js shToolDraw)
+CELL = {}
 
 AXE = {}
 # ---- the axe, her thrust rows 12-15 (P1 B4). Rounds 1-3 (measured first: LESSONS "P1 B4 axe, measured first"; the

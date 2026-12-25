@@ -345,15 +345,17 @@ def check_tool_locks(b):
         for k, want in enumerate(frames):
             name = 'thrust_%s_%d' % (f, k)
             opened = TOOL_POLISH.get((b, tool, f, k))
-            inside = np.zeros((FH, FW), bool)
-            for o in opened or []:
-                x0, y0, x1, y1 = TOOL_POLISH_BOX[o]
-                inside[y0:y1, x0:x1] = True
             body = np.array(Image.open(os.path.join(d, 'f_%s.png' % name)).convert('RGBA'))
             with_tool = np.array(Image.open(os.path.join(d, 'f_thrust_%s_%s_%d.png' % (tool, f, k))).convert('RGBA'))
+            ex = (with_tool.shape[1] - FW) // 2         # (the lock's own cell: her frame lies ex columns in)
+            inside = np.zeros(with_tool.shape[:2], bool)
+            for o in opened or []:
+                x0, y0, x1, y1 = TOOL_POLISH_BOX[o]
+                inside[y0:y1, x0 + ex:x1 + ex] = True
             db = (C.render(C.compose(SM.thrust_frame(b, f, k, tool)), C.PAL[b]) != body).any(axis=2)
-            dt = (SM.thrust_tool_rgba(b, f, k, tool) != with_tool).any(axis=2)
-            ob, ot = int((db & ~inside).sum()), int((dt & ~inside).sum())
+            now = SM.thrust_tool_rgba(b, f, k, tool)
+            dt = (now != with_tool).any(axis=2) if now.shape == with_tool.shape else np.ones(with_tool.shape[:2], bool)
+            ob, ot = int((db & ~inside[:FH, ex:ex + FW]).sum()), int((dt & ~inside).sum())
             same = tool_entry(SM.tool_parts(b, tool, f, k)) == want
             bad += (ob > 0) + (ot > 0) + (not same and not opened)
             print('%s %-11s %s lock %s: body %d px, with the %s %d px different%s; its data %s' % (
@@ -515,23 +517,50 @@ def rgba_png(p):
     return a
 
 
-def tool_cell(rows, x0, y0):
-    """one tool part (rows of the tool's letters) at (x0, y0) in a 48x64 frame, in the locks' colours"""
-    return C.render(C.compose([(C.part(rows), x0, y0)]), TOOL_HEX)
+# A TOOL KIND'S OWN CELL (the coordinator's ruling for the can and the hoe): a kind may ask for a wider and a taller cell for
+# its per-frame tool sheets, and only for them: a lock's tools.json says "cell": [w, h] (absent = 48x64). The extra columns lie
+# half on each side of her 48 (so her anchor and the mirror stay: x + (w - 48) / 2) and the extra rows at the BOTTOM (her anchor
+# row stays). A kind's sheets take the largest cell its locks ask for; a lock's composed frames are its own cell's size, her
+# body frame at its place in it. Read here (folder_cell) and nowhere else; the sheet's JSON carries it to index.json.
+_CELLS = {}
 
 
-def tool_parts_rgba(e):
-    """{part: 48x64 RGBA or None} of one lock frame entry (tools.json)"""
+def folder_cell(d):
+    """a lock folder's own tool cell: its tools.json "cell" (absent = 48x64)"""
+    if d not in _CELLS:
+        _CELLS[d] = tuple(json.load(open(os.path.join(d, 'tools.json'))).get('cell', (FW, FH)))
+    return _CELLS[d]
+
+
+def tool_cell(rows, x0, y0, cell=(FW, FH)):
+    """one tool part (rows of the tool's letters) at (x0, y0) of her 48x64 frame, in a cell (default her frame), in the locks'
+    colours"""
+    return C.render(C.compose([(C.part(rows), x0 + (cell[0] - FW) // 2, y0)], cell[0], cell[1]), TOOL_HEX)
+
+
+def tool_parts_rgba(e, cell=(FW, FH)):
+    """{part: RGBA of the cell's size, or None} of one lock frame entry (tools.json)"""
     x0, y0 = e['origin']
     sm = e.get('smear')
-    return {'back': tool_cell(e['back'], x0, y0) if e.get('back') else None,
-            'front': tool_cell(e['front'], x0, y0) if e.get('front') else None,
-            'smear': tool_cell(sm[2], sm[0], sm[1]) if sm else None}
+    return {'back': tool_cell(e['back'], x0, y0, cell) if e.get('back') else None,
+            'front': tool_cell(e['front'], x0, y0, cell) if e.get('front') else None,
+            'smear': tool_cell(sm[2], sm[0], sm[1], cell) if sm else None}
 
 
-def tool_compose(e, body):
+def in_cell(body, cell):
+    """her 48x64 frame at its place in a tool cell"""
+    if tuple(cell) == (FW, FH):
+        return body
+    out = np.zeros((cell[1], cell[0], 4), np.uint8)
+    ex = (cell[0] - FW) // 2
+    out[:FH, ex:ex + FW] = body
+    return out
+
+
+def tool_compose(e, body, cell=(FW, FH)):
     """a lock frame composed in the game's order: a 'back' smear, the back part, the body, the front part, a 'top' smear"""
-    P, z = tool_parts_rgba(e), (e.get('smear') or [None] * 4)[3]
+    P, z = tool_parts_rgba(e, cell), (e.get('smear') or [None] * 4)[3]
+    body = in_cell(body, cell)
     out = np.zeros_like(body)
     for a in ([P['smear']] if z == 'back' else []) + [P['back'], body, P['front']] + ([P['smear']] if z == 'top' else []):
         if a is not None:
@@ -560,11 +589,18 @@ def tool_lock_frames(b):
             if tool in WATER_TOOLS and (not e.get('front') or sm):
                 raise SystemExit('%s frame %d: the water starts at its tip after the front part, so it needs a front part and no smear'
                                  % (folder, k))
+            cell = folder_cell(d)
+            ex = (cell[0] - FW) // 2
             for rows, x0, y0 in [(e[p], *e['origin']) for p in ('back', 'front') if e.get(p)] + ([(sm[2], sm[0], sm[1])] if sm else []):
                 g = C.part(rows)
-                if x0 < 0 or y0 < 0 or x0 + len(g[0]) > FW or y0 + len(g) > FH:
-                    raise SystemExit('%s frame %d: a part outside the 48x64 cell' % (folder, k))
-            n = int((tool_compose(e, rgba_png(bp)) != rgba_png(cp)).any(axis=2).sum())
+                if x0 < -ex or y0 < 0 or x0 + len(g[0]) > FW + ex or y0 + len(g) > cell[1]:
+                    raise SystemExit('%s frame %d: a part outside the %dx%d cell' % (folder, k, cell[0], cell[1]))
+            want = rgba_png(cp)
+            got = tool_compose(e, rgba_png(bp), cell)
+            if got.shape != want.shape:
+                raise SystemExit('%s frame %d: its composed lock is %dx%d, its cell %dx%d' % (folder, k, want.shape[1], want.shape[0],
+                                                                                         cell[0], cell[1]))
+            n = int((got != want).any(axis=2).sum())
             if n:
                 raise SystemExit('%s frame %d: its parts over its body are %d px from its composed lock' % (folder, k, n))
             fr.append((e, bp, cp))
@@ -669,22 +705,27 @@ def tool_sheets(T):
     """the per-frame tool sheets of the tool locks: {(kind, part): [RGBA rows 12-15, {row: frames}, {row: [z per frame]} or None]}
     and the tips {tool group: {row: [[x, y] per frame]}}. The bite (BITE) is taken out of its part into its own sheet, its z the part
     it goes with"""
-    out, tips = {}, {}
+    out, tips, kc = {}, {}, {}
+    for (tool, f), fr in T.items():         # a kind's own cell: the largest its locks ask for (default 48x64)
+        c, k0 = folder_cell(os.path.dirname(fr[0][1])), kc.get(tool, (FW, FH))
+        kc[tool] = (max(k0[0], c[0]), max(k0[1], c[1]))
     for (tool, f), fr in sorted(T.items()):
         r = TOOL_ROW[f]
+        cell = kc[tool]                     # its sheets are 9 x 4 of them
+        cw, chh = cell
         for k, (e, bp, cp) in enumerate(fr):
             e2, bite, bz = bite_of(tool, e)
-            P = tool_parts_rgba(e2)
-            P['bite'] = tool_cell(bite, *e['origin']) if bite else None
+            P = tool_parts_rgba(e2, cell)
+            P['bite'] = tool_cell(bite, *e['origin'], cell) if bite else None
             for part in tool_part_names(tool):
-                S = out.setdefault((tool, part), [np.zeros((4 * FH, COLS * FW, 4), np.uint8), {}, {} if part in ('smear', 'bite') else None])
+                S = out.setdefault((tool, part), [np.zeros((4 * chh, COLS * cw, 4), np.uint8), {}, {} if part in ('smear', 'bite') else None])
                 S[1][r] = S[1].get(r, 0) | 1 << k
                 if part == 'smear':
                     S[2].setdefault(r, [None] * 8)[k] = e['smear'][3] if e.get('smear') else None
                 if part == 'bite':
                     S[2].setdefault(r, [None] * 8)[k] = bz
                 if P[part] is not None:
-                    S[0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW] = P[part]
+                    S[0][(r - 12) * chh:(r - 11) * chh, k * cw:(k + 1) * cw] = P[part]
             tips.setdefault('_' + tool, {}).setdefault(r, [None] * 8)[k] = list(e['tip'])
     return out, tips
 
@@ -1185,6 +1226,8 @@ def write(outdir, b, install=False):
         Image.fromarray(a, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
         js = {'rows': [12, 16], 'frames': {str(r): m for r, m in sorted(fr.items())}, 'tool': tool, 'part': part,
               'keys': TOOL_KEYS, 'outline': C.OUTLINE, 'fixed': tool_fixed(T, tool)}
+        if (a.shape[1] // COLS, a.shape[0] // 4) != (FW, FH):
+            js['cell'] = [a.shape[1] // COLS, a.shape[0] // 4]      # the kind's own cell (absent = 48x64): src/sh1.js reads it
         if tool in SHAFT_TOOLS:
             js['shaft'] = [TOOL_SHAFT[ch] for ch in SHAFT_ORDER]     # (the rod: recoloured by its level, src/sh1.js shToolCv)
         if z is not None:

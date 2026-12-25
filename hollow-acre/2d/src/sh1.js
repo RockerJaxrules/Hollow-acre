@@ -167,7 +167,9 @@ const SH_TIPAT={can:'front'};
 // (P1 B4 axe S and N) bite: draw the bite part too, with the part its z names (the S front part, the N back part), before a 'top' smear
 function shToolDraw(g,R,ox,oy,layer,o,bite){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),lv=shRodLv(),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
   const br=bite&&S.bite&&S.bite.z&&S.bite.z[R.row],bz=br&&br[R.f]||null;
-  const put=s=>{const c=shToolCv(s,gr,lv);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
+  // a tool kind's own cell (the sheet's "cell":[w,h] in index.json, absent = 48x64; read here and nowhere else): wider by the same number
+  // of columns on each side of her 48, taller by rows at the bottom, so her anchor stays where it is
+  const put=s=>{const c=shToolCv(s,gr,lv),cw=s.cell?s.cell[0]:WD_FW,ch=s.cell?s.cell[1]:WD_FH;if(c)g.drawImage(c,R.f*cw,(R.row-12)*ch,cw,ch,ox-((cw-WD_FW)>>1),oy,cw,ch);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);if(bz==='back')put(S.bite);}else{put(S.front);if(bz==='front')put(S.bite);if(z==='top')put(S.smear);}
   if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz)SH.own.add(tip);return tip;}
 // ---- (P1 B4 axe S and N) the stump the swing was drawn for. body_<f|m>.json tools._axe: "target" per row (the target's anchor from hers,

@@ -530,6 +530,15 @@ def tool_parts(b, tool, f, k):
     return t[f][k] if t and f in t else None
 
 
+def tool_cell_of(b, tool):
+    """a tool kind's own cell for its per-frame parts: (w, h, the extra columns on each side). A kind may ask for a wider
+    and a taller cell (tools_<b>.CELL = {kind: (w, h)}, absent = 48x64): the extra width lies half on each side of her 48
+    columns and the extra rows at the bottom, so her anchor stays where it is"""
+    m = tools_of(b)
+    w, h = (getattr(m, 'CELL', {}) if m else {}).get(tool, (C.FW, C.FH))
+    return w, h, (w - C.FW) // 2
+
+
 def tool_rgba(b, rows, x0, y0, w=C.FW, h=C.FH):
     """one tool part (rows of the tool's letters) pasted at (x0, y0) in a frame, in the tool's palette"""
     m = tools_of(b)
@@ -567,18 +576,23 @@ def thrust_tool_rgba(b, f, k, tool='axe', smear=True, body=None):
     e = tool_parts(b, tool, f, k)
     if not e:
         return body
+    cw, chh, ex = tool_cell_of(b, tool)
+    if (cw, chh) != (C.FW, C.FH):       # the kind's own cell: her frame at its place in it (the result is the cell's size)
+        wide = np.zeros((chh, cw, 4), np.uint8)
+        wide[:C.FH, ex:ex + C.FW] = body
+        body = wide
     out = np.zeros_like(body)
     x0, y0 = e['origin']
     sm = e.get('smear') if smear else None
     if sm and sm[3] == 'back':
-        over(out, tool_rgba(b, sm[2], sm[0], sm[1]))
+        over(out, tool_rgba(b, sm[2], sm[0] + ex, sm[1], cw, chh))
     if e.get('back'):
-        over(out, tool_rgba(b, e['back'], x0, y0))
+        over(out, tool_rgba(b, e['back'], x0 + ex, y0, cw, chh))
     over(out, body)
     if e.get('front'):
-        over(out, tool_rgba(b, e['front'], x0, y0))
+        over(out, tool_rgba(b, e['front'], x0 + ex, y0, cw, chh))
     if sm and sm[3] == 'top':
-        over(out, tool_rgba(b, sm[2], sm[0], sm[1]))
+        over(out, tool_rgba(b, sm[2], sm[0] + ex, sm[1], cw, chh))
     return out
 
 
@@ -602,20 +616,26 @@ def check_tools(b):
                 if len(sizes) > 1:
                     bad += 1
                     print(b, tool, f, k, 'back and front not one box', sizes)
+                cw, chh, ex = tool_cell_of(b, tool)       # the kind's own cell (absent = 48x64)
                 for rows in parts:
                     h, w = len(rows), len(rows[0])
-                    if x0 < 0 or y0 < 0 or x0 + w > C.FW or y0 + h > C.FH:
+                    if x0 < -ex or y0 < 0 or x0 + w > C.FW + ex or y0 + h > chh:
                         bad += 1
-                        print(b, tool, f, k, 'out of the 48x64 frame', (x0, y0, w, h))
+                        print(b, tool, f, k, ('out of the %s\'s %dx%d cell' % (tool, cw, chh)) if ex else
+                              'out of the 48x64 frame', (x0, y0, w, h))
                     for r in rows:
                         for ch in r:
                             if ch != '.' and ch not in m.PAL:
                                 bad += 1
                                 print(b, tool, f, k, 'letter %r not in the tool palette' % ch)
-                both = C.compose([(r, x0, y0) for r in parts])
+                both = C.compose([(r, x0 + ex, y0) for r in parts], cw, chh)      # (in the kind's own cell)
                 # a haft may end against her fist (the fist holds it): a tool pixel is open only where the frame the
                 # game composes (the body under and over the tool) is empty beside it
                 body = C.compose(thrust_frame(b, f, k, tool)) if tool in ('axe', 'pick', 'hoe', 'can', 'rod') else None
+                if body is not None and ex:
+                    wide = np.full((chh, cw), '.', dtype=body.dtype)
+                    wide[:C.FH, ex:ex + C.FW] = body
+                    body = wide
                 # free pixels (the outline o, and a tool's FREE_LETTERS: the hoe's soil clods) need no outline of their own
                 pr = C.lint(both, edge_ok=set('o') | set(getattr(m, 'FREE_LETTERS', '')))
                 if body is not None:
@@ -625,8 +645,8 @@ def check_tools(b):
                                                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))]
                 if pr:
                     bad += 1
-                    print(b, tool, f, k, 'edge', [(x, y, c) for _, x, y, c in pr][:12])
-                tx, ty = e['tip']
+                    print(b, tool, f, k, 'edge', [(x - ex, y, c) for _, x, y, c in pr][:12])
+                tx, ty = e['tip'][0] + ex, e['tip'][1]
                 near = both[max(0, ty - 1):ty + 2, max(0, tx - 1):tx + 2]
                 if not (near != '.').any():
                     bad += 1
