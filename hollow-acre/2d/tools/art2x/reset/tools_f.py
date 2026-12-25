@@ -2599,13 +2599,41 @@ ogoooolbbbbbbbso
 .....oobbbbbbso.
 ......oooooooo.."""
 _CV_TIP.update({_CV0_W: (1, 1), _CS25: (1, 11), _CS50: (1, 14), _CNB0: (1, 2), _CNB15: (1, 5)})
-# (view, origin) per frame; every view the front part. S: 0 carried low and level, 1 the tip begins as she lifts, 2 lower,
-# 3 the pour, 4-5 held as her knees give, 6 easing, 7 tipping back. N: 0 hanging beside her hip, 1 half way up, 2 raised
-# and still level, 3 tipped, 4-5 held, 6 easing, 7 half way down
-_CS = [(_CV0_W, (27, 47)), (_CS25, (31, 42)), (_CS25, (31, 45)), (_CS50, (32, 45)), (_CS50, (32, 46)), (_CS50, (32, 46)),
-       (_CS50, (32, 45)), (_CS25, (31, 45))]
-_CN = [(_CNB0, (33, 46)), (_CNB0, (33, 42)), (_CNB0, (33, 38)), (_CNB15, (32, 38)), (_CNB15, (32, 38)), (_CNB15, (32, 38)),
-       (_CNB15, (32, 38)), (_CNB0, (33, 42))]
+# ---- can S and N, round 2 (can_SN_r1's two critics: ours beat today's in both views; facing S the typed short spout made
+# the tipped can a slab, facing N the engine's stream caged the pose). THE CAN IS ITS LOCKED SIDE VIEW IN EVERY FRAME (the
+# round shoulder, the handle's arch, the 9 px spout and the pale rose), which is 19-21 px wide, so the can's tool cell is
+# 64 px wide, 8 px of room each side of her 48 (CELL; the coordinator's ruling: only a kind that asks, only its per-frame
+# tool sheets). Its water starts at the frame's tip and ends where CAN_STREAM says, from the tip (behind ?sh=1 the engine
+# reads the table; today's engine ends it at the square's middle + 3 facing S and 3 px right of the tip facing N).
+#   - S: the can pointing in, in her left hand. 0 level at the ready, carried low, the rose over her skirt's edge and a
+#     value lighter than the locked rose (_CS0L), the tank clear of her hip; 1 drawn in a pixel as her elbow bends; 2 and 7
+#     about 27 degrees (_CV25_W); 3-6 about 50 (_CV50_W), the rose on the soil 2 px clear of her boot
+#   - N: the can pointing OUT, away from her, in her right hand (front parts, as every can frame: the water starts at
+#     the front part's tip; her arm reaches it from above and beside, outside the can): 0 level at her hip; 1 and 7 half way up; 2 lifted and tipped about 27 degrees (_CV25), 3-6 the pour, the water
+#     arcing out of the rose to the soil on her outer side
+CELL['can'] = (64, 64)
+CAN_STREAM = {'S': (-2, 23), 'N': (6, 5)}
+# the water has weight (the coordinator): what the stream does on each pour frame. 'first': it has just left the rose, its
+# head half way down, nothing on the ground yet; 'full': the whole stream, landing where the soil turns wet (the action
+# takes effect inside frame 4); 'last': the can is tipping back, one last short piece falls and the puddle stays
+CAN_WATER = {3: 'first', 4: 'full', 5: 'full', 6: 'last'}
+_CS0L = """
+.oo......oomoooobo..
+oiio......omo..obo..
+oiiio.....ooloolooo.
+oiirio...oelllllllmo
+.oirrlo.oelmmmmmmbbo
+.oobblloolbbbbbbbbso
+...obblloelmmmmmmmbo
+....oobbblmmmmmmmmbo
+......oolmmmmmmmmmbo
+........obbbbbbbbso.
+.........ooooooooo.."""
+_CV_TIP.update({_CS0L: (1, 1), _CV25_W: (1, 11), _CV50_W: (1, 14)})
+_CS = [(_CS0L, (27, 47)), (_CS0L, (26, 47)), (_CV25_W, (30, 45)), (_CV50_W, (33, 45)), (_CV50_W, (33, 46)),
+       (_CV50_W, (33, 46)), (_CV50_W, (33, 45)), (_CV25_W, (30, 45))]
+_CN = [(_CV0, (30, 48)), (_CV0, (33, 44)), (_CV25, (31, 37)), (_CV25, (31, 37)), (_CV25, (31, 38)), (_CV25, (31, 38)),
+       (_CV25, (31, 37)), (_CV0, (33, 44))]
 CAN['S'] = _can_side(_CS)
 CAN['N'] = _can_side(_CN)
 

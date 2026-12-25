@@ -2,7 +2,7 @@
 """can_judge.py: the blind critics' folder for HER WATERING CAN facing S and N (P1 B4, the pour drawn after two concept
 rounds, concepts_can.py), with TODAY'S can hidden among the pieces: no labels, no names.
 
-    python3 -I can_judge.py build <folder>      the folder (judge/can_SN_r1): four pieces, p1-p4, each one facing of one
+    python3 -I can_judge.py build <folder>      the folder (round 2: judge/can_SN_r2): four pieces, p1-p4, each one facing of one
                                                 version; the key (which piece is which) is printed, never written there
     python3 -I can_judge.py verify <folder>     rebuild it and compare byte for byte (brief.txt and any file not built
                                                 here, the coordinator's own pieces, left out)
@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 import core as C
 import judge as J
 
-PIECES = (('p1', 'today', 'S'), ('p2', 'ours', 'N'), ('p3', 'ours', 'S'), ('p4', 'today', 'N'))     # the key: say it to nobody
+PIECES = (('p1', 'ours', 'N'), ('p2', 'today', 'S'), ('p3', 'today', 'N'), ('p4', 'ours', 'S'))     # round 2's key: say it to nobody
 ROW = {'N': 12, 'S': 14}            # today's `_can` sheet: its thrust rows facing N and S
 LIGHT = (228, 223, 214, 255)
 BACK = (58, 56, 62, 255)
@@ -32,8 +32,60 @@ STEPS = (40, 30, 40, 30)            # a pour frame's four steps, ms (a GIF's tim
 def frames(who, f, t=0.0):
     """the piece's 8 frames at clock t into each frame (RGBA, the can's padded canvas)"""
     if who == 'ours':
-        return [J.thrust_can_rgba('f', f, k, t=t) for k in range(8)]
+        return [ours(f, k, t) for k in range(8)]
     return J.today_can_frames(f, 8, J.cut(J.today_sheet('_can'), ROW[f], 8), t)
+
+
+def ours(f, k, t=0.0):
+    """our frame k on the can's padded canvas, composed here because the can's parts lie in its own 64 px tool cell (judge.py's
+    compositor clips at her 48): the back part, her body, the front part, and on the pour frames the engine's own water from
+    the frame's tip to where the art's table says (tools_f.CAN_STREAM: the tip + (dx, dy))"""
+    import sample, tools_f as TF
+    PX, PY = J.CAN_PAD
+    H, W = 64 + PY + J.CAN_PAD_BOTTOM, 48 + 2 * PX
+    pal = dict(TF.PAL, **{c: '#%02x%02x%02x' % v for c, v in J.can_metal().items()})
+    e = TF.CAN[f][k]
+    x0, y0 = e['origin']
+    out = np.zeros((H, W, 4), np.uint8)
+    part = lambda rows: C.render(C.compose([(C.part(rows), x0 + PX, y0 + PY)], W, H), pal)
+    if e.get('back'):
+        sample.over(out, part(e['back']))
+    body = np.zeros((H, W, 4), np.uint8)
+    body[PY:PY + 64, PX:PX + 48] = C.render(C.compose(sample.thrust_frame('f', f, k, 'can')), C.PAL['f'])
+    sample.over(out, body)
+    if e.get('front'):
+        sample.over(out, part(e['front']))
+    if k in J.CAN_POUR:
+        tx, ty = e['tip'][0] + PX, e['tip'][1] + PY
+        dx, dy = TF.CAN_STREAM[f]
+        water(out, (tx, ty), (tx + dx, ty + dy), t + k * .15, TF.CAN_WATER[k])
+    return out
+
+
+def water(dst, frm, to, t, phase):
+    """the engine's stream (judge.water_stream, toolfx.js waterStream ported) with the weight the art's table asks for: 'full'
+    is the engine's own; 'first' is its upper half only, nothing landed; 'last' is one short piece of it still falling over
+    the wet patch and the puddle it left, no hopping drops. The dabs, their path and their colours are the engine's"""
+    import math
+    if phase == 'full':
+        return J.water_stream(dst, frm, to, t)
+    jr = lambda v: int(math.floor(v + .5))
+    (x0, y0), (x1, y1) = frm, to
+    lo, hi = (0.0, 0.5) if phase == 'first' else (0.62, 0.82)
+    if phase == 'last':
+        J._fill(dst, jr(x1) - 4, jr(y1), 9, 2, (28, 16, 8), .32)
+        J._fill(dst, jr(x1) - 3, jr(y1) + 2, 7, 1, (28, 16, 8), .32)
+        J._fill(dst, jr(x1) - 2, jr(y1) + 1, 5, 1, (168, 212, 240))
+    n = max(16, math.ceil(math.hypot(x1 - x0, y1 - y0) / 1.5))
+    for i in range(n):
+        u = ((i / n) + t * 2.2) % 1
+        if not lo <= u <= hi:
+            continue
+        x, y = x0 + (x1 - x0) * math.sqrt(u), y0 + (y1 - y0) * u * u
+        hh = max(1, min(3, jr(y1) - jr(y)))
+        J._fill(dst, jr(x), jr(y), 2, hh, (230, 244, 255) if (i + int(math.floor(t * 13.3))) % 4 == 0 else (122, 184, 224))
+        if hh > 1:
+            J._fill(dst, jr(x) + 1, jr(y) + 1, 1, hh - 1, (74, 134, 184))
 
 
 def on(ground, a):
