@@ -919,3 +919,14 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   106. NOBODY TELEPORTS: whoever changes place walks there, through doors, at a walking pace, with feet that hold the ground; nobody appears, vanishes, slides or
       jumps in sight, in play or in a scene.
   107. THE MALE PLAYER is drawn like the female one (body, hair, clothes, tools) and goes into a playable version; he no longer waits for the end of the wardrobe.
+  108. OLD ART IS REPLACED BY WHOEVER OWNS ITS KIND: buildings from outside and street and farm props (one artist), every tree, bush, crop and rock (one), every room
+      from inside, the cabin first (one), people, portraits, animals and tools as before. The standard for rooms is Greyfield's dormitory.
+  109. A HOUSE OR ROOM STAYS ONLY IF THE NEW STORY USES IT: somebody lives there, or a scene or errand goes there. The rest come out and the ground becomes a garden,
+      an orchard or a view (docs/WHO_LIVES_WHERE.md).
+  110. THE FAIR GETS THREE SMALL REAL GAMES (ring toss, stones at tin crows, the bell) and every shop gets one new screen; the old festival booths, the old dance
+      rhythm game and the old shop screens don't come back. Children are never on the dance's partner list.
+  111. THE "CHOOSE A PROFESSION, IT'S FOR GOOD" PANEL is out of the rebuild: it stopped the player on the morning of day 16.
+  112. HER SIDE WALK LACKS ITS PASSING POSE (the back foot goes by the standing leg), so she hops a little; it is put right in her own legs first, and the
+      townswomen and the male player take it from there.
+  113. A PORTRAIT WEARS WHAT ITS PERSON WEARS IN THAT SCENE (mourning clothes at the funeral). Clothes are their own layer; face, hair and pose stay.
+  114. TUCK'S FRONT, TROT AND GROWL are drawn afresh: his critics put him level with today's only, because the poses themselves were still the old ones.
