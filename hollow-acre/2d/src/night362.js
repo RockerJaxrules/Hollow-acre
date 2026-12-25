@@ -129,7 +129,8 @@ function nightLantern(lp,a,fk,DK,o){if(!(a>0))return;const k=a*DK;o=o||{};const 
   for(const [q,ax,az,bx,bz,mx,mz,d] of low){const len=Math.min(3.2,.8+d*.55),ux=(mx-lx)/d,uz=(mz-lz)/d;const gr=g.createLinearGradient(sx(mx),sz(mz),sx(mx+ux*len),sz(mz+uz*len));const al=q.t==='s'?.5:q.t==='c'?.62:.72;
     gr.addColorStop(0,`rgba(0,0,0,${al})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();nightQuad(g,lx,lz,ax,az,bx,bz,len);g.fill();}
   // the faces turned toward you keep their light (a house's front wall); a house you stand behind shows you its dark side
-  if(restore.length||cutBox.length){const box=q=>{const m=q.m,X=sx(q.o.x),Y=sz(q.o.z),ax=q.o.flip?m.fw-m.ax:m.ax;return [Math.round(X-ax),Math.round(Y-m.ay),m.fw,Math.max(0,Math.round(m.ay)+2)];};
+  if(NIGHT.keep){if(long.length)NIGHT.keep(g,long,lz,draw,x0,y0,x1,y1);}   /* (the new valley: by each house's own outline, not the square of its picture) */
+  else if(restore.length||cutBox.length){const box=q=>{const m=q.m,X=sx(q.o.x),Y=sz(q.o.z),ax=q.o.flip?m.fw-m.ax:m.ax;return [Math.round(X-ax),Math.round(Y-m.ay),m.fw,Math.max(0,Math.round(m.ay)+2)];};
     if(cutBox.length){g.fillStyle='rgba(0,0,0,.8)';for(const q of cutBox){const b=box(q);g.fillRect(b[0],b[1],b[2],b[3]);}}
     if(restore.length){g.save();g.beginPath();for(const q of restore){const b=box(q);g.rect(b[0],b[1],b[2],b[3]);}g.clip();g.globalCompositeOperation='source-over';g.clearRect(x0,y0,x1-x0,y1-y0);draw(g);g.restore();}}
   g.globalCompositeOperation='source-over';

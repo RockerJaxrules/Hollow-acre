@@ -55,7 +55,9 @@ function t3Plan(){const FL=t3Pl('56,140 100,96 170,84 214,98 236,120 290,126 350
     ['rail','30,120 80,60 160,40 230,30 300,20 380,22 450,30 520,40 575,80 586,160 584,260 586,360 588,460 582,560 540,618 460,626 380,622 300,628 210,624 120,620 50,590 16,500 12,420 14,330 12,240 16,170 30,120'],['rail','588,560 600,580'],
     // the farm's own: the yard to the field, the hen barn and the shed
     ['lane','380,170 366,176 350,172 340,164 337,159'],['path','340,164 326,152 314,142'],['path','130,200 146,184 168,170 192,158 204,146'],['path','340,398 350,394 362,390'],['path','240,520 222,530 206,538 199,545'],['lane','530.4,308.4 534,310.6 540,310.4'],['path','180,350 172,342 170,336'],
-    ['path','277,301.6 268,297.4 262,291 256,288'],['path','284,301 296,299']].map(q=>[q[0],Q(q[1])]);
+    ['path','277,301.6 268,297.4 262,291 256,288'],['path','284,301 296,299'],
+    // two planks over the stream at the corn's edge, where the walk of the bounds goes along the hooks
+    ['path','326.5,280 327.5,276 327.5,271 327,267']].map(q=>[q[0],Q(q[1])]);
   return {FL,LV,RV:Q(RV),ST:ST.map(Q),LK,IS,DI,WD,RD};}
 // ---------------------------------------------------------------- the grid
 const t3G=p=>p.map(q=>[q[0]+T3.X,q[1]+T3.Z]);   // the plan's paces to the game's
@@ -225,15 +227,19 @@ function t3Relief(D,x0,z0,N,wm){let lo=9,hi=-9;for(let z=z0-6;z<=z0+N+2;z++)for(
     for(let v=0;v<32;v++){const py=j*32+v;if(py>=H)break;for(let u=0;u<32;u++){const px=i*32+u+4;if(px<0||px>=W)continue;if(same){L[py*W+px]=a;continue;}
         const fu=(u+.5)/32,fv=(v+.5)/32,nz=(jnoise(x*32+u+411,z*32+v+77)-.5)*.3;let r=lo;for(let k=lo+1;k<=hi;k++){const m=(a>=k)*(1-fu)*(1-fv)+(b>=k)*fu*(1-fv)+(c>=k)*(1-fu)*fv+(d>=k)*fu*fv+nz;if(m>=.5)r=k;}L[py*W+px]=r;}}}
   const P1=(px,py,r,g,b)=>{const o=(py*CH+px)*4;D[o]=r;D[o+1]=g;D[o+2]=b;},mul=(px,py,k)=>{const o=(py*CH+px)*4;D[o]*=k;D[o+1]*=k;D[o+2]*=k;};
-  for(let px=0;px<CH;px++){const X=px+4;let face=0,len=0,top=0,sft=0,way=0,stp=0,rk=null,fall=0;
+  for(let px=0;px<CH;px++){const X=px+4;let face=0,len=0,top=0,sft=0,ear=0,way=0,stp=0,rk=null,fall=0;
     for(let py=1;py<H;py++){const a=L[(py-1)*W+X],b=L[py*W+X],sy=py-UP;
       if(b>a){face=0;if(sy>=0&&sy<CH){const wx=x0+px/32,wz=z0+sy/32;if(!t3At(T3.can,wx,wz,0)&&!t3Soft(wx,wz)){mul(px,sy,.55);if(sy+1<CH)mul(px,sy+1,1.16);}else mul(px,sy,.86);}}
-      if(b<a){const wx=x0+px/32,wz=Z0+py/32;sft=t3Soft(wx,wz-.5)?1:0;const w=t3Way(wx,wz),cn_=t3At(T3.can,wx,wz,0)||t3At(T3.can,wx,wz+1,0);way=cn_?(w===8||t3Way(wx,wz+1)===8||t3Way(wx-1,wz)===8||t3Way(wx+1,wz)===8||t3Way(wx,wz-1)===8?2:1):0;len=Math.round((a-b)*(sft?.62:T3.FACE)*32);face=len;top=py;stp=0;rk=T3ROCK[t3Dist(wx,wz-1)]||[1,1,1];fall=t3At(T3.wat,wx,wz-1,0)&&t3At(T3.wat,wx,wz+len/32+.4,0)?1:0;}
+      if(b<a){const wx=x0+px/32,wz=Z0+py/32;sft=t3Soft(wx,wz-.5)?1:0;
+        // (the edge wanders about the middle between two rows of paces: look up the row above it and the row below, or the answer flips from one column to the next)
+        const zu=wz-.5,zd=wz+.5,st8=(x,z)=>t3Way(x,z)===8,cn_=t3At(T3.can,wx,zu,0)||t3At(T3.can,wx,zd,0);way=cn_?(st8(wx,zu)||st8(wx,zd)||st8(wx,zd+1)||st8(wx,zu-1)||st8(wx-1,zu)||st8(wx+1,zu)||st8(wx-1,zd)||st8(wx+1,zd)?2:1):0;
+        // a turf bank: grass, with a stretch of bare earth here and there that thins out at both its ends, and none where a way goes over it
+        if(sft&&way<2){way=0;const wy=t3Way(wx,zu)||t3Way(wx,zd)||t3Way(wx-1,zd)||t3Way(wx+1,zd);ear=wy?0:clamp((fbm(wx*.23+a*9.1+5,a*3.7+Math.floor(zu/9))-.53)*9,0,1);}len=Math.round((a-b)*(sft?.62:T3.FACE)*32);face=len;top=py;stp=0;rk=T3ROCK[t3Dist(wx,wz-1)]||[1,1,1];fall=t3At(T3.wat,wx,wz-1,0)&&t3At(T3.wat,wx,wz+len/32+.4,0)?1:0;}
       if(face>0){const k=py-top;face--;if(sy>=0&&sy<CH){const wx=x0*32+px,sc=((wx%64)+64)%64;
           if(fall){const u=hash(wx>>1,3),v=hash(wx>>1,(py-(u*40|0))>>3),q=k<3?1.5:k>len-9?1.25+hash(wx,py)*.4:.72+u*.34+(v>.7?.34:0);P1(px,sy,Math.min(255,104*q),Math.min(255,158*q),Math.min(255,196*q));wm[sy*CH+px]=0;}
           else if(way===2){const t=(((z0*32+sy)%7)+7)%7,c=t<4?[150,142,132]:t===4?[112,104,98]:[62,56,58],n=.9+hash(wx>>2,py>>1)*.16;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);wm[sy*CH+px]=0;}
           else if(way===1){mul(px,sy,.8+.2*k/len);}
-          else if(sft){const j=hash(wx>>1,7)*4;if(k<3+j){mul(px,sy,.9);}else{const q=k/len,c=q<.35?[126,98,54]:q<.7?[98,72,42]:[70,50,34],n=.86+hash(wx>>1,py>>1)*.26;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);if(hash(wx,py>>2)>.86)P1(px,sy,150,128,66);}}
+          else if(sft){const j=hash(wx>>1,7)*4;if(k<3+j||k>3+j+(len-3-j)*ear){mul(px,sy,.8+.2*k/len);}else{const q=k/len,c=q<.35?[126,98,54]:q<.7?[98,72,42]:[70,50,34],n=.86+hash(wx>>1,py>>1)*.26;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);if(hash(wx,py>>2)>.86)P1(px,sy,150,128,66);}}
           else{let row=k<8?k:(face<52?60-1-face:8+((k-8)%36));row=Math.max(0,Math.min(59,row));const o=(row*64+sc)*4,lip=k<8;if(C[o+3]>40){const q=lip?[1,1,1]:rk;if(lip&&C[o+1]>C[o]+4&&T3N.ok&&T3N.at(wx/32,z0+sy/32)>.5){const l=(C[o]+C[o+1]*2+C[o+2])/4/104,g=T3N.G;P1(px,sy,Math.min(158,g[0]*l),Math.min(162,g[1]*l),Math.min(92,g[2]*l));wm[sy*CH+px]=0;continue;}P1(px,sy,Math.min(255,C[o]*q[0]),Math.min(255,C[o+1]*q[1]),Math.min(255,C[o+2]*q[2]));wm[sy*CH+px]=0;}}}
         if(face===0)stp=way===1||sft?3:9;}
       else if(stp>0){if(sy>=0&&sy<CH)mul(px,sy,1-.05*stp);stp--;}}}

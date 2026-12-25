@@ -355,6 +355,223 @@ def clock(d):
     Image.fromarray(o).save(os.path.join(d, 'clock.png'), optimize=True)
 
 
+F35 = {'L': 'x..x..x..x..xxx', 'O': 'xxxx.xx.xx.xxxx', 'W': 'x.xx.xx.xxxxx.x', 'E': 'xxxx..xx.x..xxx', 'R': 'xx.x.xxx.x.xx.x', 'M': 'x.xxxxxxxx.xx.x', 'A': '.x.x.xxxxx.xx.x', 'D': 'xx.x.xx.xx.xxx.',
+       'I': 'xxx.x..x..x.xxx', 'V': 'x.xx.xx.xx.x.x.', 'S': '.xxx...x...xxx.', 'B': 'xx.x.xxx.x.xxx.', 'C': '.xxx..x..x...xx', 'K': 'x.xx.xxx.x.xx.x', ' ': '.' * 15}
+
+
+def word(o, t, x, y, c):
+    for ch in t:
+        for i, q in enumerate(F35[ch]):
+            if q == 'x':
+                o[y + i // 3, x + i % 3] = (*c, 255)
+        x += 4
+
+
+def wet(c, y, seed, depth=5):
+    """cut a thing off at the waterline: its last rows go dark and green, and a broken line of light lies round its foot"""
+    rng = np.random.default_rng(seed)
+    c = c[:y].copy()
+    h, w = c.shape[:2]
+    for k in range(depth):
+        r = h - 1 - k
+        m = c[r, :, 3] > 200
+        q = .5 + .1 * k
+        c[r, m, :3] = (c[r, m, :3] * q + np.array([22, 40, 34]) * (1 - q)).astype(np.uint8)
+    out = np.zeros((h + 4, w + 8, 4), np.uint8)
+    out[:h, 4:4 + w] = c
+    xs = np.where(c[h - 1, :, 3] > 200)[0]
+    if len(xs):
+        a, b = xs.min() + 1, xs.max() + 7
+        x = a
+        while x < b:
+            n = int(rng.integers(3, 9))
+            out[h + int(rng.integers(0, 2)), x:min(b, x + n)] = (120, 158, 176, 190)
+            x += n + int(rng.integers(2, 7))
+        for x in range(a + 3, b - 3, 7):
+            out[h + 2, x:x + int(rng.integers(2, 5))] = (70, 104, 130, 150)
+    return out
+
+
+def drowned(d):
+    """Lower Marrow: what stands out of Black Lake once two feet of it are let go, and the spire that always did; the sign, the weathercock; the sluice's wheel; the dam with this story's words; Nan's rail"""
+    save = lambda o, n: (Image.fromarray(o).save(os.path.join(d, n + '.png'), optimize=True), print(n, o.shape[1], o.shape[0]))
+    st = lpc(d, 'rg_steeple')
+    st[:30][(st[:30, :, 0] > 150) & (st[:30, :, 2] < 120) & (st[:30, :, 3] > 0)] = 0            # no cross: a ball, polished on one side
+    ys, xs = np.where(st[..., 3] > 200)
+    tx, ty = int(round(xs[ys == ys.min()].mean())), ys.min()
+    for y in range(-5, 5):
+        for x in range(-4, 5):
+            r = np.hypot(x, y)
+            if r < 4.4:
+                st[ty - 3 + y, tx + x] = (*((38, 28, 30) if r > 3.5 else (244, 222, 150) if x < -1 and y < 1 else (196, 152, 74) if x < 1 else (126, 92, 52)), 255)
+    top = ty - 9
+    save(wet(st[top:], ty + 58 - top, 1), 'spire_high')
+    save(wet(st[top:], ty + 84 - top, 2), 'spire_low')
+    rf = lpc(d, 'rg_roofpeak')
+    R = rf.astype(float)
+    red = (R[..., 0] > R[..., 2] * 1.35) & (R[..., 3] > 0)
+    red = red & (np.arange(rf.shape[1])[None] > 60)
+    bare = rf.copy()
+    bare[red | ((np.arange(rf.shape[1])[None] > 68) & (np.arange(rf.shape[1])[None] < 86) & (np.arange(rf.shape[0])[:, None] < 22))] = 0
+    ys, xs = np.where(bare[..., 3] > 200)
+    seen, todo = np.zeros(bare.shape[:2], bool), [(int(np.median(ys)), int(np.median(xs)))]           # only the roof itself: no crumbs of the chimney
+    while todo:
+        y, x = todo.pop()
+        if 0 <= y < seen.shape[0] and 0 <= x < seen.shape[1] and not seen[y, x] and bare[y, x, 3] > 0:
+            seen[y, x] = True
+            todo += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+    for x in range(66, 92):                                                                          # (and nothing standing over its slope)
+        c = np.where(seen[:, x])[0]
+        t = int(round(np.interp(x, (54, 108), (np.where(seen[:, 54])[0].min(), np.where(seen[:, 108])[0].min())))) if len(c) else 0
+        seen[:max(0, t - 1), x] = False
+    bare[~seen] = 0
+    y1 = int(np.percentile(ys, 86))
+
+    def tint(c, m, lo=0):
+        q = c.astype(float)
+        q[..., :3] = np.clip(q[..., :3] * np.array(m) + lo, 0, 255)
+        return q.astype(np.uint8)
+    hole = bare.copy()                                                                             # the church's ridge: a hole in its slates as big as a door
+    for y in range(18, 34):
+        for x in range(40, 56):
+            if abs(x - 48) + abs(y - 26) * .7 < 9 + ((x * 7 + y * 5) % 3) and hole[y, x, 3] > 200:
+                e = abs(x - 48) + abs(y - 26) * .7 > 7
+                hole[y, x] = (58, 48, 46, 255) if e else (12, 14, 22, 255)
+    save(wet(hole, y1, 3), 'roof_church')
+    save(wet(tint(rf, [1.28, .98, .8])[:, 8:], y1 - 3, 4), 'roof_mill')
+    save(wet(tint(bare, [1.5, .92, .74])[:, ::-1][:, 14:104], y1 - 5, 5), 'roof_baker')
+    save(wet(tint(bare, [.98, 1.06, .92]), y1 + 1, 6), 'roof_inn')
+    ch = lpc(d, 'rg_chimney')
+    ys, xs = np.where(ch[..., 3] > 200)
+    save(wet(ch[ys.min():], 46, 7), 'stack_a')
+    save(wet(tint(ch[ys.min():, ::-1], [.92, .96, 1.04]), 33, 8), 'stack_b')
+    # the lych-gate: a little roof of its own on two posts
+    g = np.zeros((40, 56, 4), np.uint8)
+    for x in (10, 11, 12, 13, 42, 43, 44, 45):
+        g[18:40, x] = (*(int(v) for v in WOOD[1 if x in (10, 13, 42, 45) else 3]), 255)
+    for y in range(20):
+        a, b = 27 - int(y * 1.3), 28 + int(y * 1.3)
+        a, b = max(1, a), min(54, b)
+        for x in range(a, b + 1):
+            e = x in (a, b) or y in (0, 19)
+            v = .8 + .22 * ((x // 5 + y // 4) % 2) + (.1 if x < 28 else -.12) - (.18 if y % 4 == 3 else 0)
+            g[y, x] = (24, 20, 28, 255) if e else (int(94 * v), int(100 * v), int(112 * v), 255)
+    save(wet(g, 34, 9), 'roof_gate')
+    # LOWER MARROW · DRIVE SLOW, straight up out of the lake, with weed on it
+    o = np.zeros((58, 62, 4), np.uint8)
+    for x in (28, 29, 30, 31):
+        o[22:54, x] = (*(int(v) for v in WOOD[0 if x in (28, 31) else 3]), 255)
+    o[2:26, 3:59] = (28, 22, 26, 255)
+    o[3:25, 4:58] = (214, 208, 188, 255)
+    o[23:25, 4:58] = (168, 158, 138, 255)
+    o[4, 5:57] = (236, 230, 212, 255)
+    word(o, 'LOWER MARROW', 7, 7, (38, 30, 34))
+    word(o, 'DRIVE SLOW', 11, 15, (38, 30, 34))
+    rng = np.random.default_rng(10)
+    for x in list(range(5, 24, 2)) + [40, 47, 48, 52, 55]:
+        n = int(rng.integers(2, 11))
+        o[24:24 + n, x] = (52, 84, 52, 255) if x % 4 else (74, 108, 62, 255)
+    for x, y in ((6, 20), (7, 21), (8, 21), (9, 22), (12, 22), (52, 21), (53, 22), (50, 22), (56, 19), (56, 20), (56, 21)):
+        o[y, x] = (88, 118, 70, 255)
+    save(wet(o, 52, 11), 'sign_lower')
+    # a weathercock, on what was a barn
+    w = np.zeros((46, 34, 4), np.uint8)
+    w[14:46, 16:18] = (44, 38, 44, 255)
+    w[14:46, 16] = (92, 84, 88, 255)
+    w[24, 6:28] = (44, 38, 44, 255)
+    for x in (6, 27):
+        w[22:27, x] = (44, 38, 44, 255)
+    cock = ['..........xx....', 'x........xxxx...', 'xx......xxxxxx..', 'xxx....xxxx.....', 'xxxx..xxxxx.....', '.xxxxxxxxxx.....', '..xxxxxxxxx.....', '...xxxxxxx......', '.....xxxx.......', '......xx........', '......xx........']
+    for j, r in enumerate(cock):
+        for i, q in enumerate(r):
+            if q == 'x':
+                w[4 + j, 9 + i] = (150, 104, 58, 255) if j < 3 or (i + j) % 5 == 0 else (104, 70, 46, 255)
+    save(wet(w, 42, 12), 'weathercock')
+    # the sluice's wheel on its post, and the same wheel turned
+    for n, t0 in (('a', 0.), ('b', .39)):
+        o = np.zeros((44, 34, 4), np.uint8)
+        o[18:42, 14:20] = (30, 26, 32, 255)
+        o[18:41, 15:19] = (92, 88, 92, 255)
+        o[18:41, 15] = (128, 122, 122, 255)
+        o[38:42, 11:23] = (30, 26, 32, 255)
+        o[39:41, 12:22] = (104, 98, 100, 255)
+        for y in range(0, 32):
+            for x in range(1, 33):
+                r, a = np.hypot(x - 16.5, y - 15.5), np.arctan2(y - 15.5, x - 16.5) - t0
+                sp = abs((a / (np.pi / 3) + .5) % 1 - .5) * np.pi / 3 * r < 1.25
+                if 11.2 <= r <= 15.2 or r < 3.4 or (r < 12 and sp):
+                    e = r > 14.4 or 11.2 <= r < 12 and not sp or 2.8 < r < 3.4 and not sp
+                    l = (x + y) < 30
+                    o[y, x] = (30, 24, 28, 255) if e else ((176, 74, 54, 255) if l else (124, 48, 42, 255))
+        save(o, 'sluice_' + n)
+    # ten small stones in a row, one hand's work, each worn its own way
+    for n in range(10):
+        rng = np.random.default_rng(40 + n)
+        o = np.zeros((26, 20, 4), np.uint8)
+        hh, lean = 18 + int(rng.integers(0, 4)), (-1, 0, 0, 1)[int(rng.integers(0, 4))]
+        for y in range(hh):
+            hw = 6 if y > 2 else (3, 5, 6)[y]
+            sh = lean * (hh - y) // 9
+            for x in range(-hw - 1, hw + 2):
+                X, Y = 10 + x + sh, 24 - hh + y
+                e = abs(x) > hw or y == 0
+                v = 1.12 if x < -hw + 2 or y < 2 else .78 if x > hw - 2 else 1 - .02 * y
+                v += (rng.random() - .5) * .08
+                o[Y, X] = (26, 24, 30, 255) if e else tuple(int(np.clip(c * v, 0, 255)) for c in (122, 122, 120)) + (255,)
+        for y in range(3):                                                                         # a name, too worn to read from here
+            for x in range(-3, 4 - (y * n) % 3):
+                if (x * 5 + y * 3 + n) % 4:
+                    o[24 - hh + 5 + y * 3, 10 + x + lean * (hh - 5 - y * 3) // 9, :3] = (84, 82, 84)
+        for _ in range(9 + n % 4):
+            x, y = int(rng.integers(4, 17)), int(rng.integers(24 - hh // 2, 24))
+            if o[y, x, 3] > 0 and o[y, x, 0] > 60:
+                o[y, x, :3] = (74, 92, 58) if rng.random() < .6 else (100, 112, 72)
+        o[23, 2:18][o[23, 2:18, 3] == 0] = (40, 48, 30, 150)
+        for x in range(2, 18, 1):
+            if rng.random() < .6:
+                t = int(rng.integers(1, 5))
+                o[25 - t:25, x] = (74, 86, 44, 255) if x % 3 else (112, 112, 56, 255)
+        save(o, 'old_%d' % (n + 1))
+    # Nan's rail by the boathouse door: a place for forty floats, thirty-nine hung on it, one bare nail
+    o = np.zeros((44, 86, 4), np.uint8)
+    for x in (2, 3, 4, 81, 82, 83):
+        o[2:44, x] = (*(int(v) for v in WOOD[0 if x in (2, 4, 81, 83) else 3]), 255)
+    rng = np.random.default_rng(13)
+    k = 0
+    for r in range(4):
+        y = 3 + r * 9
+        o[y:y + 3, 1:85] = (*(int(v) for v in WOOD[0]), 255)
+        o[y:y + 2, 2:84] = (*(int(v) for v in WOOD[4]), 255)
+        o[y + 1, 2:84] = (*(int(v) for v in WOOD[3]), 255)
+        for i in range(10):
+            x = 6 + i * 7 + int(i > 4) * 2
+            o[y, x + 2] = (176, 170, 168, 255)
+            k += 1
+            if k == 27:
+                o[y + 1, x + 2] = (206, 200, 196, 255)
+                continue
+            c = [(186, 70, 52), (212, 190, 150), (196, 152, 98), (170, 58, 46), (222, 206, 172)][int(rng.integers(0, 5))]
+            for v in range(5):
+                for u in range(5):
+                    if (u in (0, 4)) and (v in (0, 4)):
+                        continue
+                    q = 1.1 if u + v < 3 else .72 if u + v > 5 else .95
+                    o[y + 2 + v, x + u] = (*(int(min(255, z * q)) for z in c), 255)
+            if k % 3:
+                o[y + 4, x + 1:x + 4] = (232, 222, 200, 255) if c[0] < 200 and c[1] < 90 else (176, 66, 50, 255)
+    save(o, 'float_rail')
+    # the dam: its plate has this story's name, and the other story's years are off the wall
+    a = lpc(d, 'rg_dam')
+    for y in (75, 91, 107, 123, 139):
+        a[y - 5:y + 4, 396:450] = a[y + 4:y + 13, 396:450].copy()
+    a[52:69, 119:213] = (30, 22, 26, 255)
+    a[53:68, 120:212] = (176, 124, 62, 255)
+    a[53, 120:212] = (222, 178, 104, 255)
+    a[66:68, 120:212] = (132, 88, 46, 255)
+    word(a, 'BLACK LAKE RESERVOIR', 126, 58, (44, 28, 26))
+    save(a, 'dam')
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
     posts(out)
@@ -367,3 +584,4 @@ if __name__ == '__main__':
     coat(out)
     leaf(out)
     clock(out)
+    drowned(out)

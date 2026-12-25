@@ -19,13 +19,15 @@ const val3Ring=(cx,cz,rx,rz,n,a0,a1)=>{const o=[];for(let i=0;i<n;i++){const a=a
 const val3Named=(pre,L)=>Object.fromEntries(L.map((p,i)=>[pre+(i+1),p]));
 // the churchyard's plan, its artist's own (churchyard.json, `place`): paces from the grave's middle, x to the right and z toward the camera. The funeral scene counts from it too
 const V3CY={g:[178.4,-42.2],door:[-13.438,-.75],wall:-4.625,wall0:-7.25,run:'c a b broken c a d a b'.split(' '),gap:[-.5,.375],fence:4.688,left:-15.75,right:9.688,away:4.562,gate:1.312,
-  stones:[['stone_slab_c',-3.562,-3.188],['stone_cross_a',-2,-3.25],['stone_slab_a',2.438,-3.375],['stone_block_b',6.25,-3.375],['cross_wood_a',7.812,-3.188],['stone_slab_b',9.188,-3.25],['stone_block_a',-5.312,1.312],['cross_wood_b',-3.375,1.562],['stone_slab_a',-7.25,1.125],['stone_cross_b',4.5,1.312],
-    ['stone_slab_c',6.438,1.312],['stone_block_a',8.375,1.125],['cross_wood_a',5.688,3.625],['stone_slab_b',7.625,3.438],['stone_slab_a',-5.312,4.125],['stone_block_b',-8.125,4.188],['stone_slab_c',-10.5,4.062]],
+  stones:[['stone_slab_c',-3.562,-3.188],['stone_cross_a',-2,-3.25],['stone_slab_a',2.438,-3.375],['stone_block_a',-5.312,1.312],['cross_wood_b',-3.375,1.562],['stone_slab_a',-7.25,1.125],['stone_cross_b',4.5,1.312],
+    ['stone_slab_c',6.438,1.312],['stone_block_a',8.375,1.125],['cross_wood_a',5.688,3.625],['stone_slab_b',7.625,3.438],['stone_slab_a',-5.312,4.125],['stone_block_b',-8.125,4.188],['cross_wood_a',9.25,3.55],['stone_slab_c',-10.5,4.062]],
+  // ten small stones in one row in the back corner, where nobody cuts the grass and no birds come
+  old:Array.from({length:10},(_,i)=>[+(4+i*.57).toFixed(3),+(-3.3+((i*7)%3-1)*.05).toFixed(3)]),
   heap:[5.125,-1.438],tree:[3.688,-5.438],bench:[-9.812,.812],lamps:[[-2.312,5.75],[2.312,5.75],[-2.5,-.688]],crows:[-4.312,-3.25,-2.375,-1.75,1.125,1.75,2.5,5.125,5.938,6.75,8.562],trail:[[-.062,-4.938],[0,-4],[-.562,-3.062],[-.688,-2.188],[-.25,-1.375]],
   num:{a:[27,26],b:[13,27],c:[39,26],d:[23,27],broken:[8,26]},ahead:[[-32.8,-8.2],[-30.3,-7.9]]};
 const v3Cy=(x,z)=>[+(V3CY.g[0]+x).toFixed(3),+(V3CY.g[1]+z).toFixed(3)];
 // somewhere to stand near a wished-for spot: clear of the stones, the lamps, the heap and the church
-const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return Math.abs(X)<1.35&&Math.abs(Z)<1.75||Math.abs(X-C.heap[0])<2&&Z>C.heap[1]-.95&&Z<C.heap[1]+.5||Z<C.wall+.6||X<-4.3&&Z<-.3||C.stones.some(([n,a,b])=>Math.hypot(X-a,(Z-b)*1.2)<(/block/.test(n)?1.1:.8))||C.lamps.some(([a,b])=>Math.hypot(X-a,Z-b)<.6);};
+const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return Math.abs(X)<1.35&&Math.abs(Z)<1.75||Math.abs(X-C.heap[0])<2&&Z>C.heap[1]-.95&&Z<C.heap[1]+.5||Z<C.wall+.6||X<-4.3&&Z<-.3||X>3.6&&Z<-2.5||C.stones.some(([n,a,b])=>Math.hypot(X-a,(Z-b)*1.2)<(/block/.test(n)?1.1:.8))||C.lamps.some(([a,b])=>Math.hypot(X-a,Z-b)<.6);};
   for(let r=0;r<4;r+=.2)for(let k=0;k<(r?16:1);k++){const a=k/16*6.283,x=q[0]+Math.cos(a)*r,z=q[1]+Math.sin(a)*r;if(!bad(x,z)&&!v3CyStand.had.some(p=>Math.hypot(p[0]-x,p[1]-z)<.72)){const o=[+x.toFixed(2),+z.toFixed(2)];v3CyStand.had.push(o);return o;}}return q;};v3CyStand.had=[];
 { // ---- the first evening's places (positions in paces; +z is toward the camera)
   const G=V3CY.g;   // the grave: its middle
@@ -33,10 +35,10 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   const near=val3Ring(G[0],G[1]+.2,3.1,2.1,11,Math.PI*.86,Math.PI*2.14),far=val3Ring(G[0],G[1]+.1,4.9,3.5,14,Math.PI*.9,Math.PI*2.1);
   v3Marks('churchyard',Object.assign({view:[178.4,-42.6],plan:G,grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:G,gate:[178.4,-36.7],in:[178.4,-38.6],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-44.1],hollis:[180.6,-43.2],caitlyn:[181.2,-40.1],everett:[180.2,-39.4],bearer1:[176.62,-42.6],bearer2:[180.2,-42.2],shed:[192.6,-40.8],heap:v3Cy(...V3CY.heap),
       dug1:v3Cy(V3CY.ahead[0][0],V3CY.ahead[0][1]+1.7),dug2:v3Cy(V3CY.ahead[1][0],V3CY.ahead[1][1]+1.7)},
-    val3Named('stand',near.concat(far).map(v3CyStand)),val3Named('crow',V3CY.crows.map(x=>v3Cy(x,V3CY.wall))),
+    val3Named('stand',near.concat(far).map(v3CyStand)),val3Named('crow',V3CY.crows.map(x=>v3Cy(x,V3CY.wall))),val3Named('old',V3CY.old.map(([x])=>v3Cy(x,-2.55))),
     val3Named('wall',V3CY.run.map((k,i)=>v3Cy(Math.min(9.2,V3CY.wall0+i*2+(V3CY.num[k][0]+6)/32),V3CY.wall+.5)))));   // wall1 to wall9: under each length's numbered stone
   {const d=v3Cy(...V3CY.door);v3Marks('church',{door:[d[0],d[1]+.5],step:[d[0],d[1]+1.4],stair_top:[152,-29.6],stair_foot:[151,-19.6],view:[d[0]-1,-43.6]});}
-  v3Marks('parsonage',{door:[142,-30.9],step:[142,-30.2],view:[142,-32]});
+  v3Marks('parsonage',{door:[142,-30.6],step:[142,-29.7],view:[142,-32],porch:[143.3,-30.72],plate:[142.2,-29.7]});
   v3Marks('coyle_store',{plan:[116,20.6],door:[116,19.95],step:[116,21.4],porch1:[115.1,19.9],porch2:[119.85,20.1],light:[115.03,19.7],truck:[122.6,23],view:[116,21.4],back:[116,15.4],
     get in_door(){const R=ROOMS.store;return R?[R.ox+(R.door||R.w/2||6.5),R.oz+(R.d||8)-.7]:null;},get in_counter(){return val3Furn('store',/counter/);},get in_till(){return val3Furn('store',/counter/,0,-.9);},
     get in_view(){const R=ROOMS.store;return R?[R.ox+(R.w||13)/2,R.oz+(R.d||8)/2]:null;},get in_window(){const R=ROOMS.store;return R?[R.ox+(R.w||13)*.5,R.oz+.9]:null;},get in_board(){const R=ROOMS.store;return R?[R.ox+(R.door||6.5)+2,R.oz+(R.d||8)-1]:null;}});
@@ -52,7 +54,7 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   v3Marks('bounds_path',{stone1:[10,-8],stone2:[13.7,-6.4],stone3:[16,-2.4],stone4:[13.7,1.6],stone5:[8,3.2],stone6:[2.3,1.6],stone7:[0,-2.4],stone8:[2.3,-6.4],view:[8,-2.4]});
   // the rest of the town and beyond: a door and a step at least, so a scene or an errand can always find its feet
   v3Marks('agnes_house',{plan:[104,20.6],door:[104,19.98],step:[104,21.4],porch:[103,21.7],light:[105.6,20.9],boards:[105.4,20.02],chair:[106.45,19.95],porch_lamp:[105.75,20,66],porch_stand:[105.75,20.02],rail:[105.75,21.1]});v3Marks('post',{door:[128,21],step:[128,21.7]});v3Marks('sheriff',{door:[138,21],step:[138,21.7]});
-  v3Marks('garage',{door:[90,31],step:[91.4,31.5],pump:[96.7,31.5],truck:[84,31.9]});v3Marks('feed',{door:[184,21],step:[184,21.7],pen:[190.4,18],cart:[188.4,21.5],dogbed:[186.2,21.5]});v3Marks('forge',{door:[122,43],step:[122,43.8],anvil:[125.8,44.2]});
+  v3Marks('garage',{door:[90,31],step:[91.4,31.5],pump:[96.7,31.5],truck:[84,31.9]});v3Marks('feed',{door:[184,21],step:[184,21.7],pen:[190.4,18],cart:[188.4,21.5],dogbed:[186.2,21.5]});v3Marks('forge',{door:[122,43],step:[122,43.8],hearth:[122.2,42.6],anvil:[125.8,45],anvil_foot:[125.81,44.19]});
   v3Marks('school',{door:[178,53],step:[178,53.8]});v3Marks('nell_yard',{door:[164,65],step:[164,65.8],lumber:[159,65.4]});v3Marks('route9_w',{sign:[-253.4,11],road:[-252,15.4],loop:[-258,18.6],view:[-250,14.4]});v3Marks('pine_rest',{door:[-182,31],step:[-182,31.7],sign:[-168.8,33.4],lot:[-180,33.4],truck:[-179.4,34.4],road:[-180,37],view:[-178,33.6]});
   v3Marks('bridge',{west:[203.4,32.6],east:[222.6,35.4],mid:[213,34],last:[213,34],far1:[223.4,34.4],far2:[224.4,35.6],far3:[223.6,36.8],nell:[202.4,31.6],lumber:[199.6,29.6],view:[213,34]});
   v3Marks('wickham',{inn:[230,31],inn_step:[230,31.7],inn_garden:[225.4,27],surgery:[241,31],surgery_step:[241,31.7],chapel:[238,11],chapel_step:[238,11.8],bell:[230.6,12],board:[243.6,11.9],ferry:[219.6,45.4],last_lamp:[219,41.2],print:[257.4,31.7],step:[250,51.7],table:[252.6,52],stand1:[234,37],stand2:[236.8,38],stand3:[240,37.4],stand4:[243,38.4],stand5:[232,36],view:[236,36]});
@@ -75,7 +77,7 @@ const V3MOVE=[[0,-9.4,0,-9.4,3.4],[28,-9.6,116,20.6,5.4],[38,-9.2,128,20.6,3.2],
   [-138,-16.6,-182,30.6,5.4],[-205,52.6,258,-7.4,6.6],[-200.25,193.4,234,-87.4,2.6],[168,-138.6,218,-169.4,2.8]];
 // the buildings: [sprite, x, front z, options]
 const V3B=[['h_dunn',138,20.6,{}],['townhall',154,19.6,{porch:false}],['tavern',170,20.6,{porch:false}],
-  ['v3_church',164.962,-42.95,{porch:false,lit:false}],['house_b',142,-31.4,{}],['shop_forge',122,42.6,{porch:false}],['schoolhouse',178,52.6,{jack:1}],['shop_carp',164,64.6,{porch:false}],['shop_bait',114.6,56,{}],['h_vance',188,40.6,{}],['h_lindqvist',100,45.6,{jack:1}],['house_d',126,2.6,{}],['h_fenn',139,2.6,{}],
+  ['v3_church',164.962,-42.95,{porch:false,lit:false}],['schoolhouse',178,52.6,{jack:1}],['shop_carp',164,64.6,{porch:false}],['shop_bait',114.6,56,{}],['h_vance',188,40.6,{}],['h_lindqvist',100,45.6,{jack:1}],['house_d',126,2.6,{}],['h_fenn',139,2.6,{}],
   ['house_c2',172,2.6,{jack:1}],['house_b2',185,5.6,{}],['house_a2',99,4.6,{lit:false}],['h_harlan',146,70.6,{}],['house_d2',181,73.6,{jack:1}],['house_c',190,62.6,{}],
   ['inn',230,30.6,{lit:true}],['wk_house_a',241,30.6,{lit:true}],['wk_house_b',257.4,30.6,{lit:true}],['wk_house_d',250,50.6,{lit:true}],['wk_ward',233,50.6,{lit:true}],['wk_chapel',238,10.6,{lit:true}],['wk_pike',186,110.6,{lit:true}],['rg_home',258,-7.4,{porch:false,lit:false}],['rg_hut',234,-87.4,{porch:false,lit:true}],['h_thorne',35,-168.8,{lit:true}],['rg_logcabin',218,-169.4,{porch:false,lit:true}]];
 const val3Obj=(s,x,z,o)=>obj(s,x,z,Object.assign({kind:'prop'},o||{}));
@@ -151,21 +153,53 @@ function val3NLamp(){const W=IMG['spr/v3/farmhouse_wing.png'],F=IMG['spr/v3/farm
   return {c:mk(out),cut:mk(cut),bloom:mk(bl),x:wx,y:cy-4};}
 // ---------------------------------------------------------------- you are never lost behind a thing: whatever stands in front of your head and shoulders goes thin, slowly, and comes
 // back when you step out. It goes by the picture itself (where it is solid, 4 px at a time), so a crown fades but the gap beside a trunk doesn't. The corn is let be: it is meant to hide you
-const V3FD={m:{},was:0,n:0},V3OWN=/^v3_(farmhouse|store|agnes|post|church|garage|feed)(?=_(?:lit|out|posts|porch|back|front|wing|moon)|$)/;
+const V3FD={m:{},was:0,n:0},V3OWN=/^v3_(farmhouse|store|agnes|post|church|garage|feed|parsonage|forge)(?=_(?:lit|out|posts|porch|back|front|wing|moon|shut|low|up|blown|glow)|$)/;
 function val3Solid(spr){let c=V3FD.m[spr];if(c)return c;const m=SPR[spr],im=m&&IMG[m.src];if(!im||!im.width)return null;const w=m.fw>>2,h=m.fh>>2,k=document.createElement('canvas');k.width=m.fw;k.height=m.fh;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,m.fw,m.fh,0,0,m.fw,m.fh);let d;try{d=g.getImageData(0,0,m.fw,m.fh).data;}catch(e){return null;}
   const a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=d[((y*4+2)*m.fw+x*4+2)*4+3]>120?1:0;return V3FD.m[spr]={w,h,a};}
 // how much of a person standing at x, z this thing hides, 0 to 1: their head and shoulders
 function val3Hides(o,x,z){if(o.hide||o.room||o.kind==='corn'||o.kind==='anim'||o.kind==='flat'||!(o.z>z+.04)||o.z>z+12)return 0;const m=SPR[o.spr];if(!m||m.fh<44||m.clips)return 0;const X=Math.round((x-o.x)*PPM)+m.ax,Y=Math.round((z-o.z)*PPM)+m.ay+(o.lift||0);if(X<-10||X>m.fw+10||Y<26||Y-58>m.fh)return 0;
   const c=val3Solid(o.spr);if(!c)return 0;let n=0,t=0;for(let v=Y-56;v<=Y-24;v+=4)for(let u=X-10;u<=X+10;u+=4){t++;const a=(o.flip?m.fw-1-u:u)>>2,b=v>>2;if(a>=0&&b>=0&&a<c.w&&b<c.h&&c.a[b*c.w+a])n++;}return n/t;}
-function val3Fade(D){const n=performance.now(),dt=Math.min(.1,(n-V3FD.was)/1000);V3FD.was=n;const f=++V3FD.n,busy=typeof CUT3!=='undefined'&&CUT3.cur||S.room||S.mode==='title';
+// a thin house is laid flat first, all its pictures on one canvas (its lit windows are a second picture, its porch a third), and that is what goes thin: one over the other at a half each would be
+// three quarters solid, and you'd be lost behind it after all
+function val3Blit(G,spr,X,Y,al,flip){const m=SPR[spr],im=m&&IMG[m.src];if(!im||!(al>0))return;G.globalAlpha=al;if(flip){G.save();G.translate(X,0);G.scale(-1,1);G.drawImage(im,0,0,m.fw,m.fh,-m.ax,Y-m.ay,m.fw,m.fh);G.restore();}else G.drawImage(im,0,0,m.fw,m.fh,X-m.ax,Y-m.ay,m.fw,m.fh);G.globalAlpha=1;}
+function val3Flat(L,a){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const P0=L.map(o=>{const X=Math.round(sx(o.x)),Y=Math.round(sz(o.z)+(o.jolt2||0)-(o.lift||0)),m=SPR[o.spr],l=o.flip?m.fw-m.ax:m.ax;x0=Math.min(x0,X-l-2);x1=Math.max(x1,X-l+m.fw+2);y0=Math.min(y0,Y-m.ay-2);y1=Math.max(y1,Y-m.ay+m.fh+2);return [o,X,Y];});
+  const w=x1-x0,h=y1-y0,c=V3FD.c||(V3FD.c=document.createElement('canvas')),g=c.getContext('2d');if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h);}g.imageSmoothingEnabled=false;g.clearRect(0,0,w,h);
+  for(const [o,X,Y] of P0){val3Blit(g,o.spr,X-x0,Y-y0,1,o.flip);if(o.night&&SPR[o.night]&&nightK>0)val3Blit(g,o.night,X-x0,Y-y0,Math.min(1,nightK),o.flip);}
+  ctx2.globalAlpha=a;ctx2.drawImage(c,0,0,w,h,x0,y0,w,h);ctx2.globalAlpha=1;}
+function val3Fade(D){const flat={};const n=performance.now(),dt=Math.min(.1,(n-V3FD.was)/1000);V3FD.was=n;const f=++V3FD.n,busy=typeof CUT3!=='undefined'&&CUT3.cur||S.room||S.mode==='title';
   const own={};if(!busy)for(const d of D){const o=d.o,m=o&&o.z>P.z&&V3OWN.exec(o.spr);if(m&&val3Hides(o,P.x,P.z)>.34)own[m[1]]=1;}   // (a house in several pictures goes as one)
   for(const d of D){const o=d.o;if(!o)continue;const old=o.v3a!==undefined,body=o.kind==='tree'||o.kind==='pine'||o.kind==='bld';if(!old&&(busy||o.z<=P.z||Math.abs(o.x-P.x)>7.5||o.z-P.z>12))continue;
     const hs=V3OWN.exec(o.spr),to=!busy&&(hs?own[hs[1]]:val3Hides(o,P.x,P.z)>.34)?(hs||o.kind==='bld'?.5:SPR[o.spr].fh<96?.6:.3):1;let a=old?o.v3a:1;if(old&&o.v3f<f-1)a=to;o.v3f=f;a+=(to-a)*(1-Math.exp(-dt*9));if(Math.abs(to-a)<.015)a=to;if(a===1)delete o.v3a;else o.v3a=a;if(busy||a===1&&!body)continue;
     if(o.tilt||o.notch||o.clipw&&o.clipw<1.99||o.kind==='bld'&&a===1&&!(P.z<o.z-.2))continue;   // (a falling tree and a cut one draw themselves)
-    d.o=null;d.mind=1;d.draw=()=>{const X=sx(o.x),Y=sz(o.z)+(o.jolt2||0);drawSpr(o.spr,X,Y-(o.lift||0),null,null,0,{alpha:a<1?a:undefined,flip:o.flip});if(o.night&&SPR[o.night]&&nightK>0)drawSpr(o.night,X,Y,null,null,0,{alpha:a*nightK});};}}
+    if(a<1&&(hs||o.kind==='bld')&&!SPR[o.spr].clips){const k=hs?hs[1]:o.spr+o.x;(flat[k]=flat[k]||[]).push([d,o,a]);d.o=null;d.mind=1;d.draw=()=>{};continue;}
+    d.o=null;d.mind=1;d.draw=()=>{const X=sx(o.x),Y=sz(o.z)+(o.jolt2||0);drawSpr(o.spr,X,Y-(o.lift||0),null,null,0,{alpha:a<1?a:undefined,flip:o.flip});if(o.night&&SPR[o.night]&&nightK>0)drawSpr(o.night,X,Y,null,null,0,{alpha:a*nightK});};}
+  for(const k in flat){const L=flat[k].sort((p,q)=>p[1].z-q[1].z);L[0][0].draw=()=>val3Flat(L.map(q=>q[1]),L[0][2]);}}
 function val3Night(){
   {const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);val3Fade(D);};}
-  if(typeof nightOccluders==='function'){const _o=nightOccluders;nightOccluders=function(){const L=_o.apply(this,arguments);if(!S.room)for(const q of L)q.bld=false;return L;};}   // (a house you're behind with the lantern: no dark square the size of its picture)
+  if(typeof nightOccluders==='function'){const _o=nightOccluders;nightOccluders=function(){const L=_o.apply(this,arguments);if(S.room||L===V3N.occ)return L;V3N.occ=L;
+      for(const q of L){q.bld=false;const own=q.o&&V3OWN.exec(q.o.spr);q.all=own?OBJ.filter(o=>!o.hide&&o.kind!=='flat'&&Math.abs(o.x-q.o.x)<9&&(e=>e&&e[1]===own[1])(V3OWN.exec(o.spr))):[q.o];}return L;};}   // (a house you're behind with the lantern: no dark square the size of its picture)
+  // a house you face keeps your lantern's light on its front: by its own outline, and the ground it stands on is dark like the rest behind it. (By the square of its picture, the grass beside
+  // its walls stayed lit too, and ended in a straight line up the dark; so did the corners over its eaves.) Coming round its corner the front takes the light slowly
+  {const cv=()=>{const c=document.createElement('canvas');return {c,g:c.getContext('2d')};},A=cv(),B=cv();
+    const sil=(G,o)=>{const m=SPR[o.spr],im=m&&IMG[m.src];if(!im||m.clips)return;const X=Math.round(sx(o.x)),Y=Math.round(sz(o.z)-m.ay-(o.lift||0)),fw=Math.min(m.fw,o.clipw?Math.round(o.clipw*PPM):m.fw);if(o.flip){G.save();G.translate(X,0);G.scale(-1,1);G.drawImage(im,0,0,fw,m.fh,-m.ax,Y,fw,m.fh);G.restore();}else G.drawImage(im,0,0,fw,m.fh,X-m.ax,Y,fw,m.fh);};
+    NIGHT.keep=(g,L,lz,draw,x0,y0,x1,y1)=>{g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.88)';for(const q of L){const a=sx(q.x0),b=sz(q.z0);g.fillRect(a,b,sx(q.x1)-a,sz(q.z1)-b);}
+      // (k: how far you're round to its front. From behind, the side you see has none of your light, unless the house has gone thin because it hides you)
+      let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9;const F=[];for(const q of L){const k=clamp((lz-q.z1+.65)/.5,0,1);for(const o of q.all||[q.o]){const m=SPR[o.spr];if(!m)continue;if(k<1){g.globalAlpha=.88*(1-k)*clamp(((o.v3a===undefined?1:o.v3a)-.5)*2,0,1);if(g.globalAlpha>.01)sil(g,o);}
+        if(k>0){F.push([o,k]);const X=Math.round(sx(o.x)),Y=Math.round(sz(o.z)-m.ay-(o.lift||0)),l=o.flip?m.fw-m.ax:m.ax;a0=Math.min(a0,X-l);a1=Math.max(a1,X-l+m.fw);b0=Math.min(b0,Y);b1=Math.max(b1,Y+m.fh);}}}
+      g.globalAlpha=1;x0=Math.max(x0,a0);y0=Math.max(y0,b0);const w=Math.min(x1,a1)-x0,h=Math.min(y1,b1)-y0;if(F.length&&w>0&&h>0){for(const q of [A,B]){if(q.c.width!==VW||q.c.height!==VH){q.c.width=VW;q.c.height=VH;}q.g.globalCompositeOperation='source-over';q.g.clearRect(x0,y0,w,h);}
+        for(const [o,k] of F){A.g.globalAlpha=k;sil(A.g,o);}A.g.globalAlpha=1;B.g.save();B.g.beginPath();B.g.rect(x0,y0,w,h);B.g.clip();draw(B.g);B.g.globalCompositeOperation='destination-in';B.g.drawImage(A.c,x0,y0,w,h,x0,y0,w,h);B.g.restore();
+        g.globalCompositeOperation='destination-out';g.drawImage(A.c,x0,y0,w,h,x0,y0,w,h);g.globalCompositeOperation='lighter';g.drawImage(B.c,x0,y0,w,h,x0,y0,w,h);}g.globalCompositeOperation='source-over';};}
+  // the older houses: the light is in their panes, found where their night picture is brighter than the day's, and only a little of it lies on the ground under the low ones. (The engine guesses
+  // where the windows are, and its pools lay on the ground beside them, brighter than any window)
+  {const K={},C=[[0,[255,206,156]],[.35,[255,180,120]],[.75,[240,146,90]],[1,[206,118,74]]];
+    const panes=VAL3.panes=spr=>{if(K[spr])return K[spr];const a=SPR[spr],b=SPR[spr+'_n'],i=a&&IMG[a.src],j=b&&IMG[b.src];if(!a||!b)return K[spr]=[];if(!i||!j)return [];const px=(m,im)=>{const c=document.createElement('canvas');c.width=a.fw;c.height=a.fh;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,m.fw,m.fh,a.ax-m.ax,a.ay-m.ay,m.fw,m.fh);return g.getImageData(0,0,a.fw,a.fh).data;};
+      const p=px(a,i),q=px(b,j),w=a.fw,h=a.fh,on=new Uint8Array(w*h),L=[];for(let k=0;k<w*h;k++){const o=k*4;if(q[o+3]>120&&q[o]>150&&q[o]>q[o+2]+30&&q[o]+q[o+1]>(p[o+3]>120?p[o]+p[o+1]:0)+70)on[k]=1;}
+      for(let k=0;k<w*h;k++){if(on[k]!==1)continue;let n=0,x0=w,x1=0,y0=h,y1=0;const st=[k];on[k]=2;while(st.length){const c=st.pop(),x=c%w,y=(c/w)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=w||Y>=h||on[Y*w+X]!==1)continue;on[Y*w+X]=2;st.push(Y*w+X);}}if(n>=24)L.push({x:x0-a.ax,y:y0-a.ay,w:x1-x0+1,h:y1-y0+1});}
+      return K[spr]=L;};
+    // (they still count as lit for everything else; only the engine's own light pass doesn't see it)
+    const back=()=>{if(V3N.hid){V3N.hid=0;for(const h of HOUSES)if(h.v3h){h.v3h=0;h.lit=true;}}};{const _n=nightDeep;nightDeep=function(){const r=_n.apply(this,arguments);back();if(!S.room){V3N.hid=1;for(const h of HOUSES)if(h.v3w&&h.lit){h.v3h=1;h.lit=false;}}return r;};const _r=render;render=function(){try{return _r.apply(this,arguments);}finally{back();}};}
+    const _l=lifeLight;lifeLight=function(t,L){back();const r=_l.apply(this,arguments);if(S.room||S.mode==='title'||L<.05)return r;for(const h of HOUSES){if(!h.v3w||!h.lit||h.e.hide)continue;const X=Math.round(sx(h.x)),Y=Math.round(sz(h.e.z));if(X<-260||X>VW+260||Y<-140||Y>VH+300)continue;
+        for(const q of panes(h.e.spr)){const x=X+(h.e.flip?-q.x-q.w:q.x)+q.w/2,y=Y+q.y+q.h/2;lctx.fillStyle=`rgba(255,206,140,${.62*L})`;lctx.fillRect(x-q.w/2,Y+q.y,q.w,q.h);glowAt(x,y,Math.max(q.w,q.h)*.8+12,[255,186,116],.42*L);if(q.y+q.h>-78&&q.h>12)nightPool(lctx,x,Y+8,46+q.w*.4,.22*L,C,.46);}}return r;};}
   let shade=null;const {x,z}=VAL3_HOUSE;{const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);if(S.room||S.mode==='title')return;const a=smooth(clamp((S.hour-16.6)/1.6,0,1))*(1-nightK);if(a<.02||!onScreen(x,z-3,160))return;
     if(!shade){const im=IMG['spr/v3/farmhouse_back.png'];if(!im)return;shade=document.createElement('canvas');shade.width=136;shade.height=222;const g=shade.getContext('2d');g.drawImage(im,0,117,136,105,0,117,136,105);g.globalCompositeOperation='source-in';g.fillStyle='#26264a';g.fillRect(0,0,136,222);}
     D.push({z:VAL3.fh[1].z+.004,mind:1,draw(){ctx2.globalAlpha=.42*a;ctx2.drawImage(shade,Math.round(sx(x))-122,Math.round(sz(z))-206);ctx2.globalAlpha=1;}});};}   // at dusk the wall under the porch roof is turned from the sun
@@ -193,6 +227,12 @@ function val3Night(){
       lctx.save();lctx.beginPath();lctx.moveTo(X-136,Y+8);for(let d=-58;d<=58;d+=4)lctx.lineTo(X-78+d,Y-116+30*(d/58)**2);lctx.lineTo(X-20,Y+8);lctx.closePath();lctx.clip();glowAt(X-77,Y-106,70,[255,190,122],.7*L);glowAt(X-77,Y-70,86,[255,184,116],.42*L);lctx.restore();glowAt(X-77,Y-110,7,[255,236,196],.9*L);
       nightPool(lctx,X-76,Y+10,118,1.05*L,C,.55);lctx.fillStyle=`rgba(255,206,130,${.7*L})`;lctx.fillRect(X-130,Y-3,83,2);const p=[X+214,Y+13];lctx.fillStyle=`rgba(255,214,120,${.55*L})`;lctx.beginPath();lctx.arc(p[0],p[1]-73,9,0,7);lctx.fill();glowAt(p[0],p[1]-72,26,[255,206,130],.5*L);nightPool(lctx,p[0],p[1],44,.42*L,C,.6);}}
     {const [X,Y]=at(V3FE);if(on(X,Y)){lctx.fillStyle=`rgba(255,210,146,${.72*L})`;lctx.fillRect(X+63,Y-57,41,32);glowAt(X+83,Y-42,46,[255,186,116],.34*L);nightPool(lctx,X+83,Y+8,78,.8*L,C,.6);lctx.fillStyle=`rgba(255,196,120,${.6*L})`;lctx.fillRect(X-1,Y-56,2,54);nightPool(lctx,X,Y+4,36,.55*L,C,.6);}}return r;};}
+  // the parsonage: the kitchen, under the porch roof, and the oven banked. The forge: its fire, breathing with the bellows and stopped by the arch; or, shut, the line of it between the doors
+  {const C=[[0,[255,206,156]],[.35,[255,180,120]],[.75,[240,146,90]],[1,[206,118,74]]],F=[[0,[255,196,120]],[.35,[255,160,84]],[.75,[232,116,60]],[1,[190,84,44]]];const _l=lifeLight;lifeLight=function(t,L){const r=_l.apply(this,arguments);if(S.room||S.mode==='title'||L<.05||!VAL3.forge)return r;const at=q=>[Math.round(sx(q.x)),Math.round(sz(q.z))],on=(X,Y)=>X>-340&&X<VW+340&&Y>-150&&Y<VH+240;
+    {const [X,Y]=at(V3PA);if(on(X,Y)&&val3Dark()){lctx.save();lctx.beginPath();lctx.rect(X-400,Y-74,900,500);lctx.clip();lctx.fillStyle=`rgba(255,208,142,${.72*L})`;lctx.fillRect(X+41,Y-63,34,27);glowAt(X+58,Y-50,52,[255,186,116],.4*L);nightPool(lctx,X+60,Y+4,92,.62*L,C,.54);lctx.restore();nightPool(lctx,X+116,Y+2,34,.36*L,F,.53);}}
+    {const [X,Y]=at(V3FO),k=val3FoNow(),open=k==='low'||k==='up'||k==='blown';if(on(X,Y)&&k!=='shut'){const im=IMG['mem:v3_'+(open?'fire_'+k:'shut_fire')],a=(k==='low'?.6:k==='blown'?1.2:1)*(open?1+Math.sin(t*1.9)*.06+Math.sin(t*11.3)*.025:1);if(open){lctx.save();lctx.beginPath();lctx.rect(X-400,Y-76,900,500);lctx.clip();
+          nightPool(lctx,X+6,Y+10,178,.8*a*L,F,.49);lctx.beginPath();lctx.rect(X-36,Y-76,80,78);lctx.clip();glowAt(X+22,Y-40,70,[255,170,92],.75*a*L);lctx.restore();}else nightPool(lctx,X,Y+2,48,.5*L,F,.54);
+        if(im){lctx.save();lctx.globalAlpha=Math.min(1,L*a);lctx.drawImage(im,X-138,Y-200);lctx.restore();}}}return r;};}
   // Agnes's porch light: the strongest on that side. It hangs under the porch roof, so nothing of the house over the roof's edge has any of it; her windows are turned low
   {const C=[[0,[255,214,158]],[.3,[255,186,118]],[.7,[244,150,90]],[1,[206,118,74]]];const _l=lifeLight;lifeLight=function(t,L){const r=_l.apply(this,arguments);if(S.room||S.mode==='title'||L<.05)return r;
     {const X=Math.round(sx(V3AG.x)),Y=Math.round(sz(V3AG.z));if(X>-260&&X<VW+260&&Y>-120&&Y<VH+200){const f=1+Math.sin(t*7.3)*.015+Math.sin(t*3.1)*.02;
@@ -234,8 +274,15 @@ Object.assign(VAL3_ART,{outhouse:[43,85,21,81,[-.64,-1,.64,0]],platform:[124,150
 // Pruitt's garage and Bell's feed shop
 {const g=[-4.25,-1.875,4.125,0],f=[-3.5,-1.875,3.5,0];Object.assign(VAL3_ART,{garage:[304,216,154,202,g],garage_lit:[304,216,154,202,g],feed:[272,266,136,250,f],feed_lit:[272,266,136,250,f],pump:[40,92,19,86],pump_lit:[40,92,19,86],tyres:[58,46,28,41],drums:[50,46,25,41],trough:[66,34,32,29]});
   for(const k of ['','_alone'])VAL3_ART['towtruck'+k]=[192,116,92,104];for(const k of ['','_empty']){VAL3_ART['feedcart'+k]=[78,66,30,60];VAL3_ART['dogbed'+k]=[98,44,54,39];}for(const k of ['bale','bales'])VAL3_ART[k]=[70,50,34,44];}
+// the parsonage (its porch's front is a picture of its own, for whoever stands on it) and Brannock's forge (open by day, shut at night; the coals and the flames are laid on). Both are sorted at the back of
+// what you see into: the parsonage at its wall, the forge at the back of its open mouth, so a person on the porch or at the hearth stands before them
+{for(const k of ['parsonage','parsonage_lit'])VAL3_ART[k]=[288,230,132,200,[-3.0625,-1.1875,4.21875,.25]];for(const k of ['parsonage_front','parsonage_lit_front'])VAL3_ART[k]=[288,230,132,208];for(const k of ['forge','forge_shut'])VAL3_ART[k]=[292,214,138,140,[-3.5,0,4.0625,1.875]];
+  for(const k of ['coals_low','coals_up','coals_blown','fire_low','fire_up','fire_blown','shut_glow','shut_fire'])VAL3_ART['forge_'+k]=[292,214,138,140];Object.assign(VAL3_ART,{clothesline:[142,78,71,72],barrow:[82,55,41,49],barrow_empty:[82,55,41,49],herbs:[86,50,43,44],anvil:[54,48,26,43],tub:[42,42,21,37],coal:[78,54,39,48],cartwheel:[60,62,28,57],grindstone:[60,54,29,49]});}
+// Lower Marrow under Black Lake, the dam and its wheel, Nan's rail, and the ten small stones (tools/v3/tiles3.py puts them together)
+{const W={spire_high:[84,71],spire_low:[84,97],roof_church:[128,54],roof_mill:[120,51],roof_baker:[98,49],roof_inn:[128,55],roof_gate:[64,38],stack_a:[64,50],stack_b:[64,37],sign_lower:[70,56],weathercock:[42,46]};for(const [k,[w,h]] of Object.entries(W))VAL3_ART[k]=[w,h,w>>1,h-4];
+  Object.assign(VAL3_ART,{sluice_a:[34,44,17,41],sluice_b:[34,44,17,41],float_rail:[86,44,43,43],dam:[568,180,284,174]});for(let i=1;i<=10;i++)VAL3_ART['old_'+i]=[20,26,10,24];}
 // (a line of moon on each, for the night: the same size, laid over the dark in the piece's own place)
-for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+|church|church_lit|iron_.+|gate_.+|wall_.+|stone_.+|cross_wood_.|lamp_post|lamp_post_lit|hill_tree|store.*|barrel_.+|crate_.+|sacks|pumpkins|planter|hydrant|post|post_lit|mailbox|deadbox|deadbox_empty|trolley|pots|pots_b|agnes.*|fountain|form|chalkboard|stall_.+|memorial|lanterns.*|table_.+|garage.*|feed.*|towtruck.*|pump|pump_lit|tyres|drums|trough|dogbed.*|bales?)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
+for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+|church|church_lit|iron_.+|gate_.+|wall_.+|stone_.+|cross_wood_.|lamp_post|lamp_post_lit|hill_tree|store.*|barrel_.+|crate_.+|sacks|pumpkins|planter|hydrant|post|post_lit|mailbox|deadbox|deadbox_empty|trolley|pots|pots_b|agnes.*|fountain|form|chalkboard|stall_.+|memorial|lanterns.*|table_.+|garage.*|feed.*|towtruck.*|pump|pump_lit|tyres|drums|trough|dogbed.*|bales?|parsonage(_lit)?|forge(_shut)?|clothesline|barrow(_empty)?|herbs|anvil|tub|coal|cartwheel|grindstone)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
 const VAL3_HOUSE={x:.97,z:-9.4};   // the foot of its picture: its door comes out over x 0
 // where a heavy thing meets the ground: a few dark rows right under its foot, a touch to the right, painted into its own picture (the moon's sheet is only made the same size)
 function val3Under(k,src,q){const w=q[0]+6,h=q[1]+5,cv=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},c=cv(),g=c.getContext('2d'),im=IMG[src];if(!/_moon$/.test(k)){const s=cv(),t=s.getContext('2d'),y0=q[3]-12;t.drawImage(im,0,y0,q[0],14,0,y0,q[0],14);t.globalCompositeOperation='source-in';t.fillStyle='#261a2c';t.fillRect(0,0,w,h);
@@ -243,10 +290,14 @@ function val3Under(k,src,q){const w=q[0]+6,h=q[1]+5,cv=()=>{const c=document.cre
   else IMG[src]=c;g.drawImage(im,0,0);}
 // the town hall's clock, stopped at two, where its little round window was
 function val3Clock(){const m=SPR.townhall,a=m&&IMG[m.src],b=IMG['spr/v3/clock.png'];if(!a||!b||a.v3clock)return;const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,169,97);c.v3clock=1;IMG[m.src]=c;}
-function val3Art(){let left=2,all=Object.keys(VAL3_ART).length;const done=k=>{if(!--all||k==='clumps'){T3N.ok=true;t3Pave();t3Redo();}if(!all)val3CyArt();if(k!=='farmhouse_wing'&&k!=='farmhouse_lamp'||--left)return;   // the wing with its lamp lit, for the dark (keep3.js finds the window in it)
+// the forge with its fire in it, one picture for each strength; and its flames in white, to keep them bright once the dark is on
+function val3FoArt(){for(const [to,a,b] of [['low','forge','coals_low'],['up','forge','coals_up'],['blown','forge','coals_blown'],['glow','forge_shut','shut_glow']]){const p=IMG['spr/v3/'+a+'.png'],q=IMG['spr/v3/forge_'+b+'.png'];if(!p||!q)continue;const c=document.createElement('canvas');c.width=292;c.height=214;const g=c.getContext('2d');g.drawImage(p,0,0);g.drawImage(q,0,0);IMG['mem:v3_forge_'+to]=c;SPR['v3_forge_'+to]=Object.assign({},SPR['v3_'+a],{src:'mem:v3_forge_'+to});}
+  for(const k of ['fire_low','fire_up','fire_blown','shut_fire']){const p=IMG['spr/v3/forge_'+k+'.png'];if(!p)continue;const c=document.createElement('canvas');c.width=292;c.height=214;const g=c.getContext('2d');g.drawImage(p,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,292,214);IMG['mem:v3_'+k]=c;}}
+function val3Art(){let left=2,all=Object.keys(VAL3_ART).length;const done=k=>{if(!--all||k==='clumps'){T3N.ok=true;t3Pave();t3Redo();}if(!all){val3CyArt();val3FoArt();}if(k!=='farmhouse_wing'&&k!=='farmhouse_lamp'||--left)return;   // the wing with its lamp lit, for the dark (keep3.js finds the window in it)
     const a=IMG['spr/v3/farmhouse_wing.png'],b=IMG['spr/v3/farmhouse_lamp.png'];if(!a||!b)return;const c=document.createElement('canvas');c.width=244;c.height=222;const g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,0,0);IMG['mem:v3_farmhouse_wing_n']=c;SPR.v3_farmhouse_wing_n=Object.assign({},SPR.v3_farmhouse_wing,{src:'mem:v3_farmhouse_wing_n'});};
   for(const [k,q] of Object.entries(VAL3_ART)){const src='spr/v3/'+k+'.png';SPR['v3_'+k]={src,fw:q[0],fh:q[1],ax:q[2],ay:q[3],foot:q[4]||[0,0,0,0]};if(VAL3_ART[k+'_moon'])SPR['v3_'+k].moon='spr/v3/'+k+'_moon.png';const im=new Image();im.onload=()=>{IMG[src]=im;if(/^(well|woodpile|chopping_block|shipping_box)(_moon)?$/.test(k))val3Under(k,src,q);done(k);};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);done(k);};im.src=src+'?b='+BUILD_ID;}
-  SPR.v3_church_n=SPR.v3_church_lit;for(const k of ['v3_store','v3_store_lit'])Object.assign(SPR[k],{bw:8,chim:[82,-198]});for(const k of ['v3_garage','v3_garage_lit'])Object.assign(SPR[k],{bw:8,chim:[96,-152]});for(const k of ['v3_feed','v3_feed_lit'])SPR[k].bw=7;for(const k of ['v3_agnes','v3_agnes_lit','v3_agnes_out'])Object.assign(SPR[k],{bw:7,chim:[72,-183]});for(const k of ['v3_post','v3_post_lit'])Object.assign(SPR[k],{bw:6.4,chim:[44,-186]});Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});}
+  SPR.v3_church_n=SPR.v3_church_lit;for(const k of ['v3_store','v3_store_lit'])Object.assign(SPR[k],{bw:8,chim:[82,-198]});for(const k of ['v3_garage','v3_garage_lit'])Object.assign(SPR[k],{bw:8,chim:[96,-152]});for(const k of ['v3_feed','v3_feed_lit'])SPR[k].bw=7;for(const k of ['v3_agnes','v3_agnes_lit','v3_agnes_out'])Object.assign(SPR[k],{bw:7,chim:[72,-183]});for(const k of ['v3_post','v3_post_lit'])Object.assign(SPR[k],{bw:6.4,chim:[44,-186]});Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});
+  for(const k of ['v3_parsonage','v3_parsonage_lit'])Object.assign(SPR[k],{bw:6.2,chim:[116,-180]});for(const k of ['v3_forge','v3_forge_shut'])Object.assign(SPR[k],{bw:7,chim:[84,-138]});}
 // back, porch, front room: three pictures of one house, each sorted where it stands, so you go up the steps and stand on the porch between them
 function val3House(){const {x,z}=VAL3_HOUSE,box=(a,b,c,d)=>addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);
   VAL3.fh=[obj('v3_farmhouse_wing',x,z,{kind:'bld',noCol:1,noSteps:1,v3fh:1}),obj('v3_farmhouse_back',x,z-34/PPM,{kind:'bld',noCol:1,noSteps:1,v3fh:2}),obj('v3_farmhouse_front',x,z-9/PPM,{kind:'prop',noCol:1,noSteps:1,v3fh:2})];
@@ -298,8 +349,8 @@ function val3Farm(){val3Slab();
   obj('v3_share',8,-2.55,{kind:'flat',v3share:1});
   for(let i=1;i<=8;i++){const p=PLACE_MARKS.bounds_path['stone'+i],o=obj(SPR['v3_bound_'+i]?'v3_bound_'+i:'rg_mile',p[0],p[1],{kind:'prop',bound:i});addCircle(o.x,o.z-.1,.24);}
   for(let k=0;k<130;k++){const a=hash(k,411)*6.283,r=Math.sqrt(hash(k,412)),x=8+Math.cos(a)*6.2*r,z=-2.4+Math.sin(a)*3.9*r;if(Math.hypot(x-8,(z+2.9)*1.2)<1.5||Math.abs(x-8)<1.5&&z<-5)continue;obj('tgold',x,z,{kind:'anim',grass:1,fps:1.4,ph:hash(k,413)*2});}
-  // the field: fenced, a gap for its gate at the corner nearest the house, a pump and a trough beside it
-  const F=FIELD,x0=F.x0-.8,x1=x0+28,z0=F.z0-.8,z1=z0+14;val3Rail(x0,z0,x1,z0);val3Rail(x0,z0,x0,z1);val3Rail(x1,z0,x1,z1);val3Rail(x0,z1,x0+20,z1,'b');val3Rail(x0+22,z1,x1,z1);
+  // the field: fenced, a gap for its gate at the corner nearest the house, a pump and a trough beside it. The stream cuts its far corner: the rails run to the water and stop, and the lane goes over the planks there, north to the quarry and the corn
+  const F=FIELD,x0=F.x0-.8,x1=x0+28,z0=F.z0-.8,z1=z0+14;val3Rail(x0,z0,x0+18,z0);val3Rail(x0,z0,x0,z1);val3Rail(x1,z0+2,x1,z1);obj('v3_fence_end',x1,z0+2,{kind:'fence',noCol:1});val3Rail(x0,z1,x0+20,z1,'b');val3Rail(x0+22,z1,x1,z1);
   put('windpump',-16.4,-23.4,.45);obj('blades',-16.4,-23.38,{kind:'anim',fps:6,yoff:135});val3Box('barrel',-18.4,-23.2);val3Obj('bucket',-18.95,-22.95);val3Box('l35_plough',-16.4,-27);put('hay',-47.6,-26,0);addRect(-48.3,-27.2,-46.9,-26);
   interact.push({x:-18.5,z:-22.8,r:1.3,label:()=>S.water>=S.waterMax?'Full':'Refill',ok:()=>S.water<S.waterMax,act(){S.water=S.waterMax;SFX.refill();toast('The can is full.',1.6);}});
   val3Say(-6.6,5.9,1.3,'Read','HOLLOW ACRE. E. Hollow, prop. Somebody has scratched a tally into the post.');
@@ -323,10 +374,12 @@ function val3Hill(){const C=V3CY,G=C.g,O=(n,x,z,o)=>obj('v3_'+n,G[0]+x,G[1]+z,Ob
   O('hill_tree',...C.tree,{kind:'tree'});addCircle(G[0]+C.tree[0],G[1]+C.tree[1]-.1,.4);val3Box('parkbench',G[0]+C.bench[0],G[1]+C.bench[1]);val3Trail();
   // his grave (the story opens and fills it) and the earth out of it; and two dug ahead ("October's busy"), boarded over, at the back of the hill beyond the church: further off than the widest screen is wide, so none ever shows them with his
   obj('v3_grave_open',G[0],G[1],{kind:'flat',v3grave:1});VAL3.heap=O('grave_heap',...C.heap);C.ahead.forEach(([x,z],i)=>{O('grave_ahead_'+'ab'[i],x,z,{kind:'flat',v3dug:1});box(x-.66,z-.9,x+.66,z+.9);});
+  C.old.forEach(([x,z],i)=>O('old_'+(i+1),x,z));addRect(G[0]+C.old[0][0]-.3,G[1]-3.55,G[0]+C.old[9][0]+.3,G[1]-3.2);
+  for(let i=0;i<26;i++){const x=C.old[0][0]-.35+i*.245,b=i%2;obj('tgrass',G[0]+x+(hash(i,61)-.5)*.2,G[1]-3.02+b*.42+hash(i,62)*.2,{kind:'anim',grass:1,fps:1.4,ph:hash(i,63)*2});}
   VAL3.church=OBJ.find(o=>o.spr==='v3_church');building('shed_b',192.6,-41.6,{porch:false,lit:false});val3Obj('g_coffins',189.9,-44.6);addRect(189,-45.1,190.8,-44.6);   // Silas's shed, on the new ground
   for(const [n,x,z] of [['deadoak',192.8,-47.6],['maple_red',157.6,-39.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',191.4,-35.4],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',182.4,-54.2]])val3Tree(n,x,z);
   for(const [x,z] of [[156.2,-33.6],[163.4,-33.8],[149.6,-29],[147,-28.6]])lamp(x,z);
-  val3Box('parkbench',160,-34.6);val3Box('birdbath',146.8,-32.8);hedgeLine(137.6,-34.8,-29.6);val3Obj('gardenbed_b',138.6,-28.8,{kind:'flat'});val3Obj('vines',144.6,-31.38,{noCol:true});val3Obj('cellardoor',146,-31.2,{kind:'flat'});val3Obj('clothesline_b',134.8,-29.4);
+  val3Box('parkbench',160,-34.6);val3Box('birdbath',146.8,-32.8);hedgeLine(137.6,-34.8,-29.6);
   put('st_hill',149.2,-18.6,.12);put('st_church',149.8,-28.8,.12);
   for(const [x,z] of [[153.4,-20.4],[148.4,-20]])lamp(x,z);
 }
@@ -380,7 +433,20 @@ function val3Street2(){const O={porch:false,lit:false,night:null,noSteps:1},put3
   VAL3.feed=building('v3_feed',V3FE.x,V3FE.z,O);VAL3.cart=put3('feedcart',188.38,21.04,-26,-10,24,0);VAL3.dogbed=put3('dogbed',186.22,21.01,-50,-16,40,0);put3('bales',189.91,16.41,-31,-20,34,0);put3('bale',192.59,17.41,-16,-14,18,0);put3('trough',191.41,19.29,-28,-14,29,0);
   for(const [n,a,b] of [['green_a',95.95,29.5],['gold_a',79.4,29.7],['green_b',179.05,19.95],['gold_c',177.85,19.4]]){val3Obj('v3_bush_'+n,a,b,{kind:'bush'});addRect(a-.5,b-.28,a+.5,b);}
   T3N.leaf.push([84,32.9,3.4,.2,22,61],[95.6,32.8,2.6,.2,16,62],[180.6,21,1.6,.4,10,63],[190.8,15.6,2.4,.8,12,64]);}
-function val3St2Set(){if(!VAL3.garage)return;val3Clock();const V=(S.v3&&S.v3.val)||{},n=val3Dark(),h=npcById('hollis'),work=h&&h.loc==='in'&&(h.inWant==='garage'||h.homeKey==='pruitt')&&S.hour>=8&&S.hour<17.5;
+// ---------------------------------------------------------------- the parsonage on the way up to the church, and Brannock's forge by the square
+const V3PA={x:142,z:-30.2},V3FO={x:122,z:43};
+function val3Street3(){const wall=(x,z,L)=>{for(const [a,b,c,d] of L)addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);},put3=(n,x,z,...b)=>{wall(x,z,[b]);return val3Obj('v3_'+n,x,z,{noCol:1});},
+    home=(spr,q,dz,w)=>{const e=val3Obj(spr,q.x,q.z+dz/PPM,{kind:'bld',noCol:1,noSteps:1});HOUSES.push({e,x:q.x,z:q.z,lit:false,w});reserve(q.x-6,q.z-5,q.x+6,q.z+1.6);return e;};
+  VAL3.pars=home('v3_parsonage',V3PA,-22,6.2);wall(V3PA.x,V3PA.z,[[-98,-60,135,-14]]);VAL3.parsF=val3Obj('v3_parsonage_front',V3PA.x,V3PA.z-14/PPM,{noCol:1,shw:0});put3('clothesline',135,-29.51,-66,-4,64,0);put3('herbs',138.47,-28.89,-39,-12,37,0);VAL3.barrow=put3('barrow_empty',145.31,-29.57,-34,-12,18,0);
+  VAL3.forge=home('v3_forge',V3FO,-60,7);wall(V3FO.x,V3FO.z,[[-112,-60,130,0],[-73,0,-50,8],[50,0,73,8]]);
+  put3('cartwheel',117.25,43.31,-24,-8,28,0);put3('tub',124.06,43.41,-16,-10,16,0);put3('coal',127.56,43.19,-35,-14,34,0);put3('anvil',125.81,44.19,-13,-10,13,0);put3('grindstone',119.12,44,-24,-10,24,0);}
+// the forge's day: the doors back and the fire up while he's at it, banked when he's out; shut from half past five, the fire still showing between the doors till eleven. val3Forge('low'|'up'|'blown'|'shut') holds it
+// so (the few nights he works late, or a scene), val3Forge() lets go. val3Barrow(1): the six pumpkins are in the barrow by the parsonage's steps
+const val3Forge=k=>{val3St().forge=k||0;},val3Barrow=full=>{val3St().barrow=full?1:-1;};
+const val3FoNow=()=>{const k=S.v3&&S.v3.val&&S.v3.val.forge;if(k)return k;if(S.hour>=7&&S.hour<17.5){const g=npcById('gideon');return g&&g.loc==='in'&&g.inWant!=='forge'?'low':'up';}return S.hour>=17.5&&S.hour<23?'glow':'shut';};
+function val3St3Set(){if(!VAL3.forge)return;val3FestSet();const n=val3Dark(),V=(S.v3&&S.v3.val)||{},c=S.v3&&S.v3.chap,l=n?'_lit':'',k='v3_forge_'+val3FoNow();VAL3.pars.spr='v3_parsonage'+l;VAL3.parsF.spr='v3_parsonage'+l+'_front';VAL3.forge.spr=SPR[k]?k:'v3_forge';
+  VAL3.barrow.spr='v3_barrow'+((V.barrow?V.barrow>0:c&&c.done&&c.done.ch2_pumpkins)?'':'_empty');}
+function val3St2Set(){if(!VAL3.garage)return;val3Clock();val3St3Set();const V=(S.v3&&S.v3.val)||{},n=val3Dark(),h=npcById('hollis'),work=h&&h.loc==='in'&&(h.inWant==='garage'||h.homeKey==='pruitt')&&S.hour>=8&&S.hour<17.5;
   VAL3.garage.spr='v3_garage'+(n?'_lit':'');VAL3.pump.spr='v3_pump'+(n?'_lit':'');VAL3.feed.spr='v3_feed'+(n?'_lit':'');VAL3.truck.spr='v3_towtruck'+(work?'':'_alone');VAL3.cart.spr='v3_feedcart'+(V.cart?'_empty':'');VAL3.dogbed.spr='v3_dogbed'+(V.dogbed?'_empty':'');}
 const val3Cart=taken=>{val3St().cart=taken?1:0;},val3DogBed=empty=>{val3St().dogbed=empty?1:0;};   // the two sacks taken home; the bowl by the feed shop's door empty
 function val3PostOff(){const {x,z}=V3PO;VAL3.post=building('v3_post',x,z,{porch:false,lit:false,night:null,noSteps:1});val3Obj('v3_slabs',128,20.48,{kind:'flat'});
@@ -391,7 +457,7 @@ function val3PostOff(){const {x,z}=V3PO;VAL3.post=building('v3_post',x,z,{porch:
 // table at 150,45.61, the second seat on its near side; the board has the same seat ringed. val3Tables('laid'|'lit'|'bare') holds them so for a scene, val3Tables() lets go
 const V3SQ={T:[[145.5,42.39,'a','a'],[150,42.39,'b','b'],[154.5,42.39,'c','c'],[145.5,45.61,'c2','c'],[150,45.61,'ringed','a'],[154.5,45.61,'b2','b']],L:[[145.5,40.89,''],[154.5,40.89,'_b'],[145.5,48.79,'_b'],[150,48.79,''],[154.5,48.79,'_b']],hold:null,t:[],l:[]};
 const val3Tables=k=>{V3SQ.hold=k||null;},val3SqLit=()=>S.hour>=17&&S.hour<23.5;
-const val3TabNow=()=>{if(V3SQ.hold)return V3SQ.hold;const c=S.v3&&S.v3.chap,over=c&&c.done&&c.done.ch2_supper;return over||S.day<6?'bare':val3SqLit()?'lit':'laid';};
+const val3TabNow=()=>{if(V3SQ.hold)return V3SQ.hold;const c=S.v3&&S.v3.chap,over=c&&c.done&&c.done.ch2_supper;const f=fToday();return over||S.day<6||f&&f.k!=='market'?'bare':val3SqLit()?'lit':'laid';};
 function val3SqSet(){const k=val3TabNow(),l=V3SQ.hold==='lit'||val3SqLit()?'_lit':'';const yours=!V3SQ.hold&&S.day===7&&S.hour>=6&&S.hour<15.2;V3SQ.t.forEach((e,i)=>{const b=k==='bare'||yours&&i===5;e.spr='v3_table_'+(b?'bare':k)+'_'+V3SQ.T[i][b?3:2];});V3SQ.l.forEach((e,i)=>{e.spr='v3_lanterns'+V3SQ.L[i][2]+l;});}
 function val3Square(){val3Obj('v3_fountain_ring',150,38.2,{kind:'flat'});val3Obj('v3_fountain',150,38.2,{noCol:1});addRect(148.4,36.9,151.6,38.1);addCircle(148.5,37.5,.35);addCircle(151.5,37.5,.35);
   for(const [x,z] of V3SQ.T){V3SQ.t.push(val3Obj('v3_table_bare_a',x,z,{noCol:1,shb:[50,18]}));addRect(x-1.64,z-.6,x+1.64,z);for(const d of [-1.31,.44]){val3Obj('v3_form',x,z+d,{noCol:1,shb:[46,4]});addRect(x-1.5,z+d-.25,x+1.5,z+d-.18);}}
@@ -400,9 +466,42 @@ function val3Square(){val3Obj('v3_fountain_ring',150,38.2,{kind:'flat'});val3Obj
   for(const [n,x,z] of [['stall_apples',140.91,40.39],['stall_squash',158.91,40.01],['stall_squash',140.59,46.39],['stall_apples',160,46.61]]){val3Obj('v3_'+n,x,z,{noCol:1});addRect(x-1.5,z-.7,x+1.5,z);}
   for(const [n,x,z,r] of [['barrel_apples',157.91,40.7,.34],['crate_potatoes',142.09,41.01,.42],['memorial',163,37.39,.72]]){val3Obj('v3_'+n,x,z,{noCol:1});addRect(x-r,z-.36,x+r,z);}
   val3Box('parkbench',153.83,37.39);for(const [x,z] of [[139,36.61],[161,36.61],[139,49.01],[161,49.01]])val3Lamp3(x,z,1);val3Tree('v3_oak_2',141,36.51);val3Tree('v3_oak_6',157.59,36.2);
+  VAL3.stalls=OBJ.filter(o=>/^v3_stall_/.test(o.spr));
+  // the Harvest Market, on the 7th: Caitlyn's stall pays half again, and the barrel by the squash is the one you bob in
+  const mk=(x,z,label,act)=>interact.push({x,z,r:1.25,v3:1,on:()=>{const f=fOn();return !!(f&&f.k==='market')&&!S.room;},label,ok:()=>true,act});
+  mk(140.91,41.1,()=>'Market stall',()=>openShop('fest_market'));
+  mk(157.91,41.3,()=>f2D().bob>=2?'The apple barrel':'Bob for apples',()=>{const D=f2D();if((D.bob||0)>=2){toast('Two goes each, Caitlyn says. Your hair’s still dripping.',2.2);return;}D.bob=(D.bob||0)+1;f2Play('bob');});
   // where the town has walked for a century, and the leaves that blow in
   T3N.worn.push([[[150,30.8],[150,34.3],[147.5,36.8],[147.2,39],[150,40.2],[152.8,39],[152.7,36.8],[150,34.3]],.75],[[[140,40.8],[160,40.8]],.62],[[[140,43.95],[160,43.95]],.44],[[[147.75,40.2],[147.75,48.3]],.41],[[[152.25,40.2],[152.25,48.3]],.41]);
   T3N.leaf.push([142.2,37.1,2.8,.8,34,51],[157.5,37,2.8,.8,26,52],[148.1,38.6,.95,.4,14,53],[152.1,38.7,.95,.3,8,54],[140.6,40,1.25,.25,10,55],[159.1,40.2,1.9,.8,14,56],[145.5,43.3,2.2,.45,7,57],[155,46.5,2.5,.45,9,58],[144.4,47.1,2.5,.6,9,59],[150,44.6,2.8,.25,5,60]);}
+// the other days on the square. The Hollow Fair, the 28th: its booths stand where the stalls do on every other day, the bell by the road to the school, and the card reader's tent is up, and empty. The Weigh-in, the 14th: the scale by the fountain.
+// The Lantern Dance, the 21st: the boards are laid on the lake's north shore, under the strings there. Whatever each day has is up from morning to night; what you can play keeps the day's own hours
+const V3FA={toss:[160,46.61],bell:[160.35,43.4],crows:[140.91,40.39],cards:[140.59,46.39],prizes:[158.91,40.01],scale:[154.5,39.35],floor:[206.4,107]};
+const val3Young=id=>kp3Kid(id)||/^(pip|tobias|finn|bram|ruth|vera)$/.test(id);
+function val3FestOld(){if(typeof F2P==='undefined'||typeof F_SQ==='undefined')return;const at=(x,z)=>interact.filter(it=>it.story&&it.npc===undefined&&Math.abs(it.x-x)<.03&&Math.abs(it.z-z)<.03);
+  VAL3.fe={toss:at(F2P.toss.x,F2P.toss.z+.6),bell:at(F2P.bell.x,F2P.bell.z+.7),crows:at(F2P.crows.x,F2P.crows.z+.7),prizes:at(F2P.prizes.x,F2P.prizes.z+.6),dance:at(F_SQ.x,F_SQ.z+.8)};}
+function val3Fest(){const E=VAL3.fe;if(!E)return;const stand=(o,x,z)=>{if(!o)return;o.x=x;o.z=z;o.noCol=1;if(!OBJ.includes(o))OBJ.push(o);},touch=(k,x,z)=>{for(const it of E[k]){it.x=x;it.z=z;it.v3=1;if(!interact.includes(it))interact.push(it);}},A=V3FA;
+  for(const k of ['toss','bell','crows','cards','prizes','scale']){F2P[k].x=A[k][0];F2P[k].z=A[k][1];}for(const p of [...F2P.tables,F2P.apples,F2P.carve,F2P.stall]){p.x=9000;p.z=9000;}
+  stand(FDEC.toss,...A.toss);for(const k of ['bell','crows','cards','prizes'])stand(F2DEC[k],...A[k]);stand(FDEC.scale,...A.scale);stand(FDEC.floor,...A.floor);
+  touch('toss',A.toss[0],A.toss[1]+.7);touch('bell',A.bell[0],A.bell[1]+.7);touch('crows',A.crows[0],A.crows[1]+.7);touch('prizes',A.prizes[0],A.prizes[1]+.75);touch('dance',A.floor[0],A.floor[1]-.9);
+  // who will dance: the grown-ups by the boards who know you well enough. Never a child, whoever likes you
+  for(const it of E.dance)it.act=()=>{const L=npcs.filter(n=>PEOPLE[n.def.id]&&n.vis!==false&&!val3Young(n.def.id)&&Math.hypot(n.x-F_SQ.x,n.z-F_SQ.z)<14&&(romDating(n.def.id)||hearts(n.def.id)>=4)).sort((a,b)=>(romDating(b.def.id)?100:0)+hearts(b.def.id)-(romDating(a.def.id)?100:0)-hearts(a.def.id)).slice(0,6);
+    if(!L.length){toast('Nobody here knows you well enough to dance with you yet. Make friends (4 hearts), then ask.',3);return;}
+    openNote('<h3>Lantern Dance</h3><p>Who will you ask?</p><p style="text-align:center">'+L.map(n=>`<button class="btn fDance" data-id="${n.def.id}" style="margin:3px">${sgName(n.def.id)}${romDating(n.def.id)?' ♥':''}</button>`).join('')+'</p>','Not yet');
+    document.querySelectorAll('#noteText .fDance').forEach(b=>b.addEventListener('click',()=>{$('note').hidden=true;noteCb=null;fRhythm(b.dataset.id);},{once:true}));};
+  interact.push({x:A.cards[0],z:A.cards[1]+.7,r:1.25,v3:1,on:()=>{const f=fOn();return !!(f&&f.k==='fair')&&!S.room;},label:()=>'Look',ok:()=>true,act(){toast('A tent for a card reader, with nobody in it. There’s a card pinned to the flap: BACK WHEN THERE’S A BRIDGE.',3.6);}});
+  // a heap of the ones already weighed, the ribbons, straw
+  const W=(W52F.objs&&W52F.objs.weigh)||[],near=[['w52_pumpheap',2,-.35],['w52_ribbons',-1.35,-.5],['w52_hay',3.1,-.9]];for(const [n,dx,dz] of near){const o=W.find(q=>q.spr===n&&!OBJ.includes(q));if(o)stand(o,A.scale[0]+dx,A.scale[1]+dz);}
+  // who stands where: by each booth, never in it; round the scale, on clear ground; on the shore for the dance
+  Object.assign(PL,{f2_toss:[158.4,48.1,.7],f2_bell:[158.2,43.6,.6],f2_crows:[138.7,41.9,.5],f2_cards:[142.9,47.6,.5],f2_scale:[A.scale[0],A.scale[1]+1.1,.8],f2_judgeW:[A.scale[0]+1.2,A.scale[1]+.5,.15],f2_judgeM:[156.7,46.9,.15],f2_tables:[154.5,47.3,1.4],f2_apples:[157.2,42,.6],f2_carve:[150,48,2],lake_dance:[206,106,4]});
+  const free=(x,z)=>{const p={x,z};collide(p,.32);return Math.hypot(p.x-x,p.z-z)<.02;},ring=[];for(const [r,n] of [[1.25,7],[2.05,11],[2.9,15]])for(let i=0;i<n;i++){const a=Math.PI*(i+.5)/n,x=Math.cos(a)*r*1.15,z=Math.sin(a)*r*.62-.05;if(free(A.scale[0]+x,A.scale[1]+z)&&!ring.some(q=>Math.hypot(q[0]-x,(q[1]-z)*1.3)<.72))ring.push([x,z]);}
+  if(typeof w52WeighSlots==='function')w52WeighSlots=()=>ring.map(([x,z])=>[A.scale[0]+x,A.scale[1]+z]);
+  // (what each day has to say is the chapters' business, and so is what people say at the booths)
+  for(const k of Object.keys(F2_SAY))delete F2_SAY[k];{const _t=f2Tick;f2Tick=function(){if(f2Live())Object.assign(f2D(),{open:1,callM:1,callW:1,callC:1});return _t.apply(this,arguments);};}
+  Object.assign(FESTS[28],{from:9,say:'It’s the Hollow Fair on the square today, nine to five.'});Object.assign(FESTS[21],{from:16.5,say:'Tonight it’s the Lantern Dance, on the lake’s north shore. Half past four.'});
+  VAL3.feC={bell:{x:A.bell[0],z:A.bell[1]-.1,r:.42},scale:{x:A.scale[0],z:A.scale[1]-.12,r:.55}};}
+function val3FestSet(){if(!VAL3.feC)return;const f=fToday(),k=f?f.k:'';if(VAL3.feK===k)return;VAL3.feK=k;for(const e of VAL3.stalls)e.hide=k==='fair';for(const [n,d] of [['bell','fair'],['scale','weigh']]){const c=VAL3.feC[n],i=circles.indexOf(c);if(k===d&&i<0)circles.push(c);else if(k!==d&&i>=0)circles.splice(i,1);}CGRID.dirty=true;
+  const q=k==='dance'?[206,108]:[150,46];F_SQ.x=q[0];F_SQ.z=q[1];PL.fest=k==='dance'?PL.lake_dance.slice():[150,44,4.6];}
 // ---------------------------------------------------------------- Marrow Hollow: Main Street, the square, the lanes, the pond
 function val3Town(){
   val3Store();val3Agnes();val3PostOff();put('trashcan',122.7,20.5,.22);for(const x of [133.4,144.2,160.4,176.6,190])val3Lamp3(x,22.5,1);for(const x of [128.6,140,157.4,169.6,182])val3Lamp3(x,27.2,1);
@@ -411,12 +510,12 @@ function val3Town(){
   val3Box('f2_table',167.2,21.4);val3Box('f2_table2',172.8,21.4);put('barrel',164.6,20.9,.3);put('firewood',176.6,17.8);addRect(175.9,17.3,177.3,17.9);val3Box('cart',179.6,16.8);
   fenceLine(188,20.4,194,20.4);fenceLine(194,14.4,194,20.4);fenceLine(188,14.4,194,14.4);val3Obj('cow_1',191.6,18.4,{kind:'cow'});addRect(190.8,18,192.4,18.4);
   // Pruitt's: a pump, tyres, a car up on its blocks
-  val3Street2();
+  val3Street2();val3Street3();
   val3Square();
   for(const [x,z] of [[131.8,34],[131.8,45.4],[167.4,38],[168,52],[164.6,56],[156.4,61.2],[133.4,51.6],[118,57.6],[180.2,55]])val3Lamp3(x,z,1);val3Box('parkbench',136.8,41);
   put('watertower',171,35.6,0,{night:'watertower_n',kind:'prop',glow:1});addRect(169.5,34.5,172.5,35.6);
   // the trades: the forge, Nell's yard, the school
-  put('anvil',125.8,43.6,.35);val3Box('wheel',118,43.4);val3Box('barrel',126.8,42.2);val3Box('crate',117.4,42.4);val3Box('lumber',158.6,64.6);val3Box('lumber',159.6,66.2);val3Box('firewood',168.6,64.8);val3Box('cart',169.8,68);
+  val3Box('lumber',158.6,64.6);val3Box('lumber',159.6,66.2);val3Box('firewood',168.6,64.8);val3Box('cart',169.8,68);
   fenceLine(171.6,56.8,176.6,56.8,0,'picket');fenceLine(179.4,56.8,184.6,56.8,0,'picket');val3Box('rg_swing',186.4,55.4);val3Box('parkbench',173.2,54.6);
   // the pond: Otto's dock, his shop, boats and nets
   put('dock',126,60.6,0,{kind:'flat'});val3Obj('wk_boat',129.4,59.4);addRect(128.3,58.8,130.5,59.4);val3Obj('wk_nets',117.8,57);val3Box('barrel',111,56.6);val3Box('wk_trap',118.4,58.6);
@@ -441,6 +540,7 @@ function val3Gate(id,x0,z0,x1,z1,objs,label,say){const r={x0,z0,x1,z1},it={x:(x0
 function val3Open(id,shut){val3St().open[id]=shut?0:1;val3Gates();}
 function val3Gates(){const V=(S.v3&&S.v3.val)||{},O=V.open||{};val3Ch3Set();for(const [id,g] of Object.entries(VAL3.gates)){const want=!O[id];if(want===g.on)continue;g.on=want;if(want){rects.push(g.r);interact.push(g.it);}else{let i=rects.indexOf(g.r);if(i>=0)rects.splice(i,1);i=interact.indexOf(g.it);if(i>=0)interact.splice(i,1);}for(const o of g.objs)o.hide=!want;VAL3.stale=1;}
   const n=V.bridge|0;if(n!==VAL3.brNow){VAL3.brNow=n;for(let z=28;z<=42;z++)for(let x=204;x<=222;x++){const k=t3I(x,z);if(T3.wat[k])T3.dry[k]=n>=3&&T3.way[k]?1:0;}t3Redo();VAL3.stale=1;}
+  val3LakeSet();
   if(VAL3.stale&&VAL3.built){VAL3.stale=0;VAL3.memo=null;CGRID.dirty=true;val3Occ();}}
 function val3Bridge(n){val3St().bridge=Math.max(0,Math.min(3,n|0));val3Gates();}
 // the Wickham bridge while it is out: the ends hang over the water; then two beams; then every other plank
@@ -479,14 +579,22 @@ function val3Fens(){fenceLine(249.4,-16,267.4,-16,0,'rgiron');fenceLine(249.4,-1
   for(const [x,z] of [[230.6,-86.6],[229.4,-85.6],[238.6,-86.8],[231.2,-84.4],[241.6,-86.2],[243,-85.6],[242.4,-83.8]])if(!t3InWet(x,z))val3Box('rg_peat',x,z);val3Box('wk_rack',239.4,-84.8);val3Obj('wk_boat',227.6,-82.4);addRect(226.5,-82.9,228.7,-82.4);val3Box('barrel',237.6,-87);
   for(const [x,z] of [[242.6,-14.4],[236.4,-30],[239.6,-46.6],[246.4,-60],[244,-76]])if(!t3InWet(x,z)){const l=val3Lamp(x,z);l.dead=true;l.e.night=undefined;}put('signpost',245.6,-7.2,.2,{label:'THE FEN'});}
 // ---- Black Lake: the north shore, Nan's, the spire, the dam
+// Lower Marrow. Until the sluice is wound (chapter 6: val3Open('lake')) there's only the spire. Then the lake is two feet down for good: a rim of wet mud all round it, and in a line along the north shore, from the dam's end, the mill, the
+// baker's, two chimneys, the inn and the lych-gate, then the church: a hole in its ridge as big as a door
+const V3LM=[['spire_high',207.4,118.2,1],['spire_low',207.4,118.2],['roof_church',204.7,118.05],['roof_gate',211.7,117.7],['roof_inn',216.2,117.5],['stack_b',220.6,117.2],['stack_a',223.4,117.5],['roof_baker',227.2,118.1],['roof_mill',232,118.9],['weathercock',214.2,119.7],['sign_lower',201.3,115.7]];
+const val3Low=()=>!!(S.v3&&S.v3.val&&S.v3.val.open&&S.v3.val.open.lake);
+function val3LakeSet(){const low=val3Low();if(!VAL3.lake||VAL3.lkNow===low)return;const first=VAL3.lkNow===undefined;VAL3.lkNow=low;for(const o of VAL3.lake)o.hide=low?!!o.v3hi:!o.v3hi;VAL3.sluice.spr='v3_sluice_'+(low?'b':'a');if(first&&!low)return;
+  if(!VAL3.rim){VAL3.rim=[];const w=T3.w;for(let k=0;k<T3.wat.length;k++){if(T3.wat[k]!==2)continue;let near=false;for(let b=-2;b<=2&&!near;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=4&&!T3.wat[k+a+b*w]){near=true;break;}if(near)VAL3.rim.push([k,T3.way[k]]);}}
+  for(const [k,y] of VAL3.rim){T3.wat[k]=low?0:2;T3.way[k]=low?T3W.yard:y;}t3Redo();VAL3.stale=1;}
 function val3Lake(){val3PathTo([[180,111],[186,111.6],[196,108.4],[206,105.6],[216,104]]);t3Patch(200,99.6,213,105.6,T3W.path,.9);
   for(let z=108;z<=117;z++){const k=t3I(196,z);if(T3.wat[k])T3.dry[k]=1;}put('dock',196,112.6,0,{kind:'flat'});put('dock',196,116,0,{kind:'flat'});val3Obj('wk_boat',199,113.6);lamp(194.6,109.4);
-  val3Box('wk_nets',190.6,109);val3Box('wk_trap',183,111.4);val3Box('wk_trap',182.2,111.8);val3Box('barrel',189.8,110.9);val3Obj('wk_rope',191,111.6,{kind:'flat'});val3Box('wk_rack',180.4,108.6);
+  val3Box('wk_nets',190.6,109);val3Box('wk_trap',183,111.4);val3Box('wk_trap',182.2,111.8);val3Box('barrel',190.7,110.7);val3Obj('v3_float_rail',188.3,111,{noCol:1});addRect(187,110.75,189.6,111);val3Obj('wk_rope',191,111.6,{kind:'flat'});val3Box('wk_rack',180.4,108.6);
   for(const x of [202,206.4,210.8])val3Obj('f_lanterns',x,102.4,{glow:1,noCol:true});val3Box('parkbench',201,106.2);val3Box('parkbench',212.4,105);val3Box('f2_table',206.4,100.4);val3Box('barrel',203.6,100.2,.3);
-  // what the water kept: the steeple, roofs, a chimney or two
-  for(const [s,x,z,f] of [['rg_steeple',216,124.4],['rg_roofpeak',208.6,128.8],['rg_roofpeak',222.8,129.8,1],['rg_roofpeak',213,137.4,1],['rg_roofpeak',204,137.6],['rg_roofpeak',225.6,140]])obj(s,x,z,{kind:'prop',noCol:1,flip:!!f});
-  val3Say(210,106.6,1.8,'Look','A church spire, standing up out of the lake. The clock on it is still going.');
-  obj('rg_dam',228,255.4,{kind:'bld',noCol:1,noSteps:1});addRect(219.4,254,236.6,255.4);
+  // what the water kept: see val3LakeSet
+  VAL3.lake=V3LM.map(([n,x,z,hi])=>{const o=obj('v3_'+n,x,z,{kind:'prop',noCol:1,shw:0,hide:!hi});o.v3hi=hi?1:0;return o;});
+  interact.push({x:209,z:106.6,r:1.9,v3:1,on:()=>!S.room,label:()=>'Look',ok:()=>true,act(){toast(val3Low()?'Six dry places in the lake, in a line, and the spire at the end of them. The slates are drying.':'A spire, standing up out of the lake. The ball on top is polished on the side that faces your farm.',3.8);}});
+  obj('v3_dam',228,255.4,{kind:'bld',noCol:1,noSteps:1});addRect(219.4,254,236.6,255.4);VAL3.sluice=val3Obj('v3_sluice_a',229.3,256.05,{noCol:1});addCircle(229.3,255.95,.3);
+  val3Say(224.3,256.1,1.3,'Read','BLACK LAKE RESERVOIR. Built by the Marrow & Northern Railway and Land Company for the benefit of the valley. The village of Lower Marrow was removed by agreement. Somebody has scratched under it, small, with a nail: no it was not.');
   for(const [x,z] of [[229.6,160.8],[238.6,166.4]])val3Tree('willow',x,z);val3Tree('deadoak',208.4,191);val3Tree('willow',252.4,204);}
 // ---- the falls stair and its fall of rock; Thorne's quarry
 function val3Heights(){const C=val3Cross(T3.ways.filter(w=>w[0]==='stair')[0][1]);const q=C[0]||[118,-174];VAL3.rockAt=q;
@@ -498,6 +606,17 @@ function val3Heights(){const C=val3Cross(T3.ways.filter(w=>w[0]==='stair')[0][1]
   val3Box('parkbench',94.6,-141.6);val3Box('rg_outcrop',100.6,-150.8);
   // the ranger's cabin in the pines
   val3Box('firewood',222.6,-169.2);val3Box('choppingblock',223.6,-167.4);val3Box('barrel',214.6,-169);put('signpost',211.4,-164.6,.2,{label:'RANGER'});val3PathTo([[218,-168.6],[214,-160],[208,-150],[196,-142]]);}
+// what the quarry gives: seams in the floor under the face, and the loose rock round them. quarry.js breaks them, grows them back three days later and saves them by their place in this list, so the list only ever gets longer at its end
+const V3ORE={iron:[[64.2,-146.6],[65.6,-145.7],[66.9,-146.5],[65.8,-147.9],[51.9,-147.4],[52.8,-146.4],[51.3,-146.1]],copper:[[66.4,-142.6],[67.8,-143.3],[67.3,-141.7],[70.2,-154.6],[71.3,-155.4],[70.9,-153.5]],coal:[[43.4,-148.1],[44.7,-147.4],[43.9,-149.3],[45.6,-146.4],[44.2,-146.1]],
+  stone:[[67.9,-156.9],[62.8,-148.6],[69,-145.2],[48.9,-144.4],[42.6,-150.3],[63.4,-156.9]]};
+function val3Quarry(){if(typeof QROCKS==='undefined')return;QROCKS.length=0;const add=(o,kind,c)=>{const q={o,kind,c,hits:0};QROCKS.push(q);interact.push({x:o.x,z:o.z,r:.95,v3:1,on:()=>!o.hide&&!S.room,label:()=>q.kind==='stone'?'Break':'Mine',ok:()=>true,act(){quarryHit(q);}});},mine=[];
+  for(const [k,L] of Object.entries(V3ORE))L.forEach(([x,z],i)=>{const o=obj(k==='stone'?'rock_'+(i&1):'ore_'+k,x,z,{kind:'prop',noCol:1,v3ore:1,flip:hash(x*9|0,z*9|0)>.5}),c={x,z:z-.1,r:.3};circles.push(c);mine.push([o,k,c]);});
+  // whatever else grew there stands back from the seams
+  for(const o of OBJ)if(!o.v3ore&&!o.room&&!o.hide&&/^(rock_\d|tgrass|tgold|weeds_\d|fern|bush_|juniper)/.test(o.spr)&&mine.some(([m])=>Math.hypot(m.x-o.x,m.z-o.z)<.95)){o.hide=true;const k=circles.findIndex(c=>Math.hypot(c.x-o.x,c.z-o.z)<.3&&!mine.some(m=>m[2]===c));if(k>=0)circles.splice(k,1);}
+  for(const m of mine)add(...m);
+  // and the loose rocks on the floor break like any other, nearest first
+  const F=PLACE_MARKS.quarry.floor;OBJ.filter(o=>/^rock_[01]$/.test(o.spr)&&!o.v3ore&&!o.room&&!o.hide&&Math.hypot(o.x-F[0]-6,o.z-F[1])<22&&t3Dist(o.x,o.z)==='quarry'&&!t3Stop(o.x,o.z)).sort((a,b)=>a.x-b.x||a.z-b.z).slice(0,24).forEach(o=>add(o,'stone',circles.find(c=>Math.hypot(c.x-o.x,c.z-o.z)<.25)||null));
+  v3Marks('quarry',{iron:val3To(65.2,-144.8),copper:val3To(66.2,-143.6),coal:val3To(44.9,-148.4)});CGRID.dirty=true;}
 // ---- Old Marrow: nine footings on the ash, a hearthstone, the stone with words on it, the lookout
 function val3Marrow(){const C=[18,-243.4];
   [[-13,-7],[-6.4,-10.6],[2.6,-11.4],[11.4,-8.6],[15.6,-1.6],[12.6,6.2],[4,9.6],[-6,8.4],[-13.6,2]].forEach(([dx,dz],i)=>{const x=C[0]+dx*1.35,z=C[1]+dz*1.2;put('rg_chimney',x-1.4,z-1.1);addRect(x-2.1,z-1.6,x-.7,z-1.1);val3Obj('stonewall',x-2.4,z+1.5,{noCol:1});addSeg(x-2.4,z+1.4,x-.4,z+1.4,.2);val3Obj('stonewall_b',x+.6,z+.4,{noCol:1});addSeg(x+.6,z+.3,x+2.6,z+.3,.2);if(i%3===0)val3Box('wheel',x+1.6,z-1.2);if(i%3===1)val3Obj('rock_1',x+1.2,z+1.2,{kind:'deco2'});if(i%4===2)obj('tgrass',x+.4,z+1.4,{kind:'anim',grass:1,fps:1.4,ph:i});});
@@ -600,7 +719,11 @@ function val3Occ(){const g=VAL3.occ=new Uint8Array(T3.w*T3.h),nv=VAL3.nav=new Ui
   for(const h of HOUSES)box(g,h.x-h.w/2-1.6,h.z-7,h.x+h.w/2+1.6,h.z+2.4,1);
   for(const [a,b,c,d] of [[198,28,206,38],[218,30,228,41],[292,-64,303,-54],[305,258,317,268]])box(g,a,b,c,d,1);   // the bridge's ends, the two halts' platforms
   const R=.34;for(const q of rects)if(q.x0<600)box(nv,q.x0-R,q.z0-R,q.x1+R,q.z1+R,1);for(const c of circles)if(c.x<600)box(nv,c.x-c.r-R,c.z-c.r-R,c.x+c.r+R,c.z+c.r+R,1);
-  for(const s of segs)if(s.x1<600){const n=Math.max(1,Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)*2));for(let i=0;i<=n;i++){const x=lerp(s.x1,s.x2,i/n),z=lerp(s.z1,s.z2,i/n),m=(s.r||.15)+R,h=Math.abs(s.z2-s.z1)<Math.abs(s.x2-s.x1),u=h?x:Math.round(x),v=h?Math.round(z):z;box(nv,Math.min(x-m,u),Math.min(z-m,v),Math.max(x+m,u),Math.max(z+m,v),1);box(g,x-1,z-1,x+1,z+1,1);}}}
+  for(const s of segs)if(s.x1<600){const n=Math.max(1,Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)*2));for(let i=0;i<=n;i++){const x=lerp(s.x1,s.x2,i/n),z=lerp(s.z1,s.z2,i/n),m=(s.r||.15)+R,h=Math.abs(s.z2-s.z1)<Math.abs(s.x2-s.x1),u=h?x:Math.round(x),v=h?Math.round(z):z;box(nv,Math.min(x-m,u),Math.min(z-m,v),Math.max(x+m,u),Math.max(z+m,v),1);box(g,x-1,z-1,x+1,z+1,1);}}
+  // a barrel or a bench can stand between two whole paces, where neither is blocked: so each step from pace to pace is looked at too (1: the step east, 2: the step south)
+  const eg=VAL3.eg=new Uint8Array(T3.w*T3.h),Q=.31,step=(x0,z0,x1,z1,hit)=>{for(let z=Math.floor(z0-Q)-1;z<=Math.ceil(z1+Q);z++)for(let x=Math.floor(x0-Q)-1;x<=Math.ceil(x1+Q);x++){const k=t3I(x,z);if(k<0)continue;if(hit(x,z,1,0))eg[k]|=1;if(hit(x,z,0,1))eg[k]|=2;}};
+  for(const q of rects)if(q.x0<600)step(q.x0,q.z0,q.x1,q.z1,(x,z,a,b)=>x<q.x1+Q&&x+a>q.x0-Q&&z<q.z1+Q&&z+b>q.z0-Q);
+  for(const c of circles)if(c.x<600)step(c.x-c.r,c.z-c.r,c.x+c.r,c.z+c.r,(x,z,a,b)=>Math.hypot(Math.max(x,Math.min(c.x,x+a))-c.x,Math.max(z,Math.min(c.z,z+b))-c.z)<c.r+Q-.02);}
 const val3Key=(i,j)=>i+','+j;
 function val3Grow(i,j){const W=VAL3.W,x0=i*W,z0=j*W,o0=OBJ.length,c0=circles.length,n0=interact.length,trees=[],D=T3.plan;
   const day=S.v3&&S.v3.val&&S.v3.val.cut||{};
@@ -647,16 +770,24 @@ function val3Redo(){val3Clear([...VAL3.pat.keys()]);val3Near(true);}
 // ---------------------------------------------------------------- on foot: the way between two spots, along the streets where there are any,
 // one straight run at a time (townsfolk face four ways). A pace to a square; the far side of a wall or the river is gone round
 function val3Clr(x,z){const k=t3I(x,z);if(k<0||VAL3.nav[k])return false;const m=VAL3.memo||(VAL3.memo=new Uint8Array(T3.w*T3.h));if(!m[k])m[k]=t3Stop(Math.round(x),Math.round(z))?2:1;return m[k]===1;}
+// the step from one pace to the next, east (s 0) or south (s 1): nothing stands in it, and it isn't over a ledge (both sides of a bank can be walked, and the bank itself can't)
+function val3Pace(x,z,s){const k=t3I(x,z);if(k<0||VAL3.eg[k]&(s?2:1))return false;const m=VAL3.memo.e||(VAL3.memo.e=new Uint8Array(T3.w*T3.h)),b=s?4:1;if(!(m[k]&b)){m[k]|=b;for(const t of [.2,.35,.5,.65,.8])if(s?t3Stop(x,z+t):t3Stop(x+t,z)){m[k]|=b<<1;break;}}return !(m[k]&b<<1);}
 function val3Spot(x,z){x=Math.round(x);z=Math.round(z);if(val3Clr(x,z))return [x,z];for(let r=1;r<9;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(Math.max(Math.abs(a),Math.abs(b))===r&&val3Clr(x+a,z+(b)))return [x+a,z+b];return null;}
-function val3Path(x,z,tx,tz){const s=val3Spot(x,z),e=val3Spot(tx,tz);if(!s||!e)return null;const M=26,x0=Math.max(T3.x0,Math.min(s[0],e[0])-M),x1=Math.min(T3.x0+T3.w-1,Math.max(s[0],e[0])+M),z0=Math.max(T3.z0,Math.min(s[1],e[1])-M),z1=Math.min(T3.z0+T3.h-1,Math.max(s[1],e[1])+M),W=x1-x0+1,Hh=z1-z0+1,N=W*Hh;
+function val3Path(x,z,tx,tz,far){const s=val3Spot(x,z),e=val3Spot(tx,tz);if(!s||!e)return null;const M=far?84:26,x0=Math.max(T3.x0,Math.min(s[0],e[0])-M),x1=Math.min(T3.x0+T3.w-1,Math.max(s[0],e[0])+M),z0=Math.max(T3.z0,Math.min(s[1],e[1])-M),z1=Math.min(T3.z0+T3.h-1,Math.max(s[1],e[1])+M),W=x1-x0+1,Hh=z1-z0+1,N=W*Hh;
   const gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),dir=new Int8Array(N).fill(-1),done=new Uint8Array(N),heap=[];
   const push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;const t=heap[p];heap[p]=heap[i];heap[i]=t;i=p;}};
   const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;const t=heap[m];heap[m]=heap[i];heap[i]=t;i=m;}}return top[1];};
   const S0=(s[1]-z0)*W+s[0]-x0,E0=(e[1]-z0)*W+e[0]-x0,DX=[1,0,-1,0],DZ=[0,1,0,-1];gs[S0]=0;push(S0,0);let ok=false;
   while(heap.length){const k=pop();if(done[k])continue;done[k]=1;if(k===E0){ok=true;break;}const i=k%W,j=(k/W)|0;
-    for(let d=0;d<4;d++){const a=i+DX[d],b=j+DZ[d];if(a<0||b<0||a>=W||b>=Hh)continue;const n=b*W+a;if(done[n]||!val3Clr(a+x0,b+z0))continue;const g=gs[k]+(t3Way(a+x0,b+z0)?1:2.4)+(dir[k]>=0&&dir[k]!==d?.8:0);if(g<gs[n]){gs[n]=g;from[n]=k;dir[n]=d;push(n,g+Math.abs(a+x0-e[0])+Math.abs(b+z0-e[1]));}}}
-  if(!ok)return null;const c=[];for(let k=E0;k!==-1;k=from[k])c.push([k%W+x0,((k/W)|0)+z0]);c.reverse();const o=[];for(let i=1;i<c.length;i++){const p=c[i-1],q=c[i],r=c[i+1];if(!r||(q[0]-p[0])*(r[1]-q[1])!==(q[1]-p[1])*(r[0]-q[0]))o.push(q.slice());}
+    for(let d=0;d<4;d++){const a=i+DX[d],b=j+DZ[d];if(a<0||b<0||a>=W||b>=Hh)continue;const n=b*W+a;if(done[n]||!val3Clr(a+x0,b+z0))continue;if(!val3Pace(Math.min(i,a)+x0,Math.min(j,b)+z0,d&1))continue;const g=gs[k]+(t3Way(a+x0,b+z0)?1:2.4)+(dir[k]>=0&&dir[k]!==d?.8:0);if(g<gs[n]){gs[n]=g;from[n]=k;dir[n]=d;push(n,g+Math.abs(a+x0-e[0])+Math.abs(b+z0-e[1]));}}}
+  if(!ok)return far?null:val3Path(x,z,tx,tz,1);const c=[];   // (first near at hand, then a wider look: the bridge may be well south of both ends)
+  for(let k=E0;k!==-1;k=from[k])c.push([k%W+x0,((k/W)|0)+z0]);c.reverse();const o=[];for(let i=1;i<c.length;i++){const p=c[i-1],q=c[i],r=c[i+1];if(!r||(q[0]-p[0])*(r[1]-q[1])!==(q[1]-p[1])*(r[0]-q[0]))o.push(q.slice());}
   if(Math.hypot(tx-e[0],tz-e[1])<1.6)o.push([tx,tz]);return o.length?o:[[tx,tz]];}
+// ---- the river has no bridge: until it's mended nobody goes to work, to market or home across it. Where somebody's day would take them over, they do the same thing on their own side.
+// What the chapter itself asks for goes before this
+const val3Over=(x,z)=>x>215&&x<290&&z>-25&&z<100,V3BANK={w:{square:'wk_square',fest:'wk_square',board:'wk_board',wk_ferry:'wk_river',rg_resdock:'wk_river',church:'wk_chapel',store:'wk_inn'},t:{wk_square:'square',wk_board:'board',wk_river:'river'}};
+function val3Bank(n,w){const V=S.v3&&S.v3.val;if(!w||w==='home'||V&&(V.bridge|0)>=3)return w;const L=LIFE[n.def.id],h=L&&HOMES[L.home]&&HOMES[L.home].door;if(!h||h[0]>=600)return w;if(typeof cp3Want==='function'&&cp3Ch()>=2&&cp3Want(n)===w)return w;
+  const at=k=>INDOOR[k]?INDOOR[k].door:PL[k],p=at(w),mine=val3Over(h[0],h[1]);if(!p||p[0]>=600||val3Over(p[0],p[1])===mine)return w;const o=V3BANK[mine?'w':'t'][w],q=o&&at(o);return q&&val3Over(q[0],q[1])===mine?o:mine?'wk_square':'home';}
 function val3Walk(n,id,mark){if(typeof n==='string')n=npcById(n);const p=v3At(id,mark);if(!n||!p)return false;const r=val3Path(n.x,n.z,p.x,p.z);if(!r)return false;n.loc='out';n.vis=true;n.route=r;n.goingHome=false;n.waitT=60;return true;}
 // ---------------------------------------------------------------- the change-over
 // an old farm is never opened here: this valley starts its own, and says so on the title
@@ -668,7 +799,7 @@ function val3To(x,z){for(const m of V3MOVE)if(Math.abs(x-m[0])<=m[4]&&z-m[1]>=-4
 const V3PL={square:[150,44,3],graves:[178.4,-39.2,1.1],dock:[126,60.2,.2],board:[143.4,38.9,.8],booth:[119.3,22.2,.4],store:[113.4,22.1,1],farmgate:[-4,6.4,.6],road_w:[62,27.6,1.2],bake:[141,48,.5],courtyard:[136.8,42.4,2],corn:[99,12,1.4],farmlane:[-4.8,1.6,.8],bridge:[207,29.4,.6],pen:[190.6,21.4,1],lane:[146,12,1.6],orchard:[74,78,5],orchard_gate:[62,70,1],
   treetop:[80,86,3],mill:[139,4.4,1.2],mill_step:[139,4,.6],river:[203,8,1],quarry:[36,-162,3],quarry_road:[66,-134,1],pump:[-147,30.6,.8],lake_dock:[187,112.4,.5],tithe:[139,4,1],hollow:[99,14,1],millroad:[44,56,3],wk_square:[240,37.2,3],wk_ferry:[188,112.6,.6],wk_river:[222,41,.8],wk_lane:[246,39,5],wk_woods:[262,46,2],wk_gardens:[236,54,2],wk_board:[236,36.4,.6],wk_road:[257,39,2],
   fest:[150,44,4.6],pond:[123,56.8,1.4],market:[141.6,41.8,.6],well_court:[150,39.8,1],trash:[122.4,21.4,.15],lap_a:[136,31,.4],lap_b:[166,31,.4],lap_c:[165.4,49.6,.4],lap_d:[136,49.6,.4],stall_shop:[141.8,40.4,.4],green_bench:[136.8,41.8,.4],farmporch:[1.7,-7.6,.4],farmfield:[-24,-26,1.6],
-  rg_birches:[-150,-110,1],rg_greyfield:[254,-3,1],rg_resdock:[187,112.4,.6],rg_marrow:[30,-232,1],rg_ridge:[216,-166,1.2],rg_fen:[238,-60,1],rg_county:[-244,18,1]};
+  rg_birches:[-150,-110,1],rg_greyfield:[256.4,.8,.8],rg_resdock:[187,112.4,.6],rg_marrow:[30,-232,1],rg_ridge:[216,-166,1.2],rg_fen:[238,-60,1],rg_county:[-244,18,1]};
 // ---- the map in the menu: the new valley's roads, names and places; each district in its own colour, a dark line under every drop
 function val3Map(){rgWeights=undefined;REGIONS.length=0;REGIONS.push(['HOLLOW ACRE',0,-20],['MARROW HOLLOW',146,56],['CHURCH HILL',170,-54],['THE DEEP CORN',84,-58],['ROUTE 9 WEST',-118,26],['THE COUNTY LINE',-252,6],['THE WEEPING BIRCHES',-170,-110],['THORNE’S QUARRY',46,-150],['PINE HEIGHTS',206,-182],['OLD MARROW',18,-258],
     ['THE FEN',240,-50],['WICKHAM CROSSING',240,20],['BLACK LAKE',226,186],['QUILL ORCHARD',74,72],['THE LOW FIELDS',58,218],['THE SINK',-84,226],['MARROW HALT',292,-82]);
@@ -689,24 +820,27 @@ function val3Sweep(){const inside=x=>x>=600;
   keep(OBJ,o=>o.room||inside(o.x));keep(circles,c=>inside(c.x));keep(segs,s=>inside(Math.min(s.x1,s.x2)));keep(rects,q=>inside(q.x0));keep(lamps,l=>inside(l.x));keep(HOUSES,h=>h.e&&h.e.room);
   keep(interact,it=>{if(it.npc!==undefined||it.mush||it.cat||it.dyn||(it.x===0&&it.z===0)||it.v3)return true;if(it.x>=600)return true;const d=Object.getOwnPropertyDescriptor(it,'x');if(d&&d.get)return true;
     if(Math.abs(it.x-VAL3.old.well.x)<.1&&Math.abs(it.z-VAL3.old.well.z-.6)<.2){it.x=-8;it.z=-6.8;return true;}if(Math.abs(it.x-VAL3.old.bin.x)<.1&&Math.abs(it.z-VAL3.old.bin.z)<.2){it.x=-7.8;it.z=4.1;return true;}
-    if(it===VAL3.door){it.z=doorPos.z;it.r=1.65;return true;}const p=val3To(it.x,it.z);if(!p||(it.x===-3.6))return false;let l='';try{l=String(it.label());}catch(e){}if(/^(Chop|Break|Pull|Pick up|Milestone|Look)/.test(l))return false;it.x=p[0];it.z=p[1];if(l==='Enter')it.r=Math.max(it.r,1.15);return true;});
+    if(it===VAL3.door){it.z=doorPos.z;it.r=1.65;return true;}const p=val3To(it.x,it.z);if(!p||(it.x===-3.6))return false;let l='';try{l=String(it.label());}catch(e){}if(/^(Chop|Break|Mine|Pull|Pick up|Milestone|Look)/.test(l))return false;it.x=p[0];it.z=p[1];if(l==='Enter')it.r=Math.max(it.r,1.15);return true;});
   BLOCK.length=0;fenceDefs.length=0;crows.length=0;PORCH_DECKS.length=0;pageEnts.length=0;altars.length=0;if(typeof DOCKS!=='undefined')DOCKS.length=0;CGRID.dirty=true;}
 // a porch lamp for each house: `porch_lamp` is where it hangs [x, z at the wall, px above the ground], `porch_stand` the clear spot to light it from. The store's and Agnes's are drawn into their
 // own pictures; the post office has its lamp by the door and `side_lamp`/`side_stand` for the side door
 function val3Porches(){const free=(x,z)=>{const p={x,z};collide(p,.32);return Math.hypot(p.x-x,p.z-z)<.02;};
   const at=(id,n,x,z,h,to)=>{const o={};o[n+'_lamp']=[x,z,h];let b=to||[x,z+.8];if(!free(...b))out:for(const dz of [.8,.6,1,1.25,1.5])for(const dx of [0,-.25,.25,-.5,.5,-.8,.8])if(free(x+dx,z+dz)){b=[x+dx,z+dz];break out;}o[n+'_stand']=b;v3Marks(id,o);};
-  at('coyle_store','porch',115.03,19.62,75,PLACE_MARKS.coyle_store.porch1);at('post','porch',129,20.62,54);at('feed','porch',181.95,20.62,64);at('post','side',131.25,19.3,54,[131.85,19.6]);
-  for(const [id,m,s] of [['sheriff','door',1],['garage','door',.62],['forge','door',1],['parsonage','door',1],['church','door',1.3],['pond','shop',1],['nell_yard','door',1],['school','door',1],['orchard','door',1],['quarry','hut',1],['mill','door',1],['della_house','door',1]]){const d=PLACE_MARKS[id][m];at(id,'porch',d[0]+s*.95,d[1]-.38,50);}}
+  at('coyle_store','porch',115.03,19.62,75,PLACE_MARKS.coyle_store.porch1);at('post','porch',129,20.62,54);at('feed','porch',181.95,20.62,64);at('parsonage','porch',143.06,-30.6,46,[143.3,-29.6]);at('forge','porch',119.35,43.02,54);at('post','side',131.25,19.3,54,[131.85,19.6]);
+  for(const [id,m,s] of [['sheriff','door',1],['garage','door',.62],['church','door',1.3],['pond','shop',1],['nell_yard','door',1],['school','door',1],['orchard','door',1],['quarry','hut',1],['mill','door',1],['della_house','door',1]]){const d=PLACE_MARKS[id][m];at(id,'porch',d[0]+s*.95,d[1]-.38,50);}}
 function val3Boot(){if(VAL3.built)return;const t0=performance.now();VAL3.trees=[];
-  if(typeof LIGHTS!=='undefined'){}val3Sweep();
+  if(typeof LIGHTS!=='undefined'){}val3FestOld();val3Sweep();
   for(const [s,x,z,o] of V3B)building(s,x,z,o);val3Farm();val3Hill();val3Town();val3West();val3Wickham();val3Fens();val3Lake();val3Heights();val3Marrow();val3Rim();val3South();val3Wilds();val3Finds();val3Bushes();val3Gates();
   // doors, homes and the week's places, by the same steps
   for(const h of Object.values(HOMES)){const p=val3To(h.door[0],h.door[1]);if(p)h.door=p;}for(const J of Object.values(INDOOR)){const p=val3To(J.door[0],J.door[1]);if(p)J.door=p;}
   for(const R of Object.values(ROOMS))if(R.out&&R.out.x<600){const p=val3To(R.out.x,R.out.z);if(p)R.out={x:p[0],z:p[1]};}
   for(const k of Object.keys(PL)){const p=V3PL[k]||(k.startsWith('f2_')?[PL[k][0]+101.5,PL[k][1]+39.2,PL[k][2]]:null)||(q=>q&&[q[0],q[1],PL[k][2]])(val3To(PL[k][0],PL[k][1]))||V3PL.square;PL[k]=p.slice();}
+  val3Fest();val3Quarry();
   for(const id of ['coyle_store','agnes_house']){const d=PLACE_MARKS[id].door,near=(x,z)=>Math.abs(x-d[0])<.3&&Math.abs(z-20.95)<.5;for(const R of Object.values(ROOMS))if(R.out&&near(R.out.x,R.out.z))R.out={x:d[0],z:d[1]+.25};for(const H of [HOMES,INDOOR])for(const h of Object.values(H))if(h.door&&near(...h.door))h.door=[d[0],d[1]];
     for(const it of interact)if(!it.v3&&it.x<600&&near(it.x,it.z)&&!Object.getOwnPropertyDescriptor(it,'x').get){it.z=d[1]-.1;it.r=Math.max(it.r,1.6);}}   // these two doors are up on the boards, and within reach from the steps
   Object.assign(PL.church,{0:PLACE_MARKS.church.step[0],1:PLACE_MARKS.church.step[1]});ROOMS.cabin.out={x:0,z:-9.95};if(HOMES.farm)HOMES.farm.door=[0,-9.95];if(PL.farmporch)PL.farmporch=[.7,-9.96,.2];
+  for(const h of HOUSES)if(h.lit&&h.x<600)h.v3w=1;
+  {const _w=wantFor;wantFor=function(n){return val3Bank(n,_w.apply(this,arguments));};}
   ALTAR_POS.length=0;autoCollide();val3Porches();val3Occ();val3Chop(VAL3.trees);
   for(const [x,z] of [PLACE_MARKS.the_acre.crow1,PLACE_MARKS.the_acre.crow2,...['crow1','crow3','crow6','crow8','crow10'].map(k=>[PLACE_MARKS.churchyard[k][0],PLACE_MARKS.churchyard[k][1]+.03]),[-24,-27],[146.9,50.2]])crows.push({x,z,hx:x,hz:z,y:0,state:'perch',t:0,vx:0,vz:0});
   VAL3.built=true;chunks.clear();_litFeet=null;placeScarecrow(S.day);spawnMushrooms();camT.x=0;camT.z=-4;cam.x=0;cam.z=-4;val3Near(true);VAL3.ms=Math.round(performance.now()-t0);}
