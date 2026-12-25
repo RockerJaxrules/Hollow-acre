@@ -856,7 +856,7 @@ def _forge_(state, fire):
     f.grid(RDX - 6, 62, ".aab...cbb..\naabb...ccbb.\nabb.....cbb.\nabb.....cbb.\nakb.....ckb.\nabb.....cbb.\nakbb...cckb.\n.abbbccccb..\n..akbbbkb...\n....bbb.....", {'a': IRN[4], 'b': IRN[2], 'c': IRN[3], 'k': IRN[0]})
     W.ring_out(f)
     c.over(f)
-    # ---- the board by the left-hand door: eight nails by five, and the wood still pale under each where something hung. One of them's come home
+    # ---- the board by the left-hand door: eight nails by five, and the wood still pale under each where something hung. Four of them hold something again
     c.box(29, 138, 60, 184, OAK[2])
     c.r(30, 139, 59, 139, OAK[4])
     c.r(30, 183, 59, 183, OAK[1])
@@ -867,8 +867,12 @@ def _forge_(state, fire):
             x, y = 32 + q * 6, 143 + r_ * 5
             c.px(x, y, '#d3dade')
             c.px(x + 1, y + 1, OAK[0])
-    b = Cv(w, h)
-    b.grid(47, 158, "..aa...\n.a..c..\n.a..c..\n..ac...\n..a....\n..a....\n..a...a\n..a...a\n..aa.ac\n...aac.\n...cc..", {'a': '#e6ecec', 'c': IRN[3]})                      # and one hook, come home
+    b = Cv(w, h)                                                                                       # and what he has made for them so far: a shoe, a ring, a hook, a hinge
+    P_ = {'a': '#e6ecec', 'b': IRN[4], 'c': IRN[3], 'd': IRN[2]}
+    b.grid(34, 145, "..aab..\n.aa.bb.\naa...cc\na.....c\na.....c\nb.....c\nbb...cd\n.b...d.", P_)
+    b.grid(48, 143, ".aab.\na...b\na...c\nb...c\n.bcd.", P_)
+    b.grid(47, 158, "..aa...\n.a..c..\n.a..c..\n..ac...\n..a....\n..a....\n..a...a\n..a...a\n..aa.ac\n...aac.\n...cc..", P_)
+    b.grid(32, 164, "aa.........\nadaaaaaab..\nabbbbbbbbbc\nad.........\ncc.........", P_)
     c.on(np.roll(np.roll(b.m, 1, 0), 2, 1), OAK[0])
     c.over(b)
     # ---- the slate at the other end: what a thing costs, and when
