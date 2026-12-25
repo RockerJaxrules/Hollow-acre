@@ -11,7 +11,7 @@
 const ZB={on:false,bed:null,wake:6,go:false,day:-1,t:0,picks:{},own:null,up:0,ask:false};
 const ZB_HOURS=[[6,'6 am'],[7,'7 am'],[8,'8 am'],[9,'9 am'],[12,'Noon']];
 // the latest you may lie in to, and why: a festival or a wedding tomorrow wants you up an hour before it starts
-function zbCap(){let cap=12,why='';const dom=(S.day%28)+1;   // (tomorrow's day of the month)
+function zbCap(){let cap=12,why='';const dom=dayOfMonth()%monthLen()+1;   // (tomorrow's day of the month)
   try{const f=typeof FESTS!=='undefined'&&FESTS[dom];if(f&&f.from-1<cap){cap=f.from-1;why=`The ${f.name} opens at ${f.from>12?f.from-12+' pm':f.from+' am'} tomorrow.`;}}catch(e){}
   try{for(const r of Object.values(S.rom||{}))if(r&&r.wedding===S.day+1&&!r.married&&cap>8){cap=8;why='Your wedding is at nine tomorrow.';}}catch(e){}
   return {cap,why};}

@@ -2,7 +2,9 @@
    Every scene pulls the thread of the Tithe a little further. ================= */
 S.giftsWeek=S.giftsWeek||{};S.lastTalk=S.lastTalk||{};
 const BDAY={mae:5,hale:12,tobias:19,hollis:2,agnes:9,dunn:26,silas:16,june:7,otto:22,cora:3,wes:14,ida:24,gideon:11,nell:18,ezra:27,pip:21,ruth:31};
-const dayOfMonth=()=>((S.day-1)%28)+1;
+// (the rebuilt story's October has 31 days, and a few of them wait for you: chap3.js says which day it is then. The months after it have 28, like today's)
+const monthLen=()=>typeof V3!=='undefined'&&V3.on&&!(S.seasonStart&&S.day>=S.seasonStart)?31:28;
+const dayOfMonth=()=>{if(typeof V3!=='undefined'&&V3.on){const c=S.v3&&S.v3.chap;if(c&&c.date)return c.date;if(S.seasonStart&&S.day>=S.seasonStart)return (S.day-S.seasonStart)%28+1;}return ((S.day-1)%monthLen())+1;};
 // ---- what each person thinks of anything you could hand them
 const UNIVERSAL={love:['gem','pie','hash','chowder'],like:['bread','stew','soup','egg_fried','milk','copper_bar','iron_bar'],hate:['stone','fiber','coal','fert','bait']};
 function prefOf(id,key){const P_=PEOPLE[id];if(!P_)return 'meh';const k=key.split(':')[1];if(P_.loves.includes(k))return 'love';if(P_.likes.includes(k))return 'like';if(P_.hates.includes(k))return 'hate';

@@ -32,8 +32,8 @@ function fDress(){const f=fToday(),w=fWedding();const on=!!(f||w)&&!S.room;
 {const _nd=newDay;newDay=function(){const r=_nd.apply(this,arguments);setTimeout(()=>{const f=fToday(),w=fWedding();
   if(w)toast(`Today is your wedding. Be in the town square by ten. ${sgName(w)} is already up.`,5);else if(f)toast(f.say,4.4);},2400);return r;};}
 {const _oj=openJournal;openJournal=function(){const r=_oj.apply(this,arguments);try{const el=$('noteText');const sub=el&&el.querySelector('.jsub');if(!sub||el.querySelector('.fcal'))return r;
-  const d=dayOfMonth();const next=Object.keys(FESTS).map(Number).map(k=>[k,FESTS[k]]).sort((a,b)=>((a[0]-d+28)%28)-((b[0]-d+28)%28));
-  sub.insertAdjacentHTML('afterend',`<h4 class="fcal">Festivals</h4>`+next.map(([k,f])=>`<p>${k===d?'<b>Today</b>':((k-d+28)%28===1?'Tomorrow':`In ${(k-d+28)%28} days`)} · <b>${f.name}</b>, the town square, ${clockH(f.from)}–${clockH(f.to)}</p>`).join(''));}catch(e){}return r;};}
+  const d=dayOfMonth(),m=monthLen();const next=Object.keys(FESTS).map(Number).map(k=>[k,FESTS[k]]).sort((a,b)=>((a[0]-d+m)%m)-((b[0]-d+m)%m));
+  sub.insertAdjacentHTML('afterend',`<h4 class="fcal">Festivals</h4>`+next.map(([k,f])=>`<p>${k===d?'<b>Today</b>':((k-d+m)%m===1?'Tomorrow':`In ${(k-d+m)%m} days`)} · <b>${f.name}</b>, the town square, ${clockH(f.from)}–${clockH(f.to)}</p>`).join(''));}catch(e){}return r;};}
 // ---- the market stall
 ITEMS.candy_apple=ITEMS.candy_apple||{name:'Candied apple',food:[30,6],icon:'it_candy_apple',desc:'Bright red, sticky, a little bit too sweet. Sold only at the Harvest Market. +30 energy.'};
 vendors.fest_market={name:'Harvest Market stall',sub:'Caitlyn and Everett, behind a stall full of jars. “Market prices. Real ones, for once.”',rows:()=>{const v=S.basket.reduce((a,b)=>a+(b.value||0),0);return [

@@ -7,7 +7,7 @@
 const SEAS={cur:null,map:{},leafOrig:null,set:null};
 const SEASON_ORDER=['winter','spring','summer','fall'];
 const SEASON_NAME={october:'October',winter:'Winter',spring:'Spring',summer:'Summer',fall:'Fall'};
-function seasonNow(){if(!S.seasonStart){if(S.st&&S.st.done)S.seasonStart=S.day+(28-dayOfMonth())+1;else return 'october';}
+function seasonNow(){if(!S.seasonStart){if(S.st&&S.st.done)S.seasonStart=S.day+(monthLen()-dayOfMonth())+1;else return 'october';}
   if(S.day<S.seasonStart)return 'october';return SEASON_ORDER[Math.floor((S.day-S.seasonStart)/28)%4];}
 const seasonYear=()=>S.seasonStart&&S.day>=S.seasonStart?Math.floor((S.day-S.seasonStart)/112)+1:0;
 const outdoorSeason=()=>{const s=seasonNow();return s==='october'?'fall':s;};
@@ -84,10 +84,10 @@ function renderCalendar(){const B=$('bagBody');const s=seasonNow(),dom=dayOfMont
   const head=cursed?`<div style="text-align:center;margin:0 0 6px"><div style="font-size:30px;letter-spacing:.18em;color:#e8c08a">OCTOBER</div><div class="jsub" style="font-size:12px;font-style:italic">The stubs of the pages torn off before this one all say October.</div></div>`
     :`<div style="text-align:center;margin:0 0 6px"><div style="font-size:30px;letter-spacing:.18em;color:${{winter:'#cfe0f2',spring:'#b8e09a',summer:'#ffd27a',fall:'#e8a060'}[s]}">${SEASON_NAME[s].toUpperCase()}</div><div class="jsub" style="font-size:12px">Year ${seasonYear()} · day ${dom} of 28</div></div>`;
   const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let h=head+`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">`+wd.map(w=>`<div style="text-align:center;font-size:11px;opacity:.6">${w}</div>`).join('');
-  for(let d=1;d<=28;d++){const ev=calEvents(d);const today=d===dom;
+  for(let d=1;d<=monthLen();d++){const ev=calEvents(d);const today=d===dom;
     h+=`<div style="min-height:46px;padding:3px 4px;font-size:11px;background:${today?'rgba(232,146,63,.28)':'rgba(0,0,0,.18)'};box-shadow:inset 0 0 0 1px ${today?'#e8923f':'rgba(255,255,255,.06)'};${d<dom?'opacity:.55;':''}"><b style="font-size:13px">${d}</b>`+
       ev.map(([k,t])=>`<div style="line-height:1.15;margin-top:2px;color:${{bd:'#f4b0c8',fest:'#ffd27a',wed:'#f08aa8',tithe:'#e05040'}[k]}">${k==='bd'?'♥ ':k==='fest'?'✦ ':k==='wed'?'⚭ ':'✝ '}${t}</div>`).join('')+'</div>';}
-  if(cursed)for(const d of [29,30,31])h+=`<div style="min-height:46px;padding:3px 4px;font-size:15px;font-family:cursive,serif;color:#b03a2a;${d===31?'box-shadow:inset 0 0 0 2px #b03a2a;border-radius:50%;':''}transform:rotate(${d===30?-4:3}deg)">${d}</div>`;
+  if(cursed&&monthLen()<31)for(const d of [29,30,31])h+=`<div style="min-height:46px;padding:3px 4px;font-size:15px;font-family:cursive,serif;color:#b03a2a;${d===31?'box-shadow:inset 0 0 0 2px #b03a2a;border-radius:50%;':''}transform:rotate(${d===30?-4:3}deg)">${d}</div>`;
   h+='</div>';if(s==='winter')h+=`<p class="jsub" style="font-size:12px;margin-top:8px">The ground is frozen: only the greenhouse grows until spring.</p>`;
   B.innerHTML=h;$('bagSub').textContent=cursed?`Day ${S.day}`:`${SEASON_NAME[s]} ${dom}, year ${seasonYear()}`;}
 {const _ob=openBag;openBag=function(tab){const t=tab||GM_TAB;if(t==='calendar'){_ob('social');GM_TAB='calendar';const bag=$('bag');bag.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='calendar'));bag.querySelector('h2').textContent='Calendar';renderCalendar();return;}

@@ -116,6 +116,12 @@ def build(name, I):
         q.setdefault('t', x['t'].replace("'", '’'))
         if x['main']: q['main'] = 1
     D.update(T); D['q'] = Q; D['b'] = B; D['o'] = O; check(name, D, I)
+    # what an earlier chapter gave you keeps its name and its picture: after a reload only the chapter you're in is fetched
+    for k in ('items', 'odd'):
+        for e in ['CH%02d' % i for i in range(2, min(n, 13))] + (['ENDINGS'] if n > 13 else []):
+            f = os.path.join(SC, e + '.q.json')
+            if os.path.exists(f):
+                for i, v in json.load(open(f, encoding='utf-8')).get(k, {}).items(): D.setdefault(k, {}).setdefault(i, v)
     odd = sorted({r[0] for P in O.values() for r in P} - WHEN - set(D.get('when', {})))
     if odd: print('%s: everyday lines nobody will say yet, for want of a "when" in its table: %s' % (name, ' '.join(odd)), file=sys.stderr)
     return D
