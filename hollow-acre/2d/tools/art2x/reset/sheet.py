@@ -861,13 +861,21 @@ def compose_owned(layers):
     return ch, own
 
 
+_USED = {}
+
+
+def used_letters(b):
+    """the letters body b's own drawing uses. Its whole drawing is built for this, so once a run is enough"""
+    if b not in _USED:
+        _USED[b] = set().union(*(np.unique(v) for v in SM.build(b).values())) - {'.'}
+    return _USED[b]
+
+
 def letters_of(png, b):
     """a locked PNG back to letters (her palette has one letter per colour among the letters she uses)"""
     a = np.array(Image.open(png).convert('RGBA'))
     inv = {}
-    used = set()
-    for v in SM.build(b).values():
-        used |= set(np.unique(v)) - {'.'}
+    used = used_letters(b)
     for ch, hx in C.PAL[b].items():
         if ch in used:
             assert C.hexrgb(hx) not in inv or inv[C.hexrgb(hx)] == ch, ('two letters share a colour', ch, inv.get(C.hexrgb(hx)))
