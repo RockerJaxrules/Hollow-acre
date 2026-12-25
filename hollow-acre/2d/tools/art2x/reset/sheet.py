@@ -347,14 +347,18 @@ def check_tool_locks(b):
             opened = TOOL_POLISH.get((b, tool, f, k))
             body = np.array(Image.open(os.path.join(d, 'f_%s.png' % name)).convert('RGBA'))
             with_tool = np.array(Image.open(os.path.join(d, 'f_thrust_%s_%s_%d.png' % (tool, f, k))).convert('RGBA'))
-            ex = (with_tool.shape[1] - FW) // 2         # (the lock's own cell: her frame lies ex columns in)
-            inside = np.zeros(with_tool.shape[:2], bool)
+            # the working art is composed in the KIND's cell (tools_<b>.CELL), the lock in its OWN (an older lock of a kind that
+            # since asked for a wider cell is still 48x64): the lock's frame at its place in the kind's cell, nothing outside it
+            now = SM.thrust_tool_rgba(b, f, k, tool)
+            kindc, lockc = (now.shape[1], now.shape[0]), (with_tool.shape[1], with_tool.shape[0])
+            ex = (kindc[0] - FW) // 2                   # (her frame lies ex columns into the kind's cell)
+            inside = np.zeros(now.shape[:2], bool)
             for o in opened or []:
                 x0, y0, x1, y1 = TOOL_POLISH_BOX[o]
                 inside[y0:y1, x0 + ex:x1 + ex] = True
             db = (C.render(C.compose(SM.thrust_frame(b, f, k, tool)), C.PAL[b]) != body).any(axis=2)
-            now = SM.thrust_tool_rgba(b, f, k, tool)
-            dt = (now != with_tool).any(axis=2) if now.shape == with_tool.shape else np.ones(with_tool.shape[:2], bool)
+            fits = kindc[0] >= lockc[0] and kindc[1] >= lockc[1]
+            dt = (now != in_cell_of(with_tool, lockc, kindc)).any(axis=2) if fits else np.ones(now.shape[:2], bool)
             ob, ot = int((db & ~inside[:FH, ex:ex + FW]).sum()), int((dt & ~inside).sum())
             same = tool_entry(SM.tool_parts(b, tool, f, k)) == want
             bad += (ob > 0) + (ot > 0) + (not same and not opened)
@@ -511,9 +515,10 @@ def tool_fixed(T, tool):
     return sorted(TOOL_FIXED[ch] for ch in used if ch in TOOL_FIXED)
 
 
-def rgba_png(p):
+def rgba_png(p, cell=(FW, FH)):
+    """a lock frame: her 48x64 frame, or a frame composed in a tool kind's own cell"""
     a = np.array(Image.open(p).convert('RGBA'))
-    assert a.shape == (FH, FW, 4) and set(np.unique(a[..., 3])) <= {0, 255}, (p, a.shape)
+    assert a.shape == (cell[1], cell[0], 4) and set(np.unique(a[..., 3])) <= {0, 255}, (p, a.shape)
     return a
 
 
@@ -557,6 +562,16 @@ def in_cell(body, cell):
     return out
 
 
+def in_cell_of(a, cell, kind):
+    """a frame composed in a lock's own cell, at its place in its kind's (larger or equal) cell"""
+    if tuple(cell) == tuple(kind):
+        return a
+    out = np.zeros((kind[1], kind[0], 4), np.uint8)
+    ex = (kind[0] - cell[0]) // 2
+    out[:cell[1], ex:ex + cell[0]] = a
+    return out
+
+
 def tool_compose(e, body, cell=(FW, FH)):
     """a lock frame composed in the game's order: a 'back' smear, the back part, the body, the front part, a 'top' smear"""
     P, z = tool_parts_rgba(e, cell), (e.get('smear') or [None] * 4)[3]
@@ -595,7 +610,7 @@ def tool_lock_frames(b):
                 g = C.part(rows)
                 if x0 < -ex or y0 < 0 or x0 + len(g[0]) > FW + ex or y0 + len(g) > cell[1]:
                     raise SystemExit('%s frame %d: a part outside the %dx%d cell' % (folder, k, cell[0], cell[1]))
-            want = rgba_png(cp)
+            want = np.array(Image.open(cp).convert('RGBA'))
             got = tool_compose(e, rgba_png(bp), cell)
             if got.shape != want.shape:
                 raise SystemExit('%s frame %d: its composed lock is %dx%d, its cell %dx%d' % (folder, k, want.shape[1], want.shape[0],
@@ -1395,9 +1410,11 @@ def check(b):
         cellch = {(t, c): ch for t, F in tlet.items() for ch, cs in F.values() for c in cs}
         for (tool, f), fr in sorted(T.items()):
             t, r = '_' + tool, TOOL_ROW[f]
+            cw, chh = sheets[(tool, 'front')][0].shape[1] // COLS, sheets[(tool, 'front')][0].shape[0] // 4      # the kind's own cell
+            lc = folder_cell(os.path.dirname(fr[0][1]))                                                          # and this lock's
             for k, (e, bp, cp) in enumerate(fr):
-                body = rgba_of(cellch[(t, (r, k))], b)
-                cell = lambda part: sheets[(tool, part)][0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW]
+                body = in_cell(rgba_of(cellch[(t, (r, k))], b), (cw, chh))
+                cell = lambda part: sheets[(tool, part)][0][(r - 12) * chh:(r - 11) * chh, k * cw:(k + 1) * cw]
                 z = sheets[(tool, 'smear')][2][r][k]
                 bz = sheets[(tool, 'bite')][2][r][k] if (tool, 'bite') in sheets else None
                 out = np.zeros_like(body)
