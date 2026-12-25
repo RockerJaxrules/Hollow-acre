@@ -8040,3 +8040,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures, r12] Wool is one quiet lit mass. Put a few uneven locks along the edge of the shade; ticks spread evenly over it read as a pattern.
 - [P4.9 creatures, r11] Nothing red round an animal's neck but a whole collar. Where a head hides most of it, the scrap left over looks like a cut: use leather.
 - [P4.9 creatures, r11] Two dark eyes and two dark ear-bottoms on one row make sunglasses. Keep a pixel of face between eye and outline.
+- [P1 B4 can S and N pixels r1, two critics: ours beat today's in both views; S 7, 6.5 and 5.5, 6; N 3, 4 and 3.5, 5] **A view
+  typed to fit the cell lost the can; the cell was the thing to change**: the spout shortened by 3 px to stay inside 48 px
+  made the tipped can "a box, a book" (both critics' first point). A tool reads by its locked view, so when that view does
+  not fit, ask for room (the can's cell is now 64 px wide, the hoe's 64x80) before redrawing the tool smaller. **The same
+  for the engine**: facing N the pose was bent round a stream that ends 3 px right of the tip; that is code, and a table
+  from the art (where the stream ends from the tip, and what it does on each pour frame) frees the pose.
+- [P1 B4 can S and N pixels r1 critics] **An arm that runs level or straight from shoulder to fist is a stick; a fist redder
+  than her skin is the lid's knob; a fist hanging out of the hair with no sleeve is not her arm** (BLOCKING, S frame 1):
+  every in-between keeps the shoulder under the bob, a low elbow, the cuff at the wrist and a fist in her own skin on the
+  handle, and takes the next frame's arm rather than an arm of its own when the move is small.
+- [P1 B4 can S and N pixels r2, my own notes] **Her fist reaches about 10 px from her shoulder, and that fixes the ready
+  pose**: a level can held by its top handle with a 9 px spout pointing in always lays its rose 15 px inside the fist, over
+  her skirt. It reads there with the dark outline all round the spout, the rose a value lighter than the apron and the
+  tank clear of her hip (the coordinator's ruling: no flip of the can between the ready and the pour).
+- [P1 B4 can S and N pixels r2, tooling] A kind's own tool cell: the part's origin is still counted from her 48x64 corner
+  (so it may be negative), the extra columns lie half on each side and the extra rows at the bottom; the lock's tools.json
+  says "cell" and its composed frames are the cell's size. Prove such a reader with and without it on a clean export (the
+  same check output, the same written files) and with a planted cell (the 48x64 part 0 px different, nothing outside it).
