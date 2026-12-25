@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""hoe_r2.py: HER HOE facing S and N, ROUND 2 of the finished frames, on the hoe's own cell [64, 80] (OWNER_QUEUE 91 and 92:
+8 px more on each side of her 48 columns and 16 rows more at the bottom; her frame at x 8, her anchor (24, 60) and her soles'
+row 61 where they are; every coordinate below is counted from her 48x64 corner, so x runs -8..55 and y 0..79).
+
+    python3 -I hoe_r2.py check              the round's own measures (see check)
+    python3 -I hoe_r2.py strip S|N <png> [scale]
+
+Round 1 (tools_f HOE['S'], HOE['N'] on grids_f THRUST_HOE_S and THRUST_HOE_N) is installed as a stand-in. Two blind critics
+left six points for this round, and the coordinator ruled the key frames:
+  1. a real lift: the tool turns (the rule of one angle is dropped), its top beside her head;
+  2. facing S the hit lands INSIDE the square (rows 69 on): the blade at rows 72-75, the haft whole, her bend carrying it;
+  3. facing N two hands (no idle sleeve end): her left fist on the haft over her right one, her left arm across her front,
+     wholly hidden by her body;
+  4. one arm length; 5. a drag of 5 px, her eyes down on the blade in 4-6; 6. the plate wider than deep, the neck turning
+     into it.
+  Facing N the square lies behind her body (rows 19-50, columns 8-39), so the ruling is: the whole plate straddling the
+  square's right edge beside her head (columns 35-43, rows 27-31), the haft under its middle, both fists under it by her
+  right shoulder, a 3 px lean of torso, shoulders and head together.
+Finishing choices of my own after the key frames: the blade's edge is IN the ground on 5 and 6 (a lip of turned soil covers
+its lowest row; no trough, the game repaints the square); facing S frame 4 is the chop coming at the camera (a short haft,
+the plate low before her), not a sweep past her side, and the bite sits 3 px further into the square than the key frame
+had it (on the marker's corner it read as hitting the edge); facing N on 5 and 6 the haft's near end shows under her fists
+(a plate on a short post was a mallet; a long pole held at its middle is a hoe), the clods fly from the plate's far end
+(beside her head they read as a bobble on her hair), and on 1 and 7 her right forearm reaches the haft.
+THE ROUND LIVES HERE, in its own file, until it passes: nothing is installed from it (the stand-in's locks stay), tools_f.CELL
+holds no hoe yet, and the arm parts below are added to grids_f's tables in memory only. On a pass the port is mechanical:
+the parts into tools_f (HOE['S'], HOE['N'], CELL['hoe'] = (64, 80)), the arm parts and the two body tables into grids_f,
+0 px against frame() here.
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from PIL import Image
+import core as C, grids_f as G, sample, tools_f as TF
+EX, CW, CH = 8, 64, 80
+SQUARE = {'S': (8, 69, 39, 100), 'N': (8, 19, 39, 50)}       # the square a tap tills, in her cell's coordinates (x0, y0, x1, y1)
+
+# ---- the hoe, round 2 drawings (tool letters): the plate WIDER THAN DEEP (9 x 4), the neck turning into it ----
+# on the ground seen from the front: the haft in from the upper right, a gooseneck down into the plate's top
+PLATE_S = """
+.......ooo.
+......ohMo.
+.....ossoo.
+....ossoo..
+.oooosbooo.
+olllllllmbo
+olmmmmmmmbo
+olmmmmmmbbo
+oeeeeeeeeeo
+.ooooooooo."""
+# raised over her right shoulder facing S: the haft up and to the left, the plate hung off its top end, hooking left
+TOP_S = """
+.ooooooooo...
+olllllllmoo..
+olmmmmmmbsso.
+oeeeeeeebosso
+.oooooooo.ohM
+...........oh"""
+# the same on the ground seen from behind (0, 1, 7): mirrored, the haft in from the upper left
+PLATE_SM = '\n' + '\n'.join(r[::-1].replace('Mh', 'hM') for r in PLATE_S.strip('\n').split('\n'))
+
+def haft(x0, y0, x1, y1):
+    """a 2 px haft between two typed end points, 'ohMo' rows (steep) or columns (shallow)"""
+    out = []
+    dx, dy = x1 - x0, y1 - y0
+    if abs(dy) >= abs(dx):
+        n = abs(dy)
+        for i in range(n + 1):
+            x = x0 + int(np.floor(dx * i / n + .5)); y = y0 + (i if dy > 0 else -i)
+            out += [(x - 1, y, 'o'), (x, y, 'h'), (x + 1, y, 'M'), (x + 2, y, 'o')]
+    else:
+        n = abs(dx)
+        for i in range(n + 1):
+            y = y0 + int(np.floor(dy * i / n + .5)); x = x0 + (i if dx > 0 else -i)
+            out += [(x, y - 1, 'o'), (x, y, 'h'), (x, y + 1, 'M'), (x, y + 2, 'o')]
+    return out
+
+def BUTT(x, y):
+    """the outline closing a steep haft's end at row y (under its h at x and its M at x + 1)"""
+    return [(x, y, 'o'), (x + 1, y, 'o')]
+
+
+def paint(canvas, px):
+    order = {'o': 0}
+    for x, y, ch in sorted(px, key=lambda p: order.get(p[2], 1)):
+        if 0 <= y < CH and 0 <= x + EX < CW:
+            canvas[y, x + EX] = C.hexrgb(TF.PAL[ch]) + (255,)
+
+def part(text, x, y):
+    return [(x + i, y + j, ch) for j, r in enumerate(text.strip('\n').split('\n')) for i, ch in enumerate(r) if ch != '.']
+
+# ---- arm parts (her letters), typed at the stance's place ----
+ARMS_S = {
+    # 3 the top: both fists at the front of her right shoulder, under her chin; her right elbow down beside her, her left
+    # arm across her upper chest (the sleeve to mid chest, the forearm on to the fist)
+    'h2top': (9, 37, """
+.....ooo..............ooo..
+..oooUUTo............oTTRo.
+.o332oTTo............oTTRo.
+.o322oUTooo..........oTRQo.
+.oo21oo332oooooo.....oTRQo.
+.oUo21o32233222ooo..oTRRo..
+oUTo21ooooo22332221oUUUo...
+oUTToo.....oooo2221oQRo....
+.oQRRo.........oooooooo....
+..oooo....................."""),
+}
+# seen from behind, the reach: the plate ACROSS the haft's far end, hanging back toward the camera, the gooseneck's arch over
+# the middle of its top edge, the haft toward the camera from under it
+PLATE_NF = """
+....oooo...
+...ossso...
+.oooosooooo
+olllllllmbo
+olmmmmmmmbo
+olmmmmmmbbo
+oeeeeeeeeeo
+.ooooooooo."""
+# raised, from behind: the blade points away, so the plate is a thin bar across the haft's top, the neck under its middle
+TOP_NF = """
+.ooooooooo.
+olllllllmbo
+oeeeeeeeeeo
+.ooossoooo.
+...ohMo...."""
+# the blade IN the ground (5 and 6): its cutting edge is under the soil, so the plate's lowest row and the outline under it
+# give way to a lip of turned soil a pixel wider than the plate on each side (c lit, d dark, over the outline as its shade)
+LIP = """
+occdccdccdcco
+.ooooooooooo."""
+ARMS_N = {
+    # 3 the top from behind: the elbow out past her bob, the forearm up, both fists one over the other on the haft
+    'h2nt': (30, 29, """
+.......ooo.
+......o332o
+......o211o
+......o332o
+......o221o
+.ooo..o21o.
+oTTRo.o21o.
+oTTRRoo21o.
+.oTRRQUU2o.
+..oTRRQRo..
+...ooooo..."""),
+    # 0 the rest: her left fist on the haft over her right one (her left arm lies across her front, hidden)
+    'h2nf': (32, 42, """
+.ooo.
+o332o
+o322o
+.ooo."""),
+    # 1, 7: the same over the bent arm's fist
+    'h2nf1': (34, 38, """
+.ooo.
+o332o
+o322o
+.ooo."""),
+    # 1, 7: her right arm bent at her side, the forearm out to the haft (the stand-in's bent arm ended in a fist beside it)
+    'h2nm': (30, 37, """
+.ooo........
+oTTRo.......
+oTTRo.......
+oTRRQo.ooo..
+.oTRQooo332o
+.oRRQ222322o
+..oQQ111221o
+...ooooooooo"""),
+    # 5, 6 the reach (ruled): her right arm out to the elbow and the forearm up, both fists one over the other on the haft
+    # (a dark row under the upper fist keeps them two)
+    'h2nb2': (30, 35, """
+..........ooo.
+.........o332o
+.ooo.....o211o
+oTTRo....o332o
+oTTTRo...o221o
+.oTTRRo.oo21o.
+..oTTRRUU21o..
+...ooQRRQ2o...
+.....ooooo...."""),
+}
+# (the rest's hanging right arm is the stand-in's own part, grids_f B3A_ARMS_N['hoen_rh']; the parts above join grids_f's
+# tables in memory only, under names no other table uses)
+if 'hoen_rh' not in G.B3A_ARMS_N or set(ARMS_S) & set(G.B3A_ARMS_S) or set(ARMS_N) & set(G.B3A_ARMS_N):
+    raise SystemExit('hoe_r2: grids_f lacks hoen_rh or already holds one of this round\'s arm names')
+G.B3A_ARMS_S.update(ARMS_S)
+G.B3A_ARMS_N.update(ARMS_N)
+SG, NG = ('axsgap', 'top'), ('axngap', 'over')
+KEY = {
+    # ---- facing S: the rest (the plate on the ground by her right foot), the lift up her right side (1 off the ground, 2
+    # the tool turned, its plate at her cheek's height), 3 the top (over her right shoulder, both fists under her chin, the
+    # plate above her head), 4 the chop coming at the camera (the haft short, the plate low before her, her knees giving,
+    # her eyes on it), 5 the bite inside the square, 6 the pull (5 px up the screen, the trough behind the blade), 7 back
+    ('S', 0): dict(body=dict(legs='stance', arms=[('strike', 'over'), SG]),
+                   front=part(PLATE_S, 3, 55) + haft(12, 56, 20, 50)),
+    ('S', 1): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[('ready', 'over'), SG], hair='lag'),
+                   front=part(PLATE_S, -4, 47) + haft(5, 48, 19, 43)),
+    ('S', 2): dict(body=dict(legs='stance', dy=-1, torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[('ready', 'over', -3), SG], hair='lag'),
+                   front=part(TOP_S, -8, 26) + haft(3, 30, 18, 41) + [(2, 31, 'o')]),
+    ('S', 3): dict(body=dict(legs='stance', dy=-1, torso=[(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)], arms=[('h2top', 'top'), SG], hair='lag'),
+                   front=part(TOP_S, -8, 9) + haft(3, 13, 12, 33)),
+    ('S', 4): dict(body=dict(legs='crouch1', dy=1, arms=[('ready', 'over'), SG], hair='up', face='down'),
+                   front=part(PLATE_S, 6, 52) + haft(13, 52, 19, 45)),
+    ('S', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 5, -1, -1), (5, 12, 0)], arms=[('strike', 'over', -1)], hair='up',
+                             head=(0, 1), face='down'),
+                   front=part(PLATE_S, 10, 67) + haft(17, 67, 21, 56) + part(LIP, 9, 75) + part(TF._CLS, 5, 70) + part(TF._CL, 22, 69)),
+    ('S', 6): dict(body=dict(legs='crouch2', dy=2, torso=[(0, 5, -1, -1), (5, 12, 0)], arms=[('ready', 'over', -1), SG], hair='lag',
+                             head=(0, 1), face='down'),
+                   front=part(PLATE_S, 10, 62) + haft(17, 62, 20, 51) + part(LIP, 9, 70) + part(TF._CLT_W, 1, 66) + part(TF._CLT, 26, 67)),
+    ('S', 7): dict(body=dict(legs='crouch1', dy=1, arms=[('strike', 'over', -2), SG]),
+                   front=part(PLATE_S, 4, 57) + haft(12, 57, 20, 49)),
+    # ---- facing N: the rest (the plate on the ground by her right foot, both fists on the haft), 1 the lift, 2 and 3 the
+    # haft upright beside her (the blade points away, so the plate is a thin bar across its top), 4 coming down, 5 the bite
+    # as ruled (the plate at columns 35-43, rows 27-31 with the soil's lip; she leans 3 px into it, torso, shoulders and head together), 6 the
+    # pull (5 px down the screen toward her, the trough above the blade), 7 back
+    ('N', 0): dict(body=dict(legs='stance', arms=[NG, ('hoen_rh', 'over'), ('h2nf', 'over')]),
+                   back=part(PLATE_SM, 37, 50) + haft(39, 50, 32, 40)),
+    ('N', 1): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[NG, ('h2nm', 'over'), ('h2nf1', 'over')], hair='lag'),
+                   back=part(PLATE_SM, 39, 44) + haft(41, 44, 33, 35)),
+    ('N', 2): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[NG, ('h2nt', 'over', 4)], hair='lag'),
+                   back=part(TOP_NF, 34, 14) + haft(38, 19, 38, 36)),
+    ('N', 3): dict(body=dict(legs='stance', dy=-1, torso=[(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)], arms=[NG, ('h2nt', 'over')]),
+                   back=part(TOP_NF, 34, 7) + haft(38, 12, 38, 31)),
+    ('N', 4): dict(body=dict(legs='stance', torso=[(0, 6, -1), (6, 10, -1), (10, 12, 0)], arms=[NG, ('h2nt', 'over', 3)], hair='lag'),
+                   back=part(PLATE_NF, 34, 16) + haft(38, 24, 38, 36)),
+    ('N', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)], arms=[('axngap', 'over', 1), ('h2nb2', 'over')],
+                             hair='up', head=(0, 1)),
+                   back=part(PLATE_NF, 34, 24) + haft(38, 32, 38, 51) + BUTT(38, 52) + part(LIP, 33, 30) + part(TF._CLS, 43, 20) + part(TF._CL, 46, 26)),
+    ('N', 6): dict(body=dict(legs='crouch2', dy=2, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)], arms=[('axngap', 'over', 1), ('h2nb2', 'over', 5)],
+                             hair='lag', head=(0, 1)),
+                   back=part(PLATE_NF, 34, 29) + haft(38, 37, 38, 55) + BUTT(38, 56) + part(LIP, 33, 35) + part(TF._CLT, 46, 19) + part(TF._CLT_W, 49, 29)),
+    ('N', 7): dict(body=dict(legs='crouch1', dy=1, arms=[NG, ('h2nm', 'over'), ('h2nf1', 'over')]),
+                   back=part(PLATE_SM, 39, 47) + haft(41, 47, 34, 39)),
+}
+
+
+
+def frame(f, k):
+    """frame k facing f in the hoe's cell: 80 rows x 64 columns RGBA, composed in the game's order (the back part, her
+    body, the front part)"""
+    sp = KEY[(f, k)]
+    out = np.zeros((CH, CW, 4), np.uint8)
+    paint(out, sp.get('back', []))
+    b = C.render(C.compose(sample.b3a_frame('f', f, sp['body'])), C.PAL['f'])
+    o = b[..., 3] > 0
+    out[:64, EX:EX + 48][o] = b[o]
+    paint(out, sp.get('front', []))
+    return out
+
+
+def tool_px(f, k):
+    sp = KEY[(f, k)]
+    return sp.get('back', []) + sp.get('front', [])
+
+
+def grid(f, k):
+    """{(x, y): letter} of frame k's tool as painted (the outline first, then the fills in the order typed)"""
+    g = {}
+    for x, y, ch in sorted(tool_px(f, k), key=lambda p: 0 if p[2] == 'o' else 1):
+        g[(x, y)] = ch
+    return g
+
+
+def plate(f, k):
+    """the blade's box in frame k: (x0, y0, x1, y1) of its steel letters l, m, b, e as painted (her cell's coordinates)"""
+    p = [xy for xy, ch in grid(f, k).items() if ch in 'lmbe']
+    return min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p)
+
+
+def tip(f, k):
+    """the blade's middle (what the game's hit effect starts from)"""
+    x0, y0, x1, y1 = plate(f, k)
+    return (x0 + x1) // 2, y1
+
+
+def strip(f, sc=5):
+    out = Image.new('RGB', (8 * (CW * sc + 4), CH * sc), (150, 146, 140))
+    x0, y0, x1, y1 = SQUARE[f]
+    for k in range(8):
+        g = np.zeros((CH, CW, 3), np.uint8)
+        g[:] = (228, 223, 214)
+        g[y0:min(y1 + 1, CH), EX + x0:EX + x1 + 1] = (206, 196, 180)
+        a = frame(f, k)
+        o = a[..., 3] > 0
+        g[o] = a[o][:, :3]
+        out.paste(Image.fromarray(g, 'RGB').resize((CW * sc, CH * sc), Image.NEAREST), (k * (CW * sc + 4), 0))
+    return out
+
+
+def check():
+    """the round's measures, on the frames as drawn:
+    - every tool pixel lies in the cell, in the tool's palette; every steel or wood pixel has the outline or another tool
+      pixel or her body on each side (the soil's free letters need none);
+    - facing S the bite's blade lies inside the square, whole; facing N it straddles the square's right edge as ruled;
+    - the plate is wider than deep in every frame; the drag from 5 to 6 is 4-6 px toward her; the top's blade is at her
+      head's height or above; her body frame is her own 48x64 (nothing of her leaves it)"""
+    bad = []
+    free = set('o') | set(TF.FREE_LETTERS)
+    for (f, k), sp in sorted(KEY.items()):
+        g = grid(f, k)
+        for (x, y), ch in g.items():
+            if ch not in TF.PAL:
+                bad.append('%s%d letter %r not in the tool palette' % (f, k, ch))
+            if not (-EX <= x < 48 + EX and 0 <= y < CH):
+                bad.append('%s%d a tool pixel outside the cell at %s' % (f, k, (x, y)))
+        body = C.compose(sample.b3a_frame('f', f, sp['body']))
+        her = lambda x, y: 0 <= x < 48 and 0 <= y < 64 and body[y, x] != '.'
+        solid = lambda x, y: (x, y) in g or her(x, y)
+        behind = set((x, y) for x, y, _ in sp.get('back', []) if her(x, y))       # (a back part's pixels under her body)
+        open_px = [(x, y) for (x, y), ch in g.items() if ch not in free and (x, y) not in behind
+                   and not all(solid(x + dx, y + dy) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))]
+        if open_px:
+            bad.append('%s%d open tool pixels %s' % (f, k, sorted(open_px)[:8]))
+        x0, y0, x1, y1 = plate(f, k)
+        if not (x1 - x0 + 1) > (y1 - y0 + 1):
+            bad.append('%s%d the plate is not wider than deep: %s' % (f, k, (x0, y0, x1, y1)))
+    sx0, sy0, sx1, sy1 = SQUARE['S']
+    x0, y0, x1, y1 = plate('S', 5)
+    if not (sx0 <= x0 and x1 <= sx1 and sy0 <= y0 and y1 < CH):
+        bad.append('S5 the blade is not whole inside the square: %s' % ((x0, y0, x1, y1),))
+    sx0, sy0, sx1, sy1 = SQUARE['N']
+    x0, y0, x1, y1 = plate('N', 5)
+    if not (x0 <= sx1 < x1 and sy0 <= y0 and y1 <= sy1 and (x0, x1) == (35, 43) and (y0, y1) == (27, 29)):
+        bad.append('N5 the blade is not where it was ruled: %s' % ((x0, y0, x1, y1),))
+    for f, sgn in (('S', -1), ('N', 1)):
+        d = (plate(f, 6)[1] - plate(f, 5)[1]) * sgn
+        if not 4 <= d <= 6 or plate(f, 6)[0] != plate(f, 5)[0]:
+            bad.append('%s the drag from 5 to 6 is %d px toward her, columns %d to %d' % (f, d, plate(f, 5)[0], plate(f, 6)[0]))
+        if plate(f, 3)[3] > 24:
+            bad.append('%s3 the top\'s blade is below her head\'s top: %s' % (f, plate(f, 3),))
+    print('hoe round 2: 16 frames, %d faults' % len(bad))
+    for b in bad:
+        print('  ' + b)
+    return len(bad)
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'check':
+        sys.exit(1 if check() else 0)
+    elif sys.argv[1] == 'strip':
+        strip(sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 else 5).save(sys.argv[3])
+        print(sys.argv[3])

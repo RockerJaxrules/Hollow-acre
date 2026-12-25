@@ -2,8 +2,8 @@
 """hoe_sn_judge.py: the critic folder for HER HOE facing S and N, the finished swings (tools_f HOE['S'], HOE['N'] on
 grids_f THRUST_HOE_S and THRUST_HOE_N), beside today's, under neutral names.
 
-    python3 -I hoe_sn_judge.py build <folder>     the folder (judge/hoe_SN_r1)
-    python3 -I hoe_sn_judge.py verify <folder>    rebuild it and compare byte for byte (brief.txt, written by hand, left out)
+    python3 -I hoe_sn_judge.py build <folder> [round]     the folder (judge/hoe_SN_r1; round 2: judge/hoe_SN_r2)
+    python3 -I hoe_sn_judge.py verify <folder> [round]    rebuild it and compare byte for byte (brief.txt, written by hand, left out)
 
 Two pieces, K and M, each the same 8-frame action in both facings, with no label saying whose they are: K is ours (her
 reset figure, the hoe drawn per frame, composed in the game's order by sample.thrust_tool_rgba), M is today's (today's
@@ -18,6 +18,10 @@ farmer_hoe rows with today's stamped hoe, judge.today_tool_frames). Both are sho
   <piece>_grey_4x.png                  both facings in grey (value only)
   pieces_<S|N>_soil_4x.png             both pieces' soil rows on one sheet
 Nothing here is new art: the script only composes and lays out.
+
+ROUND 2 (judge/hoe_SN_r2) shows three pieces the same way, under new letters: F is round 2 (hoe_r2.py's frames, on the hoe's own
+64x80 cell), H is today's, L is round 1 (the stand-in that is installed, tools_f HOE and grids_f THRUST_HOE). Every piece is laid
+on one canvas size (64 x 88: 8 px each side and above her cell, 24 rows under it), so a file's size says nothing about its piece.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,23 +32,55 @@ import judge as J
 import concepts_hoe as CH
 
 PIECES = ('K', 'M')                 # K ours, M today's (the folder never says which)
+ROUND = 1
+WHOSE = {'K': 'r1', 'M': 'today'}   # round 2: {'F': 'r2', 'H': 'today', 'L': 'r1'} (set_round)
+R2_ROWS = 88                        # round 2's canvas rows: judge.py's 8 above her cell and the hoe's cell of 80
 TIP_TODAY = {'S': 25, 'N': 25}      # today's blade column (its stamped hoe goes straight ahead of him on his own column)
 BG = (150, 146, 140)
 INK = (20, 18, 24)
 LIGHT = (228, 223, 214)
 
 
+def set_round(n):
+    global ROUND, PIECES, WHOSE
+    ROUND = int(n)
+    if ROUND == 2:
+        PIECES, WHOSE = ('F', 'H', 'L'), {'F': 'r2', 'H': 'today', 'L': 'r1'}
+
+
 def frames(piece, f):
-    """the 8 frames of a piece facing f, as RGBA on judge.py's padded canvas (PAD: 8 px each side and above, 12 below)"""
-    if piece == 'K':
-        return [J.padded(sample.thrust_tool_rgba('f', f, k, 'hoe')) for k in range(8)]
-    rows, tool = J.clip_rows('thrust_hoe')
-    r, n = rows[f]
-    return J.today_tool_frames('hoe', f, n, J.cut(J.today_sheet(tool), r, n))
+    """the 8 frames of a piece facing f, as RGBA on judge.py's padded canvas (PAD: 8 px each side and above, 12 below; in
+    round 2 every piece on 64 x 88, the hoe's own cell under judge.py's 8 rows)"""
+    w = WHOSE[piece]
+    if w == 'r2':
+        import hoe_r2
+        fr = []
+        for k in range(8):
+            a = np.zeros((J.PAD[1] + hoe_r2.CH, hoe_r2.CW, 4), np.uint8)
+            a[J.PAD[1]:] = hoe_r2.frame(f, k)
+            fr.append(a)
+    elif w == 'r1':
+        fr = [J.padded(sample.thrust_tool_rgba('f', f, k, 'hoe')) for k in range(8)]
+    else:
+        rows, tool = J.clip_rows('thrust_hoe')
+        r, n = rows[f]
+        fr = J.today_tool_frames('hoe', f, n, J.cut(J.today_sheet(tool), r, n))
+    if ROUND == 2:
+        out = []
+        for a in fr:
+            b = np.zeros((R2_ROWS, a.shape[1], 4), np.uint8)
+            b[:a.shape[0]] = a
+            out.append(b)
+        fr = out
+    return fr
 
 
 def tip_col(piece, f):
-    if piece == 'K':
+    w = WHOSE[piece]
+    if w == 'r2':
+        import hoe_r2
+        return hoe_r2.tip(f, 5)[0]
+    if w == 'r1':
         return sample.tool_parts('f', 'hoe', f, 5)['tip'][0]
     return TIP_TODAY[f]
 
@@ -177,6 +213,8 @@ def verify(have):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 3:
+        set_round(sys.argv[3])
     if sys.argv[1] == 'build':
         build(sys.argv[2])
     elif sys.argv[1] == 'verify':
