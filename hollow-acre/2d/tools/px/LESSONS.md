@@ -2705,6 +2705,31 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   under each eye).
 
 ## Chat portraits v2, bust-up 160x192 (P2a, Dec 13: r1 Caitlyn 5.5, Everett 4, Gideon 5)
+- **[P2 busts, THE TWO RULES FIRST, for every portrait; the whole way is on one page: `docs/PORTRAITS_NEW.md`]**
+  **1. THE HEAD AGAINST THE SHOULDERS IS MEASURED, never judged by eye.** Put the bust beside two reference busts at one
+  scale and print your numbers beside the table's before anyone sees it. Women: a face of 35-36 px of skin at the eyes
+  on shoulders of 75 (98 with the upper arms), chin to crown 64, an iris of 6.6, a neck of 13 that shows 7 px. Men: the
+  same face (33-36.5) on shoulders of 105-121 with their sleeves, an eye half as tall (4-6 px). Caitlyn's first head
+  was a face of 53 px on those shoulders: a doll. Count SKIN only: my first table said 38-40 because hair at the
+  cheeks was counted as face. Children have their own table, to be measured before the first of them is drawn.
+  **2. VOLUMES FIRST, THEN THE HAND.** A bust of flat shapes with one shade each is a paper cut-out beside theirs,
+  whose skin, hair and cloth turn in five to seven steps. So every form of the sketch is first a volume (`bust_lit.py`:
+  a cushion from its own outline, typed bumps, cloth on the body's surface, each lock a ribbon with a belly), lit from
+  the upper left, set to the ramp's steps with hard edges, with cast shadows. Only then the hand: the face typed, the
+  darks inside the forms, the long edges stepped.
+- [P2 busts r3, the verdict on the lit forms] Two critics: the new bust 6.5 look / 5.5 craft, the hidden reference women
+  7.5-8 / 7.5-8, today's 4-5 (blocked: the wrong character). Both took the new one, and both said the same thing about
+  the gap: it shows **what the rule made, not what the hand made**. A rule gives round forms and right places; it
+  also gives square lights, even ovals under a bust, stripes for strands, a point for an elbow and a seam round a
+  set-in sleeve. The lit forms are an UNDERDRAWING. Everything the eye lands on is typed again by hand at 1x, outside
+  the face too, and no rule runs over the picture after the hand (my speck-cleaning rule did, and it read as a rule).
+- [P2 busts r3, what the stages caught] The sprite first: I drew Hale a top hat with a red band from an old figure,
+  and he was a ringmaster; his newest figure has a low parson's hat. Lenses that reach the nose's tip hide the nose.
+  A whole iris under the lid stares; the lid cuts it. Age drawn as many bumps is blotches: a cheekbone, the hollow
+  under it and a jowl, then a few typed lines. On black cloth an oval light is plastic: folds from shoulder, armpit,
+  elbow and buttons, and a cold rim on the lit side. A book nobody holds is the first thing one sees: the arm comes to
+  it, a cuff, four fingers over its edge. A portrait wears what the walking figure wears in the scene: clothes are a
+  layer of their own.
 - **[OWNER, P2a, Dec 13, verbatim]** "your not using sun haven for a reference enough look at the sun haven chat sprites they need to look
   more like those ones" (and Sun Haven is the reference "for evrything"). Understood: a front-on head-and-shoulders portrait polished
   by our own rules is not the target. Measure the reference's chat busts first (framing to the hips, a three-quarter turn, a pose with

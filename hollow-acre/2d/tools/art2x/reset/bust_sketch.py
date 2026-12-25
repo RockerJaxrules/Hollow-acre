@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw
 SS = 3                                  # the drawing is made this many times too large and scaled down: smooth edges
 CW, CH = 128, 200
 JUDGE = os.path.join(HERE, '..', 'judge')
-FOLDER = 'port_c_r3_sketch'
+FOLDER = 'port_c_r4_sketch'
 
 # her flat values: LIGHT (skin), MID (hair, jeans), DARK (top, frames), and the line. The hair has a light and a shade
 # of its own, for the groups of strands
@@ -233,22 +233,22 @@ class Canvas:
 # neck). 64 from the crown of her hair (y3) to her chin (y67). The face is the picture: a soft heart, full cheeks, a
 # small chin; big eyes in the middle of big thin-framed lenses; soft brows; a small full mouth with a small smile
 # ======================================================================================================================
-PIVOT = (41.0, 66.0)
-FACE = [(57.6, 27.0), (59.8, 35.0), (60.2, 41.0), (59.3, 45.6), (60.1, 51.0), (59.2, 56.6), (56.2, 61.8), (51.6, 65.6),
-        (47.6, 67.0), (43.8, 67.1), (39.4, 65.8), (32.0, 62.4), (25.2, 57.0), (21.5, 50.0), (20.8, 42.0), (22.5, 33.0),
+PIVOT = (41.0, 68.5)
+FACE = [(57.6, 27.0), (59.8, 35.0), (60.2, 41.0), (59.3, 45.0), (60.1, 50.4), (59.0, 56.6), (55.8, 62.8), (51.8, 68.4),
+        (48.4, 71.8), (45.2, 72.8), (42.0, 71.8), (35.6, 66.6), (27.6, 59.8), (22.2, 51.6), (20.8, 43.0), (22.5, 33.0),
         (28.0, 26.0), (37.0, 21.5), (48.0, 21.5)]
-EYE_N = dict(upper=[(38.0, 50.4), (36.0, 47.9), (32.8, 46.1), (29.2, 45.7), (26.2, 46.8), (24.2, 48.6)],
-             lower=[(24.2, 48.6), (26.2, 51.2), (29.4, 52.7), (33.2, 52.8), (36.4, 51.9), (38.0, 50.4)],
-             iris=(31.2, 48.4), r=4.3)
-EYE_F = dict(upper=[(47.0, 50.5), (48.6, 48.0), (51.0, 46.2), (53.8, 45.9), (55.9, 47.0), (57.3, 48.7)],
-             lower=[(57.3, 48.7), (55.7, 51.3), (53.2, 52.7), (50.6, 52.8), (48.4, 52.0), (47.0, 50.5)],
-             iris=(51.9, 48.4), r=3.9)
-LENS_N, LENS_F = ((31.1, 49.2), 9.4, 8.2), ((52.5, 49.3), 7.4, 8.0)
+EYE_N = dict(upper=[(38.0, 49.6), (36.0, 47.7), (32.8, 46.3), (29.2, 45.9), (26.2, 46.7), (24.2, 47.8)],
+             lower=[(24.2, 47.8), (26.2, 50.4), (29.4, 51.9), (33.2, 52.0), (36.4, 51.1), (38.0, 49.6)],
+             iris=(31.2, 47.9), r=3.7)
+EYE_F = dict(upper=[(47.0, 49.7), (48.6, 47.8), (51.0, 46.4), (53.8, 46.1), (55.9, 46.9), (57.3, 47.9)],
+             lower=[(57.3, 47.9), (55.7, 50.5), (53.2, 51.9), (50.6, 52.0), (48.4, 51.2), (47.0, 49.7)],
+             iris=(51.9, 47.9), r=3.4)
+LENS_N, LENS_F = ((31.1, 48.0), 9.4, 6.0), ((53.2, 48.1), 6.6, 5.9)
 
 
 def eye(cv, P, e, far=False, look=(0.0, 0.0)):
-    """one eye: ONE clean almond; a whole round iris, cut only by the upper lid, with a big light at its upper left and
-    a small one at its lower right; a heavy dark upper lash that thickens outward and lifts past the corner; a lid
+    """one eye: ONE clean almond; a round iris whose top the upper lid cuts (a whole iris stares), with ONE light at its
+    upper left; a heavy dark upper lash that thickens outward, darkest at the outer corner, and lifts past it; a lid
     crease over it; hardly any lower line"""
     upper, lower = curve(e['upper']), curve(e['lower'])
     i, o = e['upper'][0], e['upper'][-1]
@@ -263,15 +263,15 @@ def eye(cv, P, e, far=False, look=(0.0, 0.0)):
         cv.fill(P(oval((c[0], c[1] + r * 0.08), rx * 0.8, r * 0.8)), IRIS1)
         cv.fill(P(oval((c[0], c[1] + r * 0.42), rx * 0.58, r * 0.4)), IRIS2)
         cv.fill(P(oval(c, rx * 0.4, r * 0.42)), FRAME)
-        cv.fill(P(oval((c[0] - rx * 0.4, c[1] - r * 0.42), r * 0.33, r * 0.33)), WHITE)
-        cv.fill(P(oval((c[0] + rx * 0.44, c[1] + r * 0.4), r * 0.15, r * 0.15)), WHITE)
+        cv.fill(P(oval((c[0] - rx * 0.4, c[1] - r * 0.3), r * 0.33, r * 0.33)), WHITE)
         # the upper lid's shadow on the eye
         cv.stroke(P([(x, y + 0.9) for x, y in upper]), 0.8, 0.8, '#c9d3cf')
     cv.inside(almond, inner)
     d = -1 if far else 1
     flick = (o[0] - 2.4 * d, o[1] - 2.2)
-    cv.stroke(P(upper), 0.4, 2.0, LASH, wm=1.3)
-    cv.stroke(P(curve([upper[-4], o, ((o[0] + flick[0]) / 2 - 0.2 * d, (o[1] + flick[1]) / 2 + 0.3), flick])), 2.0, 0.25, LASH)
+    cv.stroke(P(upper), 0.5, 2.6, LASH, wm=1.5)
+    cv.stroke(P(curve([upper[-4], o, ((o[0] + flick[0]) / 2 - 0.2 * d, (o[1] + flick[1]) / 2 + 0.3), flick])), 2.6, 0.3, LASH)
+    cv.fill(P([o, (o[0] + 2.6 * d, o[1] - 1.6), (o[0] + 1.6 * d, o[1] + 1.2)]), LASH)
     top = min(p[1] for p in e['upper'])
     cv.stroke(P(curve([(i[0] - 1.4 * d, i[1] - 3.2), ((i[0] + o[0]) / 2, top - 2.2), (o[0] + 0.6 * d, o[1] - 2.8)])),
               0.2, 0.2, '#b77a62', wm=0.55)
@@ -284,27 +284,39 @@ def face(cv, P, look=(0.0, 0.0)):
     cv.zoom = P.scale
     cv.shape(P(spline(FACE)), SKIN)
     # ONE soft shade: down the far side of her face (it turns away)
-    cv.fill(P(spline([(58.8, 42.6), (59.8, 48.0), (59.7, 53.0), (58.6, 57.2), (55.6, 61.8), (51.4, 65.2), (48.0, 66.6),
-                      (52.0, 62.6), (55.2, 58.0), (57.0, 52.6), (57.8, 47.0)])), SHADE)
-    cv.fill(P(oval((27.4, 57.2), 4.6, 2.2, 8)), FLUSH)
-    cv.fill(P(oval((55.6, 56.8), 2.5, 1.9, -8)), FLUSH)
+    cv.fill(P(spline([(58.8, 42.6), (59.8, 48.0), (59.6, 53.0), (58.4, 57.6), (55.4, 62.6), (51.4, 66.8), (48.2, 69.0),
+                      (52.0, 64.0), (55.0, 58.6), (57.0, 52.6), (57.8, 47.0)])), SHADE)
+    cv.fill(P(oval((27.6, 56.4), 4.6, 2.2, 8)), FLUSH)
+    cv.fill(P(oval((55.6, 56.0), 2.5, 1.9, -8)), FLUSH)
+    features(cv, P, look)
+    cv.zoom = 1.0
+
+
+def features(cv, P, look=(0.0, 0.0), nose=True):
+    """her eyes, brows, nose and mouth (nose=False: the light stage turns the nose itself)"""
+    cv.zoom = P.scale
     eye(cv, P, EYE_N, look=look)
     eye(cv, P, EYE_F, far=True, look=look)
     # her brows: soft arches just above the frames, darker than her hair
-    cv.stroke(P(curve([(38.8, 39.8), (34.6, 37.5), (29.6, 36.7), (22.8, 39.3)])), 1.5, 0.4, BROW, wm=1.4)
-    cv.stroke(P(curve([(46.2, 40.0), (49.6, 37.9), (53.6, 37.3), (58.6, 39.7)])), 1.4, 0.4, BROW, wm=1.3)
-    # her nose: only the shadow under it, and a light
-    cv.fill(P(spline([(43.6, 57.9), (45.4, 58.7), (47.6, 58.0), (46.6, 59.3), (44.6, 59.4)])), '#d9977c')
-    cv.fill(P(oval((44.6, 55.6), 1.0, 0.8)), '#fde6c2')
-    # her mouth: small and full, the corners a little up
-    upper = spline([(40.6, 62.0), (42.6, 60.7), (44.2, 60.4), (45.2, 60.9), (46.3, 60.4), (47.8, 60.7), (50.0, 62.0),
-                    (47.8, 62.6), (45.2, 63.0), (42.6, 62.6)])
-    lower = spline([(41.1, 62.3), (43.0, 62.9), (45.2, 63.2), (47.6, 62.9), (49.5, 62.3), (48.3, 64.6), (45.3, 65.5),
-                    (42.3, 64.6)])
+    cv.stroke(P(curve([(38.8, 39.6), (34.6, 37.6), (29.6, 37.0), (22.8, 39.4)])), 1.5, 0.4, BROW, wm=1.4)
+    cv.stroke(P(curve([(46.2, 39.8), (49.6, 38.0), (53.6, 37.6), (58.6, 39.8)])), 1.4, 0.4, BROW, wm=1.3)
+    # her nose, one can find it: a lit edge down the bridge, a light on the tip, a small shade under it
+    if nose:
+        cv.stroke(P(curve([(43.6, 46.8), (43.9, 50.0), (44.4, 53.0)])), 0.5, 0.5, '#fde6c2', wm=0.9)
+        cv.fill(P(spline([(45.2, 48.0), (46.0, 51.0), (46.8, 54.0), (45.6, 54.4), (45.0, 51.0)])), SHADE)
+        cv.fill(P(spline([(43.2, 54.6), (45.2, 55.5), (47.6, 54.7), (46.6, 56.1), (44.4, 56.2)])), '#d9977c')
+        cv.fill(P(oval((44.4, 53.0), 1.0, 0.8)), '#fde6c2')
+    # her mouth: small and full, the corners a little up, chin under it
+    upper = spline([(40.8, 61.0), (42.6, 59.9), (44.1, 59.6), (45.0, 60.1), (46.0, 59.6), (47.4, 59.9), (49.4, 61.0),
+                    (47.4, 61.6), (45.0, 61.9), (42.6, 61.6)])
+    lower = spline([(41.3, 61.3), (43.0, 61.9), (45.0, 62.2), (47.2, 61.9), (48.9, 61.3), (47.8, 63.4), (45.1, 64.2),
+                    (42.4, 63.4)])
     cv.fill(P(lower), LIP2)
     cv.fill(P(upper), LIP)
-    cv.fill(P(oval((44.4, 64.2), 1.5, 0.5, 4)), LIP_L)
-    cv.stroke(P(curve([(40.0, 61.6), (41.4, 62.3), (45.2, 63.1), (49.2, 62.3), (50.6, 61.6)])), 0.3, 0.3, LIP_D, wm=0.6)
+    cv.fill(P(oval((44.3, 63.0), 1.3, 0.45, 4)), LIP_L)
+    cv.stroke(P(curve([(40.2, 60.6), (41.5, 61.3), (45.0, 62.0), (48.6, 61.3), (50.0, 60.6)])), 0.3, 0.3, LIP_D, wm=0.6)
+    if nose:
+        cv.fill(P(spline([(42.6, 65.0), (45.0, 65.6), (47.6, 64.9), (45.1, 66.2)])), SHADE)
     cv.zoom = 1.0
 
 
@@ -314,93 +326,69 @@ def glasses(cv, P):
     cv.zoom = P.scale
     for c, hx, hy in (LENS_N, LENS_F):
         cv.line(P(rrect(c, hx, hy, 2.6)), FRAME, (1.15 * P.scale) if cv.fine else 0.5, closed=True)
-    cv.stroke(P(curve([(40.5, 47.2), (42.8, 46.1), (45.1, 47.2)])), 1.1, 1.1, FRAME)
+    cv.stroke(P(curve([(40.5, 46.6), (42.8, 45.5), (45.1, 46.6)])), 1.1, 1.1, FRAME)
     cv.zoom = 1.0
 
 
-# ---- her hair: big soft waves with body, a parting, pink ends. The BACK (behind her head and neck), then six big LOCKS,
-# each with its own light on the crests of its waves and its own shade in the hollows:
-#   far side:  FC the outer one and FB the main one, both falling behind her far shoulder; FA the far fringe
-#   near side: NC the outer one, behind her near shoulder; NB the main one, IN FRONT of her near shoulder to her chest;
-#              NA the fringe, from the parting across her forehead to a curl at her cheek
-PART = (46.4, 5.6)
+# ---- her hair: big soft waves with body, a parting that simply runs over the top, pink ends. The BACK (behind her head
+# and neck), then seven big LOCKS. Each is one ribbon with a belly, ends in its OWN curved point, and has a typed flow
+# line (`spine`, root to point) that the light stage follows:
+#   far side:  FC the outer one and FB the main one, both BEHIND her far shoulder; FA the far fringe
+#   near side: NC the outer one, behind her near shoulder; NB the main one, IN FRONT of her near shoulder, swelling on her
+#              chest; N2 a smaller one between it and her neck; NA the near fringe, from the parting across her forehead
+#              to a curl at her cheek
+# The two fringes reach the top of her head: they ARE the crown, and the parting is the line between them (no cap of
+# back hair above them, no notch)
+PART = (46.6, 3.4)
 G1, G2 = '#f0c088', '#ee9f96'           # the melt: blonde, peach, rose, pink
-HAIR_BACK = [(44.0, 2.6), (55.0, 4.6), (63.0, 11.0), (68.0, 21.0), (70.0, 33.0), (71.0, 46.0), (72.0, 60.0), (70.0, 74.0),
+HAIR_BACK = [(44.0, 6.0), (55.0, 7.6), (63.0, 12.0), (68.0, 21.0), (70.0, 33.0), (71.0, 46.0), (72.0, 60.0), (70.0, 74.0),
              (63.0, 85.0), (50.0, 90.0), (36.0, 90.0), (24.0, 85.0), (14.0, 74.0), (9.0, 60.0), (7.6, 46.0), (7.6, 30.0),
-             (11.0, 18.0), (19.0, 9.0), (31.0, 3.8)]
+             (11.0, 18.0), (19.0, 10.0), (31.0, 6.6)]
 LOCKS = {
-    # the far side: FB the wide mass behind her far shoulder (three brush points), FC a thin one outside it
-    'FC': dict(pts=[(56.0, 6.0), (64.0, 13.0), (69.0, 24.0), (71.6, 36.0), (72.8, 48.0), (75.0, 58.0), (78.0, 67.0),
-                    (79.6, 77.0), (78.6, 87.0), (80.0, 94.0), (82.4, 99.0), (82.4, 99.0), (78.6, 98.4), (76.0, 93.0),
-                    (75.4, 86.0), (76.0, 77.0), (74.0, 68.0), (71.4, 59.0), (69.4, 48.0), (67.6, 36.0), (64.6, 24.0),
+    'FC': dict(pts=[(56.0, 6.0), (64.0, 13.0), (69.6, 24.0), (73.4, 35.0), (75.4, 46.0), (75.0, 56.0), (73.8, 65.0),
+                    (75.6, 74.0), (78.8, 83.0), (80.2, 91.0), (81.6, 99.6), (81.6, 99.6), (77.0, 98.0), (73.0, 93.0),
+                    (72.4, 86.0), (72.0, 77.0), (70.0, 68.0), (68.4, 59.0), (67.4, 48.0), (66.6, 36.0), (64.0, 24.0),
                     (59.4, 14.0)],
-               light=[[(73.6, 52.0), (76.2, 60.0), (78.0, 68.0), (76.6, 68.6), (74.4, 61.0), (72.2, 53.0)]],
-               shade=[], pink=(82.0, 0.5, 78.0), plight=[],
-               strands=[[(66.0, 20.0), (69.6, 34.0), (71.0, 48.0), (74.6, 60.0), (77.6, 72.0), (77.0, 84.0)]]),
+               spines=[[(60.0, 12.0), (66.6, 22.0), (69.8, 34.0), (71.2, 46.0), (72.8, 56.0), (75.6, 66.0), (77.2, 77.0), (76.6, 87.0), (77.6, 94.0), (80.0, 98.8)]],
+               pink=(82.0, 0.5, 78.0), tips=[(6.0, [(0.0, 3.0, 0.7)])]),
     'FB': dict(pts=[(52.0, 6.4), (58.0, 12.0), (62.6, 21.0), (65.2, 32.0), (66.4, 44.0), (67.0, 55.0), (70.4, 65.0),
-                    (75.6, 74.0), (78.0, 84.0), (77.0, 94.0), (77.6, 102.0), (79.6, 108.0), (79.6, 108.0), (76.0, 106.0),
-                    (74.6, 111.6), (74.6, 111.6), (71.6, 105.6), (69.0, 109.6), (69.0, 109.6), (66.4, 102.0), (66.6, 93.0),
-                    (64.6, 84.0), (62.4, 75.0), (60.6, 67.0), (60.8, 58.0), (61.4, 50.0), (60.6, 42.0), (58.6, 34.0),
-                    (55.6, 26.0), (52.0, 18.0), (49.4, 11.0)],
-               light=[[(62.6, 24.0), (64.6, 34.0), (65.4, 45.0), (64.0, 46.0), (62.8, 35.0), (60.6, 25.6)],
-                      [(70.0, 67.0), (74.4, 75.0), (76.4, 84.0), (74.6, 85.0), (72.4, 76.6), (68.4, 68.6)]],
-               shade=[[(61.6, 52.0), (61.4, 60.0), (63.0, 68.0), (65.2, 76.0), (66.6, 85.0), (67.6, 93.0), (65.8, 93.4),
-                       (64.6, 85.6), (62.8, 77.0), (60.6, 68.0), (60.6, 59.0)]],
-               pink=(88.0, -0.4, 72.0), plight=[[(71.0, 96.0), (74.0, 98.0), (74.4, 104.0), (72.4, 104.6), (70.6, 100.0)]],
-               strands=[[(60.0, 20.0), (63.0, 32.0), (64.0, 46.0), (64.6, 58.0), (68.0, 68.0), (72.0, 78.0), (72.6, 90.0)],
-                        [(57.0, 16.0), (60.6, 28.0), (62.0, 40.0)], [(66.0, 60.0), (70.6, 70.0), (74.6, 80.0), (74.0, 92.0)]]),
-    # the two fringes start at ONE parting point and run together down to her hairline, then part: no back hair shows
-    # above her forehead. Each ends in a point that goes behind her glasses
-    'FA': dict(pts=[PART, (50.0, 8.4), (54.0, 12.6), (58.4, 19.0), (61.6, 27.0), (63.2, 36.0), (62.8, 44.0), (61.6, 50.8),
-                    (61.6, 50.8), (61.2, 45.0), (60.4, 39.6), (58.4, 34.4), (55.0, 30.0), (51.0, 26.4), (47.0, 24.0),
-                    (47.2, 19.0), (47.0, 12.0)],
-               light=[[(52.6, 13.0), (56.6, 18.6), (59.8, 26.0), (61.4, 34.0), (60.2, 34.6), (58.0, 27.4), (54.6, 20.6),
-                       (50.8, 14.6)]],
-               shade=[[(47.6, 20.0), (48.0, 24.4), (51.6, 26.8), (55.4, 30.6), (53.0, 26.0), (50.0, 22.0)]], hang=1.0,
-               strands=[[(48.6, 8.0), (52.6, 14.0), (56.0, 21.0), (58.6, 29.0)], [(49.6, 11.0), (53.0, 18.0), (55.6, 25.0)]]),
-    # the near side: NC a thin lock behind her near shoulder; NB the WIDE one, in an S from her cheek, IN FRONT of her
-    # near shoulder to her chest, three brush points; ND a thin one between it and her neck; NA the fringe
-    'NC': dict(pts=[(36.0, 3.6), (26.0, 7.0), (17.0, 13.0), (11.0, 22.0), (7.4, 34.0), (5.6, 46.0), (3.0, 58.0), (1.0, 70.0),
-                    (2.6, 81.0), (4.0, 91.0), (1.6, 100.0), (-1.4, 106.0), (-4.6, 110.0), (-4.6, 110.0), (0.6, 108.6),
-                    (5.0, 104.0), (8.0, 97.0), (8.6, 88.0), (7.0, 79.0), (6.6, 69.0), (9.0, 58.0), (11.6, 47.0), (13.0, 37.0),
+                    (75.6, 74.0), (78.0, 84.0), (77.8, 93.0), (76.0, 101.0), (72.4, 108.0), (69.4, 112.0), (69.4, 112.0),
+                    (69.2, 105.0), (68.0, 98.0), (66.6, 92.0), (64.6, 84.0), (62.4, 75.0), (60.6, 67.0), (60.8, 58.0),
+                    (61.4, 50.0), (60.6, 42.0), (58.6, 34.0), (55.6, 26.0), (52.0, 18.0), (49.4, 11.0)],
+               spines=[[(56.0, 10.0), (62.6, 20.0), (66.0, 32.0), (67.4, 44.0), (68.4, 56.0), (72.0, 66.0), (75.6, 76.0), (76.4, 86.0), (75.6, 95.0), (73.0, 104.0), (69.8, 111.4)],
+                       [(52.0, 12.0), (57.0, 22.0), (60.4, 34.0), (62.4, 46.0), (62.4, 58.0), (64.0, 68.0), (67.0, 78.0), (69.0, 88.0), (69.6, 98.0), (69.4, 106.0)]],
+               pink=(90.0, -0.4, 72.0), tips=[(7.0, [(0.3, 4.0, 0.5)]), (6.0, [(-0.3, 3.0, 0.5)])]),
+    'FA': dict(pts=[PART, (52.0, 4.4), (58.0, 8.4), (62.6, 15.0), (65.0, 24.0), (65.6, 33.0), (64.8, 41.0), (63.4, 47.0),
+                    (61.8, 51.4), (61.8, 51.4), (61.2, 45.6), (60.4, 41.0), (58.4, 36.6), (55.0, 32.8), (51.0, 29.8),
+                    (47.0, 27.6), (47.2, 20.0), (47.0, 12.0)],
+               spines=[[(48.0, 6.0), (55.0, 9.0), (60.6, 14.6), (63.6, 23.0), (64.6, 32.0), (64.0, 41.0), (62.6, 48.0)],
+                       [(47.4, 16.0), (52.0, 22.0), (56.6, 28.0), (59.6, 34.6), (61.2, 41.0), (61.8, 50.6)]],
+               hang=1.0),
+    'NC': dict(pts=[(36.0, 5.6), (26.0, 8.0), (17.0, 13.0), (10.6, 22.0), (6.4, 34.0), (3.6, 46.0), (1.8, 57.0), (2.8, 67.0),
+                    (5.6, 76.0), (5.8, 85.0), (3.0, 94.0), (0.4, 102.0), (-2.0, 110.6), (-2.0, 110.6), (2.6, 107.0),
+                    (5.6, 102.0), (8.0, 96.0), (9.6, 88.0), (9.8, 79.0), (8.0, 69.0), (8.0, 58.0), (10.6, 47.0), (13.0, 37.0),
                     (16.0, 26.0), (21.0, 17.0), (29.0, 10.0)],
-               light=[[(9.6, 28.0), (7.0, 40.0), (5.0, 52.0), (3.2, 62.0), (5.2, 62.6), (7.6, 52.6), (9.4, 41.0), (12.0, 29.6)]],
-               shade=[[(3.6, 80.0), (5.0, 88.0), (4.6, 96.0), (2.0, 103.0), (4.4, 103.0), (7.0, 96.0), (7.4, 88.0), (5.6, 80.0)]],
-               pink=(90.0, -0.7, 3.0), plight=[],
-               strands=[[(14.0, 20.0), (9.6, 34.0), (7.0, 48.0), (4.6, 62.0), (3.6, 76.0), (5.6, 88.0)]]),
-    'NB': dict(pts=[(40.0, 4.4), (30.0, 8.0), (21.6, 15.0), (16.0, 25.0), (13.0, 37.0), (11.0, 49.0), (6.6, 60.0),
-                    (4.0, 72.0), (8.0, 82.0), (14.0, 91.0), (9.4, 101.0), (9.0, 109.0), (12.6, 115.6), (15.6, 122.0),
-                    (15.6, 122.0), (18.8, 116.6), (22.6, 123.0), (22.6, 123.0), (25.6, 116.6), (30.6, 120.6), (30.6, 120.6),
-                    (31.0, 112.0), (30.6, 104.0), (27.0, 95.6), (29.4, 87.0), (26.6, 79.0), (25.6, 71.0), (23.0, 63.0),
-                    (21.4, 55.0), (21.2, 46.0), (23.2, 38.0), (27.4, 30.6), (33.4, 24.2), (39.6, 17.0), (43.6, 10.0)],
-               light=[[(16.6, 30.0), (14.0, 41.0), (12.6, 52.0), (10.0, 62.0), (12.0, 62.8), (14.8, 52.8), (16.4, 42.0),
-                       (19.0, 31.6)],
-                      [(8.6, 62.0), (6.4, 72.0), (9.6, 81.0), (11.6, 80.4), (8.8, 72.0), (10.6, 62.6)],
-                      [(15.6, 92.0), (11.6, 101.0), (11.0, 108.0), (13.0, 108.6), (13.8, 101.6), (17.4, 93.0)]],
-               shade=[[(22.8, 58.0), (24.2, 66.0), (25.6, 74.0), (26.4, 80.0), (28.8, 87.0), (26.8, 87.6), (24.6, 81.0),
-                       (23.6, 75.0), (21.8, 67.0), (21.2, 58.6)],
-                      [(10.0, 84.0), (14.6, 91.0), (12.6, 97.0), (11.0, 96.4), (12.4, 91.4), (8.6, 85.0)],
-                      [(28.6, 96.0), (30.6, 104.0), (30.6, 111.0), (28.8, 111.4), (28.6, 104.6), (26.8, 97.0)]],
-               pink=(99.0, -0.5, 21.0),
-               plight=[[(26.6, 106.0), (29.4, 108.0), (29.8, 114.0), (27.6, 117.0), (26.0, 112.0)],
-                       [(17.0, 110.0), (19.6, 112.0), (19.6, 118.0), (17.6, 116.0)]],
-               strands=[[(22.0, 44.0), (19.0, 56.0), (15.0, 68.0), (16.6, 80.0), (21.6, 91.0), (19.6, 102.0)],
-                        [(20.0, 46.0), (16.6, 58.0), (12.0, 70.0), (13.6, 81.0), (18.6, 91.0), (16.0, 101.0)],
-                        [(24.0, 30.0), (19.0, 40.0), (17.0, 50.0)], [(30.0, 14.0), (22.0, 22.0), (17.6, 32.0)]]),
-    'ND': dict(pts=[(24.4, 62.0), (27.0, 70.0), (30.0, 78.0), (31.4, 86.0), (30.0, 93.0), (31.6, 99.0), (34.6, 103.6),
-                    (34.6, 103.6), (30.6, 102.0), (27.8, 97.0), (27.4, 90.0), (28.0, 83.0), (26.4, 76.0), (23.6, 69.0),
-                    (22.6, 63.0)],
-               light=[[(27.6, 72.0), (30.0, 79.0), (30.8, 86.0), (29.6, 86.4), (28.4, 79.6), (26.4, 72.6)]], shade=[]),
-    'NA': dict(pts=[PART, (46.8, 12.0), (47.0, 19.0), (47.0, 24.0), (42.0, 27.2), (36.0, 30.6), (30.0, 33.6), (25.4, 37.0),
-                    (22.4, 41.6), (20.8, 47.0), (20.3, 52.8), (20.3, 52.8), (18.4, 47.0), (17.2, 41.0), (18.4, 34.6),
-                    (21.8, 27.6), (27.2, 20.6), (33.8, 13.8), (40.2, 8.6)],
-               light=[[(41.6, 10.0), (35.0, 16.0), (29.0, 23.0), (24.0, 30.4), (21.0, 37.4), (22.6, 38.2), (26.0, 31.6),
-                       (31.0, 24.8), (37.0, 17.8), (43.2, 12.0)]],
-               shade=[[(46.4, 20.0), (46.0, 24.6), (41.6, 27.8), (36.0, 31.2), (30.4, 34.2), (33.6, 29.6), (38.6, 25.6),
-                       (43.6, 21.6)]],
-               hang=1.0,
-               strands=[[(45.0, 8.0), (39.0, 13.6), (32.6, 20.6), (27.0, 28.0)], [(44.6, 11.6), (39.6, 17.0), (34.0, 23.6)],
-                        [(38.0, 8.6), (30.0, 15.0), (23.6, 23.6), (19.6, 33.0)]]),
+               spines=[[(28.0, 9.0), (16.0, 18.0), (10.0, 32.0), (7.6, 46.0), (5.4, 60.0), (4.6, 72.0), (5.6, 84.0), (6.6, 94.0), (4.6, 103.0), (0.8, 110.0)]],
+               pink=(92.0, -0.7, 3.0), tips=[(6.0, [(0.0, 3.0, 0.7)])]),
+    'NB': dict(pts=[(40.0, 5.4), (30.0, 8.0), (21.6, 15.0), (16.0, 25.0), (13.0, 37.0), (11.0, 49.0), (7.4, 60.0),
+                    (5.0, 71.0), (7.0, 81.0), (9.2, 89.5), (7.4, 98.0), (6.4, 106.0), (8.6, 114.0), (13.0, 120.5),
+                    (20.4, 126.0), (20.4, 126.0), (22.0, 119.5), (25.0, 112.5), (26.4, 105.0), (25.0, 97.0), (23.6, 90.0),
+                    (25.4, 83.0), (25.2, 76.0), (24.4, 69.0), (23.0, 63.0), (21.4, 55.0), (21.2, 46.0), (23.2, 38.0),
+                    (27.4, 30.6), (33.4, 24.2), (39.6, 17.0), (43.6, 10.0)],
+               spines=[[(38.0, 14.0), (28.0, 24.0), (22.4, 36.0), (20.0, 48.0), (20.0, 60.0), (20.6, 72.0), (21.6, 82.0), (20.6, 91.0), (21.6, 100.0), (22.4, 109.0), (21.6, 118.0), (20.4, 125.6)],
+                       [(34.0, 8.0), (22.0, 17.0), (15.6, 28.0), (13.0, 42.0), (10.4, 56.0), (8.4, 70.0), (10.4, 81.0), (14.0, 90.0), (11.6, 99.0), (10.6, 108.0), (13.0, 116.0), (19.0, 124.0)]],
+               pink=(104.0, -0.5, 16.0), tips=[(7.0, [(0.35, 4.0, 0.5)]), (8.0, [(-0.4, 5.0, 0.45), (0.45, 3.0, 0.4)])]),
+    'N2': dict(pts=[(23.0, 60.0), (23.4, 68.0), (25.2, 76.0), (25.4, 84.0), (24.0, 91.0), (24.4, 98.0), (25.4, 105.0),
+                    (27.4, 111.6), (27.4, 111.6), (29.8, 105.0), (31.4, 97.0), (32.4, 88.0), (32.2, 80.0), (30.0, 72.0),
+                    (27.0, 65.0), (25.0, 60.0)],
+               spines=[[(24.6, 62.0), (27.6, 72.0), (28.8, 82.0), (28.2, 91.0), (28.0, 99.0), (27.6, 106.0), (27.4, 111.2)]],
+               pink=(95.0, -0.3, 30.0), tips=[(6.0, [(-0.3, 3.0, 0.5)])]),
+    'NA': dict(pts=[PART, (40.2, 5.2), (32.0, 7.6), (24.6, 12.6), (19.0, 20.0), (15.8, 29.0), (15.0, 38.0), (16.6, 45.0),
+                    (18.6, 49.6), (20.3, 53.4), (20.3, 53.4), (20.8, 47.6), (22.4, 42.8), (25.4, 38.8), (30.0, 35.8),
+                    (36.0, 33.2), (42.0, 30.2), (47.0, 27.6), (47.2, 20.0), (47.0, 12.0)],
+               spines=[[(46.4, 16.0), (41.0, 22.0), (34.0, 27.6), (27.6, 32.6), (23.0, 38.6), (20.6, 45.6), (20.2, 52.6)],
+                       [(45.0, 6.0), (37.0, 9.6), (28.6, 14.6), (22.4, 21.6), (18.6, 30.0), (17.0, 38.6), (18.0, 46.0), (19.6, 51.0)]],
+               hang=1.0),
 }
 
 
@@ -410,33 +398,20 @@ def lock_poly(P, name):
 
 
 def lock(cv, P, name):
-    """one big lock, inside the outline its group already has: its shape, then inside it the shade in its hollows, the
-    light on its crests, and at its end the pink, which begins softly (blonde, peach, rose, pink, along the lock's own
-    slant); round it only the hair's own thin dark"""
+    """one big lock in the sketch, inside the outline its group already has: its flat shape and, at its point, the pink
+    (blonde, peach, rose, pink along the lock's own slant). No strand lines: they read as wires. Its light and shade
+    come from the light stage (bust_lit: a ribbon with a belly, a band of light across it)"""
     L = LOCKS[name]
     hang = L.get('hang', 'fall')
     poly = lock_poly(P, name)
     cv.fill(poly, HAIR)
 
     def inner():
-        for q in L.get('shade', ()):
-            cv.fill(P(spline(q), hang), HAIR_S)
-        for q in L.get('light', ()):
-            cv.fill(P(spline(q), hang), HAIR_L)
         if L.get('pink'):
             y0, slant, xc = L['pink']
-            edge = lambda x, dy: y0 + dy + slant * (x - xc) + 1.1 * math.sin(x * 0.8 + dy)
             for dy, col in ((4.0, G1), (6.5, G2), (9.0, PINK)):
-                top = [(x, edge(x, dy)) for x in range(-14, 98, 2)]
+                top = [(x, y0 + dy + slant * (x - xc)) for x in range(-14, 98, 2)]
                 cv.fill(P(top + [(98.0, 150.0), (-14.0, 150.0)], hang), col)
-            for k, up in enumerate((7.0, 13.0, 5.0, 16.0, 9.0, 12.0, 6.0, 14.0, 8.0)):       # single strands, each its own length
-                x = xc - 9.6 + 2.4 * k
-                cv.stroke(P(curve([(x, edge(x, 9.0) + 1.0), (x + 0.3, edge(x, 9.0) - up * 0.5), (x - 0.2, edge(x, 9.0) - up)]), hang),
-                          0.9, 0.2, PINK if k % 3 else G2)
-            for q in L.get('plight', ()):
-                cv.fill(P(spline(q), hang), PINK_L)
-        for q in L.get('strands', ()):
-            cv.stroke(P(curve(q), hang), 0.2, 0.2, HAIR_D, wm=0.7)
     cv.inside(poly, inner)
     cv.line(poly, '#8a6026', 0.45 * P.scale, closed=True)
 
@@ -455,8 +430,8 @@ def hair_front(cv, P):
     """over her face and in front of her near shoulder: the far fringe, the wide near lock, the thin one at her neck,
     the near fringe (loose single hairs read as insect feelers: none)"""
     cv.zoom = P.scale
-    cv.group([(lock_poly(P, n), HAIR) for n in ('FA', 'NB', 'ND', 'NA')])
-    for n in ('FA', 'NB', 'ND', 'NA'):
+    cv.group([(lock_poly(P, n), HAIR) for n in ('N2', 'NB', 'FA', 'NA')])
+    for n in ('N2', 'NB', 'FA', 'NA'):
         lock(cv, P, n)
     cv.zoom = 1.0
 
@@ -498,96 +473,136 @@ CHIN = [(60.4, 78.6), (64.8, 81.0), (69.8, 78.2), (69.2, 82.6), (61.6, 83.4)]
 
 
 TOP_D = '#1b1924'                       # the top's one soft shade
+# THE PICK's head against its body, from the measured table (six of the reference's women, LESSONS): a face of 35-36 px
+# at the eyes on shoulders of 75 (98 with the upper arms), chin to crown 64, an iris of 6.6, a neck of 13 that shows
+# 7 px in front. Her first head (a face of 53 px on those shoulders) was a doll's. So her whole head with its hair is
+# drawn at 71 % of that: a face of 37.5 px, an iris of 7, hair 76 px at its widest, a neck of 14 px that shows 8 to 9
+HEAD_A = 0.793                          # the pose's px for one of the head's own (times the frame's 1.2: 0.952)
+HEAD_AT = (65.0, 79.6)                  # where the top of her neck is
 VIEW_A = (4.6, 0.0, 1.2)                # the pick's frame: its left and top edge in the pose's own px, and how much
                                         # larger it is drawn, so the frame ends just above her near wrist
+CHIN_A = [(60.6, 85.4), (64.8, 87.6), (69.8, 85.0), (69.4, 88.4), (62.0, 89.2)]
+
+
+def arm_outline(S, E, W, r, out=1.0):
+    """an arm's outline from its shoulder S, elbow E and wrist W: r = half-widths at the deltoid, the middle of the
+    upper arm, above the elbow, the forearm's swell and the wrist. A soft deltoid, the upper arm narrowing to the
+    elbow, the elbow a small point outside and a crease inside, the forearm full below the elbow and slim toward the
+    wrist. out: +1 when the outside of the bend is to the left of S->E, -1 when to its right"""
+    def unit(a, b):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        return ((b[0] - a[0]) / L, (b[1] - a[1]) / L), L
+    (ax, ay), La = unit(S, E)
+    (bx, by), Lb = unit(E, W)
+    oa = (ay * out, -ax * out)          # the upper arm's outside
+    ob = (by * out, -bx * out)          # the forearm's outside
+    r0, r1, r2, r3, r4 = r
+
+    def at(base, d, t, L, o, w):
+        return (base[0] + d[0] * t * L + o[0] * w, base[1] + d[1] * t * L + o[1] * w)
+    a, b = (ax, ay), (bx, by)
+    mo = (oa[0] + ob[0], oa[1] + ob[1])
+    ml = math.hypot(*mo) or 1.0
+    mo = (mo[0] / ml, mo[1] / ml)
+    elbow = (E[0] + mo[0] * r2 * 1.04, E[1] + mo[1] * r2 * 1.04)
+    crease = (E[0] - mo[0] * r2 * 0.80, E[1] - mo[1] * r2 * 0.80)
+    return [at(S, a, -0.13, La, oa, r0 * 0.15), at(S, a, -0.08, La, oa, r0 * 0.72), at(S, a, 0.03, La, oa, r0 * 1.0),
+            at(S, a, 0.2, La, oa, r0 * 1.08), at(S, a, 0.42, La, oa, r1 * 1.02), at(S, a, 0.64, La, oa, (r1 + r2) / 2),
+            at(S, a, 0.86, La, oa, r2 * 1.02),
+            elbow,
+            at(E, b, 0.16, Lb, ob, r3 * 0.99), at(E, b, 0.32, Lb, ob, r3), at(E, b, 0.58, Lb, ob, (r3 + r4 * 1.1) / 2.1),
+            at(E, b, 0.82, Lb, ob, r4 * 1.06), at(E, b, 1.0, Lb, ob, r4), at(E, b, 1.14, Lb, ob, r4 * 1.22),
+            at(E, b, 1.34, Lb, ob, r4 * 1.5), at(E, b, 1.34, Lb, ob, r4 * 1.5),
+            at(E, b, 1.34, Lb, ob, -r4 * 1.3), at(E, b, 1.34, Lb, ob, -r4 * 1.3),
+            at(E, b, 1.12, Lb, ob, -r4 * 1.12), at(E, b, 1.0, Lb, ob, -r4),
+            at(E, b, 0.78, Lb, ob, -r4 * 1.1), at(E, b, 0.5, Lb, ob, -(r3 + r4) / 2), at(E, b, 0.24, Lb, ob, -r3 * 0.92),
+            crease,
+            at(S, a, 0.84, La, oa, -r2), at(S, a, 0.6, La, oa, -(r1 + r2) / 2), at(S, a, 0.36, La, oa, -r1),
+            at(S, a, 0.12, La, oa, -r0 * 0.94), at(S, a, -0.04, La, oa, -r0 * 0.7)]
+
+
+# the pick's body, in the pose's own px (the frame draws them 1.2 times larger). From the table: 77 px from deltoid to
+# deltoid in the frame (64 here), an upper arm of 16 to 18 (r 7.3 to 6.4 here), a wrist of 8.5. Her neck's sides run in
+# a soft curve into her shoulders (the trapezius): no square corner. Her far arm is bent a little and its forearm goes
+# behind her hip, so the ground shows between arm and waist
+POSE_A = dict(
+    torso=[(59.4, 79.0), (59.2, 85.0), (57.8, 88.6), (53.5, 91.6), (46.5, 94.6), (40.0, 98.2), (35.6, 102.0),
+           (34.3, 106.0), (34.6, 112.0), (37.5, 119.5), (40.0, 129.0), (43.5, 141.0), (45.5, 152.0), (42.0, 161.0),
+           (35.0, 171.0), (31.0, 182.0), (30.0, 192.0), (30.5, 200.0), (30.5, 200.0), (99.5, 200.0), (99.5, 200.0),
+           (99.5, 195.0), (98.0, 186.0), (93.0, 174.0), (87.5, 162.0), (85.5, 152.0), (87.0, 141.0), (89.8, 132.0),
+           (93.0, 123.0), (95.0, 115.0), (96.4, 109.0), (98.4, 104.0), (98.2, 98.6), (94.0, 93.8), (85.0, 90.6),
+           (78.0, 89.0), (73.6, 87.2), (71.6, 83.8), (71.2, 79.0)],
+    bones=[[(62.6, 92.2), (55.0, 93.0), (47.0, 96.0)], [(68.6, 91.8), (76.0, 90.9), (85.0, 92.0)]],
+    pit=(65.6, 90.4),
+    chin_shade=CHIN_A,
+    cleft=[(64.2, 109.0), (65.6, 114.0), (64.8, 120.4), (63.4, 114.0)],
+    top=[(42.4, 97.0), (49.0, 93.7), (51.5, 104.0), (57.0, 114.0), (64.5, 120.0), (72.0, 115.5), (78.0, 104.0),
+         (81.4, 89.8), (88.4, 91.6), (91.6, 99.0), (94.0, 108.0), (94.4, 115.0), (92.6, 123.0), (89.6, 132.0),
+         (87.5, 141.0), (86.0, 152.0), (88.0, 162.0), (93.5, 174.0), (98.4, 185.6), (84.0, 185.0), (68.0, 183.0),
+         (52.0, 179.0), (36.0, 173.6), (42.4, 161.0), (46.0, 152.0), (44.0, 141.0), (40.5, 129.0), (39.6, 122.4),
+         (38.0, 114.0), (39.0, 105.0)],
+    folds=[[(44.6, 136.0), (46.8, 144.0), (46.2, 151.0)], [(86.4, 135.0), (85.0, 143.0), (85.8, 150.6)],
+           [(45.8, 152.0), (51.6, 154.6), (56.6, 158.6)], [(86.2, 152.6), (80.6, 155.4), (76.6, 159.6)]],
+    belt=[(36.0, 173.6), (52.0, 179.0), (68.0, 183.0), (84.0, 185.0), (98.4, 185.6), (99.2, 191.2), (84.0, 190.8),
+          (68.0, 188.8), (52.0, 184.8), (34.4, 179.2)],
+    jeans=[(34.4, 179.2), (52.0, 184.8), (68.0, 188.8), (84.0, 190.8), (99.2, 191.2), (99.6, 196.0), (99.6, 200.0),
+           (99.6, 200.0), (30.4, 200.0), (30.4, 200.0), (30.2, 192.0), (31.2, 184.0)],
+    near=dict(S=(39.0, 105.2), E=(13.4, 141.0), W=(31.6, 161.6), r=(7.3, 6.4, 5.2, 5.6, 3.55), out=-1.0),
+    far=dict(S=(96.2, 100.0), E=(104.4, 140.6), W=(96.4, 170.0), r=(6.6, 5.7, 4.8, 5.0, 3.4), out=1.0),
+    # each breast its own soft round form under the cloth (the light stage): middle, half-width, its upper and its
+    # lower half-height, how far it stands out. Natural size
+    bust=[dict(c=(53.4, 126.0), rx=10.4, ry=13.0, ry2=8.6, h=5.6), dict(c=(77.0, 124.6), rx=9.6, ry=13.0, ry2=8.6, h=5.4)],
+)
+
+
+def arm_of(a):
+    return spline(arm_outline(a['S'], a['E'], a['W'], a['r'], a['out']))
 
 
 def sketch_a(view=VIEW_A, pixels=False):
     """A, THE PICK: a hand on her hip (the frame ends just above the wrist: a hand that isn't shown can't be wrong), the
-    elbow out; the other arm easy at her side. Her weight on the near leg: the near hip up and out, the near shoulder
-    down, the near side of her waist pinched and the far side long; her head tilted toward the low shoulder.
-    Her arms are typed outlines: a soft deltoid, the upper arm narrowing to the elbow, the elbow a small point outside
-    and a crease inside, the forearm full below the elbow and slim toward the wrist. Her top in three planes: light on
-    the upper near chest, one soft shade under the bust, folds pulling to the waist; its straps lie over her shoulders"""
+    elbow out; the other arm bent a little, its forearm behind her hip. Her weight on the near leg: the near hip up and
+    out, the near shoulder down, the near side of her waist pinched and the far side long; her head tilted toward the
+    low shoulder. Her top in three planes: light on the upper near chest, a soft shade under each breast, folds pulling
+    to the waist; its straps lie over her shoulders"""
     x0, y0, z = view
     cv = Canvas(CW / z, CH / z, z, origin=(x0, y0), ss=1, fine=False) if pixels else Canvas(CW / z, CH / z, 4 * z, origin=(x0, y0))
-    P = Place(PIVOT, (65.0, 77.0), -8.0, SCALE)
-    t = dict(
-        torso=[(59.5, 88.5), (49.0, 93.5), (38.5, 98.5), (31.5, 104.5), (32.0, 112.0), (36.5, 119.5), (40.0, 129.0),
-               (43.5, 141.0), (45.5, 152.0), (42.0, 161.0), (35.0, 171.0), (31.0, 182.0), (30.0, 192.0), (30.5, 200.0),
-               (30.5, 200.0), (99.5, 200.0), (99.5, 200.0), (99.5, 195.0), (98.0, 186.0), (93.0, 174.0), (87.5, 162.0),
-               (85.5, 152.0), (87.0, 141.0), (89.8, 132.0), (93.4, 123.0), (96.0, 115.0), (97.6, 109.0), (101.0, 104.0),
-               (101.0, 97.5), (95.5, 92.0), (83.0, 89.0), (71.5, 88.0)],
-        bones=[[(62.4, 91.8), (55.0, 91.4), (47.0, 94.2)], [(68.4, 91.4), (76.0, 89.6), (85.0, 90.4)]],
-        chin_shade=CHIN,
-        cleft=[(64.2, 109.0), (65.6, 114.0), (64.8, 120.4), (63.4, 114.0)],
-        top=[(41.5, 97.2), (48.5, 94.4), (51.5, 104.0), (57.0, 114.0), (64.5, 120.0), (72.0, 115.5), (78.0, 104.0),
-             (81.5, 89.6), (89.0, 90.4), (93.0, 99.0), (96.0, 108.0), (96.6, 115.0), (94.0, 123.0), (90.4, 132.0),
-             (87.5, 141.0), (86.0, 152.0), (88.0, 162.0), (93.5, 174.0), (98.4, 185.6), (84.0, 185.0), (68.0, 183.0),
-             (52.0, 179.0), (36.0, 173.6), (42.4, 161.0), (46.0, 152.0), (44.0, 141.0), (40.5, 129.0), (39.6, 122.4),
-             (38.0, 114.0), (39.0, 105.0)],
-        folds=[[(44.6, 136.0), (46.8, 144.0), (46.2, 151.0)], [(86.4, 135.0), (85.0, 143.0), (85.8, 150.6)],
-               [(45.8, 152.0), (51.6, 154.6), (56.6, 158.6)], [(86.2, 152.6), (80.6, 155.4), (76.6, 159.6)]],
-        belt=[(36.0, 173.6), (52.0, 179.0), (68.0, 183.0), (84.0, 185.0), (98.4, 185.6), (99.2, 191.2), (84.0, 190.8),
-              (68.0, 188.8), (52.0, 184.8), (34.4, 179.2)],
-        jeans=[(34.4, 179.2), (52.0, 184.8), (68.0, 188.8), (84.0, 190.8), (99.2, 191.2), (99.6, 196.0), (99.6, 200.0),
-               (99.6, 200.0), (30.4, 200.0), (30.4, 200.0), (30.2, 192.0), (31.2, 184.0)])
-    # her far arm: a slight bend, close to her side; one skin with her shoulder
-    far = [(99.0, 94.6), (103.6, 100.6), (105.0, 110.0), (105.2, 122.0), (105.0, 134.0), (105.8, 143.6), (104.6, 151.0),
-           (102.4, 161.0), (99.6, 173.0), (92.6, 173.0), (94.6, 161.0), (95.6, 151.0), (94.6, 144.0), (93.6, 134.0),
-           (93.0, 122.0), (93.0, 108.0)]
-    # her near arm, from the shoulder: outside down to the elbow's point, the forearm's swell, the wrist below the frame
-    near = [(36.0, 99.6), (29.5, 102.5), (24.1, 109.3), (20.6, 115.4), (17.8, 120.7), (14.2, 126.6), (11.0, 132.2),
-            (7.4, 137.6), (4.6, 142.6), (4.6, 142.6), (5.2, 147.0), (7.0, 151.0), (10.2, 154.6), (14.6, 158.6),
-            (19.4, 162.6), (24.2, 166.8), (28.8, 171.2), (34.2, 166.6), (31.0, 161.0), (27.6, 155.6), (24.0, 150.0),
-            (20.6, 145.4), (19.6, 143.4), (19.6, 143.4), (21.2, 140.0), (25.0, 134.4), (29.0, 128.8), (33.0, 123.2),
-            (36.9, 118.0), (38.6, 112.0), (39.0, 105.0)]
+    P = Place(PIVOT, HEAD_AT, -8.0, HEAD_A)
+    t = POSE_A
+    far, near = arm_of(t['far']), arm_of(t['near'])
     hair_back(cv, P)
-    cv.group([(spline(far), SKIN), (spline(t['torso']), SKIN), (limb((64.4, 75.0), (65.2, 89.0), 5.4, 6.0), SKIN)])
-    cv.stroke(curve([(95.6, 143.0), (97.6, 145.4), (99.0, 146.0)]), 0.3, 0.2, '#d9977c', wm=0.7)       # the far elbow's crease
+    cv.group([(far, SKIN), (spline(t['torso']), SKIN)])
     # her skin's planes: a light on her near shoulder and along her collarbones, a warm shade down the far arm's inner side
     LIGHT = '#fde6c2'
-    for q in ([(31.0, 104.0), (37.5, 99.6), (45.0, 96.8), (47.0, 98.2), (40.0, 101.8), (34.0, 106.0), (31.0, 109.0)],
-              [(48.0, 92.8), (56.0, 91.0), (61.6, 91.2), (61.0, 92.4), (55.0, 92.4), (48.6, 94.0)],
-              [(69.0, 90.8), (77.0, 89.0), (84.0, 89.6), (84.0, 90.8), (77.0, 90.4), (69.4, 92.0)]):
+    for q in ([(36.0, 103.6), (40.5, 99.4), (47.0, 96.0), (49.0, 97.4), (42.0, 101.4), (38.0, 105.6)],
+              [(48.0, 94.6), (56.0, 92.4), (61.6, 92.0), (61.0, 93.2), (55.0, 93.8), (48.6, 95.8)],
+              [(69.0, 91.6), (77.0, 90.2), (84.0, 91.2), (84.0, 92.4), (77.0, 91.6), (69.4, 92.8)]):
         cv.fill(spline(q), LIGHT)
-    cv.fill(spline([(93.6, 108.0), (93.8, 122.0), (94.4, 134.0), (95.4, 144.0), (96.8, 144.0), (96.2, 134.0), (95.8, 122.0),
-                    (95.6, 108.0)]), SHADE)
     dress(cv, t)
-    # the top's planes: light on the upper near chest, ONE soft shade under the bust; and its straps' thickness
+    # the top's planes: light on the upper near chest, a soft shade under each breast (two curves that meet lower in
+    # the middle); and its straps' thickness
     top = spline(t['top'])
 
     def planes():
         cv.fill(spline([(42.0, 102.0), (46.6, 106.0), (51.0, 112.0), (54.0, 119.0), (53.0, 125.0), (47.0, 126.6),
                         (42.0, 123.0), (40.0, 114.0)]), TOP_L)
-        cv.fill(spline([(42.0, 131.0), (42.0, 131.0), (50.0, 134.0), (58.0, 134.6), (64.0, 133.0), (71.0, 134.6),
-                        (80.0, 133.6), (89.0, 130.4), (89.0, 130.4), (81.0, 138.6), (71.0, 140.6), (64.0, 137.6),
-                        (57.0, 140.0), (49.0, 138.0)]), TOP_D)
+        cv.fill(spline([(42.4, 130.0), (42.4, 130.0), (47.0, 134.6), (54.0, 136.6), (61.0, 135.6), (65.4, 137.6),
+                        (65.4, 137.6), (60.0, 140.6), (52.0, 141.0), (45.6, 137.6)]), TOP_D)
+        cv.fill(spline([(65.4, 137.6), (65.4, 137.6), (70.0, 135.0), (77.0, 135.6), (84.0, 133.6), (88.6, 129.0),
+                        (88.6, 129.0), (85.6, 136.6), (78.6, 140.0), (70.6, 140.0)]), TOP_D)
         for q in t['folds']:
             cv.stroke(curve(q), 0.2, 0.2, TOP_D, wm=1.0)
-        for q in ([(42.4, 97.8), (40.2, 104.6), (39.2, 112.0)], [(49.2, 95.2), (52.0, 104.0), (57.4, 113.6)],
-                  [(80.8, 90.6), (77.6, 104.0), (72.2, 114.8)], [(88.4, 91.4), (92.2, 99.4), (95.2, 108.0)]):
+        for q in ([(43.2, 97.6), (40.6, 104.6), (39.2, 112.0)], [(49.6, 94.6), (52.0, 104.0), (57.4, 113.6)],
+                  [(80.8, 90.8), (77.6, 104.0), (72.2, 114.8)], [(87.8, 92.4), (91.0, 99.4), (93.6, 108.0)]):
             cv.stroke(curve(q), 0.5, 0.5, '#4a4860', wm=0.6)
     cv.inside(top, planes)
     cv.line(top, LINE, 0.9, closed=True)
-    cv.shape(spline(near), SKIN)
-
-    def arm_planes():
-        # a light down the outside of the upper arm, a warm shade along its inner side and under the forearm
-        cv.fill(spline([(30.6, 104.0), (25.6, 110.0), (22.0, 116.0), (19.2, 121.6), (21.4, 122.4), (24.4, 117.0), (28.0, 111.0),
-                        (32.0, 106.0)]), LIGHT)
-        cv.fill(spline([(37.0, 118.4), (33.0, 123.6), (29.0, 129.2), (25.0, 134.8), (21.4, 140.4), (24.0, 141.4), (27.8, 135.8),
-                        (31.8, 130.2), (35.6, 125.0), (38.6, 120.4)]), SHADE)
-        cv.fill(spline([(6.4, 150.4), (10.0, 154.8), (14.4, 158.8), (19.2, 162.8), (24.0, 167.0), (25.8, 165.0), (21.0, 160.6),
-                        (16.2, 156.6), (12.0, 152.4), (8.6, 148.6)]), SHADE)
-    cv.inside(spline(near), arm_planes)
-    cv.line(spline(near), LINE, 0.9, closed=True)
-    cv.stroke(curve([(19.6, 143.4), (17.4, 145.0), (16.2, 147.2)]), 0.5, 0.2, '#c98468', wm=0.7)       # the near elbow's crease
+    cv.shape(near, SKIN)
     face(cv, P)
     hair_front(cv, P)
     glasses(cv, P)
-    INFO['a'] = dict(torso=t['torso'], tilt=-8.0, sh=((38.5, 98.5), (95.5, 92.0)), view=view,
-                     arm=((35.5, 106.5), (11.5, 142.5), (31.5, 168.0), (7.6, 6.6, 3.6)))
+    INFO['a'] = dict(torso=t['torso'], tilt=-8.0, sh=((40.0, 98.2), (94.0, 93.8)), view=view, head=HEAD_A,
+                     arm=(t['near']['S'], t['near']['E'], t['near']['W'], (7.3, 5.6, 3.55)))
     return cv.done()
 
 
@@ -780,6 +795,27 @@ def letters():
     return rows
 
 
+def beside_refs(out_png, refs, k=4):
+    """the pick at k times the bust's own size beside reference busts at the same scale (paths given; a study picture
+    for the coordinator, written wherever out_png says: never into the repository)"""
+    a = sketch_a().resize((CW * k, CH * k), Image.LANCZOS)
+    tiles = [a]
+    for p in refs:
+        r = Image.open(p).convert('RGBA')
+        r = r.crop(r.getbbox())
+        g = Image.new('RGBA', r.size, GROUND)
+        g.alpha_composite(r)
+        tiles.append(g.convert('RGB').resize((r.width * k, r.height * k), Image.NEAREST))
+    H = max(t.height for t in tiles)
+    sh = Image.new('RGB', (sum(t.width for t in tiles) + 16 * (len(tiles) + 1), H + 32), GROUND)
+    x = 16
+    for t in tiles:
+        sh.paste(t, (x, 16 + H - t.height))
+        x += t.width + 16
+    sh.save(out_png)
+    print('wrote', out_png, sh.size)
+
+
 def measures(name):
     """a sketch's own numbers, in the same terms as MEASURES"""
     d = INFO[name]
@@ -842,6 +878,8 @@ if __name__ == '__main__':
         sys.exit(1 if check(sys.argv[2] if len(sys.argv) > 2 else JUDGE) else 0)
     elif cmd == 'beside':
         beside(sys.argv[2], sys.argv[3])
+    elif cmd == 'refs':
+        beside_refs(sys.argv[2], sys.argv[3:])
     elif cmd == 'letters':
         with open(sys.argv[2], 'w') as f:
             f.write('\n'.join(letters()) + '\n')
