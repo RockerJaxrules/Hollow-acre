@@ -50,6 +50,8 @@ const cp3HasAll=o=>!o||Object.keys(o).every(k=>cp3Has(k,o[k]));
 const cp3Chest=k=>sto3S().things.reduce((n,T)=>n+(T.s||[]).reduce((m,q)=>m+(q&&q.key===k?q.n:0),0),0);
 const cp3Given=(q,p,k)=>{const st=cp3S().q[q.id];return !!st&&!!p.take&&k in p.take&&k[0]==='I'&&(!!p.one||q.steps.slice(0,st.i).some(x=>[x.fx&&x.fx.give,x.each].some(g=>g&&g[k])))&&bn3InBag(k)+cp3Chest(k)<p.need[k];};
 const cp3Need=(q,p)=>!p.need||Object.keys(p.need).every(k=>cp3Has(k,p.need[k])||cp3Given(q,p,k));
+// the things a step still lacks: [key, how many you have, how many it wants]
+const cp3Lacks=e=>[e.p.need,e.p.has].flatMap((o,j)=>Object.keys(o||{}).filter(k=>!cp3Has(k,o[k])&&!(j===0&&cp3Given(e.q,e.p,k))).map(k=>[k,k==='P:'?S.basket.length:bn3InBag(k),o[k]])).filter((a,i,L)=>L.findIndex(b=>b[0]===a[0])===i);
 const cp3Base=()=>({gifts:S.giftsTotal|0,fish:S.fishCaught|0,furn:(S.furnPlaced||[]).length});
 const cp3Kept=()=>{const k=st3S().kept,D=cp3D();return (D&&D.kept||Object.keys(k)).filter(i=>k[i]).length;};
 const CP3_C={any:(v,q)=>v.some(c=>cp3Is(c,q)),all:(v,q)=>v.every(c=>cp3Is(c,q)),not:(v,q)=>!cp3Is(v,q),
@@ -114,8 +116,11 @@ function cp3Goalward(c){const g=CP3.g[2],d=g&&Math.hypot(P.x-g.x,P.z-g.z);if(!g|
 function cp3Goal(){const D=cp3D();if(!D||!cp3S().start)return ['Grandpa’s promises','',null];const s=cp3S(),k=CP3.kn;CP3.wait=null;
   if(k&&!S.room&&st3Near(k.p,45)||k&&S.room==='cabin'){const n=npcById(k.who);return [k.q.t,`${n?n.def.name.split(' ')[0]:'Somebody'}’s outside. See what they want.`,st3To(k.p)];}
   const O=cp3Open(),line=e=>{s.cur=e.q.id;CP3.cur=e;return [e.q.t,cp3Fill(e)+(e.p.book?st3Pad()||TOUCH?' It’s in the menu.':' Press J.':''),e.p.do==='until'&&!e.p.at?null:cp3Mark(cp3Where(e))];};CP3.cur=null;
+  // what it wants isn't in your bag: its own line and what you have so far, or the table's `short` {g, at}: {n} is how many you have. No mark unless the table gives one
+  const lack=(e,L)=>{const sh=e.p.short||{},q=sh.at&&cp3Pos(sh.at),nm=k=>k==='P:'?'Things you’ve grown':(itemInfo(k)||{}).name||k.slice(2);CP3.wait={h:18};
+    return [e.q.t,sh.g?sh.g.replace(/\{n\}/g,L[0][1]):cp3Fill(e)+' '+(L.length>1||e.p.do==='make'?L.map(([k,n,m])=>`${nm(k)}: ${n} of ${m}.`).join(' '):L[0][2]===1?'You haven’t got it yet.':`You have ${L[0][1]}.`),q?cp3Mark({x:q.x,z:q.z,room:cp3Room(sh.at)}):null];};
   const f=O.find(e=>e.q.first);if(f)return line(f);
-  if(s.pin){const e=O.find(e=>e.q.id===s.pin);if(e&&!e.p.idle&&cp3Hr(e.p.h)&&cp3Is(e.p.if,e.q))return line(e);}   // picked in the book: that, whatever else there is
+  if(s.pin){const e=O.find(e=>e.q.id===s.pin);if(e&&!e.p.idle&&cp3Is(e.p.if,e.q)){const L=cp3Lacks(e);if(L.length&&e.p.do!=='make')return lack(e,L);if(cp3Hr(e.p.h))return line(e);}}   // picked in the book: that, whatever else there is
   // is there time: to get there before they've gone home (about an hour for ninety paces), and for what's far, to be back before it's dark.
   // After that only what's for the night, or what's right in front of you
   const night=S.hour>=18.8||S.hour<5,far=e=>{const w=cp3Where(e);e._x=w?w.room&&ROOMS[w.room]&&ROOMS[w.room].out?ROOMS[w.room].out.x:w.x:0;return e._f=cp3Far(w);},time=e=>{const d=far(e);if(e.q.night||d<12)return true;const h=cp3Hs(e).find(h=>S.hour>=h[0]&&S.hour<h[1]);if(h&&S.hour+d/90>h[1]-.2)return false;return h&&h[1]>=20||S.hour<(d>45&&e._x>40?17.4:18.8)&&S.hour>=5;};
@@ -126,6 +131,7 @@ function cp3Goal(){const D=cp3D();if(!D||!cp3S().start)return ['Grandpa’s prom
   // something later today: the time can be let go by on the porch
   let w=null;for(const e of O.filter(cp3Main))for(const h of cp3Hs(e))if(!e.p.idle&&h[0]>S.hour&&(!w||h[0]<w.h)&&cp3Is(e.p.if,e.q)&&cp3Need(e.q,e.p))w={h:h[0],e};
   if(w&&!night&&S.hour>5){CP3.wait=w;const e=w.e,at=cp3Pos(cp3Spots(e.p)[0]);return [e.q.t,`${cp3Fill(e)} There’s time to sit on the porch first.`,st3To(st3At('farmhouse','chair',-1.2,-9.4))];}
+  if(!night&&S.hour<17.4)for(const m of [1,0]){const L=O.filter(e=>!!cp3Main(e)===!!m&&!e.p.idle&&!e.p.opt&&cp3Is(e.p.if,e.q)&&cp3Lacks(e).length);L.forEach(far);const e=by(L);if(e)return lack(e,cp3Lacks(e));}
   if(!night&&S.hour>=17.4&&S.hour<18&&st3Lit()){CP3.wait={h:18.9};return ['Evening','That’s the day. Sit a while, or turn in.',st3To(st3At('farmhouse','chair',-1.2,-9.4))];}
   if(night||S.hour>=17.4)return st3Lit()?['Night','That’s the day. Go to bed.',st3To(st3Bed(),'cabin')]:['Night','Light the lamp in the window.',st3To(st3LampAt(),'cabin')];
   if(!(D.q||[]).length)return ['Hollow Acre','The day’s yours.',null];
