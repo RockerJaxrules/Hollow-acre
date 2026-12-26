@@ -42,11 +42,29 @@ wrist. A hand may be cut by the frame only below the wrist. A thing nobody holds
 
 Every shape is a volume: blown up like a cushion from its own outline (a limb becomes a cylinder, a lock a ribbon with
 a belly), with typed bumps (a breast under cloth, a cheekbone, the ball of a nose, a fold, a hollow when negative).
-Cloth lies on the body's surface and turns with it. Light comes from the upper left. Each lock is split into ribbons
-by its flow lines; each ribbon has a lit side, a mid tone, a shade side and one narrow band of light on a typed crest.
-A form in front throws its shape down and right on what is behind it (chin on neck, hair on forehead and shoulder, arm
+Cloth lies on the body's surface and turns with it. Light comes from the upper left. A form in front throws its shape down and right on what is behind it (chin on neck, hair on forehead and shoulder, arm
 on cloth). The line is one pixel: dark brown outside, a darker tone of the form's own material inside, lighter on skin
 where the light falls. Black cloth gets its form from folds and a cold rim on the lit side, never from an oval shine.
+
+**HAIR IS LOCKS, NOT STRIPES.** Five to seven big locks in all on a side at most (Caitlyn: four a side). Each lock is
+ONE form with four values across it: a light side toward the light, a middle, a dark side, a dark edge. Between two
+locks lies a gap in the hair's deepest tone; the hair behind the neck is in the two deepest. Two locks curve outward
+at the shoulder and one crosses another; the silhouette has two or three breaks and no straight side; the crown is a
+round dome. A dozen ribbons side by side, each with its own three tones, read as twenty thin stripes of one value.
+The rule makes no lights on hair: every light is typed, long and tapered along its own strand, and across the crown
+they make one broken band, brightest at the upper left. Dyed ends fade in over the last 14 px, straight across each
+lock, in the walking figure's own colours, on both sides.
+
+**THE VALUE STEPS** (dark to light; what each step is for):
+
+| | deepest | dark | half shade | THE TONE | light | shine |
+|---|---|---|---|---|---|---|
+| skin | under the jaw, under hair at the neck, inside the arms, the inner line | the shade side | where a form turns | most of it | lit planes | tip of the nose, a shoulder |
+| hair | gaps between locks, behind the neck | a lock's dark edge | its dark side | its middle | its light side | typed lights only |
+| dark cloth | the far edge, deep folds | the far side, under the bust, a fold's dark side | | the cloth | a fold's lit side | a cold rim (black coats) |
+
+A bust whose skin never reaches its deepest step, or whose hair sits in two neighbouring steps, looks soft beside
+the reference. Check each material's steps are all used before you show it.
 
 ## 4. The typed pixels (rows of `'y x0 letters'` over the lit forms)
 
@@ -54,7 +72,11 @@ Type the face by hand: glasses (a two-pixel top bar at most, one pixel elsewhere
 upper lid cuts the iris, the lash heaviest at the outer corner, one light), brows with a row of skin above the frame,
 a nose one can find (a light on the tip, a small shadow under it), the mouth on the face's own axis. A tilted head
 climbs: one pixel in seven at 8 degrees. Then the darks inside the forms: under the chin, armpits, where hair lies on
-skin, the elbow's crease. Then step the long edges and take out loose single pixels.
+skin, the elbow's crease. **Then type outside the face too, at 1x:** the hair's lights, the clothes below the neckline
+(the base tone first, then one shadow under a bust, the far side, three or four real folds with a lit and a dark side,
+a clean edge), elbows and knuckles, and list the stair runs of the outline where skin meets the ground (each one or
+two rows, growing and shrinking evenly). The critics see at once what a rule made and what a hand made: the lit forms
+are an underdrawing, and no rule runs over the picture after the hand.
 
 ## 5. The six faces
 
@@ -65,7 +87,9 @@ stay, unless a mood moves a hand: then the whole arm moves with it.
 ## 6. Clothes
 
 Clothes are a layer of their own: face, hair and pose stay, and a portrait wears what that person's walking figure
-wears in the scene (mourning at the funeral). Not built yet: Caitlyn's mourning dress is the first.
+wears in the scene (mourning at the funeral). `bust_mae4.build(wear='mourning')` is the pattern: the cloth form's
+outline and material change, a sleeve is painted over each arm down to the wrist, and the typed folds are poked again
+in the new cloth's own tones.
 
 ## 7. The checks, before anything is shown
 
@@ -93,3 +117,6 @@ wears in the scene (mourning at the funeral). Not built yet: Caitlyn's mourning 
 | age drawn as bumps | blotches | few soft planes, then typed lines |
 | a book with no hand | nobody holds it | own limbs, the hand shown |
 | the everyday top at a funeral | wrong for the scene | clothes are a layer |
+| a dozen hair ribbons with a band of light each | twenty thin stripes, square lights | locks, typed lights |
+| trusting the rule's result | "what the rule made, not what the hand made" (craft 5.5 against 8) | type outside the face too |
+| a skin ramp that stopped at mid brown | soft, no darks | the deepest step, and use it |
