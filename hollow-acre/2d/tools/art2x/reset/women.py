@@ -15,6 +15,7 @@ import grids_f as GF
 import hair_f as HF
 import women_g as G
 import women_nw_g as NW
+import garment_motion_run_f as MR
 
 FACE = dict(G.FACE, W=NW.FACE_W)
 SKINLINE = '#5c2b1f'            # the outline of bare skin: a warm dark brown
@@ -146,7 +147,7 @@ def sleeved(rows, kind, shade=False, edge='o'):
         return [r.translate(BARE).replace('o', edge) for r in rows]
     if kind == 'long':
         rows = [r.replace(edge, 'o') for r in rows]
-        n = max(i for i, r in enumerate(rows) if set(r) & set('4321')) + 1
+        n = max([i for i, r in enumerate(rows) if set(r) & set('4321')] or [len(rows) + 3]) + 1      # no hand to be seen: sleeve to the end
         cuff = n - 4
         return [r.translate(LONG) if i < cuff else r.translate(str.maketrans('4321', 'UTTR')) if i == cuff else r for i, r in enumerate(rows)]
     return rows
@@ -260,6 +261,55 @@ def walk(who, f, k, look='day', bag=True):
                 out.append((rows, x + max(CARRY[k][0], W.get('reach', -2)), y + CARRY[k][1] + dy))
             elif role == 'hip':
                 out.append((rows, x + (-sx if front else HIPS[k]), y + dy + (LAG[k] if front else 0)))
+    return out
+
+
+RUNS = ('mae',)          # who has the hurried step
+FAR_LEG = str.maketrans('NMHZYX', 'MHGYXW')
+
+
+def run(who, f, k, look='day'):
+    """frame k (0-7) of her hurried step: the player's own passed run (sample.run_S, run_E, run_N, run_W: legs, bent arms, lean, bob) in her clothes;
+    for somebody in trousers"""
+    import sample as SM
+    W, dy, front, sign = NW.WALK[who], SM.RUN_BOB[k], f in 'SN', -1 if f == 'W' else 1
+    kind, edge = W['arm'] if look == 'day' else 'long', W.get('edge', 'o')
+    sx = {'S': GS.SWAY_S[k], 'N': -GS.SWAY_S[k]}.get(f, 0)
+    out, arms = [], {}
+    if front:
+        table, sides, drop = (SM.RUN_ARMS_S, 'S', [(0, 0)] * 8) if f == 'S' else (SM.RUN_ARMS_N, 'N', SM.RUN_SHOULDER_N)
+        for i, s in enumerate('LR'):
+            pose = table[k][i]
+            rows = sleeved(getattr(GF, 'ARM_RUN_' + sides + s)[pose], kind, s == 'R' or pose in ('elbow', 'back'), edge)
+            arms[s] = (rows, GF.ARM_X['S'][i] + sx + W.get('out', {}).get(f, (0, 0))[i], 37 + dy + drop[k][i])
+        legs, x = shod(C.part(getattr(GF, 'LEGS_RUN_' + f)[k][1]), *W['shoe'], True), {'S': 13, 'N': 17}[f]
+        out += [(legs[:5], x - sx, 48 + dy), (legs[5:], x, 53 + dy)]
+    else:
+        near, far = GS.ARMS_E[k]
+        A, L, lean = getattr(GF, 'ARM_RUN_%sN' % f), getattr(GF, 'LEGS_RUN_' + f), sign * SM.RUN_LEAN_E[0][2]
+        x, y, rows = A[near]
+        arms['near'] = (sleeved(rows, kind, edge=edge), x + lean, y + dy)
+        if far != 'back1':
+            x, y, rows = A[far]
+            out.append(([r.translate(DARKER) for r in sleeved(rows, kind, edge=edge)], x + lean, y + dy))
+        legs = C.compose([([r.translate(FAR_LEG) for r in shod(C.part(L[(k + 4) % 8][1]), *W['shoe'])], 12, 48 + dy), (shod(C.part(L[k][1]), *W['shoe']), 12, 48 + dy)])
+        x, y, rows = MR.UNDER_APRON.get((f, k), (0, 0, ''))      # a driven knee as it is without the player's apron over it
+        for j, r in enumerate(C.part(rows) if rows else []):
+            legs[y + j, x:x + len(r)] = list(r)
+        out.append(([''.join(r) for r in legs[48:]], 0, 48))
+    head = 0 if front else sign * SM.RUN_HEAD_LEAN
+    for role, _, n, got in parts(who, f, look):
+        for rows, x, y in got:
+            if role == 'body':
+                b = rows[:n]
+                out += [(b[10:], x - sx, y + 10 + dy), (b[6:10], x, y + 6 + dy), (b[:6], x + sx, y + dy)] if front else [
+                    (b[i:j if j < 12 else n], x + sign * q, y + i + dy) for i, j, q in SM.RUN_LEAN_E]
+            elif role in arms:
+                out.append(arms[role])
+            elif role in ('head', 'HEAD', 'eyes'):
+                out.append((rows, x + sx + head, y + dy))
+            elif role in ('hair', 'tail'):                       # its ends stream a little behind her
+                out += moved(rows, x + sx + head, y + dy, n, SWING[k] if front and role == 'tail' else -(head > 0) - LAG[k] * (head > 0) or (head < 0) * (1 + LAG[k]), LAG[k])
     return out
 
 
@@ -417,15 +467,19 @@ def table(who):
     dx, dy = next((p[1:] for p in typed(who, 'E') if p[0] == 'HEAD' and p != 'HEAD'), (0, 0))
     eye = [-31 + dy - 2 * (who == 'mae'), -5 - dx, 5 + dx, -4, 3]
     bob = [[0] + [int(b) for b in GS.BOB], [0] + [int(b) for b in GS.SWAY_S]]
-    text = "  %s:pe3Row('%s',{h:%d,%s,eye:%s,bob:{walk:%s},hand:{%s}%s,\n    use:{row:8,row2:12,%s,hang:{%s}}})," % (
-        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.15'), eye, bob, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
-        js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True))
+    more = ',clips:{run:{N:[16,8],W:[17,8],S:[18,8],E:[19,8]}}' if who in RUNS else ''       # after the poses' rows
+    fast = ',run:[[0,1,0,-1,0,1,0,-1],%s,[3,3,3,3,3,3,3,3]]' % [int(b) for b in GS.SWAY_S] if who in RUNS else ''
+    text = "  %s:pe3Row('%s',{h:%d,%s,eye:%s,bob:{walk:%s%s},hand:{%s}%s,\n    use:{row:8,row2:12,%s,hang:{%s}}%s})," % (
+        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.15'), eye, bob, fast, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
+        js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True), more)
     return text.replace(', ', ',')
 
 
 def frame(who, name, k, look='day'):
     """the sheet's frames: ('walk', 'idle', 'use' or 'use2', facing), column k; the walk's column 0 is the standing frame"""
     kind, f = name
+    if kind == 'run':
+        return C.compose(run(who, f, k, look))
     if kind in POSES:
         n = POSES[kind]
         return np.full((64, 48), '.') if k % 4 >= len(n) else fingers(who, f, n[k % 4], look) if k > 3 else C.compose(use(who, f, n[k], look)[0])
@@ -435,12 +489,16 @@ def frame(who, name, k, look='day'):
 CLIPS = {'walk': 9, 'idle': 4, 'use': 8, 'use2': 8}
 
 
+def clips(who):
+    return dict(CLIPS, run=8) if who in RUNS else CLIPS
+
+
 def sheet(who, look):
     """spr/v3/people/<id>.png: 48x64 frames, rows walk N W S E (standing, then eight steps), idle N W S E (rest, breath, breath, blink), then her
-    poses (POSES) use and use2, N W S E: the page's poses, and four columns on the same hands alone, to lie over the thing"""
-    im = Image.new('RGBA', (9 * 48, 4 * len(CLIPS) * 64), (0, 0, 0, 0))
-    for r, (kind, f) in enumerate([(kind, f) for kind in CLIPS for f in 'NWSE']):
-        for k in range(CLIPS[kind]):
+    poses (POSES) use and use2, N W S E: the page's poses, and four columns on the same hands alone, to lie over the thing; then, for RUNS, eight steps in a hurry, N W S E"""
+    im = Image.new('RGBA', (9 * 48, 4 * len(clips(who)) * 64), (0, 0, 0, 0))
+    for r, (kind, f) in enumerate([(kind, f) for kind in clips(who) for f in 'NWSE']):
+        for k in range(clips(who)[kind]):
             im.paste(Image.fromarray(C.render(frame(who, (kind, f), k, look), palette(who, look))), (k * 48, r * 64))
     return im
 
@@ -449,7 +507,7 @@ def check(who):
     bad = []
     names = [('stand', f, None, 'day') for f in 'SENW' if typed(who, f)]
     if who in NW.WALK:
-        names += [(kind, f, k, look) for look in ('day', 'black') for kind, n in CLIPS.items() for f in 'NWSE' for k in range(n)]
+        names += [(kind, f, k, look) for look in ('day', 'black') for kind, n in clips(who).items() for f in 'NWSE' for k in range(n)]
     for kind, f, k, look in names:
         c = chars(who, f) if k is None else frame(who, (kind, f), k, look)
         if kind in POSES and (c == '.').all() and k >= len(POSES[kind]):     # no such pose, or a hand that is behind her
@@ -459,7 +517,7 @@ def check(who):
         if miss:
             bad.append('%s: letters with no colour %s' % (at, sorted(miss)))
         ys, xs = np.where(c != '.')
-        if (not (kind == 'walk' and k or kind in POSES and k > 3) and ys.max() != 61) or xs.min() < 1 or xs.max() > 46 or ys.min() < 1 or ys.max() > 63:
+        if (not (kind == 'walk' and k or kind == 'run' or kind in POSES and k > 3) and ys.max() != 61) or xs.min() < 1 or xs.max() > 46 or ys.min() < 1 or ys.max() > 63:
             bad.append('%s: past the frame or off the ground: x %d-%d, y %d-%d' % (at, xs.min(), xs.max(), ys.min(), ys.max()))
     return bad
 
