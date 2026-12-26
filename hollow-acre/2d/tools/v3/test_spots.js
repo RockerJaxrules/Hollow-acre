@@ -10,7 +10,7 @@ const L=[];for(let n=2;n<15;n++){const f=path.join(DIR,`ch${String(n).padStart(2
   for(const q of D.q||[])(q.steps||[]).forEach((s,i)=>add(q.id+':'+i,s.at,s.do==='go'?s.r||3:1.5));
   for(const k of ['looks','cast','props'])(D[k]||[]).forEach((x,i)=>{if(!Array.isArray(x.who))add(k+' '+(i+1)+(x.who?' '+x.who:''),x.at,k==='looks'?1.5:k==='cast'?.6:0);});}
 (async()=>{const b=await chromium.launch(),ctx=await b.newContext({viewport:{width:640,height:360}});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
-  const pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));await pg.goto(url,{timeout:120000});
+  const pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));await pg.goto(url,{timeout:120000,waitUntil:'commit'});
   await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});
   const R=await pg.evaluate(L=>{window.__L=L;return __game.ev(`(()=>{const out=[],free=(x,z)=>{const q={x,z};collide(q,.3);return Math.hypot(q.x-x,q.z-z)<.05;},g=st3At('farm_lane','gate'),memo={};
     for(const [c,w,at,r] of __L){const o={c,w,at:JSON.stringify(at)};out.push(o);let p=null;try{p=cp3Pos(at);}catch(e){o.no='the engine throws: '+e.message;continue;}
