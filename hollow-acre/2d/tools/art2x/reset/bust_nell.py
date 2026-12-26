@@ -261,7 +261,7 @@ FACE = dict(
     lines=[(55, 70, '3'), (54, 71, '3'), (73, 70, '3'), (74, 71, '3')],                                            # her years: one soft fold beside the mouth
     EYES={k: eyes(v) for k, v in NEAR.items()},
     BROWS={'neutral': (44, ['...bbbbbbbb.', '.bbbbbbbbbb.', '.bbb....ccc.']), 'warm': (43, ['....bbbbbb..', '.bbbbbbbbbb.', '.bbb....ccc.']), 'laughing': (43, ['...bbbbbb...', '.bbbbbbbbbb.', '.bbb....ccc.']),
-           'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........'], 1), 'cold': (46, ['.bbbbbbbbb..', '.bbbbbbbbbbb', '........cccc'])},
+           'worried': (41, ['..........bb', '.......bbbbb', '....bbbbbb..', '.bbbbbb.....', '.bbb........'], 2), 'afraid': (39, ['........bbbb', '.....bbbbbbb', '..bbbbbb....', '.bbbb.......', '.b..........'], 1), 'cold': (46, ['.bbbbbbbbb..', '.bbbbbbbbbbb', '........cccc'])},
     MOUTH={'neutral': (57, 70, ['.....rr.rr.....', '.o.rrrrrrrrr.o.', '..ooooooooooo..', '....pphhppp....', '.....ppppp.....', '......sss......']),
            'warm': (57, 70, ['.o...........o.', '.oo..rr.rr..oo.', '..orrrrrrrrro..', '...oZZZZZZZo...', '....ooooooo....', '....pphhppp....', '.....ppppp.....', '......sss......']),
            'laughing': (56, 70, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rooooooor....', '......pphpp......', '.......sss.......']),
