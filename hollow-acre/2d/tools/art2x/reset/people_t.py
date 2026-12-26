@@ -25,6 +25,7 @@ from people_m_g import R
 T, mix = C.T, C.mix
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'people')
+ROWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../src/people3.js')
 FW, FH, SOLE, GROUND = 48, 64, 61, 3
 WHO = ['gideon', 'abel', 'otto', 'dunn', 'ezra', 'wes', 'tobias', 'bram', 'corwin', 'finn', 'lyle', 'quinn', 'hob', 'moss']
 IN_GAME = WHO                                                 # whose sheets are in the game
@@ -963,6 +964,11 @@ def table(who):
                                           js(lambda p, f: grip(who, f, p, False, True), [p for p in have if p in HANGS]), ',pair:{%s}' % js(lambda p, f: pair(who, f), ['both']) if 'both' in have else '')
 
 
+def eyes(who):
+    """where the night's glow lies on his eyes, for his row in src/people3.js (people_m_w.glow)"""
+    return W.glow(lambda f, k, clip: framed(who, f, k, clip, False), who in SEATED)
+
+
 def install(who, out=OUT):
     os.makedirs(out, exist_ok=True)
     for w in who:
@@ -1064,6 +1070,8 @@ def check(who, sheets=True):
                 q = os.path.join(OUT, w + tail + '.png')
                 if not os.path.exists(q) or not np.array_equal(np.array(Image.open(q).convert('RGBA')), np.array(sheet(w, black))):
                     fail(w + tail + '.png is not what this file draws: run install')
+            if eyes(w) not in open(ROWS).read():
+                fail(w, 'src/people3.js has another place for his eyes at night, not', eyes(w))
     print('outlines: how far apart each pair is')
     others = [w for w in P.PEOPLE + WHO if w not in who] + ['her']
     for f in 'SENW':
@@ -1088,7 +1096,7 @@ if __name__ == '__main__':
     elif cmd == 'install':
         install(rest[0].split(',') if rest else IN_GAME)
     elif cmd == 'table' and rest:
-        print('\n'.join(table(w) for w in rest))
+        print('\n'.join(eyes(w) + (',\n' + table(w) if w in POSED else '') for w in rest))
     elif cmd == 'review' and rest:
         import people_t_judge as J
         J.review(rest[0], rest[1].split(',') if len(rest) > 1 else WHO[:4])

@@ -5,7 +5,8 @@
     python3 -I people_w.py view <out.png> [who,who]   working view: standing S E N W by day and in mourning, 6x, and at 1x on grass
     python3 -I people_w.py walk <out.png> <who> [SENW] [black]   the walk's frames
     python3 -I people_w.py review <folder> who,who    the critics' folder for a group (the brief is by hand)
-    python3 -I people_w.py install <dir> [who,who]    spr/v3/people/<id>.png and <id>_black.png (rows: walk N W S E, idle N W S E)
+    python3 -I people_w.py install <dir> [who,who]    spr/v3/people/<id>.png and <id>_black.png (rows: walk N W S E, idle N W S E, then rows_of: sit, poses, acts)
+    python3 -I people_w.py table who,who              the poses' grip points and the acts' rows, for src/people3.js
 
 Grids: people_w_g.py, every pixel typed there. One alphabet for everybody (SLOTS), so a colour ramp is a person's and a letter is a material's step;
 mourning names other colours for the same px, and what is drawn over them. Scripted, not typed: W is E turned round, each cloth's and each
@@ -21,7 +22,8 @@ from PIL import Image
 import core as C
 import people as Q
 import people_w_g as D
-from people_m_w import STEP                                # facing us and away: the sole's row, the town's one table
+import people_w_p as P
+from people_m_w import STEP, glow                          # facing us and away: the sole's row, the town's one table; the night's eyes
 
 FW, FH, SOLE = 48, 64, 61
 WHO = [w for w in D.WHO if w in D.GRIDS]
@@ -37,17 +39,24 @@ for _s in SLOTS.values():
 SHADE = str.maketrans('4321pQPNKJIHWVUfdcZYREDCsu', '3211PPNMJIHGVUTdcaYRXDCBtv')     # the far limb: every step one darker
 
 
-def grids(who):
-    """'@S head x y' and its rows -> {'S head': (x, y, rows)}"""
+BOX = {}                                                    # (who, pose, facing) -> the box the hand is in
+
+
+def grids(text, who=None):
+    """'@S head x y' and its rows -> {'S head': (x, y, rows)}; a pose's name line goes on with its hand's box"""
     out = {}
-    for block in D.GRIDS[who].split('@')[1:]:
+    for block in text.split('@')[1:]:
         first, *rows = block.strip('\n').split('\n')
         *name, x, y = first.split()
+        if who:
+            f, pose, x, y, *box = first.split()
+            name, BOX[who, pose, f] = [f, pose], tuple(map(int, box))
         out[' '.join(name)] = (int(x), int(y), [r.rstrip() for r in rows if r.strip()])
     return out
 
 
-GR = {w: grids(w) for w in WHO}
+GR = {w: grids(D.GRIDS[w]) for w in WHO}
+PO, SE, AC = {w: grids(P.POSE[w], w) for w in P.POSE}, {w: grids(P.SEAT[w]) for w in P.SEAT}, {w: grids(P.ACT[w]) for w in P.ACT}
 
 
 def full(p):
@@ -202,6 +211,154 @@ def idle(who, f, k=0, look='day'):
     return compose(L)
 
 
+# ---- sitting, and the right arm at work (people_w_p.py) ------------------------------------------------------------------------
+SIT_ORDER = {'S': 'back tail body low bag held lap armr arml braid head hat', 'N': 'arml armr lap body low bag held braid head hat tail',
+             'E': 'back tail lapf body low bag lap held arm braid head hat', 'W': 'back tail lapf body low bag lap held arm braid head hat'}
+BEHIND = {('hold', 'N'), ('hold', 'W'), ('give', 'N')}         # the hand past the body: the thing is drawn before the person
+
+
+def standing(who, f, look):
+    """[(name, part)] of the standing frame, back to front"""
+    L = []
+    for n in names(who, f, look):
+        if n == 'leg':
+            L += [('leg', p) for p in side_leg(who, f, None, look)]
+        elif n not in ('legf', 'armf'):
+            p = worn(who, f, n, look)
+            L += [(n, p)] if p else []
+    return L
+
+
+def sitting(who, f, k=0, look='day'):
+    """[(name, part)] of the seat: 0 rest, 1 and 2 a breath (the head and what hangs from it a px lower, then the arms), 3 the blink"""
+    G, dy, L = SE[who], P.DOWN[who], []
+    skip = D.BLACK_SKIP.get(who, ()) if look != 'day' else ()
+    for n in P.ORDER.get(who, {}).get(f, SIT_ORDER[f]).split():
+        if n in skip:
+            continue
+        p = next((G[t] for t in ('%s BLACK %s' % (f, n),) * (look != 'day') + ('%s %s' % (f, n),) if t in G), None)
+        if p is None and f == 'W':
+            p = next((west(G[t]) for t in ('E BLACK ' + n,) * (look != 'day') + ('E ' + n,) if t in G), None)
+        if p is None and n == 'arml' and f == 'S':
+            p = west(G.get('S BLACK armr') if look != 'day' and 'S BLACK armr' in G else G['S armr'], 47)
+        if p is None and n == 'armr' and f == 'N':
+            p = west(G['N arml'], 47)
+        if p is None:
+            p = worn(who, f, n, look)
+            if p is None:
+                continue
+            p = moved(cut(p, 0, P.WAIST[who]) if n == 'body' else p, 0, dy)
+        if n in ('head', 'hat', 'braid') and k in (1, 2):
+            p = moved(p, 0, 1)
+        L.append((n, p))
+    b = part(who, f, 'blink')
+    if k == 3 and b:
+        L.append(('blink', moved(b, 0, dy)))
+    return L
+
+
+def seat(who, f, k=0, look='day'):
+    return compose([p for _, p in sitting(who, f, k, look)])
+
+
+def reach(who, f, pose, look='day'):
+    """the right arm in a pose, standing, and the box its hand is in"""
+    G = PO[who]
+    for g in (f, {'N': 'S', 'W': 'E'}.get(f)):
+        for t in ('%s BLACK_%s' % (g, pose),) * (look != 'day') + ('%s %s' % (g, pose),):
+            if t in G:
+                p, (a, b, c, d) = G[t], BOX[who, t.split()[1], g]
+                if g == f:
+                    return p, (a, b, c, d)
+                w = 47 if f == 'N' else 48
+                p = west(p, w)
+                return dim(p, CLOTH) if f == 'W' else p, (w - c, b, w - a, d)
+    raise KeyError((who, f, pose))
+
+
+def posed(who, f, pose, seated=False, look='day'):
+    """(the whole person with the right arm in a pose, the hand alone); the arm that hung or lay there isn't drawn"""
+    L = sitting(who, f, 0, look) if seated else standing(who, f, look)
+    arm, (a, b, c, d) = reach(who, f, pose, look)
+    dy = P.DOWN[who] if seated else 0
+    arm, b, d = moved(arm, 0, dy), b + dy, d + dy
+    was, rest = {'S': 'armr', 'N': 'armr', 'E': 'arm'}.get(f), P.REST.get(who, {})
+    L = [(n, GR[who][rest[f + ' ' + n]] if rest.get(f + ' ' + n) else p) for n, p in L if rest.get(f + ' ' + n, 1) != '']
+    at = 0 if f == 'W' or (pose, f) == ('hold', 'N') else next((i for i, (n, _) in enumerate(L) if n in ('head', 'braid')), len(L))
+    under, over_ = [p for n, p in L[:at] if n != was], [p for n, p in L[at:] if n != was]
+    whole = compose(under + [arm] + over_)
+    mine = C.compose([(arm[2], arm[0], arm[1])]) != '.'
+    if over_:
+        mine &= C.compose([(rows, x, y) for x, y, rows in over_ if rows]) == '.'
+    box = np.zeros(mine.shape, bool)
+    box[b:d + 1, a:c + 1] = True
+    return whole, np.where(mine & box, whole, '.')
+
+
+def hand_box(who, f, pose, seated=False):
+    a, b, c, d = reach(who, f, pose)[1]
+    dy = P.DOWN[who] if seated else 0
+    return a, b + dy, c, d + dy
+
+
+def grip(who, f, pose, seated=False, hang=False):
+    """as people.grip and people_t.grip: px from the feet (24, 60). In the fist or on the open palm: [x, y]; hanging, plumb below the fist: [x, y, y2], the
+    plumb line, the row the wire lies on over the knuckles, the row the thing's top is in. A 1 at the end: drawn before the person"""
+    a, b, c, d = hand_box(who, f, pose, seated)
+    mid, last = (a + c) // 2, [1] * ((pose, f) in BEHIND)
+    if hang:
+        return [mid - 24, b - 60, d + 1 - 60] + last
+    if pose == 'give' and f in P.PALM.get(who, {}):
+        x, y = P.PALM[who][f]
+        return [x - 24, y + (P.DOWN[who] if seated else 0) - 60]
+    return [mid - 24 + (pose == 'give' and f == 'E'), (b + d) // 2 - 60 + (pose == 'give')] + last
+
+
+def rows_of(who):
+    """[(clip, facing, frames, picture)] of the sheet's rows under the idle: the seat, the poses with their hands 4 frames on, the acts"""
+    R = [('sit', f, 4, lambda f, k, look: seat(who, f, k, look)) for f in 'NWSE'] if who in SE else []
+    for clip, poses, seated in (('use', P.POSES, 0), ('sup', P.POSES, 1), ('use2', P.POSES2, 0), ('sup2', P.POSES2, 1)):
+        if who in PO and (not seated or who in SE):
+            R += [(clip, f, 8, lambda f, k, look, poses=poses, seated=seated: posed(who, f, poses[k % 4], seated, look)[k // 4] if k % 4 < len(poses) else None) for f in 'NWSE']
+    return R + [(clip, f, n, lambda f, k, look, clip=clip: act(who, clip, f, k, look)) for clip, f, n in ACTS.get(who, [])]
+
+
+def table(who):
+    """what src/people3.js needs to know: eye and bob (people_m_w.glow), use:{...} as in people_t.table, and clips:{...} for the acts"""
+    eyes = glow(lambda f, k, clip: seat(who, f, k) if clip == 'sit' else frame(who, f, k, clip if k else 'idle'), who in SE)
+    if who not in PO:
+        return eyes
+    first = {}
+    for i, (clip, *_ ) in enumerate(rows_of(who)):
+        first.setdefault(clip, 8 + i)
+    js = lambda poses, hang: ','.join('%s:%s' % (p, str([grip(who, f, p, False, hang) for f in 'SNEW']).replace(' ', '')) for p in poses)
+    names_ = {'use': 'row', 'sup': 'sit', 'use2': 'row2', 'sup2': 'sit2'}
+    out = eyes + ', use:{%s,dy:%d,%s,hang:{%s}}' % (','.join('%s:%d' % (names_[c], first[c]) for c in ('use', 'sup', 'use2', 'sup2') if c in first), P.DOWN.get(who, 0),
+                                           js(P.POSES + P.POSES2, False), js([p for p in ('hold', 'lamp') if hand_box(who, 'S', p)[3] <= 50], True))
+    acts = {}
+    for i, (clip, f, n, _) in enumerate(rows_of(who)):
+        if clip not in ('sit', *names_):
+            acts.setdefault(clip, []).append('%s:[%d,%d]' % (f, 8 + i, n))
+    return out + (', clips:{%s}' % ','.join('%s:{%s}' % (c, ','.join(v)) for c, v in acts.items()) if acts else '')
+
+
+# one person's own work. write: Everett and his notebook, the pencil goes along the line and back; the 4th frame he looks up, the pencil off the page
+ACTS = {'pip': [('write', f, 4) for f in 'WSE']}
+
+
+def act(who, clip, f, k, look='day'):
+    G, g = AC[who], 'E' if f == 'W' else f
+    take = lambda n: G['%s %s' % (g, n)]
+    dx, dy = ((0, 0), (2, 0), (4, 1), (3, -2))[k]
+    turned = (lambda p: west(p)) if f == 'W' else (lambda p: p)
+    gone = ('armr', 'arml', 'arm', 'head', 'hat')
+    mine = [take('armf')] if '%s armf' % g in G else []
+    body = [p for n, p in standing(who, f, look) if n not in gone]
+    head = [moved(p, 0, int(k < 3)) for n, p in standing(who, f, look) if n in ('head', 'hat')]
+    arms = [take('book')] + [take(n) for n in ('armr', 'arml', 'arm') if '%s %s' % (g, n) in G] + [moved(take('hand'), dx if g == 'S' else dx // 2, dy)]
+    return compose([turned(p) for p in mine] + body + head + [turned(p) for p in arms])
+
+
 # ---- the walk: one table for a foot's place on the ground, a stride, a bob and a swing for each ------------------------------
 # facing E: how far each row of the leg has gone, hip to ankle (in eighths of its length), and the shoe under it: 1 the heel lands, 2 the weight
 # comes on, 3 under her, 4 behind, 5 the heel up with the toe still down, 6 to 8 through the air (7 under the hip)
@@ -345,6 +502,34 @@ def rgba(who, f, k=0, clip='idle', look='day'):
 
 
 # ---- checks ------------------------------------------------------------------------------------------------------------------
+def rows_check(who, pal):
+    """the seat, the poses and the acts, by day and in mourning: the letters, the line, copies, the ground, the margins, a hand to every pose"""
+    bad = []
+    for look in ('day', 'black'):
+        for clip, f, n, draw in rows_of(who):
+            seen = {}
+            for k in range(n):
+                c, tag = draw(f, k, look), '%s %s %s %d %s' % (who, clip, f, k, look)
+                if c is None:
+                    continue
+                miss = {str(v) for v in np.unique(c)} - set(pal) - {'.'}
+                if miss:
+                    bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
+                if clip[:3] in ('use', 'sup') and k > 3:             # the hand alone
+                    pose = (P.POSES2 if clip[-1] == '2' else P.POSES)[k - 4]
+                    if (c != '.').sum() < 9 and (pose, f) not in BEHIND:
+                        bad.append('%s: %d px of hand' % (tag, (c != '.').sum()))
+                    continue
+                bad += ['%s: %s, %s at %d,%d' % (tag, e[0], e[3], e[1], e[2]) for e in Q.line('w', c)]
+                if c.tobytes() in seen and not (clip == 'sit' and (k == 2 or f == 'N')):
+                    bad.append('%s: the same picture as %s' % (tag, seen[c.tobytes()]))
+                seen[c.tobytes()] = tag
+                x0, y0, x1, y1 = Q.box(c)
+                if y1 != SOLE or x0 < 1 or x1 > FW - 2 or y0 < 1:
+                    bad.append('%s: past the frame, or off the ground (%d-%d, %d-%d)' % (tag, x0, x1, y0, y1))
+    return bad
+
+
 def check(who):
     bad, used, pal = [], set(), palette(who)
     for look in ('day', 'black'):
@@ -370,6 +555,7 @@ def check(who):
                 for y, x in zip(*np.where(m)):
                     if n[y:y + 3, x:x + 3].sum() == 1:
                         bad.append('%s: a px on its own at %d,%d' % (tag, x, y))
+    bad += rows_check(who, pal)
     if set(pal) - used:
         bad.append('%s: letters never drawn %s' % (who, sorted(set(pal) - used)))
     x0, y0, x1, y1 = Q.box(frame(who, 'S'))
@@ -412,7 +598,13 @@ def walks(out, who, faces='SENW', look='day', s=4):
 
 
 def sheet(who, look):
-    im = Image.new('RGBA', (9 * FW, 8 * FH), (0, 0, 0, 0))
+    more, pal = rows_of(who), palette(who, look)
+    im = Image.new('RGBA', (9 * FW, (8 + len(more)) * FH), (0, 0, 0, 0))
+    for r, (_, f, n, draw) in enumerate(more):
+        for k in range(n):
+            c = draw(f, k, look)
+            if c is not None:
+                im.paste(Image.fromarray(C.render(c, pal)), (k * FW, (8 + r) * FH))
     for r, f in enumerate('NWSE'):
         for k in range(9):
             im.paste(Image.fromarray(rgba(who, f, k, 'walk', look)), (k * FW, r * FH))
@@ -440,6 +632,8 @@ if __name__ == '__main__':
         view(a[1], pick(2))
     elif a[0] == 'walk':
         walks(a[1], a[2], a[3] if len(a) > 3 else 'SENW', 'black' if 'black' in a else 'day')
+    elif a[0] == 'table':
+        print('\n'.join('%s %s' % (w, table(w)) for w in pick(1)))
     elif a[0] == 'install':
         install(a[1], pick(2))
     elif a[0] == 'review':

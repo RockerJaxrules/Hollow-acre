@@ -355,6 +355,35 @@ HALE_SKIRT_N = {'0': R("""
 52 23 oooooooooo
 """)}
 
+def glow(frame, seated):
+    """where the night's red lies on somebody's eyes, 2 x 2 px from the point given, px from the feet: eye [the row, x facing W, E, the two facing S, the
+    row facing S if it is another], bob {clip: [how far the head is from there in each frame: lower, facing S to the right, facing E ahead]}.
+    frame(f, k, clip): a frame's letters; the iris is i and j in both alphabets"""
+    def at(f, k, clip):
+        ch = frame(f, k, clip)
+        L = [(int(y), int(x) - 24) for y, x in zip(*np.nonzero((ch == 'i') | (ch == 'j'))) if 14 < x < 36]
+        if not any(ch[y, x + 24] == 'j' for y, x in L):
+            return None                                      # a blink
+        ys = sorted({y for y, x in L})
+        top = ys[-3] if len(ys) > 3 else ys[-1] - 1          # the last two rows of the iris; the middle two of a child's tall one
+        xs = [x for y, x in L if top <= y <= top + 1]
+        return top - 60, min(xs), min([x for x in xs if x > 0], default=None)
+    s, e, w = (at(f, 0, 'walk') for f in 'SEW')
+    eye = [e[0], w[1], e[1], s[1], s[2]] + ([s[0]] if s[0] != e[0] else [])
+    bob = []
+    for clip, n in [('walk', 9), ('idle', 4)] + [('sit', 4)] * seated:
+        L = {f: [at(f, k, clip) for k in range(n)] for f in 'SEW'}
+        L = {f: [((v or L[f][0])[0] - o[0], (v or L[f][0])[1] - o[1]) for v in L[f]] for f, o in (('S', s), ('E', e), ('W', w))}
+        if any(a[0] != b[0] or a != (c[0], -c[1]) for a, b, c in zip(L['E'], L['S'], L['W'])):
+            raise ValueError((clip, 'the head does not move alike in all facings', L))
+        v = [[a[0] for a in L['S']], [a[1] for a in L['S']], [a[1] for a in L['E']]]
+        while v and not any(v[-1]):
+            v.pop()
+        if v:
+            bob.append('%s:%s' % (clip, str([q if any(q) else 0 for q in v]).replace(' ', '')))
+    return 'eye:%s,bob:{%s}' % (str(eye).replace(' ', ''), ','.join(bob))
+
+
 # ---- the feet and legs, facing us and away (the sole on row 61; moved up and down by the step) --------------------------
 # planted; and in the air: facing us it hangs behind him, toe down; facing away its sole and heel turn up to us
 FOOT = {

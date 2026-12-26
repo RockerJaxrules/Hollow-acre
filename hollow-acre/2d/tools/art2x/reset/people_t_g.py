@@ -246,10 +246,9 @@ ABEL_SACK_S = R("""
 ABEL_BODY_E = R("""
 37 18 ooooooooooooo
 38 17 oqqnnnnnnnnnnmo
-39 16 oqqnnnnnnnnnnntso
-40 15 oqqnnnnnnnnnnrtttso
-41 15 oqqnnnnnnnnnnrttttso
-42 15 oqqnnnnnnnnnnrttttso
+39 16 oqqnnnnnnnrttttso
+40 15 oqqnnnnnnnnnrttttso
+41-42 15 oqqnnnnnnnnnnrttttso
 43 15 oqqnnnnnnnnnrttssttso
 44 15 oqqnnnnnnnnnrtttsttso
 45 15 oqqnnnnnnnnnrttttttso
@@ -261,13 +260,11 @@ ABEL_BODY_E = R("""
 51 15 oNNMtMMHrrrrrrrrrro
 52 16 oNMMMMoooooooooooo
 53 17 oNMMHHo 25 oMHHGo
-54 16 oNMMHHo 26 oMHHGo
-55 16 oNMMHHo 26 oMHHGo
+54-55 16 oNMMHHo 26 oMHHGo
 56 16 oHHHHGo 27 oHHGGo
 57 16 oZYYXXo 27 oYXXWo
 58 16 oZYYYXXo 27 oYYXXWo
-59 16 oZYYYYXXo 27 oYYYXXXWo
-60 16 oZYYYYXXo 27 oYYYXXXWo
+59-60 16 oZYYYYXXo 27 oYYYXXXWo
 61 16 ooooooooo 27 ooooooooo
 """)
 ABEL_ARM_L_S = R("""
