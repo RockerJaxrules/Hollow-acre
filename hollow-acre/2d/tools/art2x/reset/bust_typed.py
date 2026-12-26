@@ -18,6 +18,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
+from bust_kit import limb
 from bust_sketch import spline
 
 CW, CH = 128, 200
@@ -121,6 +122,22 @@ class Typed:
                     x = int(x0) + i + dx
                     if ch not in '.' and 0 <= x < CW and 0 <= y < CH and (only is None or self.m[only][y, x]):
                         self.im[y, x] = rgb(let[ch]) + (255,)
+
+    def finger(self, a, b, ra, rb, steps=(5, 4, 2), edge=0, mat='skin', tip=6):
+        """one finger from its knuckle a to its tip b, ra and rb half as thick there: a light side, its tone, a shade side, a dark
+        rim down and right where it lies on something"""
+        m = limb(a, b, ra, rb)
+        mt = self.mats.index(mat)
+        rim = (moved(m, 0, 1) | moved(m, 1, 0)) & ~m
+        self.mat[rim], self.step[rim] = mt, edge
+        self.mat[m], self.step[m] = mt, steps[1]
+        self.step[m & ~moved(m, 1, 1)] = steps[0]
+        self.step[m & ~moved(m, -1, -1)] = steps[2]
+        self._show(m | rim)
+        if tip is not None:
+            x, y = int(round(b[0])), int(round(b[1] - .6))
+            self.im[y, x] = self.ramps[mat][tip] + (255,)
+        return m
 
     def hair(self, h, skin='skin'):
         """locks over what is there: skin and cloth along their edge go a step into the shade"""
