@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CAITLYN's bust (id mae, 25), the eighth round, on the brush box (bust_men.Fig) with the women's arms (bust_arms.py): her head as it
+"""CAITLYN's bust (id mae, 25), the ninth round, on the brush box (bust_men.Fig) with the women's arms (bust_arms.py): her head as it
 was right (even, front on, a narrow round chin, both eyes on one row), long blonde hair in big quiet locks with pink ends, one side
 falling in front of her shoulder and the other behind her back, glasses, a black scoop-neck top, jeans; one hand on her hip, the other
 arm round her order book. At a funeral a black cardigan, buttoned, and folded hands.
@@ -25,9 +25,9 @@ from bust_men import MOODS, oval, spline, tube  # noqa: E402
 
 RAMPS = {
     'skin': A.SKIN,
-    'hair': ['#3d2416', '#6b4522', '#96672b', '#bb8b3c', '#d3a64e', '#e9c670', '#fbe6ac'],
-    'melt1': ['#45261c', '#744630', '#a36a42', '#cb9460', '#deb07c', '#efca98', '#fbe6c4'],
-    'melt2': ['#4e2a34', '#7c4850', '#ad6870', '#d08a8e', '#e2a5a0', '#efc0b6', '#f9dfd6'],
+    'hair': ['#3f2a1e', '#704e2c', '#a07a42', '#c8a254', '#e4c474', '#f4e09c', '#fdf4cc'],
+    'melt1': ['#432a24', '#76523e', '#aa7e58', '#d0a478', '#e6c298', '#f2dab4', '#fceeda'],
+    'melt2': ['#4a2a36', '#7e5258', '#ae7a7e', '#d09c9e', '#e2b8b6', '#efd0cc', '#f9e6e2'],
     'pink': ['#5e2c4c', '#8a4470', '#b25c8e', '#d079a9', '#e294bd', '#f0b6d1', '#fadbe7'],
     'top': ['#0f0e15', '#1a1922', '#262430', '#343240', '#454353', '#5c5a6d'],
     'knit': ['#0a090e', '#131219', '#1e1c26', '#2a2834', '#3a3847', '#504e60'],
@@ -35,13 +35,13 @@ RAMPS = {
     'slacks': ['#0c0b10', '#16151c', '#201f28', '#2b2a35', '#3a3946', '#4e4d5c'],
     'belt': ['#33200f', '#573a22', '#7d5836', '#9c7348', '#bb9060'],
     'gold': ['#6e451c', '#a9823c', '#dcb65e', '#f3dd94'],
+    'gray': ['#34323e', '#4c4a5a', '#5c5a6c', '#6e6c80', '#82809a', '#9a98b0'],
     'cloth': ['#4a1f22', '#6e2c2c', '#93403a', '#b05a4c', '#c97a66'],
     'page': ['#8d7f66', '#b9ab8e', '#dccfb2', '#f1e8d2'],
-    'wood': ['#6b4522', '#c08a34', '#ecc04e', '#fae08c'],
     'horn': ['#17161d', '#3a3848', '#565469', '#77758c'],
 }
-MID = {'skin': 4.1, 'hair': 3.4, 'melt1': 3.4, 'melt2': 3.4, 'pink': 3.4, 'top': 2.5, 'knit': 2.4, 'jeans': 2.5, 'slacks': 2.4, 'belt': 2.2, 'gold': 1.8, 'horn': 1.8, 'cloth': 2.3, 'page': 2.2, 'wood': 1.9}
-GAIN = {'skin': 3.4, 'hair': 4.6, 'top': 3.6, 'knit': 3.8, 'jeans': 3.8, 'slacks': 3.6, 'belt': 3.0, 'gold': 3.0, 'horn': 3.0, 'cloth': 3.2, 'page': 2.0, 'wood': 3.0}
+MID = {'skin': 4.1, 'hair': 3.4, 'melt1': 3.4, 'melt2': 3.4, 'pink': 3.4, 'top': 2.5, 'knit': 2.4, 'jeans': 2.5, 'slacks': 2.4, 'belt': 2.2, 'gold': 1.8, 'horn': 1.8, 'cloth': 2.3, 'gray': 2.8, 'page': 2.2}
+GAIN = {'skin': 3.4, 'hair': 4.6, 'top': 3.6, 'knit': 3.8, 'jeans': 3.8, 'slacks': 3.6, 'belt': 3.0, 'gold': 3.0, 'horn': 3.0, 'cloth': 3.2, 'gray': 3.4, 'page': 2.0}
 INNER = {'skin': '#7a3b33', 'hair': '#54321a', 'top': '#0b0a10', 'knit': '#08070b'}
 
 
@@ -72,7 +72,7 @@ def top(f):
     f.form('top', spline(TOP), 'top', k=0.5, clip=['torso', 'jeans'], body=[spline(TRUNK)], cast=((0, 1, 0.7),), cast_on=['torso'])
     f.glow('top', (52, 119), 20, 13, 1.1, rot=-14)
     f.plane('top', [(80, 100), (92, 108), (91, 134), (85, 150), (85, 166), (92, 188), (74, 188), (76, 160), (78, 140), (82, 124)], -0.9, 3)
-    f.fold('top', [(42, 129), (50, 135.4), (60, 136), (66, 133.6), (74, 136), (82, 133.6), (88, 127)], w=8, d=1.3, lip=0.25, ends=(0.12, 0.12))
+    f.fold('top', [(42, 129), (50, 135.4), (60, 136), (66, 133.6), (74, 136), (82, 133.6), (88, 127)], w=8, d=0.75, lip=0.2, ends=(0.12, 0.12))
     f.fold('top', [(43, 117), (48, 122), (55, 124)], w=4, d=0.9, lip=0.6, ends=(0.05, 0.7))
     f.fold('top', [(87, 114), (82, 119), (76, 121)], w=4, d=0.9, lip=0.5, side=-1, ends=(0.05, 0.7))
     for q, w, d in (([(84, 146), (74, 152), (62, 159), (51, 167.4)], 6, 1.6), ([(86, 160), (75, 166), (63, 171), (52, 175)], 6, 1.5), ([(88, 172), (77, 177), (66, 179.6)], 5, 1.2)):
@@ -107,9 +107,8 @@ def belt(f, wear):
 
 
 def book(f):
-    """her order book, bound in red cloth, a pencil in it"""
+    """her order book, bound in red cloth"""
     on = ['torso', 'top', 'jeans', 'belt']
-    f.form('pencil', tube([(82, 136), (83, 146)], (1.3, 1.3)), 'wood', k=0.8, cast=((1, 0, 0.8),), cast_on=on)
     f.form('page', spline([p for q in ((64.4, 143.6), (90.4, 139), (96, 174), (70, 180)) for p in (q, q)]), 'page', k=0.2, lower=0.4)
     f.form('book', spline([p for q in ((61, 145), (88, 140.4), (93.6, 176), (67, 181.6)) for p in (q, q)]), 'cloth', k=0.35, cast=((-1, 1, 1.2), (-1, 2, 0.6), (1, 2, 0.8)), cast_on=on)
     f.fold('book', [(65, 144.8), (68, 163), (71, 181)], w=2, d=1.0, lip=0.6, ends=(0.01, 0.01))
@@ -123,11 +122,11 @@ def arms(f, wear):
     belt(f, wear)
     if wear == 'day':
         book(f)
-        A.arm(f, 'hug', 'R', SR, on=on + ['book', 'label', 'page'], lower=0.3)
+        A.arm(f, 'curl', 'R', SR, on=on + ['book', 'label', 'page'], lower=0.3)
         A.arm(f, 'hip', 'L', SL)
         f.melt([(20, 92), (44, 92), (44, 108), (36, 110), (20, 104)])
         f.melt([(86, 90), (108, 90), (108, 102), (94, 108), (86, 106)])
-        A.hand(f, 'hug', 'R', SR, on=on + ['book', 'label', 'page'], lower=0.25)
+        A.hand(f, 'curl', 'R', SR, on=on + ['book', 'label', 'page'], lower=0.25)
         A.hand(f, 'hip', 'L', SL, on=on)
         return
     for s, at in (('R', SR), ('L', SL)):
@@ -151,55 +150,82 @@ def head(f, look):
 # ---- the faces: the near eye typed once, the far one is its mirror with the light on the same side
 NEAR = {
     'neutral': ['.............', '....tttttt...', '..tsssssssst.', '..LLLLLLLLLL.', 'LLLLLLLLLLLLL', 'LLLdHHdddeLL.', '..WdHHdddeWw.', '..WdeeddeeWw.', '..wdeffffeWw.', '...wdfggfdw..', '....llmmml...'],
-    'warm': ['....tttttt...', '..tsssssssst.', '..LLLLLLLLLL.', 'LLLLLLLLLLLLL', 'LLLwdddddwwLL', '.LwdHHdddewl.', '..WdHHdddeWw.', '..wdeffffeWw.', '...llmmmmll..', '....ssssss...', '.............'],
+    'warm': ['....tttttt...', '..tsssssssst.', '..LLLLLLLLLL.', 'LLLLLLLLLLLLL', 'LLLdHHdddeLL.', '..WdHHdddeWw.', '..wdeffffeww.', '...lldggdll..', '.....mmmm....', '...ssssss....', '.............'],
     'laughing': ['.............', '.............', '....tttttt...', '....LLLLLL...', '..LLLLLLLLL..', '.LLL.....LLL.', 'LLL.......LL.', 'LL...........', '.............', '.............', '.............'],
     'worried': ['.......tttt..', '....ttsssst..', '......LLLLLL.', '...LLLLLLLLLL', 'LLLLLwdddwwLL', '.LwdHHdddewl.', '..WdHHdddeWw.', '..WdeeddeeWw.', '..wdeffffeWw.', '...wdfggfdw..', '...lllmmmll..'],
-    'afraid': ['....tttttt...', '..LLLLLLLLLL.', 'LLLLWWWWWLLLL', '.LWWdddddWWl.', '..WdHHdddeWw.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..WWdeffeWWw.', '...wWfggWWw..', '....llmmml...', '.............'],
+    'afraid': ['....tttttt...', '..LLLLLLLLLL.', 'LLLLLLLLLLLLL', '.LWWdddddWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
     'cold': ['.............', '..tttttttttt.', '.SSSSSSSSSSS.', 'LLLLLLLLLLLLL', 'LLwdddddddwLL', '.LWdHHdddeWl.', '..WdHHdddeWw.', '..WdeeddeeWw.', '..wdeffffeWw.', '...wdfggfdw..', '....llmmml...'],
 }
 EYES = {k: W.eyes(v) for k, v in NEAR.items()}
 BROWS = dict(M6.BROWS, cold=(44, ['bbbb........', 'bbbbbbbb....', '...bbbbbbbbb', '.......bbbbb']), worried=(39, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........']),
-             afraid=(39, ['.......bbbb.', '....bbbbbbbb', '..bbbbbb....', '.bbb........']))
+             afraid=(38, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........']))
 MOUTH = dict(M6.MOUTH, neutral=(58, 71, ['............o', '....rr.rr..oo', 'o.rrrrrrrrro.', '.ooooooooooo.', '...pphhppp...', '....pppp.....', '.....sss.....']),
-             warm=(57, 71, ['o.............o', 'oo..rrr.rrr..oo', '.oorrrrrrrrroo.', '...ooooooooo...', '....pphhppp....', '.....pppp......', '......sss......']),
+             warm=(56, 71, ['o...............o', 'oo...rrr.rrr...oo', '.oorrrrrrrrrrroo.', '...orZZZZZZZro...', '....ooooooooo....', '.....pphhppp.....', '......pppp.......', '.......sss.......']),
              worried=(59, 73, ['...rrrrr...', '.rrooooorr.', '.oo.....oo.', '...pphpp...', '....ppp....', '....sss....']),
-             afraid=(59, 72, ['...rr.rr...', '..rrrrrrr..', '..oZZZZZo..', '..oMMMMMo..', '..oMMMMMo..', '...ooooo...', '...ppppp...', '....sss....']))
+             afraid=(59, 72, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']))
 
 
-# ---- the hair: a few big locks from the parting, which is 4 px beside the middle, each with its own light and dark side
-# name, line, half widths, light (where, half its length, how strong), how dark, dyed from
-LEFT = [('hL1', [(70, 20.4), (53, 23), (39.6, 34.6), (35.4, 52), (35, 72), (35, 92), (33, 111), (34.4, 128), (41, 142)], (4.4, 6, 6.8, 6.8, 7, 7.6, 7.6, 5.8, 0), (0.17, 0.1, 1.5), 0.0, 0.7),
-        ('hL2', [(68, 23), (55, 28), (46, 40), (42.6, 56), (43, 76), (46, 96), (48.4, 113), (47, 128), (43, 139)], (2.4, 5, 6, 5.6, 6, 6.6, 6, 4, 0), (0.42, 0.12, 1.2), 0.1, 0.74),
-        ('hL3', [(68.4, 24.6), (59, 29.6), (50, 40), (45.4, 53), (44, 66), (45.6, 79), (50, 90), (50.6, 101)], (1.6, 4, 4.4, 3.6, 3.4, 3.6, 2.8, 0), (0.26, 0.1, 0.9), 0.8, None)]
-RIGHT = [('hR1', [(64, 20.4), (81, 23), (92, 34.6), (95.4, 52), (95, 70), (93, 86), (89, 100)], (4.4, 6, 6.8, 6.6, 6.6, 6.4, 5), (0.24, 0.1, 0.9), 0.45, None),
-         ('hR2', [(68.6, 23), (79, 28), (86.4, 40), (88.8, 56), (88.6, 74), (86.4, 93)], (2.2, 4.8, 5.8, 5, 4.6, 4), (0.5, 0.12, 0.7), 0.6, None),
-         ('hR3', [(69, 24.6), (76, 29.6), (81.6, 40), (84.4, 52), (85, 64), (84, 76), (81.4, 87)], (1.4, 3.6, 4, 3.2, 3, 2.6, 0), (0.28, 0.1, 0.7), 1.0, None)]
+# ---- the hair, typed by hand: a mass on either side of the parting (4 px beside the middle), the near one in front of her shoulder, the
+# far one behind her back; a broad lock crosses the near mass, one slim lock comes forward over the far shoulder
+NEAR_ = [(71, 16), (60, 15.4), (49, 19), (40, 27), (34.4, 38.6), (32, 52), (33.6, 65), (33.6, 77), (31, 89), (29, 102), (30, 114), (32, 126), (38, 141), (38, 141), (39.6, 131), (42.4, 121), (42.4, 121),
+         (45.4, 128), (51.4, 134.4), (51.4, 134.4), (53, 123), (52.4, 111.6), (50, 100), (47, 88), (45.2, 76), (45, 63), (47, 51), (51.6, 41.6), (58.4, 34), (66.4, 28.6), (71.4, 25)]
+SWEEP = [(72, 18.6), (63, 22), (54.4, 29.4), (46.4, 39), (40.8, 51), (38.4, 64), (39.4, 77), (43, 89), (48.6, 99), (55.4, 107), (55.4, 107), (52, 95.6), (49, 84), (47, 72), (46.8, 61), (49, 50), (54, 41), (61, 33.6), (68.6, 28.4), (73, 25.6)]
+FAR_ = [(67, 16), (77.6, 16), (87.6, 21), (94.6, 31), (97.6, 44), (96.6, 58), (94, 72), (95.6, 86), (100, 99), (100, 99), (84, 99), (84, 99), (83.4, 88), (85, 76), (86, 64), (84.8, 52), (81, 41.4), (75.4, 33), (69.4, 27)]
+FORWARD = [(89, 62), (92.6, 74), (93.8, 88), (91.8, 101), (88.4, 112), (87.4, 121), (88.6, 131), (88.6, 131), (80.6, 124), (78, 112), (80.6, 100), (84, 88), (84.6, 75), (85.4, 64)]
 
 
 def hair_back(f):
-    f.form('hBack', spline([(65, 19), (50, 21.4), (38, 33), (34, 52), (35, 80), (44, 98), (64, 100), (84, 98), (94, 80), (96, 52), (92, 33), (80, 21.4)]), 'hair', k=0.3, lower=2.2)
-    # the far side hangs down her back: its ends show between her waist and her arm
-    f.lock('hB1', [(90, 84), (95, 102), (96, 119), (91, 136)], (6, 7.4, 6.4, 0), 'hair', light=(0.4, 0.2, 0.6), lower=0.7, cast=())
-    f.ends('hB1', [(90, 84), (95, 102), (96, 119), (91, 136)], 0.42)
+    f.form('hBack', spline([(66, 18), (50, 21.4), (38, 33), (34.6, 52), (36, 80), (45, 98), (64, 100), (84, 98), (94, 80), (95, 52), (91, 33), (80, 21.4)]), 'hair', k=0.3, lower=2.4)
+
+
+def tips(f, on, line, t0, ph=0.0):
+    """the pink: it grows out of the strands toward the points"""
+    f.ends(on, line, t0, step=0.07, ph=ph)
 
 
 def hair(f):
+    on = ['face', 'hLine', 'torso', 'top', 'armL', 'armR', 'sleeveL', 'sleeveR', 'belt', 'book']
     W.hairline(f, strands=())
-    on = ['face', 'hLine', 'torso', 'top', 'armL', 'armR', 'sleeveL', 'sleeveR']
     keep = f.keep
-    for rows in (RIGHT, LEFT):
-        f.keep = keep if rows is RIGHT else None                                # the near side falls in front of her shoulder
-        for i, (n, p, w, li, low, t0) in enumerate(rows):
-            f.lock(n, p, w, 'hair', light=li, lower=low, root=0.6, tip=0.3, cast=((1, 1, 1.0), (2, 2, 0.6)), cast_on=on + [r[0] for r in rows])
-            if t0:
-                f.ends(n, p, t0, ph=i * 1.9)
-    # three short strands fall over her brow
-    for i, (p, w) in enumerate((([(67.4, 26), (62.4, 30), (58.4, 35.6), (57.6, 42)], (1.4, 2.5, 2, 0)), ([(68.6, 26), (73.6, 30), (76.6, 35), (77, 40.6)], (1.4, 2.2, 1.7, 0)), ([(68, 27), (66.4, 32), (67, 37.6)], (1.2, 1.7, 0)))):
-        f.lock('hS%d' % i, p, w, 'hair', light=(0.45, 0.2, 0.7), lower=0.35, root=0.8, tip=0.2, cast=((1, 1, 1.0),), cast_on=['face', 'hLine', 'hL3', 'hR3'])
+    # the far side
+    f.mass('hFar', FAR_, lower=0.55, on=on)
+    f.wedge('hFar', [(69, 21), (78, 27), (85, 38), (88.4, 52)], (0.6, 1.5, 1.3, 0), 1.5)          # from the parting
+    f.wedge('hFar', [(92, 99), (91, 86), (89.4, 73), (90.4, 62)], (3.2, 2.4, 1.2, 0), 1.6)          # up from the shoulder
+    f.wedge('hFar', [(84.6, 97), (85.6, 84), (87, 70), (86.6, 56)], (1.6, 1.4, 1.0, 0), 1.0)
+    f.wedge('hFar', [(80.6, 20.6), (88, 26.6), (92, 36.6)], (0, 2.6, 0), -1.5)                 # the light, broken
+    f.wedge('hFar', [(94, 44), (94.4, 53), (93, 61)], (0, 1.3, 0), -0.8)
+    f.keep = None
+    f.mass('hFor', FORWARD, lower=0.5, on=on)
+    f.wedge('hFor', [(85.6, 127), (85.6, 114), (89, 101), (90.6, 88)], (2.0, 2.0, 1.4, 0), 1.1)
+    f.wedge('hFor', [(81, 118), (81.6, 108), (85, 96)], (0.8, 0.9, 0), 0.9)
+    f.wedge('hFor', [(88, 78), (88.6, 88), (86.8, 98)], (0, 1.2, 0), -0.9)
+    f.ends('hFor', [(87, 62), (88.4, 80), (86.6, 100), (83, 114), (88, 132)], 0.62, step=0.08, ph=1.0)
+    # the near side, down over the edge of her top
+    f.mass('hNear', NEAR_, on=on + ['hFor'])
+    f.wedge('hNear', [(42.4, 122), (40.8, 108), (38.4, 95), (38.4, 82)], (1.6, 2.2, 1.5, 0), 1.9)   # between its two points
+    f.wedge('hNear', [(35.6, 118), (33.4, 106), (34, 94)], (1.0, 1.1, 0), 1.0)
+    f.wedge('hNear', [(41, 32), (38, 42), (36.4, 55), (37, 68)], (0, 1.9, 1.7, 0), -1.0)
+    f.wedge('hNear', [(34.6, 80), (32.4, 93), (32, 106)], (0, 1.9, 0), -1.1)
+    f.mass('hSweep', SWEEP, lower=-0.1, on=on + ['hNear'])
+    f.wedge('hSweep', [(72.6, 22.6), (62, 28.6), (53.4, 37), (48.6, 48)], (0.4, 1.3, 1.2, 0), 1.3)
+    f.wedge('hSweep', [(54.6, 106), (49, 94), (45, 82), (43.8, 70)], (0.8, 1.9, 1.3, 0), 1.3)
+    f.wedge('hSweep', [(62, 22.6), (52.4, 29.6), (45.6, 39.6)], (0, 2.9, 0), -1.8)
+    f.wedge('hSweep', [(43, 46), (40.8, 55), (40.4, 64)], (0, 1.6, 0), -1.1)
+    # a line only where the crossing lock lies over the rest: it fades out both ways
+    f.ink([(48, 34.6), (42.6, 45), (39, 57), (38, 68)], RAMPS['hair'][1], on=['hNear', 'hSweep'])
+    f.ink([(40, 80), (44, 91), (50, 101)], RAMPS['hair'][1], on=['hNear', 'hSweep'])
+    f.ink([(71, 18), (71.4, 22), (70.6, 26)], RAMPS['hair'][1], on=['hFar', 'hSweep', 'hNear', 'hLine'])
+    f.ends('hNear', [(70, 20), (48, 24), (36, 48), (35, 76), (32, 104), (38, 139)], 0.74, ph=0.0)
+    f.keep = keep
+    # short strands over her brow
+    for i, (p, w) in enumerate((([(68.6, 26), (62.6, 30), (58.4, 36), (57.4, 43)], (1.2, 2.6, 2.1, 0)), ([(69.6, 26), (74.8, 30), (78, 35.6), (78.4, 41)], (1.2, 2.2, 1.7, 0)))):
+        f.lock('hS%d' % i, p, w, 'hair', group='hair', light=(0.45, 0.2, 0.7), lower=0.3, root=0.8, tip=0.2, cast=((1, 1, 1.0),), cast_on=['face', 'hLine'])
 
 
 def build(face='neutral', wear='day'):
     f = Lady(RAMPS, MID, INNER, GAIN)
+    if wear in ('bare', 'hair'):                                                # the stages: head and arms on a plain trunk; the hair on it
+        return stage(f, wear == 'hair')
     f.at = (0, 0)
     hair_back(f)
     f.at = (0, -2)
@@ -211,6 +237,34 @@ def build(face='neutral', wear='day'):
     f.keep = shoulders & ~(f.cover([[(40, 60), (88, 60), (88, 90), (78, 92), (52, 92), (40, 90)]]) >= 0.5)
     hair(f)
     f.keep = None
+    glasses(f)
+    return f
+
+
+def glasses(f):
+    """the frames once more over the hair beside the cheek: both lenses keep their outer rim"""
+    ink = np.array([int('1b1820'[i:i + 2], 16) for i in (0, 2, 4)])
+    for y in range(48, 63):
+        for x in (45, 46, 47, 48, 82, 83):
+            if (x in (45, 83) and 48 < y < 62) or (y in (48, 62) and x not in (45, 83)):
+                f.over[y, x], f.on[y, x] = ink, True
+
+
+def stage(f, with_hair):
+    if with_hair:
+        hair_back(f)
+    f.at = (0, -2)
+    W.torso(f, TRUNK, neckline=False)
+    f.dye('torso', [(20, 98), (44, 98), (64, 101), (84, 97), (110, 94), (110, 210), (20, 210)], 'gray')
+    for s, at, pose in (('R', SR, 'curl'), ('L', SL, 'hip')):
+        A.arm(f, pose, s, at)
+        A.hand(f, pose, s, at, on=['torso'])
+    f.at = (0, 0)
+    W.head(f)
+    if with_hair:
+        f.behind(['torso', 'armL', 'armR', 'handL', 'handR'], neck=((40, 60), (88, 60), (88, 90), (78, 92), (52, 92), (40, 90)))
+        hair(f)
+        f.keep = None
     return f
 
 
