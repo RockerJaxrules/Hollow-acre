@@ -112,7 +112,7 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
 .wdTW.cr::after,.wdTW.cl::before{opacity:1}
 .wdPW::after{content:'';position:absolute;left:0;right:8px;bottom:0;height:28px;pointer-events:none;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z' fill='%23f0c070'/%3E%3C/svg%3E") center bottom 4px/14px 8px no-repeat,linear-gradient(rgba(44,26,14,0),#2c1a0e 75%)}.wdPW.cb::after{opacity:1}
 /* phones held upright: one column, the figure beside its buttons, Drive pinned at the foot */
-@media (min-width:900px) and (max-height:800px){.wdLf{gap:6px}.wdTop{gap:5px}#creator#creator .wdr #cPrev{padding:1px 50px!important}}
+@media (min-width:900px){.wdLf{gap:6px}.wdTop{gap:5px}#creator#creator .wdr #cPrev{padding:1px 50px!important}}
 @media (max-width:640px){
   #creator.wd8{padding-left:6px!important;padding-right:6px!important}
   #creator.wd8{justify-content:flex-start!important}
