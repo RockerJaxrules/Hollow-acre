@@ -1,0 +1,210 @@
+{
+"item": "shirt",
+"slot": [
+"top",
+"pl_top_shirt",
+{
+"top": [
+"top",
+"cloth",
+{
+"Q": 1,
+"R": 2,
+"T": 3,
+"U": 4
+}
+]
+}
+],
+"palette": {
+"Q": "#4a201c",
+"R": "#7a3a30",
+"T": "#a65a48",
+"U": "#d08a70"
+},
+"facings": {
+"S": [
+[
+14,
+37,
+[
+".ooooooUo...oUoooooo.",
+"oUTTTQUUUo.oUUTQRRRQo",
+"oUTTTTQUUUoUUTQTRRRQo",
+".oUTTTTQUQQQTQTTRRQo.",
+".oUTTTTTQTQTQTTRRRQo.",
+"..oUTTTTTUQTTTRRRQo..",
+"...oTTTTTUQTTRRRQo...",
+"...oTTTTTUUTTRRRQo...",
+"...oUTTTTUQTTRRRQo...",
+"...oTTTTTUUTRRRRQo...",
+"...ooTTTTUQTRRRQoo...",
+".....ooooo.ooooo....."
+]
+],
+[
+13,
+40,
+[
+"oUUTo",
+"oUTTo",
+"oRRQo",
+"oUUTo",
+"oTTRo",
+"ooooo"
+]
+],
+[
+31,
+40,
+[
+"oTRQo.",
+"oTRQo.",
+"oRQQo.",
+"oUTTRo",
+"oTRRQo",
+"oooooo"
+]
+]
+],
+"E": [
+[
+19,
+37,
+[
+".ooooooooooo.",
+"oUUUTTTTTUUo.",
+"oQQQTTTTTUUQo",
+"oUTTTTTTTQUQo",
+"oUTTTTTTTRQRo",
+"oUTTTTTTRRRQo",
+"oUTTTTTTRRRQo",
+".oTTTTTRRRRQo",
+".oTTTTRRRRRQo",
+".oTTTTRRRRQo.",
+".oTTTRRRRQQo.",
+"..ooooooooo.."
+]
+],
+[
+23,
+38,
+[
+"oUUTo",
+"oUTTo",
+"oRRQo",
+"oUUTo",
+"oTTRo",
+"ooooo"
+]
+]
+],
+"N": [
+[
+14,
+37,
+[
+".oooooo.......oooooo.",
+"oUUUUUUUoooooUTTRRRQo",
+"oUUTTQUUUUUUUUUQTRRQo",
+".oUUTTRRRRRRRRRTRRQo.",
+".oUUTTTTTTTTTTRRRRQo.",
+"..oURRRRRRRRRRRRRQo..",
+"...oUTTTTTRTTRRRQo...",
+"...oUTTTTTRTTRRRQo...",
+"...oTTTTTTRTRRRRQo...",
+"...oTTTTTTRTRRRQQo...",
+"...ooTTTTTRRRRRQoo...",
+".....ooooooooooo....."
+]
+],
+[
+12,
+40,
+[
+".oUUTo",
+".oUTTo",
+".oRRQo",
+"oUUUTo",
+"oTTTRo",
+"oooooo"
+]
+],
+[
+31,
+40,
+[
+"oTRQo",
+"oTRQo",
+"oRQQo",
+"oUTTo",
+"oTRRo",
+"ooooo"
+]
+]
+],
+"W": [
+[
+18,
+37,
+[
+".ooooooooooo.",
+".oUUTTTTTUTo.",
+"oQUUTTTTTQQQo",
+"oQUQTTTTTRRQo",
+"oUQTTTTTTRRQo",
+"oUTTTTTTRRRQo",
+"oUTTTTTTRRRQo",
+"oUTTTTTRRRQo.",
+"oTTTTTRRRRQo.",
+".oTTTTRRRRQo.",
+".oTTTRRRRQQo.",
+"..ooooooooo.."
+]
+],
+[
+22,
+38,
+[
+"oUUTo",
+"oUTTo",
+"oRRQo",
+"oUUTo",
+"oTTRo",
+"ooooo"
+]
+]
+]
+},
+"neck": {
+"E": [
+20,
+37,
+[
+".oUUUUUTo..",
+"..QQQQQUUT.",
+"......QQUT.",
+"........QQ."
+]
+],
+"W": [
+18,
+37,
+[
+"...oUUUUTTo..",
+"..UUTQQQQQ...",
+"..UTQQ.......",
+"..QQ........."
+]
+],
+"N": [
+19,
+36,
+[
+".oUUUTTTRo.",
+"oUUTTTTRRRo",
+"oQQQQQQQQQo"
+]
+]
+}
+}

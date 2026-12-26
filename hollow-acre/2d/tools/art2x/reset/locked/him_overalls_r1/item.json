@@ -1,0 +1,145 @@
+{
+"item": "overalls",
+"slot": [
+"outer",
+"pl_outer_overalls",
+{
+"outer": [
+"outer",
+"cloth",
+{
+"r": 1,
+"s": 2,
+"t": 3,
+"u": 4
+}
+],
+"outer2": [
+"outer2",
+"cloth",
+{
+"l": 1,
+"n": 3
+}
+]
+}
+],
+"palette": {
+"r": "#3a2614",
+"s": "#583a20",
+"t": "#7c5632",
+"u": "#a98350",
+"l": "#6a5836",
+"n": "#dcc490"
+},
+"facings": {
+"S": [
+[
+17,
+38,
+[
+"..nl.......nl...",
+"..nl.......nl...",
+"..nl.......nl...",
+"..nl.......nl...",
+"..ruuuuuuttsr...",
+"..rutrrrrrtsr...",
+"..rutrtttrtsr...",
+".ruutrttsrttsr..",
+"outttrrrrrttsso.",
+"ouuuuuuuttttsso.",
+"outrtttttttrsso.",
+"outtttsottttsso.",
+"outtttsoutttsro.",
+"outtttsoutttsro.",
+"outtttsoutttsro.",
+"outttssotttssro.",
+"outttso.outttsro",
+"ouuutso.ouuuttso",
+"orrrrro.orrrrrro"
+]
+]
+],
+"E": [
+[
+18,
+38,
+[
+"...nl.....nl..",
+"...nl.....nl..",
+"...nl....uuuto",
+"...nl...ruttso",
+"...nl...ruttso",
+"...nl...rutsso",
+"...nl...ruttso",
+"...nltttttttso",
+"..ouuuuuuttso.",
+"..outtttrtsso.",
+"..outtttrtsso.",
+"..outtttttsso.",
+"..outttttsso..",
+"..orutttttso..",
+".orsouttttso..",
+".orsootttsso..",
+".orso.otttsso.",
+"otsro.outttso.",
+"osrro..osssro."
+]
+]
+],
+"N": [
+[
+16,
+38,
+[
+"..nl.........nl.",
+"..nl.........nl.",
+"...nl.......nl..",
+"....nl.....nl...",
+".....nl...nl....",
+"......nnnnl.....",
+"......rnnlr.....",
+"....ruuuuttsr...",
+".ouuuuuuttttssso",
+".outttttrttttsso",
+".outuuutrttttsso",
+".outssstotssstso",
+".outssstotssstso",
+".outtsttottsttso",
+".outttssotttssro",
+".outtttsottttsro",
+"outtttso.ottssro",
+"ouuuutso.ouutsso",
+"orrrrrro.orrrrro"
+]
+]
+],
+"W": [
+[
+18,
+38,
+[
+"..nl.....nl...",
+"..nl.....nl...",
+"ouuut....nl...",
+"ouuttr...nl...",
+"ouuttr...nl...",
+"outttr...nl...",
+"outttr...nl...",
+"outttttttnl...",
+".ouuuuuttsso..",
+".ouutrtttsso..",
+".ouutrtttsso..",
+".ouutttttsso..",
+"..ouuttttsso..",
+"..ouutttssro..",
+"..ouuttssosro.",
+"..outttsoosro.",
+".ouuttso.osro.",
+".ouuttso.ossro",
+".osssro..osrro"
+]
+]
+]
+}
+}

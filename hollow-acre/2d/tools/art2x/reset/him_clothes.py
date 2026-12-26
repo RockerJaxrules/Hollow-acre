@@ -3,12 +3,13 @@
 views. Nothing here draws a pixel.
 
     python3 -I him_clothes.py check              every look: letters, lint, his box, modesty, night; exit 1 on a fault
+    python3 -I him_clothes.py lock <item>        the rest drawing as it passed -> locked/him_<item>_r1/item.json (LOCKED; check compares, 0 px)
     python3 -I him_clothes.py view <out.png> [looks] [modes] [scale]   looks 'tee,trousers,boots;...', modes day,grey,night
 
 A look is composed in him.py's paint order: his body, the items by depth (boots 20, bottom 30, top 40, outer 50), his arms, the items' parts over
 his arms, his head, brows and hair; each item in its own colours.
 """
-import os, sys
+import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
@@ -73,8 +74,34 @@ def luma(a):
     return (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255.0
 
 
-def check():
+# passed in motion and at rest by two blind critics (his_clothes_m1), one fix pass
+LOCKED = ('shirt', 'worktrousers', 'jacket', 'overalls')
+
+
+def lock_data(i):
+    return json.loads(json.dumps({'item': i, 'slot': HC.SLOT[i], 'palette': HC.PAL[i], 'facings': {
+        f: [[x, y, C.part(r)] for x, y, r in [items_of(i, f)[0]] + list(items_of(i, f)[1])] for f in 'SENW'},
+        **({'neck': {f: [x, y, C.part(r)] for f, (x, y, r) in HC.ITEM_NECK[i].items()}} if i in HC.ITEM_NECK else {})}))
+
+
+def lock_file(i):
+    return os.path.join(HERE, 'locked', 'him_%s_r1' % i, 'item.json')
+
+
+def check_locks():
     bad = 0
+    for i in LOCKED:
+        if not os.path.exists(lock_file(i)):
+            print('FAULT lock', i, 'has no', lock_file(i))
+            bad += 1
+        elif json.load(open(lock_file(i))) != lock_data(i):
+            print('FAULT lock', i, ': its drawing, colours or slots are no longer what passed')
+            bad += 1
+    return bad
+
+
+def check():
+    bad = check_locks()
     for i in HC.ITEMS:
         keyed = set().union(*(set(v[2]) for v in HC.SLOT[i][2].values()))
         for f in 'SENW':
@@ -88,8 +115,8 @@ def check():
         for f in 'EW':
             if slot(i) == 'bottom':
                 continue
-            ps = ([HC.OUTER_OVER[i]] if i == 'overalls' else []) + [i]
-            for m in H.chest_faults(i, [(q,) + H.part(items_of(q, f)[0]) for q in ps], f, (13, 14) if i == 'jacket' else (12, 13)):
+            ps = ([HC.OUTER_OVER[i]] if i in HC.OUTER_OVER else []) + [i]
+            for m in H.chest_faults(i, [(q,) + H.part(items_of(q, f)[0]) for q in ps], f, (12, 14) if i == 'jacket' else (12, 13)):
                 print('FAULT chest', f, m)
                 bad += 1
     for look in LOOKS:
@@ -127,6 +154,10 @@ def check():
                     if a.sum() < 3 or b.sum() < 3:
                         continue
                     g2 = abs(np.median(n[a]) - np.median(n[b]))
+                    if g2 < 0.08 and i == 'overalls':      # side on only the straps meet the top: a pale line with its own dark edge, seen on any cloth
+                        p, e = (n[a & (ch == c)] for c in 'nl')
+                        if len(p) >= 6 and len(e) >= 6 and np.median(p) - np.median(e) >= 0.15:
+                            continue
                     if g2 < 0.08:
                         own = HC.OUTER_OVER[i] == top      # the rule holds over its own top; over another the wearer's colours decide
                         print('FAULT' if own else 'note ', 'night', f, i, 'over the', top, 'where they touch: %.3f against %.3f, %.3f apart' % (
@@ -155,4 +186,8 @@ def view(out, looks=None, modes='day,night', sc=4, y0=8, y1=63):
 if __name__ == '__main__':
     if sys.argv[1] == 'check':
         sys.exit(1 if check() else 0)
+    if sys.argv[1] == 'lock':
+        os.makedirs(os.path.dirname(lock_file(sys.argv[2])), exist_ok=True)
+        json.dump(lock_data(sys.argv[2]), open(lock_file(sys.argv[2]), 'w'), indent=0)
+        sys.exit(0)
     view(sys.argv[2], *(sys.argv[3:5] or []), **({'sc': int(sys.argv[5])} if len(sys.argv) > 5 else {}))
