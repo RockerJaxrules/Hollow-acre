@@ -143,7 +143,7 @@ HANDS = {
 
 def _moved(d, dx, dy):
     T = lambda q: [(x + dx, y + dy) for x, y in q]
-    return dict(back=T(d['back']), fingers=[(T(q), w) for q, w in d['fingers']], knuckles=T(d['knuckles']), thumb=None)
+    return dict(back=T(d['back']), fingers=[(T(q), w) for q, w in d['fingers']], knuckles=T(d['knuckles']), thumb=d['thumb'] and (T(d['thumb'][0]), d['thumb'][1]))
 
 
 def _turned(d, deg, a, b, lift=None):
@@ -157,6 +157,10 @@ def _turned(d, deg, a, b, lift=None):
 # 'hug': the folded arm laid across a thing (a book) held against her side: the hand round its far edge, the thumb along its front
 for _p in ('hug', 'curl'):
     ARMS[_p], BEND[_p], WRIST[_p] = ARMS['clasp'], BEND['clasp'], WRIST['clasp']
+# 'low': the 'hold' arm with its forearm level: the thing sits 7 px lower
+ARMS['low'] = CAP + [(25.2, 120), (23.2, 130), (21, 140), (19.4, 147), (19.6, 153, 1), (23, 158), (31, 160), (42, 158.4), (53, 155), (60, 152), (61.4, 147.6), (58, 144.6), (49, 145), (40, 144.4), (34, 143, 1), (35, 132.6),
+                     (38.2, 123.6)] + PIT
+WRIST['low'], BEND['low'], HANDS['low'] = (60, 148.4), ((22.4, 151.6), [(34.8, 140.6), (30, 146.6), (24, 150)], (56.6, 150.4)), _moved(HANDS['hold'], 0, 7.4)
 HANDS['hip'] = _moved(HANDS['hip'], -4, 3)
 HANDS['curl'] = _turned(dict(HANDS['hold'], fingers=[(q, (2.4, 2.4, 2.0)) for q in ([(71.6, 136.4), (76, 135), (79.4, 136)], [(72.6, 140), (77.6, 139.2), (81, 140.4)], [(71.6, 143.8), (76.4, 143.6), (79.4, 145)], [(69, 146.8), (73, 147.6), (75.6, 149.2)])]),
                         12, WRIST['hold'], (51.4, 171.0))                 # 'curl': the same hand with its fingers bent round the thing's edge
@@ -201,9 +205,9 @@ def hook(f, side, at, mat='skin', on=None, lower=0.0):
     f.form('hook' + side, tube(turn(p, side, at), w), mat, k=0.9, inner=CUT, lower=lower, cast=((0, 1, 1.2),), cast_on=on)
 
 
-def thumb(f, side, at, mat='skin', on=None, name=None):
+def thumb(f, side, at, mat='skin', on=None, name=None, pose='hold'):
     """the holding hand's thumb, on the front of the thing"""
-    p, w = HANDS['hold']['thumb']
+    p, w = HANDS[pose]['thumb']
     n = (name or 'hand' + side) + '.t'
     q = turn(p, side, at)
     f.form(n, tube(q, w), mat, k=0.9, group=n, inner=CUT, cast=((1, 1, 1.2), (1, 2, 0.6)), cast_on=on)
