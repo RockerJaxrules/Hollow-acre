@@ -1356,7 +1356,7 @@ def staging(tool):
     return out
 
 
-def with_tool(tool, f, k):
+def with_tool(tool, f, k, hair=None):
     """the frame with the tool in his hands, in the game's order (the back part, he, the front part, the smear), on 96 x 64"""
     import numpy as np, him as H, tools_f as TF
     C = H.C
@@ -1371,7 +1371,7 @@ def with_tool(tool, f, k):
     if e['back']:
         lay(draw(e['back'], *e['origin']))
     me = np.zeros_like(out)
-    me[:, 24:72] = H.frame_rgba(tool_frame(tool, f, k))
+    me[:, 24:72] = H.frame_rgba(tool_frame(tool, f, k, hair))
     lay(me)
     if e['front']:
         lay(draw(e['front'], *e['origin']))

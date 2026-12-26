@@ -718,6 +718,24 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     r=await H.ev(`(()=>{const d0=P.dir,o={};for(const d of 'NWSE'){P.dir=d;o[d]=[0,1,2,3,4,5].map(f=>SH.actBox(f));}P.dir=d0;return o;})()`);
     {const bad=[],skin=new Set(['#fcc49c','#de7e6e','#85383a','#fedca7']);for(const [row,d] of [[16,'N'],[17,'W'],[18,'S'],[19,'E']])for(let f=0;f<6;f++){const b=r[d][f],a=tr(row,f);let n=0;if(b)for(let y=b[1];y<=b[3];y++)for(let x=b[0];x<=b[2];x++){const i=(y*48+x)*4;if(a[i+3]&&skin.has(hx(a,i)))n++;}if(n<3)bad.push([d,f,n,b]);}
       ok('HIM: sowing and picking up, the seed\'s hand point is his own hand in all six frames of the four facings (each box on 3 or more skin pixels)',!bad.length,bad);}
+    // his other cuts (him.py CUTS): each on all six sheets his own in every played frame, the frames and the swings the drawn ones
+    for(const cut of py(['cuts']).trim().split(' ').slice(1)){
+      py(['truth',tf,cut]);const TC=png(tf);fs.unlinkSync(tf);const tc=(row,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((row*64+y)*TC.w+col*48+x)*4;o.push(TC.d[i],TC.d[i+1],TC.d[i+2],TC.d[i+3]);}return o;};
+      await H.ev(`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';__sh.set(w,'m');})()`);const rd=await H.ev('__sh.ready(true)'),bad=[];
+      const fc=await H.ev(`${JSON.stringify(HC.map(c=>[c[0],c[1]]))}.map(([r,c])=>__sh.frame(IMG[SPR.farmer.src],r,c))`);HC.forEach(([row,col,n],i)=>{const d=cmp(fc[i],tc(row,col));if(d)bad.push([n,d]);});
+      ok(`HIM, hair ${cut}: each of the ${HC.length} frames through the game's composer is the drawn frame (0 px)`,rd&&!bad.length,bad.slice(0,8));
+      {py(['swings',tf,cut]);const TS=png(tf);fs.unlinkSync(tf);const sb=[];let n=0;const C=[];for(const t of ['hoe','can','axe','pick','rod'])for(const f of 'NWSE'){for(let k=0;k<8;k++)C.push([t,f,k,n]);n++;}
+        const got=await H.ev(`${JSON.stringify(C)}.map(([t,d,f])=>${SWING}('farmer_'+t,d,f,false,{grade:'iron',bite:true}))`);
+        C.forEach(([t,f,k,j],i)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<96;x++){const q=((j*64+y)*TS.w+k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}const d=cmp(got[i].px.slice(16*96*4,80*96*4),o);if(d||!got[i].at)sb.push([t+' '+f+k,d]);});
+        ok(`HIM, hair ${cut}: his ${C.length} working frames with the tool are the drawn ones (0 px)`,!sb.length&&C.length===160&&TS.h===20*64,sb.slice(0,8));}
+    }
+    // every cut of his with every garment he has a sheet of, one at a time and all that go together: on all six sheets each row that is his in
+    // his own costume is his here too, none is today's, none mixed
+    {const G=[['top','shirt'],['bottom','worktrousers'],['outer','jacket'],['outer','overalls']].filter(([p,i])=>IDX[`pl_${p}_${i}_m`]),SETS=[{},...G.map(([p,i])=>({[p]:i}))];if(G.length>2)SETS.push({top:'shirt',bottom:'worktrousers',outer:'jacket'},{top:'shirt',outer:'overalls'});
+      for(const it of SETS)for(const cut of py(['cuts']).trim().split(' ')){
+        await H.ev(`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';Object.assign(w.it,${JSON.stringify(it)});__sh.set(w,'m');})()`);const rd=await H.ev('__sh.ready(true)');
+        const q=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
+        ok(`HIM, hair ${cut}, ${Object.values(it).join(' and ')||'tee'}: on all six sheets the rows are his as in his own costume, none old, none mixed`,rd&&Object.entries(q).every(([k,o])=>{const N=[...new Set([...HR,...(TR[k]||[])])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed;}),q);}}
     await H.ev(`(()=>{const w=shSampleLook('m');w.c.top='#8a3a30';__sh.set(w,'m');})()`);await H.ev('__sh.ready(true)');
     r=await H.ev(`({px:__sh.frame(IMG[SPR.farmer.src],10,0),top:SH.spr.pl_top_tee_m.keys.top.steps.map(x=>x[0])})`);
     {const a=tr(10,0);let ch=0,stray=0;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const p=hx(a,i),q=hx(r.px,i);if(p!==q){ch++;if(!r.top.includes(p))stray++;}}ok('HIM: another tee colour changes only the tee\'s keyed pixels',ch>40&&!stray,{changed:ch,stray});}

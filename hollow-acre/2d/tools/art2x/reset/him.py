@@ -12,7 +12,7 @@ eyes, so the wardrobe can follow. Nothing here draws a pixel.
     python3 -I him.py measure               the table of his and her widths, row by row (facing S)
     python3 -I him.py show <facing>         his look as letters with a ruler
     python3 -I him.py motion [-v]           the moving frames (him_w.py): lint and the foot test
-    python3 -I him.py write <outdir>        his sheets for the game (pl_*_m.png and .json, body_m.json); `truth <png>`: the frames
+    python3 -I him.py write <outdir>        his sheets for the game (pl_*_m.png and .json, body_m.json); `truth <png> [cut]`: the frames
                                             finished on one sheet and `cells` where they lie, for the tests; `hold`: his free hand's place in each frame
 
 MEASURED FIRST (the reference's standing sprites at native size, study and measure only, nothing traced, copied or kept):
@@ -48,6 +48,9 @@ import him_f as HM
 FACINGS = [f for f in 'SENW' if f in HM.BODY]
 LOOK = ('tee', 'trousers', 'boots')
 HAIR = 'tousled'
+import hair_m
+CUTS = {'shaggy': 'tousled', 'crop': 'crop', 'short': 'short', 'long': 'long'}   # the maker's hair (src/custom.js) -> his drawing of it (him_f.HAIR, hair_m.HAIR); the first is his own costume's
+HM.HAIR.update({k: v for k, v in hair_m.HAIR.items() if k not in HM.HAIR})
 BG = (92, 110, 84)
 
 
@@ -516,9 +519,9 @@ SHEETS = {
 DERIVE = {'base': [[HM.PAL['p'], 'skin', 2, '#865d4a', 0.42]]}
 
 
-def cells():
+def cells(hair=HAIR):
     """[(row, col, frame's name)] of every frame the sheets draw; walk col 0 is the standing frame"""
-    fr, out = frames(), []
+    fr, out = frames(hair), []
     for f in 'NWSE':
         out += [(WALK_ROW[f], 0, 'idle_' + f)] + [(WALK_ROW[f], k, 'walk_%s_%d' % (f, k)) for k in range(1, 9)]
         out += [(RUN_ROW[f], k, 'run_%s_%d' % (f, k)) for k in range(1, 9) if 'run_%s_%d' % (f, k) in fr]
@@ -526,6 +529,11 @@ def cells():
         out += [(ACT_ROW[f], k, 'act_%s_%d' % (f, k)) for k in range(6)]
         out += [(POSE_ROW[c][f], k, '%s_%s_%d' % (c, f, k)) for c in HS.POSE if f in HS.POSE[c] for k in range(len(HS.POSE[c][f]))]
     return sorted(out), fr
+
+
+def bare(seq):
+    """the same frame without his hair: what a closer cut shows"""
+    return compose([p for p in seq if p[0] != 'hair'])
 
 
 def under(seq):
@@ -539,10 +547,10 @@ def under(seq):
     return ch
 
 
-def truth():
+def truth(hair=HAIR):
     """the finished frames on one sheet, for the tests"""
     a = np.zeros((29 * C.FH, 9 * C.FW, 4), np.uint8)
-    cs, fr = cells()
+    cs, fr = cells(hair)
     for r, c, n in cs:
         a[r * C.FH:(r + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = frame_rgba(fr[n])
     return a
@@ -569,11 +577,14 @@ def lay_out(cs, fr, r0, nrows):
     mask, anc, top = {}, {}, {}
     for r, c, n in cs:
         ch, lay = compose(fr[n])
+        bch, blay = bare(fr[n])
         mask[str(r)] = mask.get(str(r), 0) | 1 << c
         for L in SHEETS:
             g = np.where(lay == L, ch, '.')
             if L == 'base':
                 g = np.where(g == '.', np.where(ch == '.', '.', under(fr[n])), g)
+            elif L != 'hair':      # (and his clothes run on under the hair: a cut that hangs less far shows them)
+                g = np.where((g == '.') & (lay == 'hair') & (blay == L), bch, g)
             full[L][(r - r0) * C.FH:(r - r0 + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = C.render(g, HM.PAL)
         a, t = face_anchor(fr[n], n.split('_')[1])
         anc.setdefault(str(r), {})[str(c)] = a
@@ -581,9 +592,9 @@ def lay_out(cs, fr, r0, nrows):
     return full, mask, anc, top
 
 
-def tool_cells(tool):
+def tool_cells(tool, hair=HAIR):
     """[(row, col, name)] and the frames of a tool's rows 12-15 (him_t.py), the facings drawn"""
-    fr = {'%s_%s_%d' % (tool, f, k): HT.tool_frame(tool, f, k) for f in HT.SWING[tool] for k in range(8)}
+    fr = {'%s_%s_%d' % (tool, f, k): HT.tool_frame(tool, f, k, hair) for f in HT.SWING[tool] for k in range(8)}
     return [(TOOL_ROW[f], k, '%s_%s_%d' % (tool, f, k)) for f in 'NWSE' if f in HT.SWING[tool] for k in range(8)], fr
 
 
@@ -644,16 +655,35 @@ def write(out):
     dump({'v': 1, 'body': 'm', 'anc': anc, 'headTop': top, 'hud': [s[0] - 13, s[1] + 1 - 9, 28, 24], 'hands': farmer['hands'],
           'look': {'v': 1, 'it': its, 'pat': {}, 'c': col}, 'tools': tools,
           'note': "anc/headTop: only the frames this body has art for; the rest are today's"}, 'body_m.json')
+    # his other cuts: the hair layer alone, a sheet each and one for each tool, the frames of the first
+    for cut_id, hid in list(CUTS.items())[1:]:
+        sheet = 'pl_hair_' + cut_id
+        ccs, cfr = cells(hid)
+        for t in ('',) + TOOLS:
+            tcs, tfr = (ccs, cfr) if not t else tool_cells(t[1:], hid) if t[1:] in IN_SHEETS else ([], {})
+            cf, cm, _, _ = lay_out(tcs, tfr, 12 if t else 0, 4 if t else 29)
+            png(cf['hair'], sheet + t + '_m')
+            dump(dict(meta['hair'], frames=cm, **({'rows': [12, 16]} if t else {})), sheet + t + '_m.json')
+            names.append(sheet + t + '_m')
+
     # the sheets laid over each other give every frame, and with the tool's sheets every working frame
-    def laid(t):
+    def laid(t, cut_id=None):
         a = None
         for L in LAYERS:
-            b = np.array(Image.open(os.path.join(out, SHEETS[L][0] + t + '_m.png')).convert('RGBA'))
+            b = np.array(Image.open(os.path.join(out, ('pl_hair_' + cut_id if cut_id and L == 'hair' else SHEETS[L][0]) + t + '_m.png')).convert('RGBA'))
             a = b.copy() if a is None else a
             a[b[..., 3] > 0] = b[b[..., 3] > 0]
         return a
     d = int((laid('') != truth()).any(2).sum())
     n = len(cs)
+    for cut_id, hid in list(CUTS.items())[1:]:
+        d += int((laid('', cut_id) != truth(hid)).any(2).sum())
+        n += len(cs)
+        for tool in IN_SHEETS:
+            a, (tcs, tfr) = laid('_' + tool, cut_id), tool_cells(tool, hid)
+            for r, c, m in tcs:
+                d += int((a[(r - 12) * C.FH:(r - 11) * C.FH, c * C.FW:(c + 1) * C.FW] != frame_rgba(tfr[m])).any(2).sum())
+                n += 1
     for (tool, f), fr3 in sorted(T.items()):
         a, r, (cw, chh) = laid('_' + tool), TOOL_ROW[f] - 12, HT.CELL.get(tool, (C.FW, C.FH))
         for k in range(8):
@@ -675,14 +705,14 @@ def write(out):
     return d
 
 
-def swings(out):
+def swings(out, hair=HAIR):
     """for the test: every working frame with the tool in his hands (him_t.with_tool, at iron, the axe's bite with it) on one sheet, cells
     of 96 x 64, a column per frame 0-7, a row per tool and facing; returns [[tool, facing, sheet row, [the 8 tips]], ...] in the rows' order"""
     rows = [(t, f) for t in IN_SHEETS or HT.SWING for f in 'NWSE' if f in HT.SWING[t]]
     a = np.zeros((len(rows) * C.FH, 8 * 96, 4), np.uint8)
     for j, (t, f) in enumerate(rows):
         for k in range(8):
-            a[j * C.FH:(j + 1) * C.FH, k * 96:(k + 1) * 96] = HT.with_tool(t, f, k)[0]
+            a[j * C.FH:(j + 1) * C.FH, k * 96:(k + 1) * 96] = HT.with_tool(t, f, k, hair)[0]
     Image.fromarray(a, 'RGBA').save(out)
     return [[t, f, TOOL_ROW[f], [HT.tool_entry(t, f, k)['tip'] for k in range(8)]] for t, f in rows]
 
@@ -717,15 +747,18 @@ if __name__ == '__main__':
     if cmd == 'write':
         sys.exit(1 if write(sys.argv[2]) else 0)
     if cmd == 'truth':
-        Image.fromarray(truth(), 'RGBA').save(sys.argv[2])
+        Image.fromarray(truth(*[CUTS[c] for c in sys.argv[3:4]]), 'RGBA').save(sys.argv[2])
         sys.exit(0)
     if cmd == 'swings':
         import json
-        print(json.dumps(swings(sys.argv[2])))
+        print(json.dumps(swings(sys.argv[2], *[CUTS[c] for c in sys.argv[3:4]])))
         sys.exit(0)
     if cmd == 'cells':
         import json
         print(json.dumps(cells()[0]))
+        sys.exit(0)
+    if cmd == 'cuts':
+        print(' '.join(CUTS))
         sys.exit(0)
     if cmd == 'hold':
         hold()
