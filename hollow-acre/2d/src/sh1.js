@@ -34,7 +34,7 @@
      faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
    - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
    - the maker's and the wardrobe's figure draws the look's reset frames too, and a new character's default look on the female body is her
-     sample costume (P1_ROLLOUT §5.6; the male body's stays today's until his costume is approved). Saves are never changed.
+     sample costume, on the male body his own (P1_ROLLOUT §5.6: his tee, trousers and boots, tousled hair). Saves are never changed.
    The sheets are fetched and decoded with the 2x loader's hdNeed (spr/sh is in no pack), only when a look needs them and only those it has
    a frame to compose from (a sheet that draws nothing is never fetched), and each is let go once no compose has read it for a few seconds
    (shSweep). ================= */
@@ -226,14 +226,15 @@ function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.
   const R=T&&T[row]||B.anc&&B.anc[row],A=R&&R[col];return Array.isArray(A)&&A.length===4?A:null;}
 // the reset sample's costume for a body, at its first picks (P1_ROLLOUT §5.6), for the creator and the tests
 function shSampleLook(bd){const B=SH.body[bd];return B&&B.look?JSON.parse(JSON.stringify(B.look)):null;}
-// ---- the default look (P1_ROLLOUT §5.6): a new character's default on the female body is her sample costume, at its first picks; the male
-// body's stays today's until his costume is approved. Only in a new game's maker, and only while the look is a default one, untouched: as the
-// body is picked (or the maker opens on it), today's default worn on the female body becomes hers, and hers on the male body today's again.
+// ---- the default look (P1_ROLLOUT §5.6): a new character's default on the female body is her sample costume, at its first picks, and on
+// the male body his (body_m.json's look; while a body has none, today's). Only in a new game's maker, and only while the look is a default one,
+// untouched: as the body is picked (or the maker opens on it), today's default or the other body's costume becomes that body's own.
 // Any other look (one you've changed, or one kept from before that isn't exactly a default) and the wardrobe of a game in play are never
 // changed, and a save is never touched
 const shSig=w=>{const o=wdClean(w);wdSplit(o);return wdEnc(o);};   // (a look as the maker holds it: tidied and split as wdSync splits it)
-function shDefLook(){if(!SH.on||!SH.idx||typeof WDU==='undefined'||!WDU.on||WDU.edit||!S.look||!S.look.w)return false;const her=shSampleLook('f');if(!her)return false;
-  const today=wdMigrate(Object.assign({},LOOK_DEF)),cur=shSig(S.look.w),f=S.look.body==='f',to=f&&cur===shSig(today)?her:!f&&cur===shSig(her)?today:null;if(!to)return false;
+function shDefLook(){if(!SH.on||!SH.idx||typeof WDU==='undefined'||!WDU.on||WDU.edit||!S.look||!S.look.w)return false;const her=shSampleLook('f'),him=shSampleLook('m');if(!her)return false;
+  const today=wdMigrate(Object.assign({},LOOK_DEF)),own=S.look.body==='f'?her:him||today,cur=shSig(S.look.w);
+  if(cur===shSig(own)||![today,her,him].some(w=>w&&shSig(w)===cur))return false;const to=own;
   S.look.w=to;wdSync();
   // nothing changed in the maker yet: it is the starting look (the body isn't an undo step either); else one more step to undo
   if(WDU.hist.length<2){WDU.start=wduSig();WDU.hist=[WDU.start];WDU.fut=[];}else wduPush();
@@ -367,7 +368,18 @@ if(SH.on&&typeof WD!=='undefined'){
     5:[0,[30,45,35,49],[27,45,32,50],[13,40,18,45],[12,39,17,44],[13,38,17,44],[12,41,18,46],[13,40,18,45],[27,43,32,47]],
     6:[0,[29,44,33,47],[30,45],[30,44],[30,44],[31,43,35,47],[27,43,32,46],[26,38,30,43],[27,37,31,42]],
     7:[0,[14,45,19,49],[17,45,22,50],[31,40,36,45],[32,39,37,45],[32,38,36,45],[31,41,37,47],[31,40,36,45],[17,43,22,47]],
-    8:R4([13,45,17,51]),9:R4([22,45,27,49]),10:R4([31,45,35,51]),11:R4([21,45,26,49])}};
+    8:R4([13,45,17,51]),9:R4([22,45,27,49]),10:R4([31,45,35,51]),11:R4([21,45,26,49])},
+  // his (tools/art2x/reset/him.py hold)
+  m:{
+    0:[[12,45,17,48],[13,46,17,49],[12,48,16,51],[13,48,17,51],[15,48,19,51],[15,50,20,53],[16,50,20,53],[15,48,19,51],[13,46,17,49]],
+    1:[[21,45,25,48],[25,45,30,48],[24,46,28,49],[21,45,25,48],[19,44,24,47],[16,45,22,48],[19,46,24,49],[21,45,25,48],[24,44,28,47]],
+    2:[[29,46,35,49],[28,50,33,53],[30,50,34,53],[31,48,35,51],[31,46,35,49],[31,46,35,49],[30,48,34,51],[29,48,33,51],[29,48,33,51]],
+    3:[[24,45,28,48],[19,45,24,48],[21,46,25,49],[24,45,28,48],[25,44,30,47],[27,45,33,48],[25,46,30,49],[24,45,28,48],[21,44,25,47]],
+    4:[0,[13,45,18,48],[11,48,16,51],[9,47,16,50],[10,46,17,49],[12,47,17,50],[14,46,19,49],[14,43,18,46],[13,42,17,45]],
+    5:[0,[22,47,30,50],[19,47,28,50],[13,45,25,48],[12,44,21,47],[11,44,20,47],[12,46,21,49],[13,45,25,48],[19,45,28,48]],
+    6:[0,[25,46,34,49],[33,46,37,49],[33,45,37,48],[32,44,36,47],[32,46,36,49],[24,46,34,49],[25,45,34,48],[26,44,35,47]],
+    7:[0,[19,47,27,50],[21,47,30,50],[24,45,36,48],[28,44,37,47],[29,44,38,47],[28,46,37,49],[24,45,36,48],[21,45,30,48]],
+    8:R4([12,45,17,48]),9:R4([21,45,25,48]),10:R4([29,46,35,49]),11:R4([24,45,28,48])}};
   SH.hold=SH_HOLD;
   const shHoldAt=()=>{const q=P._fr;if(!q||q[0]!=='farmer'||q[2]!==P.dir||P.anim||S.mode==='scare')return null;const m=SPR.farmer,C=m&&m.clips&&m.clips[q[1]],v=C&&C[q[2]];if(!v)return null;
     const pl=S.look&&shPlan(S.look.w),T=pl&&SH_HOLD[pl.bd],b=T&&T[v[0]]&&T[v[0]][q[3]|0];const I=SH.inst[''];if(!b||!I||IMG[m.src]!==I.c||!shCov(pl,'',v[0],q[3]|0))return null;

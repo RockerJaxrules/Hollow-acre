@@ -13,8 +13,8 @@
      each of any other row is today's, pixel for pixel; the run's unplayed col 0 is today's); with one frame taken from one layer's
      index (the hair's walk S 5) the walk S row is today's, whole, while idle S stays new; with the breath taken out of the index the
      idle S row is today's, whole (never new rest, today's breath, new blink), while walk S, which shares its col 0, stays new;
-   - the whole-look fallback: a look with one layer that has no reset sheet (a hair with none, the first of the maker's list, so the check can't go stale) is today's, whole; the male body (no reset
-     sheets) wearing her costume is today's, whole;
+   - the whole-look fallback: a look with one layer that has no reset sheet (a hair with none, the first of the maker's list, so the check can't go stale) is today's, whole; the male body (it has no sheet
+     of her bob, blouse or apron) wearing her costume is today's, whole;
    - shforce: that look with the missing layer left out (her frames without the hair);
    - recolouring: at the first picks the art draws as drawn (the lock check); another bodice colour changes only the bodice's
      keyed pixels, never the outline;
@@ -71,9 +71,14 @@
        doesn't fit (another sprite: no bite, the same spot and draw-over) and with no stump; facing E today's walk-in and no bite;
        facing S her spot is inside the stump's collision circle, so walking off she moves on smoothly (never pushed) and walking
        into it she stays on the spot (never closer); with the flag off the chop stops her at today's spot;
-   - THE DEFAULT LOOK (P1_ROLLOUT §5.6): in a new game's maker the male body opens in today's default; picking Female puts on her sample
+   - HIM (tools/art2x/reset/him.py): a new game driven at once is the male body in his own costume (body_m.json's look), saved so; every
+     frame his sheets draw (idle and walk in four facings, the run when it is drawn) through the game's composer is the drawn frame, 0 px
+     (`him.py truth`); the five tools' swings in four facings are the drawn frames
+     (`him.py swings`); on all six sheets every other row is today's, whole, no row mixes; another tee colour changes only the tee's
+     keyed pixels; the anchors are body_m.json's; a male friend in his look gets his frames; no page errors;
+   - THE DEFAULT LOOK (P1_ROLLOUT §5.6): in a new game's maker the male body opens in his sample costume; picking Female puts on her sample
      costume (no undo step), and the maker's figure draws her reset frames (idle S's four frames and walk S's nine, 0 px from their
-     locks); back on Male, untouched, it is today's default again; Drive keeps her look in the look and the save and the world draws it;
+     locks); back on Male, untouched, it is his costume again; Drive keeps her look in the look and the save and the world draws it;
      a look you changed is never swapped, nor is the wardrobe's of a game in play, nor a save on Continue; an index that comes in after
      the maker opened still puts
      her costume on; without ?sh=1 picking Female changes nothing and the figure is today's;
@@ -85,7 +90,7 @@
    SH1_PART=<letters>: only those parts, each on a page of its own, so several short runs side by side make the whole test (none of them
    longer than a few minutes): a the flag off, the locks, the counts, the rows; e the fallback, the colours, the anchors, the friends; b the tools
    per frame against their locks, the metal; f the rows of the tools, the tip, the till; g the can's water, the rod, the swing's anchors; c the axe at
-   its stump; d the default look and memory. Without it all of them, one after the other. */
+   its stump; h the male player; d the default look and memory. Without it all of them, one after the other. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const zlib=require('zlib');
 const url=(process.argv[2]||'http://localhost:8766/test2d_rel367.html').replace(/\?.*$/,''),OUT=process.argv[3]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
 const PART=process.env.SH1_PART||'',part=p=>!PART||PART.includes(p);
@@ -193,6 +198,7 @@ async function maker(b,q,held){const ctx=await b.newContext({viewport:{width:128
 const MK=`window.__mk=window.__mk||{
   def(){const o=wdMigrate(Object.assign({},LOOK_DEF));wdSplit(o);return wdEnc(o);},
   her(){return wdEnc(shSampleLook('f'));},
+  him(){return wdEnc(shSampleLook('m'));},
   st(){return {on:WDU.on,edit:WDU.edit,b:S.look.body,enc:wdEnc(S.look.w),hist:WDU.hist.length,undo:!!($('wdUndo')&&$('wdUndo').disabled)};},
   async fig(clip,dir){WDU.anim=WDU_ANIM.findIndex(a=>a[2]===clip&&!a[1]);WDU.dir=WDU_DIRS.indexOf(dir);WDU.pvKey='';const P=()=>SH.on?shPlan(S.look.w):null;
     for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,100));if(WDU.pvKey&&!SH.pend&&(!P()||shReady(P())))break;}
@@ -218,6 +224,12 @@ const GAIT=(key,shift,ticks,rel,wall,hz=60)=>`(()=>{const free=(x,z)=>{const p={
   return {step:!!SH.step,log,stop,still,end,gone:g,v:log.slice(5,-5).reduce((a,e)=>a+e.px,0)/PPM/(Math.max(1,log.length-10)/${hz}),table:typeof SH_GAIT==='object'&&SH.pl?SH_GAIT[SH.pl.bd]:null};})()`;
 const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=(y*432+col*48+x)*4;o.push(px[i],px[i+1],px[i+2],px[i+3]);}return o;};
 (async()=>{const b=await chromium.launch();
+  const ROWS=`((w,tools)=>{const res={};for(const t of tools){const T=__sh.today(w,t),I=IMG[SPR['farmer'+t].src],o=res[t||'walk']={newRows:[],todayRows:[],mixed:[],unplayed:0};
+      const fr=(c,row,col)=>c.getContext('2d').getImageData(col*48,row*64,48,64).data;
+      for(let row=0;row<29;row++){const need=shNeed(row);let cov=0,diff=0,n=0;
+        for(let col=0;col<9;col++){const a=fr(I,row,col),b=fr(T,row,col);let d=false;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d=true;break;}
+          if(!(need>>col&1)){if(d)o.unplayed++;continue;}n++;if(SH.pl&&shCov(SH.pl,t,row,col))cov++;if(d)diff++;}
+        if(cov===n&&diff===n)o.newRows.push(row);else if(cov===0&&diff===0)o.todayRows.push(row);else o.mixed.push([row,cov,diff,n]);}}return res;})`;
   // ---- flag off
   if(part('a')){const A=await page(b,'');const r=await A.ev(`({on:SH.on,wrapped:!!(SH.base.wdLayers||SH.base.toolOverlay||SH.base.fistOverlay||SH.base.startAnim||SH.base.collide),idx:SH.idx,spr:Object.keys(SH.spr).length})`);
     ok('flag off: the module does nothing (no wrapper, no index)',r.on===false&&!r.wrapped&&!r.idx&&r.spr===0,r);
@@ -269,7 +281,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       for(const t of ['_hoe','_can','_pick','_axe','_rod'])for(let r=12;r<16;r++)tools[t]=(tools[t]|0)+n(P.per[t][r]|0);
       const HER=k=>/^pl_(base|bottom_trousers|hair_bob|outer_apron|shoes_ridingboots|top_blouse)_/.test(k);   // (her costume's own sheets: garments, hair and hats list their own rows)
       const walk=Object.keys(SH.spr).filter(k=>HER(k)&&/_f$/.test(k)&&!/_(hoe|can|pick|axe|rod)_f$/.test(k)&&!/^pl_tool_/.test(k)),tsh=Object.keys(SH.spr).filter(k=>HER(k)&&/_(hoe|can|pick|axe|rod)_f$/.test(k));
-      const pft=Object.keys(SH.spr).filter(k=>/^pl_tool_/.test(k));
+      const pft=Object.keys(SH.spr).filter(k=>/^pl_tool_.*_f$/.test(k));   // (hers: the index lists his too, pl_tool_*_m, which part h measures)
       return {rows,tools,walk:walk.map(k=>[k,JSON.stringify(SH.spr[k].frames)]),tsh:tsh.length,tdraw:tsh.filter(k=>Object.values(SH.spr[k].frames).some(m=>m)).map(k=>k+' '+JSON.stringify(SH.spr[k].frames)),
         pft:pft.map(k=>k+' '+JSON.stringify(SH.spr[k].frames)+' '+SH.spr[k].kind+'/'+SH.spr[k].part+(SH.spr[k].z?' z':''))};})()`);
   {const got={},inst={},mask={};for(const k in WANT)got[k]=inst[k]=0;
@@ -291,14 +303,8 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   r=await A.ev(`Array.from({length:29},(_,r)=>shNeed(r))`);
   {const want=Array.from({length:29},(_,row)=>{const [c]=ROWOF[row].split(' ');const n=CLIPS[c][ROWOF[row].split(' ')[1]][1];return ((1<<n)-1)&~(c==='run'?1:0);});
     ok('complete-row rule: a row\'s frames are the clip table\'s (walk 9, run 1-8, idle 4, thrust 8, slash 6, hurt 6, spellcast 7, sit 4)',JSON.stringify(r)===JSON.stringify(want),{got:r,want});}
-  // no row of any of the six sheets mixes the two styles: a row's played frames are all reset frames (each differing from today's) or all
+  // (ROWS, above) no row of any of the six sheets mixes the two styles: a row's played frames are all reset frames (each differing from today's) or all
   // today's (each pixel for pixel); the frames no clip plays (the run's col 0, a row's cols past its clip) are today's
-  const ROWS=`((w,tools)=>{const res={};for(const t of tools){const T=__sh.today(w,t),I=IMG[SPR['farmer'+t].src],o=res[t||'walk']={newRows:[],todayRows:[],mixed:[],unplayed:0};
-      const fr=(c,row,col)=>c.getContext('2d').getImageData(col*48,row*64,48,64).data;
-      for(let row=0;row<29;row++){const need=shNeed(row);let cov=0,diff=0,n=0;
-        for(let col=0;col<9;col++){const a=fr(I,row,col),b=fr(T,row,col);let d=false;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d=true;break;}
-          if(!(need>>col&1)){if(d)o.unplayed++;continue;}n++;if(SH.pl&&shCov(SH.pl,t,row,col))cov++;if(d)diff++;}
-        if(cov===n&&diff===n)o.newRows.push(row);else if(cov===0&&diff===0)o.todayRows.push(row);else o.mixed.push([row,cov,diff,n]);}}return res;})`;
   r=await A.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
   {const NEW=[0,1,2,3,4,5,6,7,8,9,10,11,16,17,18,19];
     const good=Object.entries(r).every(([k,o])=>{const N=[...NEW,...(TROWS[k]||[])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&o.mixed.length===0&&o.unplayed===0&&o.todayRows.length===29-N.length;});
@@ -325,7 +331,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     w=__sh.her();w.it.dye='tips';__sh.set(w,'f');await __sh.ready();out.dye={plan:!!shPlan(w),diff:whole(w,'f')};
     w=__sh.her();w.pat={top:'plaid'};__sh.set(w,'f');await __sh.ready();out.pattern={plan:!!shPlan(w),diff:whole(w,'f')};return out;})()`);
   ok('whole-look fallback: one layer with no reset sheet (a hair today\'s sheets still draw, the first of the maker\'s list) draws today\'s sheet, whole',!r.oldhair||(!r.longhair.plan&&!r.longhair.pl&&r.longhair.diff===0),r.oldhair?Object.assign({hair:r.oldhair},r.longhair):{skipped:'every hair has a reset sheet'});
-  ok('whole-look fallback: the male body (no reset sheets) in her costume draws today\'s, whole',!r.male.plan&&!r.male.pl&&r.male.diff===0,r.male);
+  ok('whole-look fallback: the male body (no sheet of her costume) in her costume draws today\'s, whole',!r.male.plan&&!r.male.pl&&r.male.diff===0,r.male);
   ok('a second hair colour or a pattern keeps the look today\'s, whole',!r.dye.plan&&r.dye.diff===0&&!r.pattern.plan&&r.pattern.diff===0,{dye:r.dye,pattern:r.pattern});
   // recolouring: another bodice colour changes only the bodice's keyed pixels, never the outline
   await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');})()`);await A.ev('__sh.ready(true)');
@@ -687,11 +693,41 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   ok('flag on: no page errors',A.errs.length===0,A.errs);
   }   // (part c)
   await A.ctx.close();}
+  if(part('h')){
+  // ---- HIM: his own sheets (tools/art2x/reset/him.py writes them; `truth`: its finished frames on one sheet, `cells`: where they lie)
+  {const HP=path.join(__dirname,'reset','him.py'),tf=path.join(require('os').tmpdir(),'him_truth_'+process.pid+'.png'),py=a=>require('child_process').execFileSync('python3',['-I',HP,...a],{encoding:'utf8',maxBuffer:1<<26});
+    py(['truth',tf]);const TH=png(tf);fs.unlinkSync(tf);const TR={},HC=JSON.parse(py(['cells'])),HR=[...new Set(HC.map(c=>c[0]))].sort((a,b)=>a-b);
+    const tr=(row,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((row*64+y)*TH.w+col*48+x)*4;o.push(TH.d[i],TH.d[i+1],TH.d[i+2],TH.d[i+3]);}return o;};
+    const H=await page(b,'?sh=1');await H.ev(HELP);await H.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);
+    let r=await H.ev(`(()=>{saveGame();const sv=readSave().S.look;return {b:S.look.body,his:wdEnc(S.look.w)===wdEnc(shSampleLook('m')),saved:sv.body==='m'&&wdEnc(wdClean(sv.w))===wdEnc(shSampleLook('m'))};})()`);
+    ok('HIM: a new game driven at once is the male body in his own costume, saved so',r.b==='m'&&r.his&&r.saved,r);
+    await H.ev(`__sh.set(shSampleLook('m'),'m')`);const rd=await H.ev('__sh.ready(true)');
+    const fr=await H.ev(`${JSON.stringify(HC.map(c=>[c[0],c[1]]))}.map(([r,c])=>__sh.frame(IMG[SPR.farmer.src],r,c))`);
+    {const bad=[];HC.forEach(([row,col,n],i)=>{const d=cmp(fr[i],tr(row,col));if(d)bad.push([n,d]);});ok(`HIM: each of the ${HC.length} frames his sheets draw, through the game's composer, is the drawn frame (0 px)`,rd&&!bad.length&&HC.length>=52,bad.slice(0,8));}
+    // his swings: every frame of the five tools, four facings, through the game's composer and its swing drawing, is the drawn frame at iron
+    {const sf=path.join(require('os').tmpdir(),'him_swings_'+process.pid+'.png'),SW=JSON.parse(py(['swings',sf])),TS=png(sf);fs.unlinkSync(sf);
+      const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.replace(/^_/,''),f,row,n,k,tip}))),got=await H.ev(`${JSON.stringify(C.map(c=>['farmer'+c.t,c.f,c.k]))}.map(([nm,d,f])=>${SWING}(nm,d,f,false,{grade:'iron',bite:true}))`),bad=[];
+      C.forEach((c,i)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<96;x++){const q=((c.n*64+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
+        const px=got[i].px,d=cmp(px.slice(16*96*4,80*96*4),o),out=px.filter((v,q)=>q%4===3&&v&&(q<16*96*4||q>=80*96*4)).length,tp=JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||out||!tp||!got[i].at)bad.push([c.t+' '+c.f+c.k,d,out,got[i].tip,c.tip]);});
+      for(const c of C)(TR[c.t]=TR[c.t]||new Set()).add(c.row);
+      ok(`HIM: his ${SW.length} swings (${[...new Set(SW.map(q=>q[0]))].join(', ')}, a row a facing) are the drawn frames, the tool in his own hands: ${C.length} frames, 0 px, the tips the drawn ones, nothing outside the cell`,!bad.length&&SW.length===20&&C.length===160,bad.slice(0,8));}
+    r=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
+    ok('HIM: on all six sheets every row is his own in every played frame or today\'s in every frame, none mixed; new: '+HR.map(x=>ROWOF[x]).join(', ')+', and the four rows of each of his tools',
+      Object.entries(r).every(([k,o])=>{const N=[...HR,...(TR[k]||[])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed&&o.todayRows.length===29-N.length;}),r);
+    r=await H.ev(`(()=>{const B=SH.body.m,J=JSON.stringify;return ${JSON.stringify(HC)}.filter(([r,c])=>J(wdAnchor('',r,c))!==J(B.anc[r][c]))})()`);ok('HIM: the anchors of his frames are body_m.json\'s',!r.length,r);
+    await H.ev(`(()=>{const w=shSampleLook('m');w.c.top='#8a3a30';__sh.set(w,'m');})()`);await H.ev('__sh.ready(true)');
+    r=await H.ev(`({px:__sh.frame(IMG[SPR.farmer.src],10,0),top:SH.spr.pl_top_tee_m.keys.top.steps.map(x=>x[0])})`);
+    {const a=tr(10,0);let ch=0,stray=0;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const p=hx(a,i),q=hx(r.px,i);if(p!==q){ch++;if(!r.top.includes(p))stray++;}}ok('HIM: another tee colour changes only the tee\'s keyed pixels',ch>40&&!stray,{changed:ch,stray});}
+    r=await H.ev(`(async()=>{const L=Object.assign({},lookMini(),{w:wdEnc(shSampleLook('m')),body:'m'}),k=lookKey(L);delete CO.sprites[k];let n=null;for(let i=0;i<80;i++){n=await peerSprite(L);if(n&&n!=='pending'&&IMG['mem:'+n]&&SH.pend===null)break;await new Promise(r=>setTimeout(r,100));delete CO.sprites[k];}
+      return Array.from(IMG['mem:'+n].getContext('2d').getImageData(48,2*64,48,64).data);})()`);
+    ok('HIM: a male friend in his look gets his own frames (walk S 1, 0 px)',cmp(r,tr(2,1))===0,cmp(r,tr(2,1)));
+    ok('HIM: no page errors',H.errs.length===0,H.errs);await H.ctx.close();}
+  }   // (part h)
   if(part('d')){
-  // ---- THE DEFAULT LOOK (P1_ROLLOUT §5.6): her sample costume on the female body in a new game's maker; the male body's stays today's
+  // ---- THE DEFAULT LOOK (P1_ROLLOUT §5.6): her sample costume on the female body in a new game's maker, his on the male body
   {const M=await maker(b,'?sh=1');await M.ev(HELP);await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);await M.begin();
-    let r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
-    ok('default look: a new game\'s maker opens on the male body in today\'s default look',r.st.on&&!r.st.edit&&r.st.b==='m'&&r.st.enc===r.def,r.st);
+    let r=await M.ev(`({st:__mk.st(),him:__mk.him(),def:__mk.def()})`);
+    ok('default look: a new game\'s maker opens on the male body in his sample costume',r.st.on&&!r.st.edit&&r.st.b==='m'&&r.st.enc===r.him&&r.him!==r.def,r.st);
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);r=await M.ev(`({st:__mk.st(),her:__mk.her()})`);
     ok('default look: picking Female puts on her sample costume, with no undo step',r.st.b==='f'&&r.st.enc===r.her&&r.st.hist===1&&r.st.undo,r.st);
     // the figure: idle S (its 4 frames, a frame at a time) and walk S (its 9 frames: the row at once), against her locks
@@ -710,10 +746,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     {let worst=0,n=0;const rows=[];for(const d of ['S','N']){const F=await M.ev(`__mk.figT('_axe','${d}',8)`);rows.push(F.row+' '+JSON.stringify(F.pvc));
         for(const c of TCELLS)if(c.t==='_axe'&&c.f===d){worst=Math.max(worst,cmp(F.o[c.col],noBite(c)));n++;}}
       ok('default look: the maker\'s figure working the axe facing S and N draws her drawn swing with no bite (the composed locks without the bite sheet\'s pixels, 16 frames, 0 px; no fists)',worst===0&&n===16&&rows.join()==='14 ["_axe",14],12 ["_axe",12]',{worst,frames:n,rows});}
-    await M.pg.click('#wdRoot [data-bd="m"]');await W(300);r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
-    ok('default look: back on Male, untouched, it is today\'s default again',r.st.b==='m'&&r.st.enc===r.def&&r.st.hist===1,r.st);
+    await M.pg.click('#wdRoot [data-bd="m"]');await W(300);r=await M.ev(`({st:__mk.st(),def:__mk.him()})`);
+    ok('default look: back on Male, untouched, it is his costume again',r.st.b==='m'&&r.st.enc===r.def&&r.st.hist===1,r.st);
     // a look you changed: picking the body leaves it alone
-    r=await M.ev(`(()=>{wduSet('hair','wavy');const a=__mk.st();document.querySelector('#wdRoot [data-bd="f"]').click();const b=__mk.st();wduUndo();document.querySelector('#wdRoot [data-bd="m"]').click();return {a,b,def:__mk.def(),c:__mk.st()};})()`);
+    r=await M.ev(`(()=>{wduSet('hair','wavy');const a=__mk.st();document.querySelector('#wdRoot [data-bd="f"]').click();const b=__mk.st();wduUndo();document.querySelector('#wdRoot [data-bd="m"]').click();return {a,b,def:__mk.him(),c:__mk.st()};})()`);
     ok('default look: a look you changed is never swapped when the body is picked',r.a.enc!==r.def&&r.b.b==='f'&&r.b.enc===r.a.enc&&r.c.enc===r.def,{changed:r.a.enc,afterFemale:r.b.enc,undoneOnMale:r.c.enc===r.def});
     // Drive in her look: the look, the stored look and the save keep it, and the world draws her reset frames
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');await W(1500);
@@ -742,13 +778,21 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   // ---- MEMORY: only the sheets with a frame to compose are fetched and decoded; each is let go once no compose has read it for a while
   {const M=await maker(b,'?sh=1');await M.ev(HELP);await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));
       window.__held=()=>Object.keys(HD.img).filter(k=>k.startsWith('spr/sh/')).length+Object.keys(IMG).filter(k=>k.startsWith('spr/sh/')&&!HD.img[k]).length;return 1;})()`);
-    await M.begin();await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');
+    // (the maker opens on the male body, in his own costume, so his sheets come first: they are let go, all of them, before she is picked, and
+    // from there on the peak and the copies are hers alone. Before he had sheets nothing was decoded ahead of hers)
+    await M.begin();const his=await M.ev(`(async()=>{for(let k=0;k<100&&!(SH.pl&&SH.pl.bd==='m'&&!SH.pend);k++)await new Promise(r=>setTimeout(r,100));const most=__held();for(let k=0;k<150&&(__held()||SH.pend);k++)await new Promise(r=>setTimeout(r,100));
+      const o={most,held:__held(),got:HD.got};HD.peak=HD.got;return o;})()`);
+    ok('memory: the maker opens on him in his own sheets, and each is let go once no compose has read it for a while',his.most>0&&his.held===0&&his.got===0,his);
+    await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');
     const LAY=['pl_base','pl_bottom_trousers','pl_hair_bob','pl_outer_apron','pl_shoes_ridingboots','pl_top_blouse'];
     const WALK=[...LAY.map(n=>n+'_f.png'),...KINDS.flatMap(k=>[...LAY.map(n=>`${n}_${k}_f.png`),...TPARTS(k).map(p=>`pl_tool_${k}_${p}_f.png`)])].sort().join(),NS=6+6*KINDS.length+NPF;
-    const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).sort();
-    let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/^pl_(base|bottom_trousers|hair_bob|outer_apron|shoes_ridingboots|top_blouse)_(hoe|can|pick|axe|rod)_f$/.test(n)).length,copies:SH.tc.size};})()`);
+    const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).filter(n=>!/_m\.png$/.test(n)).sort();   // (his own sheets left out: the new game began in his costume)
+    // (the most they may hold at once, from the index: 6 walking sheets, 6 of 256 rows a tool, and each per-frame sheet by its own cell: the
+    // can's is 64 px wide, so its three sheets are 576 px, not 432)
+    const MOST=4*(6*432*1856+6*KINDS.length*432*256+KINDS.flatMap(k=>TPARTS(k).map(p=>(IDX[`pl_tool_${k}_${p}_f`]||{}).cell||[48,64])).reduce((n,[w,h])=>n+9*w*4*h,0));
+    let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/^pl_(base|bottom_trousers|hair_bob|outer_apron|shoes_ridingboots|top_blouse)_(hoe|can|pick|axe|rod)_f$/.test(n)).length,copies:[...SH.tc.keys()].filter(k=>/_f\\.png$/.test(k)).length};})()`);
     ok(`memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, and for each per-frame tool, ${KINDS.join(' and ')}, its 6 sheets and its per-frame sheets, ${NPF} in all with the axe's bite; none of her ${30-6*KINDS.length} empty tool sheets), the per-frame sheets copied once (${NPF})`,
-      r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=(6*1856+(6*KINDS.length+NPF)*256)*432*4&&r.copies===NPF,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),held:r.held,copies:r.copies});
+      r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=MOST&&r.copies===NPF,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),mostMB:+(MOST/1048576).toFixed(1),held:r.held,copies:r.copies});
     // once no compose has read them for 3 s they are let go; her look still draws, and the HUD face is read back from the installed sheet
     r=await M.ev(`(async()=>{const t0=performance.now();while(performance.now()-t0<15000&&__held())await new Promise(r=>setTimeout(r,200));const ms=Math.round(performance.now()-t0),held=__held(),freed=SH.freed;
       FEAR.faces.clear();FEAR.faceKey=null;const got=HD.got;fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'mem');
