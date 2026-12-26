@@ -219,16 +219,16 @@ def hair(f):
 
 
 # the near eye typed once, the far one is its mirror: both on one row, one size, one lid; an iris a pixel narrower than a girl's
-NEAR = {
-    'neutral': ['....tttttt...', '..tsssssssst.', 'L..SSSSSSSSS.', 'LLLLLLLLLLL..', '.LLLLLLLLLLL.', '..LWdHHddeLL.', '..WWdHHdeeWw.', '..WWdeedeeWw.', '..wwdeffeeww.', '...wwdfgdww..', '....llmml....'],
-    'warm': ['....tttttt...', '..tsssssssst.', 'L..SSSSSSSSS.', 'LLLLLLLLLLL..', '.LLLLLLLLLLL.', '..LWdHHddeLL.', '..WWdHHdeeWw.', '..wwdeffeeww.', '...lldfgdll..', '.....mmmm....', '.............'],
-    'laughing': ['.............', '.............', '....tttttt...', '...LLLLLLL...', '.LLLLLLLLLLL.', 'LLLL.....LLLL', 'LL.........L.', '.............', '....mmmmm....', '.............', '.............'],
-    'worried': ['.......tttt..', '.....tssst...', '......LLLLLL.', 'L..LLLLLLLLL.', 'LLLLwwdddwLL.', '.LWWdHHddeWl.', '..WWdHHdeeWw.', '..WWdeedeeWw.', '..wwdeffeeww.', '...wwdfgdww..', '...lllmmmll..'],
-    'afraid': ['....tttttt...', '...LLLLLLLL..', 'L.LLLLLLLLLL.', '.LWWWdddWWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
-    'cold': ['.............', '..tttttttttt.', '.SSSSSSSSSSS.', 'LLSSSSSSSSSS.', 'LLLLLLLLLLLLL', '..LwwddddwLL.', '..WWdHHddeWw.', '..WWdeedeeWw.', '..wwdeffeeww.', '...wwdfgdww..', '....llmml....'],
+NEAR = {                                                                       # a long narrow eye with a drawn-out corner
+    'neutral': ['.....ttttttt..', '..ttsssssssst.', 'L..SSSSSSSSSS.', 'LLLLLLLLLLLL..', '.LLLLLLLLLLLL.', '..LWWdHHddeLL.', '...WWdHHdeeWw.', '...wWdeffeeWw.', '....wwdfgdww..', '.....llmmml...', '..............'],
+    'warm': ['.....ttttttt..', '..ttsssssssst.', 'L..SSSSSSSSSS.', 'LLLLLLLLLLLL..', '.LLLLLLLLLLLL.', '..LWWdHHddeLL.', '...WWdHHdeeWw.', '...wwdeffeew..', '....lldfgdll..', '......mmmm....', '..............'],
+    'laughing': ['..............', '..............', '.....ttttttt..', 'L...LLLLLLLL..', '.LLLLLLLLLLLL.', '..LLL.....LLLL', '..L.........L.', '..............', '.....mmmmm....', '..............', '..............'],
+    'worried': ['........tttt..', '......tssst...', '.......LLLLLL.', 'L...LLLLLLLLL.', 'LLLLLwwdddwLL.', '..LWWdHHddeWl.', '...WWdHHdeeWw.', '...wWdeffeeWw.', '....wwdfgdww..', '....lllmmmll..', '..............'],
+    'afraid': ['.....tttttt...', '....LLLLLLLL..', 'LL.LLLLLLLLLL.', '..LWWWdddWWWL.', '...WWdHHdeWWw.', '...WWdHHdeWWw.', '...WWdeffeWWw.', '....wWfgfWWw..', '.....llmmml...', '..............', '..............'],
+    'cold': ['..............', '...tttttttttt.', '..SSSSSSSSSSS.', 'LLSSSSSSSSSSS.', 'LLLLLLLLLLLLLL', '...LwwddddwLL.', '...WWdHHdeeWw.', '...wWdeffeeWw.', '....wwdfgdww..', '.....llmmml...', '..............'],
 }
 FACE = dict(
-    iris=('#1c2f60', '#3868ae', '#78b0e2', '#d2ecfc'), brow=('#7a572e', '#a27d47'), eye=dict(S='#d59aa0', s='#c08092', t='#e4b2ac', m='#b8707a'), blush=('#f7c8b4', '#f3b6a6'), cheek=65,
+    iris=('#1c2f60', '#3868ae', '#78b0e2', '#d2ecfc'), brow=('#7a572e', '#a27d47'), eye=dict(S='#d59aa0', s='#c08092', t='#e4b2ac', m='#b8707a'), blush=('#f7c8b4', '#f3b6a6'), cheek=65, x=46,
     mouth=dict(o='#84263e', r='#bd4660', p='#de7a8a', h='#fbc8cc'),
     nose=[(63, 62, '5'), (63, 63, '6'), (62, 66, '3'), (63, 66, '2'), (64, 67, '3'), (65, 66, '2'), (66, 66, '3')],
     lines=[(55, 69, '3'), (54, 70, '3'), (73, 69, '3'), (74, 70, '3')],                                            # her years: one soft fold beside the mouth
