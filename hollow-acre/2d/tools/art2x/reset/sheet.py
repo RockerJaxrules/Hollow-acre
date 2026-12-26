@@ -808,7 +808,7 @@ def lock_png(f, name):
         return os.path.join(L, 'run_%s_r7' % f, 'f_%s.png' % name)
     if name.startswith('slash'):
         return os.path.join(L, 'slash_%s_r%d' % (f, 3 if f in 'EW' else 1), 'f_%s.png' % name)
-    return os.path.join(L, {'E': 'walk_E_r7', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r7'}[f], 'f_%s.png' % name)
+    return os.path.join(L, {'E': 'walk_E_r8', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r8'}[f], 'f_%s.png' % name)
 
 
 def locks(b):

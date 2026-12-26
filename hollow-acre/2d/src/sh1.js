@@ -396,3 +396,32 @@ if(SH.on&&typeof WD!=='undefined'){
     const m=SPR.farmer;return [Math.round(X-m.ax)+((b[0]+b[2]+(P.dir==='S'?1:0))>>1),Math.round(Y-m.ay)+b[3]];};}
   if(typeof plantFx==='function'&&typeof HAND_OWN!=='undefined'){const _pf=plantFx;plantFx=function(X,Y,f){shActOn=shActBox(f);HAND_OWN=!!shActOn;try{return _pf.apply(this,arguments);}finally{shActOn=null;HAND_OWN=false;}};}
 }
+// ---- her feet hold the ground (nobody slides, nobody walks on the spot). The walk's and the run's frames come by the ground she has really
+// covered, not by the clock. SH_GAIT, per body and clip: her pace (paces of 32 px a second); the px of ground one drawn frame carries, facing by
+// facing, for frames 1 to 4 and again 5 to 8 (the run's 3 and 4 push off and fly: they carry more, no foot holds them); the frames she may stop
+// from (both feet down, or the passing one); the passing frames. She steps off from a passing frame, its planted foot is where her standing feet
+// are, and turns on one. Let go in mid-stride she finishes the step, never into a wall; from both feet down she closes them, then stands. Against
+// a wall she stands. Each body has its own px: her side legs are drawn for 4 px of ground a frame, his for 3 (LEGS_E4 and him_w.PX), at the same pace.
+// A body with no table, or a look with no reset plan, keeps today's speeds and today's clock; a row a plan leaves to today's sheets goes by the
+// distance at today's rate (SH_GAIT.today). The camera shortens nothing: a pace is 32 px facing any way. Facing S and N their legs hold 2 px a
+// frame, so those facings carry 3
+const SH_GAIT={f:{walk:{pace:2.6,px:{E:[4,4,4,4],W:[4,4,4,4],S:[3,3,3,3],N:[3,3,3,3]},end:[1,3,5,7],pass:[3,7]},
+  run:{pace:4.8,px:{E:[4,4,5,9],W:[4,4,5,9],S:[3,3,5,9],N:[3,3,5,9]},end:[1,2,5,6],pass:[3,7]}},
+ m:{walk:{pace:2.6,px:{E:[3,3,3,3],W:[3,3,3,3],S:[3,3,3,3],N:[3,3,3,3]},end:[1,3,5,7],pass:[3,7]},
+  run:{pace:4.8,px:{E:[4,4,5,9],W:[4,4,5,9],S:[3,3,5,9],N:[3,3,5,9]},end:[1,2,5,6],pass:[3,7]}},
+ today:c=>(c==='run'?5:3)*PPM/FPS_CLIP[c][2]};
+if(SH.on){const T=SH.step={on:false,n:2,dir:'S',clip:'walk',v:0,fx:0,fz:1,close:0},gait=()=>SH.pl&&SH_GAIT[SH.pl.bd]||null;
+  const show=clip=>{P.clip='walk';P.t=(Math.floor(T.n)+.5)/FPS_CLIP[clip][2];},fr=()=>Math.floor(T.n)%8+1;
+  const near=L=>{const f=Math.floor(T.n);for(const d of [0,1,-1,2,-2,3,-3,4])if(f+d>=0&&L.includes((f+d)%8+1))return f+d;return f;};
+  const go=(px,c,G)=>{const own=shCov(SH.pl,'',(c==='run'?4:0)+'NWSE'.indexOf(T.dir),1);for(let i=0;px>0&&i<9;i++){const q=own?G[c].px[T.dir][Math.floor(T.n)%4]:SH_GAIT.today(c),left=(Math.floor(T.n)+1-T.n)*q;if(px<left){T.n+=px/q;return;}T.n=Math.floor(T.n)+1;px-=left;}};
+  const stand=G=>{T.on=false;T.close=0;T.n=near(G.walk.pass)%8;P.clip='idle';};
+  const _up=update;update=function(dt){const G=gait();PACE.walk=G?G.walk.pace:3;PACE.run=G?G.run.pace:5;const x=P.x,z=P.z,r=_up.apply(this,arguments);if(!G)return r;
+    const gone=(x,z)=>Math.max(Math.abs(P.x-x),Math.abs(P.z-z))*PPM,px=gone(x,z);
+    if(P.anim||P.sit||S.mode!=='play'||px>PPM){T.on=false;T.close=0;return r;}   // (working, seated, a story's own steps, or put somewhere else through a door)
+    if(P.clip==='walk'&&px>.02){const c=P.spd>3.6?'run':'walk',was=T.on&&!T.close;
+      if(!was||T.dir!==P.dir)T.n=near(G[c].pass);T.dir=P.dir;if(was)go(px,c,G);T.on=true;T.close=0;T.clip=c;T.v=px/PPM/dt;T.fx=P.fx;T.fz=P.fz;show(c);return r;}
+    const wall=P.clip==='walk';if(!T.on){if(wall)P.clip='idle';return r;}
+    if(!T.close&&!wall&&!G[T.clip].end.includes(fr())){const x=P.x,z=P.z,m=Math.max(Math.abs(T.fx),Math.abs(T.fz))||1;P.x+=T.fx/m*T.v*dt;P.z+=T.fz/m*T.v*dt;collide(P,.3);
+      const e=gone(x,z);if(e>.02){go(e,T.clip,G);if(T.clip==='run')P.spd=G.run.pace;show(T.clip);return r;}}
+    if(!T.close){if(T.clip==='walk'&&G.walk.pass.includes(fr())){stand(G);return r;}T.close=.07;T.n=near(G.walk.pass);T.clip='walk';}
+    T.close-=dt;if(T.close<=0)stand(G);else show('walk');return r;};}

@@ -114,6 +114,12 @@ def idle_E(b):
         [layer(own(m, 'ARM_EN_REST'), *getattr(m, 'ARM_EN_REST_AT', (17, 38))), P(m.HEAD_E)] + hat(m, 'E')
 
 
+def walk_legs(m, f, k):
+    """her legs side on: the longer stride's (LEGS_<f>4, 25 columns from x 12) where the body has one"""
+    long = getattr(m, 'LEGS_%s4' % f, None)
+    return layer(long[k], 12, 48) if long else layer(own(m, 'LEGS_' + f)[k], 14, 48)
+
+
 def walk_E(b, k):
     m = BODIES[b]
     dy = G.BOB[k]
@@ -127,7 +133,7 @@ def walk_E(b, k):
     # round 17 (measured: Sun Haven's far arm never shows behind the body side on; at most its hand peeks in front of the
     # chest a step darker): the far arm is pasted only on its forward swing; swung back it stays hidden behind the torso
     farm = [] if far.startswith('back') else [layer(ef[far], efx[far], 38 + dy)]
-    return farm + [layer(own(m, 'LEGS_E')[k], 14, 48), layer(tr, tx, ty + dy)] + \
+    return farm + [walk_legs(m, 'E', k), layer(tr, tx, ty + dy)] + \
         apron + [layer(en[near], enx[near], 38 + dy), layer(hrows, hx, hy + dy)] + hat(m, 'E', 0, dy, HEM_LAG_E[k])
 
 
@@ -217,7 +223,7 @@ def walk_W(b, k):
     hx, hy, hrows = head_walk(m, 'W', k)
     apron = extra(m, 'W', 0, dy) + extra(m, 'W_PANEL', -APRON_LAG_E[k], dy)
     farm = [] if far.startswith('back') else [layer(wf[far][2], wf[far][0], wf[far][1] + dy)]
-    return farm + [layer(m.LEGS_W[k], 14, 48), layer(tr, tx, ty + dy)] + apron + \
+    return farm + [walk_legs(m, 'W', k), layer(tr, tx, ty + dy)] + apron + \
         [layer(wn[near][2], wn[near][0], wn[near][1] + dy), layer(hrows, hx, hy + dy)]
 
 

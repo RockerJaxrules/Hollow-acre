@@ -163,7 +163,7 @@ def her(clip):
     return {f: [C.render(C.compose(fr['%s_%s_%d' % (clip, f, k)]), C.PAL['f']) for k in range(1, 9)] for f in 'NWSE'}
 
 
-HER_PX = {'walk': {'E': 3, 'W': 3, 'S': 2, 'N': 2}, 'run': {'E': 4, 'W': 4, 'S': 3, 'N': 3}}
+HER_PX = {'walk': {'E': 4, 'W': 4, 'S': 2, 'N': 2}, 'run': {'E': 4, 'W': 4, 'S': 3, 'N': 3}}
 
 
 def cells(path, row, cols, fw=48, fh=64):

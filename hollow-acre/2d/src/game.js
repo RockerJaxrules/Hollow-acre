@@ -299,6 +299,7 @@ const dayScale=[220,261.6,293.7,329.6,392,440,523.3];
 const nightMel=[329.6,392,440,392,329.6,293.7,329.6,0,329.6,392,440,493.9,440,392,329.6,0,261.6,293.7,329.6,293.7,261.6,246.9,220,0];
 function lightning(){flashT=1;const n=2+Math.floor(rand()*3);ghosts=[];if(!S.bound)for(let i=0;i<n;i++){const a=rand()*Math.PI*2,d=5+rand()*5;ghosts.push({x:P.x+Math.cos(a)*d,z:P.z+Math.sin(a)*d*.7,t:.35});}
   setTimeout(()=>SFX.thunder(),300+rand()*900);}
+const PACE={walk:3,run:5};   // how fast you go, in paces (32 px) a second; behind ?sh=1 it is what her drawn stride carries (sh1.js, SH_GAIT)
 function update(dt){slamUpdate(dt);mindUpdate(dt);lifeUpdate(dt);
   const rate=clockRate();S.hour+=dt*rate;
   if(!S.dusk&&S.hour>=18){S.dusk=true;toast('The sun is going down. Your lantern is lit.',2.6);}
@@ -314,11 +315,11 @@ function update(dt){slamUpdate(dt);mindUpdate(dt);lifeUpdate(dt);
   let mx=joy.x,mz=joy.y;const kb=!!(keys.KeyW||keys.ArrowUp||keys.KeyS||keys.ArrowDown||keys.KeyA||keys.ArrowLeft||keys.KeyD||keys.ArrowRight);if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
   [mx,mz]=mindInput(mx,mz);
   let mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;mag=1;}
-  const corn=inCorn(P.x,P.z);const shift=!!(keys.ShiftLeft||keys.ShiftRight);const moving=mag>.15&&!P.anim,run=(kb||(typeof GP!=='undefined'&&GP.stick))?shift:(mag>.85||shift);const spd=moving?(run?5:3)*mag*(corn?.7:1)*(S.energy>0?1:.6):0;
+  const corn=inCorn(P.x,P.z);const shift=!!(keys.ShiftLeft||keys.ShiftRight);const moving=mag>.15&&!P.anim,run=(kb||(typeof GP!=='undefined'&&GP.stick))?shift:(mag>.85||shift);const spd=moving?(run?PACE.run:PACE.walk)*mag*(corn?.7:1)*(S.energy>0?1:.6):0;
   lastDir=P.dir;
   // a short walk the game takes for you before an action that needs you closer (setting a sprinkler down); any input cancels it
   let auto=false;if(P.walkTo&&!P.anim){const w=P.walkTo;if(mag>.15)P.walkTo=null;else{const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz);w.t=(w.t||0)+dt;
-    if(d<.04||w.t>1.6){P.walkTo=null;w.then&&w.then();}else{const st=Math.min(3*dt,d);P.fx=dx/d;P.fz=dz/d;P.dir=dirOf(dx,dz);P.x+=P.fx*st;P.z+=P.fz*st;collide(P,.3);auto=true;}}}
+    if(d<.04||w.t>1.6){P.walkTo=null;w.then&&w.then();}else{const st=Math.min(PACE.walk*dt,d);P.fx=dx/d;P.fz=dz/d;P.dir=dirOf(dx,dz);P.x+=P.fx*st;P.z+=P.fz*st;collide(P,.3);auto=true;}}}
   if(moving){P.fx=mx/mag;P.fz=mz/mag;P.dir=dirOf(mx,mz);P.x+=P.fx*spd*dt;P.z+=P.fz*spd*dt;collide(P,.3);if(fish.state!=='off')fish.state='off';}
   P.spd=spd;
   if(P.anim){const a=P.anim;a.t+=dt;P.clip=a.clip;if(a.step){const e=actStepE(a.step,a.t/a.dur),de=e-(a._se||0);a._se=e;P.x+=a.step.dx*de;P.z+=a.step.dz*de;collide(P,.3);}if(!a.fired&&a.t>a.dur*(a.fireAt||.55)){a.fired=true;a.fire&&a.fire();}if(a.t>=a.dur)P.anim=null;}

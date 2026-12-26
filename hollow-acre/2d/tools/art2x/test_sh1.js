@@ -205,6 +205,17 @@ const MK=`window.__mk=window.__mk||{
     const nm='farmer'+tool,m=SPR[nm],out=[];SH.pv=true;try{for(let fr=0;fr<n;fr++){const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
       toolOverlay(g,nm,dir,fr,0,0,'back');g.drawImage(WDU.pvc,fr*48,0,48,64,0,0,48,64);toolOverlay(g,nm,dir,fr,0,0,'front');const T=m.tool&&m.tool[dir]&&m.tool[dir][fr];if(T&&!T[4])g.drawImage(WDU.pvf,fr*48,0,48,64,0,0,48,64);
       out.push(Array.from(g.getImageData(0,0,48,64).data));}}finally{SH.pv=false;}return {row:WDU.pvRow,pvc:SH.pvc&&[SH.pvc.t,SH.pvc.row],o:out};}};1`;
+// her steps on open ground: a key held for so many ticks (let go on frame `rel`, or a round wall `wall` m ahead; hz: finer ticks), every tick's frame and ground
+const GAIT=(key,shift,ticks,rel,wall,hz=60)=>`(()=>{const free=(x,z)=>{const p={x,z};collide(p,.4);return Math.abs(p.x-x)+Math.abs(p.z-z)<1e-6;};   // (the game's own collide)
+  const dx={KeyD:1,KeyA:-1}['${key}']|0,dz={KeyS:1,KeyW:-1}['${key}']|0,run=${shift?1:0},far=${ticks}/${hz}*5+1;let at=window.__gaitAt&&window.__gaitAt['${key}'+run]||null;
+  for(let r=3;r<34&&!at;r+=.5)for(let a=0;a<6.28&&!at;a+=.15){const x=Math.cos(a)*r,z=Math.sin(a)*r-4;let k=0;while(k<=far&&free(x+dx*k,z+dz*k)&&(typeof inCorn!=='function'||!inCorn(x+dx*k,z+dz*k)))k+=.2;if(k>far)at=[x,z];}
+  if(!at)return null;(window.__gaitAt=window.__gaitAt||{})['${key}'+run]=at;const K=Object.assign({},keys);for(const k in keys)keys[k]=false;S.energy=100;P.anim=null;P.walkTo=null;P.x=at[0];P.z=at[1];for(let i=0;i<20;i++)update(1/60);P.x=at[0];P.z=at[1];
+  const c=${wall||0}?{x:at[0]+dx*${wall||0},z:at[1]+dz*${wall||0},r:.3}:null;if(c)circles.push(c);const log=[],one=()=>{const x=P.x,z=P.z;update(1/${hz});const clip=P.clip==='walk'?(P.spd>3.6?'run':'walk'):P.clip;
+    return {clip,f:clip==='idle'?0:frameOf('farmer',clip,P.t),px:Math.max(Math.abs(P.x-x),Math.abs(P.z-z))*PPM};};
+  keys['${key}']=true;if(run)keys.ShiftLeft=true;let stop=null,still=0,end=null;const n0=${rel||0}?26:1e9;for(let i=0;i<${ticks};i++){const e=end=one();if(e.clip!=='idle')log.push(e);still=e.px<.02&&e.clip==='idle'?still+1:0;if(i>=n0&&e.f===${rel||0})break;}
+  if(${rel||0}){for(const k in keys)keys[k]=false;let last=end.f,t=0,e=end;const shut=()=>typeof SH.step==='object'&&SH.step.close>0;while(t<40){e=one();t++;if(e.clip==='idle')break;if(!shut())last=e.f;}stop={last,ticks:t,idle:e.clip==='idle'};}
+  for(const k in keys)keys[k]=false;Object.assign(keys,K);if(c)circles.splice(circles.indexOf(c),1);const g=Math.hypot(P.x-at[0],P.z-at[1]);
+  return {step:!!SH.step,log,stop,still,end,gone:g,v:log.slice(5,-5).reduce((a,e)=>a+e.px,0)/PPM/(Math.max(1,log.length-10)/${hz}),table:typeof SH_GAIT==='object'&&SH.pl?SH_GAIT[SH.pl.bd]:null};})()`;
 const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=(y*432+col*48+x)*4;o.push(px[i],px[i+1],px[i+2],px[i+3]);}return o;};
 (async()=>{const b=await chromium.launch();
   // ---- flag off
@@ -218,6 +229,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       for(let k=0;k<80&&!P.anim;k++)await sl(20);const r={dir:P.dir,colD:+Math.hypot(P.x-o.col.x,P.z-o.col.z).toFixed(3),want:o.col.r+.34,px:Math.round(o.z*PPM)-Math.round(P.z*PPM)};for(let k=0;k<60&&P.anim;k++)await sl(20);
       o.hide=true;const k=circles.indexOf(o.col);if(k>=0)circles.splice(k,1);return r;})()`);
     ok('flag off: the chop at a stump from the north stops her where today\'s game does (0.34 m outside its circle, game.js), facing S',!!c&&c.dir==='S'&&Math.abs(c.colD-c.want)<.05,c);
+    const g=await A.ev(GAIT('KeyD',0,60));ok('flag off: today\'s pace (3 a second) and today\'s clock for the steps',!!g&&!g.step&&Math.abs(g.gone-3)<.12&&g.log.length>4&&new Set(g.log.map(e=>e.clip)).size===1,g&&{step:g.step,gone:g.gone});
     ok('flag off: nothing asked of spr/sh, even for her look',A.reqs.length===0,A.reqs);ok('flag off: no page errors',A.errs.length===0,A.errs);await A.ctx.close();}
   // ---- flag on
   if([...'aebfgc'].some(part)){const A=await page(b,'?sh=1');await A.ev(HELP);
@@ -226,6 +238,24 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   await A.ev(`__sh.set(__sh.her(),'f');1`);const rd=await A.ev('__sh.ready(true)');
   r=await A.ev(`({pl:!!SH.pl,bd:SH.pl&&SH.pl.bd,layers:wdLayers(S.look.w,'').map(l=>l.name)})`);ok('her look on the female body takes the reset path',rd&&r.pl&&r.bd==='f',r);
   if(part('a')){
+  // HER FEET HOLD THE GROUND (SH_GAIT; feet_track.py measures the drawn foot, HOLD is the px it goes a frame while it stands): the ground each drawn
+  // frame carries in the running game, the first frame out of standing, a turn, a wall, and letting go on every frame
+  for(const bd of ['f','m']){const HOLD={walk:{E:bd==='f'?4:3,W:bd==='f'?4:3,S:2,N:2},run:{E:4,W:4,S:3,N:3}},who=bd==='f'?'her':'his',they=bd==='f'?'she':'he';
+    if(bd==='m'){if(!await A.ev(`!!shSampleLook('m')`)){console.log('  (his sheets are not installed: his steps are not measured)');break;}
+      await A.ev(`__sh.set(shSampleLook('m'),'m');1`);ok('his look takes the reset path for the steps',await A.ev('__sh.ready(true)')&&await A.ev(`!!SH.pl&&SH.pl.bd==='m'`),{});}
+    const KEY={E:'KeyD',W:'KeyA',S:'KeyS',N:'KeyW'},out={},bad=[];
+    for(const c of ['walk','run'])for(const d of 'EWSN'){const g=await A.ev(GAIT(KEY[d],c==='run',600,0,0,240));if(!g){bad.push(c+d+' no open ground');continue;}
+      const L=g.log.filter(e=>e.clip===c),runs=[];L.forEach(e=>{const q=runs[runs.length-1];if(q&&q.f===e.f)q.px+=e.px;else runs.push({f:e.f,px:e.px});});const mid=runs.slice(1,-1),m4=[0,1,2,3].map(k=>{const q=mid.filter(e=>(e.f-1)%4===k);return q.reduce((a,e)=>a+e.px,0)/q.length;});
+      const T=g.table[c],slip=Math.max(...[0,1].map(k=>Math.abs(m4[k]-HOLD[c][d])));out[c+d]={pace:+(g.v).toFixed(2),px:m4.map(v=>+v.toFixed(1)),first:runs[0].f,slip:+slip.toFixed(1)};
+      if(Math.abs(g.v-T.pace)>.05||m4.some((v,k)=>Math.abs(v-T.px[d][k])>.6)||!T.pass.includes(runs[0].f)||slip>=('EW'.includes(d)?1:1.6)||mid.some((e,i)=>i&&e.f!==mid[i-1].f%8+1))bad.push(c+d);}
+    console.log('  '+who+' feet and the ground, px a drawn frame: '+JSON.stringify(out));
+    ok(who+' feet hold the ground in all four facings: the frames come by the distance, in order, from a passing frame; facing E and W the planted foot stays within 1 px a frame of its ground, walk and run (S and N: within 1.6)',bad.length===0&&Object.keys(out).length===8,{bad,out});
+    const stops=[];for(const c of ['walk','run'])for(let k=1;k<=8;k++){const g=await A.ev(GAIT('KeyD',c==='run',90,k));stops.push(g&&g.stop?{c,k,last:g.stop.last,ticks:g.stop.ticks,idle:g.stop.idle,end:g.table[c].end.includes(g.stop.last)}:{c,k});}
+    ok('letting go on any frame: '+they+' finishes the step to a frame with both feet down or the passing one, closes them and stands (a quarter of a second at the most)',stops.every(q=>q.idle&&q.end&&q.ticks<=15),stops.filter(q=>!(q.idle&&q.end&&q.ticks<=15)));
+    const w=await A.ev(GAIT('KeyD',0,150,0,1.2));ok('against a wall '+they+' stands and never walks on the spot',!!w&&w.log.length>5&&w.end.clip==='idle'&&w.still>30,w&&{end:w.end,still:w.still});
+    {const g=await A.ev(`(()=>{const q=SH.pl.per[''],k=q[3];q[3]=0;try{return ${GAIT('KeyD',0,600,0,0,240)};}finally{q[3]=k;}})()`),n=g&&g.log.filter((e,i)=>i&&e.f!==g.log[i-1].f).length,px=g&&g.log.reduce((a,e)=>a+e.px,0)/n;
+      ok('a row the plan leaves to today\'s sheets goes by the distance at today\'s rate (5.6 px a frame)',!!g&&Math.abs(px-96/17)<.5,{px});}
+    await A.ev(`__sh.set(__sh.her(),'f');1`);await A.ev('__sh.ready(true)');}
   // THE LOCK CHECK: every installed cell on the walking sheet and the five tool sheets (a held cell against its frame 0's lock)
   const tools=['','_hoe','_can','_pick','_axe','_rod'],per={},bad=[];let worst=0;
   for(const t of tools)for(const [nm,row,col,tr,fn] of CELLS){const fr=await A.ev(`__sh.frame(IMG[SPR['farmer${t}'].src],${row},${col})`);const d=cmp(fr,tr.d);worst=Math.max(worst,d);
