@@ -210,13 +210,13 @@ HEAD_E = (6, 16, """
 .........o334443333333333o.....
 .........o3333333333334433o....
 .........o3333333332334333o....
-.........o333334433233CCCC3o...
+.........o33333443323333333o...
 .........o333343233333ooo33o...
 .........o333342233333wgi33o...
 .........o333343233333wij333o..
 ..........o333343333333jj332o..
 ..........o3333333333333333o...
-...........o33333322233333po...
+...........o33333333233333po...
 ............oo3332233333333o...
 ..............oo3322333333o....
 ...............o333222oooo.....
@@ -224,65 +224,69 @@ HEAD_E = (6, 16, """
 ...............o333322o........
 """)
 
-# his body in profile: a flat chest a little deeper than his waist, a straight back, the legs together
-BODY_E = (18, 37, """
-.ooooooooooooo..
-.o443333333322o.
-.o433333333322o.
-.o433333333332o.
-.o433333333322o.
-.o43333333332o..
-..o4333333322o..
-..o4333333322o..
-..o4333333322o..
-..o8888888877o..
-..o6666666655o..
-..o6666666655o..
-..o6666666655o..
-...o44333322o...
-...o44333322o...
-...o44333322o...
-...o44333322o...
-...o43433322o...
-...o4333322o....
-...o4333322o....
-...o4333322o....
-...o4333322o....
-...o43333222o...
-...o333332222o..
-...ooooooooooo..
+# his body in profile: a chest that comes forward, a hollow at the small of his back, a seat, a flat stomach; the near leg
+# under him
+BODY_E = (17, 37, """
+..oooooooooooooo..
+.o44333333333322o.
+.o43333333333332o.
+.o433333333333332o
+.o433333333333322o
+.o43333333333322o.
+..o433333333322o..
+...o43333333322o..
+...o43333333322o..
+..o888888888877o..
+.o6666666666655o..
+.o6666666666655o..
+..o666666666655o..
+....o44333322o....
+....o44333322o....
+....o44333322o....
+....o44333322o....
+....o43433322o....
+....o4333322o.....
+....o4333322o.....
+....o4333322o.....
+....o4333322o.....
+....o43333222o....
+....o333332222o...
+....ooooooooooo...
 """)
 
-# his near arm: bent a little at the elbow, the forearm forward, the hand in his pocket
+# his near arm: hanging, the elbow bent a little, the forearm a pixel forward, the hand at his thigh
 FRONT_E = [
-    (21, 38, """
-o443o....
-o443o....
-o443o....
-o443o....
-o432o....
-o4332o...
-.o3322o..
-..o3322o.
-...o332o.
-....ooo..
+    (22, 38, """
+o443o.
+o443o.
+o443o.
+o443o.
+o432o.
+o432o.
+o4332o
+.o432o
+.o432o
+.o432o
+.o433o
+.o332o
+..ooo.
 """),
 ]
 
-TEE_E = (18, 37, """
-.ooooooooooooo..
-.oUUUTTTTTTRRRo.
-.oUUTTTTTTTRRRo.
-.oUUTTTTTTTRRQo.
-.oUTTTTTTTRRRQo.
-.oUTTTTTTRRRQo..
-..oTTTTTTRRRQo..
-..oTTTTTRRRRQo..
-..oTTTTRRRRQQo..
-..oooooooooooo..
+TEE_E = (17, 37, """
+..oooooooooooooo..
+.oUUUTTTTTTTRRRRo.
+.oUUTTTTTTTTRRRQo.
+.oUUTTTTTTTTTRRRQo
+.oUTTTTTTTTTRRRRQo
+.oUTTTTTTTTRRRRQo.
+..oTTTTTTTRRRRQo..
+...oTTTTTTRRRQQo..
+...oTTTTRRRRRQQo..
+..oooooooooooooo..
 """)
 TEE_FRONT_E = [
-    (21, 38, """
+    (22, 38, """
 oUUTo
 oUTTo
 oTTRo
@@ -291,51 +295,58 @@ ooooo
 """),
 ]
 
-TROUSERS_E = (19, 46, """
-.oHHHHHHHGGGo
-.oNMMMMMHHHGo
-.oNMMMMMHHHGo
-.oNMMMMMHHHGo
-oHGoNMMMMHHo.
-oHGoNMMMMHHo.
-oHGoNMMMMHHo.
-oHGoNMMMMHHo.
-oHGoNMMMMHHo.
-oHGoNMMMMHHo.
-oHGoNMMMMHHo.
+# his trousers in profile: the seat, the near leg under him, the far leg half a step behind it
+TROUSERS_E = (18, 46, """
+.oHHHHHHHHHGGGo
+oNMMMMMMMHHHHGo
+oNMMMMMMMHHHHGo
+.oNMMMMMMHHHHGo
+oHGoNMMMMMHHGo.
+oHGoNMMMMMHHGo.
+oHGoNMMMMMHHGo.
+oHGoNMMMMMHHGo.
+oHGoNMMMMMHHGo.
+oHGoNMMMMHHGo..
+oHGoNMMMMHHGo..
 """)
 
-# his boots in profile: the near one under him, the far one half a step behind it
-BOOTS_E = (17, 57, """
-..oXWoZYYXXXWo..
-..oXWoZYYXXXWo..
-.oXXWoZZYYXXXWo.
-.oXXWoZYYYXXXWWo
-.ooooooooooooooo
+BOOTS_E = (16, 57, """
+..oXWoZYYXXXWo...
+..oXWoZYYXXXWo...
+.oXXWoZZYYXXXWo..
+.oXXWoZYYYXXXWWo.
+.ooooooooooooooo.
 """)
 
-# his short hair in profile: the tufts on the crown, the top swept forward over his forehead, short at the back down to
-# the nape, his ear clear, a short sideburn in front of it
-SHORT_E = (11, 14, """
-.........oo..ooo........
-.......ooEEooFFEooo.....
-.....ooEFFFFFFFEEDDoo...
-...ooEEFFFFEEEEEEDDCoo..
-..oDEEFFEEEEEEEEDDDCCo..
-..oDEEEEEEDDEEEEDDDCCBo.
-.oCDEEEEDDCCDEEDDDCCCBo.
-.oCDDEEDDCCCDDDDCCCBBAo.
-.oCDDDDDCCCDDCCCCBoooo..
-.oCDDDDCCCCCCBBooo......
-.oCDDDCCCCCBBoo.........
-.oCDDCCCCCBBo...........
-.oCDCCCCBBBBo...........
-.oCDCCCBo..oBo..........
-.oCCCCBo...oo...........
-..oCCCBo................
-..oCCBo.................
-...oCBo.................
-....oo..................
+# TOUSLED in profile: the three strands out of the crown, the light band from the crown's front into the fringe, the two
+# locks of the fringe falling over his forehead to pointed ends, his right side over the top of his ear with a short lock
+# in front of it, the nape in two points and a strand out behind
+TOUSLED_E = (10, 12, """
+..............o...........
+........oo...oFo..........
+......ooEEoooFFEoooo......
+....ooDEEEFFFFFFEEEDoo....
+...oDEEFFFFEEEEFFEEDDCoo..
+..oDEEFFEEEEDDEEFFEEDDCo..
+..oDEEEEEEDDCDEEEFFEEDDCo.
+.oCDEEEEDDCCDDEEEEEEDDCCo.
+.oCDDEEDDCCCDDDEEEEDDDCCBo
+.oCDDDDDCCCDDDDDEEDDDCCBBo
+.oCDDDDCCCCDDDDCCDDDCBCCBo
+.oCDDDCCCCCDDDCCCCDCooCBo.
+.oCDDCCCCCCDDCCCBoCo.oCo..
+.oCDCCCCCCDCCBBoo.o...o...
+.oCDCCCCCCCBBBo...........
+.oCDCCCCBo..oBo...........
+.oCCCCCBo....o............
+.oCCCCBo..................
+oDCCCBo...................
+oCoCCBo...................
+.o.oCBo...................
+....oo....................
+""")
+BROWS_E = (28, 26, """
+CCCC
 """)
 
 # ==================================================================================================================
@@ -451,50 +462,54 @@ TEE_FRONT_N = [
 """),
 ]
 
-TROUSERS_N = (17, 46, """
-oHHHHHHHHHHGGGo
-oNMMMMMMHHHHHGo
-oNMMMMMMHHHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMHHoNMHHHGo
-oNMMMHo.oNMHHGo
-oNMMMHo.oNMHHGo
+TROUSERS_N = (16, 46, """
+.oHHHHHHHHHHGGGo
+.oNMMMMMMHHHHHGo
+.oNMMMMMMHHHHHGo
+.oNMMMMHoNMHHHGo
+.oNMMMMHoNMHHHGo
+.oNMMMMHoNMHHHGo
+.oNMMMMHoNMHHHGo
+.oNMMMMHoNMHHHGo
+oNMMMMHo.oNMHHGo
+oNMMMMHo.oNMHHGo
+oNMMMMHo.oNMHHGo
 """)
 
-BOOTS_N = (16, 57, """
-.oZYYXXo.oZYXXWo.
-.oZYYXXo.oZYXXWo.
-.oZYYXXo.oZYXXWo.
-.oZYXXXo.oYYXWWo.
-.ooooooo.ooooooo.
+BOOTS_N = (15, 57, """
+.oZYYYXXo.oZYXXWo.
+.oZYYYXXo.oZYXXWo.
+.oZYYYXXo.oZYXXWo.
+oZZYYXXXo.oYYXWWo.
+ooooooooo.ooooooo.
 """)
 
-# his short hair from behind: the tufts, the crown lit on the left, short to the nape, his ears clear
-SHORT_N = (10, 14, """
-..........oo..ooo...........
-........ooEEooFFEoo.........
-.....oooEFFFFFFFEEDooo......
-...ooEEFFFFEEEEFEEDDCoo.....
-..oDEFFFEEEEEEEEEDDDDCCo....
-.oDEEFFEEEEDDEEEEDDDCCCBo...
-.oDEEEEEEDDCDEEEDDDCCCCBo...
-.oCDEEEEDDCCDDEDDDCCCCBBo...
-.oCDDEEDDCCDDDDDCCCCCBBBo...
-.oCDDDDDCCDDDDCCCCCCBBBAo...
-.oCDDDDCCCDDCCCCCCBBBBBAo...
-.oCDDDCCCCCCCCCCBBBBBBAAo...
-.oCCDCCCCCCCCBBBBBBBBAAAo...
-....oCCCCCCCBBBBBBBAAAo.....
-....oCCCCCCBBBBBBBAAAAo.....
-....oCCCCCBBBBBBBAAAAAo.....
-.....oCCCCBBBBBBAAAAAo......
+# TOUSLED from behind: the three strands out of the crown, the light band across the upper back of his head, his right
+# side (the right of the picture) over the top of his ear and out in a flick under it, a strand out at his left temple,
+# the nape in three points
+TOUSLED_N = (10, 13, """
+...........o................
+..........oFo..oo...........
+......ooooFFEooEEoo.........
+.....ooEFFFFEFFEEDDoo.......
+...ooDEFFFFEEFFEEEDDCoo.....
+...oDEEFFFEEEEEEEEDDDCCo....
+..oDEEFFEEEEDDEEEEDDDCCCo...
+.oDEEEEEEEDDCDEEEDDDCCCCBo..
+oDCDEEEEDDCCDDEDDDCCCCBBBo..
+.oCDDEEDDCCDDDDDCCCCCBBBBo..
+.oCDDDDDCCDDDDCCCCCCBBBBAo..
+.oCDDDDCCCDDCCCCCCBBBBBBAo..
+.oCDDDCCCCCCCCCCBBBBBBBAAo..
+.oCCDCCCCCCCCBBBBBBBBAAAAo..
+....oCCCCCCCCBBBBBBBBAAAAAo.
+....oCCCCCCBBBBBBBAAAAooBAAo
+....oCCCCCBBBBBBBAAAAAo.oAAo
+.....oCCCCBBBBBBAAAAAo...oo.
 ......oCCBBBBBAAAAAAo.......
-.......ooBBBAAAAAAoo........
-.........ooooooooo..........
+.......oCBooBBAooAAo........
+........oo..oBo..oo.........
+.............o..............
 """)
 
 # ==================================================================================================================
@@ -646,8 +661,8 @@ ITEMS = {
 }
 ITEM_FRONT = {'tee': {'S': TEE_FRONT_S, 'E': TEE_FRONT_E, 'N': TEE_FRONT_N, 'W': TEE_FRONT_W}}
 ITEM_Z = {'trousers': 30, 'boots': 20, 'tee': 40}
-HAIR = {'tousled': {'S': TOUSLED_S, 'E': SHORT_E, 'N': SHORT_N, 'W': SHORT_W}}
-BROWS = {'S': BROWS_S}
+HAIR = {'tousled': {'S': TOUSLED_S, 'E': TOUSLED_E, 'N': TOUSLED_N, 'W': SHORT_W}}
+BROWS = {'S': BROWS_S, 'E': BROWS_E}
 
 # his first colours (the wardrobe recolours every slot; these are only what the pictures show)
 PAL = {
