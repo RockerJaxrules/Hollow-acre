@@ -124,6 +124,10 @@ SWOOSH_S4 = [(-6, 23, 'q'), (-6, 24, 'q'), (-6, 25, 'q'), (-5, 26, 'q'), (-5, 27
              (-4, 30, 'p'), (-3, 31, 'p'), (-2, 32, 'p'), (-1, 33, 'p')]
 
 
+SWOOSH_N4 = [(52, 17, 'q'), (52, 18, 'q'), (52, 19, 'q'), (52, 20, 'q'), (51, 21, 'q'), (51, 22, 'p'), (51, 23, 'p'),
+             (50, 24, 'p'), (50, 25, 'p'), (49, 26, 'p'), (48, 27, 'p')]
+
+
 def paint(canvas, px):
     order = {'o': 0}
     for x, y, ch in sorted(px, key=lambda p: order.get(p[2], 1)):
@@ -175,24 +179,15 @@ o322oUTTRoo...........oTTRo.
 .........o32o1111o.....
 ..........ooooooo......"""),
 }
-# seen from behind, the reach: the plate ACROSS the haft's far end, hanging back toward the camera, the gooseneck's arch over
-# the middle of its top edge, the haft toward the camera from under it
-PLATE_NF = """
-....oooo...
-...ossso...
-.oooosooooo
-olllllllmbo
-olmmmmmmmbo
-olmmmmmmbbo
-oeeeeeeeeeo
-.ooooooooo."""
-# raised, from behind: the blade points away, so the plate is a thin bar across the haft's top, the neck under its middle
-TOP_NF = """
-.ooooooooo.
-olllllllmbo
-oeeeeeeeeeo
-.ooossoooo.
-...ohMo...."""
+# FACING N, the first pass after round 2's verdict (4-6 read as a mallet at head height; 2-3 an upright T; one-armed; the path
+# one column). Raised (2, 3): S's bars mirrored, square to a haft that tilts out to her right. Coming down and in the ground
+# (4-6): the plate's back, edge down, no nub above it (PLATE_F), low beside her waist, the haft tilting up and out to it from
+# her hip
+def _mirror(text):
+    return '\n' + '\n'.join(r[::-1] for r in text.strip('\n').split('\n'))
+
+
+BAR_N2, BAR_N3 = _mirror(BAR_S2), _mirror(BAR_S3)
 # the blade IN the ground (5 and 6): its cutting edge is under the soil, so the plate's lowest row and the outline under it
 # give way to a lip of turned soil a pixel wider than the plate on each side (c lit, d dark, over the outline as its shade)
 LIP = """
@@ -234,18 +229,30 @@ oTRRQo.ooo..
 .oRRQ222322o
 ..oQQ111221o
 ...ooooooooo"""),
-    # 5, 6 the reach (ruled): her right arm out to the elbow and the forearm up, both fists one over the other on the haft
-    # (a dark row under the upper fist keeps them two)
-    'h2nb2': (30, 35, """
-..........ooo.
-.........o332o
-.ooo.....o211o
-oTTRo....o332o
-oTTTRo...o221o
-.oTTRRo.oo21o.
-..oTTRRUU21o..
-...ooQRRQ2o...
-.....ooooo...."""),
+    # 5 the bite: her right arm down her side, bent a little, the fist at her waist's side on the haft
+    'h2nr5': (30, 37, """
+.ooo......
+oTTRo.....
+oTTRo.....
+oTRRQo....
+.oTRQo....
+.oRRQoo...
+..o221oo..
+...o2332o.
+...oo322o.
+.....ooo.."""),
+    # every frame: her LEFT elbow past her left side (round 2 hid the arm whole and she read as one-armed; round 1's straight
+    # sleeve end read as a stump): the sleeve widens down and out to the elbow's point and its underside turns back in to
+    # the forearm, which goes forward to the haft behind her body
+    'h2nl': (12, 37, """
+...ooo.
+..oUUTo
+.oUUTTo
+oUUTTRo
+oUTTRRo
+.oQRRRo
+..ooQRo
+....ooo"""),
 }
 # (the rest's hanging right arm is the stand-in's own part, grids_f B3A_ARMS_N['hoen_rh']; the parts above join grids_f's
 # tables in memory only, under names no other table uses)
@@ -278,27 +285,33 @@ KEY = {
                    front=part(PLATE_S, 10, 62) + haft(17, 62, 20, 51) + part(LIP, 9, 70) + part(TF._CLT_W, 1, 66) + part(TF._CLT, 26, 67)),
     ('S', 7): dict(body=dict(legs='crouch1', dy=1, arms=[('h2strike', 'over', -2), SG]),
                    front=part(PLATE_S, 4, 57) + haft(12, 57, 20, 49)),
-    # ---- facing N: the rest (the plate on the ground by her right foot, both fists on the haft), 1 the lift, 2 and 3 the
-    # haft upright beside her (the blade points away, so the plate is a thin bar across its top), 4 coming down, 5 the bite
-    # as ruled (the plate at columns 35-43, rows 27-31 with the soil's lip; she leans 3 px into it, torso, shoulders and head together), 6 the
-    # pull (5 px down the screen toward her, the trough above the blade), 7 back
-    ('N', 0): dict(body=dict(legs='stance', arms=[NG, ('hoen_rh', 'over'), ('h2nf', 'over')]),
+    # ---- facing N: the rest (the plate on the ground by her right foot, both fists on the haft), 1 the lift, 2 the wind-up
+    # (the haft out to her right, the bar steep across its end), 3 the top (the haft tilted out over her right shoulder, the
+    # bar across its end above and right of her head), 4 coming down and in, 5 the bite low beside her waist (the plate's
+    # back, edge down in the soil, columns 34-42, rows 37-41; the haft tilts up and out to it from her fist at her hip; she
+    # crouches and leans 3 px into it), 6 the pull (6 px down the screen, her arm hanging, the fist at her hip), 7 back. The
+    # blade's path is an arc: up her right side, over, down and in. Her left elbow shows past her left side in every frame
+    ('N', 0): dict(body=dict(legs='stance', arms=[NG, ('h2nl', 'over'), ('hoen_rh', 'over'), ('h2nf', 'over')]),
                    back=part(PLATE_SM, 37, 50) + haft(39, 50, 32, 40)),
-    ('N', 1): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[NG, ('h2nm', 'over'), ('h2nf1', 'over')], hair='lag'),
+    ('N', 1): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)],
+                             arms=[NG, ('h2nl', 'over'), ('h2nm', 'over'), ('h2nf1', 'over')], hair='lag'),
                    back=part(PLATE_SM, 39, 44) + haft(41, 44, 33, 35)),
-    ('N', 2): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)], arms=[NG, ('h2nt', 'over', 4)], hair='lag'),
-                   back=part(TOP_NF, 34, 14) + haft(38, 19, 38, 36)),
-    ('N', 3): dict(body=dict(legs='stance', dy=-1, torso=[(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)], arms=[NG, ('h2nt', 'over')]),
-                   back=part(TOP_NF, 34, 7) + haft(38, 12, 38, 31)),
-    ('N', 4): dict(body=dict(legs='stance', torso=[(0, 6, -1), (6, 10, -1), (10, 12, 0)], arms=[NG, ('h2nt', 'over', 3)], hair='lag'),
-                   back=part(PLATE_NF, 34, 16) + haft(38, 24, 38, 36)),
-    ('N', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)], arms=[('axngap', 'over', 1), ('h2nb2', 'over')],
-                             hair='up', head=(0, 1)),
-                   back=part(PLATE_NF, 34, 24) + haft(38, 32, 38, 51) + BUTT(38, 52) + part(LIP, 33, 30) + part(TF._CLS, 43, 20) + part(TF._CL, 46, 26)),
-    ('N', 6): dict(body=dict(legs='crouch2', dy=2, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)], arms=[('axngap', 'over', 1), ('h2nb2', 'over', 5)],
-                             hair='lag', head=(0, 1)),
-                   back=part(PLATE_NF, 34, 29) + haft(38, 37, 38, 55) + BUTT(38, 56) + part(LIP, 33, 35) + part(TF._CLT, 46, 19) + part(TF._CLT_W, 49, 29)),
-    ('N', 7): dict(body=dict(legs='crouch1', dy=1, arms=[NG, ('h2nm', 'over'), ('h2nf1', 'over')]),
+    ('N', 2): dict(body=dict(legs='stance', torso=[(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)],
+                             arms=[NG, ('h2nl', 'over', -1), ('h2nt', 'over', 4)], hair='lag'),
+                   back=part(BAR_N2, 44, 19) + haft(46, 25, 38, 33) + NECK((46, 25), (47, 25), (45, 26), (46, 26)) + [(46, 24, 'o')]),
+    ('N', 3): dict(body=dict(legs='stance', dy=-1, torso=[(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)],
+                             arms=[NG, ('h2nl', 'over', -1), ('h2nt', 'over')]),
+                   back=part(BAR_N3, 39, 8) + haft(43, 14, 38, 27) + NECK((43, 14), (44, 14), (43, 15), (44, 15))),
+    ('N', 4): dict(body=dict(legs='stance', torso=[(0, 6, -1), (6, 10, -1), (10, 12, 0)],
+                             arms=[NG, ('h2nl', 'over'), ('h2nt', 'over', 8)], hair='lag'),
+                   back=SWOOSH_N4 + part(PLATE_F, 37, 29) + haft(41, 34, 37, 38) + NECK((41, 34), (42, 34))),
+    ('N', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)],
+                             arms=[('axngap', 'over', 1), ('h2nl', 'over'), ('h2nr5', 'over')], hair='up', head=(0, 1)),
+                   back=part(PLATE_F, 33, 36) + haft(38, 41, 34, 47) + part(LIP, 32, 40) + part(TF._CLS, 44, 33) + part(TF._CL, 45, 38)),
+    ('N', 6): dict(body=dict(legs='crouch2', dy=2, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)],
+                             arms=[('axngap', 'over', 1), ('h2nl', 'over'), ('hoen_rh', 'over')], hair='lag', head=(0, 1)),
+                   back=part(PLATE_F, 33, 42) + haft(37, 48, 32, 51) + [(38, 48, 'o'), (38, 49, 'o')] + part(LIP, 32, 46) + part(TF._CLT, 46, 31) + part(TF._CLT_W, 48, 39)),
+    ('N', 7): dict(body=dict(legs='crouch1', dy=1, arms=[NG, ('h2nl', 'over'), ('h2nm', 'over'), ('h2nf1', 'over')]),
                    back=part(PLATE_SM, 39, 47) + haft(41, 47, 34, 39)),
 }
 
@@ -381,7 +394,7 @@ def check():
         if open_px:
             bad.append('%s%d open tool pixels %s' % (f, k, sorted(open_px)[:8]))
         x0, y0, x1, y1 = plate(f, k)
-        if (f, k) != ('S', 2) and not (x1 - x0 + 1) > (y1 - y0 + 1):      # (S2's bar stands steep: 10 long, 3 thick)
+        if k != 2 and not (x1 - x0 + 1) > (y1 - y0 + 1):      # (2's bar stands steep: 10 long, 3 thick)
             bad.append('%s%d the plate is not wider than deep: %s' % (f, k, (x0, y0, x1, y1)))
     sx0, sy0, sx1, sy1 = SQUARE['S']
     x0, y0, x1, y1 = plate('S', 5)
@@ -389,8 +402,8 @@ def check():
         bad.append('S5 the blade is not whole inside the square: %s' % ((x0, y0, x1, y1),))
     sx0, sy0, sx1, sy1 = SQUARE['N']
     x0, y0, x1, y1 = plate('N', 5)
-    if not (x0 <= sx1 < x1 and sy0 <= y0 and y1 <= sy1 and (x0, x1) == (35, 43) and (y0, y1) == (27, 29)):
-        bad.append('N5 the blade is not where it was ruled: %s' % ((x0, y0, x1, y1),))
+    if not (x0 <= sx1 < x1 and sy0 <= y0 and y1 <= sy1 and (x0, x1) == (34, 42) and (y0, y1) == (37, 39)):
+        bad.append('N5 the blade is not where the verdict put it: %s' % ((x0, y0, x1, y1),))
     for f, sgn in (('S', -1), ('N', 1)):
         d = (plate(f, 6)[1] - plate(f, 5)[1]) * sgn
         if not 4 <= d <= 6 or plate(f, 6)[0] != plate(f, 5)[0]:
