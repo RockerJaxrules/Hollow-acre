@@ -252,7 +252,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   if(part('a')){
   // HER FEET HOLD THE GROUND (SH_GAIT; feet_track.py measures the drawn foot, HOLD is the px it goes a frame while it stands): the ground each drawn
   // frame carries in the running game, the first frame out of standing, a turn, a wall, and letting go on every frame
-  for(const bd of ['f','m']){const HOLD={walk:{E:bd==='f'?4:3,W:bd==='f'?4:3,S:2,N:2},run:{E:4,W:4,S:3,N:3}},who=bd==='f'?'her':'his',they=bd==='f'?'she':'he';
+  for(const bd of ['f','m']){const HOLD={walk:{E:4,W:4,S:2,N:2},run:{E:4,W:4,S:3,N:3}},who=bd==='f'?'her':'his',they=bd==='f'?'she':'he';
     if(bd==='m'){if(!await A.ev(`!!shSampleLook('m')`)){console.log('  (his sheets are not installed: his steps are not measured)');break;}
       await A.ev(`__sh.set(shSampleLook('m'),'m');1`);ok('his look takes the reset path for the steps',await A.ev('__sh.ready(true)')&&await A.ev(`!!SH.pl&&SH.pl.bd==='m'`),{});}
     const KEY={E:'KeyD',W:'KeyA',S:'KeyS',N:'KeyW'},out={},bad=[];
@@ -715,6 +715,9 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('HIM: on all six sheets every row is his own in every played frame or today\'s in every frame, none mixed; new: '+HR.map(x=>ROWOF[x]).join(', ')+', and the four rows of each of his tools',
       Object.entries(r).every(([k,o])=>{const N=[...HR,...(TR[k]||[])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed&&o.todayRows.length===29-N.length;}),r);
     r=await H.ev(`(()=>{const B=SH.body.m,J=JSON.stringify;return ${JSON.stringify(HC)}.filter(([r,c])=>J(wdAnchor('',r,c))!==J(B.anc[r][c]))})()`);ok('HIM: the anchors of his frames are body_m.json\'s',!r.length,r);
+    r=await H.ev(`(()=>{const d0=P.dir,o={};for(const d of 'NWSE'){P.dir=d;o[d]=[0,1,2,3,4,5].map(f=>SH.actBox(f));}P.dir=d0;return o;})()`);
+    {const bad=[],skin=new Set(['#fcc49c','#de7e6e','#85383a','#fedca7']);for(const [row,d] of [[16,'N'],[17,'W'],[18,'S'],[19,'E']])for(let f=0;f<6;f++){const b=r[d][f],a=tr(row,f);let n=0;if(b)for(let y=b[1];y<=b[3];y++)for(let x=b[0];x<=b[2];x++){const i=(y*48+x)*4;if(a[i+3]&&skin.has(hx(a,i)))n++;}if(n<3)bad.push([d,f,n,b]);}
+      ok('HIM: sowing and picking up, the seed\'s hand point is his own hand in all six frames of the four facings (each box on 3 or more skin pixels)',!bad.length,bad);}
     await H.ev(`(()=>{const w=shSampleLook('m');w.c.top='#8a3a30';__sh.set(w,'m');})()`);await H.ev('__sh.ready(true)');
     r=await H.ev(`({px:__sh.frame(IMG[SPR.farmer.src],10,0),top:SH.spr.pl_top_tee_m.keys.top.steps.map(x=>x[0])})`);
     {const a=tr(10,0);let ch=0,stray=0;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const p=hx(a,i),q=hx(r.px,i);if(p!==q){ch++;if(!r.top.includes(p))stray++;}}ok('HIM: another tee colour changes only the tee\'s keyed pixels',ch>40&&!stray,{changed:ch,stray});}

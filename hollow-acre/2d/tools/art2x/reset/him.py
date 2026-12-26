@@ -267,6 +267,7 @@ def view(out, ref=None):
 import him_w as HW
 import him_r as HR
 import him_t as HT
+import him_a as HA
 
 # the sheet layer a part's pixels belong to; a dressed part ('legs', 'darm': trousers and boots, a sleeve and its arm, in
 # one typed grid) goes by its letters, an outline pixel of it with the nearest fill pixel of the same part
@@ -367,6 +368,8 @@ def frames(hair=HAIR):
         for k in range(8):
             out['walk_%s_%d' % (f, k + 1)] = walk(f, k, hair)
             out['run_%s_%d' % (f, k + 1)] = run(f, k, hair)
+        for k in range(6):
+            out['act_%s_%d' % (f, k)] = HA.act_frame(f, k, hair)
     return out
 
 
@@ -490,6 +493,7 @@ def gif(out, f, sc=4, ms=125, beside=None):
 WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
 RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
+ACT_ROW = {'N': 16, 'W': 17, 'S': 18, 'E': 19}       # (the game's slash clip, six frames: sowing, picking up, setting down; him_a.py)
 TOOL_ROW = {'N': 12, 'W': 13, 'S': 14, 'E': 15}
 IN_SHEETS = ('hoe', 'can', 'axe', 'pick', 'rod')          # the tools of him_t.py whose rows `write` puts into the game's sheets (the others stay today's, whole rows)
 TOOLS = ('_hoe', '_can', '_pick', '_axe', '_rod')
@@ -514,6 +518,7 @@ def cells():
         out += [(WALK_ROW[f], 0, 'idle_' + f)] + [(WALK_ROW[f], k, 'walk_%s_%d' % (f, k)) for k in range(1, 9)]
         out += [(RUN_ROW[f], k, 'run_%s_%d' % (f, k)) for k in range(1, 9) if 'run_%s_%d' % (f, k) in fr]
         out += [(IDLE_ROW[f], k, 'idle_' + f + ('_%d' % k if k else '')) for k in range(4)]
+        out += [(ACT_ROW[f], k, 'act_%s_%d' % (f, k)) for k in range(6)]
     return sorted(out), fr
 
 
@@ -687,6 +692,16 @@ def hold():
         name, rows, x0, y0 = arms[0] if f == 'N' else arms[-1]
         q = [(x0 + i, y0 + j) for j in range(len(rows) - 4, len(rows)) for i, ch in enumerate(rows[j]) if ch != '.']
         out.setdefault(r, {})[c] = [min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)]
+    print('the working hand in the act rows (src/sh1.js SH_ACT):')
+    for f, r in sorted(ACT_ROW.items(), key=lambda q: q[1]):
+        b = []
+        for k in range(6):
+            arms = [p for p in fr['act_%s_%d' % (f, k)] if p[0] in ('arm', 'darm')]
+            _, rows, x0, y0 = arms[0] if f == 'N' else arms[-1]
+            q = [(x0 + i, y0 + j) for j in range(len(rows) - 4, len(rows)) for i, ch in enumerate(rows[j]) if ch in '1234']
+            b.append([min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)])
+        print('%d:%s,' % (r, str(b).replace(' ', '')))
+    print('the free hand (SH_HOLD):')
     for r in sorted(out):
         print('%d:[%s],' % (r, ','.join(str(out[r].get(c, 0)).replace(' ', '') for c in range(max(out[r]) + 1))))
 

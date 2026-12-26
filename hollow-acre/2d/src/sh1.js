@@ -396,9 +396,14 @@ if(SH.on&&typeof WD!=='undefined'){
   // (main.js plantFx through handAt: farmer.json's hands, measured on today's art, and facing away a pin beside the shoulder). On a
   // row that is her own drawing the handful sits IN HER FIST. SH_ACT: the working hand's box in each of the row's six frames,
   // [x0,y0,x1,y1] in the 48x64 frame, measured from her locked frames (reset/locked/slash_N_r1 and slash_S_r1: her left hand, a
-  // closed fist on 1 and 2, open on 3). No table for a body or a row (her E and W, his): today's points and today's pin
+  // closed fist on 1 and 2, open on 3). His four rows from
+  // him_a.py (him.py hold). No table for a body or a row (her E and W): today's points and today's pin
   const SH_ACT={f:{16:[[14,48,16,50],[13,52,16,53],[15,56,18,57],[14,55,18,57],[14,52,16,53],[14,48,16,50]],
-    18:[[32,48,34,50],[32,52,35,53],[32,58,35,59],[32,57,37,59],[32,52,34,53],[32,48,34,50]]}};
+    18:[[32,48,34,50],[32,52,35,53],[32,58,35,59],[32,57,37,59],[32,52,34,53],[32,48,34,50]]},
+   m:{16:[[13,45,16,47],[13,51,15,53],[12,54,15,56],[10,54,14,56],[13,51,15,53],[13,45,16,47]],
+    17:[[22,45,24,47],[13,50,19,52],[12,56,15,58],[11,56,15,58],[17,51,20,53],[22,45,24,47]],
+    18:[[31,46,34,48],[33,52,35,54],[34,57,37,59],[33,57,37,59],[33,52,35,54],[31,46,34,48]],
+    19:[[25,45,27,47],[30,50,36,52],[34,56,37,58],[34,56,38,58],[29,51,32,53],[25,45,27,47]]}};
   SH.act=SH_ACT;
   const shActBox=f=>{const m=SPR.farmer,C=m&&m.clips&&m.clips.slash,v=C&&C[P.dir];if(!v)return null;
     const pl=S.look&&shPlan(S.look.w),T=pl&&SH_ACT[pl.bd],b=T&&T[v[0]]&&T[v[0]][f|0],I=SH.inst[''];return b&&I&&IMG[m.src]===I.c&&shCov(pl,'',v[0],f|0)?b:null;};
@@ -413,13 +418,13 @@ if(SH.on&&typeof WD!=='undefined'){
 // facing, for frames 1 to 4 and again 5 to 8 (the run's 3 and 4 push off and fly: they carry more, no foot holds them); the frames she may stop
 // from (both feet down, or the passing one); the passing frames. She steps off from a passing frame, its planted foot is where her standing feet
 // are, and turns on one. Let go in mid-stride she finishes the step, never into a wall; from both feet down she closes them, then stands. Against
-// a wall she stands. Each body has its own px: her side legs are drawn for 4 px of ground a frame, his for 3 (LEGS_E4 and him_w.PX), at the same pace.
+// a wall she stands. Each body has its own px: both are drawn for 4 px of ground a frame side on (LEGS_E4 and him_w.PX).
 // A body with no table, or a look with no reset plan, keeps today's speeds and today's clock; a row a plan leaves to today's sheets goes by the
 // distance at today's rate (SH_GAIT.today). The camera shortens nothing: a pace is 32 px facing any way. Facing S and N their legs hold 2 px a
 // frame, so those facings carry 3
 const SH_GAIT={f:{walk:{pace:2.6,px:{E:[4,4,4,4],W:[4,4,4,4],S:[3,3,3,3],N:[3,3,3,3]},end:[1,3,5,7],pass:[3,7]},
   run:{pace:4.8,px:{E:[4,4,5,9],W:[4,4,5,9],S:[3,3,5,9],N:[3,3,5,9]},end:[1,2,5,6],pass:[3,7]}},
- m:{walk:{pace:2.6,px:{E:[3,3,3,3],W:[3,3,3,3],S:[3,3,3,3],N:[3,3,3,3]},end:[1,3,5,7],pass:[3,7]},
+ m:{walk:{pace:2.6,px:{E:[4,4,4,4],W:[4,4,4,4],S:[3,3,3,3],N:[3,3,3,3]},end:[1,3,5,7],pass:[3,7]},
   run:{pace:4.8,px:{E:[4,4,5,9],W:[4,4,5,9],S:[3,3,5,9],N:[3,3,5,9]},end:[1,2,5,6],pass:[3,7]}},
  today:c=>(c==='run'?5:3)*PPM/FPS_CLIP[c][2]};
 if(SH.on){const T=SH.step={on:false,n:2,dir:'S',clip:'walk',v:0,fx:0,fz:1,close:0},gait=()=>SH.pl&&SH_GAIT[SH.pl.bd]||null;
