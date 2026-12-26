@@ -9,10 +9,11 @@
 // fpm: that many frames to a metre of 32 px, 3 px a frame unless they say; ns: the same walking N and S). eye: where
 // their eyes glow at night (2 x 2 px from the point), from the feet: the row, the eye facing W and E, the two facing S if they aren't at -5 and 4, the row facing S if
 // it's another. bob: how far the head is from there in each frame of a clip: lower, facing S to the right, facing E ahead (`people_t.py table <who>` prints both). hand: the
-// hand that holds things, from the feet. v: their own walking speed, metres a second, if today's doesn't suit their step. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
+// hand that holds things, from the feet. v: their own walking speed, metres a second. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
 // (fiddle:1 the same). use: their poses with a hand for whatever a scene gives them (pe3Use, below). clips: more of their sheet's rows, {name:{N:[row, how many],...}}, after the sit; poses: which of them a scene's pose is, {pose:[clip,[frames],seconds a frame]}
 const PEOPLE3={
-  mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,6],hand:{S:[-10,-11],N:[10,-11],E:[-2,-11],W:[-3,-11]}}),
+  mae:pe3Row('mae',{h:47,fps:13,ns:16,v:1.25,eye:[-33,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-10,-10],N:[11,-10],E:[-2,-10],W:[3,-10]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
   agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,ns:19,v:.6,eye:[-24,-6,6],hand:{S:[0,-8],N:[0,-10],E:[7,-10],W:[-6,-10]}}),
   // the town's men (drawn in reset/people_m_w.py and people_t.py); Ezra, Quinn and Corwin stand in until their next critics
   hale:pe3Row('hale',{h:49,fps:7,ns:13.3,eye:[-33,-5,4,-5,3],bob:{walk:[[0,0,1,1,0,0,1,1,0]]},hand:{S:[-10,-9],N:[9,-9],E:[-2,-10],W:[-4,-12]},book:1}),
@@ -40,16 +41,29 @@ const PEOPLE3={
   hob:pe3Row('hob',{h:53,fps:7,fpm:8,ns:13.3,eye:[-32,-7,6,-5,3],bob:{walk:[[0,0,1,0,0,0,1,0,0],[0,0,-2,-2,0,0,2,2,0]]},hand:{S:[0,-13],N:[0,-13],E:[6,-13],W:[-6,-13]}}),
   moss:pe3Row('moss',{h:54,fps:9,ns:13.3,eye:[-33,-7,6,-5,3],bob:{walk:[[0,0,1,1,0,0,1,1,0],0,[0,1,1,1,1,1,1,1,1]]},hand:{S:[-12,-10],N:[11,-10],E:[-4,-10],W:[-4,-16]}}),
   // the town's women and Everett, stand-ins too (people_w.py)
-  june:pe3Row('june',{h:47,fps:12,ns:13.3,eye:[-35,-8,8],hand:{S:[-11,-12],N:[9,-13],E:[-3,-13],W:[2,-13]}}),
+  june:pe3Row('june',{h:48,fps:13,ns:16,v:1.25,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[0,-10]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
   pip:pe3Row('pip',{h:44,fps:12,ns:13.3,eye:[-29,-7,6,-5,3],bob:{walk:[[0,1,0,-1,0,1,0,-1,0]],sit:[[5,6,6,5]]},hand:{S:[-9,-10],N:[8,-10],E:[-2,-10],W:[2,-10]},sit:1,
     use:{row:12,sit:16,row2:20,sit2:24,dy:5,hold:[[-1,-15],[0,-15,1],[7,-16],[-7,-16,1]],lift:[[-16,-27],[15,-27],[15,-26],[-15,-26]],raise:[[-17,-34],[16,-34],[15,-34],[-15,-34]],give:[[0,-14],[14,-22,1],[13,-17],[-13,-17]],lamp:[[-20,-28],[19,-28],[17,-28],[-17,-28]],hang:{hold:[[-1,-17,-12],[0,-17,-12,1],[7,-18,-13],[-7,-18,-13,1]],lamp:[[-20,-29,-25],[19,-29,-25],[17,-29,-25],[-17,-29,-25]]}},
     clips:{write:{N:[4,4],W:[28,4],S:[29,4],E:[30,4]}},poses:{write:['write',[0,1,2,1,0,1,2,1,0,1,2,3,3],.24]}}),   // Everett: his notebook and pencil, along the line and back, then he looks up
-  ida:pe3Row('ida',{h:45,fps:11,ns:13.3,eye:[-32,-8,8],hand:{S:[-9,-9],N:[8,-10],E:[-1,-9],W:[1,-9]},book:1}),
-  cora:pe3Row('cora',{h:49,fps:10,ns:13.3,eye:[-32,-7,7,-4,3],hand:{S:[-10,-10],N:[8,-10],E:[-2,-10],W:[2,-10]}}),
-  nell:pe3Row('nell',{h:45,fps:12,ns:13.3,eye:[-32,-9,8],hand:{S:[-9,-11],N:[8,-12],E:[-4,-13],W:[-3,-11]}}),
-  orla:pe3Row('orla',{h:48,fps:10,ns:13.3,eye:[-32,-9,8],hand:{S:[0,-13],N:[0,-13],E:[8,-14],W:[-8,-14]}}),
-  della:pe3Row('della',{h:46,fps:10,ns:13.3,eye:[-33,-8,8,-4,3],hand:{S:[-11,-11],N:[10,-11],E:[-2,-11],W:[2,-11]}}),
-  maud:pe3Row('maud',{h:50,fps:10,ns:13.3,eye:[-32,-9,8],hand:{S:[-9,-12],N:[7,-12],E:[-2,-12],W:[2,-12]}}),
+  ida:pe3Row('ida',{h:47,fps:11,ns:16,v:1,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[-5,-13]},book:1,
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  cora:pe3Row('cora',{h:52,fps:12,ns:16,v:1.1,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[-5,-13]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  nell:pe3Row('nell',{h:47,fps:13,ns:16,v:1.2,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-8,-12],N:[7,-12],E:[-4,-13],W:[-2,-9]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  orla:pe3Row('orla',{h:48,fps:10,ns:16,v:.95,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-1,-12],N:[0,-13],E:[2,-12],W:[0,-12]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  della:pe3Row('della',{h:47,fps:10,ns:16,v:.95,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[3,-10]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  maud:pe3Row('maud',{h:47,fps:12,ns:16,v:1.1,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-6,-12],N:[5,-12],E:[-3,-13],W:[4,-13]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  nan:pe3Row('nan',{h:52,fps:10,ns:16,v:.95,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[3,-10]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  tess:pe3Row('tess',{h:47,fps:11,ns:16,v:1.05,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[3,-10]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
+  iris:pe3Row('iris',{h:47,fps:12,ns:16,v:1.15,eye:[-31,-5,5,-4,3],bob:{walk:[[0,0,1,0,-1,0,1,0,-1],[0,0,1,1,0,0,-1,-1,0]]},hand:{S:[-9,-10],N:[9,-10],E:[-2,-10],W:[4,-13]},
+    use:{row:8,row2:12,hold:[[-3,-15],[1,-15,1],[6,-18],[-5,-18]],lift:[[-18,-30],[16,-30],[14,-26],[-14,-26]],raise:[[-18,-36],[16,-36],[16,-33],[-16,-33]],give:[[-1,-14],[13,-30,1],[12,-17],[-12,-17]],lamp:[[-20,-34],[18,-34],[17,-28],[-17,-28]],hang:{hold:[[-3,-17,-12],[1,-17,-12,1],[6,-19,-15],[-5,-19,-15]],give:[[-1,-14,-11],[13,-31,-27,1],[12,-18,-15],[-12,-18,-15]],lamp:[[-20,-35,-31],[18,-35,-31],[17,-29,-25],[-17,-29,-25]]}}}),
 };
 // use: the owner's rule (OWNER_QUEUE 87), nobody's arm is ever drawn by a scene: poses with a hand for whatever it gives them. HOLD, LIFT (half raised), RAISE and
 // GIVE are the clip use, standing (row) and seated (sit, dy px lower): rows N W S E of 8 frames, the four, then the same four's hand alone, to lay over the thing.
@@ -72,13 +86,15 @@ function pe3In(id){const q=PEOPLE3[id],m=SPR[id];if(!m||PE3.on[id])return;delete
   drop(SILF,id);drop(M6HEAD_C,id+'|');if(typeof F2SL!=='undefined')delete F2SL[id];if(typeof CUT3!=='undefined'&&CUT3.skins)for(const k of [...CUT3.skins.keys()])if(k.startsWith(id+':'))CUT3.skins.delete(k);}
 function pe3Load(id){const q=PEOPLE3[id];let left=2;for(const [n,f] of [[q.s,id],[q.black,id+'_black']]){const src='spr/v3/people/'+f+'.png';SPR[n]=pe3Meta(q,src);const im=new Image();
   im.onload=()=>{IMG[src]=im;if(!--left)pe3In(id);};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);};im.src=src+'?b='+BUILD_ID;}}
-// the walk's frame, by the ground they really cover, so a planted foot stays where it is put. Hurried along faster than about 1.7 m a second
-// (the story walks its guides at 2.4) the legs would blur: never more than 18 frames a second, about today's pace, and the feet slip a little
+// the walk's frame, by the ground they really cover and nothing else, so a planted foot stays where it is put. Nobody goes faster than their drawn legs can:
+// pe3Top, metres a second, at PE3_LEGS frames a second (cut3.js's CUT3_LEGS); whoever leads the player in story3.js asks it too
+const PE3_LEGS=20,pe3Fpm=(q,d)=>(d==='N'||d==='S')&&q.ns||q.fpm;
+function pe3Top(id,d){const q=PE3.on[id];return q?PE3_LEGS/pe3Fpm(q,d):0;}
 function pe3Step(id,t,q){const n=npcById(id);if(!n||!n.vis||n.t!==t)return t*q.fps;
-  const w=performance.now(),p=PE3.at[id]||(PE3.at[id]={f:0,x:n.x,z:n.z,w}),s=Math.hypot(n.x-p.x,n.z-p.z),k=Math.abs(n.z-p.z)>Math.abs(n.x-p.x)&&q.ns||q.fpm;if(s<1)p.f+=Math.min(s*k,(w-p.w)*.018);p.x=n.x;p.z=n.z;p.w=w;return p.f;}
+  const p=PE3.at[id]||(PE3.at[id]={f:0,x:n.x,z:n.z}),s=Math.hypot(n.x-p.x,n.z-p.z);if(s<1)p.f+=s*pe3Fpm(q,Math.abs(n.z-p.z)>Math.abs(n.x-p.x)?'S':'E');p.x=n.x;p.z=n.z;return p.f;}
 if(V3.on){
   {const _f=frameOf;frameOf=function(name,clip,t){const q=clip==='walk'&&PE3.on[name];return q?q.walk[0]+Math.floor(pe3Step(name,t,q))%q.walk[1]:_f.apply(this,arguments);};}
-  if(typeof npcSpeed==='function'){const _v=npcSpeed;npcSpeed=function(n){const q=n&&n.def&&PE3.on[n.def.id];return q&&q.v||_v.apply(this,arguments);};}
+  if(typeof npcSpeed==='function'){const _v=npcSpeed;npcSpeed=function(n){const q=n&&n.def&&PE3.on[n.def.id];return q?Math.min(q.v||(n.def.kid?1.4:1.15),pe3Top(n.def.id,'S'),pe3Top(n.def.id,'E')):_v.apply(this,arguments);};}   // their own pace; 1.15 if nobody has given them one, a child 1.4
   // the drawn mourning clothes, where the recolour was asked for
   if(typeof cut3Skin==='function'){const _s=cut3Skin;cut3Skin=function(s,kind){const q=kind==='black'&&PE3.on[s];if(!q)return _s.apply(this,arguments);return q.blk||(q.blk={c:IMG[SPR[q.black].src],rows:Array.from({length:Math.round(IMG[SPR[q.black].src].height/64)},(_,i)=>i)});};}
   // nobody sits who has no sitting pose: they stand beside the chair, not on it
