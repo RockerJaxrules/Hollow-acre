@@ -313,6 +313,16 @@ def run(who, f, k, look='day'):
     return out
 
 
+def scrub(who, f, k):
+    """on her knees with the brush, stroke k: out (0), and home again (1): arm and brush 3 px, her shoulders and head one"""
+    if f not in NW.SCRUB[who]:
+        return layers(who, f)
+    body, (_, dx, dy), cloth, arm = NW.SCRUB[who][f]
+    s = (1 if f == 'E' else -1) * (1 - k)
+    return [(part(body[2]), *body[:2])] + [(rows, x + s, y) for rows, x, y in placed(('HEAD', dx, dy), f, who)] + [
+        (part(cloth[2]), cloth[0] + s, cloth[1]), (part(arm[2]), arm[0] + 3 * s, arm[1])]
+
+
 def unladen(who, f, k):
     """walk frame k (1-8) for feet_track.py: her legs and feet as they go under a skirt, her body cut short, nothing in her hands; None: her own frame will do"""
     W, k = NW.WALK[who], k - 1
@@ -445,7 +455,7 @@ def grip(who, f, pose, hang=False):
 PACE = {'agnes': 'fps:12,fpm:16,ns:16,v:.8', **{w: 'fps:%d,ns:16,v:%s' % (n, v) for w, n, v in (
     ('mae', 13, '1.25'), ('june', 13, '1.25'), ('nell', 13, '1.2'), ('iris', 12, '1.15'), ('maud', 12, '1.1'), ('cora', 12, '1.1'), ('tess', 11, '1.05'),
     ('ida', 11, 1), ('orla', 10, '.95'), ('della', 10, '.95'), ('nan', 10, '.95'), ('vera', 13, '1.25'),
-    ('hester', 11, '.95'), ('odile', 10, '.9'), ('jean', 13, '1.2'), ('constance', 12, '1.1'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8', 'ruth': 'fps:12,ns:16,v:1.1'}
+    ('hester', 11, '.95'), ('rand', 10, '.9'), ('jean', 13, '1.2'), ('thrale', 12, '1.1'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8', 'ruth': 'fps:12,ns:16,v:1.1'}
 
 
 def resting(who, f):
@@ -468,6 +478,7 @@ def table(who):
     eye = [-31 + dy - 2 * (who == 'mae'), -5 - dx, 5 + dx, -4, 3]
     bob = [[0] + [int(b) for b in GS.BOB], [0] + [int(b) for b in GS.SWAY_S]]
     more = ',clips:{run:{N:[16,8],W:[17,8],S:[18,8],E:[19,8]}}' if who in RUNS else ''       # after the poses' rows
+    more = more or ',clips:{scrub:{N:[16,2],W:[17,2],S:[18,2],E:[19,2]}},poses:{scrub:[\'scrub\',[0,1],.35]}' * (who in NW.SCRUB)
     fast = ',run:[[0,1,0,-1,0,1,0,-1],%s,[3,3,3,3,3,3,3,3]]' % [int(b) for b in GS.SWAY_S] if who in RUNS else ''
     text = "  %s:pe3Row('%s',{h:%d,%s,eye:%s,bob:{walk:%s%s},hand:{%s}%s,\n    use:{row:8,row2:12,%s,hang:{%s}}%s})," % (
         who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.15'), eye, bob, fast, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
@@ -478,6 +489,10 @@ def table(who):
 def frame(who, name, k, look='day'):
     """the sheet's frames: ('walk', 'idle', 'use' or 'use2', facing), column k; the walk's column 0 is the standing frame"""
     kind, f = name
+    if kind == 'scrub':
+        return C.compose(scrub(who, f, k))
+    if kind == 'walk' and NW.WALK[who].get('still'):
+        return chars(who, f, look)
     if kind == 'run':
         return C.compose(run(who, f, k, look))
     if kind in POSES:
@@ -490,7 +505,7 @@ CLIPS = {'walk': 9, 'idle': 4, 'use': 8, 'use2': 8}
 
 
 def clips(who):
-    return dict(CLIPS, run=8) if who in RUNS else CLIPS
+    return dict(CLIPS, run=8) if who in RUNS else dict(CLIPS, scrub=2) if who in NW.SCRUB else CLIPS
 
 
 def sheet(who, look):

@@ -3145,7 +3145,7 @@ oggggggggggwwwo
 .ooooooooooooo.
 """)]}
 # ODILE RAND, 66, a widow taking her husband home: white hair under a flat gray hat, the dove-gray coat, a lavender scarf, gray gloves, the urn in both hands
-WOMEN['odile'] = {'age': 'old',
+WOMEN['rand'] = {'age': 'old',
     'pal': {'1': '#a34a43', '2': '#d9978a', '3': '#fad8c8', '4': '#fff0e6', 'b': '#f0b0a8', 'p': '#c87a80', 'L': '#ac4c62', '0': '#e3a49c', 'A': '#747290', 'B': '#a3a1ba',
     'C': '#c3c2d6', 'D': '#dddcea', 'E': '#f1f0f8', 'F': '#ffffff', 'w': '#d4d6e0', 'g': '#ffffff', 'i': '#2c5488', 'j': '#7aa6d4', 'l': '#43465a', 'm': '#6e7288',
     'n': '#9a9eb4', 'q': '#cbcfde', 'Q': '#3e4052', 'R': '#5c5f74', 'T': '#7f8298', 'U': '#a8abc0', 'K': '#e8e6ee', '5': '#54407a', '6': '#7a62a6', '7': '#a48cce',
@@ -3511,7 +3511,7 @@ rugttttttttttttgtttssr.
 .rrsssssssssssssssssr..
 """)]}
 # CONSTANCE THRALE, 29, telegraphist: auburn hair in a roll low on her neck, round wire glasses, a white blouse to the chin, a checked jacket, a long navy skirt, a notebook
-WOMEN['constance'] = {
+WOMEN['thrale'] = {
     'pal': {'1': '#a34a43', '2': '#df9684', '3': '#fdd8c4', '4': '#fff0e2', 'b': '#f6b2a4', 'p': '#d4767a', 'L': '#bc4654', '0': '#eaa79c', 'A': '#34130e', 'B': '#541f16',
     'C': '#7a3022', 'D': '#a24a30', 'E': '#c86f48', 'F': '#eca074', 'w': '#e2ecea', 'g': '#ffffff', 'i': '#1f5238', 'j': '#58a478', 'l': '#1f1d26', 'm': '#45414f',
     'n': '#8f8b98', 'q': '#dedce4', 'Q': '#8e8c9e', 'R': '#bebcca', 'T': '#e2e0ea', 'U': '#ffffff', 'k': '#121016', 'K': '#c8a85c', 'r': '#111a34', 's': '#1c2a50',
@@ -3640,4 +3640,117 @@ AEEEEDDDDCDDDCB.........
 .ADDDDCCCCA.............
 ..AAACCCAA..............
 .....AAA................
+""")]}
+# WINIFRED, 50, who does the floors: always on her knees; mouse-gray hair under a white cloth, a washed-out lilac overall, a sacking apron
+WOMEN['winifred'] = {'age': 'mid', 'pal': dict(SKIN['fair'], **{'0': '#c98d74', '1': '#8d4f38', '2': '#c98a68', '3': '#ecbf98', '4': '#fbdcb8', 'b': '#dd9a80', 'L': '#a8504a', 'p': '#c4736a',
+    'A': '#3f3a3a', 'B': '#5a5352', 'C': '#777069', 'D': '#978f86', 'E': '#b8b0a4', 'F': '#d6cfc2', 'w': '#ffffff', 'g': '#c6cdd4', 'i': '#77838f', 'j': '#333c46',
+    'l': '#4b3f5c', 'm': '#8475a0', 'n': '#ac9cc4', 'q': '#d4c8e4', 'Q': '#6d5f88', 'R': '#8475a0', 'T': '#ac9cc4', 'U': '#d4c8e4', 'r': '#7e7a8e', 's': '#b4b1c2', 't': '#dcdae6', 'u': '#fbfafd',
+    'x': '#6f5b3e', 'y': '#a18860', 'v': '#c9b183', 'c': '#6a4326', 'd': '#a0703e', 'e': '#d0a062', 'f': '#f2ead6', 'G': '#4a4038', 'H': '#6a5c50', 'M': '#8c7b6a', 'N': '#ab9984',
+    'W': '#23180f', 'X': '#47301c', 'Y': '#76532f', 'Z': '#a87c4c'}),
+    'S': [(14, 45, """
+...ooooo22222ooooo
+...oqnnvv222vvnnmo
+...oqnnvvvvvvvnnmo
+...oqnnvvvvvvynnmo
+....oqnvvvvvvynmo
+....oqnvvvvvyynmo
+....oxxxxxxxxxxxo
+...oqnvvvvvvyyynmo
+..oqnnvvvvvvyyynnmo
+.oqnnvvvvvvvyyyxnnmo
+.oqnnvvvvvvvyyyxxnmo
+oqnnnvvvvvvvyyyxxnnmo
+oqnnnvvvvyxvyyyxxnnmo
+oqnnvvvvyyxyyyyxxnnmo
+ommnvvvvyyxyyyyxxxmmo
+olmmxxxxxxxxxxxxxmmlo
+ooooooooooooooooooooo
+"""), (12, 46, """
+..oqqq
+.oqqnn
+.oqnnm
+.oqnnm
+.oqnnm
+.oQQRo
+.o433o
+..o433oo
+...o4332o
+....o322o
+.....ooo
+"""), (28, 46, """
+...nnmo
+...nnnmo
+...onnmo
+...onnmo
+...onnmo
+...oQRRo
+...o322o
+.oo322o
+o3332o
+o322o
+.ooo
+"""), ('HEAD', 0, 8), (13, 24, """
+.......rrrrrrrrr
+.....rruuuutttttrr
+....ruuuuuttttttssr
+...ruuuuustttttsttsr
+..ruuuuusuttttttsttsr
+.ruuuuussuutttttssttsr
+.ruuusstttttttttttsssr
+.rsssrrrrrrrrrrrrrsssr
+.AEDDCDEDCCBCCDEDCDDCA
+.AEDCDDCCBB.BBCCDDCDCA
+.AEDCB...........BCDCA
+.ADCB.............BCDA
+..ACB.............BCA
+""")],
+    'E': [(14, 45, """
+.....oooooo
+....oqqnnnmo
+....oqnnnnvvo
+....oqnnnnvvyo
+....oqnnnnvvyo
+....oqnnnnvvyo
+....oxxxxxxxxo
+....oqnnnvvvyyoooo
+...oqnnnvvvvvyyyyyoo
+..oqnnnnvvvvvvvyyyyxo
+..oqnnnnnvvvvvvyyyyxxo
+..oqnnnnnnvvvvvyyyyxxo
+..omnnnnnnnvvvyyyyxxxo
+.oommmmmmmmmxxxxxxxxo
+oZYoNMMMMMMMHHHHHHHo
+oYYXoooooooooooooooo
+oooo
+"""), (19, 46, """
+.oqqo
+oqqnno
+oqnnnmo
+oqnnnmo
+oqnnmo
+oQQRRo
+.o433o
+.o4433oo
+..o44332o
+...oo322o
+.....ooo
+"""), ('HEAD', 0, 8), (11, 24, """
+........rrrrrrrrr
+......rruuuuttttttrr
+....rruuuuutttttttttrA
+...ruuuuuttttttttttrEDA
+..ruuuuuttttttsttttrEDDA
+..ruuuuttttttsttttrEDDCA
+..ruuuttttttsttttrEDDCDA
+..ruuttttttsttttrEDDCDB
+..rsutttttstttsrEDDCDB
+..rssttttsttssrEDDCDB
+..rsssttssttsrEDDCDB
+...rsssssssrEDDCDB
+...rrsssssrEDCDDB
+.rrurrrrrrEDDCCB
+ruturACDDDDDCCB
+rttr..AACDDCAA
+.rutr
+..rr
 """)]}

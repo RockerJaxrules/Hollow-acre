@@ -3533,7 +3533,7 @@ AEEDCDEEDCDEEDDCDDEEFFCA
 owwwggggggggggo
 .ooooooooooooo
 """)]}
-NW['odile'] = {
+NW['rand'] = {
     'N': [(11, 38, """
 ....oqq
 ...oqnn
@@ -3870,7 +3870,7 @@ o23o
 .rtttttgtttttttttsssgsr
 ..rtttttttttttttssssrr
 """)]}
-NW['constance'] = {
+NW['thrale'] = {
     'N': [(10, 38, """
 ....oqq
 ...oqnn
@@ -3996,7 +3996,7 @@ oUTTRo
 WALK['hester'] = {'shoe': (3, None), 'arm': 'long', 'skirt': 16, 'low': 3, 'cut': 1, 'out': {'S': (0, 0), 'N': (1, 1)},
     'S': ['body:17', 'L', 'hold', 'hold', 'head', 'head', 'hair:20', 'head'], 'N': ['hold', 'body:17', 'R', 'head', 'hair:20', 'head'],
     'E': ['body:17', 'hold', 'hold', 'near', 'head', 'head', 'hair:20', 'head'], 'W': ['body:17', 'hold', 'hold', 'head', 'head', 'hair:20', 'head']}
-WALK['odile'] = {'gloves': True, 'shoe': (5, None), 'arm': 'long', 'skirt': 20,
+WALK['rand'] = {'gloves': True, 'shoe': (5, None), 'arm': 'long', 'skirt': 20,
     'S': ['body:21', 'hold', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head', 'head'], 'N': ['hold', 'hold', 'body:21', 'head', 'head', 'head', 'head', 'head'],
     'E': ['body:21', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head'], 'W': ['body:21', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head']}
 WALK['jean'] = {'shoe': (3, None), 'arm': 'rolled', 'skirt': 17,
@@ -4010,8 +4010,219 @@ oeeo
 .oo.
 """
 HOLD['jean'] = {'S': ('L', -2, -1, _SPOON), 'N': ('R', -1, -1, _SPOON), 'E': ('near', -1, -1, _SPOON)}
-WALK['constance'] = {'shoe': (4, None), 'arm': 'long', 'skirt': 20,
+WALK['thrale'] = {'shoe': (4, None), 'arm': 'long', 'skirt': 20,
     'S': ['body:21', 'L', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head'], 'N': ['hold', 'body:21', 'R', 'head', 'head'],
     'E': ['body:21', 'hold', 'near', 'head', 'head', 'head', 'head'], 'W': ['body:21', 'hold', 'hold', 'head', 'head', 'head', 'head']}
-for _w in ('hester', 'odile', 'jean', 'constance'):         # nobody on the train goes to a funeral: they wear what they wear
+for _w in ('hester', 'rand', 'jean', 'thrale'):         # nobody on the train goes to a funeral: they wear what they wear
     BLACK[_w] = {'pal': {}}
+# WINIFRED, 50: she sits back on her heels (her standing frame, her breath) or scrubs (SCRUB, two strokes, side on); she never walks
+NW['winifred'] = {
+    'N': [(14, 45, """
+...ooooo22222ooooo
+...oqnnvnnnnnvnnmo
+...oqnnvvnnnvvnnmo
+...oqnnnvvnvvnnnmo
+....oqnnnvvvnnnmo
+....oqnnnnvnnnnmo
+....oxxxxyyyyxxxo
+...oqnnnvynvynnnmo
+..oqnnnnvynvynnnnmo
+.oqnnnnnvynvynnnnnmo
+.oqnnnnnnnnnnnnnnnmo
+oqnnnnmnnnnnnnmnnnnmo
+oqnnnmnnnnnnnnnmnnnmo
+ommmmmmmmmmmmmmmmmmmo
+.oooNMMHoooooNMMHooo
+...oZYYXo...oZYYXo
+...oooooo...oooooo
+"""), (12, 46, """
+..oqqq
+.oqqnn
+.oqnnm
+.oqnnm
+.oqnnm
+.oQQRo
+..o32o
+...ooo
+"""), (31, 46, """
+nnmo
+nnnmo
+onnmo
+onnmo
+onnmo
+oQRRo
+o22o
+ooo
+"""), ('HEAD', 0, 8), (12, 23, """
+........rrrrrrrrr
+......rruuuuuttttrr
+.....ruuuuuuttttttsr
+....ruuuuuutttttttssr
+...ruuuuuutttttttttssr
+..ruuuuuuttttttttttsssr
+..ruuusuutttttttsttsssr
+..ruuutsuttttttststtssr
+..ruuuttsutttttsttsttsr
+..rsuuuttsutttstttttsrr
+..rsssuuutsutstttssssrr
+ACDrsssssuuttttssssssrA
+AEDrrsssssrrrsssssrrCCA
+AEDDDrrrrruturrrrrDDCCA
+.AEDDDCCrututrCDDDDCA
+..ACDDDCrutsrDDDDDCA
+....AACDCrutsrCDDCA
+.......AAA.rtsr.AAA
+...........rrrr
+""")],
+    'W': [(14, 45, """
+...........oooooo
+..........oqqnnnmo
+.........ovvqnnnno
+........ovvyqnnnno
+........ovvyqnnnno
+........ovvyqnnnno
+........oxxxxxxxxo
+....oooovvvyyqnnno
+..oovvvvvyyyyyqnnno
+.ovvvvvvvyyyyxqnnnno
+ovvvvvvyyyyxxqnnnnno
+ovvvvvyyyyxxqnnnnnno
+ovvvyyyyxxxmnnnnnnno
+.oxxxxxxxxmmmmmmmmmoo
+..oNMMMMMMMHHHHHHHoZYo
+..ooooooooooooooooYYXo
+..................oooo
+"""), (20, 46, """
+......oqqo
+.....oqqnno
+....oqnnnmo
+....oqnnnmo
+.....oqnnmo
+.....oQQRRo
+.....o334o
+...oo3344o
+..o23344o
+..o223oo
+...ooo
+"""), ('HEAD', 0, 8), (14, 24, """
+........rrrrrrrrr
+.....rruuuttttttsrr
+...Aruuuuutttttttssrr
+..ADEruuuuuttttttttssr
+.ADDEruuuustttttttttssr
+.ACDDEruuuusttttttttssr
+.ADCDDEruuuustttttttssr
+..BDCDDEruuuusttttttssr
+...BDCDDEruuuustttttssr
+....BDCDDErusuustttttsr
+.....BDCDDEruuussttstsr
+.......BDCDDErusssstsr
+........BDDCDErsssssrr
+.........BCCDDErrrrrrurr
+..........BCCDDDDDCArutur
+...........AACDDCAA..rttr
+....................rtur
+.....................rr
+""")]}
+WALK['winifred'] = {'still': True, 'shoe': (3, None), 'arm': 'rolled', 'low': 8,
+    'S': ['body:17', 'L', 'R', 'head', 'head'], 'N': ['body:17', 'L', 'R', 'head', 'head'], 'E': ['body:17', 'near', 'head', 'head'], 'W': ['body:17', 'near', 'head', 'head']}
+SCRUB = {'winifred': {
+    'E': [(12, 48, """
+.........ooooooo
+......oooqqqqnnnoo
+....ooqqqnnnnnnnnmo
+...oqqnnnnnnnnnnnnmo
+..oqqnnnxxxnnnnnnnmo
+..oqnnnxvvvvnnnnnmmo
+.oqnnnnxvvvvvvnnmmo
+.oqnnnnxvvvvvvyyoo
+.oqnnnnnxvvvvvyyo
+.oqnnnnnnxvvvyyyo
+.ommnnnnnnxvvyyxo
+oZYommmmmmmxxxxxo
+oYYXoNMMMMMHHHHHo
+ooooooooooooooooo
+"""), ('HEAD', 1, 11), (12, 27, """
+........rrrrrrrrr
+......rruuuuttttttrr
+....rruuuuutttttttttrA
+...ruuuuuttttttttttrEDA
+..ruuuuuttttttsttttrEDDA
+..ruuuuttttttsttttrEDDCA
+..ruuuttttttsttttrEDDCDA
+..ruuttttttsttttrEDDCDB
+..rsutttttstttsrEDDCDB
+..rssttttsttssrEDDCDB
+..rsssttssttsrEDDCDB
+...rsssssssrEDDCDB
+...rrsssssrEDCDDB
+.rrurrrrrrEDDCCB
+ruturACDDDDDCCB
+rttr..AACDDCAA
+.rutr
+..rr
+"""), (26, 49, """
+.oqqo
+oqqnno
+oqnnnmo
+.oqnnmo
+.oqnnnmo
+..oQQRRo
+...o433oo
+....o4332o
+.....o433oo
+....oo4332ooo
+...oeeddddddo
+...occccccco
+....ofgfgfo
+""")],
+    'W': [(12, 48, """
+..........ooooooo
+........ooqqqqnnnooo
+.......oqqqnnnnnnnnmoo
+......oqqnnnnnnnnnnnnmo
+......onnnnnnnmxxxqqnnno
+......onnnnnmmxvvvvqnnno
+.......onnmmxvvvvvvqnnnno
+........ooxvvvvvvyyqnnnno
+.........oxvvvvvyyqnnnnno
+.........oxvvvyyyqnnnnnno
+.........oxvvyyxmmnnnnnno
+.........oxxxxxmmmmmmmoZYo
+.........oNMMMMMHHHHHoYYXo
+.........ooooooooooooooooo
+"""), ('HEAD', -1, 11), (13, 27, """
+........rrrrrrrrr
+.....rruuuttttttsrr
+...Aruuuuutttttttssrr
+..ADEruuuuuttttttttssr
+.ADDEruuuustttttttttssr
+.ACDDEruuuusttttttttssr
+.ADCDDEruuuustttttttssr
+..BDCDDEruuuusttttttssr
+...BDCDDEruuuustttttssr
+....BDCDDErusuustttttsr
+.....BDCDDEruuussttstsr
+.......BDCDDErusssstsr
+........BDDCDErsssssrr
+.........BCCDDErrrrrrurr
+..........BCCDDDDDCArutur
+...........AACDDCAA..rttr
+....................rtur
+.....................rr
+"""), (11, 49, """
+........oqqo
+.......onnqqo
+......omnnnqo
+......omnnqo
+.....omnnnqo
+.....oRRQQo
+....oo334o
+...o2334o
+..oo334o
+ooo2334oo
+oddddddeeo
+.occccccco
+..ofgfgfo
+""")]}}
+BLACK['winifred'] = {'pal': {}}
