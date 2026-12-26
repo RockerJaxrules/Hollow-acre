@@ -354,13 +354,13 @@ def dyed_pal(hexcol):
 
 
 def frame_dyed(hid, f, hexcol):
-    """her idle frame 0 wearing the item in another hair colour: only the ITEM's pixels take the dyed ramp (her brows are
-    the base's own keys, not the hair's, so they stay)"""
+    """her idle frame 0 wearing the item in another hair colour: the item's pixels and her brows (in the style's own sheet,
+    keyed as hair) take the dyed ramp, as in the game"""
     fr = C.compose(frame(hid, f))
     a = rgba(fr)
     it = item(hid, f)
     if it is not None:
-        own = C.compose([it])
+        own = C.compose(([brows(f)] if hid != 'bob' and brows(f) else []) + [it])
         d = C.render(fr, dyed_pal(hexcol))
         m = own != '.'
         a[m] = d[m]
@@ -473,7 +473,7 @@ def group_ids(which='b1', extra=True):
 
 # ---- locks: a style that has passed, one picture a facing: the skin part, the row of shade and the hair as head_layers lays
 # them, without the bald head and her brows (those are the body's). locked/hair_<maker id>_r<n>/hair_<maker id>_<F>.png
-HAIR_LOCKS = {'hair_curly_r1': 'curly', 'hair_ponytail_r1': 'ponytail'}
+HAIR_LOCKS = {'hair_curly_r2': 'curly', 'hair_ponytail_r2': 'ponytail', 'hair_buzz_r1': 'buzz_b1', 'hair_afro_r1': 'afro'}
 
 
 def lock_rgba(hid, f):

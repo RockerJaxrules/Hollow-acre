@@ -15,5 +15,9 @@
   ["sh/pl/*_hoe_*", "Her hoe", "facing us and both sides; not facing away", "the coordinator"],
   ["sh/pl/*_can_*", "Her watering can", "both sides; not facing us or away", "reported by the artist"],
   ["sh/pl/pl_*_f", "Her act pose: sowing, picking up, setting down", "both sides; not facing us or away", "reported by the artist"],
+  ["sh/pl/pl_hair_short*_m", "His hair: Swept", "all four facings", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
+  ["sh/pl/pl_hair_long*_m", "His hair: Long", "all four facings", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
+  ["sh/pl/pl_hair_crop*_m", "His hair: Short & neat", "all four facings", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
+  ["sh/pl/pl_hair_afro*_f", "Her hair: Afro", "all four facings", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["", "Her jeans", "all of it", "the coordinator"]
  ]}
