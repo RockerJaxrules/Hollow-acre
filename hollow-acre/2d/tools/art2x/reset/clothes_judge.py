@@ -54,20 +54,32 @@ BATCHES = {'r10': (['apronwear', 'cardigan', 'vest'], ['jacket', 'barncoat', 'ov
                   ['lowcut', 'lowcut_cl', 'tank', 'tee', 'longtee', 'blousetop', 'longcoat', 'trench', 'raincoat', 'peacoat']),
            # three bottoms, round 1: the work trousers as jeans, the long skirt, the mini skirt
            'b4': ([], ['worktrousers', 'longskirt', 'miniskirt'],
-                  ['worktrousers', 'longskirt', 'miniskirt', 'skirt', 'shorts'])}
+                  ['worktrousers', 'longskirt', 'miniskirt', 'skirt', 'shorts']),
+           # two bottoms, round 1: the pleated skirt, the short shorts
+           'b5': ([], ['pleated', 'shortshorts'], ['pleated', 'shortshorts', 'skirt', 'miniskirt', 'longskirt', 'shorts']),
+           # her shoes, round 1, with the tee and the shorts
+           'b6': ([], ['shoes', 'sneakers', 'wellies'], ['shoes', 'sneakers', 'wellies']),
+           # the crop top, round 1, with her trousers
+           'b7': ([], ['crop'], ['crop', 'tank', 'tee', 'lowcut'])}
 # the maker shows today's tank in place of a top it has no art for (src/clothes2.js STAND)
 TODAY_STAND = {'lowcut': 'tank', 'lowcut_cl': 'tank', 'crop': 'tank', 'miniskirt': 'skirt', 'shortshorts': 'shorts'}
 
 
 def _bottom(i):
     return CF.ITEM_SLOT[i][0] == 'bottom'
+
+
+def _shoe(i):
+    return CF.ITEM_SLOT[i][0] == 'shoes'
+
+
 # per batch: the previous drawings' suffix and the two rounds' numbers
 PREV = {'r10': ('_r9', 9, 10), 'b2': ('_r1', 1, 2)}
 # the sheets the critics read cold carry no row labels (the critics could read them); the brief gives the row order
-COLD = {'b2', 'b3', 'b4'}
+COLD = {'b2', 'b3', 'b4', 'b5', 'b6', 'b7'}
 # today's piece hidden among ours, unnamed (the coordinator's rule from b2 on): per item its rows in a fixed shuffled order,
 # no today-vs-new sheet; the key (which row is which) is written beside the folder, never in it
-HIDE = {'b2', 'b3', 'b4'}
+HIDE = {'b2', 'b3', 'b4', 'b5', 'b6', 'b7'}
 _ORDERS = [(1, 2, 0), (2, 0, 1), (0, 2, 1)]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
@@ -86,11 +98,14 @@ def batch(name):
     rows += [('%s round 1 over %s + trousers, boots' % (_LAB.get(i, i), _HOW[_over(i)]),
               '%s_%s_trousers_boots' % (i, _over(i))) if _over(i) else
              ('%s round 1 + the tee, boots' % _LAB.get(i, i), 'tee_%s_boots' % i) if _bottom(i) else
+             ('%s round 1 + the tee, shorts' % _LAB.get(i, i), 'tee_shorts_%s' % i) if _shoe(i) else
              ('%s round 1 + trousers, boots' % _LAB.get(i, i), '%s_trousers_boots' % i) for i in new]
     today = [(_LAB.get(i, i), '%s_%s_trousers_boots' % (i, _over(i)),
               _TB + ['pl_top_%s' % _over(i), 'pl_outer_%s' % CL.game_id(i), 'pl_hair_bob']) if _over(i) else
              (_LAB.get(i, i), 'tee_%s_boots' % i,
               ['pl_shoes_ridingboots', 'pl_bottom_%s' % TODAY_STAND.get(i, i), 'pl_top_tee', 'pl_hair_bob']) if _bottom(i) else
+             (_LAB.get(i, i), 'tee_shorts_%s' % i,
+              ['pl_shoes_%s' % i, 'pl_bottom_shorts', 'pl_top_tee', 'pl_hair_bob']) if _shoe(i) else
              (_LAB.get(i, i), '%s_trousers_boots' % i,
               _TB + ['pl_top_%s' % TODAY_STAND.get(CL.game_id(i), CL.game_id(i)), 'pl_hair_bob']) for i in redrawn + new]
     return rows, today, redrawn + new, outl
@@ -105,9 +120,9 @@ def outline_frame(f, top):
     """a top worn with her trousers and boots in flat value: her figure light grey, the top's layer dark; an outer worn over
     its top (clothes_f.OUTER_OVER), the top under it a mid grey"""
     under = getattr(CF, 'OUTER_OVER', {}).get(top)
-    if _bottom(top):
-        # a bottom: the tee over it in the mid grey, her boots
-        c, _ = CL.compose_chars(CL.layers_of(f, [top, 'tee', 'boots']))
+    if _bottom(top) or _shoe(top):
+        # a bottom: the tee over it in the mid grey, her boots; shoes: the shorts and the tee
+        c, _ = CL.compose_chars(CL.layers_of(f, [top, 'tee', 'boots' if _bottom(top) else 'shorts']))
         a = np.zeros(c.shape + (4,), np.uint8)
         a[c != '.'] = (176, 176, 176, 255)
         ch, who = CL.paint(f, [top, 'tee'])
@@ -120,7 +135,8 @@ def outline_frame(f, top):
     if under:
         ch, who = CL.paint(f, [top, under])
         a[who == under] = (112, 112, 112, 255)
-    a[CL.item_layer(top, f) != '.'] = (40, 40, 40, 255)
+    il = CL.item_layer(top, f)                    # (her own skin in its layer, the crop top's waist, is not cloth)
+    a[(il != '.') & ~np.isin(il, list(CF.ITEM_SLOT[top][2].get('skin', (0, 0, {}))[2]))] = (40, 40, 40, 255)
     return a
 
 
@@ -149,7 +165,7 @@ def main(out, name='b1'):
             n = 2 if i in redrawn else 1
             mine = [r for r in ROWS if r[1].startswith(CL.game_id(i) + '_r') or r[1].startswith(i + '_')
                     or r[1] == i][:n] if n == 2 else [r for r in ROWS if r[1] in ('%s_trousers_boots' % i,
-                    '%s_%s_trousers_boots' % (i, _over(i)), 'tee_%s_boots' % i)][:1]
+                    '%s_%s_trousers_boots' % (i, _over(i)), 'tee_%s_boots' % i, 'tee_shorts_%s' % i)][:1]
             today = [t for t in TODAY if t[1] == mine[-1][1]][0]
             cand = [('mine', m) for m in mine] + [('today', today)]
             order = _ORDERS[k % len(_ORDERS)] if n == 2 else [(1, 0), (0, 1)][k % 2]
@@ -188,9 +204,10 @@ def main(out, name='b1'):
             fh.write('the key to %s (for the coordinator; not in the folder)\n' % os.path.basename(out.rstrip('/')) +
                      '\n'.join(key) + '\n')
     # the items alone over the bare base
-    alone = ALONE
-    CL.label_sheet([frames(i) for i in alone], _cold(['%s alone' % _LAB.get(i, i) for i in alone]), cols, 4, tw=200).save(
-        os.path.join(out, 'items_4x.png'))
+    alone = [i for i in ALONE if i in CL.LOOKS]   # (a crop top is never worn alone: no look of its own, no sheet)
+    if alone:
+        CL.label_sheet([frames(i) for i in alone], _cold(['%s alone' % _LAB.get(i, i) for i in alone]), cols, 4, tw=200).save(
+            os.path.join(out, 'items_4x.png'))
     # every everyday top in flat value, to be told apart by shape
     orows = [[outline_frame(f, t) for f in cols] for t in OUTLINE_TOPS]
     for s in (1, 4):

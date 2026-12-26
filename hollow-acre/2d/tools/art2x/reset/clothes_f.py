@@ -5623,7 +5623,8 @@ outtttuts..u......
 # her own sample costume's apron (garment_motion.py OWN), which owns the sheet pl_outer_apron_f. Round 9's apron stays
 # 'apron_r9'. The id 'apron' is free here: in a look of clothes.py it names no sample piece.
 ITEMS['apronwear'] = {'S': _APRON10_S, 'E': _APRON10_E, 'N': _APRON10_N, 'W': _APRON10_W}
-ITEM_SLOT['apronwear'] = ITEM_SLOT.pop('apron')
+ITEM_SLOT.pop('apron')
+ITEM_SLOT['apronwear'] = ('outer', 'pl_outer_apronwear', _OUTER_SLOT)      # (a sheet of its own: pl_outer_apron is her costume's)
 ITEM_PAL['apronwear'] = {'r': '#3a2018', 's': '#5e3424', 't': '#844c30', 'u': '#b07448'}
 OUTER_OVER['apronwear'] = 'longtee'
 GAME_ID['apronwear'] = 'apron'
@@ -7751,12 +7752,14 @@ OUTER_OVER['longcoat'] = 'tee'
 
 
 # ==================================================================================================================== BATCH B4
-# Breadth before depth: three of the maker's bottoms with no new drawing yet, round 1 of each, seen in every frame and with
-# every top: the work trousers drawn as everyday jeans, the long skirt and the mini skirt; each worn with the tee and her
-# riding boots.
-# ---- THE JEANS (the maker's work trousers), round 1 (batch b4). Everyday blue denim on her trousers' own legs: curved
-# front pockets and a fly seam in the dark step, a faded highlight down the thigh, the easy knee lit, turned-up cuffs (a
-# lit row over a mid row) over the boot tops; from behind a yoke seam and two patch pockets with lit tops.
+# Breadth before depth: three of the maker's bottoms with no new drawing yet, round 1 of each after its fix pass, seen in every
+# frame and with every top: the work trousers drawn as everyday jeans (PASSED), the long skirt and the mini skirt; each worn
+# with the tee and her riding boots.
+# ---- THE JEANS (the maker's work trousers), round 1 and its fix pass (batch b4). Everyday blue denim on her trousers' own legs:
+# curved front pockets and a fly seam in the dark step, a faded highlight down the thigh, the easy knee lit, turned-up
+# cuffs (a lit row over a mid row) over the boot tops. From behind two patch pockets a step darker than the cloth below
+# the tee's hem, the right leg a step under the left, a gap between the cuffs. Facing W the leading leg and its cuff are lit
+# (her front is the lit side), the trailing leg a step down.
 _JEANS_S = (15, 46, """
 ...oNNMMMMMMMMHo..
 ...oNMMMMMMMMMHo..
@@ -7770,18 +7773,18 @@ _JEANS_S = (15, 46, """
 ..oNNNNNo.oNNNNHo.
 ..oMMMMHo.oMMMMHo.
 """)
-_JEANS_N = (15, 46, """
-...oNNMMMMMMMMHo..
-...oNMGGGGGGGGHo..
-...oNNNMMGNNNHHo..
-...oNMMHMGMMMGHo..
-....oNMMHoMMMHo...
-....oNMMHoMMMHo...
-....oNMMHoMMMHo...
-....oNMHHoMHMHo...
-....oNMMHoMMMHo...
-...oNNNNNoNNNNNo..
-...oMMMMHoMMMMHo..
+_JEANS_N = (18, 46, """
+oNNMMMMMMMMHo
+oNMGGGGGGGGHo
+oNNNNMGMNNNMo
+oNHHHMGMHHHMo
+oNHHHMGMHHHMo
+.oNMHMoMHGHo.
+.oNMMHoMHHGo.
+.oNMHHoHMHGo.
+.oNMMHoMHHGo.
+oNNNNooMMMMHo
+oMMMHooHHHHGo
 """)
 _JEANS_E = (16, 46, """
 ...oMMMMMMMMMHo...
@@ -7796,127 +7799,444 @@ _JEANS_E = (16, 46, """
 ..oNNNNo.oNNNNNo..
 ..oMMMHo..oMMHo...
 """)
-_JEANS_W = (16, 46, """
-...oMHHHHHHHHHo...
-...oMHHHHHHHGGo...
-...oMHNHHHHGGGo...
-...oMNHHHHMHHGo...
-..oMMHHHHMHHGo....
-...oMHHHHMHGo.....
-..oNMHHGGoMHGo....
-..oNMHGGooMHGo....
-.oMMHHGo.oMHGo....
-.oGGGGGo.oGGGGo...
-..oMHHo..oMHHHo...
+_JEANS_W = (17, 46, """
+..oNNMMMMMMHo.
+..oNMMMMMMHHo.
+..oNMGMMMMHGo.
+..oNGMMMMMHHGo
+.oNNMMMMHMHGo.
+..oNMMMMHHGo..
+.oNNMMHGoHHGo.
+.oNNMHGooHHGo.
+oNNMMHo.oHHGo.
+oNNNNNo.oMMMHo
+.oMMHo..oHHHGo
 """)
 ITEMS['worktrousers'] = {'S': _JEANS_S, 'E': _JEANS_E, 'N': _JEANS_N, 'W': _JEANS_W}
 ITEM_SLOT['worktrousers'] = ('bottom', 'pl_bottom_worktrousers', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
 ITEM_PAL['worktrousers'] = {'G': '#1c2a44', 'H': '#2c4064', 'M': '#40598a', 'N': '#6c88b6'}
-# ---- THE LONG SKIRT, round 1 (batch b4). A soft A-line skirt in dusty plum-rose from a waistband to the boot tops (her
-# boots under the hem), flaring a pixel every three rows; two soft folds as tapered planes widening as they fall (one
-# from behind), the light at the left edge, the hem a lit row.
-_LSKIRT_S = (13, 46, """
-.....oNNNNNNNNNNNo.....
-.....oHHHHHHHHHHHo.....
-.....oNMMHMMMHMHGo.....
-....oNMMNHMMMNHMHGo....
-....oNMMNHMMMNHMHGo....
-....oNMMNHMMMNHMHGo....
-...oNMMMHHMMMNHHMHGo...
-...oNMMMHHMMMNHHMHGo...
-...oNMMNHHMMMNHHMHGo...
-..oNMMMNHHMMMNHHMMHGo..
-..oNMMMHHHMMMNHHMMHGo..
-..oNNNNHHHNNNNHHHNHGo..
-.ooooooooooooooooooooo.
+# ---- THE LONG SKIRT, round 1 and its fix pass (batch b4). A soft A-line skirt in dusty rose from a waistband to the boot tops
+# (her boots under the hem): two folds, each a lit ridge with its shade valley widening as it falls, the light at the
+# left edge, the shade at the right; the hem ends at the cloth's own edge, rounds up at both sides and is notched where a
+# fold turns under. Side on one field with its two folds, fuller behind.
+_LSKIRT_S = (15, 46, """
+...oNNNNNNNNNNNo...
+...oHHHHHHHHHHHo...
+...oNMMHMMMNHMGo...
+..oNMMHMMMMNHMHGo..
+..oNMMHMMMMNHMHGo..
+..oNMNHHMMMNHMHGo..
+.oNMMNHHMMMMNHMHGo.
+.oNMMNHHMMMMNHHHGo.
+.oNMMNHHMMMMNHHHGo.
+oNMMMNHHMMMMNHHMHGo
+oNMMMNHHHMMMNHHMHGo
+.oNNNNooHNNNNNoNHo.
+..oooo..oooooo.oo..
 """)
-_LSKIRT_N = (13, 46, """
-.....oNNNNNNNNNNNo.....
-.....oHHHHHHHHHHHo.....
-.....oNMMMHMMMMHGo.....
-....oNMMMMHMMMMMHGo....
-....oNMMMMHMMMMMHGo....
-....oNMMMMHHMMMMHGo....
-...oNMMMMNHHMMMMMHGo...
-...oNMMMMNHHMMMMMHGo...
-...oNMMMMNHHMMMMMHGo...
-..oNMMMMMHHHMMMMMMHGo..
-..oNMMMMMHHHMMMMMMHGo..
-..oNNNNNNHHHNNNNNNHGo..
-.ooooooooooooooooooooo.
+_LSKIRT_N = (15, 46, """
+...oNNNNNNNNNNNo...
+...oHHHHHHHHHHHo...
+...oNMMMMHMMMHGo...
+..oNMMMNHMMMMMHGo..
+..oNMMMNHMMMMMHGo..
+..oNMMMNHHMMMMHGo..
+.oNMMMMNHHMMMNHHGo.
+.oNMMMMNHHMMMNHHGo.
+.oNMMMMNHHMMMNHHGo.
+oNMMMMMNHHHMMMNHHGo
+oNMMMMMNHHHMMMNHHGo
+.oNNNNNNooHNNNoHHo.
+..oooooo..oooo.oo..
 """)
-_LSKIRT_E = (13, 46, """
-.....oNNNNNNNNNNNo.....
-.....oHHHHHHHHHHHo.....
-.....oNMMNHMMMHHGo.....
-.....oNMMNHMMMHHGo.....
-....oNMMMHHMMMHHHGo....
-....oNMMMHHMMMHHHGo....
-....oNMMMHHMMMHHHGo....
-....oNMMMHHMMMHHHGo....
-...oNMMMNHHMMMHHHHGo...
-...oNMMMNHHMMMHHHHGo...
-...oNMMMNHHMMMHHHHGo...
-...oNNNNNHHNNNHHHHGo...
-..ooooooooooooooooooo..
+_LSKIRT_E = (15, 46, """
+...oNNNNNNNNNNNo..
+...oHHHHHHHHHHHo..
+..oNMMMHMMMMMHGo..
+..oNMMMHMMMMMHGo..
+..oNMMMHMMMMMHGo..
+.oNMMMNHMMMMMMHGo.
+.oNMMMNHMMMMNHHGo.
+.oNMMMNHHMMMNHHGo.
+oNMMMMNHHMMMNHHGo.
+oNMMMMNHHMMMMNHHGo
+oNMMMMNHHHMMMNHHGo
+.oNNNNNHoHNNNNoHHo
+..oooooo.ooooo.oo.
 """)
-_LSKIRT_W = (14, 46, """
-.....oGGGGGGGGGGGo.....
-.....oMMMMMMMMMMMo.....
-.....oNMMHHHMGHHGo.....
-.....oNMMHHHMGHHGo.....
-....oNMMMHHHMMHHHGo....
-....oNMMMHHHMMHHHGo....
-....oNMMMHHHMMHHHGo....
-....oNMMMHHHMMHHHGo....
-...oNMMMMHHHMMGHHHGo...
-...oNMMMMHHHMMGHHHGo...
-...oNMMMMHHHMMGHHHGo...
-...oNMMMMGGGMMGGGGGo...
-..ooooooooooooooooooo..
+_LSKIRT_W = (16, 46, """
+..oNNNNNNNNNNNo...
+..oHHHHHHHHHHHo...
+..oNMMMMMNHMMHGo..
+..oNMMMMMNHMMHGo..
+..oNMMMMMNHMMHGo..
+.oNMMMMMMNHMMHHGo.
+.oNMMNHMMNHMMMHGo.
+.oNMMNHMMNHHMMHGo.
+.oNMMNHMMMNHHMMHGo
+oNMMNHHMMMNHHMMHGo
+oNMMNHHMMMNHHHMHGo
+oNNNNoHNNNNooNNHo.
+.oooo.ooooo..ooo..
 """)
 ITEMS['longskirt'] = {'S': _LSKIRT_S, 'E': _LSKIRT_E, 'N': _LSKIRT_N, 'W': _LSKIRT_W}
 ITEM_SLOT['longskirt'] = ('bottom', 'pl_bottom_longskirt', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
-ITEM_PAL['longskirt'] = {'G': '#2a1a20', 'H': '#4a2a34', 'M': '#6e3e4c', 'N': '#9a6070'}
-# ---- THE MINI SKIRT, round 1 (batch b4). A short A-line skirt in mustard corduroy, two rows above her knee-length
-# skirt, flaring a pixel every two rows, a box pleat at the centre front, two soft folds, the hem a lit row; it covers
-# her briefs. Her legs bare under it to the boots.
-_MSKIRT_S = (13, 46, """
-.....oNNNNNNNNNNNo.....
-.....oHHHHHHHHHHHo.....
-....oNMMHMMNGMHHHGo....
-....oNMNHHMNGMHHHGo....
-...oNMMHHMMNGMHHHHGo...
-...oNNNHHHNNGNHHHHGo...
-..ooooooooooooooooooo..
+ITEM_PAL['longskirt'] = {'G': '#40222e', 'H': '#66394a', 'M': '#935668', 'N': '#c08290'}
+# ---- THE MINI SKIRT, round 1 and its fix pass (batch b4; a stand-in). A short A-line skirt in mustard, a flat lit box-pleat
+# panel at the centre front between two dark pleat lines, the left side in the mid step, the right in shade; from behind it
+# goes from light on the left to dark on the right past one pleat line; side on one side seam. Its hem rounds up at both
+# sides. It covers her briefs; her legs are bare under it to the boots.
+_MSKIRT_S = (16, 46, """
+..oNNNNNNNNNNNo..
+..oHHHHHHHHHHHo..
+..oMGNNNNNNNGHo..
+..oMGNNNNNNNGHo..
+.oMMGNNNNNNNGHHo.
+oMMMGNNNNNNNGHHHo
+oMMGNNNNNNNNNGHHo
+.ooooooooooooooo.
 """)
-_MSKIRT_N = (13, 46, """
-.....oNNNNNNNNNNNo.....
-.....oHHHHHHHHHHHo.....
-....oNMMMHHMMNHMHGo....
-....oNMMMHHMMHHMHGo....
-...oNMMMNHHMMNHHMHGo...
-...oNNNNNHHNNHHHNHGo...
-..ooooooooooooooooooo..
+_MSKIRT_N = (16, 46, """
+..oNNNNNNNNNNNo..
+..oHHHHHHHHHHHo..
+..oNNMMMGMMHHGo..
+..oNNMMMGMMHHGo..
+.oNNNMMMGMMMHHGo.
+oNNNMMMMGMMMHHHGo
+oNNNNMMMGHMMHHHGo
+.ooooooooooooooo.
 """)
-_MSKIRT_E = (14, 46, """
-.....oNNNNNNNNNNNo.....
-.....oHHHHHHHHHHHo.....
-....oNMMNHMMMNHMHGo....
-....oNMMNHMMMHHMHGo....
-...oNMMNHHMMMNHHMHGo...
-...oNNNNHHNNNHHHNHGo...
-..ooooooooooooooooooo..
+_MSKIRT_E = (16, 46, """
+..oNNNNNNNNNNNo.
+..oHHHHHHHHHHHo.
+..oNMMMGMMMMHGo.
+..oNMMMGMMMMHGo.
+.oNNMMMGMMMMMHGo
+oNNMMMGMMMMMMHGo
+oNNMMGHMMMMMMHGo
+.oooooooooooooo.
 """)
-_MSKIRT_W = (13, 46, """
-.....oGGGGGGGGGGGo.....
-.....oMMMMMMMMMMMo.....
-....oNMHMGHHHMGHHGo....
-....oNMHMMHHHMGHHGo....
-...oNMHMMGHHHMMGHHGo...
-...oNMGMMMGGGMMGGGGo...
-..ooooooooooooooooooo..
+_MSKIRT_W = (17, 46, """
+.oNNNNNNNNNNNo..
+.oHHHHHHHHHHHo..
+.oNNMMMMGMMHGo..
+.oNNMMMMGMMHGo..
+oNNNMMMMGMMHHGo.
+oNNNMMMMGMMMHHGo
+oNNNMMMMMGHMMHGo
+.oooooooooooooo.
 """)
 ITEMS['miniskirt'] = {'S': _MSKIRT_S, 'E': _MSKIRT_E, 'N': _MSKIRT_N, 'W': _MSKIRT_W}
 ITEM_SLOT['miniskirt'] = ('bottom', 'pl_bottom_miniskirt', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
-ITEM_PAL['miniskirt'] = {'G': '#3a2410', 'H': '#5e3c18', 'M': '#8a5e26', 'N': '#b88a40'}
+ITEM_PAL['miniskirt'] = {'G': '#4a2c12', 'H': '#77501e', 'M': '#a0742e', 'N': '#c89c4c'}
+
+
+# ==================================================================================================================== BATCH B5
+# Two more of the maker's bottoms, round 1 of each, worn with the tee and her riding boots: the pleated skirt and the short
+# shorts.
+# ---- THE PLEATED SKIRT, round 1 (batch b5). Deep teal, to the knee: four broad knife pleats, each a lit fold edge, its flat
+# face and the dark line where it lies on the next, opening as they fall; the hem parts at every pleat.
+_PLEAT_S = (15, 46, """
+...oNNNNNNNNNNNo...
+...oHHHHHHHHHHHo...
+...oNMHMMHMMHMHo...
+..oNMMHNMHNMHMHGo..
+..oNMMHNMGNMGMHGo..
+.oNMMGNMMGMMHGHHGo.
+.oNMMGNMMGNMHGMHGo.
+oNNMMGNMMGNMHGMHHGo
+oNNNMoNNMoNMHoMHHGo
+.oooo.ooo.ooo.oooo.
+""")
+_PLEAT_N = (15, 46, """
+...oNNNNNNNNNNNo...
+...oHHHHHHHHHHHo...
+...oNMHNMHMMHHGo...
+..oNNMHNMHMMHHHGo..
+..oNNMGNMHMMGHHGo..
+.oNNMGNMMGMMHGHHGo.
+.oNNMGNMMGMMHGHHGo.
+oNNMMGNMMGMMHGHHGGo
+oNNNMoNNMoMMHoHHHGo
+.oooo.ooo.ooo.oooo.
+""")
+_PLEAT_E = (15, 46, """
+...oNNNNNNNNNNNo...
+...oHHHHHHHHHHHo...
+..oNMHNMHMMMHMHo...
+..oNMHNMHMMMHMHo...
+.oNMMHNMHMMMGMHGo..
+.oNMMGNMGNMMGMHGo..
+oNNMGNMMGNMHGMHHGo.
+oNNMGNMMGNMHGMHHGo.
+oNNMoNNMoNNMHoMHHGo
+.ooo.ooo.oooo.oooo.
+""")
+_PLEAT_W = (15, 46, """
+...oNNNNNNNNNNNo...
+...oHHHHHHHHHHHo...
+...oNMHNMMHMMHHGo..
+...oNMHNMMHMMHHGo..
+..oNNMHNMMHMMGMHGo.
+..oNNMGNMMGMMGMHGo.
+.oNNMMGNMMGNMHGMHGo
+.oNNMMGNMMGNMHGMHGo
+oNNNMoNNMMoNMHoMHGo
+.oooo.oooo.ooo.ooo.
+""")
+ITEMS['pleated'] = {'S': _PLEAT_S, 'E': _PLEAT_E, 'N': _PLEAT_N, 'W': _PLEAT_W}
+ITEM_SLOT['pleated'] = ('bottom', 'pl_bottom_pleated', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
+ITEM_PAL['pleated'] = {'G': '#16283c', 'H': '#25465c', 'M': '#386878', 'N': '#6498a0'}
+# ---- THE SHORT SHORTS, round 1 (batch b5). Washed denim, two rows shorter than the shorts: a buttoned waistband, slanted
+# front pockets, two patch pockets behind, a turned-up pale cuff that rises at the outer hip (side on it opens at the seam).
+_SSHORTS_S = (18, 45, """
+.ooooooooooo.
+oNNNNNGNNNNMo
+oHHHHHHHHHHHo
+oNGMMMGMMMGHo
+oNMMMMoMMMHHo
+oNMMMHoMMMHGo
+.oNNNNoNNNMo.
+..oooo.oooo..
+""")
+_SSHORTS_N = (18, 45, """
+.ooooooooooo.
+oNNNNNNNNNNMo
+oHHHHHHHHHHHo
+oNNNNMGMNNNMo
+oNHHHMoMHHHMo
+oNHHHMoMHHHHo
+.oNNNNoNNNMo.
+..oooo.oooo..
+""")
+_SSHORTS_E = (19, 45, """
+.ooooooooooo.
+oNNNNNNNNMMHo
+oHHHHHHHHHHHo
+oNMMMHMMMMHGo
+oNMMMHMMMHHGo
+.oNMMHMMMHGo.
+.oNNNoNNNNMo.
+..ooo.ooooo..
+""")
+_SSHORTS_W = (17, 45, """
+.ooooooooooo.
+oNNNNNNNNMMHo
+oHHHHHHHHHHHo
+oNNMMMMHMMHGo
+oNNMMMMHMMHGo
+oNNMMMMHMHGo.
+oNNNNNNoNNMo.
+.oooooo.ooo..
+""")
+ITEMS['shortshorts'] = {'S': _SSHORTS_S, 'E': _SSHORTS_E, 'N': _SSHORTS_N, 'W': _SSHORTS_W}
+ITEM_SLOT['shortshorts'] = ('bottom', 'pl_bottom_shortshorts', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
+ITEM_PAL['shortshorts'] = {'G': '#263a56', 'H': '#39587c', 'M': '#527299', 'N': '#8caaca'}
+
+
+# ==================================================================================================================== BATCH B6
+# Her shoes, round 1 of each, worn with the tee and the shorts: the leather shoes, the sneakers and the wellies (slot 'shoes',
+# under every bottom; the game lays the tall ones over long trousers, src/clothes2.js).
+# ---- THE SHOES, round 1 (batch b6). Low brown leather with a strap over the instep, the toe lit.
+_SHOE_S = (16, 58, """
+.oY...Xo.oYWWXXo.
+.oZWWWXo.oZeYYXo.
+.oZeYYXo.ooooooo.
+.ooooooo.........
+""")
+_SHOE_E = (18, 58, """
+..X......Y.....
+.oXXWXo.oYWZo..
+.oWXXYXoooYeZo.
+.ooooooo.ooooo.
+""")
+_SHOE_N = (18, 59, """
+.oZYYXoYYXXo.
+.oXXXWoXXWWo.
+.ooooooooooo.
+""")
+_SHOE_W = (16, 58, """
+.....X......X..
+..oZWXo.oYWXXo.
+.oZeYoooYYXXWo.
+.ooooo.ooooooo.
+""")
+ITEMS['shoes'] = {'S': _SHOE_S, 'E': _SHOE_E, 'N': _SHOE_N, 'W': _SHOE_W}
+ITEM_SLOT['shoes'] = ('shoes', 'pl_shoes_shoes', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4, 'e': 5})})
+ITEM_PAL['shoes'] = {'W': '#2a1524', 'X': '#4e2a2a', 'Y': '#7c4630', 'Z': '#b0744a', 'e': '#dcae7c'}
+# ---- THE SNEAKERS, round 1 (batch b6). Red canvas, laced in the second colour, on a pale rubber sole and toe cap.
+_SNEAK_S = (17, 58, """
+.oZYXo...oYnXo.
+oZnnYXo.oqqnnmo
+oqqqnno..ooooo.
+ooooooo........
+""")
+_SNEAK_E = (19, 58, """
+oYXo...oZYoo..
+oYYXo..oZnnYo.
+onnnmoooqqqqno
+ooooooo.ooooo.
+""")
+_SNEAK_N = (19, 58, """
+oYYXo.oYXXo
+oZnYXoYnXXo
+oqqnnonnmmo
+ooooooooooo
+""")
+_SNEAK_W = (16, 58, """
+..oZYXo..ooYXo
+.oZnnYo.oYYXXo
+oqqqnooonnnmmo
+.ooooo.ooooooo
+""")
+ITEMS['sneakers'] = {'S': _SNEAK_S, 'E': _SNEAK_E, 'N': _SNEAK_N, 'W': _SNEAK_W}
+ITEM_SLOT['sneakers'] = ('shoes', 'pl_shoes_sneakers', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4}), 'shoes2': ('shoes2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
+ITEM_PAL['sneakers'] = {'W': '#3a1424', 'X': '#6a2434', 'Y': '#a03c40', 'Z': '#cc6a58', 'l': '#6a6070', 'm': '#989088', 'n': '#c4b8a4', 'q': '#e6dcc6'}
+# ---- THE WELLIES, round 1 (batch b6). Green rubber boots to mid-calf, their mouths open round her shins, one streak of sheen
+# (the second colour) down the lit side of the near boot.
+_WELL_S = (14, 52, """
+...............oo...
+...o..........WWWo..
+..oWW...WooZZZZZZYo.
+..oZqZZYYXooZZYXWo..
+...oZqZYXooZZYXWWo..
+...oZqYYXooZYYXWWoo.
+...oYYYXWoooZYYYXWWo
+..oZqZYYXWooYYYXXWWo
+..oYYYYXXWo.ooooooo.
+...ooooooo..........
+""")
+_WELL_E = (15, 53, """
+...o...........o...
+..oWW..WoW....WWo..
+..oZZZZYoZZZZZZYo..
+...oZYXWooZqZYXo...
+...oYXXWooZqYXo....
+...oYYXWoooZqYXoo..
+...oYZZYXWooYYZqYo.
+...oXXXXXWWooYYYXWo
+....ooooooo..ooooo.
+""")
+_WELL_N = (16, 53, """
+..o...........o..
+.oWW.........WWo.
+.oZZZZZYoZZZZZYo.
+..oZqZYXoZZYXWo..
+..oZqYYXoYZYXWo..
+..oZYYXWoYYXXWo..
+.oZZYYXWoZYYXXWo.
+.oYYYXXWoYYXXWWo.
+..oooooo.oooooo..
+""")
+_WELL_W = (15, 53, """
+...o...........o...
+..oWW....WoW..WWo..
+..oZZZZZZYoZZZZYo..
+...oZqZYXooZYXWo...
+....oZqYXooYXXWo...
+..ooZqYXoooYYXWo...
+.oZqZYXooYZYYXWo...
+oYYYYXooYYXXXWWo...
+.ooooo..ooooooo....
+""")
+ITEMS['wellies'] = {'S': _WELL_S, 'E': _WELL_E, 'N': _WELL_N, 'W': _WELL_W}
+ITEM_SLOT['wellies'] = ('shoes', 'pl_shoes_wellies', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4}), 'shoes2': ('shoes2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
+ITEM_PAL['wellies'] = {'W': '#10202c', 'X': '#1e3c3c', 'Y': '#33604a', 'Z': '#64905a', 'q': '#c4d8a4'}
+
+
+# ==================================================================================================================== BATCH B7
+# ---- THE CROP TOP, round 1 (batch b7). An ordinary summer top in soft violet: short cap sleeves, a low round neckline
+# with a lit rim, a lit band for a hem under the ribs. Her waist shows between it and the waistband: her own
+# skin in this layer over her underclothes (letters 1 to 4 in a 'skin' slot, so the game gives it her skin colour), a shadow row under the
+# hem, down to row 47, so nothing under a waistband shows. Always worn with a bottom.
+_CROP_S = (15, 37, """
+..ooooo.....oooo.
+.oUUUUU.....UTRRo
+oUUUUTUUUUUUTTRRo
+.oUUUTTTTTTTTTRRo
+..oUUTTTTRTTTRRQo
+...oUUUUUUTTTTRo.
+....ooooooooooo..
+.....322222221...
+.....433333332...
+....43333233322..
+....43333333222..
+""")
+_CROP_E = (19, 37, """
+ooooooo........
+oUUUUTToooooooo
+oUUUTTTUUUUTTo.
+oUUTTTTTTTTRRo.
+oUUTTTTTTTRRQo.
+oUUUUUUTTTTRo..
+.ooooooooooo...
+..222222221....
+..433333322....
+.43333333322...
+.43333333322...
+""")
+_CROP_N = (16, 37, """
+.oooo.......oooo
+oUUUUoooooooTRRo
+oUUUUUUUUTTTRRQo
+oUUUUTTTTTTRRRQo
+.oUUUTTTTTRRRRQo
+..oUUUTTTTTRRRo.
+...ooooooooooo..
+....222222221...
+....333333322...
+...33333333322..
+...33333333222..
+""")
+_CROP_W = (17, 37, """
+.......ooooooo
+oooooooTUUUTRo
+oUUUUTTTTTTTRo
+oUUTTTTTTTTRRo
+oUUTTTTTTTRRQo
+.oUUUUUUTTTTRo
+..ooooooooooo.
+...322222221..
+...433333322..
+..43333333322.
+..43333333322.
+""")
+_CROP_FRONT_E0 = (19, 37, """
+..ooooo.
+..oUUUTo
+.oUUUTTo
+oooooooo
+""")
+_CROP_FRONT_N0 = (13, 37, """
+..ooo..
+.oUUTo.
+oUUUTTo
+ooooooo
+""")
+_CROP_FRONT_N1 = (30, 37, """
+.oooo..
+oTRRQo.
+oTRRRQo
+ooooooo
+""")
+_CROP_FRONT_S0 = (12, 37, """
+...oooo
+..oUUUU
+.oUUTTT
+ooooooo
+""")
+_CROP_FRONT_S1 = (29, 38, """
+.TRRo..
+TTRRQo.
+ooooooo
+""")
+_CROP_FRONT_W0 = (22, 37, """
+.ooooo.
+oUUUTo.
+oUUTTTo
+ooooooo
+""")
+ITEMS['crop'] = {'S': _CROP_S, 'E': _CROP_E, 'N': _CROP_N, 'W': _CROP_W}
+ITEM_FRONT['crop'] = {'S': [_CROP_FRONT_S0, _CROP_FRONT_S1], 'E': [_CROP_FRONT_E0], 'N': [_CROP_FRONT_N0, _CROP_FRONT_N1], 'W': [_CROP_FRONT_W0]}
+ITEM_SLOT['crop'] = ('top', 'pl_top_crop', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}), 'skin': ('skin', 'skin', {'1': 1, '2': 2, '3': 3, '4': 4})})
+ITEM_PAL['crop'] = {'Q': '#3a3260', 'R': '#5c5690', 'T': '#8680b8', 'U': '#b8b2dc', '1': '#85383a', '2': '#de7e6e', '3': '#fcc49c', '4': '#fedca7'}

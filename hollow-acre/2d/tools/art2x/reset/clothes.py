@@ -4,7 +4,7 @@ views and the critic folder (P1 B5).
 
     python3 -I clothes.py check                 the base and every item (below); exit 1 on a problem
     python3 -I clothes.py view <outdir>         working views (1x, 4x, grey, night) of the looks
-    python3 -I clothes.py judge <folder> [b1|b2|b3|b4|r10]  the critic folder (clothes_judge.py; batch b1 unless named). Write it to
+    python3 -I clothes.py judge <folder> [b1|b2|b3|b4|b5|b6|b7|r10]  the critic folder (clothes_judge.py; batch b1 unless named). Write it to
                                                 judge/ (gitignored) or the scratchpad
     python3 -I clothes.py night                 the night and grey value gaps of every item's first pick (nightcheck)
     python3 -I clothes.py lock <id> <round>     write the item's lock folder (locked/clothes_<id>_r<round>; never over one)
@@ -477,9 +477,24 @@ B4_BOTTOMS = ['worktrousers', 'longskirt', 'miniskirt']
 for _i in B4_BOTTOMS:
     LOOKS[_i] = [_i]
     LOOKS['tee_%s_boots' % _i] = ['tee', _i, 'boots']
+# batch b5: two more bottoms, the same way
+B5_BOTTOMS = ['pleated', 'shortshorts']
+for _i in B5_BOTTOMS:
+    LOOKS[_i] = [_i]
+    LOOKS['tee_%s_boots' % _i] = ['tee', _i, 'boots']
+# batch b6: her shoes (slot 'shoes', under every bottom), alone, with the tee and the shorts, and under the jeans
+B6_SHOES = ['shoes', 'sneakers', 'wellies']
+for _i in B6_SHOES:
+    LOOKS[_i] = [_i]
+    LOOKS['tee_shorts_%s' % _i] = ['tee', 'shorts', _i]
+    LOOKS['tee_worktrousers_%s' % _i] = ['tee', 'worktrousers', _i]
+# batch b7: the crop top, always over a bottom (alone the game never shows it): with her trousers, the jeans, the short shorts, a skirt
+LOOKS['crop_trousers_boots'] = ['crop', 'trousers', 'boots']
+for _i in ('worktrousers', 'shortshorts', 'shorts', 'longskirt', 'pleated', 'miniskirt', 'skirt'):
+    LOOKS['crop_%s_boots' % _i] = ['crop', _i, 'boots']
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe',
-          'trench', 'raincoat', 'longcoat', 'longskirt', 'miniskirt')
+          'trench', 'raincoat', 'longcoat', 'longskirt', 'miniskirt', 'pleated')
 
 
 def gaps(c, m):
@@ -621,7 +636,7 @@ def check_hem(f, name, look, c, src, layers):
                 runs[-1][1] = x
             else:
                 runs.append([x, x])
-        hx = np.nonzero(lay[yh])[0]
+        hx = np.nonzero(lay[yh - 1:yh + 1].any(0))[0]       # a hem that rounds up at its sides: its last two rows
         figure = np.nonzero(row != '.')[0]
         ok = len(runs) >= 2 and hx.min() < figure.min() and hx.max() > figure.max()
         if not ok:
@@ -795,6 +810,10 @@ STAND_IN_LOCKS |= {'clothes_puffer_r2', 'clothes_shawl_r1'}
 # pass; the low-cut top and its lower-neckline option are stand-ins after one fix pass
 ITEM_LOCKS.update({'clothes_longcoat_r1': 'longcoat', 'clothes_lowcut_r1': 'lowcut', 'clothes_lowcut_cl_r1': 'lowcut_cl'})
 STAND_IN_LOCKS |= {'clothes_lowcut_r1', 'clothes_lowcut_cl_r1'}
+# batch b4: the jeans PASSED (6 and 6, level with the best hidden trousers) and are locked after their fix pass; the long skirt (7 and
+# 6 against 6 and 7) and the mini skirt (5 and 5, ahead of today's) went in after one fix pass, the mini skirt to be judged again
+ITEM_LOCKS.update({'clothes_worktrousers_r1': 'worktrousers', 'clothes_longskirt_r1': 'longskirt', 'clothes_miniskirt_r1': 'miniskirt'})
+STAND_IN_LOCKS |= {'clothes_longskirt_r1', 'clothes_miniskirt_r1'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
@@ -812,7 +831,8 @@ LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse
              'trench': ['trench', 'tee', 'trousers', 'boots'], 'raincoat': ['raincoat', 'longtee', 'trousers', 'boots'],
              'puffer': ['puffer', 'tee', 'trousers', 'boots'], 'shawl': ['shawl', 'longtee', 'trousers', 'boots'],
              'longcoat': ['longcoat', 'tee', 'trousers', 'boots'], 'lowcut': ['lowcut', 'trousers', 'boots'],
-             'lowcut_cl': ['lowcut_cl', 'trousers', 'boots']}
+             'lowcut_cl': ['lowcut_cl', 'trousers', 'boots'], 'worktrousers': ['worktrousers', 'tee', 'boots'],
+             'longskirt': ['longskirt', 'tee', 'boots'], 'miniskirt': ['miniskirt', 'tee', 'boots']}
 
 
 def game_id(iid):
@@ -923,9 +943,12 @@ def nightcheck(quiet=False):
             a = compose_rgba(layers)
             n = luma(C.night(a))
             g = luma(C.grey(a))
-            lay = item_layer(iid, f) != '.'
+            # her own skin in a garment's layer (a 'skin' slot: a low neckline, the crop top's waist) counts as skin, not as cloth
+            own = list(CF.ITEM_SLOT[iid][2].get('skin', (0, 0, {}))[2])
+            il = item_layer(iid, f)
+            lay = (il != '.') & ~np.isin(il, own)
             ch, who = paint(f, [iid])
-            skin = (who == 'base') & np.isin(ch, list(SKIN))
+            skin = ((who == 'base') & np.isin(ch, list(SKIN))) | ((who == iid) & np.isin(ch, own))
             hair = who == 'hair'
             gi, gs = np.median(n[lay]), np.median(n[skin])
             gap = abs(gi - gs)

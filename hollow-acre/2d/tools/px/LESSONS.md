@@ -6778,6 +6778,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   worn alone must also cover her briefs: a hem a row longer than the tee's.
 - [P1 B5 clothes b3, the critics] **A diagonal mark on a plain front is a badge**: the tee's old crease, kept on a fitted
   top, read as an emblem; a fold pulled from the hand on her hip reads as cloth.
+- [P1 B5 clothes b4, the critics] **A hem curves round the body and its folds break it**: a ruled dark hem row a pixel past the
+  cloth on both sides is a lampshade. The outline ends at the cloth's own edge, steps up a pixel or two at each side, and is
+  notched a row where a fold's valley reaches it; three rows of hem say more than the whole skirt above.
+- [P1 B5 clothes b4, the critics] **On small cloth a dark cluster describes a fold or goes**: three folds, a pleat and a lit
+  edge on a skirt four rows deep read as plaid or blotches. One flat lit panel between two dark pleat lines, the left side
+  in the mid step and the right in shade, reads as a box pleat; from behind light goes to dark once, never light, dark, light.
+- [P1 B5 clothes b4, the critics] **Two legs are not one tube twice, and the lit side follows her front**: from behind the
+  right leg a step under the left with a gap between the cuffs; facing W the leading leg and its cuff are the lit ones, so a
+  mirrored leg is typed again, not swapped. A pocket counts only under the top's hem.
+- [P1 B5 clothes b4, tooling] **Give every row both its ends**: rows typed as (first column, last column, letters) with the
+  width asserted went in without one slip across five bottoms in four facings.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND

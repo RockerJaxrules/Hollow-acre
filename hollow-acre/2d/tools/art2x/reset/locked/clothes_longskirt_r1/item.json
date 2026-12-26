@@ -1,0 +1,111 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo..",
+    "...oHHHHHHHHHHHo..",
+    "..oNMMMHMMMMMHGo..",
+    "..oNMMMHMMMMMHGo..",
+    "..oNMMMHMMMMMHGo..",
+    ".oNMMMNHMMMMMMHGo.",
+    ".oNMMMNHMMMMNHHGo.",
+    ".oNMMMNHHMMMNHHGo.",
+    "oNMMMMNHHMMMNHHGo.",
+    "oNMMMMNHHMMMMNHHGo",
+    "oNMMMMNHHHMMMNHHGo",
+    ".oNNNNNHoHNNNNoHHo",
+    "..oooooo.ooooo.oo."
+   ]
+  },
+  "N": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo...",
+    "...oHHHHHHHHHHHo...",
+    "...oNMMMMHMMMHGo...",
+    "..oNMMMNHMMMMMHGo..",
+    "..oNMMMNHMMMMMHGo..",
+    "..oNMMMNHHMMMMHGo..",
+    ".oNMMMMNHHMMMNHHGo.",
+    ".oNMMMMNHHMMMNHHGo.",
+    ".oNMMMMNHHMMMNHHGo.",
+    "oNMMMMMNHHHMMMNHHGo",
+    "oNMMMMMNHHHMMMNHHGo",
+    ".oNNNNNNooHNNNoHHo.",
+    "..oooooo..oooo.oo.."
+   ]
+  },
+  "S": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo...",
+    "...oHHHHHHHHHHHo...",
+    "...oNMMHMMMNHMGo...",
+    "..oNMMHMMMMNHMHGo..",
+    "..oNMMHMMMMNHMHGo..",
+    "..oNMNHHMMMNHMHGo..",
+    ".oNMMNHHMMMMNHMHGo.",
+    ".oNMMNHHMMMMNHHHGo.",
+    ".oNMMNHHMMMMNHHHGo.",
+    "oNMMMNHHMMMMNHHMHGo",
+    "oNMMMNHHHMMMNHHMHGo",
+    ".oNNNNooHNNNNNoNHo.",
+    "..oooo..oooooo.oo.."
+   ]
+  },
+  "W": {
+   "origin": [
+    16,
+    46
+   ],
+   "rows": [
+    "..oNNNNNNNNNNNo...",
+    "..oHHHHHHHHHHHo...",
+    "..oNMMMMMNHMMHGo..",
+    "..oNMMMMMNHMMHGo..",
+    "..oNMMMMMNHMMHGo..",
+    ".oNMMMMMMNHMMHHGo.",
+    ".oNMMNHMMNHMMMHGo.",
+    ".oNMMNHMMNHHMMHGo.",
+    ".oNMMNHMMMNHHMMHGo",
+    "oNMMNHHMMMNHHMMHGo",
+    "oNMMNHHMMMNHHHMHGo",
+    "oNNNNoHNNNNooNNHo.",
+    ".oooo.ooooo..ooo.."
+   ]
+  }
+ },
+ "item": "longskirt",
+ "keys": {
+  "G": 1,
+  "H": 2,
+  "M": 3,
+  "N": 4
+ },
+ "look": [
+  "longskirt",
+  "tee",
+  "boots"
+ ],
+ "palette": {
+  "G": "#40222e",
+  "H": "#66394a",
+  "M": "#935668",
+  "N": "#c08290",
+  "o": "#2e1a01"
+ },
+ "round": 1,
+ "sheet": "pl_bottom_longskirt",
+ "slot": "bottom",
+ "z": 30
+}
