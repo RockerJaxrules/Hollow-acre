@@ -545,8 +545,9 @@ def moon(a, lift=()):
     import bust as B
     n = B.night(a).astype(float)
     out = a.astype(float) + (n - a.astype(float)) * MOON
-    for c in lift:
-        out[np.all(a[..., :3] == np.array(rgb(c)), -1), :3] += (14.0, 15.0, 24.0)
+    for c in lift:                                           # a colour, or (a colour, how much): a light that burns keeps its own glow
+        c, d = c if isinstance(c, tuple) else (c, (14.0, 15.0, 24.0))
+        out[np.all(a[..., :3] == np.array(rgb(c)), -1), :3] += d
     out[..., 3] = a[..., 3]
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
@@ -560,10 +561,11 @@ def install(pid, build, mourning=True):
     out = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'portraits')
     os.makedirs(out, exist_ok=True)
     day = six(build)
-    done = {'': day, '_night': moon(day)}
+    lift = getattr(build, 'lift', ())
+    done = {'': day, '_night': moon(day, lift)}
     if mourning:
         done['_mourning'] = six(build, wear='mourning')
-        done['_mourning_night'] = moon(done['_mourning'])
+        done['_mourning_night'] = moon(done['_mourning'], lift)
     for k, a in done.items():
         assert a.shape == (CH, CW * 6, 4), a.shape
         p = os.path.join(out, pid + k + '.png')
