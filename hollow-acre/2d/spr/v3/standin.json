@@ -63,5 +63,12 @@
  "creatures/stag": "the deer, a stag: first drawing, not judged yet",
  "portraits/hale*": "Hale's new portrait, six faces: beat the old one with both critics, not passed",
  "portraits/agnes*": "Agnes's new portrait, six faces: no critic has seen it yet",
- "portraits/june*": "June's new portrait, six faces: no critic has seen it yet"
+ "portraits/june*": "June's new portrait, six faces: no critic has seen it yet",
+ "portraits/otto*": "Otto's new portrait, six faces: beat the old one with both critics in round one, not passed; redrawn on their points since, not seen again",
+ "portraits/silas*": "Silas's new portrait, six faces: beat the old one with both critics in round one, not passed; redrawn on their points since, not seen again",
+ "portraits/hollis*": "Hollis's new portrait, six faces: no critic has seen it yet",
+ "portraits/ezra*": "Ezra's new portrait, six faces: no critic has seen it yet",
+ "portraits/gideon*": "Gideon's new portrait, six faces: no critic has seen it yet",
+ "portraits/dunn*": "Sheriff Dunn's new portrait, six faces: no critic has seen it yet",
+ "portraits/pip*": "Everett's new portrait, six faces: no critic has seen it yet"
 }
