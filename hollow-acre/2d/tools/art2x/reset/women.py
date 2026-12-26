@@ -17,7 +17,7 @@ import women_nw_g as NW
 
 FACE = dict(G.FACE, W=NW.FACE_W)
 SKINLINE = '#5c2b1f'            # the outline of bare skin: a warm dark brown
-NAMED = ('GLASSES', 'SPECS', 'BROW', 'AGE')
+NAMED = ('OLD', 'GLASSES', 'SPECS', 'BROW', 'AGE')
 
 
 def part(rows):
@@ -52,7 +52,7 @@ def mourning(role, rows, n, kind, edge='o', skirt=None):
     """her mourning clothes: the neckline closed, the sleeves long"""
     if role == 'body':
         rows = [r.replace(edge, 'o') for r in rows]
-        return rows[:1] + [r.translate(CLOSED) if i < (5 if skirt else n) else r for i, r in enumerate(rows[1:], 1)]
+        return rows[:1] + [r.translate(CLOSED) if i < (5 if skirt else n) else r.translate(STOCKINGS) if skirt and i > skirt else r for i, r in enumerate(rows[1:], 1)]
     return sleeved(rows, 'long', edge=edge) if role in ('L', 'R', 'near') and kind != 'long' and not any('q' in r for r in rows) else rows
 
 
@@ -89,13 +89,14 @@ LAG = [0, 0, 1, 1, 0, 0, 1, 1]          # sample.HEM_LAG: the hair's ends come a
 SWING = [0, 1, 1, 1, 0, -1, -1, -1]     # a ponytail's lower half
 HIPS = [0, 1, 1, 0, 0, -1, -1, 0]       # sample.APRON_LAG_E: what hangs at the hip, side on
 CARRY = [(1, -1), (1, 0), (0, 0), (-1, 0), (-2, 0), (-1, 1), (0, 0), (1, 0)]     # a hand that holds something in front of her swings a little
-CALM = {'back2': 'mid', 'back1': 'mid', 'fwd2': 'fwd1'}     # an arm that carries a tool swings half as far
+CALM = {'back2': 'back1', 'fwd2': 'fwd1'}     # an arm that carries a tool doesn't swing as far
 LONG = str.maketrans('UTRQ4321', 'qnmlnnml')
 BARE = str.maketrans('UTRQ', '4332')
 LIGHTER = str.maketrans('21', '32')
 DARKER = str.maketrans('UTR4qnm', 'TRQ3nml')               # the far arm's sleeve lies in shade; its skin keeps its colour
 SOLE = str.maketrans('e', 'X')
-BOOTS = str.maketrans('NMHG', 'ZYXW')
+UNDER = {'boots': str.maketrans('NMHG', 'ZYXW'), 'bare': str.maketrans('NMHG', '3322')}     # what shows under a hem, if not stockings
+STOCKINGS = str.maketrans('4321', 'NMHG')
 LIT = str.maketrans('GHMWXY', 'HMNXYZ')
 CLOSED = str.maketrans('4321b', 'TTRRR')
 
@@ -167,8 +168,8 @@ def walk(who, f, k, look='day'):
     legs = shod(C.part(legs), *W['shoe'], front)
     if W.get('skirt') and k in NW.FEET_SIDE.get(f, {}):
         legs = legs[:6] + part(NW.FEET_SIDE[f][k])
-    if W.get('boots'):
-        legs = [r.translate(BOOTS) for r in legs]
+    under = UNDER.get(W.get('under') if look == 'day' or W.get('under') == 'boots' else None, {})
+    legs = [r.translate(under) for r in legs]
     arms = {}
     holds = NW.HOLD.get(who, {}).get(f, (None,))[0] if look == 'day' else None
     if front:
@@ -203,7 +204,7 @@ def walk(who, f, k, look='day'):
                 if h and front:
                     for foot in (0, 1) if k in (3, 4, 5, 6) else (1, 0):
                         back = k in NW.FEET_BACK[f][foot]
-                        a = [r.translate(BOOTS) if W.get('boots') else r for r in part(NW.FEET[f][back])]
+                        a = [r.translate(under) for r in part(NW.FEET[f][back])]
                         out.append((a, (17, 25)[foot], max(NW.FEET_AT[f][foot][k], y + h + 2) - len(a) + 1))
                     late = {'S': GS.SWAY_S[k - 1], 'N': -GS.SWAY_S[k - 1]}[f]
                     out += [(b[h - 3:], x - late, y + h - 3 + dy), (b[10:h - 3], x - sx, y + 10 + dy), (b[6:10], x, y + 6 + dy), (b[:6], x + sx, y + dy)]
@@ -217,10 +218,11 @@ def walk(who, f, k, look='day'):
                     out += [(legs, 14, 48), (b, x, y + dy)]
             elif role in arms:
                 hold = look == 'day' and NW.HOLD.get(who, {}).get(f)
+                got = [arms[role]]
                 if hold and hold[0] == role:
                     hx, hy = hand(*arms[role])
-                    out.append((part(hold[3]), hx + hold[1], hy + hold[2]))
-                out.append(arms[role])
+                    got.insert(len(hold) - 4, (part(hold[3]), hx + hold[1], hy + hold[2]))     # under the fist; a fifth entry: over the wrist
+                out += got
             elif role in ('head', 'HEAD', 'eyes'):
                 out.append((rows, x + sx, y + dy))
             elif role == 'hair':
