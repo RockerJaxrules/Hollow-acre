@@ -105,6 +105,9 @@ def bald_parts(t, name, hid=None):
                 bw = getattr(HF, 'BROWS', {}).get(key[0])
                 if bw:                                   # her brows, as her bob's sheet carries them: under the style
                     out.append((C.part(bw[2]), bw[0] + dx, bw[1] + dy))
+                us = HF.UNDER_SKIN.get(key) or HF.UNDER_SKIN.get(key[0]) if key[0] in HF.RELIT_FOR.get(hid, '') else None
+                if us:                                   # the skin a style lays over what her bob shaded: under the style
+                    out.append((C.part(us[2]), us[0] + dx, us[1] + dy))
                 sx, sy, srows = HF.HAIR[hid][key[0]]
                 si = len(out)
                 out.append((C.part(srows), sx + dx, sy + dy))
@@ -120,9 +123,7 @@ def worn(t, name, hid=None):
     parts, bi, si = bald_parts(t, name, hid)
     ch, own_ = SH.compose_owned(parts)
     part_layer = {i: None for i in range(len(parts))}
-    mine = [si] if si is not None else []
-    if si is not None and si - bi == 2:
-        mine.append(si - 1)                              # her brows go with the style, in its sheet
+    mine = list(range(bi + 1, si + 1)) if si is not None else []   # her brows and the skin part go with the style, in its sheet
     for i in mine:
         part_layer[i] = 'hair'
     lay = SH.assign(ch, own_, B, part_layer)
@@ -235,6 +236,9 @@ def overlay(outdir):
                     fr[str(cell[0])] = fr.get(str(cell[0]), 0) | 1 << cell[1]
             if fr != {k: v for k, v in js['frames'].items()}:
                 raise SystemExit('%s%s: its cells %s are not her bob\'s %s' % (hid, t, fr, js['frames']))
+            if any(np.isin(chars, list('1234')).any() for (tt, cell), chars in hairs[hid].items() if tt == t):
+                # (a style that lays skin over what her bob shaded: the sheet carries the base's skin key as well)
+                js['keys']['skin'] = json.load(open(os.path.join(outdir, 'pl_base%s_%s.json' % (t, B))))['keys']['skin']
             nm = 'pl_hair_%s%s_%s' % (maker_id(hid), t, B)
             Image.fromarray(a, 'RGBA').save(os.path.join(outdir, nm + '.png'), optimize=True)
             json.dump(js, open(os.path.join(outdir, nm + '.json'), 'w'), separators=(',', ':'), sort_keys=True)

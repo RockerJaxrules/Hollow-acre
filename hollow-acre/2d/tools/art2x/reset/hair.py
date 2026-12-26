@@ -10,6 +10,8 @@
                                              three of GROUP_B1FIX after their fix pass), six styles
                                              S E N W, each beside TODAY's whole sprite, grey, night, five hair colours by
                                              day and by night, heads, and each style through the walk
+    python3 -I hair.py blind <folder> <which> [key file]   a blind critic folder (hair_judge.blind): GROUP_<which>, ours and
+                                             today's of each style as lettered pieces; the key outside the folder
     python3 -I hair.py motion [ids]          the motion check alone (below), on the given styles (default GROUP_B1)
     python3 -I hair.py drill <folder> [d3]   the hair drill's critic folder (hair_judge.drill): d3 (the default) short_dG,
                                              short_dH, S and N, with d2's short_dE as context; d2 short_dE, short_dF with
@@ -107,13 +109,24 @@ def brows(f):
     return (C.part(g[2]), g[0], g[1]) if g else None
 
 
-def head_layers(hid, f):
-    """the head as worn: the bald head, her brows (under every style but her bob, whose own drawing has them), then the
-    item over it (Z base 10 < hair 65)"""
-    out = [bald(f)]
+def under_skin(hid, f, key=None):
+    """the skin part a style lays over what her bob shaded (hair_f.UNDER_SKIN, for the styles and facings of RELIT_FOR;
+    a head key with rows of its own has its own), or None"""
+    if f not in getattr(HF, 'RELIT_FOR', {}).get(hid, ''):
+        return None
+    g = HF.UNDER_SKIN.get(key) or HF.UNDER_SKIN.get(f)
+    return (C.part(g[2]), g[0], g[1]) if g else None
+
+
+def head_layers(hid, f, key=None):
+    """the head as worn: the bald head, her brows (under every style but her bob, whose own drawing has them), the skin
+    part of a style that bares what her bob shaded, then the item over it (Z base 10 < hair 65)"""
+    out = [bald(f, key)]
     it = item(hid, f)
     if it and hid != 'bob' and brows(f):
         out.append(brows(f))
+    if it and under_skin(hid, f, key):
+        out.append(under_skin(hid, f, key))
     return out + ([it] if it else [])
 
 
@@ -326,8 +339,9 @@ def dyed_pal(hexcol):
     P = dict(C.PAL[B])
     if hexcol.lower() != P['D'].lower():
         R = HD.ramp2(C.hexrgb(hexcol), 'hair')
-        for k, c in zip('ABCDEF', R):
-            P[k] = '#%02x%02x%02x' % tuple(int(v) for v in c)
+        # (as sh1.js shMaps: a key's step st goes to R[max(1, min(5, st))], so the tuck step A (0) is the deep step, as B)
+        for st, k in enumerate('ABCDEF'):
+            P[k] = '#%02x%02x%02x' % tuple(int(v) for v in R[max(1, st)])
     return P
 
 
@@ -358,7 +372,7 @@ def motion_frames(hid):
         rows = parts[key]['head'][0]
         i = [k for k, l in enumerate(layers) if l[0] == rows]
         assert len(i) == 1, (name, key, i)
-        hl = [bald(f, key)] + head_layers(hid, f)[1:]              # the key's own bald head where it has one (E_up)
+        hl = head_layers(hid, f, key)                    # the key's own bald head and skin part where it has them (E_up)
         worn = [(r, x0 + dx, y0 + dy) for r, x0, y0 in hl]
         out[name] = (C.compose(layers[:i[0]] + worn + layers[i[0] + 1:]), C.compose(layers), f, (dx, dy))
     return out
@@ -509,6 +523,9 @@ if __name__ == '__main__':
     elif cmd == 'b1':
         import hair_judge
         hair_judge.b1(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'b1')
+    elif cmd == 'blind':
+        import hair_judge
+        hair_judge.blind(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
     elif cmd == 'motion':
         sys.exit(1 if sum(check_motion(h) for h in (sys.argv[2].split(',') if len(sys.argv) > 2 else group_ids())) else 0)
     elif cmd == 'drill':

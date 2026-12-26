@@ -5530,6 +5530,35 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair install] **Make the sheets from an export of HEAD at commit time**: HEAD moved three times while the tests
   waited in the queue; the last run's export is the one whose sheets go in, and only the files that differ from HEAD's
   (the new styles' sheets, the base where E_up changed it, the index) are committed.
+- [P1 B6 hair, the owner's picture] **Her locked head is shaded for her bob**: the shadow her bob throws (her right temple
+  facing S, in front of the ear, under the jaw and down the neck side on) is drawn in her skin's shade and DEEP steps. Under
+  a short style it stands bare and reads as a bruise (short & neat facing E) or a sunburn (the right end of the forehead
+  facing S). The rule: beside a short style the skin takes its ordinary shade, ONE step and never the deep one, in a
+  smaller area, on every skin.
+- [P1 B6 hair, how the relit head is built] **Two homes for one fix**: a shade pixel her bob covers at every head key is
+  the bald head's own and is changed in hair_f.BALD (so in the base, for every style and for bald); a shade pixel that
+  shows beside her bob is her lock and stays: a style named in hair_f.RELIT_FOR lays a small skin part (UNDER_SKIN) over
+  it, between the bald head and the style, in its own sheet under the base's skin key, so it follows the skin colour. A
+  style whose own hair lies there (long, curly, the swept short side on) keeps her lock's shadow: there it IS the hair's.
+- [P1 B6 hair, a twin that lied] **The game gives a hair key's step 0 the deep step**: sh1.js shMaps maps a step st to
+  R[max(1, min(5, st))], so the tuck letter A is recoloured to the same colour as B; only her own auburn keeps a darker
+  A. hair.dyed_pal gave A the ramp's outline step, so every recolour sheet before this showed a darker hairline than the
+  game draws (the buzz's most of all). Read the engine's mapping before trusting a Python twin of it.
+- [P1 B6 hair, a check that went stale] **A test that names an item "with no reset sheet" breaks the day the item is
+  installed** (long, then wavy next): test_sh1.js and test_hair1.js now pick the first hair of the maker's own list
+  (LOOK_OPTS.style) that has no pl_hair_<id>_f in the index, and say "skipped" when none is left.
+- [P1 B6 hair b1, the redraws] **What replaced the four blocked readings**: a tail that starts behind her ear (ponytail S,
+  no bump over the crown); a clipped head a step darker with the hair's deep step along every skin edge (the buzz: in 15
+  hair colours on 8 skins the body's nearest skin tone is the same hue only for brown on the deepest skin, and the
+  hairline still parts them); unequal S-shaped ringlets from crown to hem with a glint on each turn, turns staggered so no
+  level course forms (curly N, E, W); a few soft masses with lit caps and one crease each, quiet shadow, detail at the rim
+  (afro). My own doubt, for the critic: in blonde the afro's creases may read as a loaf's cracks.
+- [P1 B6 hair b2, a start] **A new style can reuse a passed head**: the bun stands on the ponytail's sleek skull and
+  only the bun itself is new (a disc with a cast shadow ring from behind, a ball side on, a low dome from the front).
+- [P1 B6 hair b2, found by the motion check at rest] **A tail beside her body must touch it or stand clear**: my pigtails
+  and my braid hung one or two pixels off her neck, shoulder and back, and each slit is an enclosed hole (hair.py motion:
+  "a hole beside the style", in the idle frames already). They stay in scratch until the tails hug her or leave a real
+  gap; the at-rest lint alone does not see it, so run the motion check before a new style goes into the file.
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)

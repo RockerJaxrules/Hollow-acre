@@ -59,7 +59,18 @@ const want=z=>cell(zlib.inflateSync(Buffer.from(z,'base64')),48,0,0);
   ok('a hair colour changes nothing outside the style\'s own pixels',out===0,out);
   ok('each drawn hair colour goes to one colour of the look',!split.length,split.slice(0,6));
   console.log('  colours that draw the art as drawn: '+JSON.stringify(same));
-  {const pl=await ev(`__ht.look('wavy')`),[w,s]=buf(await ev(`__ht.sheet('')`)),[tw,td]=buf(await ev(`__ht.today('')`));ok('a style with no reset sheet (wavy) drops the whole look to today\'s',pl===false&&s.equals(td)&&w===tw,pl);}
+  // (a hair with no reset sheet is picked from the maker's own list, so this can't go stale as styles are installed)
+  {const old=await ev(`LOOK_OPTS.style.map(x=>x[0]).find(id=>id!=='bald'&&!SH.spr['pl_hair_'+id+'_f'])||''`);
+    if(!old)ok('a style with no reset sheet drops the whole look to today\'s (skipped: every hair has a reset sheet)',true,'');
+    else{const pl=await ev(`__ht.look('${old}')`),[w,s]=buf(await ev(`__ht.sheet('')`)),[tw,td]=buf(await ev(`__ht.today('')`));ok(`a style with no reset sheet (${old}) drops the whole look to today's`,pl===false&&s.equals(td)&&w===tw,pl);}}
+  // the skin a style lays over what her bob shaded (hair_f.UNDER_SKIN, in the style's own sheet under a skin key) follows the skin colour as the base's skin does
+  {const STEPS=[0x85383a,0xde7e6e,0xfcc49c,0xfedca7];let n=0,bad=0;
+    for(const sk of ['#f6d8c0','#5e3a26']){await ev(`__ht.look('bald',{skin:'${sk}'})`);const [bw,bs]=buf(await ev(`__ht.sheet('')`));const M=new Map();
+      for(const c of Object.keys(EX.bald[''])){const [r,q]=c.split('_').map(Number),got=cell(bs,bw,r,q),bd=drawn.bald[c];for(let j=0;j<3072;j++)if(STEPS.includes(bd[j]))M.set(bd[j],got[j]);}
+      for(const S_ of EX.styles){const id=S_.id;await ev(`__ht.look('${id}',{skin:'${sk}'})`);const [w,s]=buf(await ev(`__ht.sheet('')`));
+        for(const c of Object.keys(S_.cells[''])){const [r,q]=c.split('_').map(Number),got=cell(s,w,r,q),d=drawn[id][c],bd=drawn.bald[c];
+          for(let j=0;j<3072;j++)if(d[j]!==bd[j]&&STEPS.includes(d[j])){n++;if(got[j]!==M.get(d[j]))bad++;}}}}
+    ok('the skin a short style lays over what her bob shaded takes the skin colour as the base does (the palest and the deepest skin)',n>0&&bad===0,{pixels:n,bad});}
   // the maker's figure: every clip it offers, every facing
   const anim=JSON.parse(await ev('JSON.stringify(WDU_ANIM.map(a=>[a[0],a[1],a[2]]))'));
   const fig=async(i,dir)=>ev(`(async()=>{WDU.anim=${i};WDU.dir=WDU_DIRS.indexOf('${dir}');WDU.pvKey='';const P=()=>shPlan(S.look.w);for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,60));if(WDU.pvKey&&!SH.pend&&(!P()||shReady(P())))break;}

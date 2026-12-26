@@ -41,6 +41,17 @@ Writes, every view on a transparent ground (the critic's comparisons are transpa
   walk_S_3x.png, walk_E_3x.png, walk_N_3x.png   each style through her locked walk's eight frames, the bald head and the
                                        style placed by the head table (hair.motion_frames), so the critic sees it hold
   parked_4x.png                        the parked round 3 versions of the styles that have one (context, not scored)
+    python3 -I hair.py blind <folder> <which> [key file]   a BLIND folder for hair_f.GROUP_<which> (b1b: the four redraws):
+  every style twice, ours and TODAY's whole sprite of the same style, as pieces lettered in a shuffled order, with no
+  name and nothing that tells which is which (the key goes to the key file, outside the folder, or is printed):
+  pieces_1x.png / pieces_4x.png        rows the pieces, columns S E N W (4x: her head, her shoulders, the longest hair)
+  piece_<L>_1x.png / piece_<L>_4x.png  each piece alone, for the cold read
+  pieces_grey_4x.png / pieces_night_4x.png   in grey; standing on the game's tilled soil under the moon grade
+  colours_day_3x.png / colours_night_3x.png  each piece facing S and N in five hair colours, each recoloured the way the
+                                       game recolours that sheet (ours: v2's hair ramp on the keys A-F; today's: today's
+                                       ramp of the hair slot, step for step)
+  skins_day_3x.png / skins_night_3x.png      each piece facing S in three pale hair colours on three skins
+  walk_S_3x.png, walk_E_3x.png, walk_N_3x.png   each piece through the eight frames of its walk
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
 """
 import os
@@ -174,4 +185,114 @@ def b1(out, which='b1'):
     pk = [h for h in st if h in HF.PARKED_OF]
     H.label_sheet([crop(frames(HF.PARKED_OF[h])) for h in pk], ['%s, round 3 (parked)' % name(h) for h in pk], cols, 4,
                   tw=150).save(os.path.join(out, 'parked_4x.png'))
+    print('wrote', sorted(os.listdir(out)))
+
+
+# ---- a blind folder: ours and today's of the same styles as lettered pieces
+PALE = (('blonde', '#d8c27a'), ('grey', '#9a9aa0'), ('platinum', '#e8e4dc'))
+SKINS = (('pale', '#f6d8c0'), ('mid', '#d49a70'), ('deep', '#5e3a26'))
+
+
+def _hd():
+    import sys
+    sys.path.insert(0, os.path.abspath(os.path.join(H.HERE, '..')))
+    import hd_index as HD
+    return HD
+
+
+def _hexs(c):
+    return '#%02x%02x%02x' % tuple(int(v) for v in c)
+
+
+def _remap(a, old, new):
+    """every pixel of RGBA a in a colour of today's ramp of old (or that step's outline) to the same step of new's"""
+    HD = _hd()
+    R0, R1 = HD.ramp(C.hexrgb(old)), HD.ramp(C.hexrgb(new))
+    pairs = [(tuple(int(v) for v in x), tuple(int(v) for v in y)) for x, y in zip(R0, R1)]
+    pairs += [(tuple(int(v) for v in HD.outline(x)), tuple(int(v) for v in HD.outline(y))) for x, y in zip(R0, R1)]
+    out = a.copy()
+    for x, y in pairs:
+        m = (a[..., 0] == x[0]) & (a[..., 1] == x[1]) & (a[..., 2] == x[2]) & (a[..., 3] > 0)
+        out[m, :3] = y
+    return out
+
+
+def today_piece(hid, f, k=0, hair=None, skin=None):
+    """TODAY's whole sprite of a style, frame k of the facing's row (0 at rest, 1-8 its walk): the shipped base under the
+    shipped hair; hair / skin: recoloured as today's game does (the slot's ramp, step for step)"""
+    import hair_f as HF
+    slots = dict(_hd()._slots())
+    r = H.TODAY_ROW[f]
+    box = (k * 48, r * 64, k * 48 + 48, r * 64 + 64)
+    base = np.array(Image.open(os.path.join(H.TODAY, 'pl_base.png')).convert('RGBA').crop(box))
+    hr = np.array(Image.open(os.path.join(H.TODAY, 'pl_hair_%s.png' % HF.MAKER_ID.get(hid, hid))).convert('RGBA').crop(box))
+    if skin:
+        base = _remap(base, '#' + slots['skin'], skin)
+    if hair:
+        hr = _remap(hr, '#' + slots['hair'], hair)
+    im = Image.fromarray(base, 'RGBA')
+    im.alpha_composite(Image.fromarray(hr, 'RGBA'))
+    return np.array(im)
+
+
+def new_piece(hid, f, hair=None, skin=None):
+    """ours at rest: her idle frame 0 under the style; hair: the style's own pixels in the game's v2 ramp of that colour;
+    skin: her skin keys 1-4 in the v2 skin ramp of that colour"""
+    P = dict(C.PAL[H.B])
+    if skin:
+        for key, c in zip('1234', _hd().ramp2(C.hexrgb(skin), 'skin')[1:5]):
+            P[key] = _hexs(c)
+    fr = C.compose(H.frame(hid, f))
+    a = C.render(fr, P)
+    if hair:
+        D = H.dyed_pal(hair)
+        for key in '1234':
+            D[key] = P[key]
+        m = C.compose([H.item(hid, f)]) != '.'
+        a[m] = C.render(fr, D)[m]
+    return a
+
+
+def blind(out, which, keyfile=None):
+    """see the module's docstring"""
+    import random
+    import hair_f as HF
+    os.makedirs(out, exist_ok=True)
+    grp = list(getattr(HF, 'GROUP_' + which.upper()))
+    pieces = [(h, 'new') for h in grp] + [(h, 'today') for h in grp]
+    random.Random('her hair ' + which).shuffle(pieces)
+    L = [chr(65 + i) for i in range(len(pieces))]
+    key = '\n'.join('%s  %s  %s' % (l, HF.MAKER_ID.get(h, h), w) for l, (h, w) in zip(L, pieces)) + '\n'
+    if keyfile:
+        open(keyfile, 'w').write(key)
+    else:
+        print(key)
+    rest = lambda p, f, **kw: new_piece(p[0], f, **kw) if p[1] == 'new' else today_piece(p[0], f, 0, **kw)
+    cols = list(H.FACINGS)
+    x0, y0, x1, y1 = 2, 8, 46, 52
+    crop = lambda r: [a[y0:y1, x0:x1] for a in r]
+    rows = [[rest(p, f) for f in cols] for p in pieces]
+    H.label_sheet(rows, L, cols, 1, tw=20).save(os.path.join(out, 'pieces_1x.png'))
+    H.label_sheet([crop(r) for r in rows], L, cols, 4, tw=20).save(os.path.join(out, 'pieces_4x.png'))
+    H.label_sheet([crop([C.grey(a) for a in r]) for r in rows], L, cols, 4, tw=20).save(os.path.join(out, 'pieces_grey_4x.png'))
+    H.label_sheet([crop([on_soil_night(a) for a in r]) for r in rows], L, cols, 4, tw=20).save(
+        os.path.join(out, 'pieces_night_4x.png'))
+    for l, r in zip(L, rows):
+        H.label_sheet([r], [l], cols, 1, tw=20).save(os.path.join(out, 'piece_%s_1x.png' % l))
+        H.label_sheet([crop(r)], [l], cols, 4, tw=20).save(os.path.join(out, 'piece_%s_4x.png' % l))
+    ccols = ['%s %s' % (n, f) for f in 'SN' for n, _ in H.HAIR_COLOURS]
+    day = [[rest(p, f, hair=hx) for f in 'SN' for _, hx in H.HAIR_COLOURS] for p in pieces]
+    H.label_sheet([crop(r) for r in day], L, ccols, 3, tw=20).save(os.path.join(out, 'colours_day_3x.png'))
+    H.label_sheet([crop([on_soil_night(a) for a in r]) for r in day], L, ccols, 3, tw=20).save(
+        os.path.join(out, 'colours_night_3x.png'))
+    scols = ['%s, %s skin' % (n, sn) for sn, _ in SKINS for n, _ in PALE]
+    sk = [[rest(p, 'S', hair=hx, skin=sx) for _, sx in SKINS for _, hx in PALE] for p in pieces]
+    H.label_sheet([crop(r) for r in sk], L, scols, 3, tw=20).save(os.path.join(out, 'skins_day_3x.png'))
+    H.label_sheet([crop([on_soil_night(a) for a in r]) for r in sk], L, scols, 3, tw=20).save(
+        os.path.join(out, 'skins_night_3x.png'))
+    mf = {h: H.motion_frames(h) for h in grp}
+    for f in 'SEN':
+        wr = [[H.rgba(mf[p[0]]['walk_%s_%d' % (f, k)][0]) if p[1] == 'new' else today_piece(p[0], f, k) for k in range(1, 9)]
+              for p in pieces]
+        H.label_sheet(wr, L, [str(k) for k in range(1, 9)], 3, tw=20).save(os.path.join(out, 'walk_%s_3x.png' % f))
     print('wrote', sorted(os.listdir(out)))
