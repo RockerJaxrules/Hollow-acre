@@ -17,9 +17,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 import bust_lady as W  # noqa: E402
-from bust_kit import judge, moon  # noqa: E402
+from bust_kit import both, judge  # noqa: E402
 from bust_lady import SL, SR, Lady, eyes, mirror, rot  # noqa: E402
-from bust_men import MOODS, oval, spline, tube  # noqa: E402
+from bust_men import oval, spline, tube  # noqa: E402
 
 RAMPS = {
     'skin': ['#7d3b33', '#b8685a', '#d68c76', '#eab093', '#f7caae', '#fde1ca', '#fff3e6'],
@@ -81,6 +81,9 @@ def coat(f, wear):
         rlap = [(78, 89), (85, 95.6), (87.4, 103), (87.4, 103), (82, 105.4), (82, 105.4), (83.6, 110), (83.6, 110), (76, 116), (67.4, 119.6), (67.4, 119.6), (74, 109), (78, 99)]
     for n, q, w in (('lapR', rlap, 0.35), ('lapL', lap, -0.25)):
         f.form(n, spline(q), m, k=0.5, lower=w, cast=((1, 1, 1.3), (1, 2, 0.7)), cast_on=T + ['blouse', 'torso', 'lapR'])
+    if day:                                                                 # the blouse's collar lies open over the lapels
+        for n, q, w in (('wingR', [(78, 89), (82.6, 93), (86, 99.6), (86, 99.6), (81, 107), (81, 107), (77, 100.6), (76.4, 94)], 0.5), ('wingL', [(52, 90), (47.6, 94), (44.6, 100.6), (44.6, 100.6), (50.4, 108.4), (50.4, 108.4), (54, 102), (54, 95)], 0.0)):
+            f.form(n, spline(q), 'linen', k=0.6, lower=w, cast=((1, 1, 1.4), (1, 2, 0.8)), cast_on=T + ['lapL', 'lapR', 'torso'])
     for i, y in enumerate((163, 176, 189) if day else (127, 142, 157, 172, 187)):
         f.form('b%d' % i, oval((62.6, y), 2.1, 2.1), 'gold', k=0.9, cast=((0, 1, 1.4), (1, 1, 1.0)), cast_on=T)
     if day:
@@ -89,16 +92,16 @@ def coat(f, wear):
 
 def kerchief(f):
     """red cotton, tied loose, the knot slid to the side"""
-    T = ['torso', 'blouse', 'lapL', 'lapR', 'top', 'topl']
+    T = ['torso', 'blouse', 'lapL', 'lapR', 'top', 'topl', 'wingL', 'wingR']
     f.form('scarf', tube([(52, 91), (57, 95.6), (65, 98), (73, 97.6), (79, 93)], (2.2, 2.7, 3.0, 2.8, 2.2), cap=False), 'red', k=0.8, cast=((0, 1, 1.4), (0, 3, 0.7)), cast_on=T)
     f.fold('scarf', [(54, 93), (62, 97.6), (72, 98)], w=2, d=1.1, lip=0.6, ends=(0.1, 0.3))
-    f.form('sc2', spline([(52.6, 96.6), (48, 99.4), (44.6, 103.4), (47.4, 104.8), (49, 107.6), (53, 102.6), (55, 98)]), 'red', k=0.7, lower=0.5, cast=((0, 1, 1.0), (1, 2, 0.6)), cast_on=T)
-    f.form('sc1', spline([(52.8, 98), (51, 103), (50.4, 110), (53, 109), (55.4, 110.6), (56.8, 104), (57, 98.6)]), 'red', k=0.7, cast=((0, 1, 1.0), (1, 2, 0.6)), cast_on=T + ['sc2'])
-    f.form('knot', oval((54.8, 96.2), 3.1, 2.7), 'red', k=0.9, lower=-0.3, cast=((0, 1, 1.4),), cast_on=['sc1', 'sc2', 'scarf'])
+    f.form('sc2', spline([(57, 97.4), (53.4, 100.6), (51, 105.4), (53.6, 106), (55.4, 108.4), (58.4, 103.6), (60, 99)]), 'red', k=0.7, lower=0.5, cast=((0, 1, 1.0), (1, 2, 0.6)), cast_on=T)
+    f.form('sc1', spline([(58.6, 98.4), (58.4, 103), (59.4, 109.4), (61.4, 107.8), (64.2, 108.6), (63.6, 103), (62.6, 98.8)]), 'red', k=0.7, cast=((0, 1, 1.0), (1, 2, 0.6)), cast_on=T + ['sc2'])
+    f.form('knot', oval((60, 97.2), 3.2, 2.8), 'red', k=0.9, lower=-0.3, cast=((0, 1, 1.4),), cast_on=['sc1', 'sc2', 'scarf'])
 
 
 def strap(f, T):
-    q = [(83, 86), (86, 94), (82.4, 104), (75.4, 115), (66, 131), (55.4, 152), (45, 172)]
+    q = [(84, 86), (88, 95), (87, 107), (81.4, 121), (71, 137), (57.6, 155), (45, 172)]
     f.form('strap', tube(q, (2.8,) * 7, cap=False), 'strap', k=0.7, clip=T, cast=((1, 1, 1.2), (1, 2, 0.6)), cast_on=T)
     f.wedge('strap', [(x - 0.8, y) for x, y in q[1:]], (0.8,) * 6, -1.2)
 
@@ -124,8 +127,8 @@ def cuff(f, side, at, pose, m, on):
 def arms(f, wear):
     T = ['top', 'topl', 'lapR', 'lapL', 'strap', 'bag', 'flap', 'blouse', 'sc1', 'sc2', 'torso']
     if wear == 'bare':
-        A.arm(f, 'strap', 'R', SR, on=T, lower=0.3)
-        A.hand(f, 'strap', 'R', SR, on=T, lower=0.2)
+        A.arm(f, 'belt', 'R', SR, on=T, lower=0.3)
+        A.pocket(f, 'R', SR, 'gray', on=T, lower=0.2)
         A.arm(f, 'low', 'L', SL, on=T)
         A.hand(f, 'low', 'L', SL, on=T)
         letter(f, T)
@@ -143,11 +146,11 @@ def arms(f, wear):
         cuff(f, 'L', SL, 'low', 'black', ['handL'])
         letter(f, T, black=True)
         return
-    # the far hand has the strap of her bag at her chest, the near one holds out a letter
-    A.sleeve(f, 'strap', 'R', SR, 'coat', d=1.8, on=T, lower=0.3)
+    # the far hand is in her coat pocket, the near one holds out a letter
+    A.sleeve(f, 'belt', 'R', SR, 'coat', d=1.8, on=T, lower=0.3)
     f.melt([(84, 88), (106, 88), (106, 100), (96, 103), (84, 98)])
-    A.hand(f, 'strap', 'R', SR, on=T, lower=0.2, joined=False)
-    cuff(f, 'R', SR, 'strap', 'coat', ['handR'])
+    A.pocket(f, 'R', SR, 'coat', on=T, lower=0.2)
+    cuff(f, 'R', SR, 'belt', 'coat', ['handR'])
     A.sleeve(f, 'low', 'L', SL, 'coat', d=1.8, on=T + ['sleeveR'])
     f.melt([(24, 92), (44, 92), (44, 101), (34, 104), (24, 100)])
     A.hand(f, 'low', 'L', SL, on=T + ['sleeveR'], joined=False)
@@ -156,14 +159,14 @@ def arms(f, wear):
 
 
 def letter(f, T, black=False):
-    Q = [(63.6, 130.4), (94, 126.4), (96.4, 144), (66, 147.6)]
+    Q = [(64.6, 133.4), (95, 129.4), (97.4, 147), (67, 150.6)]
     f.form('letter', spline([p for q in Q for p in (q, q)]), 'black' if black else 'linen', k=0.2, cast=((1, 1, 1.4), (2, 2, 0.8)), cast_on=T + ['handL', 'sleeveL', 'sleeveR', 'armR'])
     if black:                                                                # a mourning letter: the paper has a black edge
         m = np.array(Q).mean(0)
         f.form('letter.i', spline([tuple(m + (np.array(q) - m) * (0.87, 0.78)) for q in Q for _ in (0, 1)]), 'linen', k=0.2, group='letter', cast=())
-    f.ink([(64.4, 131), (80.6, 139), (92.4, 128.6)], RAMPS['linen'][1], on='letter', straight=True)
-    f.plane('letter', [(65, 132), (80.6, 140), (94, 128), (96, 144), (66, 147)], -0.5, 0.2)
-    f.form('seal', oval((80.4, 138), 2.7, 2.6), 'black' if black else 'red', k=0.9, cast=((0, 1, 1.0),), cast_on='letter')
+    f.ink([(65.4, 134), (81.6, 142), (93.4, 131.6)], RAMPS['linen'][1], on='letter', straight=True)
+    f.plane('letter', [(66, 135), (81.6, 143), (95, 131), (97, 147), (67, 150)], -0.5, 0.2)
+    f.form('seal', oval((81.4, 141), 2.7, 2.6), 'black' if black else 'red', k=0.9, cast=((0, 1, 1.0),), cast_on='letter')
     A.thumb(f, 'L', SL, on=['letter', 'handL'], pose='low')
 
 
@@ -198,8 +201,8 @@ def hair(f, wear):
         k = min(int(t), len(P) - 2)
         x, y = P[k] + (P[k + 1] - P[k]) * (t - k)
         s, w = 1 if i % 2 else -1, (3.6, 4.6, 5.8, 6.4, 6.6, 6.2, 5.8, 5.2, 4.4)[i]
-        f.lock('p%d' % i, [(x + s * w * 0.95, y - 6.8), (x + s * w * 0.72, y - 1), (x - s * w * 0.1, y + 4.4), (x - s * w * 0.62, y + 6.6)], (2.2, w * 0.68, w * 0.6, 0.6), 'hair', light=(0.38, 0.2, 1.3), root=0.7, tip=0.3,
-               lower=0.0 if s < 0 else 0.35, group='hair' if i < 2 else None, cast=((0, 1, 1.2), (1, 2, 0.7)), cast_on=on + ['sleeveL', 'p%d' % (i - 1), 'p%d' % (i - 2)])
+        f.lock('p%d' % i, [(x + s * w * 0.95, y - 6.8), (x + s * w * 0.72, y - 1), (x - s * w * 0.1, y + 4.4), (x - s * w * 0.62, y + 6.6)], (2.2, w * 0.68, w * 0.6, 0.6), 'hair', light=(0.38, 0.22, 1.9), root=0.6, tip=0.2,
+               lower=-0.45 if s < 0 else 0.1, group='hair' if i < 2 else None, cast=((0, 1, 1.2), (1, 2, 0.7)), cast_on=on + ['sleeveL', 'p%d' % (i - 1), 'p%d' % (i - 2)])
     f.mass('tuft', [(38.6, 131), (45.6, 131), (48.4, 140), (46.4, 151), (46.4, 151), (44.4, 146), (44.4, 146), (40.4, 157), (40.4, 157), (38, 148), (37.6, 139)], on=on + ['sleeveL'])
     f.wedge('tuft', [(44, 148), (42.8, 141), (43, 134)], (1.2, 1.2, 0), 1.4)
     f.form('tie', tube([(38.4, 131.6), (45.6, 131.6)], (2.3, 2.3)), 'red' if wear == 'day' else 'black', k=0.9, cast=((0, 1, 1.4),), cast_on=['tuft'])
@@ -230,39 +233,48 @@ def cap(f, wear):
 
 
 NEAR = {
-    'neutral': ['....tttttt...', '...LLLLLLLL..', 'L.LLLLLLLLLL.', 'LLLwdddddwLL.', '.LWddddddeWl.', '..WdHHdddeWw.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggfdw..', '....llmml....'],
-    'warm': ['....tttttt...', '..ttsssssst..', '...LLLLLLLL..', 'L.LLLLLLLLLL.', 'LLLwdddddwLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..wdeffffeww.', '...lldfgdll..', '.....mmmm....', '.............'],
+    'neutral': ['....ttttt....', '...LLLLLLL...', '..LLLLLLLLL..', 'L.LwwdddwwLL.', '.LWddddddeWL.', '..WdHHdddeWw.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggfdw..', '....lmmml....'],
+    'warm': ['....ttttt....', '..ttsssstt...', '...LLLLLLL...', '..LLLLLLLLL..', 'L.LwwdddwwLL.', '.LWdHHdddeWL.', '..WdHHddeeWw.', '..wdeffffeww.', '...lldfgdll..', '.....mmmm....', '.............'],
     'laughing': ['.............', '.............', '....tttttt...', '....LLLLLL...', '..LLLLLLLLL..', 'LLLL.....LLL.', '.LL........L.', '.............', '.............', '.............', '.............'],
     'worried': ['.......ttt...', '....ttssssst.', '......LLLLLL.', '...LLLLLLLLLL', '.LLLwddddwLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggfdw..', '...lllmmmll..'],
     'afraid': ['....tttttt...', '...LLLLLLLL..', 'L.LLLLLLLLLL.', '.LWWdddddWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
     'cold': ['.............', '..tttttttttt.', '.SSSSSSSSSSS.', '.LLLLLLLLLLL.', 'LLLwdddddwLLL', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..wdeeddeeww.', '..wdeffffew..', '...wdfggfw...', '....llmml....'],
 }
 FACE = dict(
-    iris=('#0f3b42', '#1f8086', '#5cc2b4', '#bdf0dc'), brow=('#94441f', '#b8623a'), eye=dict(S='#e0a088', s='#cc8a80', t='#e2ab95'), blush=('#f3b49c', '#efa38e'), cheek=67,
+    iris=('#0f3b42', '#1f8086', '#5cc2b4', '#bdf0dc'), brow=('#94441f', '#b8623a'), eye=dict(S='#e0a088', s='#cc8a80', t='#e2ab95'), blush=('#f5bda3', '#f4b69c'), cheek=67, x=46, row=50,
     mouth=dict(o='#93363c', r='#cc5f60', p='#ec928a', h='#fdd0c2'),
     freckles=[(50, 65), (53, 68), (56, 65), (59, 67), (69, 67), (72, 65), (75, 68), (78, 65), (61, 64), (67, 64)], freckle='#cf8463',
-    nose=[(63, 64, '5'), (63, 65, '6'), (64, 65, '5'), (65, 65, '2'), (65, 66, '2'), (62, 67, '2'), (63, 68, '1'), (64, 68, '2'), (65, 68, '1'), (66, 67, '2')],
+    nose=[(63, 65, '5'), (63, 66, '6'), (64, 66, '6'), (64, 65, '5'), (65, 67, '2'), (62, 68, '2'), (63, 69, '1'), (64, 69, '3'), (65, 69, '1'), (66, 68, '3')],
     EYES={k: eyes(v) for k, v in NEAR.items()},
-    BROWS={'neutral': (43, ['.....bbbbb..', '..bbbbbbbbb.', '.bbb....ccc.']), 'warm': (42, ['....bbbbbb..', '..bbbbbbbbb.', '.bbb.....cc.']), 'laughing': (42, ['....bbbbb...', '..bbbbbbbbb.', '.bbb.....cc.']),
-           'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbb....', '.bbb........']), 'afraid': (41, ['.........bbb', '......bbbbb.', '...bbbbb....', '.bbbb.......'], 1), 'cold': (44, ['.bb.........', '..bbbbbb....', '....bbbbbbb.', '........bb..'])},
-    MOUTH={'neutral': (57, 71, ['..............', '....rrr.rrr...', 'oo.rrrrrrrr.oo', '..oooooooooo..', '....pphhpp....', '.....pppp.....', '......ss......']),
-           'warm': (56, 70, ['.................', 'o....rrr.rrr....o', 'ooorrrrrrrrrrrooo', '..orZZZZZZZZZro..', '...rrZZZZZZZrr...', '....pppphhppp....', '......pppp.......', '.......sss.......']),
+    BROWS={'neutral': (44, ['.....bbbbb..', '..bbbbbbbbb.', '.bbb....ccc.']), 'warm': (42, ['....bbbbbb..', '..bbbbbbbbb.', '.bbb.....cc.']), 'laughing': (42, ['....bbbbb...', '..bbbbbbbbb.', '.bbb.....cc.']),
+           'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbb....', '.bbb........']), 'afraid': (41, ['.........bbb', '......bbbbb.', '...bbbbb....', '.bbbb.......'], 1), 'cold': (46, ['.bbbbbbbbb..', '..bbbbbbbbbb', '.......cccc.'])},
+    MOUTH={'neutral': (57, 72, ['.....rr.rr.....', 'o..rrrrrrrrr..o', '.ooooooooooooo.', '....pphhppp....', '.....ppppp.....', '......sss......']),
+           'warm': (56, 71, ['o...............o', 'oo....rr.rr....oo', '.oorrrrrrrrrrroo.', '..oZZZZZZZZZZZo..', '...oZZZZZZZZZo...', '....ppphhpppp....', '......ppppp......', '.......sss.......']),
            'laughing': (56, 70, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rooooooor....', '......pphpp......', '.......sss.......']),
            'worried': (59, 72, ['...rr.rr...', '..rrrrrrr..', '.ooooooooo.', 'o..pphpp..o', '....ppp....', '....sss....']),
-           'afraid': (59, 71, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']),
+           'afraid': (60, 72, ['..rrrrr..', '.rooooor.', '.oZZZZZo.', '.oMMMMMo.', '.oMMMMMo.', '..ooooo..', '..ppppp..', '...sss...']),
            'cold': (58, 72, ['....rrrrr....', '..rrrrrrrrr..', '.ooooooooooo.', '....pphpp....', '.....sss.....'])})
 
-LEAN = 3.6                                                                     # her head leans a little away from the plait
+DOWN = 4                                                                        # she is small: head and body stand lower in the picture
+ROUND = both([(64, 29), (52.6, 31.6), (45.4, 40.6), (42.8, 52), (42.8, 62), (45, 70), (50, 76.6), (57, 80.6), (64, 81.6)])
+
+
+def small(x, y):
+    """narrow shoulders, short in the body"""
+    return 64 + (x - 64) * 0.925, y - 1.5 * np.clip((y - 90) / 40, 0, 1)
+
+
+LEAN = 0                                                                     # the head is held straight, as the cap is
 LINE_ = '\u201cOne for you. It has been round the county twice.\u201d'      # a plain line for the critics' talk box
 
 
 def build(look='neutral', wear='day'):
     f = Lady(RAMPS, MID, INNER, GAIN)
     bare = wear == 'bare'
-    f.at, f.lean = (0, 0), LEAN
+    f.at, f.lean = (0, DOWN), LEAN
     if not bare:
         hair_back(f)
-    f.at, f.lean = (0, -2), 0
+    f.at, f.lean, f.build = (0, DOWN - 2), 0, small
     W.torso(f, neckline=not bare)
     if bare:
         W.dummy(f)
@@ -273,15 +285,17 @@ def build(look='neutral', wear='day'):
     if wear == 'day':
         bag(f)
     arms(f, wear)
-    f.at, f.lean = (0, 0), LEAN
-    W.head(f, on=['torso', 'blouse', 'scarf', 'lapL', 'lapR'])
+    f.at, f.lean, f.build = (0, DOWN), LEAN, None
+    W.head(f, on=['torso', 'blouse', 'scarf', 'lapL', 'lapR'], outline=ROUND, cheek=0.2)
+    f.glow('face', (50.6, 67.4), 7, 6, 0.15)
+    f.glow('face', (77, 67.6), 6, 5.6, 0.15)
     W.features(f, look, FACE)
     if bare:
         return f
     f.behind(['torso', 'top', 'topl', 'lapL', 'lapR', 'blouse', 'scarf', 'sleeveL', 'sleeveR', 'knot'], neck=((40, 60), (88, 60), (88, 84), (76, 88), (52, 88), (40, 86)))
     hair(f, wear)
     f.keep = None
-    f.at = (0, 0)
+    f.at = (0, DOWN + 2)
     cap(f, wear)
     return f
 
@@ -291,11 +305,11 @@ def bust(look='neutral', wear='day'):
 
 
 def faces(wear='day'):
-    return np.concatenate([bust(m, wear) for m in MOODS], axis=1)
+    return W.six(bust, wear)
 
 
 def night(a):
-    return moon(a, .75, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))])
+    return W.night(a, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))], RAMPS['skin'])
 
 
 if __name__ == '__main__':

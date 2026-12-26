@@ -163,7 +163,7 @@ def features(f, look, W):
             put(f, c, (x + 2, y))
         dots()
     a, b = W['EYES'][look]
-    for x, q in ((x0, a), (116 - x0, b)):
+    for x, q in ((x0, a), (129 - x0 - len(a[0]), b)):
         c = C()
         c.grid(x, W.get('row', 49), q, ep)
         put(f, c, (x + 6, 54))
