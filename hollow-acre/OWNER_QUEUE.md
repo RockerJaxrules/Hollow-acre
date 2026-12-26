@@ -943,3 +943,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   122. THE CROP TOP may show three to four rows of her midriff, an ordinary summer top for the grown player; nothing below the waistband shows.
   123. TWO PORTRAIT ARTISTS from now on, one for the women and Pastor Hale, one for the men and Everett; the pass mark for both is unchanged.
   124. TREES: no two colours of a maple share an outline; a wood of one outline reads as planted.
+  125. OLD SYSTEMS, the list in docs/OLD_SYSTEMS.md is the ruling (keep, rebuild, remove), with two changes: Hollis's machines that docs/SYSTEMS_V2.md names (tractor, still,
+      keg, press) stay, as promises, without fuel and grease upkeep; blades and coats stay as tools and clothes, without fighting numbers. What goes is taken out
+      behind the switch only, so anything the owner misses can come back.
+  126. ONE QUESTION, "what has the story reached", replaces the old flag for whether the Hollow is bound, before chapter 12 is played.
