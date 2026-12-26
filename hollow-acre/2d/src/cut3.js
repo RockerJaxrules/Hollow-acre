@@ -131,7 +131,7 @@ function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return fals
   cine={cut3:true,get hidePlayer(){return C.phase!=='in';},update(dt){if(!CUT3.manual)cut3Tick(dt);}};
   U.r.classList.add('on');U.say.classList.remove('on');U.title.style.opacity=0;U.pause.classList.remove('on');
   try{keysClear();joy.x=joy.y=0;if(joy.id!==null)joy.id=null;$('joy').classList.remove('on');}catch(e){}
-  if(def.cutIn){cut3Open(C);C.fade.v=C.fade.to=0;C.bars=1;}   // (cut into: straight from the picture before, with no dark between)
+  cut3Fetch(C.beats);if(def.cutIn){cut3Open(C);C.fade.v=C.fade.to=0;C.bars=1;}   // (cut into: straight from the picture before, with no dark between)
   cut3Paint();return true;}
 // the game's own view goes dark first, then the stage is set behind the black
 function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';ui.toast.style.visibility='hidden';const T=$('tut');if(T)T.style.visibility='hidden';}catch(e){}   // (nor does a line of the game's own show through)
@@ -152,35 +152,43 @@ function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden
   if(C.def.mus)cut3Mus(C,C.def.mus);cut3Beat(C);}
 const CUT3_AMB={day:[255,252,244],rain:[176,188,204],morn:[236,224,214],noon:[255,250,238],lamps:[214,176,140],gold:[255,214,160],dusk:[176,116,116],late:[104,84,118],night:[44,50,88],dark:[24,28,56],dawn:[150,140,168]};
 const cut3LightOf=l=>typeof l==='string'?CUT3_AMB[l]||CUT3_AMB.day:l;
-function cut3Set(C,n){const D=CUT3.sets[n];if(!D)throw new Error('no set '+n);C.set=D;C.setN=n;if(!C.real&&D.make&&!D.c)D.c=D.make();if(D.enter)D.enter(C);C.props=(D.props||[]).slice();}
+function cut3Set(C,n){const D=CUT3.sets[n];if(!D)throw new Error('no set '+n);C.set=D;C.setN=n;if(!C.real&&D.make&&!D.c)D.c=D.make();if(D.enter)D.enter(C);C.props=(D.props||[]).slice();cut3Cut(C);}
 function cut3Actor(C,id,a){const o=C.act[id]={id,s:a.s||(id==='you'?'farmer':id),x:a.at?a.at[0]:0,z:a.at?a.at[1]:0,dir:a.at&&a.at[2]||'S',clip:'idle',t:Math.random()*3,path:null,sp:a.sp||1.5,d:0,ph:Math.random()*4,pose:null,emo:null,
     hold:a.hold||null,vis:a.vis!==false,skin:a.skin||null,lift:a.lift||0,alpha:a.alpha===undefined?1:a.alpha,sh:a.sh!==false};
   for(const k in a)if(!(k in o)&&k!=='at')o[k]=a[k];if(a.pose)cut3Pose(o,a.pose);return o;}
 // (someone seated who is asked to hold, raise or give does it from the chair. An arm goes up, and comes down again, by way of `lift`: cut3Stg)
-function cut3Pose(a,p){const o=a.pose,was=o&&/raise$/.test(o.n)?o.n.replace('raise','lift'):'';if(!p){a.pose=null;if(was&&!/^sit/.test(was)&&cut3Able(a.id,was)){cut3Pose(a,was);a.pose.end=.13;}return;}
+// (down on a seat and up again: the knees bend first. a.bend: cut3Who)
+function cut3Pose(a,p,off){const o=a.pose,sat=!!o&&/^sit/.test(o.n),sits=typeof p==='string'&&/^sit/.test(p)||sat&&!!p&&/^(hold|lift|raise|give|both)$/.test(p);if(sat!==sits&&a.dd&&!a.draw&&cut3Sits(a))a.bend={t:0,T:.3,down:sits};
+  if(off){a.pose=null;return;}const was=o&&/raise$/.test(o.n)?o.n.replace('raise','lift'):'';if(!p){a.pose=null;if(was&&!/^sit/.test(was)&&cut3Able(a.id,was)){cut3Pose(a,was);a.pose.end=.13;}return;}
   if(o&&/^sit/.test(o.n)&&/^(hold|lift|raise|give|both)$/.test(p))p='sit'+p;const q=typeof p==='string'?CUT3_POSE[p]:p;if(!q)return;a.pose={c:q[0],f:q[1],sp:q[2]||.15,once:q[3]||0,t:0,n:typeof p==='string'?p:'',from:was};}
+const cut3Sits=a=>{const m=cut3Sheet(a.id),F=m&&(m.use&&SPR[m.use]?SPR[m.use]:m).clips;return !!(F&&F.sit);};
 const cut3XZ=(C,p)=>typeof p==='string'?(C.act[p]?[C.act[p].x,C.act[p].z]:(C.set&&C.set.marks&&C.set.marks[p])||[0,0]):p;
 // a beat: everything it names starts now
 function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);return;}C.b=b;
   if(b.set){cut3Set(C,b.set);if(b.clear)C.act={};}
   if(b.cast)for(const [id,a] of Object.entries(b.cast))cut3Actor(C,id,a);
   if(b.gone)for(const id of [].concat(b.gone))delete C.act[id];
-  if(b.at)for(const [id,p] of Object.entries(b.at)){const a=C.act[id]||cut3Actor(C,id,{});a.x=p[0];a.z=p[1];if(p[2])a.dir=p[2];a.path=null;a.clip='idle';a.vis=true;}
+  if(b.at)for(const [id,p] of Object.entries(b.at)){const a=C.act[id]||cut3Actor(C,id,{});a.x=p[0];a.z=p[1];if(p[2])a.dir=p[2];a.dd=null;a.path=null;a.clip='idle';a.vis=true;}
   if(b.dir)for(const [id,d] of Object.entries(b.dir)){const a=C.act[id];if(a){a.dir=d;if(!a.path)a.clip='idle';}}
-  if(b.walk)for(const [id,p] of Object.entries(b.walk)){const a=C.act[id];if(!a)continue;a.path=(Array.isArray(p[0])?p:[p]).map(q=>q.slice());a.sp=(b.sp&&(typeof b.sp==='number'?b.sp:b.sp[id]))||1.6;a.face=b.face&&b.face[id]||null;a.pose=null;}
+  if(b.enter)for(const [id,p] of Object.entries(b.enter)){const a=C.act[id]||cut3Actor(C,id,{});a.x=p[0];a.z=p[1];if(p[2])a.dir=p[2];a.dd=null;a.path=null;a.clip='idle';a.vis=true;a.alpha=0;cut3Fade(a,1);}
+  if(b.leave)for(const id of [].concat(b.leave))if(C.act[id])cut3Fade(C.act[id],0);
+  if(b.rise)for(const [id,p] of Object.entries(b.rise)){const a=C.act[id]||cut3Actor(C,id,{});a.x=p[0];a.z=p[1];if(p[2])a.dir=p[2];a.dd=null;a.path=null;a.clip='idle';a.vis=true;a.rise={t:0,T:.7,up:1};}
+  if(b.sink)for(const id of [].concat(b.sink))if(C.act[id])C.act[id].rise={t:0,T:.6,up:0};
+  if(b.exit)for(const [id,k] of Object.entries(b.exit))if(C.act[id])C.act[id].exit=k;
+  if(b.walk)for(const [id,p] of Object.entries(b.walk)){const a=C.act[id];if(!a)continue;a.path=(Array.isArray(p[0])?p:[p]).map(q=>q.slice());a.sp=(b.sp&&(typeof b.sp==='number'?b.sp:b.sp[id]))||1.6;a.face=b.face&&b.face[id]||null;cut3Pose(a,null,1);}
   if(b.pose)for(const [id,p] of Object.entries(b.pose))if(C.act[id])cut3Pose(C.act[id],p);
   if(b.hold)for(const [id,p] of Object.entries(b.hold))if(C.act[id])C.act[id].hold=p||null;
   if(b.skin)for(const [id,p] of Object.entries(b.skin))if(C.act[id])C.act[id].skin=p||null;
   if(b.emo)for(const [id,k] of Object.entries(b.emo))if(C.act[id])C.act[id].emo=k?{k,t:0}:null;
   if(b.cam)cut3Cam(C,b.cam);
   if(b.wide!==undefined)cut3Wide(C,b);
-  if(b.card!==undefined)cut3Card(C,b);
+  if(b.card!==undefined){cut3Card(C,b);cut3Cut(C);}
   if(b.light)cut3Light(C,b.light,b.lt);
   if(b.wx!==undefined)C.wx=b.wx;
   if(b.mus!==undefined)cut3Mus(C,b.mus,b.mt);
   if(b.sfx)for(const s of (Array.isArray(b.sfx)?b.sfx:[b.sfx]))cut3Sfx(C,s);
   if(b.shake&&!cut3Less('lessMotion'))C.shake=Math.max(C.shake,b.shake);
-  if(b.flash){const l=cut3Less('lessFlash');C.flash=l&&b.flash!=='#000'?0:(b.ft||.12);C.flashC=b.flash;}
+  if(b.flash){const l=cut3Less('lessFlash');C.flash=l&&b.flash!=='#000'?0:(b.ft||.12);C.flashC=b.flash;if(C.flash>0)cut3Cut(C);}
   if(b.fade){C.fade.to=b.fade[0];C.fade.r=1/Math.max(.01,b.fade[1]||.6);if(!b.fade[1])C.fade.v=b.fade[0];}
   if(b.fx)for(const f of [].concat(b.fx))C.fx.push(Object.assign({t:0},f));
   if(b.off)for(const k of [].concat(b.off))C.fx=C.fx.filter(f=>f.key!==k);
@@ -191,7 +199,7 @@ function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);ret
   if(b.say)cut3Line(C,b.say);else if(b.ask)cut3Ask(C,b.ask);else if(!b.keep&&C.say)cut3Hush(C);}
 function cut3Cam(C,q){C.still=q.up===0;const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.zp!==undefined?q.zp:q.z,k=p&&q.kp?q.kp:q.k;
   const to={x:x===undefined?C.cam.x:x,z:z===undefined?C.cam.z:z,k:k===undefined?C.cam.k:cut3Snap(k)};let T=q.t===undefined?1.4:q.t;if(q.on)to.on=q.on;
-  if(!T){Object.assign(C.cam,to);C.shot=null;C.upCut=1;C.upT=C.upTo=0;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
+  if(!T){cut3Cut(C);Object.assign(C.cam,to);C.shot=null;C.upCut=1;C.upT=C.upTo=0;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
 const CUT3_HR={dusk:18.3,late:18.9,night:19.55,dark:21,day:12,noon:12,gold:17.2,dawn:6.1,morn:8};   // the real place has the real hour's light: a light is a time of day there
 function cut3Light(C,l,T){if(typeof l==='string')C.ltn=l;if(C.real){const h=typeof l==='string'?CUT3_HR[l]:null;if(h)C.hr=T?{a:S.hour,b:h,t:0,T}:(S.hour=h,null);return;}C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
 // the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
@@ -200,7 +208,15 @@ function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Err
   else if(C.wide){if(b.t)Object.assign(C.wide,{dir:-1,t:0,T:b.t,from:b.from||C.wide.from});else{C.wide=null;}}}
 // a painting may be made a piece at a time (make is a generator): a scene asks for the next one early ({pre:name}) and it is painted in the
 // gaps between frames; whatever is still missing when it is wanted is finished then, under the black
-function cut3WideMake(W,ms){if(W.L)return true;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return true;}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return true;}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
+// `pics`: the painting is files, spr/v3/cut/<name>.png (tools/art2x/reset/cutpic.py draws them). They are fetched when the scene that shows them begins; if one is
+// wanted before it has come, the scene's clock waits under the black (cut3Wait)
+const CUT3_IM={};
+function cut3Im(n){let im=CUT3_IM[n];if(!im){const src='spr/v3/cut/'+n+'.png';im=CUT3_IM[n]=new Image();im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}im.bad=1;console.warn('no art: '+src);};im.src=src+'?b='+BUILD_ID;}return im;}
+const cut3Got=W=>!W.pics||W.pics.map(cut3Im).every(im=>im.complete&&im.naturalWidth||im.bad);
+function cut3Fetch(L){for(const b of L){for(const n of [b.card,b.wide].concat(b.pre||[]))if(n&&CUT3.wides[n])cut3Got(CUT3.wides[n]);if(b.ask)for(const a of b.ask)if(a[1])cut3Fetch(a[1]);}}
+const cut3Wait=(C,dt)=>{const w=C.wide,D=CUT3.sets[C.setN],u=D&&D.wide&&!C.real&&CUT3.wides[D.wide];   // (a set that lies on a painted picture waits for it the same way: D.wide)
+  if(u&&!u.L&&(C.late||0)<8&&!cut3WideMake(u,3)){C.late=(C.late||0)+dt;return true;}if(!w||w.W.L||w.W.full)return false;if(cut3WideMake(w.W,3)){cut3Paint();return false;}w.late=(w.late||0)+dt;if(w.late>8){w.W.L=[];return false;}return true;};
+function cut3WideMake(W,ms){if(W.L)return true;if(!cut3Got(W))return false;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return true;}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return true;}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
 // a wide shot's (or a close-up's) own slow move while it holds: {pan:{x,y,z,t,e}}
 function cut3Card(C,b){if(!b.card){C.wide=null;return;}cut3Wide(C,{wide:b.card,t:0,w:b.w});}
 function cut3PanTo(C,q){const w=C.wide;if(!w)return;w.pan={a:Object.assign({},w.v),b:Object.assign({},w.v,cut3Tall()&&q.p?q.p:q),t:0,T:q.t||3,e:cut3E[q.e||'soft']};}
@@ -262,7 +278,8 @@ const cut3Free=C=>{const w=C.b&&C.b.wait;if(w===undefined)return true;for(const 
 function cut3Tick(dt){const C=CUT3.cur;if(!C)return;try{cut3Pad(C,dt);if(CUT3.cur!==C)return;const U=CUT3.ui;
     C.ctlT-=dt;U.ctl.classList.toggle('show',C.ctlT>0);if(!((C.ctlN=(C.ctlN||0)+1)&7)||C.ctlN===1)cut3CtlAt();if(!C.paused){dt*=CUT3.speed;cut3Step(C,dt);}if(CUT3.cur===C)cut3Paint();}
   catch(e){CUT3.errs++;try{console.error('cut3 '+C.id,e);}catch(_){}if(CUT3.cur===C)cut3Close(C,true);}}   // (a broken scene never leaves the player stuck in it)
-function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play'){const W=CUT3.wides[C.pre[0]];if(!W||cut3WideMake(W,3))C.pre.shift();}const f=C.fade;f.v=f.v<f.to?Math.min(f.to,f.v+dt*f.r):Math.max(f.to,f.v-dt*f.r);
+function cut3Step(C,dt){cut3Step1(C,dt);if(CUT3.cur===C)for(const a of Object.values(C.act))cut3Round(a,dt);}
+function cut3Step1(C,dt){if(cut3Wait(C,dt))return;C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play'){const W=CUT3.wides[C.pre[0]];if(!W||cut3WideMake(W,3))C.pre.shift();}const f=C.fade;f.v=f.v<f.to?Math.min(f.to,f.v+dt*f.r):Math.max(f.to,f.v-dt*f.r);
   const want=C.phase==='out'?0:1;C.bars+=cut3Cl(want-C.bars,-dt*2.2,dt*2.2);
   if(C.phase==='in'){f.to=1;if(f.v>=1)cut3Open(C);return;}
   if(C.phase==='out'){if(f.v>=1)cut3Close(C,C.skipped);return;}
@@ -285,10 +302,33 @@ function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play
     else{s.wt+=dt;if((s.go||(CUT3.auto&&s.wt>CUT3.auto))&&cut3Free(C))cut3Beat(C);}}
   else if(C.ask){C.askT+=dt;if(CUT3.auto&&C.askT>CUT3.auto)cut3Answer(Math.min(CUT3.pick,C.ask.length-1));}
   else{let n=0;while(CUT3.cur===C&&C.phase==='play'&&!C.say&&!C.ask&&cut3Free(C)&&n++<60)cut3Beat(C);}}
+// Nobody teleports (the owner, OWNER_QUEUE 106). Every change of place is walked: up to their pace in a third of a second and down again before the end of the
+// path, on their own feet: a sheet's step covers so much ground, and the frames are counted off the ground they cover. Nobody goes faster than their drawn legs
+// can (CUT3_LEGS frames a second). Whoever has to go the other way turns round first, by way of the side (cut3Round), and whoever sits gets up first (a.bend).
+const CUT3_LEGS=20,CUT3_ACC=5.5,CUT3_OPP={N:'S',S:'N',E:'W',W:'E'};
+const cut3Fpm=(a,d)=>{const q=a.s===a.id&&(CUT3.people||(typeof PEOPLE3!=='undefined'?PEOPLE3:{}))[a.id];return q&&cut3Has(q.s)?(d==='N'||d==='S')&&q.ns||q.fpm||10.7:a.clip==='run'?6.9:6.54;};   // frames a metre: a townsperson's, and today's player's as they walk in play
 function cut3Move(a,dt){a.t+=dt;if(a.pose){a.pose.t+=dt;if(a.pose.once&&a.pose.t>a.pose.sp*a.pose.f.length||a.pose.end&&a.pose.t>a.pose.end)a.pose=null;}if(a.emo){a.emo.t+=dt;if(a.emo.t>2.2)a.emo=null;}
-  if(!a.path)return;let left=a.sp*dt,go=true;while(left>0&&a.path&&go){const q=a.path[0],dx=q[0]-a.x,dz=q[1]-a.z,d=Math.hypot(dx,dz);
-    if(d<=left+1e-6){a.x=q[0];a.z=q[1];a.d+=d;left-=d;if(q[2])a.dir=q[2];a.path.shift();if(!a.path.length){a.path=null;a.clip='idle';if(a.face)a.dir=a.face;if(a.then){const f=a.then;a.then=null;f(a);}go=false;}}
-    else{a.x+=dx/d*left;a.z+=dz/d*left;a.d+=left;a.dir=cut3Dir(dx,dz);left=0;a.clip=a.sp>3.2?'run':'walk';}}}
+  if(a.bend&&(a.bend.t+=dt)>=a.bend.T)a.bend=null;if(a.rise&&(a.rise.t+=dt)>=a.rise.T){if(!a.rise.up)a.vis=false;a.rise=null;}if(a.lf){const l=a.lf;l.t+=dt;const u=cut3Cl(l.t/l.T,0,1);a.lift=l.a+(l.b-l.a)*u;if(u>=1)a.lf=null;}
+  if(a.fad){const f=a.fad;f.t+=dt;const u=cut3Cl(f.t/f.T,0,1);a.alpha=f.a+(f.b-f.a)*u;if(u>=1){a.fad=null;if(f.gone)a.vis=false;}}
+  if(!a.path){a.v=0;return;}if(a.bend||a.tn){a.v=0;return;}
+  let way=0,go=true;{let x=a.x,z=a.z;for(const q of a.path){way+=Math.hypot(q[0]-x,q[1]-z);x=q[0];z=q[1];}}
+  if(a.exit&&way<.5&&!a.fad){cut3Fade(a,0,.28);if(typeof a.exit==='string'&&CUT3.cur)cut3Sfx(CUT3.cur,a.exit);a.exit=null;}
+  {const q=a.path[0],d=cut3Dir(q[0]-a.x,q[1]-a.z);if(way>.02&&(a.v||0)<.3&&!a.draw&&a.dd&&CUT3_OPP[a.dir]===d){a.dir=d;a.clip='idle';a.v=0;return;}   // about first (cut3Round), then off
+    const top=a.draw?a.sp:Math.min(a.sp,CUT3_LEGS/cut3Fpm(a,d));a.v=Math.max(.12,Math.min(top,(a.v||0)+CUT3_ACC*dt,Math.sqrt(2*CUT3_ACC*way)));}
+  let left=a.v*dt;const on=(d,q)=>{a.d+=q;a.st=(a.st||0)+q*cut3Fpm(a,d);};
+  while(left>0&&a.path&&go){const q=a.path[0],dx=q[0]-a.x,dz=q[1]-a.z,d=Math.hypot(dx,dz);
+    if(d<=left+1e-6){a.x=q[0];a.z=q[1];on(a.dir,d);left-=d;if(q[2])a.dir=q[2];a.path.shift();if(!a.path.length){a.path=null;a.clip='idle';a.v=0;if(a.face)a.dir=a.face;if(a.then){const f=a.then;a.then=null;f(a);}go=false;}}
+    else{a.x+=dx/d*left;a.z+=dz/d*left;a.dir=cut3Dir(dx,dz);a.clip=a.sp>3.2&&!cut3Person(a.id)?'run':'walk';on(a.dir,left);left=0;}}}
+// right about: a tenth of a second side on (from side to side: face on). a.dd is the way they were drawn last; none after a cut (cut3Cut), where they may face any way
+function cut3Round(a,dt){const w=a.dir;if(a.draw&&!a.turns||!a.dd){a.dd=w;a.tn=null;return;}
+  if(a.tn){const n=a.tn;if(w!==n.mid)n.to=w;n.t-=dt;if(n.t<=0||n.to===n.mid){a.dir=n.to;a.tn=null;}else a.dir=n.mid;}
+  else if(CUT3_OPP[a.dd]===w){const q=a.path&&a.path[0],mid=w==='E'||w==='W'?'S':q&&Math.abs(q[0]-a.x)>.1?(q[0]>a.x?'E':'W'):(a.x+a.ph)%2<1?'E':'W';a.tn={to:w,mid,t:.12};a.dir=mid;}
+  a.dd=a.dir;}
+const cut3Cut=C=>{for(const a of Object.values(C.act)){a.dd=null;a.tn=a.bend=null;}};
+// in at a door or out of one: {t:0,T,a,b}: into the dark of it, as they step through
+// (exit: {id:'latch'}: they walk to a door, and are through it as they get there. rise: {id:[x,z,dir]}: up out of a car's seat, from behind the car. sink: down into it)
+const cut3Up=(a,b,T)=>{a.lf={t:0,T:T||.3,a:a.lift||0,b};};
+const cut3Fade=(a,b,T)=>{a.fad={t:0,T:T||.3,a:a.alpha,b,gone:!b};};
 
 // ---------------------------------------------------------------- the end, and a skip: the same place either way
 function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true);}
@@ -401,22 +441,26 @@ const cut3Posed=a=>{const o=a.pose&&cut3Sheet(a.id);if(!o)return false;const F=(
 const CUT3_FULL=['agnes','dunn','quinn','hollis','corwin','june'],cut3Hangs=a=>!!a.id&&!CUT3_FULL.includes(a.id)&&!cut3Posed(a);
 function cut3FrmOwn(a,o,C){const F=SPR[o.use].clips,w=o.walk||[1,8],n=o.idle&&F.idle?o.idle:null;let c,f;const p=a.pose,q=p&&(o.poses&&o.poses[cut3Stg(a,o)]||(F[p.c]?[p.c,p.f,p.sp]:null));
   if(q&&F[q[0]]){c=q[0];const L=q[1],j=Math.floor(p.t/(q[2]||.2)),i=p.once||p.n==='kneel'||p.n==='head'?Math.min(L.length-1,j):j%L.length;f=L[i];p.i=i;}
-  else if((a.clip==='walk'||a.clip==='run')&&F.walk){c='walk';f=w[0]+Math.floor(a.d*(o.fpm||5.4))%w[1];}
+  else if((a.clip==='walk'||a.clip==='run')&&F.walk){c='walk';f=w[0]+Math.floor(a.st||0)%w[1];}
   else if(n){c='idle';const i=Math.floor(a.t*n[1]+a.ph);f=i%n[0];if(n[0]===4&&f===3&&Math.floor(i/4)%3)f=0;}else{c='walk';f=0;}
   const k=F[c]||F.walk,d=k[a.dir]?a.dir:'S';return [c,d,f%(k[d]||[0,1])[1]];}
 
 // ---- one person
+// how far the knees are bent, px: 1 2 3 and then they sit; up again: 3 2 1. 0: draw them as they are
+const cut3Knee=a=>{const b=a.bend,u=cut3Cl(b.t/b.T,0,1);return b.down?Math.min(3,1+Math.floor(u*3)):Math.max(1,3-Math.floor(u*3));};
 function cut3Frm(a,m,C){const F=m.clips;let c,f;const Q=a.pose&&m.poses&&m.poses[cut3Stg(a,m)];if(Q&&F[Q[0]]){c=Q[0];const L=Q[1],i=Math.floor(a.pose.t/(Q[2]||.2))%L.length;f=L[i];a.pose.i=i;}
   else if(a.pose&&F[a.pose.c]){c=a.pose.c;const p=a.pose,i=Math.floor(p.t/p.sp);f=p.f[p.once?Math.min(p.f.length-1,i):p.f.length>2&&(p.n==='kneel'||p.n==='head')?Math.min(p.f.length-1,i):i%p.f.length];}
-  else if(a.clip==='run'&&F.run){c='run';f=1+Math.floor(a.d*3.4)%8;}else if(a.clip==='walk'||a.clip==='run'){c='walk';f=1+Math.floor(a.d*5.4)%8;}else{c=F.idle?'idle':'walk';f=c==='idle'?Math.floor(a.t*(1.6+a.ph*.12)+a.ph)%4:0;}
+  else if(a.clip==='run'&&F.run){c='run';f=1+Math.floor(a.st||0)%8;}else if(a.clip==='walk'||a.clip==='run'){c='walk';f=1+Math.floor(a.st||0)%8;}else{c=F.idle?'idle':'walk';f=c==='idle'?Math.floor(a.t*(1.6+a.ph*.12)+a.ph)%4:0;}
   const q=F[c]||F.idle||F.walk,d=q[a.dir]?a.dir:'S';return [c,d,f%(q[d]||[0,1])[1]];}
-function cut3Who(g,a,x,y,C){if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const own=a.s===a.id?cut3Person(a.id,a.skin==='black'):null,nm=own?own.use:a.s,m=SPR[nm];if(!m)return;const h=a.hold,ask=h&&(h.need||(h.on&&CUT3_FULL.includes(a.id)?'hold':0));
+function cut3Who(g,a,x,y,C){if(a.rise){const q=a.rise,u=cut3Cl(q.t/q.T,0,1),h=Math.round(44*(q.up?1-cut3E.io(u):cut3E.io(u))),sh=a.sh;a.rise=null;a.sh=false;g.save();g.beginPath();g.rect(Math.round(x)-50,Math.round(y)-140,100,141);g.clip();cut3Who(g,a,x,y+h,C);g.restore();a.sh=sh;a.rise=q;return;}
+  if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const own=a.s===a.id?cut3Person(a.id,a.skin==='black'):null,nm=own?own.use:a.s,m=SPR[nm];if(!m)return;const h=a.hold,ask=h&&(h.need||(h.on&&CUT3_FULL.includes(a.id)?'hold':0));
   if(a.pose&&a.pose.auto&&(a.pose.auto!==ask||a.clip!=='idle'))a.pose=null;if(ask&&!a.pose&&a.clip==='idle'&&cut3Able(a.id,ask)){cut3Pose(a,ask);a.pose.auto=ask;}
   const [c,d,f]=own?cut3FrmOwn(a,own,C):cut3Frm(a,m,C);y-=a.lift;
   if(a.sh){g.fillStyle='rgba(14,10,20,.32)';g.beginPath();g.ellipse(x,y+1,10,4,0,0,6.3);g.fill();}
   if(h&&h.back)h.back(g,x,y,C,a,d,f);
   const sk=a.skin&&!(own&&(own.black||m.fw!==48))?cut3Skin(nm,a.skin):null;if(sk){const r=(m.clips[c][d]||m.clips[c].S)[0],q=sk.rows[r];if(q!==undefined){if(a.alpha<1)g.globalAlpha=a.alpha;g.drawImage(sk.c,f*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);g.globalAlpha=1;}else drawSpr(nm,x,y,c,d,f,{ctx:g});}
-  else drawSpr(nm,x,y,c,d,f,a.alpha<1?{ctx:g,alpha:a.alpha}:{ctx:g});
+  else{const o=a.alpha<1?{ctx:g,alpha:a.alpha}:{ctx:g},n=a.bend?cut3Knee(a):0;if(!n)drawSpr(nm,x,y,c,d,f,o);
+    else{const q=own&&own.idle?['idle',d,0]:SPR[nm].clips.idle?['idle',d,0]:['walk',d,0];y=Math.round(y);for(const [t0,h,dy] of [[y-10+n,16,0],[y-70,60+n,n]]){g.save();g.beginPath();g.rect(Math.round(x)-32,t0,64,h);g.clip();drawSpr(nm,x,y+dy,...q,o);g.restore();}}}   // their own standing frame, let down over its own legs
   if(h&&h.front)h.front(g,x,y,C,a,d,f);
   if(h&&(h.need||h.on)&&a.pose&&cut3Able(a.id,a.pose.n)&&!cut3Far(a,h.on&&'hang')){cut3Fingers(g,a,nm,x,y,c,d,f);if(h.over)h.over(g,x,y,C,a);}}
 // clothes for the day: 'black' (mourning), or a function(r,g,b,x,y) -> colour. Skin and hair keep their colours: they are read off the head
@@ -463,6 +507,7 @@ function cut3RealLight(C){C.lg=lctx;for(const f of C.fx)if(f.glow)f.glow(C,C.t,f
 // ---- a painted wide shot: layers back to front, {c,x,y,p} a picture or {p,draw(g,t,C,w)} something that moves. p is how near a layer is: 0 the
 // sky, 1 what the camera is looking at, more than 1 closer than that; the near ones slide and grow more as the camera moves (v: {x,y,z})
 function cut3WideDraw(C,G,w,V,mix,sh){const F=C.frame,W=w.W;if(W.full){G.save();G.globalAlpha=mix;G.setTransform(SCALE,0,0,SCALE,0,0);W.full(G,C,w);G.restore();return;}   // (its own drawing, from edge to edge)
+  if(!W.L){G.fillStyle='#000';G.globalAlpha=mix;G.fillRect(0,F.Y*SCALE,F.W*SCALE,F.H*SCALE);G.globalAlpha=1;return;}
   const cx=W.rest.x,cy=W.rest.y;G.save();G.globalAlpha=mix;G.beginPath();G.rect(0,F.Y*SCALE,F.W*SCALE,F.H*SCALE);G.clip();
   for(const L of W.L){const p=L.p,k=SCALE*(1+(V.z-1)*Math.min(1.6,p)),X=(cx+(V.x-cx)*p),Y=(cy+(V.y-cy)*p);
     const tx=Math.round(F.W/2*SCALE-X*k)+sh[0],ty=Math.round((F.Y+F.H/2)*SCALE-Y*k)+sh[1];

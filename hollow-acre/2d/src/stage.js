@@ -41,14 +41,16 @@ function stage(def){if(STG)return;
       drawables(D){const t=st.t;for(const p of def.props||[])D.push({z:p.z,mind:1,draw(){p.draw(sx(p.x),sz(p.z),t);}});
         for(const [id,e] of Object.entries(st.em)){const a=stgActor(id);if(!a||e.t<=0)continue;const X=sx(a.x),Y=sz(a.z)-46-Math.sin(Math.min(1,(1.2-e.t)*6)*Math.PI)*3;
           D.push({z:1e6,mind:1,draw(){nightUI(()=>{ctx2.fillStyle='#120c08';ctx2.fillRect(X-6,Y-8,12,12);ctx2.fillStyle='#efe4cc';ctx2.fillRect(X-5,Y-7,10,10);ctx2.fillStyle=e.c||'#2a1a10';
-            ctx2.font='9px monospace';ctx2.textAlign='center';if(e.k==='💧'){const x=Math.round(X),y=Math.round(Y)-6;ctx2.fillRect(x,y,1,2);ctx2.fillRect(x-1,y+2,3,1);ctx2.fillRect(x-2,y+3,5,3);ctx2.fillRect(x-1,y+6,3,1);ctx2.fillStyle='#a8d0f0';ctx2.fillRect(x-1,y+4,1,1);}else ctx2.fillText(e.k,X,Y+1);/* (t337) a drawn tear: the font has no water-drop glyph */ctx2.fillStyle='#120c08';ctx2.fillRect(X-1,Y+4,2,2);});}});}},   /* (t362) over the dark, like any bubble */
+            ctx2.font='9px monospace';ctx2.textAlign='center';if(e.k==='💧'){const x=Math.round(X),y=Math.round(Y)-6;ctx2.fillRect(x,y,1,2);ctx2.fillRect(x-1,y+2,3,1);ctx2.fillRect(x-2,y+3,5,3);ctx2.fillRect(x-1,y+6,3,1);ctx2.fillStyle='#a8d0f0';ctx2.fillRect(x-1,y+4,1,1);}
+            else if(e.k==='📵'){const x=Math.round(X),y=Math.round(Y)-6;ctx2.fillStyle='#120c08';ctx2.fillRect(x-3,y-1,6,9);ctx2.fillStyle='#88c4e0';ctx2.fillRect(x-2,y,4,6);ctx2.fillStyle='#c83a2a';for(let i=0;i<4;i++){ctx2.fillRect(x-2+i,y+1+i,1,1);ctx2.fillRect(x+1-i,y+1+i,1,1);}}   // a phone, no signal
+            else ctx2.fillText(e.k,X,Y+1);/* (t337) a drawn tear: the font has no water-drop glyph */ctx2.fillStyle='#120c08';ctx2.fillRect(X-1,Y+4,2,2);});}});}},   /* (t362) over the dark, like any bubble */
       light(L){def.light&&def.light(L);},
       update(dt){stgUpdate(dt);}};
     S.mode='cine';fade(0);$('stgBars').classList.add('on');$('stgTap').classList.add('on');
     setTimeout(()=>stgBeat(0),def.lead||700);
   },420);}
 function stgBeat(i){const st=STG;if(!st)return;const def=st.def;if(i>=def.beats.length)return stgEnd();
-  st.i=i;st.bt=0;st.typed=0;const b=def.beats[i];
+  st.i=i;st.bt=0;st.typed=0;st.autoT=0;const b=def.beats[i];   // (autoT: a beat that is left early, like the slip's, must not keep the next one from going on by itself)
   for(const [id,to] of Object.entries(b.go||{})){const a=stgActor(id);if(!a)continue;if(a._seat&&id!=='you')a._seat=null;const pts=Array.isArray(to[0])?to.map(p=>p.slice()):[to];const f=pts.shift();
     st.movers[id]={x:f[0],z:f[1],next:pts,face:(b.face||{})[id],sp:(b.speed||{})[id]||(id==='you'?1.5:1.15)};}
   for(const [id,d] of Object.entries(b.face||{})){if(st.movers[id])continue;const a=stgActor(id);if(a)a.dir=d;}
@@ -108,7 +110,7 @@ function stgPhone(X,Y,t){ctx2.fillStyle='#120c08';ctx2.fillRect(X-2,Y-4,5,7);ctx
 function stgSlip(X,Y){ctx2.fillStyle='#120c08';ctx2.fillRect(X-3,Y-3,7,5);ctx2.fillStyle='#ece4d0';ctx2.fillRect(X-2,Y-2,5,3);ctx2.fillStyle='#6a5a48';ctx2.fillRect(X-1,Y-1,3,1);}
 
 // 1. Caitlyn at the farm, the first time (after Grandpa's note).  (r1 judges: "show, don't narrate": no narration card; she leans
-// on a real gate post with her phone held up and lowers it when she sees you; the pair framed mid-screen)
+// on a real gate post, busy with her phone, and turns when you come up; the pair framed mid-screen)
 function stgGatePost(X,Y){const o='#1a120c';ctx2.fillStyle=o;ctx2.fillRect(X-3,Y-24,7,25);ctx2.fillRect(X+3,Y-19,22,4);ctx2.fillRect(X+3,Y-11,22,4);ctx2.fillRect(X+22,Y-21,5,22);
   ctx2.fillStyle='#7a5a3a';ctx2.fillRect(X-2,Y-23,5,23);ctx2.fillStyle='#9a7650';ctx2.fillRect(X-2,Y-23,2,23);ctx2.fillStyle='#5a4028';ctx2.fillRect(X+2,Y-23,1,23);
   ctx2.fillStyle='#86643e';ctx2.fillRect(X+3,Y-18,20,2);ctx2.fillRect(X+3,Y-10,20,2);ctx2.fillStyle='#a07a52';ctx2.fillRect(X+3,Y-18,20,1);ctx2.fillRect(X+3,Y-10,20,1);
@@ -131,19 +133,17 @@ function stgFarmGate(X,Y,open){const o='#1a120c';   // a five-bar farm gate betw
   ctx2.fillStyle='#3a3a40';ctx2.fillRect(gx0+w-6,Y-17,4,3);ctx2.fillRect(gx0-1,Y-22,3,2);ctx2.fillRect(gx0-1,Y-9,3,2);}                // latch and hinges
 function stgCaitlynGate(done){const d=doorPos;MAEV.on=false;
   const gate={x:d.x-1.3,z:d.z+4.3},mae={x:gate.x,z:gate.z+.42},you0={x:d.x+.05,z:d.z+1.25},youM={x:gate.x+.95,z:gate.z-.55},in1={x:gate.x-.65,z:gate.z-.7};
-  let phone=1,open=0;const CAM={x:gate.x+.4,z:d.z+2.95};
+  let open=0;const CAM={x:gate.x+.4,z:d.z+2.95};
   stage({hour:Math.max(9.5,Math.min(S.hour,16)),player:{x:you0.x,z:you0.z,dir:'N'},cast:{mae:{x:mae.x,z:mae.z,dir:'N'}},cam:CAM,
     // (owner: "Caitlyn cutscene spawns in a gate and then the gate is never seen again") the farm moved and its gate with it: there is
     // no fence or gate in front of the cabin, so none is drawn here either. She waits at the edge of the yard where the path comes in.
-    props:[{get x(){return npcById('mae').x;},get z(){return npcById('mae').z+.02;},draw(X,Y,t){if(phone<=0)return;const ry=Math.round(-44+(1-phone)*18);   // the phone held up, lit, no bars
-             ctx2.fillStyle='rgba(150,210,240,.22)';ctx2.fillRect(X+2,Y+ry-4,15,19);ctx2.fillStyle='#120c08';ctx2.fillRect(X+4,Y+ry,10,13);ctx2.fillStyle=(Math.sin(t*2.4)>-.3)?'#b8e8fa':'#88c4e0';ctx2.fillRect(X+5,Y+ry+1,8,10);
-             ctx2.fillStyle='#c83a2a';ctx2.fillRect(X+7,Y+ry+3,4,1);ctx2.fillRect(X+8,Y+ry+2,2,3);ctx2.fillStyle='#e8c0a0';ctx2.fillRect(X+4,Y+ry+12,5,2);}}],   // a red cross: no signal
+    // she stands with her back to you: what she looks at is out of sight in front of her, and the bubble says what it says (no signal)
     beats:[
-      {hold:1.0,face:{you:'N'},act(){stgEmote('mae','…',2.2);}},
+      {hold:1.0,face:{you:'N'},act(){stgEmote('mae','📵',2.2);}},
       {hold:.9,face:{you:'S'},emote:{you:'?'}},
       {hold:.2,go:{you:[[you0.x+.6,youM.z-.6],[youM.x,youM.z]]},face:{you:'W',mae:'N'},wait:'arrive'},
-      {who:'mae',text:'Oh. Hi.',expr:'surprised',emote:{mae:'!'},update(dt){phone=Math.max(0,phone-dt*1.2);}},
-      {who:'mae',text:`You must be Elias’s ${PRN('grandkid')}. You have his walk.`,act(){phone=0;},expr:'happy'},
+      {who:'mae',text:'Oh. Hi.',expr:'surprised',emote:{mae:'!'}},
+      {who:'mae',text:`You must be Elias’s ${PRN('grandkid')}. You have his walk.`,expr:'happy'},
       {who:'mae',text:'I’m Caitlyn. I run the store in town. Coyle’s.',expr:'happy'},
       {who:'mae',text:'He asked me to look in on you, if you ever came. He said you wouldn’t. I said you would.',expr:'sad'},
       {who:'mae',text:'I win.',expr:'smug',wait:.5},
@@ -154,13 +154,18 @@ function stgCaitlynGate(done){const d=doorPos;MAEV.on=false;
     done(){maeCome(14,true);done&&done();}});}
 
 // 2. The drawing, in the church.  (r1 judges: "the beats are told, not shown": the empty seat is lit and you sit in it; the
-// straw hat is big and pale above Hale's head; the children turn round counting down; the church claps; Caitlyn cries; a hand
-// on your shoulder; one steady framing, candlelight on the altar; only the lines that cannot be acted stay as words)
+// straw hat stands big and pale on the altar when Hale steps aside; the children turn round counting down; the church gets up as
+// one and looks at you; Caitlyn cries; someone sits right behind you; one steady framing, candlelight on the altar; only the lines
+// that cannot be acted stay as words. Nobody has an arm or a hand drawn on: the owner's rule)
 function stgHat2(X,Y){   // Grandpa's straw hat in three-quarter view: an oval brim, a domed crown, the faded red band
   const el=(cx,cy,rx,ry,c)=>{ctx2.fillStyle=c;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry))));ctx2.fillRect(cx-w,cy+y,w*2,1);}};
   el(X,Y+3,15,5,'#1a120c');el(X,Y+3,14,4,'#d8bc78');el(X,Y+2,13,3,'#ecd494');el(X-3,Y+1,6,1,'#fff0c0');   // the brim
   el(X,Y-4,9,8,'#1a120c');el(X,Y-4,8,7,'#e4c886');el(X-2,Y-6,4,4,'#f8e4a8');                            // the crown
   ctx2.fillStyle='#1a120c';ctx2.fillRect(X-9,Y-1,18,4);ctx2.fillStyle='#a83a2a';ctx2.fillRect(X-8,Y,16,2);ctx2.fillStyle='#c85a40';ctx2.fillRect(X-8,Y,6,1);}
+// a person as a dark shape, sitting with their back to us: their own sheet, filled with one colour
+const STG_SHADE={};
+function stgShade(id){if(STG_SHADE[id])return STG_SHADE[id];const m=SPR[id],im=m&&IMG[m.src];if(!im||!m.clips)return null;const q=m.clips.sit||m.clips.idle,r=q&&(q.N||q.S);if(!r)return null;
+  const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,r[0]*m.fh,m.fw,m.fh,0,0,m.fw,m.fh);g.globalCompositeOperation='source-in';g.fillStyle='#0a080e';g.fillRect(0,0,m.fw,m.fh);return STG_SHADE[id]=c;}
 function stgDrawing(done){const R=ROOMS.church,ox=R.ox,oz=R.oz;const at=(x,z)=>({x:ox+x,z:oz+z});
   const dunn=typeof stHas==='function'&&stHas('dunnslip'),dn=stgName('dunn');
   const pews=[[2.4,3.6],[7.6,3.6],[2.4,5.0],[7.6,5.0],[2.4,6.4],[7.6,6.4]],offs=[-1.35,-.45,.45,1.35];
@@ -174,48 +179,41 @@ function stgDrawing(done){const R=ROOMS.church,ox=R.ox,oz=R.oz;const at=(x,z)=>(
   list.forEach((id,i)=>{const s=sl[i];if(!s)return;placed[id]=s;cast[id]={x:s.x,z:s.z,dir:'N',seat:{x:s.x,z:s.z,lift:2,face:'N'}};});
   const standers=want.filter(id=>!cast[id]);standers.slice(0,10).forEach((id,i)=>{const p=[[.75,7.35],[9.25,7.35],[1.6,7.45],[8.4,7.45],[9.3,4.3],[3.4,7.5],[6.6,7.5],[9.35,5.7],[2.5,7.55],[7.5,7.55]][i];cast[id]={...at(p[0],p[1]),dir:p[0]<5?'E':'W'};});
   const kids=['pip','nan','finn'].filter(id=>placed[id]);const seated=Object.keys(placed);
-  const gap=at(2.4+.45,3.65),door=at(5,7.55);let hatUp=0,slip=0,hand=0,clap=0,seatLit=1;
+  const gap=at(2.4+.45,3.65),door=at(5,7.55);let slip=0,near=0,seatLit=1;
   const CAM={x:ox+5,z:oz+3.75};
+  // the applause: everybody in the pews gets up at the same moment and looks at you; then they sit down again as one
+  const rise=up=>{for(const id of seated){const n=npcById(id);if(!n||!cast[id].seat||(STG&&STG.movers[id]))continue;n._seat=up?null:cast[id].seat;n.dir=up?dirOf(P.x-n.x,P.z-n.z):'N';}};
   const lines=dunn?[
       {who:'hale',text:`${dn}.`,act(){slip=2;}},
       {hold:.4,go:placed.dunn?{dunn:[[placed.dunn.x,placed.dunn.z+.75],[ox+5,placed.dunn.z+.75]]}:{},face:{dunn:'W'},emote:{dunn:'…'}},
       {who:'dunn',text:'Every slip in that hat had their name on it. I burned sixty. I wrote one.',expr:'sad',wait:'arrive'},
-      {hold:2.2,act(){clap=1;SFX.clap&&SFX.clap();}}]
+      {hold:2.2,act(){rise(1);SFX.clap&&SFX.clap();}}]
     :[
       {who:'hale',text:'Marsh.',act(){slip=2;}},
       {text:'Your name, spelled the way Grandpa spelled it. Not the way you spell it. Somehow more right.',wait:.3},
-      {hold:2.4,act(){clap=1;SFX.clap&&SFX.clap();}},
-      {hold:1.6,act(){clap=0;},face:{mae:'W'},emote:{mae:'💧'}},
-      {hold:3.6,update(dt){hand=Math.min(1,(hand||.001)+dt*1.4);if(hand>=1&&!this._b){this._b=1;stgEmote('you','!',1.8);SFX.stinger&&SFX.stinger();}},act(){P.clip='sit';}},
-      {hold:1.6,act(){hand=0;P.clip='idle';P.dir='S';}}];
+      {hold:2.4,act(){rise(1);SFX.clap&&SFX.clap();}},
+      {hold:1.6,act(){rise(0);},face:{mae:'W'},emote:{mae:'💧'}},
+      {hold:3.6,update(dt){near=Math.min(1,near+dt*1.4);if(near>=1&&!this._b){this._b=1;stgEmote('you','!',1.8);SFX.stinger&&SFX.stinger();}},act(){P.clip='sit';}},
+      {hold:1.6,act(){near=0;P.clip='idle';P.dir='S';}}];
   stage({room:'church',hour:Math.max(S.hour,18.2),keepHour:true,player:{x:door.x,z:door.z,dir:'N'},cast,cam:{x:CAM.x,z:CAM.z+.6},lead:900,
     light(L){glowAt(sx(ox+5),sz(oz+2.2)-18,120,[255,190,110],.32);glowAt(sx(ox+2.5),sz(oz+1.1)-30,46,[255,200,120],.35);glowAt(sx(ox+7.5),sz(oz+1.1)-30,46,[255,200,120],.35);},
     props:[
       {get x(){return seatLit===2?P.x:gap.x;},get z(){return (seatLit===2?P.z:gap.z)-.04;},draw(X,Y,t){if(!seatLit)return;const a=seatLit===2?.22:.35+.15*Math.sin(t*2);ctx2.fillStyle=`rgba(255,228,172,${a})`;ctx2.fillRect(X-8,Y-7,16,5);}},   // the empty seat, lit
-      {x:ox+5,z:oz+2.55,draw(X,Y,t){if(hatUp>0){const k=hatUp,sx0=X+6,sy0=Y-27,hx=X+14+Math.round(k*8),hy=Y-34-Math.round(k*14);
-          for(let i=0;i<=8;i++){const u=i/8,ax=Math.round(sx0+(hx-sx0)*u),ay=Math.round(sy0+(hy+6-sy0)*u);ctx2.fillStyle='#120c0a';ctx2.fillRect(ax-1,ay,4,2);ctx2.fillStyle='#2a2430';ctx2.fillRect(ax,ay,2,1);}
-          stgHat2(hx+2,hy-6);ctx2.fillStyle='#120c0a';ctx2.fillRect(hx-1,hy+4,4,4);ctx2.fillStyle='#e0b898';ctx2.fillRect(hx,hy+5,2,2);}
-        if(slip){ctx2.fillStyle='#120c08';ctx2.fillRect(X-13,Y-31,10,8);ctx2.fillStyle='#f4ecd8';ctx2.fillRect(X-12,Y-30,8,6);ctx2.fillStyle='#5a4a3a';ctx2.fillRect(X-11,Y-28,6,1);if(slip>1)ctx2.fillRect(X-11,Y-26,4,1);}}},
-      {x:0,z:1e5,draw(X,Y,t){for(const id of seated){const n=npcById(id);if(!n||!n._seat)continue;const ph=Math.floor(t*5)%2;n._seat.lift=clap&&ph?5:2;   // the clapping: all together, like at a recital
-          if(!clap)continue;const nx=sx(n.x),ny=sz(n.z)-20;ctx2.fillStyle='#120c08';const g=ph?1:4;ctx2.fillRect(nx-6+g,ny-1,4,4);ctx2.fillRect(nx+3-g,ny-1,4,4);ctx2.fillStyle='#e8c8a8';ctx2.fillRect(nx-5+g,ny,2,2);ctx2.fillRect(nx+4-g,ny,2,2);
-          if(ph){ctx2.fillStyle='#fff4dc';ctx2.fillRect(nx-1,ny-4,2,2);}}}},
-      {get x(){return P.x;},get z(){return P.z+.01;},draw(X,Y){if(!hand)return;const k=Math.min(1,hand);   // a dark sleeve from the empty pew behind; a pale hand with a thumb on your shoulder
-          const sx0=X+16,sy0=Y+16,hx=X+3,hy=Y-27,ex=Math.round(sx0+(hx+6-sx0)*k),ey=Math.round(sy0+(hy+5-sy0)*k);
-          for(let i=0;i<=12;i++){const u=i/12,px=Math.round(sx0+(ex-sx0)*u),py=Math.round(sy0+(ey-sy0)*u);ctx2.fillStyle='#060404';ctx2.fillRect(px-3,py-2,7,5);ctx2.fillStyle='#2a2630';ctx2.fillRect(px-2,py-1,4,3);}
-          if(k<1)return;const o='#060404',sk='#dcd6c8',sh='#9a9284';
-          ctx2.fillStyle=o;ctx2.fillRect(hx-2,hy-2,14,8);ctx2.fillRect(hx-2,hy+5,4,6);ctx2.fillRect(hx+2,hy+5,4,7);ctx2.fillRect(hx+6,hy+5,4,6);ctx2.fillRect(hx+10,hy+4,4,5);ctx2.fillRect(hx+11,hy-4,5,6);
-          ctx2.fillStyle=sk;ctx2.fillRect(hx-1,hy-1,12,6);ctx2.fillRect(hx-1,hy+5,2,5);ctx2.fillRect(hx+3,hy+5,2,6);ctx2.fillRect(hx+7,hy+5,2,5);ctx2.fillRect(hx+11,hy+4,2,4);ctx2.fillRect(hx+12,hy-3,3,4);   // fingers over the shoulder, the thumb behind
-          ctx2.fillStyle=sh;ctx2.fillRect(hx-1,hy+4,12,1);ctx2.fillRect(hx+4,hy-1,1,4);ctx2.fillRect(hx+8,hy-1,1,4);}}],
+      {x:ox+5,z:oz+1.72,draw(X,Y,t){stgHat2(X,Y-31);   // Grandpa's hat, on the altar the whole time, behind Hale; the slip he draws lies beside it
+        if(slip){ctx2.fillStyle='#120c08';ctx2.fillRect(X+17,Y-30,10,7);ctx2.fillStyle='#f4ecd8';ctx2.fillRect(X+18,Y-29,8,5);ctx2.fillStyle='#5a4a3a';ctx2.fillRect(X+19,Y-27,6,1);if(slip>1)ctx2.fillRect(X+19,Y-25,4,1);}}},
+      {x:gap.x,z:oz+5.05,draw(X,Y){if(near<=0)return;const c=stgShade('lyle');if(!c)return;ctx2.save();ctx2.globalAlpha=Math.min(1,near);{const x=Math.round(X),y=Math.round(Y)-24,g=ctx2.createRadialGradient(x,y,8,x,y,46);g.addColorStop(0,'rgba(6,5,10,.6)');g.addColorStop(1,'rgba(6,5,10,0)');ctx2.fillStyle=g;ctx2.fillRect(x-46,y-46,92,92);}ctx2.globalAlpha=Math.min(1,near)*.94;ctx2.drawImage(c,Math.round(X)-24,Math.round(Y)-62);ctx2.restore();}}],   // in the empty pew behind you, in a shadow that wasn't there: a man, only a dark shape, sitting as the others sit. Gone the moment you turn; nobody else ever sees him
     beats:[
       {hold:.6},
       {hold:2.6,go:{you:[ox+5,oz+5.7]}},
       {hold:.2,go:{you:[[ox+5,oz+4.25],[gap.x+.2,oz+4.25],[gap.x,gap.z]]},face:{you:'N'},cam:CAM,wait:'arrive'},
       {hold:.9,act(){seatLit=2;P.clip='sit';P.dir='N';}},
-      {hold:1.6,update(dt){hatUp=Math.min(1,hatUp+dt*1.1);}},
+      {hold:1.2,go:{hale:[ox+3.75,oz+2.5]},face:{hale:'S'},wait:'arrive'},   // he steps aside: the hat
       {text:'Grandpa’s straw hat, the faded red band. You left it in the ash. You are sure you left it in the ash.',who:'you',expr:'scared'},
       {hold:.4,face:Object.fromEntries(kids.map(k=>[k,'S'])),act(){kids.forEach((k,i)=>{setTimeout(()=>stgEmote(k,'3',.9),i*150);setTimeout(()=>stgEmote(k,'2',.9),1000+i*150);setTimeout(()=>stgEmote(k,'1',.9),2000+i*150);});}},
       {hold:3.0},
-      {hold:1.2,face:Object.fromEntries(kids.map(k=>[k,'N'])),update(dt){hatUp=Math.max(.35,hatUp-dt);},act(){slip=1;}},
+      {hold:1.2,face:Object.fromEntries(kids.map(k=>[k,'N'])),go:{hale:[[ox+4.35,oz+2.42]]},wait:'arrive'},
+      {hold:.9,face:{hale:'N'},act(){slip=1;SFX.page&&SFX.page();}},   // his back to us at the altar; the slip is there when he turns round
+      {hold:.3,go:{hale:[ox+3.75,oz+2.5]},face:{hale:'S'},wait:'arrive'},
       ...lines,
       {who:'hale',text:'Tomorrow night. Down the Mill Road. You’ll know the house. You’ve always known the house.',cam:{x:CAM.x,z:CAM.z-.3},expr:'neutral'},
     ],
@@ -280,8 +278,8 @@ function stgDance(id,html,done){const n=npcById(id);if(!n){done&&done();return;}
     beats:[{hold:2.6,act(){stgTitle(n.def.name+' — Lantern Dance');}},{hold:1.4,emote:{[id]:'♪'}},...beats],
     done});}
 
-// 5. the wedding, in the square at ten: the town in two blocks with an aisle, Dunn at the back with his hat in his hands, Hale
-// at the front; you and them walk up together; he reads your names; the town cheers; then everyone dances
+// 5. the wedding, in the square at ten: the town in two blocks with an aisle, Dunn at the back, Hale at the front; you and them
+// walk up together; he reads your names; the town turns to you and the leaves come down; then everyone dances
 function stgWedding(id,html,done){const n=npcById(id);if(!n){done&&done();return;}const C={x:F_SQ.x,z:F_SQ.z},nm=n.def.name;
   const cast={[id]:{x:C.x+.4,z:C.z+3.4,dir:'N'},hale:{x:C.x,z:C.z-2.2,dir:'S'}};
   const crowd=npcs.map(m=>m.def.id).filter(k=>k!==id&&k!=='hale'&&k!=='dunn');
@@ -289,12 +287,13 @@ function stgWedding(id,html,done){const n=npcById(id);if(!n){done&&done();return
   if(npcById('dunn'))cast.dunn={x:C.x,z:C.z+4.6,dir:'N'};
   let cheer=0,ang=0,dance=0;const dpairs=[[crowd[0],crowd[1]],[crowd[2],crowd[3]],[crowd[4],crowd[5]]].filter(p=>p[0]&&p[1]);const dcs=[{x:C.x-1.6,z:C.z+1.6},{x:C.x+1.7,z:C.z+1.4},{x:C.x,z:C.z+2.4}];
   stage({hour:10,player:{x:C.x-.4,z:C.z+3.4,dir:'N'},cast,cam:{x:C.x,z:C.z+1.2},keepHour:true,
-    props:[{get x(){const m=npcById('dunn');return m?m.x:0;},get z(){const m=npcById('dunn');return m?m.z+.02:0;},draw(X,Y){if(!npcById('dunn'))return;const o='#120c08';ctx2.fillStyle=o;ctx2.fillRect(X-4,Y-12,9,4);ctx2.fillStyle='#8a6a40';ctx2.fillRect(X-3,Y-11,7,2);ctx2.fillStyle='#a07a52';ctx2.fillRect(X-3,Y-11,7,1);ctx2.fillStyle=o;ctx2.fillRect(X-1,Y-13,4,2);}},   // Dunn, his hat held at his chest
+    props:[
       {x:C.x,z:C.z-2.6,draw(X,Y,t){const o='#1a120c';ctx2.fillStyle=o;ctx2.fillRect(X-26,Y-46,6,46);ctx2.fillRect(X+20,Y-46,6,46);ctx2.fillRect(X-26,Y-50,52,6);   // an arch of autumn branches
           ctx2.fillStyle='#6a4a2a';ctx2.fillRect(X-25,Y-45,4,45);ctx2.fillRect(X+21,Y-45,4,45);ctx2.fillRect(X-25,Y-49,50,4);
           for(let i=0;i<14;i++){const a=i/13,lx=X-26+a*52,ly=Y-52+Math.sin(a*Math.PI)*-4;ctx2.fillStyle=['#c8402a','#e0a030','#a83020','#f0c050'][i%4];ctx2.fillRect(lx-2,ly-2,5,4);}}},
-      {x:0,z:1e5,draw(X,Y,t){if(!cheer)return;for(const k of crowd){const m=npcById(k);if(!m)continue;const ph=(Math.floor(t*6)+k.length)%2;if(!ph)continue;const nx=sx(m.x),ny=sz(m.z)-34;
-          ctx2.fillStyle='#120c08';ctx2.fillRect(nx-6,ny,3,5);ctx2.fillRect(nx+4,ny,3,5);ctx2.fillStyle='#e8c8a8';ctx2.fillRect(nx-5,ny,1,3);ctx2.fillRect(nx+5,ny,1,3);}}}],   // arms up, cheering
+      {x:0,z:1e5,draw(X,Y,t){if(!cheer)return;const q=Math.min(1,(t-cheer)/1.2),cx=sx(C.x),cy=sz(C.z-1.4);   // the cheer: autumn leaves thrown over the two of you, turning as they fall
+          for(let i=0;i<34;i++){const u=((t-cheer)*(.34+(i%5)*.05)+i*.618)%1;if(u>q*1.4)continue;const x=Math.round(cx-62+(i*37)%124+Math.sin(t*2.2+i)*5),y=Math.round(cy-78+u*(80+(i%4)*7)),w=Math.floor(t*4+i)%2;
+            ctx2.fillStyle='#1a120c';ctx2.fillRect(x-1,y-1,w?5:4,w?4:5);ctx2.fillStyle=['#c8402a','#e0a030','#a83020','#f0c050'][i%4];ctx2.fillRect(x,y,w?3:2,w?2:3);}}}],
     tick(dt,st){if(!dance)return;ang+=dt*1.3;const sp=(a,b,c,ph)=>{const r=.5,ax=c.x+Math.cos(ang+ph)*r,az=c.z+Math.sin(ang+ph)*r*.55,bx=c.x-Math.cos(ang+ph)*r,bz=c.z-Math.sin(ang+ph)*r*.55;const A=a==='you'?P:npcById(a),B=npcById(b);if(!A||!B)return;
         A.x=ax;A.z=az;B.x=bx;B.z=bz;if(a!=='you')st.pin[a]={x:ax,z:az};st.pin[b]={x:bx,z:bz};A.dir=dirOf(bx-ax,bz-az);B.dir=dirOf(ax-bx,az-bz);A.clip='walk';B.clip='walk';};
       sp('you',id,{x:C.x,z:C.z+.6},0);P.spd=1;dpairs.forEach((p,i)=>sp(p[0],p[1],dcs[i],1+i*1.3));},
@@ -303,9 +302,9 @@ function stgWedding(id,html,done){const n=npcById(id);if(!n){done&&done();return
       {hold:.2,go:{you:[C.x-.4,C.z-1.4],[id]:[C.x+.4,C.z-1.4]},face:Object.assign({you:'N',[id]:'N'},Object.fromEntries(crowd.map(k=>[k,'N']))),speed:{you:.7,[id]:.7},wait:'arrive',cam:{x:C.x,z:C.z+.4}},
       {who:'hale',text:'Dearly beloved. We are gathered here, in the square, in the daylight, for once, for something good.',expr:'happy'},
       {who:'hale',text:`Marsh. And ${nm}.`,face:{you:'E',[id]:'W'}},
-      {hold:2.4,act(){cheer=1;SFX.clap&&SFX.clap();crowd.slice(0,10).forEach((k,i)=>setTimeout(()=>stgEmote(k,i%3?'♥':'!',1.4),i*120));},emote:{[id]:'💧'}},
+      {hold:2.4,act(st){cheer=st.t||.01;SFX.clap&&SFX.clap();for(const k of [...crowd,'dunn']){const m=npcById(k);if(m)m.dir=dirOf(C.x-m.x,C.z-1.4-m.z);}crowd.slice(0,10).forEach((k,i)=>setTimeout(()=>stgEmote(k,i%3?'♥':'!',1.4),i*120));},emote:{[id]:'💧'}},
       {who:id,text:'Look at them. Look at all of them. Not one of them is afraid.',expr:'cry'},
-      {hold:4.2,act(){dance=1;cheer=0;dpairs.flat().forEach((k,i)=>setTimeout(()=>stgEmote(k,'♪',1.2),i*200));},cam:{x:C.x,z:C.z+1.2}},
+      {hold:4.2,act(){dance=1;dpairs.flat().forEach((k,i)=>setTimeout(()=>stgEmote(k,'♪',1.2),i*200));},cam:{x:C.x,z:C.z+1.2}},
     ],
     done});}
 
@@ -328,7 +327,7 @@ function stgExile(id,html,done,chose){const n=npcById(id);if(!n){done&&done();re
           ctx2.fillStyle='#0d1510';ctx2.beginPath();ctx2.ellipse(tx,base-46,30,34,0,0,6.283);ctx2.fill();ctx2.fillStyle='#09100c';ctx2.beginPath();ctx2.ellipse(tx-8,base-54,18,20,0,0,6.283);ctx2.fill();
           ctx2.fillStyle=o;ctx2.fillRect(tx-4,base-30,8,34);ctx2.fillStyle='#241a14';ctx2.fillRect(tx-3,base-30,3,34);}
         ctx2.fillStyle='rgba(6,8,10,.55)';ctx2.fillRect(X-150,base-2,300,30);}},   // the tree line: it is dark under them at noon
-      {get x(){return n.x;},get z(){return n.z+.03;},draw(X,Y,t){stgLantern(X+6,Y-16,t);}}],
+      {get x(){return n.x;},get z(){return n.z+.03;},draw(X,Y,t){stgLantern(X+7,Y-3,t);}}],
     beats:[
       {hold:.6,act(){stgTitle('Into the woods');}},
       chose?{who:'you',text:`${nm}.`}:{who:'hale',text:`${nm}.`,expr:'sad'},

@@ -418,26 +418,7 @@ function st30Person(D,key,x,z,clip,dir,f,o){if(!key)return;o=o||{};D.push({z:o.z
   // (round 8, judge r7: see-through customers at the door) nobody is drawn translucent: someone in the doorway is cut off at
   // the room's edge instead, as if stepping in through the door
   if(o.clipZ!=null){const cy=sz(o.clipZ);st30Clip([-1e4,-1e4,2e4,cy],()=>st30PersonDraw(key,x,z,clip,dir,f,o));}else st30PersonDraw(key,x,z,clip,dir,f,o);}});}
-function st30PersonDraw(key,x,z,clip,dir,f,o){{const X=sx(x),Y=sz(z);shadow(X,Y,8);
-  const c=o.carry,kd=c?st30HoldKind(c):null,y=c?ST30_HOLD[kd]:0;const side=c&&dir==='N'&&kd!=='small';
-  const off=dir==='E'?[6,y]:dir==='W'?[-6,y]:side?[8,y+2]:[0,dir==='N'?y-2:y];
-  const at=()=>{drawSpr(c,X+off[0],Y+off[1]);
-    if(kd==='cask'&&o.skin){const g=ctx2;const P=(a,b,w,h,cc)=>{g.fillStyle=cc;g.fillRect(Math.round(a),Math.round(b),w,h);};   // her hands round the cask, one each side
-      for(const hx of [X+off[0]-8,X+off[0]+6]){P(hx-1,Y+off[1]-10,4,5,'#1d1018');P(hx,Y+off[1]-9,2,3,o.skin);}}};
-  if(c&&dir==='N'&&!side)at();
-  if(o.before)o.before(X,Y);
-  drawSpr(key,X,Y,clip,dir,f);
-  if(c&&(dir!=='N'||side))at();
-  if(o.after)o.after(X,Y);}}
-// (round 6, judge r5: "the arm reads as a pool cue; no limbs drawn as lines") an arm is a bent sleeve: shoulder, elbow, hand,
-// 3 px wide in the sleeve colour (lit on top) with a dark outline, a skin hand at the end. pts are screen points
-function st30Arm(pts,sleeve,skin){const g=ctx2;const seg=(a,b,cc,dy,th)=>{const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])));
-    for(let k=0;k<=n;k++){const x=Math.round(a[0]+(b[0]-a[0])*k/n),y=Math.round(a[1]+(b[1]-a[1])*k/n);g.fillStyle=cc;g.fillRect(x-Math.floor(th/2),y+dy-Math.floor(th/2),th,th);}};
-  const lit=(h,k)=>{const v=parseInt(h.slice(1),16);const f=c=>Math.min(255,Math.round(c+(255-c)*k));return `rgb(${f(v>>16)},${f((v>>8)&255)},${f(v&255)})`;};
-  for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],'#1d1018',0,5);
-  for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],sleeve,0,3);
-  for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],lit(sleeve,.3),-1,1);
-  const h=pts[pts.length-1];g.fillStyle='#1d1018';g.fillRect(h[0]-2,h[1]-2,5,5);g.fillStyle=skin;g.fillRect(h[0]-1,h[1]-1,3,3);g.fillStyle=lit(skin,.35);g.fillRect(h[0]-1,h[1]-1,2,1);}
+let st30PersonDraw,st30Staff,st30WorkFx,st30TownHands;   // written below: nobody has an arm drawn on (t350; the owner again, OWNER_QUEUE 87)
 // draw something clipped to a region (an arm that comes from behind a counter or from the far side of a body)
 function st30Clip(r,fn){const g=ctx2;g.save();g.beginPath();g.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);g.clip();try{fn();}finally{g.restore();}}
 const st30Mug=(x,y,fill)=>{const g=ctx2;const P=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),w,h);};
@@ -482,62 +463,6 @@ const ST30_SEP=[.78,1.3];
 const st30UnderLamp=(RS,p)=>{for(const [lx,lz,hi] of (RS&&RS.lamps)||[]){const dx=Math.abs(p[0]-lx),dz=lz-p[1],top=(hi?91:69)/32,s0=(hi?71:55)/32,s1=(hi?52:33)/32;
   if(dz<=s0+.05&&dz>=s1-45/32-.05&&dx<.68)return 1;if(dz<=top+.05&&dz>s0&&dx<.38)return 1;}return 0;};
 const st30Hit=(a,b,k)=>Math.abs(a[0]-b[0])<ST30_SEP[0]*(k||1)&&Math.abs(a[1]-b[1])<ST30_SEP[1]*(k||1);   // k > 1: the margin the walkers keep
-function st30Staff(D,t,RS,R){const w=RS.w,plan=RS.plan;RS.pos=[];if(!w||!plan||!st30Open(w))return;
-  const dt=Math.min(.1,Math.max(0,t-(RS.tl||t)));RS.tl=t;RS.lag=RS.lag||[];RS.bt=RS.bt||[];RS.last=RS.last||[];
-  const others=(ST30.cust[S.room]||[]).map(c=>[c.x,c.z]);if(S.room===RS.key)others.push([P.x,P.z]);
-  (w.staff||[]).slice(0,plan.staff.length).forEach((id,i)=>{const job=plan.staff[i];let s=st30Job(job,t-(RS.lag[i]||0),R,i);if(!s)return;
-    if(s.clip==='walk'&&RS.last[i]&&(RS.bt[i]||0)<6&&others.some(o=>st30Hit([s.x,s.z],o,1.1))){RS.lag[i]=(RS.lag[i]||0)+dt;RS.bt[i]=(RS.bt[i]||0)+dt;s=Object.assign({},RS.last[i],{clip:'idle',f:Math.floor(t*4)%4});}
-    else{RS.bt[i]=0;RS.last[i]=s;}
-    RS.pos[i]=[s.x,s.z];const key=st30Sheet(id);if(!key)return;
-    const look=ST30_LOOKS[id]||{};
-    st30Person(D,key,s.x,s.z,s.clip,s.dir,s.f,{carry:s.carry&&SPR[s.carry]?s.carry:null,skin:look.skin});
-    const fz={barside:()=>R.oz+job.barz+.02,clerk:()=>R.oz+job.scale[1]+.02,bar:()=>R.oz+job.tap[1]+.02,plate:()=>R.oz+job.slot[1]+.02,cook:()=>R.oz+job.pot[1]+.04,tend:()=>R.oz+(job.binz||s.z)+.02}[job.r];
-    if(fz)D.push({z:fz(),mind:1,draw(){st30WorkFx(job,s,t,R,look);}});});}
-// the work itself, drawn in front of what it's done at (the counter, the bar, the pass, the bins, the pot)
-function st30WorkFx(job,s,t,R,look){const g=ctx2;const P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};const p=s.props||{};
-  const X=Math.round(sx(s.x)),Y=Math.round(sz(s.z)),sl=look.shirt||'#8a8a6a',sk=look.skin||'#d49a70',u=s.u||0;
-  const ease=v=>v<.5?2*v*v:1-2*(1-v)*(1-v);
-  if(job.r==='clerk'||job.r==='bar'){   // behind the counter: only what rises over its top shows
-    const top=Math.round(sz(R.oz+(job.r==='bar'?job.tap[1]:job.scale[1])))-46;const clip=r=>st30Clip([X-60,0,X+60,top],r);
-    if(job.r==='clerk'){const Xs=Math.round(sx(R.ox+job.scale[0])),Ys=Math.round(sz(R.oz+job.scale[1]))-46,Xb=Math.round(sx(R.ox+job.bag[0])),Yg=Math.round(sz(R.oz+job.bag[1]))-38;
-      const apple=(x,y)=>drawSpr('st30_h_apple',x,y+2);
-      if(p.scale&&!p.apple){P(Xs-3,Ys-1,7,4,'#c83a2e');P(Xs-2,Ys-2,5,1,'#d84a3a');P(Xs-1,Ys-1,1,1,'#f08a70');P(Xs,Ys-3,1,1,'#4a2a14');}   // the apple on the pan
-      if(p.reach==='scale'){const k=p.apple?ease(Math.min(1,u*1.4)):1;const hx=Math.round(X+8+(Xs-2-(X+8))*k),hy=Math.round(Y-30+(Ys-3-(Y-30))*k);
-        clip(()=>st30Arm([[X+5,Y-21],[Math.round((X+5+hx)/2)+1,Math.min(Y-26,hy-3)],[hx,hy]],sl,sk));if(p.apple)apple(hx+1,hy-1);}
-      if(p.reach==='bag'){const k=ease(Math.min(1,u*1.6));const hx=Math.round(X-8+(Xb+3-(X-8))*k),hy=Math.round(Y-30+(Yg-6-(Y-30))*k);
-        if(k>.95)drawSpr('st30_h_bag',Xb,Yg);clip(()=>st30Arm([[X-5,Y-21],[Math.round((X-5+hx)/2)-1,Math.min(Y-26,hy-3)],[hx,hy]],sl,sk));if(k<=.95)drawSpr('st30_h_bag',hx-2,hy+5);}
-      else if(p.bag)drawSpr('st30_h_bag',Xb,Yg);}
-    else{const Xt=Math.round(sx(R.ox+job.tap[0])),Yb=Math.round(sz(R.oz+job.tap[1])),Xs=Math.round(sx(R.ox+job.set[0]));
-      if(p.pull){const fill=Math.min(1,u*1.15);st30Mug(Xt-3,Yb-41,fill);if(fill<1)P(Xt,Yb-47,2,6,'#e8a83e');
-        const hy=Yb-56+Math.round(Math.min(1,u*2)*3);clip(()=>st30Arm([[X+5,Y-21],[X+10,Y-25],[Xt,hy]],sl,sk));}   // his hand on the handle, pulling it forward
-      if(p.lift){const ly=Math.round(ease(u)*5);st30Mug(Xt-3,Yb-41-ly,1);clip(()=>st30Arm([[X+5,Y-21],[X+9,Y-26],[Xt-5,Yb-47-ly]],sl,sk));}
-      if(p.carrymug){const hx=X-14,hy=Y-29;st30Mug(hx-9,hy+6,1);clip(()=>st30Arm([[X-5,Y-21],[X-9,Y-25],[hx,hy]],sl,sk));}   // the full mug held up in his hand
-      if(p.set)st30Mug(Xs-3,Yb-38,1);}
-    return;}
-  if(job.r==='barside'){const Xt=Math.round(sx(R.ox+job.tap[0])),Yt=Math.round(sz(R.oz+job.tap[1]))-27,Xm=Math.round(sx(R.ox+job.place[0]))-3;
-    const Ya=Math.round(sz(R.oz+job.at[1]))-27,Yp=Math.round(sz(R.oz+job.place[1]))-27;const far=fn=>st30Clip([0,0,X-5,9999],fn);
-    if(!p.place)st30Mug(Xm,Yp+1,1);   // the last pint, waiting on the bar
-    if(p.pull){const fill=Math.min(1,u*1.15);st30Mug(Xm,Ya+1,fill);if(fill<1)P(Xm+3,Ya-14,2,6,'#e8a83e');far(()=>st30Arm([[X-2,Y-19],[X-7,Y-23],[Xt,Yt-4+Math.round(Math.min(1,u*2)*3)]],sl,sk));}
-    if(p.lift){const ly=Math.round(ease(u)*5);st30Mug(Xm,Ya+1-ly,1);far(()=>st30Arm([[X-2,Y-19],[X-7,Y-21],[Xm+10,Ya-6-ly]],sl,sk));}
-    if(p.place){const k=ease(Math.min(1,u*1.4));const my=Math.round(Yp-6+7*k);st30Mug(Xm,my,1);far(()=>st30Arm([[X-2,Y-19],[X-7,Y-21],[Xm+10,my-6]],sl,sk));}
-    return;}
-  if(job.r==='plate'){const Xs=Math.round(sx(R.ox+job.slot[0])),Ys=Math.round(sz(R.oz+job.slot[1]))-22;
-    if(p.reach){const k=ease(Math.min(1,u*1.5));const hx=Math.round(X-8+(Xs+5-(X-8))*k),hy=Math.round(Y-17+(Ys-2-(Y-17))*k);
-      st30Clip([0,0,X-5,9999],()=>st30Arm([[X-2,Y-18],[X-7,Y-14],[hx,hy]],sl,sk));drawSpr('st30_h_plate',hx-4,hy+3);}   // the far arm, reaching past her over the pass
-    if(p.set)drawSpr('st30_h_plate',Xs,Ys);return;}
-  if(job.r==='tend'&&p.reach){const E=s.dir==='E',k=ease(Math.min(1,(s.c||0)/1.0)),back=(s.c||0)>1.9?ease(Math.min(1,((s.c||0)-1.9)/.6)):0,kk=k-back;
-    const hx=Math.round(X+(E?1:-1)*(6+7*kk)),hy=Math.round(Y-14-5*kk);
-    st30Clip(E?[X+5,0,9999,9999]:[0,0,X-5,9999],()=>st30Arm([[X+(E?2:-2),Y-18],[X+(E?7:-7),Y-14],[hx,hy]],sl,sk));
-    drawSpr('st30_h_apple_g',hx+(E?2:-2),hy+1);return;}   // a green apple held out over the bin's edge
-  if(job.r==='cook'){const Xp=Math.round(sx(R.ox+job.pot[0])),Yr=Math.round(sz(R.oz+job.pot[1]))-13;
-    // the stockpot's rim at her waist: the stew moving in it; her far arm out over the pot, the ladle from her hand down into the
-    // stew, going round; three clear wisps of steam rising from it in every frame
-    P(Xp-6,Yr,12,2,'#7a3e1e');P(Xp-4+Math.round(Math.sin(t*3)*2),Yr,3,1,'#b8642a');
-    if(p.stir){const a=t*4,hx=X-12+Math.round(Math.cos(a)),hy=Y-18+Math.round(Math.sin(a)*.6);const lx=Xp+2+Math.round(Math.cos(a)*2),ly=Yr+1;
-      g.lineCap='butt';g.strokeStyle='#3a2210';g.lineWidth=2;g.beginPath();g.moveTo(lx,ly);g.lineTo(hx,hy);g.stroke();g.strokeStyle='#b8844a';g.lineWidth=1;g.beginPath();g.moveTo(lx-.5,ly-.5);g.lineTo(hx-.5,hy-.5);g.stroke();
-      st30Clip([0,0,X-5,9999],()=>st30Arm([[X-2,Y-19],[X-7,Y-15],[hx,hy]],sl,sk));}
-    for(let k=0;k<3;k++){const v=(t*.4+k/3)%1;const bx=Xp-5+k*5,by=Yr-3-Math.round(v*14);const al=.9-.5*v;
-      for(let j=0;j<9;j++){const wx=bx+Math.round(Math.sin(t*1.5+k*2.1+j*.55)*1.6);const a=(al*(1-j/12)).toFixed(2);P(wx,by-j,2,1,`rgba(214,212,206,${a})`);if(j%3!==2)P(wx,by-j,1,1,`rgba(250,250,246,${a})`);}}}}
 function st30Customers(D,t,RS,R,k){const w=RS.w,plan=RS.plan;if(!w||!plan||!st30Open(w))return;
   const n=Math.min(4,1+(w.up.sign?1:0)+(w.up.back?1:0)+(w.up.line?1:0));const C=ST30.cust[k]=ST30.cust[k]||[];
   const door0={x:R.ox+R.door,z:R.oz+R.d-.45},ctr0={x:R.ox+plan.counter[0]+.4,z:R.oz+plan.counter[1]+.8};
@@ -604,74 +529,6 @@ function st30Customers(D,t,RS,R,k){const w=RS.w,plan=RS.plan;if(!w||!plan||!st30
 // stack of boxes
 const ST30_TOWNROOM={mae:'store',v_feed:'shop_feed',v_forge:'shop_forge',v_carp:'shop_carp',v_bait:'shop_bait',inn:'home_harlow'};
 const ST30_SHELFSLOT={in_shelf_mail:[-6,-9]};   // an empty pigeonhole a carton fits: px from the shelf's foot (x, the carton's foot)
-// (round 8, judge r7: Coyle's hands 5.5 — the stocker had no box, no stack and two poses, the serving hand was out of the shot)
-// the serving hand stands behind the counter on the keeper's free side; she walks back to her parcel shelf, takes a parcel
-// down, carries it to the counter, sets it down, ties it and pushes it across. The stocker works the back-wall shelf nearest
-// the counter: she lifts the top carton off her stack, carries it over, raises it, slides it into an empty pigeonhole and walks
-// back for the next. Each keeps a figure's width from the keeper and the counter's customers
-function st30TownHands(D,t){if(typeof bgG!=='function'||typeof SHOPS_BIG==='undefined')return;const h=st30Hour();if(h<8||h>=18)return;
-  for(const [k,room] of Object.entries(ST30_TOWNROOM)){if(S.room!==room)continue;const n=Math.min(2,(bgG(k)||{}).hands||0);const B=SHOPS_BIG[room],R=ROOMS[room];if(!n||!B||!R)continue;
-    const till=B.till,spots=Object.values(B.spots||{});const fr=Math.floor(t*4)%4,wf=Math.floor(t*10)%9,furn=B.furn||[];
-    const ctr=furn.find(f=>/^in_counter/.test(f[0])),ctrZ=ctr?ctr[2]:till[1]+.65,half=ctr&&SPR[ctr[0]]?SPR[ctr[0]].fw/64:1.4;
-    const clear=(x,z)=>spots.every(q=>!st30Hit([x,z],q))&&x>.6&&x<R.w-.6;
-    const HS=ST30.hands=ST30.hands||{lag:{},pos:{},room:null,cut:{}};HS.room=room;
-    // the keepers (and you) in the room: a hand that would walk into one of them waits where it is
-    const people=npcs.filter(m=>m.loc==='in'&&Math.abs(m.x-R.ox-R.w/2)<R.w/2+1&&Math.abs(m.z-R.oz-R.d/2)<R.d/2+1).map(m=>[m.x,m.z]).concat([[P.x,P.z]]);
-    const dt=Math.min(.1,Math.max(0,t-(HS.tl||t)));HS.tl=t;
-    const along=(legs,ph,id)=>{let [l,c,Dd]=st30Legs(legs,t+ph-(HS.lag[id]||0));
-      if(l[0]==='go'){const q=st30Walk(l[1],c,ST30_SPEED);if(people.some(o=>st30Hit([q[0],q[1]],o,1.05))&&HS.pos[id]){HS.lag[id]=(HS.lag[id]||0)+dt;[l,c,Dd]=st30Legs(legs,t+ph-HS.lag[id]);}}const u=l[0]==='go'?0:Math.min(1,c/Math.max(.01,Dd));
-      let r;if(l[0]==='go'){const [x,z,dir]=st30Walk(l[1],c,ST30_SPEED);r={x,z,clip:people.some(o=>st30Hit([x,z],o,1.05))?'idle':'walk',dir,f:wf,carry:l[2]||null,p:{},u};}
-      else r={x:l[2][0],z:l[2][1],clip:'idle',dir:l[3],f:fr,carry:null,p:l[4]||{},u};HS.pos[id]=[r.x,r.z];return r;};
-    // no shopper or keeper is sent to browse where a hand works (given back when the hands go)
-    const keepOff=pts=>{const br=B.browse||[];for(let i=br.length-1;i>=0;i--)if(pts.some(q=>Math.abs(R.ox+br[i][0]-q[0])<1.4&&Math.abs(R.oz+br[i][1]-q[1])<1.4)){(HS.cut[room]=HS.cut[room]||[]).push(br[i]);br.splice(i,1);}};
-    // ---- the serving hand
-    {const L=ST30_LOOKS.h1||{},key=st30Sheet('h1'),sl=L.shirt||'#e2d8c2',sk=L.skin||'#d49a70';
-     // where the counter's top is clear in front of her (the general store's counter has a tall jar on its left and the till
-     // machine right of the keeper: she works its right-hand end, past the machine)
-     const ok=x=>clear(x,till[1])&&(!ctr||(x<ctr[1]+half-.2&&x>ctr[1]-half+.2));const off=ctr&&ctr[0]==='in_counter'?1.3:1.05;let side=1,cx=till[0]+off;
-     if(!ok(cx)){side=-1;cx=till[0]-off;}if(!ok(cx)){side=1;cx=till[0]+1.6;}
-     if(key&&clear(cx,till[1])){const backs=furn.filter(f=>f[2]<1.2&&SPR[f[0]]).map(f=>[f[1],SPR[f[0]].fw/64]);if(B.back!=null)backs.push([B.back,.55]);
-       let px=null;for(let d=0;d<=1.6&&px==null;d+=.05)for(const x of [cx-d,cx+d])if(px==null&&x>.6&&x<R.w-.6&&backs.every(([bx,hw])=>Math.abs(x-bx)>=hw+.45))px=x;
-       if(px==null)px=cx;const sd=px<cx?1:-1;   // she stands on the counter's side of it
-       const P0=[R.ox+px,R.oz+.62],S0=[P0[0]+sd*.38,R.oz+1.42],C0=[R.ox+cx,R.oz+till[1]+.05],cZ=R.oz+ctrZ;
-       D.push({z:P0[1],mind:1,draw(){drawSpr('st30_parcelshelf',Math.round(sx(P0[0])),Math.round(sz(P0[1])));}});
-       const s=along([['do',1.4,S0,'N',{reach:1}],['go',[S0,C0],'st30_h_parcel'],['do',1.2,C0,'S',{set:1}],['do',2.2,C0,'S',{tie:1}],['do',1.0,C0,'S',{push:1}],['go',[C0,S0]]],1.3,'h1');keepOff([S0,C0]);
-       const p=s.p,u=s.u;
-       st30Person(D,key,s.x,s.z,s.clip,s.dir,s.f,{carry:s.carry,skin:sk,after:p.reach?(X,Y)=>{   // her back to us: a parcel taken down off the shelf at her side
-           X=Math.round(X);Y=Math.round(Y);const tx=Math.round(sx(P0[0]))+sd*3,ty=Math.round(sz(P0[1]))-12;const k=Math.min(1,u*1.6),bk=u>.62?Math.min(1,(u-.62)/.38):0;
-           const ax=X-sd*4,hx=Math.round(ax+(tx-ax)*k*(1-bk)),hy=Math.round(Y-22+(ty-(Y-22))*k*(1-bk));
-           st30Arm([[ax,Y-22],[Math.round((ax+hx)/2)-sd,Math.min(Y-25,hy-2)],[hx,hy]],sl,sk);if(u>.45)drawSpr('st30_h_parcel',hx,hy+5);}:null});
-       if(p.set||p.tie||p.push)D.push({z:cZ+.02,mind:1,draw(){const X=Math.round(sx(s.x)),Y=Math.round(sz(s.z)),foot=Math.round(sz(cZ))-22;
-           const clip=r=>st30Clip([X-40,0,X+40,foot+2],r);   // nothing over the counter's front
-           let by=foot;if(p.set)by=Math.round(Y-12+(foot-(Y-12))*Math.min(1,u*1.4));if(p.push)by=foot+Math.round(u*4);
-           drawSpr('st30_h_parcel',X,by);
-           if(p.set)clip(()=>{st30Arm([[X-5,Y-21],[X-8,by-7],[X-5,by-3]],sl,sk);st30Arm([[X+5,Y-21],[X+8,by-7],[X+5,by-3]],sl,sk);});
-           if(p.tie){const w=Math.floor(t*5)%3;clip(()=>{st30Arm([[X-5,Y-21],[X-8,by-9],[X-2-(w===1?1:0),by-6]],sl,sk);st30Arm([[X+5,Y-21],[X+8,by-9],[X+2+(w===2?1:0),by-6]],sl,sk);});
-             ctx2.fillStyle='#efe6cc';ctx2.fillRect(X-2,by-10-w,2,1);ctx2.fillRect(X+1,by-10-(2-w),2,1);ctx2.fillRect(X,by-9,1,1);}   // the bow pulled tight
-           if(p.push)clip(()=>st30Arm([[X+5,Y-21],[X+8,by-8],[X+4,by-3]],sl,sk));}});}}
-    // ---- the stocker
-    const plan2=f=>{const side=f[1]<till[0]?1:-1,slot=ST30_SHELFSLOT[f[0]]||[-8,-10],SX=f[1]+slot[0]/32;return {side,slot,SX,stk:[f[1]+side*2.1,f[2]+.95],A:[f[1]+side*1.38,f[2]+.98],Bp:[SX+side*.52,f[2]+.85]};};
-    const shelves=furn.filter(f=>/^in_(shelf_|seedrack|snackrack|lures|rods|toolwall)/.test(f[0])&&f[2]<1.2).filter(f=>{const q=plan2(f);return [q.stk,q.A,q.Bp].every(([x,z])=>clear(x,z));}).sort((a,b)=>Math.abs(a[1]-till[0])-Math.abs(b[1]-till[0]));
-    const sh=shelves[0];
-    if(n>1&&sh){const L=ST30_LOOKS.h2||{},key=st30Sheet('h2'),sl=L.shirt||'#7a8a5a',sk=L.skin||'#f2cfb0';if(key){
-      const q2=plan2(sh),side=q2.side,slot=q2.slot,SX=R.ox+q2.SX,SZ=R.oz+sh[2];
-      const stk=[R.ox+q2.stk[0],R.oz+q2.stk[1]],A=[R.ox+q2.A[0],R.oz+q2.A[1]],Bp=[R.ox+q2.Bp[0],R.oz+q2.Bp[1]],face=side>0?'E':'W';keepOff([stk,A,Bp]);
-      const s=along([['do',1.4,A,face,{lift:1}],['go',[A,Bp],'st30_h_box2'],['do',1.2,Bp,'N',{raise:1}],['do',1.5,Bp,'N',{shelve:1}],['go',[Bp,A]],['do',.7,A,face,{}]],3,'h2');
-      const p=s.p,u=s.u,lifted=p.lift?u>.5:!(s.clip==='idle'&&!p.raise&&!p.shelve&&!p.lift),shelved=p.shelve||(s.clip==='walk'&&!s.carry);
-      D.push({z:stk[1],mind:1,draw(){const X=Math.round(sx(stk[0])),Y=Math.round(sz(stk[1]));drawSpr('st30_boxbase',X,Y);if(!lifted)drawSpr('st30_h_box2',X-side*2,Y-12);}});
-      // the carton in its pigeonhole (drawn with the shelf, behind her)
-      if(shelved)D.push({z:SZ+.01,mind:1,draw(){const k=p.shelve?Math.min(1,u*1.8):1,X0=Math.round(sx(s.x)),Y0=Math.round(sz(s.z));
-          const tx=Math.round(sx(SX)),ty=Math.round(sz(SZ))+slot[1];drawSpr('st30_h_box2',Math.round(X0+(tx-X0)*k),Math.round(Y0-46+(ty-(Y0-46))*k));}});
-      st30Person(D,key,s.x,s.z,s.clip,s.dir,s.f,{carry:s.carry,skin:sk,
-        before:p.raise?(X,Y)=>{X=Math.round(X);Y=Math.round(Y);drawSpr('st30_h_box2',X,Math.round(Y-22-24*Math.min(1,u*1.3)));}:null,   // up over her head
-        after:(X,Y)=>{X=Math.round(X);Y=Math.round(Y);
-          if(p.lift){const bx=Math.round(sx(stk[0]))-side*2,by=Math.round(sz(stk[1]))-12,k=Math.min(1,u*2),r=u>.5?Math.min(1,(u-.5)*2):0;   // both hands to the top carton, then up to her chest
-            const hx=Math.round(bx+(X+side*7-bx)*r),hy=Math.round(by-5+(Y-26-(by-5))*r);const ax=X+side*3;
-            st30Arm([[ax,Y-21],[Math.round(ax+(hx-ax)*.5),Math.round(Y-21+(hy-(Y-21))*.5)+2],[Math.round(ax+(hx-side*4-ax)*k),Math.round(Y-21+(hy-(Y-21))*k)]],sl,sk);
-            if(r>0)drawSpr('st30_h_box2',hx,hy+5);}
-          if(p.raise){const yb=Math.round(Y-22-24*Math.min(1,u*1.3));for(const d of [-1,1])st30Arm([[X+d*6,Y-22],[X+d*11,Math.round((Y-22+yb)/2)],[X+d*6,yb-4]],sl,sk);}
-          if(p.shelve){const k=Math.min(1,u*1.8),tx=Math.round(sx(SX)),ty=Math.round(sz(SZ))+slot[1];const hx=Math.round(X+(tx+side*5-X)*k),hy=Math.round(Y-50+(ty-6-(Y-50))*k);
-            if(u<.85)st30Arm([[X-side*5,Y-22],[X-side*10,Math.round((Y-22+hy)/2)],[hx,hy]],sl,sk);}}});}}}}
 // (round 8) the town shop's keepers walk between their counter and the shelves on their own; one whose step would land on a
 // hired hand stays where it is, and after a second picks somewhere else to go. Browse spots taken out for the hands come back
 // when they go
@@ -916,124 +773,10 @@ st30TownHands=function(D,t){if(typeof bgG!=='function'||typeof SHOPS_BIG==='unde
           drawSpr('st30_h_box2',r.hand[0]+(d==='W'?-3:3),r.hand[1]+7);   // the carton on her own hand
           const k2=st50Sheet('h2',r.pose.tool);if(k2){const X1=Math.round(sx(s.x))+r.pose.dx,Y1=Math.round(sz(s.z));st50Hand(k2,r.pose.clip,d,r.pose.f,X1,Y1,r.hand[0]-(X1-24),r.hand[1]-(Y1-60),sk);}}});}}}};
 
-/* ---- t350 round 2 (judge r1: "the reused poses can't reach: a reach reads as a stick from the chin, loads end up at arm's length,
-   the hands never close round anything"): two new poses are drawn into each worker's own sheet, from their own standing frame,
-   so the arms are part of the body: the hanging forearm and hand are taken out (the body behind them filled back in from the
-   pixels beside them), and a new forearm is drawn in the same sleeve or skin, lit from the upper left, with its own outline and
-   a closed hand. CARRY: side on, the near forearm forward at the belly, the hand closed on the load's side; facing you, both
-   hands closed on the sides of the load at the belly; going away, the forearms forward out of sight. REACH: side on, the
-   upper arm down to an elbow and the forearm up and out at the chest, below the chin, the hand closed round what it holds. */
-const ST60={};
-function st60P(d){const g=(x,y)=>{if(x<0||y<0||x>=48||y>=64)return null;const i=(y*48+x)*4;return d.data[i+3]?[d.data[i],d.data[i+1],d.data[i+2]]:null;};
-  const s=(x,y,c)=>{if(x<0||y<0||x>=48||y>=64)return;const i=(y*48+x)*4;if(!c){d.data[i+3]=0;return;}d.data[i]=c[0];d.data[i+1]=c[1];d.data[i+2]=c[2];d.data[i+3]=255;};return {g,s};}
-const st60L=c=>c[0]*.3+c[1]*.59+c[2]*.11;
-const st60M=(c,k)=>k>0?c.map(v=>Math.round(v+(255-v)*k)):c.map(v=>Math.max(0,Math.round(v*(1+k))));
-// the colours of a figure's own arm: the skin of the hand (dark, mid, light), the sleeve, and whether the forearm is bare
-function st60Cols(P,xs,ys,up){const hand=[];for(const y of ys)for(const x of xs){const c=P.g(x,y);if(c&&st60L(c)>45)hand.push(c);}hand.sort((a,b)=>st60L(a)-st60L(b));
-  const sk=hand.length>=3?[hand[0],hand[hand.length>>1],hand[hand.length-1]]:[[150,90,60],[200,140,100],[236,196,156]];
-  const near=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<90;
-  const u=up||sk[1];return {skin:sk,sleeve:[st60M(u,-.32),u,st60M(u,.22)],bare:near(u,sk[1])||near(u,sk[2])||near(u,sk[0])};}
-// a 3 px limb from a to b in a ramp [dark, base, light], lit from the upper left; marks what it covers
-function st60Limb(P,M,a,b,ramp){const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(Math.abs(dx),Math.abs(dy),1),flat=Math.abs(dx)>=Math.abs(dy);
-  for(let i=0;i<=n;i++){const x=Math.round(a[0]+dx*i/n),y=Math.round(a[1]+dy*i/n);
-    if(flat){P.s(x,y-1,ramp[2]);P.s(x,y,ramp[1]);P.s(x,y+1,ramp[0]);M.add(x+','+(y-1));M.add(x+','+y);M.add(x+','+(y+1));}
-    else{P.s(x-1,y,ramp[2]);P.s(x,y,ramp[1]);P.s(x+1,y,ramp[0]);M.add((x-1)+','+y);M.add(x+','+y);M.add((x+1)+','+y);}}}
-// a closed hand: 3x3, the knuckles lit, the fingers curled under in shade
-function st60Fist(P,M,cx,cy,sk,dir){const L=dir==='W'?-1:1;const px=[[-1,-1,2],[0,-1,2],[1,-1,1],[-1,0,1],[0,0,2],[1,0,1],[-1,1,0],[0,1,1],[1,1,0]];
-  for(const [x,y,t] of px){const X=cx+x*L,Y=cy+y;P.s(X,Y,sk[t]);M.add(X+','+Y);}}
-function st60Outline(P,M,col){const add=[];for(const k of M){const [x,y]=k.split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const q=(x+a)+','+(y+b);if(!M.has(q))add.push([x+a,y+b]);}}
-  for(const [x,y] of add)P.s(x,y,col);}
-// take out a side-on arm below row y0 (columns xs), filling the body back in from the column beside it (fx), or leaving it empty
-function st60Erase(P,xs,y0,y1,fx){for(let y=y0;y<=y1;y++){const f=P.g(fx,y),f2=P.g(fx-(xs[0]<fx?-1:1),y);for(const x of xs)P.s(x,y,f&&f2?f:null);}}
-// side on (E; W is drawn mirrored: x -> 46 - x)
-function st60Side(d,dir,mode,k){const P0=st60P(d),mx=dir==='W'?(x=>46-x):(x=>x);const P={g:(x,y)=>P0.g(mx(x),y),s:(x,y,c)=>P0.s(mx(x),y,c)};
-  const C=st60Cols(P,[23,24,25],[49,50,51,52],P.g(24,43));const fore=C.bare?C.skin:C.sleeve;const M=new Set();
-  if(mode==='carry'){st60Erase(P,[23,24,25],46,53,22);
-    st60Limb(P,M,[24,45],[29,46],fore);st60Fist(P,M,31,46,C.skin,'E');}
-  else{const hx=[30,33,36][k],hy=44;st60Erase(P,[23,24,25],41,53,22);   // the whole arm: down to an elbow, then up and out
-    st60Limb(P,M,[24,41],[26,46],C.sleeve);st60Limb(P,M,[26,46],[hx-2,hy],fore);st60Fist(P,M,hx,hy,C.skin,'E');}
-  st60Outline(P,M,st60M((C.bare?C.skin[0]:C.sleeve[0]),-.62));return d;}
-// facing you or away: both hands closed on the load's sides at the belly (S), or the forearms forward out of sight (N)
-function st60Front(d,dir){if(dir==='N')return st61Back(d);const P=st60P(d);const C=st60Cols(P,[15,16,17,30,31,32],[49,50,51,52],P.g(16,44));
-  for(let y=48;y<=54;y++)for(const x of [14,15,16,17,29,30,31,32,33])P.s(x,y,null);
-  const cuff=st60M(C.bare?C.skin[0]:C.sleeve[0],-.62);
-  if(dir==='N')return st61Back(d);   // the elbows out, the hands on the load's ends
-  const M=new Set();st60Fist(P,M,16,48,C.skin,'E');st60Fist(P,M,31,48,C.skin,'W');st60Outline(P,M,st60M(C.skin[0],-.6));return d;}
-function st60Sheet(id){const key='st30p_'+id+'_arms';if(SPR[key])return key;const b=st30Sheet(id);if(!b)return null;if(ST30.built===FRAME_NO)return null;ST30.built=FRAME_NO;
-  const B=IMG['mem:'+b],mb=SPR[b],W=48,H=64,SPLIT=53;const o=document.createElement('canvas');o.width=W*9;o.height=H*10;const og=o.getContext('2d');
-  const tc=document.createElement('canvas');tc.width=W;tc.height=H;const tg=tc.getContext('2d',{willReadFrequently:true});
-  const frame=(row,f)=>{tg.clearRect(0,0,W,H);tg.drawImage(B,f*W,row*H,W,H,0,0,W,H);return tg.getImageData(0,0,W,H);};
-  const top=d=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d.data[(y*W+x)*4+3])return y;return 0;};
-  const toC=d=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);return c;};
-  const bobs={};
-  ['N','W','S','E'].forEach((d,di)=>{const st=frame(mb.clips.idle[d][0],0),ht=top(st);const up=toC(d==='E'||d==='W'?st60Side(st,d,'carry'):st60Front(st,d));
-    for(const [cn,row0,n] of [['walk',di,9],['idle',4+di,4]]){const [br,bn]=mb.clips[cn][d];const arr=bobs[cn+d]=[];
-      for(let f=0;f<n;f++){const bob=top(frame(br,f%bn))-ht;arr.push(bob);const lo=SPLIT+Math.min(0,bob);
-        og.drawImage(B,(f%bn)*W,br*H+lo,W,H-lo,f*W,row0*H+lo,W,H-lo);og.drawImage(up,0,0,W,SPLIT,f*W,row0*H+bob,W,SPLIT);}}});
-  ['E','W'].forEach((d,i)=>{for(let k=0;k<3;k++)og.drawImage(toC(st60Side(frame(mb.clips.idle[d][0],0),d,'reach',k)),k*W,(8+i)*H);});
-  IMG['mem:'+key]=o;SPR[key]=Object.assign({},mb,{src:'mem:'+key,clips:{walk:{N:[0,9],W:[1,9],S:[2,9],E:[3,9]},idle:{N:[4,4],W:[5,4],S:[6,4],E:[7,4]},reach:{E:[8,3],W:[9,3]}}});
-  ST60[key]={bobs};return key;}
-// the new reach in the pose table: hand closed at the chest, three lengths
-ST50_POSE.arm={tool:'_arms',clip:'reach',f:[0,1,2],E:[[30,44],[33,44],[36,44]],W:[[16,44],[13,44],[10,44]]};
-{const _s=st50Sheet;st50Sheet=function(id,tool){return tool==='_arms'?st60Sheet(id):_s(id,tool);};}
-// the loops that use it: the clerk at the scale and the bags, the bins, the stockpot, the plate over the pass
-{const _w=st50Work;st50Work=function(job,s,t,R,X,Y){if(s.clip!=='idle')return _w(job,s,t,R,X,Y);const p=s.props||{},u=s.u||0,d=s.dir,ease=v=>v<.5?2*v*v:1-2*(1-v)*(1-v);
-  if(job.r==='clerk'){const Xs=Math.round(sx(R.ox+job.scale[0])),Ys=Math.round(sz(R.oz+job.scale[1]))-46,Xb=Math.round(sx(R.ox+job.bag[0])),Yg=Math.round(sz(R.oz+job.bag[1]))-38;
-    if(p.reach==='scale')return st50Toward('arm',d,p.apple?ease(Math.min(1,u*1.4)):1,X,Y,Xs-2,null);
-    if(p.reach==='bag')return st50Toward('arm',d,ease(Math.min(1,u*1.6)),X,Y,Xb+3,null);return null;}
-  if(job.r==='tend'&&p.reach){const E=d==='E',k=ease(Math.min(1,(s.c||0)/1.0)),back=(s.c||0)>1.9?ease(Math.min(1,((s.c||0)-1.9)/.6)):0;return st50Toward('arm',d,Math.max(0,k-back),X,Y,X+(E?1:-1)*14,null);}
-  if(job.r==='plate'&&p.reach){const Xs=Math.round(sx(R.ox+job.slot[0]));return st50Toward('arm',d,ease(Math.min(1,u*1.5)),X,Y,Xs+5,null);}
-  return _w(job,s,t,R,X,Y);};}
-// the plater facing you between plates: the next plate held in both hands
-{const _j=st30Job;st30Job=function(job,t,R,i){const s=_j(job,t,R,i);if(s&&job.r==='plate'&&s.clip==='idle'&&s.dir==='S'&&s.props&&s.props.set)s.carry='st30_h_plate';return s;};}
-// ---- carrying in the new pose: side on, the load against the belly in the closed hand; facing you, both hands on its sides,
-// off the ground; going away, a load is out of sight in front (its ends at the sides), a small thing held at the side
-{const _pd=st30PersonDraw;st30PersonDraw=function(key,x,z,clip,dir,f,o){o=o||{};const c=o.carry;if(!c||!o.id||o.posefn&&o.posefn(Math.round(sx(x)),Math.round(sz(z))))return _pd(key,x,z,clip,dir,f,o);
-  const kd=st30HoldKind(c),m=SPR[c];const X=sx(x),Y=sz(z),w=m?m.fw:12,small=kd==='small'||/plate|mug|parcel|bag|apple/.test(c);
-  if(dir==='N'&&small)return _pd(key,x,z,clip,dir,f,Object.assign({},o,{carry:null,after:(X1,Y1)=>{drawSpr(c,Math.round(X1+9),Math.round(Y1-8));if(o.after)o.after(X1,Y1);}}));   // at her side, in the hand that hangs there
-  const ak=st60Sheet(o.id);if(!ak)return _pd(key,x,z,clip,dir,f,o);
-  const cc=clip==='walk'?'walk':'idle',bob=((ST60[ak].bobs||{})[cc+dir]||[])[f%(cc==='walk'?9:4)]||0;shadow(X,Y,8);
-  const lo=kd==='cask'?4:0,cs=kd==='cask'?(st61Rim(c)||c):c;
-  if(dir==='N'){const wk=st61Wide(c,21,11)||c,Yl=Math.round(Y-60+53+lo+bob);drawSpr(wk,Math.round(X),Yl);drawSpr(ak,X,Y,cc,dir,f);st61Ends(wk,X,Y,Yl,bob);if(o.after)o.after(X,Y);return;}
-  drawSpr(ak,X,Y,cc,dir,f);if(o.before)o.before(X,Y);
-  if(dir==='E'||dir==='W'){const E=dir==='E',hx=E?31:15,hy=46+bob;
-    if(small)drawSpr(c,Math.round(X-24+hx+(E?1:-1)),Math.round(Y-60+hy+3));
-    else drawSpr(kd==='cask'?(st61Rim(c,1)||c):c,Math.round(X-24+(E?27+w/2:20-w/2)),Math.round(Y-60+52+lo+bob));   // against the belly
-    st50Hand(ak,cc,dir,f,X,Y,hx,hy,o.skin);if(o.after)o.after(X,Y);return;}
-  drawSpr(cs,Math.round(X),Math.round(Y-60+(small?51:53)+lo+bob));   // facing you: between the hands, off the ground
-  for(const hx of [16,31])st50Hand(ak,cc,dir,f,X,Y,hx,48+bob,o.skin);if(o.after)o.after(X,Y);};}
-
-/* ---- t350 round 2 finish (judge r2: the cook's cream sleeve merges with her cream shirt; going away the crate and the cask are
-   lost behind the back; the cask rides up to the chin and runs into the stacked casks). */
-// going away with a load: the elbows bent out, the hands closed on the load's ends at the sides, the ends showing past the hips
-function st61Back(d){const P=st60P(d);const C=st60Cols(P,[15,16,17,30,31,32],[49,50,51,52],P.g(16,41));
-  const near=(a,b)=>a&&b&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<50,skin=c=>C.skin.some(k=>near(c,k));
-  const f0=P.g(16,47),fore=skin(f0)?C.skin:C.sleeve,out=P.g(14,44)||[20,12,10];
-  const gone=new Set(),cut=(x,y)=>{P.s(x,y,null);gone.add(x+','+y);};
-  for(let y=42;y<=52;y++){for(const x of [12,13,14,15,16,30,31,32,33,34,35])cut(x,y);}   // the hanging arms out
-  for(let y=46;y<=55;y++)for(const x of [13,14,15,16,17,29,30,31,32,33,34])if(skin(P.g(x,y)))cut(x,y);   // the hands
-  for(let y=53;y<=55;y++)for(const x of [13,14,15,16,17,30,31,32,33,34]){const c=P.g(x,y);if(c&&st60L(c)<40&&gone.has(x+','+(y-1)))cut(x,y);}
-  // the body's own edge where the arm was: outline the torso and the skirt
-  const edge=[];for(const k of gone){const [x,y]=k.split(',').map(Number);if(P.g(x,y))continue;for(const [a,b] of [[1,0],[-1,0],[0,-1],[0,1]]){const c=P.g(x+a,y+b);if(c&&!gone.has((x+a)+','+(y+b))&&st60L(c)>=40){edge.push([x,y]);break;}}}
-  for(const [x,y] of edge)P.s(x,y,out);
-  // the arms: the upper arm down and out to the elbow, the forearm back in to the hand on the load's end
-  const M=new Set();for(const s of [1,-1]){const m=x=>s>0?x:47-x;
-    const Q={s:(x,y,c)=>P.s(m(x),y,c)},MM={add:k=>{const [x,y]=k.split(',').map(Number);M.add(m(x)+','+y);}};
-    st60Limb(Q,MM,[15,40],[11,43],C.sleeve);st60Limb(Q,MM,[11,43],[13,45],fore);st60Fist(Q,MM,15,46,C.skin,'E');}
-  st60Outline(P,M,st60M(C.bare?C.skin[0]:C.sleeve[0],-.62));return d;}
-// a load seen from behind: widened (its hidden middle repeated) so its ends show past the hips
-function st61Wide(c,W,ax){const m=SPR[c],im=m&&IMG[m.src];if(!im)return null;const key=c+'_w'+W;if(SPR[key])return key;
-  const o=document.createElement('canvas');o.width=W;o.height=m.fh;const g=o.getContext('2d');g.imageSmoothingEnabled=false;const h=m.fw>>1;
-  g.drawImage(im,0,0,h,m.fh,0,0,h,m.fh);g.drawImage(im,m.fw-h,0,h,m.fh,W-h,0,h,m.fh);g.drawImage(im,h-1,0,1,m.fh,h,0,W-2*h,m.fh);
-  IMG['mem:'+key]=o;SPR[key]={src:'mem:'+key,fw:W,fh:m.fh,ax:ax==null?W>>1:ax,ay:m.ay,foot:[0,0,0,0]};return key;}
-// a 1 px dark rim round a carried thing, so it reads apart from the stack it came off
-// (sh: and its shadow thrown down and right, onto whatever is behind it)
-function st61Rim(c,sh){const m=SPR[c],im=m&&IMG[m.src];if(!im)return null;const key=c+(sh?'_rims':'_rim');if(SPR[key])return key;
-  const o=document.createElement('canvas');o.width=m.fw+(sh?4:2);o.height=m.fh+(sh?3:2);const g=o.getContext('2d');
-  const t=document.createElement('canvas');t.width=m.fw;t.height=m.fh;const tg=t.getContext('2d');tg.drawImage(im,0,0,m.fw,m.fh,0,0,m.fw,m.fh);tg.globalCompositeOperation='source-in';tg.fillStyle='#160c08';tg.fillRect(0,0,m.fw,m.fh);
-  if(sh){g.globalAlpha=.5;g.drawImage(t,3,2);g.drawImage(t,3,3);g.globalAlpha=1;}
-  for(const [a,b] of [[0,1],[2,1],[1,0],[1,2]])g.drawImage(t,a,b);g.drawImage(im,0,0,m.fw,m.fh,1,1,m.fw,m.fh);
-  IMG['mem:'+key]=o;SPR[key]={src:'mem:'+key,fw:o.width,fh:o.height,ax:m.ax+1,ay:m.ay+1,foot:[0,0,0,0]};return key;}
+/* ---- Rounds 2 and 3 of t350 painted new forearms and fists into each worker's own sheet by code. They are gone: nobody gets an arm that isn't drawn in
+   their sheet (the owner, OWNER_QUEUE 87). Until the staff have a drawn REACH and a drawn CARRY (docs/POSES.md) they stand and turn at the counter and
+   the thing is on the counter; what they carry sits in the hands their sheet has. ---- */
+const st60L=c=>c[0]*.3+c[1]*.59+c[2]*.11,st60M=(c,k)=>k>0?c.map(v=>Math.round(v+(255-v)*k)):c.map(v=>Math.max(0,Math.round(v*(1+k))));
 // the cook's reach (round 1's pose): a 1 px darker edge under the sleeve where it lies over the shirt
 function st61Edge(id){const key='st30p_'+id+'_canE';if(SPR[key])return key;const b=st50Sheet(id,'_can');if(!b)return null;const mb=SPR[b],B=IMG[mb.src];if(!B)return null;
   const base=st30Sheet(id),mi=base&&SPR[base],BI=mi&&IMG[mi.src];if(!BI)return null;
@@ -1050,6 +793,3 @@ function st61Edge(id){const key='st30p_'+id+'_canE';if(SPR[key])return key;const
   IMG['mem:'+key]=o;SPR[key]=Object.assign({},mb,{src:'mem:'+key});return key;}
 {const _s=st50Sheet;st50Sheet=function(id,tool){return tool==='_canE'?st61Edge(id):_s(id,tool);};}
 {const _w=st50Work;st50Work=function(job,s,t,R,X,Y){const r=_w(job,s,t,R,X,Y);if(r&&r.pose&&job.r==='cook'&&r.pose.tool==='_can')r.pose=Object.assign({},r.pose,{tool:'_canE'});return r;};}
-// going away: the load behind the body, then its two ends over the hips' sides below the hands (cells x 13-16 and 30-33, 4 px past each hip)
-function st61Ends(c,X,Y,Yl,bob){const m=SPR[c],im=m&&IMG[m.src];if(!im)return;const x0=Math.round(X)-m.ax,y0=Math.round(Yl)-m.ay,r0=Math.max(0,Math.round(Y-60+49+bob)-y0);if(r0>=m.fh)return;
-  for(const [a,w] of [[13,4],[30,4]]){const lx=a-24+m.ax;ctx2.drawImage(im,lx,r0,w,m.fh-r0,x0+lx,y0+r0,w,m.fh-r0);}}

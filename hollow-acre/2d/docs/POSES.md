@@ -23,6 +23,14 @@ Chapter 3
 - [ ] Caitlyn: RAISE, N, to a kitchen shelf
 - [ ] Maud: GIVE, N, one hand flat on the rock
 
+## The shop staff on Market Row (the normal game: everyone in `ST30_LOOKS`, stores330.js, on the player's layered body)
+One body each for all of them, as a new tool sheet beside `farmer_can`, with every hair and outfit layer over it. Until then they stand and turn, the thing is
+on the counter, and a load sits in the hands of the poses their sheets have.
+- [ ] REACH, E and W, 3 frames, the near arm from the chest out over the counter, open hand at (30, 44), (33, 44), (36, 44) of the 48 by 64 frame (W mirrored):
+      the scale, the paper bag, the bins, the plate set on the pass
+- [ ] CARRY, E, W, S and N, standing and walking: side on, the near forearm level at (31, 46) under the load; from the front, a fist at each end of the load,
+      (16, 48) and (31, 48); from behind, the elbows out and the load hidden by the back: crates, trays, casks
+
 ## Tuck
 - [ ] standing and walking with a leaf in his mouth (E, W)
 

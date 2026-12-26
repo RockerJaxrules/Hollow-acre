@@ -334,20 +334,6 @@ function st37Deer(){return st37Cv(150,104,(P,g)=>{
   P(cx-8,cy,6,5,'#1a1210');P(cx-7,cy+1,4,3,'#7a7880');P(cx-7,cy+1,2,1,'#a8a6ae');});}
 // the slip from the hat: your name, in Grandpa's hand, spelled his way
 function st37OldSpell(n){n=String(n||'').trim();if(!n)return 'MARSHE';const u=n.toUpperCase();const i=u.lastIndexOf('I');if(i>0)return u.slice(0,i)+'Y'+u.slice(i+1);if(/[AEIOU]$/.test(u))return u.slice(0,-1)+'E';return u+'E';}
-function st37Slip(){return st37Cv(150,104,(P,g)=>{for(let y=0;y<104;y++)for(let x=0;x<150;x++)P(x,y,1,1,'#120e0c');
-  // a hand at the bottom, holding the slip up into the lamp light
-  P(52,74,46,30,'#0e0b0c');P(54,76,42,28,'#8a6450');P(54,76,42,3,'#a07a62');for(const fx of [58,68,78])P(fx,72,7,10,'#0e0b0c'),P(fx+1,73,5,8,'#a07a62');
-  // the slip: torn at the top, folded once, yellowed, its corner curled
-  const X0=26,Y0=20,X1=124,Y1=70;P(X0-1,Y0-1,X1-X0+2,Y1-Y0+2,'#0e0b0c');
-  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){if(y<Y0+3&&st37H(x,7)%3===0&&y<Y0+1+st37H(x,8)%3)continue;let c=x<75?'#e8dcc0':'#dcd0b2';if(y===Y0+24)c='#b8a888';if(y===Y0+25)c='#f2e8d0';
-    if(st37H(x>>1,y>>1)<2)c='#c8b48a';P(x,y,1,1,c);}
-  P(X1-7,Y0,7,7,'#c8bca0');for(let k=0;k<6;k++)P(X1-7+k,Y0+6-k,1,1,'#8a7a5a');
-  // the name, in iron-gall ink, slanted the old way
-  const nm=st37OldSpell(NAME());let x=X0+8,len=nm.length;const sc=len>7?1:2;const ink='#2a1c24';
-  for(let i=0;i<nm.length;i++){const ch=nm[i],f=(typeof PXFONT!=='undefined'&&PXFONT[ch])||null;if(!f){x+=4*sc;continue;}
-    for(let j=0;j<5;j++)for(let k=0;k<3;k++)if(f[j*3+k]==='1')P(x+k*sc+Math.round((4-j)*.6*sc/2),Y0+30+j*sc+(i%2),sc,sc,ink);x+=4*sc+1;}
-  for(let i=0;i<nm.length*4*sc;i+=2)P(X0+8+i,Y0+30+5*sc+2,1,1,'#4a3a44');   // the pen's underline, broken
-  st37Txt(P,'1874',X1-22,Y1-8,'#8a7a6a');});}
 // Tobias's drawing: crayon on lined paper, the town in a row of round heads, the tall black figure behind with an orange head, and a second small face under it
 function st37Crayon(){return st37Cv(150,104,(P,g)=>{for(let y=0;y<104;y++)for(let x=0;x<150;x++)P(x,y,1,1,(y-8)%10===0?'#c8d0dc':'#f0ead8');
   for(let y=0;y<104;y++)P(14,y,1,1,'#e8a8a8');
@@ -562,20 +548,6 @@ function st37Quarry(){return st37Cv(ST37W,ST37H,(P)=>{
   for(const [i,[nx,ny]] of nails.entries()){const sx0=cx+26-i,sy0=24+i*3;st37Line(P,[[sx0,sy0],[nx,ny]],'#c8c4cc');st37Line(P,[[sx0,sy0+1],[nx,ny+1]],'#3a3640');}
   for(const [x,y,dx,dy] of [[cx-30,22,-10,-6],[cx-34,48,-12,2],[cx-12,104,-6,6],[cx+12,104,6,6]])for(let f=0;f<4;f++){const o=f*2;st37Line(P,[[x,y+o],[x+dx,y+dy+o]],'#b8b4bc');st37Line(P,[[x,y+o+1],[x+dx,y+dy+o+1]],'#3a3640');}
   for(const [nx,ny] of nails){P(nx-1,ny-1,6,4,'#2a1418');P(nx,ny,4,2,'#e8a4a0');P(nx,ny,4,1,'#fbe0d8');P(nx+3,ny+1,1,1,'#c87878');P(nx,ny+2,4,1,'#5a1a18');}});}
-// the slip: held up into the light, the thumb over its lower edge, no foxing
-function st37Slip(){return st37Cv(ST37W,ST37H,(P)=>{for(let y=0;y<ST37H;y++)for(let x=0;x<ST37W;x++)P(x,y,1,1,(x>>4)%2?'#141010':'#120e0e');
-  const X0=30,Y0=16,X1=148,Y1=78;P(X0-1,Y0-1,X1-X0+2,Y1-Y0+2,'#0e0b0c');
-  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){if(y<Y0+3&&y<Y0+1+st37H(x,8)%3&&st37H(x,7)%3===0)continue;let c=x<88?'#ece0c4':'#dcd0b2';if(y===Y0+30)c='#b8a888';if(y===Y0+31)c='#f4ead2';P(x,y,1,1,c);}
-  P(X1-8,Y0,8,8,'#c8bca0');for(let k=0;k<7;k++)P(X1-8+k,Y0+7-k,1,1,'#8a7a5a');   // the curled corner
-  const nm=st37OldSpell(NAME());const sc=nm.length>8?1:2;const ink='#2a1c24';let x=X0+10;
-  for(let i=0;i<nm.length;i++){const ch=nm[i],f=(typeof PXFONT!=='undefined'&&PXFONT[ch])||null;if(!f){x+=4*sc;continue;}
-    for(let j=0;j<5;j++)for(let k=0;k<3;k++)if(f[j*3+k]==='1')P(x+k*sc+Math.round((4-j)*.6*sc/2),Y0+38+j*sc+(i%2),sc,sc,ink);x+=4*sc+1;}
-  for(let i=0;i<nm.length*(4*sc+1)-2;i+=3)P(X0+10+i,Y0+38+5*sc+3,2,1,'#4a3a44');
-  st37Txt(P,'1874',X1-24,Y1-9,'#8a7a6a');
-  // the hand under it, the thumb pressed over the slip's bottom edge, the fingers behind
-  const sk=['#6a4636','#8a6450','#a07a62','#b89078'];P(70,Y1+2,60,40,'#0e0b0c');P(72,Y1+4,56,38,sk[1]);P(72,Y1+4,56,3,sk[2]);
-  for(const fx of [80,94,108])P(fx,Y1-2,10,8,'#0e0b0c'),P(fx+1,Y1-1,8,7,sk[1]),P(fx+1,Y1-1,8,1,sk[3]);   // fingertips showing past the bottom edge
-  P(58,Y1-12,18,22,'#0e0b0c');P(59,Y1-11,16,20,sk[2]);P(60,Y1-11,7,2,sk[3]);P(61,Y1-9,5,4,'#c8a898');P(59,Y1+7,16,2,sk[0]);});}   // the thumb, on the paper, its nail
 // the well: the braid in your hair's own colour, a child's tooth (white crown, root) tied in with dark thread, the tag on a wire from the hoop
 {const _w=st37Well;st37Well=function(){const c=_w();const g=c.getContext('2d');const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w||1,h||1);};const bx=74;
   P(bx+2,56,10,12,'#1c1c22');   // clear the old tooth
@@ -705,19 +677,6 @@ function st37Dawn(cv){const W=160,H=90;cv.width=W;cv.height=H;const g=cv.getCont
   P(98,61,1,3,'#3a2a20');P(99,63,1,2,'#3a2a20');P(97,64,2,1,'#3a2a20');   // a snapped rope hanging from the crossbar
   for(const [x,y,c] of [[93,61,'#c8a048'],[92,62,'#a88030'],[94,62,'#d8b058'],[95,72,'#c8a048'],[97,72,'#a88030'],[98,71,'#c8a048']])P(x,y,1,1,c);   // straw left on the bar and at the foot
   for(let y=72;y<H;y++){const x=Math.round(118+(y-72)*1.4);P(x,y,4+((y-72)>>1),1,'#a08a6a');}}
-// r2b: the slip's hand as a hand: fingers curled up behind the slip, knuckles lit, the thumb in front, pressing its lower edge
-{const _s=st37Slip;st37Slip=function(){const c=_s();const g=c.getContext('2d');const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w||1,h||1);};
-  P(56,76,80,36,(76>>4)%2?'#141010':'#120e0e');for(let y=79;y<112;y++)for(let x=56;x<136;x++)P(x,y,1,1,(x>>4)%2?'#141010':'#120e0e');P(30,78,118,2,'#ece0c4');P(30,79,118,1,'#c8bc9e');   // redo the paper's bottom edge
-  const sk=['#5a3a2c','#7a5444','#9a705c','#b88e76','#d0aa90'];const ell=(cx,cy,rx,ry,f)=>{for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const e=(x*x)/(rx*rx)+(y*y)/(ry*ry);if(e<=1)P(cx+x,cy+y,1,1,f(x,y,e));}};
-  // the back of the hand and the wrist, coming up from the bottom
-  for(let y=92;y<112;y++){const w=Math.round(22+(y-92)*.3);for(let x=-w;x<=w;x++)P(98+x,y,1,1,Math.abs(x)===w?'#0e0b0c':x<-w*.4?sk[2]:x<w*.3?sk[1]:sk[0]);}
-  // four fingers curled up behind the slip: rounded tips showing above the bottom edge, knuckle lines
-  for(const [i,fx] of [76,90,104,118].entries()){const top=74-(i===1||i===2?2:0);for(let y=top;y<96;y++)for(let x=-5;x<=5;x++){if(y<top+3&&Math.abs(x)>3)continue;const edge=Math.abs(x)===5||(y===top&&Math.abs(x)<4)||(y<top+3&&Math.abs(x)===4);
-      P(fx+x,y,1,1,edge?'#0e0b0c':x<-2?sk[3]:x<2?sk[2]:sk[1]);}P(fx-3,top+1,4,1,sk[4]);P(fx-4,top+8,9,1,sk[0]);P(fx-4,top+14,9,1,sk[0]);}
-  P(30,78,118,1,'#c8bc9e');   // the slip's edge stays over the fingers' backs
-  // the thumb, in front: from the lower left, its pad pressed on the paper, a pale nail
-  for(let y=66;y<96;y++){const t=(y-66)/30,cx=Math.round(66-t*6),w=Math.round(6+t*3);for(let x=-w;x<=w;x++)P(cx+x,y,1,1,Math.abs(x)===w||y===66?'#0e0b0c':x<-w*.3?sk[3]:x<w*.4?sk[2]:sk[1]);}
-  P(62,67,8,5,'#e8cfc0');P(62,67,8,1,'#f8e8e0');P(63,71,6,1,'#c8a898');return c;};}
 // r2b: the quarry recess reads as a hole: a wide black inner wall top and left, the recess floor mid-dark, a lit lip bottom and right
 {const _q=st37Quarry;st37Quarry=function(){const c=_q();const g=c.getContext('2d'),id=g.getImageData(0,0,ST37W,ST37H),a=id.data;const cx=88;
   const fig=(x,y)=>{const head=((x-cx)/8)**2+((y-26)/9)**2<1;const neck=Math.abs(x-cx)<4&&y>=34&&y<38;const body=Math.abs(x-cx)<15-Math.max(0,(y-60)*.2)&&y>=37&&y<78;
@@ -879,14 +838,11 @@ const st37Lines=html=>(String(html).match(/<q>[\s\S]*?<\/q>/g)||[]).map(q=>q.rep
 function st37DoorAjar(w){return st37Cv(w,44,(P)=>{P(0,0,w,44,'#060405');P(1,1,w-2,43,'#0a0708');
   for(let y=3;y<42;y+=4)P(2,y,w-12,1,'#140e10');P(4,12,6,8,'#2a1e14');P(5,13,4,6,'#3a2a1c');   // the hall: papered wall, a picture in the dark
   P(w-8,1,7,43,'#3a2618');P(w-8,1,1,43,'#6e4c30');P(w-2,1,1,43,'#20140c');for(let y=6;y<40;y+=9)P(w-6,y,4,1,'#2a1a10');P(w-7,22,2,2,'#c8a050');});}   // the door, swung in, its edge and its knob
-function st37Ribbon(X,Y,t){const r='#b81e1a',rh='#e85040',rd='#701010';ctx2.fillStyle=rd;ctx2.fillRect(X-1,Y-1,7,6);
-  for(let i=0;i<3;i++){ctx2.fillStyle=i%2?rh:r;ctx2.fillRect(X,Y+i*1.5|0,5,1);}ctx2.fillStyle='#f0e0c8';ctx2.fillRect(X+1,Y-2,3,1);   // white knuckles over the coil
-  for(let k=0;k<9;k++){const sw=Math.round(Math.sin(t*2.4+k*.6)*(k/4));ctx2.fillStyle=k%3===2?rh:r;ctx2.fillRect(X+3+sw,Y+5+k,2,1);}}
 {const _ps=playScene;playScene=function(id,title,html,done){try{if(id==='agnes'&&title==='Ruth’s ribbon'&&!STG&&S.mode==='play'&&!S.room&&typeof dkHomeDoor==='function'){
       const d=dkHomeDoor('agnes');const o=d&&OBJ.filter(q=>q.kind==='bld'&&!q.hide&&Math.abs(q.x-d.x)<7&&Math.abs(q.z-d.z)<4).sort((a,b)=>Math.abs(a.x-d.x)-Math.abs(b.x-d.x))[0];const m=o&&SPR[o.spr];
       if(o&&m&&m.door_w){const w=Math.max(16,m.door_w-4),x=o.x+(m.door_dx||0)/PPM*(o.flip?-1:1);st37Reg('st37_ajar',st37DoorAjar(w),w/2,44+7);
         const door=obj('st37_ajar',x,o.z+.02,{kind:'prop',noCol:true});const lines=[];for(const q of st37Lines(html))lines.push(...st37Chunks(q));const n=npcById('agnes');
-        const ribbon={x,z:o.z+.14,draw(X,Y,t){const a=npcById('agnes');if(!a)return;const L=typeof porchLift==='function'?porchLift(a.x,a.z):0;st37Ribbon5(Math.round(sx(a.x))+5,Math.round(sz(a.z))-21-L,t);}};
+        const ribbon={x,z:o.z+.14,draw(X,Y,t){const a=npcById('agnes');if(!a)return;const L=typeof porchLift==='function'?porchLift(a.x,a.z):0;const h=typeof PE3!=='undefined'&&PE3.on.agnes&&PE3.on.agnes.hand&&PE3.on.agnes.hand.S||[7,-10];st37Ribbon5(Math.round(sx(a.x))+h[0],Math.round(sz(a.z))+h[1]-L,t);}};
         sub('');stage({player:{x,z:o.z+1.8,dir:'N'},cast:{agnes:{x,z:o.z+.12,dir:'S'}},cam:{x,z:o.z+.2},lead:300,show:true,props:[ribbon],   /* r5: back to r2/r3's staging, the ribbon in front of her */
           beats:[{hold:.9},{hold:.2,act(){stgTitle('Agnes Abernathy — Ruth’s ribbon');}},...lines.map(t=>({who:'agnes',text:t})),{hold:.7,face:{agnes:'N'}}],
           done(){door.hide=true;const i=OBJ.indexOf(door);if(i>=0)OBJ.splice(i,1);done&&done();}});return;}}}catch(e){}return _ps.apply(this,arguments);};}
@@ -1041,61 +997,17 @@ function st37Well3(){const hair=st37Ramp(S.look&&S.look.hair);return st37Cv(ST37
   st37Txt(P,'HOLLOW',gx+7,gy+1,'#4a3008');st37Txt(P,'ACRE 1874',gx+2,gy+7,'#4a3008');
   for(const [x,y] of [[cx-20,103],[cx+12,100],[cx+30,106]])P(x,y,1,3,'#3a5a6a');});}
 st37Well=st37Well3;SGT_ART.well=st37Well3;
-// the drawing slip: ROBYN, Grandpa's spelling of your name, in plain upright capitals; Hale's thumb over the front, his knuckles and his black cuff
-function st37Slip3(){return st37Cv(ST37W,ST37H,(P)=>{for(let y=0;y<ST37H;y++)for(let x=0;x<ST37W;x++)P(x,y,1,1,(x>>3)%2?'#16110f':'#120e0c');
-  const sx0=24,sy0=14,sw=128,sh=60;P(sx0-1,sy0-1,sw+2,sh+2,'#0a0706');P(sx0,sy0,sw,sh,'#e8dcc0');P(sx0,sy0,sw,1,'#f6eedc');P(sx0,sy0+sh-1,sw,1,'#b8aa8a');
-  for(let x=sx0;x<sx0+sw;x++){if(st37H(x,3)%4===0)P(x,sy0,1,1,'#120e0c');if(st37H(x,5)%5===0)P(x,sy0+1,1,1,'#d0c2a2');}   // torn from a page along the top
+// the drawing slip: ROBYN, Grandpa's spelling of your name, in plain upright capitals, lying on the altar cloth beside the hat (nobody's hand is painted
+// over it: OWNER_QUEUE 87)
+function st37Slip(){return st37Cv(ST37W,ST37H,(P)=>{for(let y=0;y<ST37H;y++)for(let x=0;x<ST37W;x++)P(x,y,1,1,(x+y)%2?'#6e675c':(st37H(x>>1,y)%5===0?'#666055':'#726b60'));   // the linen
+  for(const [y,d] of [[8,0],[95,4]]){P(0,y+d,ST37W,1,'#5c564c');P(0,y+d+1,ST37W,1,'#7e776a');}   // two folds pressed into it
+  const sx0=24,sy0=22,sw=128,sh=60,pb=sy0+sh-1;P(sx0+2,sy0+3,sw+1,sh,'#4a453d');P(sx0+1,sy0+2,sw+1,sh,'#3a352e');   // its shadow
+  P(sx0-1,sy0-1,sw+2,sh+2,'#2a2018');P(sx0,sy0,sw,sh,'#e8dcc0');P(sx0,sy0,sw,1,'#f6eedc');P(sx0,pb,sw,1,'#b8aa8a');
+  for(let x=sx0;x<sx0+sw;x++){if(st37H(x,3)%4===0)P(x,sy0,1,1,'#3a352e');if(st37H(x,5)%5===0)P(x,sy0+1,1,1,'#d0c2a2');}   // torn from a page along the top
   P(sx0,sy0+29,sw,1,'#c8b898');P(sx0,sy0+30,sw,1,'#f2e8d0');P(sx0+sw/2|0,sy0,1,sh,'#d8caa8');   // the folds it was kept in
   const nm=st37OldSpell(NAME()||'Robin').replace(/[^A-Z]/g,'').slice(0,8);const sc=nm.length>6?2:3;const tw=nm.length*4*sc-sc;const tx=sx0+Math.round((sw-tw)/2),ty=sy0+16;
-  st37Txt(P,nm,tx+1,ty+1,'#c8b898',sc);st37Txt(P,nm,tx,ty,'#2a1c24',sc);
-  // under it, smaller, the first time it was written: thirty years ago, in the same hand
-  P(sx0+18,ty+sc*5+8,sw-36,1,'#b0a080');
-  // the thumb, over the front of the slip at its lower left; the knuckles below; the black sleeve and its white cuff
-  const sk=['#3a2016','#8a5a3e','#a8704e','#c08a62','#d8a47a'];
-  for(let y=0;y<20;y++){const w=Math.round(10-Math.max(0,y-14)*.5);for(let x=0;x<w;x++){const c=x===0||x===w-1?sk[0]:x<2?sk[1]:x<w-3?sk[3]:sk[2];P(30+x+Math.round(y*.15),sy0+sh-14+y,1,1,c);}}
-  P(32,sy0+sh-13,5,4,'#e8c8b0');P(32,sy0+sh-13,5,1,'#f4dcc8');P(33,sy0+sh-10,3,1,'#c8a088');   // the thumbnail
-  for(let i=0;i<4;i++){const kx=44+i*14,ky=sy0+sh+2;st37Ell(P,kx,ky,7,4,sk[0]);st37Ell(P,kx,ky,6,3,sk[2]);P(kx-3,ky-2,5,1,sk[4]);P(kx-1,ky-1,2,1,sk[3]);}   // knuckles, the fingers behind the paper
-  for(let i=0;i<3;i++){const kx=51+i*14;for(let y=sy0+sh+1;y<sy0+sh+12;y++)P(kx,y,1,1,sk[0]);}
-  for(let y=sy0+sh+4;y<ST37H;y++){const x0=30+Math.round((y-sy0-sh)*.6),x1=104-Math.round((y-sy0-sh)*.3);for(let x=x0;x<x1;x++)P(x,y,1,1,x<x0+3?sk[1]:x>x1-4?sk[1]:sk[2]);}
-  for(let y=ST37H-12;y<ST37H;y++){P(36,y,78,1,y<ST37H-9?'#e8e4dc':'#c8c4bc');}P(36,ST37H-13,78,1,'#0a0706');for(let y=ST37H-8;y<ST37H;y++)P(38,y,74,1,'#141418');P(38,ST37H-8,74,1,'#2a2a32');   // the cuff and the sleeve
-  });}
-st37Slip=st37Slip3;SGT_ART.slip37=st37Slip3;
-// the slip: ROBYN in Hale's upright capitals; Hale's hand holds it from below: his thumb pressed on the front with its nail and joint,
-// the fingers behind it (their tips show faintly through the thin paper), the index knuckle where it bends round the edge; a white cuff, a black sleeve
-function st37Slip4(){return st37Cv(ST37W,ST37H,(P)=>{for(let y=0;y<ST37H;y++)for(let x=0;x<ST37W;x++)P(x,y,1,1,(x>>3)%2?'#16110f':'#120e0c');
-  const sx0=24,sy0=14,sw=128,sh=60,pb=sy0+sh-1;P(sx0-1,sy0-1,sw+2,sh+2,'#0a0706');P(sx0,sy0,sw,sh,'#e8dcc0');P(sx0,sy0,sw,1,'#f6eedc');P(sx0,pb,sw,1,'#b8aa8a');
-  for(let x=sx0;x<sx0+sw;x++){if(st37H(x,3)%4===0)P(x,sy0,1,1,'#120e0c');if(st37H(x,5)%5===0)P(x,sy0+1,1,1,'#d0c2a2');}
-  P(sx0,sy0+29,sw,1,'#c8b898');P(sx0,sy0+30,sw,1,'#f2e8d0');P(sx0+sw/2|0,sy0,1,sh,'#d8caa8');
-  const nm=st37OldSpell(NAME()||'Robin').replace(/[^A-Z]/g,'').slice(0,8);const sc=nm.length>6?2:3;const tw=nm.length*4*sc-sc;const tx=sx0+Math.round((sw-tw)/2),ty=sy0+16;
-  st37Txt(P,nm,tx+1,ty+1,'#c8b898',sc);st37Txt(P,nm,tx,ty,'#2a1c24',sc);P(sx0+18,ty+sc*5+8,sw-36,1,'#b0a080');
-  const seg=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay;let t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return [Math.hypot(px-ax-t*dx,py-ay-t*dy),t];};
-  // the fingers behind the paper, shadowed through it
-  for(const [fx,fy] of [[52,66],[60,67],[67,69]])for(let y=fy;y<=pb;y++)for(let x=fx-3;x<=fx+3;x++){const r=((x-fx)/3.4)**2+((y-fy)/4)**2;if(y>fy+3||r<1)P(x,y,1,1,y<fy+2?'#ddd0b2':'#d6c8a8');}
-  const thumb=(x,y)=>seg(x+.5,y+.5,40,87,45,63)[0]<5;
-  const hand=(x,y)=>{if(y<=pb)return false;if(seg(x+.5,y+.5,43,81,66,72)[0]<4.6)return true;   // the index finger, bending round the edge
-    if(((x+.5-46)/13)**2+((y+.5-86)/10)**2<1)return true;if(y>=86&&y<100&&x>=37-(y-86)*.1&&x<=57-(y-86)*.2)return true;return false;};
-  const all=(x,y)=>thumb(x,y)||hand(x,y);
-  const O='#3a2016',S2='#6e4430',S1='#8e5c3e',M='#ac7450',L='#c68c62',H='#dcaa80';
-  for(let y=50;y<104;y++)for(let x=28;x<76;x++){const th=thumb(x,y),hd=hand(x,y);
-    if(!th&&!hd){if(y<=pb&&x>=sx0&&(thumb(x-1,y-1)||thumb(x-2,y-1)))P(x,y,1,1,'#c4b494');continue;}   // the thumb's shadow on the paper
-    const mine=th?thumb:all;let col=M;
-    if(!mine(x-1,y)||!mine(x+1,y)||!mine(x,y-1)||!mine(x,y+1))col=O;
-    else if(!mine(x-1,y-1)||!mine(x-2,y-1)||!mine(x-1,y-2))col=H;else if(!mine(x-2,y-2))col=L;
-    else if(!mine(x+1,y+1)||!mine(x+2,y+1))col=S1;else if(!mine(x+2,y+2))col=S1;
-    if(!th&&col!==O&&thumb(x-1,y-1))col=S2;   // where the thumb lies over the hand
-    if(!th&&col!==O&&thumb(x-1,y)&&thumb(x-1,y-1))col=S2;
-    P(x,y,1,1,col);}
-  // the thumbnail and the joint
-  const nail=(x,y)=>{const [d,t]=seg(x+.5,y+.5,40,87,45,63);return t>.78&&d<3&&thumb(x,y);};
-  for(let y=56;y<66;y++)for(let x=40;x<52;x++)if(nail(x,y)){P(x,y,1,1,'#e8c2aa');if(!nail(x-1,y-1))P(x,y,1,1,'#f6dccc');if(!nail(x+1,y+1))P(x,y,1,1,'#c89a84');}
-  P(41,71,6,1,'#8e5c3e');P(42,72,4,1,'#c68c62');   // the joint crease of the thumb
-  // the index knuckle, round where it bends behind the paper, and the creases of the hand
-  P(55,75,3,1,'#dcaa80');P(54,76,1,1,'#dcaa80');P(57,78,3,1,'#8e5c3e');P(58,77,2,1,'#8e5c3e');P(49,79,2,1,'#c68c62');P(50,80,1,2,'#8e5c3e');P(53,83,4,1,'#8e5c3e');P(44,92,6,1,'#8e5c3e');
-  // the cuff and the black sleeve
-  for(let y=97;y<104;y++)P(33,y,29,1,y===97?'#0a0706':y<99?'#f4f0e8':y<102?'#e2ded6':'#b8b4ac');P(33,97,1,7,'#0a0706');P(61,97,1,7,'#0a0706');P(47,99,2,2,'#9a968e');
-  for(let y=104;y<ST37H;y++){P(31,y,33,1,'#1a1a20');P(31,y,1,1,'#0a0706');P(63,y,1,1,'#0a0706');P(32,y,3,1,'#2c2c36');}P(31,104,33,1,'#0a0706');
-  });}
-st37Slip=st37Slip4;SGT_ART.slip37=st37Slip4;
+  st37Txt(P,nm,tx+1,ty+1,'#c8b898',sc);st37Txt(P,nm,tx,ty,'#2a1c24',sc);P(sx0+18,ty+sc*5+8,sw-36,1,'#b0a080');});}
+SGT_ART.slip37=st37Slip;
 // the quarry: blocky strata, and a person-shaped recess cut into them: its upper-left inner walls in black shadow, its lower-right inner walls
 // catching the light, a dark back, a lit lip along the lower rim; long gouges on the back wall end in three fingernails
 function st37Quarry3(){return st37Cv(ST37W,ST37H,(P)=>{const G=['#5e5a64','#6a6670','#56525c','#726e78','#625e68'];let y=0,b=0;
@@ -1280,10 +1192,6 @@ function st37Foot(left){return st37Cv(8,6,(P)=>{const o='#0e1014';P(4,1,4,4,o);P
       const x0=ruth.x||P.x,z0=ruth.z||P.z;const corn=OBJ.filter(o=>/^corn_/.test(o.spr||'')&&!o.room).sort((a,b)=>Math.hypot(a.x-x0,a.z-z0)-Math.hypot(b.x-x0,b.z-z0))[0];
       const tx=corn?corn.x:FIELD.x0+FIELD.w/2,tz=corn?corn.z:FIELD.z0+FIELD.h/2;const d=Math.hypot(tx-x0,tz-z0)||1,ux=(tx-x0)/d,uz=(tz-z0)/d;const dir=Math.abs(ux)>Math.abs(uz)?(ux<0?'W':'E'):(uz>0?'S':'N');
       const n=Math.min(40,Math.floor((d-.2)/.48));for(let i=0;i<n;i++){const side=i%2,s=side?.14:-.14;ST37_FP.push(obj('st37_fp'+dir+side,x0+ux*(i*.48+.3)-uz*s,z0+uz*(i*.48+.3)+ux*s,{kind:'flat',noCol:true}));}ST37.fpDay=S.day;const r=_t.apply(this,arguments);for(let i=OBJ.length-1;i>=0;i--)if(OBJ[i].spr==='st37_fp')OBJ.splice(i,1);return r;}}catch(e){}return _t.apply(this,arguments);};}
-// Agnes's ribbon: three red bands across a pale hand, and a trailing end
-function st37RibbonR3(X,Y,t){const r='#c0201a',rh='#ee5a46',rd='#6a0e0c';   /* r4: set aside; r2's red coil (st37Ribbon above) is back */ctx2.fillStyle='#3a2420';ctx2.fillRect(X-1,Y-2,8,8);ctx2.fillStyle='#ecd6c4';ctx2.fillRect(X,Y-1,6,6);ctx2.fillStyle='#f8e8dc';ctx2.fillRect(X,Y-1,2,1);
-  for(let i=0;i<3;i++){ctx2.fillStyle=rd;ctx2.fillRect(X-1,Y+i*2,8,1);ctx2.fillStyle=i===1?rh:r;ctx2.fillRect(X,Y+i*2,6,1);}
-  for(let k=0;k<10;k++){const sw=Math.round(Math.sin(t*2.4+k*.6)*(k/4));ctx2.fillStyle=k%3===2?rh:r;ctx2.fillRect(X+5+sw,Y+5+k,2,1);ctx2.fillStyle=rd;ctx2.fillRect(X+7+sw,Y+5+k,1,1);}}
 // the Tithe House shoes, readable at 1x: a child's pale pair from behind, heels to you, toes to the door
 {const _h=st37House;st37House=function(state){const c=_h.apply(this,arguments);try{if(/open/.test(state))return c;const g=c.getContext('2d');const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};const DX=120,DW=28,GY=232;
     const shoe=(x,y,inw)=>{P(x-1,y-1,9,7,'#0e0b0c');P(x,y,7,5,'#e4dccc');P(x,y+4,7,1,'#b8ac98');P(x+2,y,3,2,'#2a1e18');P(x+1,y+3,5,1,'#cfc4b0');P(x+(inw>0?6:-1),y-2,2,2,'#0e0b0c');P(x+(inw>0?6:-1),y-2,1,1,'#e4dccc');P(x,y+5,8,1,'rgba(10,8,10,.45)');};
@@ -1468,12 +1376,12 @@ const ST37_WIP=[];
 setInterval(()=>{try{const cs=S.carStage||0,on=!S.carFixed&&cs>=1&&cs<=4&&!(S.introDrive);for(const o of ST37_WIP)o.hide=!on;}catch(e){}},400);
 
 /* ======================================== r5 ======================================== */
-// Agnes's ribbon: wound three times round her raised fist, red over her knuckles, and the end hanging loose with a notch cut in it
+// Agnes's ribbon: twice round the wrist of her own hanging hand (X, Y: the hand in her sheet), the end hanging loose with a notch cut in it.
+// No fist is drawn on her: the owner's rule
 function st37Ribbon5(X,Y,t){const P=(x,y,w,h,c)=>{ctx2.fillStyle=c;ctx2.fillRect(X+x,Y+y,w,h);};
-  P(-1,-1,9,8,'#3a2420');P(0,0,7,6,'#e8c8a8');P(0,0,7,1,'#f4dcc0');P(1,5,6,1,'#c8a080');P(2,0,1,1,'#c8a080');P(4,0,1,1,'#c8a080');   // the fist, knuckles up
-  for(let k=0;k<4;k++){const y=1+k*1.4|0;P(-1,y,9,1,'#c0201a');P(0,y,7,1,k%2?'#d83028':'#c0201a');P(1,y,3,1,'#ee5a46');}   // four turns of red over it
-  const sw=Math.round(Math.sin(t*2)*1);for(let i=0;i<13;i++){const x=3+Math.round(Math.sin(i*.45)*1.5)+(i>8?sw:0),y=6+i;P(x-1,y,4,1,'#3a1010');P(x,y,2,1,i%3?'#c0201a':'#ee5a46');}   // the end, hanging, swinging a little
-  const ex=3+Math.round(Math.sin(12*.45)*1.5)+sw;P(ex-1,19,1,2,'#c0201a');P(ex+1,19,1,2,'#c0201a');P(ex,19,1,2,'#3a1010');}   // notched
+  P(-3,-5,6,4,'#3a1010');P(-2,-4,4,1,'#ee5a46');P(-2,-3,4,1,'#c0201a');   // the turns
+  const sw=Math.round(Math.sin(t*2));for(let i=0;i<10;i++){const x=1+(i>3&&i<8?1:0)+(i>6?sw:0),y=-2+i;P(x,y,3,1,'#3a1010');P(x,y,2,1,i%3?'#c0201a':'#ee5a46');}   // the end, swinging a little
+  P(1+sw,8,1,1,'#c0201a');P(3+sw,8,1,1,'#c0201a');}   // notched
 // the hat in the ash: a ragged bed of grey ash under it, the fire's charred stake stubs standing in it
 {const _d=drawSpr;drawSpr=function(name,x,y){try{if(name==='pumpkin'&&typeof ritual!=='undefined'&&ritual&&ritual.hat&&Math.abs(x-sx(ritual.hat.x))<.5&&Math.abs(y-sz(ritual.hat.z))<.5){const X=Math.round(x),Y=Math.round(y);
       for(let yy=-8;yy<=8;yy++)for(let xx=-24;xx<=24;xx++){const e=(xx/24)**2+(yy/8)**2+(hash(X+xx,Y+yy)-.5)*.35;if(e>1)continue;const h=hash(xx*3,yy*5);ctx2.fillStyle=e>.8?'#4a4644':h<.3?'#8a8682':h<.6?'#6e6a66':'#5a5652';ctx2.fillRect(X+xx,Y+yy+2,1,1);}

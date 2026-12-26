@@ -58,8 +58,7 @@ function hmFrameUp(X,Y,front){ctx2.fillStyle='#120c08';ctx2.fillRect(X-5,Y-12,10
   if(front){ctx2.fillStyle='#d4bc96';ctx2.fillRect(X-3,Y-10,6,9);ctx2.fillStyle='#7a6046';ctx2.fillRect(X-1,Y-8,2,3);ctx2.fillRect(X-2,Y-5,4,3);ctx2.fillStyle='#b89c78';ctx2.fillRect(X-3,Y-4,6,1);}
   else{ctx2.fillStyle=HSP.wood[1];ctx2.fillRect(X-3,Y-10,6,9);ctx2.fillStyle=HSP.wood[2];ctx2.fillRect(X-1,Y-9,2,7);}}
 function hmTowel(X,Y,k){const w=Math.round(8+k*12),hh=Math.round(10-k*4);X=Math.round(X);ctx2.fillStyle='#14100c';ctx2.fillRect(X-w/2-1,Y-hh,w+2,hh+2);ctx2.fillStyle='#d8d0bc';ctx2.fillRect(X-w/2,Y-hh+1,w,hh);
-  ctx2.fillStyle='#b23a2a';for(let y=Y-hh+3;y<Y;y+=3)ctx2.fillRect(X-w/2,y,w,1);ctx2.fillStyle='#f0ead8';ctx2.fillRect(X-w/2,Y-hh+1,w,1);ctx2.fillStyle='#a89e88';ctx2.fillRect(X-w/2,Y,w,1);
-  ctx2.fillStyle='#e8c0a0';ctx2.fillRect(X-w/2-3,Y-hh+2,3,4);ctx2.fillRect(X+w/2,Y-hh+2,3,4);}
+  ctx2.fillStyle='#b23a2a';for(let y=Y-hh+3;y<Y;y+=3)ctx2.fillRect(X-w/2,y,w,1);ctx2.fillStyle='#f0ead8';ctx2.fillRect(X-w/2,Y-hh+1,w,1);ctx2.fillStyle='#a89e88';ctx2.fillRect(X-w/2,Y,w,1);}
 function hmLantern(X,Y,lit,t){const B=HSP.brass;ctx2.fillStyle='#120c08';ctx2.fillRect(X-5,Y-16,11,17);
   ctx2.fillStyle=B[1];ctx2.fillRect(X-4,Y-3,9,3);ctx2.fillStyle=B[2];ctx2.fillRect(X-4,Y-3,9,1);   // the base
   ctx2.fillStyle=lit?'#ffe8a8':'#4a4438';ctx2.fillRect(X-3,Y-11,7,8);if(lit){ctx2.fillStyle='#fff8e0';ctx2.fillRect(X-1,Y-9,2,4+Math.round(Math.sin(t*14)));}ctx2.fillStyle=B[1];ctx2.fillRect(X,Y-11,1,8);   // the globe, the guard
@@ -112,7 +111,7 @@ function hsMaePhoto(done){const o=hmStore(),ox=o.ox,oz=o.oz;MAEV.on=false;const 
 function hsMaeLots(done){const o=hmStore(),ox=o.ox,oz=o.oz;MAEV.on=false;let fold=0,look=0,towel=1,open=0;const img=hmSlip();
   stage({show:true,room:'store',hour:Math.min(Math.max(S.hour,10),17),player:{x:ox+14,z:oz+5.7,dir:'N'},cast:{mae:{x:ox+14,z:o.cz,dir:'S'}},cam:HM_CAM(o),lead:700,
     light(L){glowAt(sx(ox+9),sz(oz+2.4)-40,110,[255,186,110],.26);},
-    props:[{get x(){const n=npcById('mae');return n?n.x:0;},get z(){const n=npcById('mae');return n?n.z+.02:0;},draw(X,Y,t){if(towel===1)hmTowel(X,Y-16,fold?(Math.sin(t*2.6)+1)/2:.5);}},
+    props:[{x:ox+14,z:o.counter-.02,draw(X,Y,t){if(towel===1)hmTowel(X,Y-22,fold?(Math.sin(t*2.6)+1)/2:.5);}},
       {x:ox+14.3,z:o.counter-.02,draw(X,Y){if(towel===2){const y=Y-29;   // crumpled on the counter top beside her hands: one fold, its stripes, lit from the top left
           ctx2.fillStyle='#14100c';ctx2.fillRect(X-11,y-1,22,8);ctx2.fillRect(X-6,y-4,12,4);ctx2.fillStyle='#c8c0aa';ctx2.fillRect(X-10,y,20,6);ctx2.fillStyle='#e8e0cc';ctx2.fillRect(X-10,y,20,2);ctx2.fillRect(X-5,y-3,10,3);
           ctx2.fillStyle='#f6f0e0';ctx2.fillRect(X-5,y-3,10,1);ctx2.fillStyle='#a89e88';ctx2.fillRect(X-10,y+5,20,1);ctx2.fillRect(X+4,y-3,1,3);ctx2.fillStyle='#b23a2a';ctx2.fillRect(X-10,y+2,20,1);ctx2.fillRect(X-5,y-1,10,1);ctx2.fillStyle='#82261c';ctx2.fillRect(X-10,y+4,20,1);}}},
@@ -158,15 +157,8 @@ function hsMaeLantern(done){const o=hmStore(),ox=o.ox,oz=o.oz;MAEV.on=false;let 
       {who:'mae',text:'If it comes to it, don’t let them choose Tobias.',expr:'scared',linger:.6}],
     done(){maeCome(6,true);done&&done();}});}
 // ================================================================= 4. After hours
-// the dance itself: the two of you face each other close, her hand on your shoulder, yours at her waist, the other two joined and held out;
-// you sway side to side, stepping round each other a half-turn at a time; when she treads on your boot you hop
+// the dance itself: the two of you face each other close and sway side to side, a hand's width apart; when she treads on your boot you hop
 HM.hop=0;{const _al=actLean;actLean=function(){const r=_al();return HM.hop>0?[r[0],r[1]-Math.round(HM.hop)]:r;};}
-function hmArms(ax,ay,bx,by,skinA,skinB){const o='#120c08';const line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);ctx2.fillStyle=o;ctx2.fillRect(x-1,y-1,3,3);}
-    for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);ctx2.fillStyle=c;ctx2.fillRect(x,y,1,1);}};
-  const dir=bx>ax?1:-1;
-  line(ax+dir*3,ay-24,bx-dir*4,by-17,skinA);   // your hand at her waist
-  line(bx-dir*3,by-27,ax+dir*4,ay-28,skinB);   // hers on your shoulder
-  const hx=(ax+bx)/2,hy=Math.min(ay,by)-30;line(ax+dir*2,ay-25,hx,hy,skinA);line(bx-dir*2,by-25,hx,hy,skinB);ctx2.fillStyle=o;ctx2.fillRect(hx-2,hy-2,5,5);ctx2.fillStyle=skinA;ctx2.fillRect(hx-1,hy-1,3,3);}   // the other two hands, joined and held out
 function hsMaeAfter(done){const o=hmStore(),ox=o.ox,oz=o.oz;MAEV.on=false;let radio=1,dance=0,ang=0,spd=0,tuneT=0,hopT=0,stomp=0,twirl=0;const C={x:ox+13.4,z:oz+6.2};
   const skin=()=>{const L=(S&&S.look)||{};return /^#[0-9a-f]{6}$/i.test(L.skin||'')?L.skin:'#e8b48c';};
   stage({show:true,room:'store',hour:21.6,act0:0,player:{x:C.x-.6,z:C.z,dir:'E'},cast:{mae:{x:ox+14,z:o.cz,dir:'S'}},cam:{x:C.x+.3,z:C.z-.6},lead:700,

@@ -84,3 +84,17 @@ Notices (`v3Tell` / `v3On`): `newgame`, `step` {id}, `scene` {id, phase}, `dusk`
 **People use their own limbs (the owner, OWNER_QUEUE 87).** Never draw an arm, a hand or a sleeve over a person, and never put a thing beside a hand that
 isn't holding it. A gesture is a drawn pose in the person's own sheet (`clips` and `poses` in people3.js, or the player's own clips), with that frame's hand
 in the `hand` table; the thing is drawn at that hand, behind the fingers where they close round it. No pose yet: no gesture.
+The old scenes of the normal game (`stage.js`) keep to it too. In the church the hand on your shoulder is now a dark shape in the empty pew behind you. The
+coordinator's call, on three conditions: he sits in the shadow and is only a dark shape (no face, no second design of the Hollow), he is gone the moment you
+turn, and nobody else reacts.
+
+**Nobody teleports in a scene (cut3).** People start, brake and turn by way of the side view by themselves; a beat only says where to. Coming and going:
+- `enter: {id: [x, z, dir]}` comes in through a door or from the edge of the picture; `leave: [ids]` goes out of sight where they stand (a doorway, the dark).
+- `exit: {id: 'latch'}` with a `walk` to a door: they're through it as they get there, with that sound (`1`: no sound). Several people can share one beat.
+- `rise: {id: [x, z, dir]}` gets up out of a car's seat, on its far side; `sink: [ids]` sits down into one.
+- `gone` and a changed `x`/`z` are only for a cut: a dark screen, or a new shot (`flash:'#000'` with a `cam` that has `t: 0`). A `fade` has to be down before
+  anybody is moved: its `wait` is at least as long as the fade.
+- `wait: 'walk'` waits for the longest walk. Don't count seconds for a walk: the pace is a person's now, at most about 1.9 paces a second.
+
+`node tools/v3/test_cut.js <url> --desktop --watch [scene ...]` plays the scenes frame by frame and lists every jump, slide, sudden start, stop and turn, whoever
+or whatever is there or gone at once, things in a hand that weren't taken up, and whoever stands right behind the talk box's portrait. It has to say 0.
