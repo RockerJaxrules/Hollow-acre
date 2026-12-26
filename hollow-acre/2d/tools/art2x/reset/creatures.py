@@ -3,7 +3,7 @@
 
     python3 -I creatures.py check            every pose: the letters, the lint, the outline, colours, the locks between day and night
     python3 -I creatures.py view <outdir>    working views: 1x, 4x, grey and night of every pose
-    python3 -I creatures.py judge <folder> [dog | growl | hen | cow | goat | sheep]   the critic folder (creatures_judge.py); dog: Tuck's round 6 alone; growl: that pose alone; hen: the hens; cow: the cow; goat: the goat; sheep: the sheep
+    python3 -I creatures.py judge <folder> [dog | growl | hen | cow | goat | sheep | horse]   the critic folder (creatures_judge.py); dog: Tuck's round 6 alone; growl: that pose alone; hen: the hens; cow: the cow; goat: the goat; sheep: the sheep; horse: the horse
 Nothing is drawn here: every pixel is one typed in creatures_f.py.
 """
 import os, re, sys
@@ -15,7 +15,7 @@ import core as C
 import creatures_f as G
 
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-CELL = {'hollow': (96, 176, 48, 171), 'crow': (24, 20, 12, 17), 'tuck': (48, 40, 24, 37), 'hen': (24, 22, 12, 20), 'cow': (80, 56, 31, 50), 'goat': (56, 48, 22, 44), 'sheep': (56, 46, 21, 42)}   # w, h, anchor x, anchor y
+CELL = {'hollow': (96, 176, 48, 171), 'crow': (24, 20, 12, 17), 'tuck': (48, 40, 24, 37), 'hen': (24, 22, 12, 20), 'cow': (80, 56, 31, 50), 'goat': (56, 48, 22, 44), 'sheep': (56, 46, 21, 42), 'horse': (96, 72, 34, 66)}   # w, h, anchor x, anchor y
 RUN = re.compile(r'([a-zA-Z])(\d*)')
 
 
@@ -130,12 +130,6 @@ CROW_POSES = {'perch': [('legs', 0, 0), ('perch', 0, -1), ('head_R', 0, -1)],
               'fly0': [('farwing_up', 0, 0), ('fly_body', 0, 0), ('wing_up', 0, 0)],
               'fly1': [('farwing_level', 0, 0), ('fly_body', 0, 0), ('wing_level', 0, 0)],
               'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
-TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('hip_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 2)],
-              ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)],
-              ('growl', 'E'): [('growldog_E', 0, 0), ('hackles_E', 0, 0), ('growlhead_E', -1, 0)],
-              ('stand', 'S'): [('body_S', 0, 0), ('head_S', 0, 0)],
-              ('sit', 'S'): [('sit_S', 0, 0), ('head_S', 0, -2)],
-              ('growl', 'S'): [('growlbody_S', 0, 0), ('growl_S', 0, 2)]}
 
 
 def small(who, tab, parts):
@@ -157,14 +151,15 @@ def poses(who, f):
 
 
 TODAY = {'hollow': os.path.join(REPO, 'spr', 'lpc', 'hollow.png'), 'scare': os.path.join(REPO, 'spr', 'lpc', 'obj', 'scarecrow.png')}
-GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm'), 'hen': set('e'), 'cow': set('eiK'), 'goat': set('eywbvcdKnrR'), 'sheep': set('wenKk')}      # the letters that may stand alone (glow, eyes, teeth)
+GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm'), 'hen': set('e'), 'cow': set('eiK'), 'goat': set('eywbvcdKnrR'), 'sheep': set('wenKk'), 'horse': set('eiynrRz')}      # the letters that may stand alone (glow, eyes, teeth)
 
 
 def chars(who, pose, f):
     if who == 'crow':
         return small('crow', G.CROW, CROW_POSES[pose])
     if who == 'tuck':
-        return small('tuck', G.TUCK, TUCK_POSES[pose, f])
+        import creatures_clips as Q                 # his poses are frames of his clips
+        return Q.frames('tuck', pose, f)[pose == 'sit'][0]
     return hollow(pose, f)
 
 
@@ -246,7 +241,7 @@ def check(verbose=False):
                 op = c != '.'
                 ys, xs = np.nonzero(op)
                 sil[p] = op
-                edge = [e for e in C.lint(c, edge_ok={'o'})]
+                edge = [e for e in C.lint(c, edge_ok=G.TUCK_EDGE if who == 'tuck' else {'o'})]
                 if edge:
                     fail(who, p, f, 'fill open to the outside:', [(x, y, ch) for _, x, y, ch in edge][:12])
                 ln = lone(c, GLINT[who])

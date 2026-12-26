@@ -8142,3 +8142,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (so it may be negative), the extra columns lie half on each side and the extra rows at the bottom; the lock's tools.json
   says "cell" and its composed frames are the cell's size. Prove such a reader with and without it on a clean export (the
   same check output, the same written files) and with a planted cell (the 48x64 part 0 px different, nothing outside it).
+- [P4.9 creatures, r13-r14] A dog's head straight above his chest reads as sitting, whatever the legs do. Standing toward us, the back has to show behind a lower head.
+- [P4.9 creatures, r14] From behind, a raised tail drawn over the head makes an elephant. Lead with the rump and let the tail taper down it.
+- [P4.9 creatures, r14] A stretched leg needs 3 px of colour at the thigh and 2 at the hock. One px between two outlines is a stick.
+- [P4.9 creatures, r14] A sliver of red collar beside raised hair looks like a cut. Show the whole collar or none of it.
+- [P4.9 creatures, r15] When a body rises and falls on its legs, start the legs two rows inside it, or the grass shows through at the belly.
+- [P4.9 creatures, tooling] Two animals share one module: before adding a constant, search for its name. NEAR was the Hollow's, and Tuck's broke it.

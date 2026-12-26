@@ -126,7 +126,7 @@ WAY = {'E': (1, 0), 'W': (-1, 0), 'S': (0, 1), 'N': (0, -1)}
 
 
 # the shadow under four hooves: half its width, and how flat it lies
-HOOVES = {'cow': (25, .18), 'goat': (16, .2), 'sheep': (16, .2)}
+HOOVES = {'cow': (25, .18), 'goat': (16, .2), 'sheep': (16, .2), 'horse': (24, .19)}
 
 
 def gif(out, who, clip, f, back=False, loops=1):
@@ -137,7 +137,7 @@ def gif(out, who, clip, f, back=False, loops=1):
     order = [i for _ in range(loops) for i in range(len(fr))]
     if back:
         order += order[-2:0:-1]
-    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5, 'hen': 5, 'cow': 3, 'goat': 4, 'sheep': 4}[who], w + 24, h + 24
+    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5, 'hen': 5, 'cow': 3, 'goat': 4, 'sheep': 4, 'horse': 3}[who], w + 24, h + 24
     x = y = 0
     ims, ms = [], []
     for i in order:
@@ -324,7 +324,7 @@ def herd(out, who, rows, two, farm):
         grid([[fn(P(c, i, k)) for c, i in two] for k in range(2)], [''] * 2, [''] * len(two), 3, 4).save(os.path.join(out, '%s_coats%s_3x.png' % (who, nm)))
     put = lambda q: (P(*q[:4]), (w - ax if q[3] else ax, ay), q[4], HOOVES[who], 0) if isinstance(q[0], str) else q
     both(np.vstack([day([put(q) for q in r], 340, H, base) for r, H, base in farm]), out, who + '_farm')
-    for c in ('walk', 'stand', 'look', 'graze', 'lie', 'bleat'):
+    for c in ('walk', 'stand', 'look', 'graze', 'lie', 'bleat', 'uneasy'):
         if c in Q.CLIPS[who]:
             gif(out, who, c, 'E', loops=2 if c == 'walk' else 1)
     print('wrote', sorted(os.listdir(out)))
@@ -361,3 +361,13 @@ def sheep(out):
          [('stand', 0), ('look', 0), ('graze', 0), ('lie', 0), ('lielook', 0)],
          [([HER(24), ('stand', 0, 0, False, 62), goat1, cow1, ('look', 0, 1, True, 256), TUCK(306)], 84, 74),
           ([('graze', 0, 0, False, 24), ('walk', 2, 1, False, 88), ('walk', 5, 0, True, 160), ('lie', 0, 0, False, 214), ('lielook', 0, 0, True, 296)], 64, 56)])
+
+
+def horse(out):
+    """Ezra's horse, plain and with ribbons; beside the player, the cow, the sheep and Tuck"""
+    cow1, sheep1 = (Q.rgba('cow', 'stand', 'E')[0], (31, 50), 176, HOOVES['cow'], 0), (Q.rgba('sheep', 'stand', 'E')[0], (21, 42), 250, HOOVES['sheep'], 0)
+    herd(out, 'horse', [[('stand', i) for i in (0, 1, 4)], [('look', 0), ('look', 1), ('uneasy', 0)], [('uneasy', 2), ('graze', 0), ('graze', 2)], [('walk', i) for i in range(4)],
+                        [('walk', i) for i in range(4, 8)]],
+         [('stand', 0), ('look', 0), ('graze', 0), ('uneasy', 2)],
+         [([HER(26), ('stand', 0, 0, False, 78), cow1, sheep1, TUCK(312)], 92, 82),
+          ([('graze', 0, 0, False, 36), ('look', 0, 1, True, 156), HER(200), ('walk', 2, 0, False, 250)], 92, 82)])

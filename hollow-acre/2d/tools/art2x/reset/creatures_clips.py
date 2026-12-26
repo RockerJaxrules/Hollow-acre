@@ -21,7 +21,7 @@ import core as C
 import creatures as K
 import creatures_f as G
 
-TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW, 'goat': G.GOAT, 'sheep': G.SHEEP}
+TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW, 'goat': G.GOAT, 'sheep': G.SHEEP, 'horse': G.HORSE}
 LR = {'w': 'v', 'v': 'w'}                      # a stick mirrored: the lit letter back to the left
 FAR = {'w': 'v', 'v': 'u'}                     # the far stick, a step darker
 NEAR = {'v': 'w', 'u': 'v'}
@@ -248,121 +248,181 @@ def frames(who, clip, f):
         return [(shut(draw(who, p), 32, G.GOAT_EDGE), G.GOAT_PAL, ms) for p, ms in GOAT[clip][f]]
     if who == 'sheep':
         return [(shut(draw(who, p), 32, G.SHEEP_EDGE), G.SHEEP_PAL, ms) for p, ms in SHEEP[clip][f]]
-    side = f == 'E' and clip in ('walk', 'trot', 'leafwalk')
-    return [(shut(draw(who, p)) if side else draw(who, p), G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
+    if who == 'horse':
+        return [(seal(draw(who, p), G.HORSE_EDGE, 44, 44)[0], G.HORSE_PAL, ms) for p, ms in HORSE[clip][f]]
+    return [(draw(who, p) if clip in ('bowl', 'empty') else seal(draw(who, p))[0], G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
 
 
 # ================================================================================================ Tuck
-# an old dog. Side on he walks on four beats (near hind, near fore, far hind, far fore), 2 px a frame; he trots on two, a pair of
-# legs across the body at a time, 6 px a frame. A paw's place under him, phase by phase, and how far it is folded up:
-PACE = {0: (4, 0), 1: (2, 0), 2: (0, 0), 3: (-2, 0), 4: (-4, 0), 5: (-3, 2), 6: (0, 2), 7: (3, 1)}
-JOG = {0: (6, 0), 1: (0, 0), 2: (-6, 0), 3: (-3, 2), 4: (0, 3), 5: (4, 2)}
-BOUNCE = (0, -1, 2)                              # the trot: down over the planted pair, up off the ground between
+# an old dog. Side on he walks on four beats (near hind, near fore, far hind, far fore), 2 px a frame; he trots on two, a pair of legs across the
+# body at a time, 6 px a frame. Each leg is a drawing for each beat: 'pace' 0 to 4 on the ground, 5 to 7 lifted, 'trot' 0 to 2 on the ground, 3 to 5
+# lifted. The ear and the tail follow a beat behind the head. Toward us and away he covers 2 px a frame too: a planted paw goes under him, up the
+# picture or down it, a lifted one comes back; the chest or the rump stands in front of the tops of the legs
+def ear(h, lag):
+    return [('ear_E', 0, h, (15, 18)), ('ear_E', 0, lag, (18, 25))]
 
 
-def paw(name, gait, phase):
-    dx, up = gait[phase % len(gait)]
-    return (name, 0, 0, {'lean': dx, 'lift': up})
+def tuck_E(tail='tail_E', h=0):
+    """standing side on; h: the head up (-1)"""
+    return [('troth1', 5, 0), ('trotf1', -2, 0), (tail, 0, -1), ('body_E', 0, -1), ('hip_E', 0, -1), ('trotH1', 0, 0), ('trotF1', 0, 0), ('bare_E', 0, 1 + h), ('ear_E', 0, 1 + h)]
 
 
-def tuck_side(near_hind, near_fore, far_hind, far_fore, gait, bob, nod, tail=0):
-    return [paw('farhind_E', gait, far_hind), paw('farfore_E', gait, far_fore), ('tail_E', 0, tail - bob), (('stretch_E', 0, 0) if bob > 1 else ('body_E', 0, 0, (31, 31))), ('body_E', 0, -bob), ('hip_E', 0, -bob),
-            paw('hind_E', gait, near_hind), paw('fore_E', gait, near_fore), ('head_E', 0, 2 + nod - bob)]
+def tuck_S(h=0):
+    return [('wag_S', 0, 0), ('hindL_S', 0, 0), ('hindR_S', 0, 0), ('foreL_S', 0, 0), ('foreR_S', 0, 0), ('chest_S', 0, 0), ('face_S', 0, h)]
 
 
-STAND_E = K.TUCK_POSES['stand', 'E']
-SIT_E, SIT_S = K.TUCK_POSES['sit', 'E'], K.TUCK_POSES['sit', 'S']
+def tuck_N(tail='tailmid_N', h=0):
+    return [('foreL_N', 0, 0), ('foreR_N', 0, 0), ('hindL_N', 0, 0), ('hindR_N', 0, 0), ('neck_N', 0, 0), ('head_N', 0, h), ('rump_N', 0, 0), (tail, 0, 0)]
+
+
+def pace_E(i, body):
+    """the walk's legs side on, under and over the body"""
+    return [('paceh%d' % ((i + 4) % 8), 1, 0), ('pacef%d' % ((i + 2) % 8), 0, 0)] + body + [('paceH%d' % (i % 8), 0, 0), ('paceF%d' % ((i + 6) % 8), 0, 0)]
+
+
+def walk_E(i):
+    n = (0, 1, 1, 0)                                # the head nods, the ear and the tail a beat later
+    return pace_E(i, [('tail_E', 0, (0, -1, -1, 0)[i % 4]), ('body_E', 0, -1), ('hip_E', 0, -1)]) + [('bare_E', 0, n[i % 4])] + ear(n[i % 4], n[i % 4 - 1])
+
+
+def trot_E(i):
+    b, s = (-1, 0, -2)[i % 3], (i + 3) % 6          # down over the planted pair, up off the ground between
+    return [('troth%d' % i, -2, 0), ('trotf%d' % s, 1, 0), ('tail_E', 0, (-2, -1, 0)[i % 3]), ('body_E', 0, b), ('hip_E', 0, b), ('trotH%d' % s, 0, 0), ('trotF%d' % i, 0, 0),
+            ('bare_E', 0, 1 + b), (('earback_E', 'ear_E', 'earfwd_E')[i % 3], 0, 1 + b)]
+
+
+# where a paw is, beat by beat (px down the picture), and whether it is lifted
+BEAT_S = [(2, 0), (0, 0), (-2, 0), (-4, 0), (-4, 1), (-2, 1), (1, 1), (3, 1)]
+BEAT_N = [(-4, 0), (-2, 0), (0, 0), (2, 0), (1, 1), (-1, 1), (-3, 1), (-4, 1)]
+
+
+def far_legs(names, gait, beats):
+    """the pair further off: seen only low down, between the near ones"""
+    return [(n, 0, max(-3, min(1, gait[b % 8][0] - 2 * gait[b % 8][1]))) for n, b in zip(names, beats)]
+
+
+def near_leg(down, lifted, gait, b):
+    d, up = gait[b % 8]
+    return (lifted if up else down, 0, d)
+
+
+def walk_S(i):
+    b = (0, 0, -1, -1)[i % 4]
+    return [('wag_S', (0, -1, -2, -1)[i // 2 % 4], b)] + far_legs(('hindL_S', 'hindR_S'), BEAT_S, (i + 5, i + 1)) + \
+        [near_leg('foreL_S', 'liftL_S', BEAT_S, i), near_leg('foreR_S', 'liftR_S', BEAT_S, i + 4), ('chest_S', 0, b), ('face_S', 0, -1 if i % 4 == 0 else 0)]
+
+
+def legs_N(i):
+    return far_legs(('foreL_N', 'foreR_N'), BEAT_N, (i + 4, i)) + [near_leg('hindL_N', 'hliftL_N', BEAT_N, i), near_leg('hindR_N', 'hliftR_N', BEAT_N, i + 4)]
+
+
+def walk_N(i):
+    b = (0, 0, -1, -1)[i % 4]
+    return legs_N(i) + [('neck_N', 0, b), ('head_N', 0, (-1, 0, 0, -1)[i % 4]), ('rump_N', 0, b), (('tail_N', 'tailmid_N', 'tailleft_N', 'tailmid_N')[i // 2 % 4], 0, b)]
+
+
+SIT_E = [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)]
+SIT_S = [('sit_S', 0, 0), ('faceup_S', 0, -6)]
 LIE = [('lie_E', 0, 0), ('liecollar_E', 0, 0), ('head_E', 0, 11), ('lid_E', 0, 11)]
-
-
-def tail(name):
-    return [((name, 0, 0) if p[0] == 'tail_E' else p) for p in STAND_E]
-
-
 BREATH_E = [('lie_E', 0, -1, (24, 30)), ('lie_E', 0, 0, (30, 37))]
 UP_E = [('lie_E', 0, 0), ('watchneck_E', 0, 0), ('head_E', 0, 6)]                       # down, his head still up
 # on the way down: the sitting dog with four rows out of his legs
 CROUCH_E = [(p[0], p[1], p[2] + 4) + (({'drop': (33, -4)},) if p[0] in ('sit_E', 'sitfar_E') else ()) for p in SIT_E if p[0] != 'sittail_E'] + [('sittail_E', 0, 0)]
-CROUCH_S = [('sit_S', 0, 4, {'drop': (33, -4)}), ('head_S', -2, 3)]
+CROUCH_S = [('sit_S', 0, 4, {'drop': (33, -4)}), ('faceup_S', -2, -1)]
 LIE_S = [('lie_S', 0, 0), ('liecollar_S', 0, 0), ('headlie_S', -6, 0)]
 BREATH_S = [('lie_S', 0, -1, (18, 23)), ('lie_S', 0, 0, (23, 37))] + LIE_S[1:]
 
 
 def awake(parts):
-    """lying facing us, on watch: the head up off the paws, clear of the back, his eyes wide, the collar across his chest"""
-    return parts[:-2] + [('forelie_S', 0, 2, (29, 33)), ('forelie_S', 0, 0, (36, 37)), ('head_S', -6, 8), ('awake_S', -6, 8)]
+    """lying facing us, on watch: the head up off the paws, clear of the back, the collar across his chest"""
+    return parts[:-2] + [('forelie_S', 0, 2, (29, 33)), ('forelie_S', 0, 0, (36, 37)), ('faceup_S', -6, 4)]
+
+
+def nod(parts, d=1):
+    return [((p[0], p[1], p[2] + d) if p[0].startswith(('head', 'face')) else p) for p in parts]
 
 
 def eat(*head, wag='tail_E'):
-    return [p for p in tail(wag) if p[0] != 'head_E'] + [('bowl_back', 0, 0)] + list(head) + [('bowl_front', 0, 0)]
+    return tuck_E(wag)[:-2] + [('bowl_back', 0, 0)] + list(head) + [('bowl_front', 0, 0)]
 
 
-LEAN = [('lean_S', 0, 0), ('headlean_S', 0, 0)]
+LEAN = [('lean_S', 0, 0), ('headlean_S', 0, 0)]             # he sits against her leg, and his head tips over into her
 LEAN_W = [('leanW_S', 0, 0), ('headleanW_S', 0, 0)]        # the other way: a drawing of its own, for the light
 EAT, EAT2 = eat(('eat_E', 0, 0)), eat(('eat_E', 0, 0, (17, 22)), ('eat_E', 0, 1, (21, 22)), ('eat_E', 0, 2, (22, 33)), wag='tailmid_E')
-# digging at the floor: rump up, chin down, one forepaw out and the other raked back
-DIG = [('digfar_E', 0, 0), ('digback1_E', 0, 0), ('digbody_E', 0, 0), ('digfore1_E', 0, 0), ('dighead_E', 0, 0)]
-DIG2 = [('digfar_E', 0, 0), ('digback2_E', 0, 0), ('digbody_E', 0, 0), ('digfore2_E', 0, 0), ('dighead_E', 0, 0)]
-HALFWAY = eat(('halfcollar_E', 0, 0), ('head_E', 0, 5))
-LOOK, LOOK2 = eat(('head_E', 0, 2)), eat(('head_E', 0, 1))         # he stops, and looks up
-
-GROWL2 = [('growldog_E', 0, 0, (31, 37)), ('growldog_E', 0, 1, (12, 29)), ('growlgap_E', 0, 0), ('hackles2_E', 0, 1), ('growlhead_E', 0, 1)]
+HALFWAY = eat(('halfcollar_E', 0, 0), ('head_E', 0, 5), wag='tail_E')
+LOOK, LOOK2 = eat(('head_E', 0, 2), wag='tailmid_E'), eat(('head_E', 0, 1))         # he stops, and looks up
 
 
-def nod(parts, d=1, dx=0):
-    return [((p[0], p[1] + dx, p[2] + d) if p[0].startswith('head') else p) for p in parts]
+def dig(i):
+    """rump up, nose down in the hole: one forepaw out and the other raked back, and the soil goes out behind him"""
+    a = i % 2
+    return [('pile%d_E' % (1 + (i > 2)), 0, 0), ('hole_E', 0, 0), ('digfar_E', 0, 0), ('digback%d_E' % (a + 1), 0, 0), ('digbody_E', 0, 0), ('digfore%d_E' % (a + 1), 0, 0), ('dighead_E', 0, 0), ('clods%d_E' % (2 - a), 0, 0)]
 
 
-def on(legs, f, dy=0, dx=0, tail='tail_N'):
-    """from the front and from behind: the body over one of the drawn sets of legs, the tail to one side"""
-    L = [('body_' + f, 0, 0, (32, 32)), ('body_' + f, 0, dy, (22, 32)), ((legs, 0, 0) if legs else ('body_' + f, 0, 0, (33, 37)))]
-    return L + ([(tail, dx, dy)] if f == 'N' else []) + [('head_' + f, 0, dy)]
-
-
-
-def leaf(parts, f):
+def leaf(parts):
     """a long green corn leaf in his mouth: heads of their own, the jaw open round it. From behind only its two ends show"""
     out = []
     for p in parts:
-        out += [p] if p[0] != 'head_' + f else [('leafends_N',) + p[1:], p] if f == 'N' else [('leafhead_' + f,) + p[1:]]
+        out += [('leafends_N',) + p[1:], p] if p[0] == 'head_N' else [('leafhead' + p[0][4:],) + p[1:]] if p[0] in ('bare_E', 'face_S') else [] if p[0] == 'ear_E' else [p]
     return out
 
 
-# braced, his weight back and his tail down: he won't go on. From behind it is only the tail
-WARY = [('far_E', 1, 0, (29, 30)), ('warytail_E', 0, 0), ('warybody_E', 0, 0), ('head_E', 1, 5)]
-WARY_N = [(('warytail_N', 0, 0) if p[0] == 'tail_N' else p) for p in on(None, 'N')]
-# growling and going backward, a foot at a time
-BACK_E = [('growldog_E', 0, 0, (12, 29)), ('backlegs_E', 0, 0), ('hackles_E', 0, 0), ('growlhead_E', -1, 0)]
+# braced, his forelegs out in front of him, his weight back and his tail down: he won't go on. From behind it is only the tail
+def wary(h=0):
+    return [('waryfar_E', 0, 0), ('warytail_E', 1, 0), ('warybody_E', 0, 0), ('bare_E', 0, 5 + h), ('earback_E', 0, 5 + h)]
+
+
+def growl_N(h, legs=()):
+    return [('growlhead2_N', 0, h)] + list(legs) + [('growlrump_N', 0, 0, (13, 30)) if legs else ('growlrump_N', 0, 0), ('stiff_N', 0, 0)]
+
+
+GROWL = [('growllow_E', 0, 0), ('spikes_E', 0, 0), ('growlheadlow_E', 0, 3)]
+GROWL2 = [('growllow_E', 0, 0, (30, 37)), ('growllow_E', 0, 1, (12, 29)), ('spikes_E', 0, 1), ('growlheadlow_E', 0, 4)]
+
+
+def back_E(i):
+    """growling and going backward, a foot at a time: the walk's legs the other way round, 2 px a frame"""
+    return pace_E(-i % 8, [('growllow_E', 0, 0, (12, 28)), ('gbelly_E', 0, 0)]) + [('gtag_E', 0, 0), ('spikes_E', 0, 0), ('growlheadlow_E', 0, 3)]
+
 
 TUCK = {
-    'stand': {'S': [(on(None, 'S'), 900), (nod(on(None, 'S'), -1), 900)], 'E': [(STAND_E, 900), (nod(STAND_E, -1), 900)], 'N': [(on(None, 'N'), 900), (nod(on(None, 'N'), -1), 900)]},
-    'tail': {'E': [(STAND_E, 160), (tail('tailmid_E'), 130), (tail('tailup_E'), 160), (tail('tailmid_E'), 130)],
-             'N': [(on(None, 'N'), 150), (on(None, 'N', tail='tailmid_N'), 110), (on(None, 'N', tail='tailleft_N'), 150), (on(None, 'N', tail='tailmid_N'), 110)]},
-    'walk': {'E': [(tuck_side(i, i - 2, i - 4, i - 6, PACE, 0, 0 if i % 4 in (1, 2) else -1, 1 if i % 4 > 1 else 0), 120) for i in range(8)],
-             'S': [(on(None, 'S'), 150), (on('legs_S_L', 'S', -1), 150), (on(None, 'S'), 150), (on('legs_S_R', 'S', -1), 150)],
-             'N': [(on(None, 'N', 0, -1), 150), (on('legs_N_L', 'N', -1, 0), 150), (on(None, 'N', 0, 1), 150), (on('legs_N_R', 'N', -1, 0), 150)]},
-    'trot': {'E': [(tuck_side(i + 3, i, i, i + 3, JOG, BOUNCE[i % 3], (-1, 0, 0)[i % 3], (-1, -1, 1)[i % 3]), 90) for i in range(6)]},
-    'sit': {'E': [(STAND_E, 160), ([('farfore_E', 0, 0), ('tail_E', 1, 6), ('crouch_E', 0, 0), ('fore_E', 0, 0), ('head_E', -1, 0)], 160), (SIT_E, 1200), (nod(SIT_E), 1200)],
-            'S': [(on(None, 'S'), 160), (SIT_S, 1200), ([('sitneck_S', 0, 0)] + nod(SIT_S, -1), 1200)]},
+    'stand': {'S': [(tuck_S(), 900), (tuck_S(-1), 900)], 'E': [(tuck_E(), 900), (tuck_E(h=-1), 900)], 'N': [(tuck_N(), 900), (tuck_N(h=-1), 900)]},
+    'tail': {'E': [(tuck_E(t), ms) for t, ms in (('tail_E', 160), ('tailmid_E', 130), ('tailup_E', 160), ('tailmid_E', 130))],
+             'N': [(tuck_N(t), ms) for t, ms in (('tail_N', 150), ('tailmid_N', 110), ('tailleft_N', 150), ('tailmid_N', 110))]},
+    'walk': {'E': [(walk_E(i), 120) for i in range(8)], 'S': [(walk_S(i), 120) for i in range(8)], 'N': [(walk_N(i), 120) for i in range(8)]},
+    'trot': {'E': [(trot_E(i), 90) for i in range(6)]},
+    'sit': {'E': [(tuck_E(), 160), ([('farfore_E', 0, 0), ('tail_E', 1, 6), ('crouch_E', 0, 0), ('fore_E', 0, 0), ('head_E', -1, 0)], 160), (SIT_E, 1200), (nod(SIT_E), 1200)],
+            'S': [(tuck_S(), 160), (SIT_S, 1200), ([('sitneck_S', 0, 0)] + nod(SIT_S, -1), 1200)]},
     'lie': {'E': [(SIT_E, 240), (CROUCH_E, 180), (UP_E, 240), (LIE, 1600), (BREATH_E + LIE[1:], 1500)],
-            'S': [(SIT_S, 240), (CROUCH_S, 180), ([('lie_S', 0, 0), ('forelie_S', 0, 0), ('head_S', -6, 6)], 240), (LIE_S, 1600), (BREATH_S, 1500)]},
+            'S': [(SIT_S, 240), (CROUCH_S, 180), ([('lie_S', 0, 0), ('forelie_S', 0, 0), ('faceup_S', -6, 2)], 240), (LIE_S, 1600), (BREATH_S, 1500)]},
     'eat': {'E': [(EAT, 220), (EAT2, 180), (EAT, 220), (EAT2, 180), (HALFWAY, 150), (LOOK, 700), (LOOK2, 260), (HALFWAY, 150)]},
     'lean': {'E': [(SIT_S, 220), (SIT_S[:-1] + [('headlean_S', -4, -2)], 220), (LEAN, 1800), (LEAN[:1] + nod(LEAN[1:], -1), 1500)],
              'W': [(SIT_S, 220), (SIT_S[:-1] + [('headleanW_S', 4, -2)], 220), (LEAN_W, 1800), (LEAN_W[:1] + nod(LEAN_W[1:], -1), 1500)]},
     'bowl': {'E': [([('bowl_back', 0, 0), ('bowl_front', 0, 0)], 1000)]}, 'empty': {'E': [([('bowl_empty', 0, 0), ('bowl_front', 0, 0)], 1000)]},
     'watch': {'E': [(UP_E + [('awake_E', 0, 6)], 1600), (BREATH_E + UP_E[1:] + [('awake_E', 0, 6)], 1500)],
               'S': [(awake(LIE_S), 1600), (awake(BREATH_S), 1500)]},
-    'leaf': {f: [(leaf(on(None, f) if f != 'E' else STAND_E, f), 900), (leaf(nod(on(None, f) if f != 'E' else STAND_E, -1), f), 900)] for f in 'SEN'},
-    'wary': {'E': [(WARY, 1100), (nod(WARY, -1), 900)], 'N': [(WARY_N, 1100), (nod(WARY_N, -1), 900)]},
-    'back': {'E': [(K.TUCK_POSES['growl', 'E'], 260), (BACK_E, 260)],
-             'N': [([('growlhead_N', 0, dy), ('growlbody_N', 0, 0, (22, 32)), (legs, 0, 0), ('growltail_N', 0, 0)], 260) for dy, legs in ((0, 'backfeet1_N'), (1, 'backfeet2_N'))]},
+    'leaf': {'S': [(leaf(tuck_S(h)), 900) for h in (0, -1)], 'E': [(leaf(tuck_E(h=h)), 900) for h in (0, -1)], 'N': [(leaf(tuck_N(h=h)), 900) for h in (0, -1)]},
+    'wary': {'E': [(wary(), 1100), (wary(-1), 900)], 'N': [(tuck_N('warytail_N', 1), 1100), (tuck_N('warytail_N'), 900)]},
+    'back': {'E': [(back_E(i), 120) for i in range(8)], 'N': [(growl_N((0, 0, 1, 1)[i % 4], legs_N(-i % 8)), 120) for i in range(8)]},
     'thump': {'E': [(LIE + [('lietail_E', 0, 0)], 460), (LIE + [('lietail2_E', 0, 0)], 300)]},      # flat, chin on his paws, the tail on the boards
-    'dig': {'E': [(DIG, 120), (DIG2, 120), (DIG, 120), (DIG2, 120), (DIG, 120), (DIG2, 120), (DIG, 700)]},      # and stops, to listen
-    'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 200), (GROWL2, 140)],      # the shoulders sink, the head comes on, the hackles rise
-              'S': [(K.TUCK_POSES['growl', 'S'], 200), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 140)],
-              'N': [([('growlhead_N', 0, dy), ('growlbody_N', 0, 0), ('growltail_N', 0, 0)], ms) for dy, ms in ((0, 200), (1, 140))]},
+    'dig': {'E': [(dig(i), 700 if i == 6 else 120) for i in range(7)]},      # and stops, to listen
+    'growl': {'E': [(GROWL, 200), (GROWL2, 140)],      # the shoulders sink, the head comes on, the hackles rise
+              'S': [([('growlbody_S', 0, 0), ('growl_S', 0, dy)], ms) for dy, ms in ((2, 200), (3, 140))],
+              'N': [(growl_N(dy), ms) for dy, ms in ((0, 200), (1, 140))]},
 }
-TUCK['leafwalk'] = {f: [(leaf(p, f), ms) for p, ms in TUCK['walk'][f]] for f in 'SEN'}      # his walk, with the leaf
+TUCK['leafwalk'] = {f: [(leaf(p), ms) for p, ms in TUCK['walk'][f]] for f in 'SEN'}      # his walk, with the leaf
+
+
+def seal(c, edge=G.TUCK_EDGE, right=30, low=28):
+    """fur that meets the outside where two parts end gets its outline there: lit from above and from the left, else (and right of or below these) in the shade"""
+    n = 0
+    for _, x, y, _ in C.lint(c, edge_ok=edge):
+        up, left = y == 0 or c[y - 1, x] == '.', x == 0 or c[y, x - 1] == '.'
+        c[y, x] = 'q' if (up and x < right or left) and y < low else 'o'
+        n += 1
+    return c, n
+
+
 # ================================================================================================ the hens
 # they hold their heads still and step up to them. 'caught': stopped mid-step, one foot up, the neck stretched, her face to you; she has no back view
 # of it, and going away she's caught side on. The script's hens move only when you aren't looking, and this is what you find when you do
@@ -511,8 +571,42 @@ SHEEP = {
     'lie': {'E': [(sheeplie(), 1700), (sheeplie('chew'), 250), (sheeplie(), 250), (sheeplie('chew'), 250)]},
     'lielook': {'E': [(sheeplie('face'), 3000), (sheeplie('faceflick'), 140)]},
 }
+# ================================================================================================ Ezra's horse
+# the cow's four beats on longer legs: heel first, the knee brought up and the hoof folded back under it. Her head goes down as a forefoot takes her weight
+HORSEFAR = {'q': 'o', 'L': 'B', 'A': 'C', 'B': 'C', 'W': 'v', 'w': 'x', 'v': 'x', 'h': 'H'}
+
+
+def horseleg(kind, ph, far=False):
+    ph %= 8
+    dx, dy, op = ({'hind': 3, 'fore': -1}[kind], -2, {'swap': HORSEFAR}) if far else (0, 0, {})
+    if ph < 6:
+        return (kind, dx, dy, (46, 66), dict(op, swing=(48, 61, 5 - 2 * ph)))
+    if ph == 6:
+        return (kind + 'up', dx, dy + (1 if far else 0), op)
+    return (kind + 'reach', dx, dy, op)
+
+
+def horsewalk(i):
+    b = int(i % 4 in (1, 2))
+    return [horseleg('hind', i - 4, True), horseleg('fore', i - 6, True), ('tail', 0, 1 - b, {'swing': (30, 50, (0, 1, 1, 0, 0, -1, -1, 0)[i])}), ('body', 0, 1 - b), horseleg('hind', i), horseleg('fore', i - 2),
+            ('head', 0, 1 + (0, 1, 1, 0)[i % 4] - b)]
+
+
+def horse(head='head', tail=0, dx=0, dy=0):
+    """tail: how far its end swings out behind her"""
+    return [('hind', 5, -2, (48, 66), {'swap': HORSEFAR}), ('fore', -5, -2, (48, 66), {'swap': HORSEFAR}), ('tail', 0, 1, {'swing': (28, 50, -tail)} if tail else {}), ('body', 0, 1),
+            ('hind', 0, 0, (47, 66)), ('fore', 0, 0, (47, 66))] + ([('neck', 0, 1)] if head[:4] == 'face' else []) + [(head, dx, 1 + dy)]
+
+
+HORSE = {
+    'stand': {'E': [(horse(), 1900), (horse('headback'), 130), (horse(), 900), (horse(tail=2), 100), (horse(tail=5), 170), (horse(tail=2), 100), (horse(), 1300), (horse(dy=1), 700)]},
+    'look': {'E': [(horse('face'), 2600), (horse('faceflick'), 140), (horse('face'), 900), (horse('faceflick', 3), 140)]},      # round at you, as if she had an opinion
+    'graze': {'E': [(horse('graze'), 520), (horse('graze', dx=-1), 120), (horse('graze', dx=-2, dy=-1), 190), (horse('graze', dx=-1, dy=-1), 140)]},
+    'uneasy': {'E': [(horse('headback', dy=-1), 620), (horse('headback', 3, dy=-1), 90), (horse('headback', 6, dy=-1), 150), (horse('headback', 3), 90), (horse('headback'), 420), (horse(dy=-1), 360)]},      # she won't go on: ears back, her head up, her tail lashing
+    'walk': {'E': [(horsewalk(i), 140) for i in range(8)]},
+}
 CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}, 'hen': {k: ''.join(v) for k, v in HEN.items()},
-         'cow': {k: ''.join(v) for k, v in COW.items()}, 'goat': {k: ''.join(v) for k, v in GOAT.items()}, 'sheep': {k: ''.join(v) for k, v in SHEEP.items()}}
+         'cow': {k: ''.join(v) for k, v in COW.items()}, 'goat': {k: ''.join(v) for k, v in GOAT.items()}, 'sheep': {k: ''.join(v) for k, v in SHEEP.items()}, 'horse': {k: ''.join(v) for k, v in HORSE.items()}}
 # ================================================================================================ the game's pictures
 def on_post(body, head):
     """a body on the post with another head"""
@@ -624,14 +718,14 @@ def pictures():
                         for x in (range(48),) if f == 'E' else (range(24 - 6), range(24 - 6, 48)):
                             e = [(v[1], v[0]) for v in np.argwhere((c[:, ::-1] if turn else c) == 'w') if v[1] in x]
                             T['tag'][-1][-1] += [int(np.mean([v[0] for v in e]) + .5), e[0][1]]
-                T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip in ('walk', 'leafwalk') else [])
+                T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip in ('walk', 'leafwalk', 'back') else [])
                 r += 1
         if not T['tuck'][clip]['row']:
             del T['tuck'][clip]
     P['tuck'] = sheet(cells, 48, 40, 8, r)
     P['tuck_night'] = sheet(dark, 48, 40, 8, r)
     # the hens, the cow, the goat and the sheep: the same rows once for each coat, one block under another. W is E turned round
-    for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS), ('goat', GOAT, G.GOAT_COATS), ('sheep', SHEEP, G.SHEEP_COATS)):
+    for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS), ('goat', GOAT, G.GOAT_COATS), ('sheep', SHEEP, G.SHEEP_COATS), ('horse', HORSE, G.HORSE_COATS)):
         if who in HOLD:
             continue
         cells, T[who], r = {}, {'coats': list(coats), 'px': TRACK[who, 'walk', 'E'][0], 'clip': {}}, 0
@@ -689,7 +783,7 @@ LOOPS = ('walk', 'trot', 'leafwalk', 'fly', 'tail', 'growl', 'back')      # play
 # px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
 TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
          ('hollow', 'walk', 'N'): (3, 4, 3, 2) * 2, ('tuck', 'walk', 'E'): (2,) * 8, ('tuck', 'trot', 'E'): (6,) * 6,
-         ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4, ('cow', 'walk', 'E'): (2,) * 8, ('goat', 'walk', 'E'): (2,) * 8, ('sheep', 'walk', 'E'): (2,) * 8}
+         ('tuck', 'walk', 'S'): (2,) * 8, ('tuck', 'walk', 'N'): (2,) * 8, ('tuck', 'back', 'E'): (2,) * 8, ('tuck', 'back', 'N'): (2,) * 8, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4, ('cow', 'walk', 'E'): (2,) * 8, ('goat', 'walk', 'E'): (2,) * 8, ('sheep', 'walk', 'E'): (2,) * 8, ('horse', 'walk', 'E'): (2,) * 8}
 TRACK.update({('tuck', 'leafwalk', f): TRACK['tuck', 'walk', f] for f in 'ESN'})
 
 
@@ -704,7 +798,7 @@ def sole(who, parts, axis, side=1):
     if axis == 'y':
         return ys.max()
     row = xs[ys == ys.max()]
-    return row.min() if side > 0 else row.max()
+    return row.min() if side > 0 and axis != 'toe' else row.max()
 
 
 def check():
@@ -726,11 +820,11 @@ def check():
                     if miss:
                         fail(who, clip, f, i, 'letters with no colour', miss)
                         continue
-                    e = C.lint(c, edge_ok={'hen': G.HEN_EDGE, 'cow': G.COW_EDGE, 'goat': G.GOAT_EDGE, 'sheep': G.SHEEP_EDGE}.get(who, {'o'}))
+                    e = C.lint(c, edge_ok={'tuck': G.TUCK_EDGE | ({'I', 'G'} if clip in ('bowl', 'empty') else set()), 'hen': G.HEN_EDGE, 'cow': G.COW_EDGE, 'goat': G.GOAT_EDGE, 'sheep': G.SHEEP_EDGE, 'horse': G.HORSE_EDGE}.get(who, {'o'}))
                     if e:
                         fail(who, clip, f, i, 'fill open to the outside:', [(int(x), int(y), str(ch)) for _, x, y, ch in e][:8])
                     ln = K.lone(c, K.GLINT[who])
-                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03, 'cow': .02, 'goat': .03, 'sheep': .03}[who] * (c != '.').sum():
+                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03, 'cow': .02, 'goat': .03, 'sheep': .03, 'horse': .02}[who] * (c != '.').sum():
                         fail(who, clip, f, i, len(ln), 'lone pixels')
                     ys, xs = np.nonzero(c != '.')
                     if clip == 'walk' and who == 'hollow' and not (xs.min() > 0 and xs.max() < w - 1):
@@ -747,8 +841,11 @@ def check():
     # the planted feet: from each phase on the ground to the next, the foot goes back by just the ground covered
     legs = [('hollow', 'walk', f, lambda p, f=f: side_leg(p, f, False), 'x', 4, 1 if f == 'E' else -1) for f in 'EW']
     legs += [('hollow', 'walk', 'S', lambda p: [front_leg(p, True)], 'y', 5, 1), ('hollow', 'walk', 'N', lambda p: [back_leg(p, True)], 'y', 5, -1)]
-    legs += [('tuck', 'walk', 'E', lambda p, n=n_: [paw(n, PACE, p)], 'x', 5, 1) for n_ in ('fore_E', 'hind_E', 'farfore_E', 'farhind_E')]
-    legs += [('tuck', 'trot', 'E', lambda p, n=n_: [paw(n, JOG, p)], 'x', 3, 1) for n_ in ('fore_E', 'hind_E', 'farfore_E', 'farhind_E')]
+    legs += [('tuck', 'walk', 'E', lambda p, n=n_: [('pace%s%d' % (n, p), 0, 0)], 'x', 5, 1) for n_ in 'HFhf']
+    legs += [('tuck', 'trot', 'E', lambda p, n=n_: [('trot%s%d' % (n, p), 0, 0)], 'toe', 3, 1) for n_ in 'HFhf']      # on the last beat only the toes are down
+    legs += [('tuck', 'walk', 'S', lambda p, n=n_: [near_leg('fore%s_S' % n, '', BEAT_S, p)], 'y', 4, 1) for n_ in 'LR']
+    legs += [('tuck', 'walk', 'N', lambda p, n=n_: [('hind%s_N' % n, 0, BEAT_N[p][0])], 'y', 4, -1) for n_ in 'LR']
+    legs += [('horse', 'walk', 'E', lambda p, n=n_, far=far_: [horseleg(n, p, far)], 'x', 6, 1) for n_ in ('hind', 'fore') for far_ in (False, True)]
     for who, clip, f, leg, axis, k, sign in legs:
         at = [sole(who, leg(p), axis, sign) for p in range(k)]
         slip = [abs(sign * (at[p] - at[p + 1]) - TRACK[who, clip, f][p]) for p in range(k - 1)]
