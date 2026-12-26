@@ -125,5 +125,7 @@
  "portraits/lyle*": "Dr Ashby's portrait, round four: the coordinator has passed it for the game, no critic has seen it yet",
  "portraits/pip*": "Everett's portrait, round four: the coordinator has passed it for the game, no critic has seen it yet",
  "portraits/nell*": "Nell's new portrait, round seven, her hand at the belt redrawn: no critic has seen this one yet",
- "portraits/iris*": "Iris's new portrait, round five, with an eye of her own: no critic has seen this one yet"
+ "portraits/iris*": "Iris's new portrait, round five, with an eye of her own: no critic has seen this one yet",
+ "ch8/*": "Sheriff Dunn's car: the wreckers' yard wagon, washed and painted (tools/v3/dunncar_standin.py), until it's drawn by hand",
+ "train/*": "the No. 9's men and Bellweather, each one of the town's sheets washed in one colour, and the thing in the greatcoat: tools/v3/train_standins.py, until docs/PEOPLE_LOOKS.md is drawn (the women have their own sheets in people/)"
 }

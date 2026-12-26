@@ -110,6 +110,7 @@
   {"do": "use", "at": ["marrow_halt", "view"], "h": [16.5, 25.9], "hold": 24.6, "label": "Sit on the bench", "fade": 1, "g": "Wait. There’s a bench, and Dunn’s got a flask.", "tell": ["Every lamp in the valley’s lit, five miles down. He says whose each one is. He gets them all right.", "The far lamp goes low, and comes up. Low, and up."], "fx": {"hour": 24.6}},
   {"do": "use", "at": ["marrow_halt", "line", -2, 5.2], "n": 2, "h": [16.5, 25.9], "hold": 25, "label": ["Trim it", "Wait till it’s steady"], "sfx": "plant", "g": "The sixth lamp’s dipping. Trim it, before it goes.", "tell": ["In the trees behind it there’s a soft yellow glow. It isn’t a lamp. It comes no nearer than the light does."], "fx": {"hour": 25}},
   {"do": "use", "at": ["marrow_halt", "view"], "h": [16.5, 25.9], "hold": 25.2, "label": "Sit down again", "g": "Go and sit down again. That’s all there is to do.", "tell": ["You put down two bags. Dunn put down one. There are four.", "It’s the case out of your own hall. Your shirts, folded very square. Your other boots, clean. One ear of corn, wrapped in newspaper.", "There’s a sign over the bench. Luggage left on the bench will be sent on."], "fx": {"odd": "four8", "flag": ["case8"], "hour": 25.3}},
+  {"do": "use", "at": [["marrow_halt", "line", -2, 5.2], ["marrow_halt", "platform", 3, 2.6]], "n": 2, "h": [16.5, 25.92], "hold": 25.4, "label": "Trim it", "sfx": "plant", "g": "The fifth one’s dipping, and the sixth. The sixth first."},
   {"do": "use", "at": ["marrow_halt", "box"], "n": 2, "h": [16.5, 25.95], "hold": 25.5, "label": ["Press it, once. I heard", "Pull the lever"], "sfx": "bell", "g": "Two beats, on a small brass bell, in the signal box. Answer it, and pull the lever.", "tell": ["Bang. Outside, the arm goes over, and the red light’s on the rails.", "You’re on the stairs when it rings two again. Before you’ve got your hand out, it answers itself. One beat. I heard.", "There’s nobody in the box. There’s straw on the button."], "fx": {"hour": 25.6}},
   {"do": "use", "at": ["marrow_halt", "line", -2, 5.2], "n": 2, "h": [16.5, 25.98], "hold": 25.7, "label": ["The sixth lamp first", "Now up the ladder"], "sfx": "plant", "g": "The red one’s dipping. The sixth lamp first. Then the ladder.", "tell": ["From the top you can see over the trees. It’s standing on the edge, with its back to you, looking down at your farm.", "Your window’s lit. It’s got its hand up, flat, the way you’d shade your eyes."], "fx": {"mark": "wait8", "hour": 25.75}}]},
 
@@ -126,7 +127,7 @@
  {"who": "hollis", "at": ["marrow_halt", "box", 1.2, 0.8], "dir": "W", "if": {"step": ["ch8_lever", 1, 2], "h": [6, 19]}},
  {"who": "agnes", "at": ["agnes_house", "step"], "dir": "S", "hold": "bowl", "if": {"step": ["ch8_gift_ribbon", 1], "h": [8, 17.5]}},
  {"who": "wes", "at": ["sheriff", "step", 1.4, 0.4], "dir": "S", "hold": "bag", "if": {"step": ["ch8_wes", 0], "h": [14.8, 17]}},
- {"who": "dunn", "at": ["marrow_halt", "view", 1.4, 0], "dir": "S", "lamp": 1, "if": {"any": [{"step": ["ch8_the_wait", 1, 7]}, {"step": ["ch8_train", 0, 1]}], "h": [16.5, 26]}}
+ {"who": "dunn", "at": ["marrow_halt", "view", -0.9, 0.2], "dir": "S", "lamp": 1, "if": {"any": [{"step": ["ch8_the_wait", 1, 8]}, {"step": ["ch8_train", 0, 1]}], "h": [16.5, 26]}}
 ],
 "props": [
  {"spr": "sacks", "at": ["farmhouse", "step", 1.2, 0.1], "if": {"step": ["ch8_things", 0]}}
@@ -136,7 +137,7 @@
  {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
  {"at": ["marrow_halt", "platform", -1.2, -1.6], "label": "Read the board", "if": {"done": "ch8_four_times"}, "say": "MARROW HALT. The paint’s fresh. Nobody in town’s ever painted it."},
  {"at": ["marrow_halt", "door", 2.2, 0.8], "label": "Look at the ticket window", "if": {"done": "ch8_four_times"}, "say": "The same as Greyfield’s, screw for screw. Behind the shutter there’s a rack of tickets, and every one says THROUGH."},
- {"at": ["marrow_halt", "view", -1.6, 0.2], "label": "Look at the bench", "if": {"done": "ch8_four_times", "not": {"step": ["ch8_the_wait", 1, 7]}}, "say": "On the arm, cut small, with a good knife: E.H. And a very small arrow, pointing along the platform, away from the ring."},
+ {"at": ["marrow_halt", "view", -1.6, 0.2], "label": "Look at the bench", "if": {"done": "ch8_four_times", "not": {"step": ["ch8_the_wait", 1, 8]}}, "say": "On the arm, cut small, with a good knife: E.H. And a very small arrow, pointing along the platform, away from the ring."},
  {"at": ["marrow_halt", "line"], "label": "Put your hand on the rail", "if": {"done": "ch8_four_times", "h": [6, 18.6]}, "say": "They’re bright. Not a speck of rust. It’s warm."},
  {"at": ["marrow_halt", "view", 0.4, 1.8], "label": "Look at the view", "if": {"done": "ch8_four_times", "h": [6, 20]}, "say": "Your farm, five miles down. Your hill. If you look at it for long enough you’ll feel like waving."},
  {"at": ["church", "step", 1.6, 0.6], "label": "Look at the window", "if": {"flag": "pane"}, "say": "There’s a plain patch in it now, where the red was. The saint’s holding up a bit of daylight."}
@@ -154,7 +155,7 @@
 "beats": [
  {"if": {"done": "ch8_the_halt", "not": {"done": "ch8_every_evening"}, "h": [6, 8], "near": [["farmhouse", "step"], 2.5]}, "say": ["Your boots are on the step, side by side. They’ve been cleaned. They’re pointing at the gate."]},
  {"if": {"done": ["ch8_lever", "ch8_red_glass"], "h": [6, 9], "near": [["farm_lane", "gate"], 3]}, "say": ["Your coat’s on the fence. The torn pocket’s been mended, with very small stitches, in straw-colored thread."]},
- {"if": {"done": "ch8_the_halt", "h": [25.4, 26], "out": true}, "say": ["Up on the rim, the train goes by, with all its windows lit. At the Halt there’s one small yellow light, not moving. It’s the wrong yellow."]},
+ {"if": {"done": "ch8_the_halt", "not": {"past": ["ch8_the_wait", 1]}, "h": [25.4, 26], "out": true}, "say": ["Up on the rim, the train goes by, with all its windows lit. At the Halt there’s one small yellow light, not moving. It’s the wrong yellow."]},
  {"if": {"done": "ch8_the_halt", "h": [9, 16], "near": [["marrow_halt", "platform"], 4]}, "say": ["There’s a penny on the far rail, as flat as paper. Wes put it on the near one."], "fx": {"odd": "penny8"}},
  {"if": {"done": "ch8_every_evening", "h": [15, 18], "near": [["square", "view"], 10]}, "say": ["Nobody says goodbye. Four people have asked if you’ve got a scarf."]}
 ],
