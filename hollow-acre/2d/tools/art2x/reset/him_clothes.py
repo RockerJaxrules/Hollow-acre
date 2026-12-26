@@ -102,6 +102,9 @@ def check():
                 if i in OWN:
                     continue
                 m = who == i
+                if not m.any():      # wholly under another item (nothing to measure): say so, a median of nothing would pass unseen
+                    print('note  hidden', f, i, 'in', '+'.join(look))
+                    continue
                 gap = abs(np.median(n[m]) - np.median(n[skin]))
                 if gap < 0.08:
                     print('FAULT night', f, i, '%.3f from his skin' % gap)
