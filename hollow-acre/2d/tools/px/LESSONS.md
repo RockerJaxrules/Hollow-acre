@@ -8032,6 +8032,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and the fist is closed round nothing: the thing goes over the person, the hand alone over the thing.
 - [P3 town's men, poses] What hangs, hangs plumb below the fist, a few px of wire over the knuckles. For that the raised forearm leans out 5 or 6 px, or the lantern hides it.
 - [P3 town's men, poses] An arm turned to the other side: mirror it, and keep the light only inside each stretch of sleeve or skin. Kept along the whole row, the skin ends up at the elbow.
+- [P3 the men drawn again, verdict: two blind critics] **An arm is three parts and two bends.** Shoulder, elbow and wrist each show in every step; a straight sleeve with a
+  fist under it is a rod with a ball on it, whatever the shading. The far hand never comes into sight without its forearm.
+- [P3 the men drawn again, measured] **A walk side on needs a passing pose**: at steps 3 and 7 the swinging foot goes by the standing ankle, 2 px off the ground, the knee ahead of it.
+  Without it the walk is a hop. Sixteen of seventeen men lacked it until a test measured their feet.
+- [P3 the men drawn again, measured] The planted foot goes back by the same px every frame, heel and toe both. The heel lands on its edge (the sole 1 px shorter there) and the
+  toe leaves by its tip; a sole that grows or shrinks by more than that is a slide.
+- [P3 the men drawn again, measured] The rule that closes open outlines fills a shortened sole in again. Shorten the row above it too.
+- [P3 the men drawn again, measured] **What glows at night is read off the sheet, not typed by hand**: the eye's place in every frame, and the check refuses a row that isn't the drawing's.
+  Typed once and never moved, the red eyes sat a row high on three men and stayed behind while the head nodded.
+- [P3 the men drawn again, tooling] A judge's key is computed from the picture that was built, never typed: ours was wrong once.
+- [P3 the men drawn again, tooling] Count the px of every typed row before the first look: a row one px short shifts everything right of it and looks like a drawing fault.
 - [P1 B4 can facing S and N, concepts r2 critic: SC2 6 and ready, SD 5; NC2 4.5 not ready, ND 4] **The staging that kept
   the whole can against the ground won in both facings; the deeper tip and the half-hidden can lost**: SC2 (about 50
   degrees, the kink kept) beat SD (70 degrees, tank and spout one bar), and NC2 (the whole can at her right) beat ND (the
