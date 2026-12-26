@@ -116,10 +116,14 @@ class Fig:
         self.inks = []
         self.flat = []                                       # the same shapes for the sketch
         self.at = (0.0, 0.0)                                 # where what is typed next is moved to (a head set lower on its neck)
+        self.sq = None
         self.open = np.zeros((CH, CW), bool)                 # here one form runs into the next: no line between them
 
     def _o(self, pts):
         dx, dy = self.at
+        if self.sq:                                          # a hat set lower: everything typed is drawn together toward one row
+            y0, s = self.sq
+            return [(x + dx, y0 + (y - y0) * s + dy) for x, y in pts]
         return [(x + dx, y + dy) for x, y in pts]
 
     # ---- masks
@@ -242,6 +246,23 @@ class Fig:
         m = self.where(on) & (self.cover([spline(self._o(poly))], soft) >= 0.5)
         self.mat[m] = self.mats.index(mat)
 
+    def weft(self, on, line, pitch=9.0, w=1.6, d=0.9, dye=None, across=True):
+        """a woven check that turns with the cloth: stripes along a typed line (an arm's, a chest's) and across it.
+        dye: the material the crossings take (a second colour of the same weave)"""
+        P = curve(self._o(line))
+        dist, t, sd = along(P, self.X, self.Y)
+        L_ = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:]))
+        a, b = (dist * sd + 60 * pitch) % pitch < w, (t * L_) % pitch < w
+        # past its ends the line runs on straight
+        (x0, y0), (x1, y1) = P[-2], P[-1]
+        l = math.hypot(x1 - x0, y1 - y0) or 1
+        s = (self.X - x1) * (x1 - x0) / l + (self.Y - y1) * (y1 - y0) / l
+        b = np.where(s > 0, (L_ + s) % pitch < w, b)
+        ok = self.where(on)
+        self.val -= np.where(ok, d * (a.astype(float) + (b if across else 0)), 0)
+        if dye:
+            self.mat[ok & a & b] = self.mats.index(dye)
+
     def ink(self, pts, cols=LINE, on=None, straight=False):
         """a typed line, one pixel wide, no doubled corner. cols: one colour, or several spread along it"""
         pts = self._o(pts)
@@ -292,7 +313,12 @@ class Fig:
         chk = ((self.X + self.Y).astype(int) % 2) - 0.5
         n = np.array([len(self.ramps[m]) for m in self.mats])[self.mat]
         di = np.array([self.dith.get(m, 0.0) for m in self.mats])[self.mat]
-        st = np.clip(np.floor(self.val + 0.5 + di * chk), 0, n - 1).astype(int)
+        st = np.clip(np.floor(self.val + 0.5), 0, n - 1).astype(int)
+        edge = np.zeros(st.shape, bool)                      # wool: a checker only where two tones meet, one pixel to each side
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            edge |= (np.roll(st, (dy, dx), (0, 1)) != st) & (np.roll(self.own, (dy, dx), (0, 1)) == self.own)
+        di = np.where(edge, di, 0)
+        st = np.where(edge, np.clip(np.floor(self.val + 0.5 + di * chk), 0, n - 1).astype(int), st)
         for _ in range(2):                                   # no loose pixel where nothing is woven
             same = np.zeros(st.shape, int)
             nb = []
@@ -379,6 +405,25 @@ def arm_down(f, name, S, side, mat, r=(11, 10.6, 7.8), skin='skin', cuff=True, o
         f.form(name + '.cuff', tube([(hx + side * 0.6, 185), (hx, 193)], (r[2] + 0.8, r[2] + 0.5), cap=False), mat, group=name + 'c', cast=((0, 1, 1.0),), cast_on=name + '.hand', lower=lower)
 
 
+def cli(g):
+    """what every man's file can do: sketch <out> [refs], look <out> [k x0 y0 x1 y1 face wear], measures, judge <folder>, install"""
+    cmd, a = (sys.argv[1] if len(sys.argv) > 1 else 'measures'), sys.argv[2:]
+    build = g['build']
+    if cmd == 'measures':
+        print(g['MEASURES'])
+    elif cmd == 'sketch':
+        f = build()
+        row([f.sketch(2), up(f.render(), 2)] + [up(ref(p), 2) for p in a[1:]], 12).save(a[0])
+    elif cmd == 'look':
+        im = build(*a[6:]).render()
+        k, x0, y0, x1, y1 = [int(v) for v in a[1:6]] if len(a) > 5 else (4, 0, 0, 128, 200)
+        row([up(im[y0:y1, x0:x1], k), up(im, 1)]).save(a[0])
+    elif cmd == 'judge':
+        judge(a[0], build().render(), g['PID'], g['NAME'], g['SAYS'], BRIEF % (g['WHO'], g['NAME']), g['HEADBOX'])
+    elif cmd == 'install':
+        install(g['PID'], build)
+
+
 BRIEF = '''Portraits for the talk box of a 2D pixel-art farming game with a horror story. A portrait stands, unframed, on the talk box while the
 person speaks; one art pixel is 2 to 4 screen pixels. The game is dark at night and its people are drawn to be good to look at.
 
@@ -439,17 +484,59 @@ def six(build, **kw):
 
 
 def install(pid, build, mourning=True):
-    """spr/v3/portraits/<id>.png and _night, _mourning (768 x 200: neutral, warm, laughing, worried, afraid, cold)"""
+    """spr/v3/portraits/<id>.png and _night, _mourning, _mourning_night (768 x 200: neutral, warm, laughing, worried, afraid, cold)"""
     out = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'portraits')
     os.makedirs(out, exist_ok=True)
     day = six(build)
     done = {'': day, '_night': moon(day)}
     if mourning:
         done['_mourning'] = six(build, wear='mourning')
+        done['_mourning_night'] = moon(done['_mourning'])
     for k, a in done.items():
         assert a.shape == (CH, CW * 6, 4), a.shape
-        Image.fromarray(a).save(os.path.join(out, pid + k + '.png'), optimize=True)
+        p = os.path.join(out, pid + k + '.png')
+        Image.fromarray(a).save(p + '.tmp', format='PNG', optimize=True)      # whole or not at all
+        os.replace(p + '.tmp', p)
     print('installed', pid, sorted(done))
+
+
+def judge_set(out, men, who):
+    """several men in one critics' folder, from the installed sheets: piece_k<n> new, piece_x<n> today's; no names anywhere"""
+    import bust as B
+    os.makedirs(out, exist_ok=True)
+    src, dark = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'portraits'), '#10121e'
+    for i, pid in enumerate(men, 1):
+        sh = {k: np.array(Image.open(os.path.join(src, pid + k + '.png')).convert('RGBA')) for k in ('', '_night', '_mourning')}
+        a, n, m = [sh[k][:, :CW] for k in ('', '_night', '_mourning')]
+        old = B.today(pid, 'neutral')
+        for k in (1, 3):
+            row([up(a, k)]).save(os.path.join(out, 'piece_k%d_%dx.png' % (i, k)))
+            row([up(old, k)]).save(os.path.join(out, 'piece_x%d_%dx.png' % (i, k)))
+        row([on_ground(n, dark).resize((CW * 3, CH * 3), Image.NEAREST)], g=dark).save(os.path.join(out, 'piece_k%d_night_3x.png' % i))
+        row([up(m, 3)]).save(os.path.join(out, 'piece_k%d_black_3x.png' % i))
+        row([up(B.grey(a), 3)]).save(os.path.join(out, 'piece_k%d_grey_3x.png' % i))
+        row([up(sh[''][8:112, CW * j + 28:CW * j + 100], 3) for j in range(6)], 4).save(os.path.join(out, 'piece_k%d_faces_3x.png' % i))
+    row([up(np.array(Image.open(os.path.join(src, p + '.png')).convert('RGBA'))[:, :CW], 2) for p in men]).save(os.path.join(out, 'all_k_2x.png'))
+    open(os.path.join(out, 'brief.txt'), 'w').write((BRIEF_SET % '\n'.join('  %d: %s' % (i, w) for i, w in enumerate(who, 1))).strip() + '\n')
+    print('wrote', out, len(os.listdir(out)), 'files')
+
+
+BRIEF_SET = '''Portraits for the talk box of a 2D pixel-art farming game with a horror story. A portrait stands, unframed, on the talk box while the
+person speaks; one art pixel is 2 to 4 screen pixels. The game is dark at night and its people are drawn to be good to look at.
+
+The men, by number:
+%s
+
+In the folder, for each number: piece_k and piece_x, two portraits of the same man at 1x and 3x on the same ground; piece_k also at
+night, in grey, in the black clothes of a funeral, and its six faces (neutral, warm, laughing, worried, afraid, cold). all_k_2x: the
+men side by side. There may be other pieces of other people.
+
+Look cold, one piece at a time, first at 1x, then at 3x. For every piece: a score out of 10 for LOOK (would you like to meet him; is he a
+person) and one for CRAFT (drawing, light, cloth, hands, line). Then the three things that hurt each piece most, with x and y in
+the art's own pixels and what you would do there. Say of each face of the six whether it says what it should. Say BLOCKING for anything
+that must not ship: a deformed limb or face, a thing nobody holds, a face that is ugly by accident, clothing or skin that looks like wet
+leather, plastic or a sore. Last: which pieces would you put in the same game.
+'''
 
 
 def judge(out, a, pid, name, line, brief, head):
