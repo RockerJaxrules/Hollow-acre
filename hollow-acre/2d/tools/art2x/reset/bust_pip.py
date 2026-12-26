@@ -127,22 +127,14 @@ def book(f):
     f.fold('armF', [(88, 158), (95, 161), (104, 158)], w=4.6, d=1.5, lip=0.8, ends=(0.05, 0.6))
     f.fold('armF', [(88, 160), (92, 167), (99, 170)], w=4.6, d=1.4, lip=0.7, ends=(0.05, 0.6))
     f.form('cuffF', tube([(83, 169.4), (77.4, 167)], (5.8, 5.4), cap=False), 'wool', lower=0.2, cast=((-1, 1, 1.0),), cast_on=on + ['book', 'pages'])
-    f.form('fhand', spline([(79, 161.6), (74, 160.4), (69.6, 163), (68, 167), (70.6, 171), (77, 172.4)]), 'skin', k=0.7, group='fhand', **sk)
-    f.form('fhand.th', tube([(76.4, 163), (72.4, 159.4), (68.6, 157.4)], (2.3, 2.2, 1.7)), 'skin', k=0.9, group='fth', inner=SK0, **sk)
-    f.ink([(69.6, 166.4), (74, 167)], RAMPS['skin'][1], on='fhand')
-    f.ink([(70.6, 169), (74.6, 169.4)], RAMPS['skin'][1], on='fhand')
+    M.paw(f, 'fhand', 'curl', (79.4, 168), 188, (0.8, -0.72), on=['book', 'pages', 'label'] + on, sk0=SK0, lower=0.1)
     # the near forearm lies across, the hand flat on the cover
     (p, w) = H['arms'][0][1]
     f.form('armN.low', tube(p, w), 'wool', group='armN', cast=((1, 1, 1.4), (1, 4, 0.8)), cast_on=on + ['book', 'pages'])
     f.fold('armN', [(41, 156), (34, 159), (25, 157)], w=4.6, d=1.6, lip=0.8, side=-1, ends=(0.05, 0.6))
     f.fold('armN', [(41, 158), (35, 164), (27, 167)], w=4.6, d=1.4, lip=0.8, side=-1, ends=(0.05, 0.6))
     f.form('cuffN', tube([(51.4, 160.4), (56.6, 156.4)], (6, 5.4), cap=False), 'wool', cast=((1, 1, 1.2),), cast_on=['book', 'pages', 'torso'])
-    f.form('hand', spline([(55, 151.4), (59.6, 148.4), (65, 148), (68, 151), (67, 155.6), (62.6, 159), (58.6, 160)]), 'skin', k=0.7, group='hand', **sk)
-    for i, (p, w) in enumerate((([(62.6, 157.4), (67, 157.8), (70.4, 159.6)], (1.9, 1.9, 1.4)), ([(64, 154.8), (69.4, 154.6), (73.4, 156)], (2.1, 2.1, 1.6)),
-                                ([(64, 151.8), (70, 151), (74.6, 152)], (2.1, 2.2, 1.6)), ([(63, 149.2), (68.6, 147.8), (72.8, 148.2)], (2.0, 2.0, 1.5)))):
-        f.form('hand.f%d' % i, tube(p, w), 'skin', k=0.9, group='hf%d' % i, inner=SK0, **sk)
-    f.form('hand.th', tube([(57.4, 150.6), (60, 146.4), (62.6, 143.8)], (2.2, 2.1, 1.6)), 'skin', k=0.9, group='hth', inner=SK0, **sk)
-    f.melt([(55, 146), (65, 146), (65, 160), (55, 160)])
+    M.paw(f, 'hand', 'flat', (55.4, 156.6), -10, (0.78, 0.78), on=['book', 'pages', 'label'] + on, sk0=SK0)
 
 
 # his hair: the mass, then locks that fan from the whorl; the fringe falls in points of its own lengths; two tufts stand up

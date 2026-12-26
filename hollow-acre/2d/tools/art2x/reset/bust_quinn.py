@@ -94,21 +94,8 @@ def arms(f):
 
 
 def hands(f):
-    """folded over his belly: the far hand under, its fingertips seen at the end; the near one over it, the thumbs crossed"""
-    on = ['torso', 'cuffN', 'cuffF', 'cross', 'b188', 'armN', 'armF']
-    sk = f.ramps['skin']
-    c = dict(cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=on)
-    f.form('fh', spline([(78, 157), (71, 156), (64, 158), (60, 163), (62, 169.6), (70, 172.4), (78.6, 171.6)]), 'skin', k=0.7, group='fh', lower=0.4, **c)
-    for i, (p, w) in enumerate((([(64, 168), (57, 170), (51.4, 171)], (2.5, 2.5, 1.9)), ([(66, 171), (59, 173.4), (53.6, 175)], (2.4, 2.4, 1.8)))):
-        f.form('fh.f%d' % i, tube(p, w), 'skin', k=0.9, group='gf%d' % i, inner=SK0, lower=0.4, **c)
-    o = dict(cast=((0, 1, 1.8), (1, 2, 1.2), (1, 3, 0.6)), cast_on=on + ['fh', 'nh'])
-    f.form('nh', spline([(50, 156.6), (57, 154.4), (65, 155.4), (70, 159), (70, 165), (64, 169), (56, 170.4), (50, 170.6)]), 'skin', k=0.7, group='nh', **o)
-    for i, (p, w) in enumerate((([(62, 168), (69, 169.6), (74.6, 172.8)], (2.4, 2.4, 1.8)), ([(65, 165), (73.6, 165.6), (80, 169)], (2.7, 2.7, 2.0)), ([(66, 161.6), (75.6, 161), (82.6, 164)], (2.8, 2.8, 2.1)), ([(65, 158.2), (73.6, 156.8), (80, 158.8)], (2.6, 2.7, 2.0)))):
-        f.form('nh.f%d' % i, tube(p, w), 'skin', k=0.95, group='nf%d' % i, inner=SK0, **o)
-    f.form('nh.th', tube([(55.4, 157), (60.6, 151.6), (66.6, 150)], (2.9, 2.8, 2.1)), 'skin', k=0.9, group='nth', inner=SK0, **o)
-    f.melt([(50, 152), (65.6, 156), (66, 169), (50, 171)])
-    f.px('157 68 55\n161 70 55\n165 69 55\n149 65 5', PAL, on='nh')
-    f.ink([(53, 160), (55.6, 164)], sk[2], on='nh')
+    """folded over his belly, from the sheet: the near hand closed over the far one, the thumbs crossed"""
+    M.clasped(f, (64.6, 165), (1.2, 1.12), ['torso', 'cuffN', 'cuffF', 'cross', 'b188', 'armN', 'armF'], sk0=SK0)
 
 
 # his grey hair, cut round: from the crown to both sides, a peak in the middle of the forehead

@@ -56,8 +56,8 @@ H = dict(face=[(64, 30), (52, 31), (45.6, 36), (45, 48), (45.4, 60), (47, 72), (
          marks=[([(47.4, 52.4), (45.8, 51.4)], (1,), None), ([(47.4, 55), (45.8, 56)], (1,), None)],
          torso=TORSO, neck=[(62, 76), (52.6, 76), (52, 92), (56, 99), (62, 101)], at_body=(2, 0),
          arms=[[([(22.4, 112), (17.6, 126), (13.8, 140), (13.4, 152)], (11.2, 11.4, 11, 10.6)), ([(13.4, 152), (17.6, 162), (24, 171), (30, 178)], (10.6, 10.2, 8.8, 7.4))],
-               [([(102.6, 111), (107.6, 126), (111.6, 142), (112.4, 157)], (10.6, 10.8, 10.8, 10.4)), ([(112.4, 158), (111, 157.6), (106, 154), (100, 148.4)], (10.4, 10.2, 9.2, 7.6))]],
-         hands=[[(29, 174), (36, 171), (45, 176), (48, 186), (41, 194), (33, 191)], [(98, 148), (99, 139), (92, 132), (85, 134), (83, 143), (87, 151), (94, 152)]])
+               [([(102.6, 111), (108, 126), (112.4, 143), (113, 159)], (10.6, 10.8, 10.8, 10.4)), ([(113, 159), (105, 157), (95, 152), (85.6, 146.4)], (10.4, 10.2, 9, 7.6))]],
+         hands=[[(29, 174), (36, 171), (45, 176), (48, 186), (41, 194), (33, 191)], [(86, 151), (90, 140), (80, 130), (68, 131), (64, 140), (70, 149), (80, 153)]])
 BEARD = [('bL1', [(45.4, 51), (42.6, 62), (44, 75), (51, 87)], (2.4, 4.4, 4.8, 0), (0.45, 0.16, 1.1)),
          ('bR1', [(82.6, 51), (85.4, 62), (84, 75), (77.4, 86)], (2.4, 4.4, 4.8, 0), (0.3, 0.12, 0.5)),
          ('bL2', [(47.4, 66), (47.4, 79), (55.4, 92.6)], (3.6, 5.6, 0), (0.45, 0.16, 1.1)),
@@ -65,8 +65,8 @@ BEARD = [('bL1', [(45.4, 51), (42.6, 62), (44, 75), (51, 87)], (2.4, 4.4, 4.8, 0
          ('bL3', [(53.6, 75), (54.6, 86), (61.4, 97)], (4.6, 5.8, 0), (0.45, 0.16, 1.1)),
          ('bR3', [(74.4, 75), (73.6, 86), (67.4, 96)], (4.6, 5.6, 0), (0.4, 0.14, 0.7)),
          ('bC', [(64, 79), (63, 89), (65.4, 100)], (5.4, 5.6, 0), (0.45, 0.17, 1.1))]
-A, C = (0.24, -0.97), (92.6, 139.0)                          # his spanner: the way it points, the middle of his grip
-B = (0.97, 0.24)
+A, C = (0.33, -0.944), (73.0, 141.0)                          # his spanner: the way it points, the middle of his grip
+B = (0.944, 0.33)
 
 
 def on_axis(o, q):
@@ -126,7 +126,7 @@ def arm_far(f, mourn):
     if mourn:
         M.arm_down(f, 'armF', (102.6, 111), 1, 'shirt', (10.6, 10.4, 7.8), lower=0.6)
     else:
-        f.form('armF.up', tube([(102.6, 111), (107.6, 126), (111.6, 142), (112.4, 158)], (10.6, 10.8, 10.8, 10.6)), 'shirt', group='armF', lower=0.5, cast=((-1, 1, 1.0),), cast_on=['torso', 'bib'])
+        f.form('armF.up', tube([(102.6, 111), (108, 126), (112.4, 143), (113, 159)], (10.6, 10.8, 10.8, 10.6)), 'shirt', group='armF', lower=0.5, cast=((-1, 1, 1.0),), cast_on=['torso', 'bib'])
         f.weft('armF.up', [(101, 99), (108, 126), (112.4, 160)], 9, 1.7, 0.8)
         f.fold('armF', [(97, 121), (103, 128), (115, 131)], w=6, d=1.4, lip=0.7, ends=(0.1, 0.7))
     f.melt([(86, 94), (114, 94), (114, 117), (92, 117)])
@@ -134,9 +134,10 @@ def arm_far(f, mourn):
 
 def spanner(f):
     """the big spanner, its jaw up past his shoulder; his far fist round the shaft; the forearm comes forward to it"""
-    f.form('low', tube([(112.4, 158), (111, 157.6), (106, 154), (101.4, 149.6)], (10.4, 10.2, 9.2, 7.8)), 'shirt', group='armF', lower=0.2, cast=((-2, 1, 1.4), (-2, 4, 0.8)), cast_on=['torso', 'bib', 'pock'])
-    f.fold('low', [(103, 151), (110, 156), (121, 156)], w=6, d=1.7, lip=0.8, side=1, ends=(0.05, 0.4))
-    f.weft('low', [(118, 160), (110, 156.6), (100, 148)], 9, 1.7, 0.7)
+    f.form('low', tube([(113, 159), (105, 157), (95, 152), (87, 147.4)], (10.4, 10.2, 9, 7.8)), 'shirt', group='armF', lower=0.2, cast=((-2, 1, 1.4), (-2, 4, 0.8)), cast_on=['torso', 'bib', 'pock'])
+    f.fold('low', [(101, 149), (109, 154), (121, 151)], w=6, d=1.7, lip=0.8, side=1, ends=(0.05, 0.5))
+    f.fold('low', [(101, 151), (108, 160), (116, 165)], w=6, d=1.5, lip=0.8, side=1, ends=(0.05, 0.5))
+    f.weft('low', [(120, 161), (105, 157), (86, 147)], 9, 1.7, 0.7)
     ax = [(-26, 0), (-10, 0), (10, 0), (28, 0)]
     f.form('shaft', tube([on_axis(*p) for p in ax], (2.7, 2.5, 2.6, 3.4), cap=False), 'steel', k=1.0, group='sp', cast=((2, 2, 1.4),), cast_on=['torso', 'bib', 'pock', 'armF', 'strF', 'low'])
     f.form('ring', oval(on_axis(-29.6, 0), 5.8, 5.8), 'steel', k=0.8, group='sp', cast=((2, 2, 1.4),), cast_on=['torso', 'bib', 'pock', 'low'])
@@ -146,20 +147,8 @@ def spanner(f):
     f.fold('shaft', [on_axis(*p) for p in ((-20, 0.4), (0, 0.4), (26, 0.4))], w=2, d=1.2, lip=0.8, side=1, ends=(0.05, 0.05))
     f.glow('jaw', on_axis(33, -4), 3, 3, 1.4)
     # his fist: the back of the hand at the far side, four fingers round the shaft, the thumb across in front
-    f.form('cuffF', tube([(104.6, 152.6), (98.8, 147)], (8.4, 7.8), cap=False), 'shirt', lower=0.2, cast=((-1, 1, 1.0),), cast_on=['torso', 'bib', 'shaft'])
-    c = dict(cast=((-1, 1, 1.2), (0, 2, 0.8)), cast_on=['torso', 'bib', 'pock', 'shaft', 'strF', 'fist'])
-    f.form('fist', spline([on_axis(12, 3), on_axis(12.6, 9), on_axis(8, 12), on_axis(-3, 12.4), on_axis(-9.6, 9), on_axis(-9.4, 1), on_axis(0, -1)]), 'skin', k=0.7, group='fist', lower=0.3, **c)
-    for i, (p, w) in enumerate((([(-10.6, 7.4), (-10.4, 2), (-9.4, -2.6)], (2.2, 2.4, 1.7)), ([(-5.8, 10.4), (-5.2, 2.6), (-4.6, -5)], (2.6, 2.9, 2.0)),
-                                ([(-0.2, 11.6), (0.4, 3), (0.8, -6.8)], (2.8, 3.1, 2.2)), ([(5.6, 10.6), (6, 3), (5.6, -5.4)], (2.7, 3, 2.2)))):
-        f.form('fist.f%d' % i, tube([on_axis(*q) for q in p], w), 'skin', k=1.0, group='ff%d' % i, inner=SK0, **c)
-        o, q = p[0]                                      # each knuckle a little light, the finger darker where it goes round the steel
-        f.glow('fist.f%d' % i, on_axis(o, q - 2.6), 2.6, 2.2, 0.9)
-    f.plane('fist', [on_axis(10, -3), on_axis(10, -9), on_axis(-11, -8), on_axis(-13, -1.6), on_axis(0, -3.6)], -0.7, 0.6)
-    for o, q in ((-9.4, -2.6), (-4.6, -4.8), (0.8, -6.6)):      # a nail on each finger that comes round toward us
-        x, y = on_axis(o, q)
-        f.px('%d %d 55' % (y, x), PAL, on='fist')
-    f.form('fist.th', tube([on_axis(12, 6.4), on_axis(12.4, 1.6), on_axis(8.6, -3), on_axis(3.4, -5.4)], (2.8, 3, 2.8, 2.1)), 'skin', k=0.9, group='fth', inner=SK0, **c)
-    f.glow('fist.th', on_axis(4.4, -4.6), 1.8, 1.4, 1.2)
+    f.form('cuffF', tube([(91.4, 150), (85, 146.4)], (8.4, 7.8), cap=False), 'shirt', lower=0.2, cast=((-1, 1, 1.0),), cast_on=['torso', 'bib', 'shaft'])
+    M.paw(f, 'fist', 'curl', (85, 146), 199, (1.08, 1.08), flip=True, on=['torso', 'bib', 'pock', 'shaft', 'strF', 'low'], sk0=SK0, lower=0.1)
 
 
 def kerchief(f):

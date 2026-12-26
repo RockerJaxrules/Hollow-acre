@@ -116,14 +116,7 @@ def arms(f):
     f.form('cuffN', tube([(74.6, 152.4), (82.6, 149.6)], (8.4, 8), cap=False), 'khaki', cast=((1, 1, 1.2),), cast_on=on + ['lowF', 'armF'])
     f.form('cbtn', oval((77.6, 156), 1.5, 1.5), 'gold', k=1.0, lower=0.4)
     # the near hand on his far sleeve: its back, four fingers of their own lengths, the thumb up
-    c = dict(cast=((1, 1, 1.4), (1, 3, 0.8)), cast_on=on + ['armF', 'lowF', 'hand'])
-    f.form('hand', spline([(82, 142.4), (88, 140.4), (94.6, 141), (99, 145), (98.6, 151.6), (94, 156.4), (87, 157.4), (82.6, 156.6)]), 'skin', k=0.7, group='hand', **c)
-    for i, (p, w) in enumerate((([(92, 154.6), (98.6, 155.6), (104, 158.8)], (2.4, 2.4, 1.8)), ([(94.4, 151), (102, 151.4), (108.4, 154.6)], (2.7, 2.7, 2.0)),
-                                ([(94.6, 147), (103, 146.4), (110, 149.4)], (2.7, 2.8, 2.1)), ([(93.4, 143.4), (101, 142), (107.4, 144)], (2.6, 2.7, 2.0)))):
-        f.form('hand.f%d' % i, tube(p, w), 'skin', k=0.95, group='hf%d' % i, inner=SK0, **c)
-    f.form('hand.th', tube([(85.6, 143.6), (90, 138.4), (95.4, 134.8)], (2.8, 2.7, 2.1)), 'skin', k=0.95, group='hth', inner=SK0, **c)
-    f.melt([(82, 139), (95.4, 142), (95.4, 158), (82, 158)])
-    f.px('142 98 55\n146 99 55\n151 98 55\n135 93 5', PAL, on='hand')
+    M.paw(f, 'hand', 'flat', (83, 149.4), 5, (1.0, 1.12), on=on + ['armF', 'lowF'], sk0=SK0)
     f.melt([(12, 97), (46, 97), (40, 120), (12, 120)])
     f.melt([(88, 97), (114, 97), (114, 119), (92, 119)])
     # shoulder straps

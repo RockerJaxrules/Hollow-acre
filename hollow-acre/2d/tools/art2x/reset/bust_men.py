@@ -388,6 +388,78 @@ class Fig:
         return Image.fromarray(a)
 
 
+# ---- the hands of the passed arm and hand sheet (bust_arms.py), for a man: a fifth broader, in this box's light.
+# Each is typed along its own axis: x from the wrist to the fingertips, y across, the thumb's side above. One plane for the back, ONE shape for
+# four closed fingers with two dividing lines on it, the little finger shorter, the thumb seen or behind something.
+PAWS = {
+    'flat': dict(back=[(-1, -4.4), (4, -6.4), (10, -7.2), (14.6, -5.6), (15.6, 0), (13.4, 5), (7, 6.4), (0, 5)],
+                 fingers=[(12.6, -7), (19, -6.4), (25.4, -4), (27.6, -1.4), (26.6, 1), (24.6, 2.2), (24, 4.2), (20, 6), (14.6, 6.4), (10.6, 5.4)],
+                 lines=[[(15.6, -2.8), (21, -2), (26.4, 0.2)], [(14.8, 1.8), (19.6, 2.6), (24, 3.2)]], thumb=[(4, -4.6), (9.6, -8.4), (15.6, -9.8)], tw=(2.7, 2.7, 1.9)),
+    # the fingers go round something that stands across the hand: a strap, a shaft, a lapel
+    'curl': dict(back=[(-1, -5), (4, -7), (10, -8), (14, -6.6), (15, 0), (13.4, 6), (7, 7.2), (0, 5.4)],
+                 fingers=[(11.6, -8), (17.4, -8), (20.8, -5), (21.6, -0.6), (20.8, 4), (18, 7.4), (13.4, 7.8), (10.6, 5.6)],
+                 lines=[[(13.6, -3), (17.6, -3.4), (21, -2.8)], [(13.4, 2.4), (17.4, 2.6), (20.6, 3)]], thumb=[(4.4, -5), (9.4, -10), (15.4, -11.6)], tw=(3, 2.9, 2.1)),
+    # the hand comes along a bar and closes over it: the bar runs on the line y = 0, the fingers hang down in front of it
+    'grip': dict(back=[(-1, -6.4), (5, -9.4), (12, -10), (18.4, -8), (21.4, -3), (20.6, 1.4), (12, 2.8), (4, 3), (-1, 3.4)],
+                 fingers=[(2.4, 0), (11, -1.6), (21, -2.6), (22.4, 2.6), (21.4, 7.4), (17.6, 10.6), (11.6, 11.4), (6, 9.8), (2.8, 6)],
+                 lines=[[(9, 1), (9.4, 6), (9.2, 11)], [(15.4, 0.4), (16, 6), (15.6, 10.6)]], thumb=None, tw=None),
+}
+
+
+def paw(f, name, pose, at, rot=0.0, s=(1.0, 1.0), flip=False, on=None, lower=0.0, thumb=True, skin='skin', sk0=None, cast=((0, 1, 1.4), (1, 2, 0.8))):
+    """a hand of the sheet at the wrist `at`; rot: the way it points, in degrees (0: to the right, 90: down); flip: its thumb on the other side of that line"""
+    d, a = PAWS[pose], math.radians(rot)
+    ca, sa, k = math.cos(a), math.sin(a), -1 if flip else 1
+
+    def P(q):
+        return [(at[0] + x * s[0] * ca - k * y * s[1] * sa, at[1] + x * s[0] * sa + k * y * s[1] * ca) for x, y in q]
+    r, on = f.ramps[skin], list(on or [])
+    sk0 = sk0 or r[0]
+    f.form(name, spline(P(d['fingers'])), skin, k=0.6, group=name, inner=sk0, lower=lower, cast=cast, cast_on=on)
+    fg = name + '.back'
+    for q in d['lines']:                                     # each finger is round: a shade below its line, a light above the next
+        f.fold(name, P(q), w=2.6, d=0.9, lip=0.9, side=1, ends=(0.02, 0.02))
+    f.form(fg, spline(P(d['back'])), skin, k=0.55, group=name, inner=sk0, lower=lower - 0.15)
+    for q in d['lines']:
+        f.ink(P(q), [r[1], sk0, sk0], on=name)
+    n = d['lines'][0][0], d['lines'][1][0]
+    if pose == 'grip':
+        kn = [(5.4, -1.6), ((n[0][0] + n[1][0]) / 2, -2.6), (18.6, -2.4)]
+    else:
+        kn = [(n[0][0] - 1, n[0][1] - 2.4), ((n[0][0] + n[1][0]) / 2 - 1, (n[0][1] + n[1][1]) / 2), (n[1][0] - 1, n[1][1] + 2.2)]
+    for x, y in P(kn):                                       # the knuckles
+        f.glow(name, (x, y), 2.0, 1.6, 1.0)
+    if thumb and d['thumb']:
+        f.form(name + '.th', tube(P(d['thumb']), [w * min(abs(v) for v in s) for w in d['tw']]), skin, k=0.9, group=name + 't', inner=sk0, lower=lower, cast=cast, cast_on=on + [name])
+    return P
+
+
+def clasped(f, at, s=(1.15, 1.1), on=None, skin='skin', sk0=None):
+    """two folded hands, their middle at `at`: the right one of the picture under, the left one closed over it, one thumb across the other"""
+    def P(q):
+        return [(at[0] + x * s[0], at[1] + y * s[1]) for x, y in q]
+    r, on = f.ramps[skin], list(on or [])
+    sk0 = sk0 or r[0]
+    c = dict(inner=sk0, cast=((0, 1, 1.4), (0, 2, 0.8)))
+    f.form('claspR', spline(P([(15, -3), (10, -7.6), (3, -8), (-3, -4), (-5, 3), (-2, 9), (5, 11), (11, 8), (15, 3.6)])), skin, k=0.6, group='claspR', lower=0.6, cast_on=on, **c)
+    f.form('claspL', spline(P([(-3, -6), (4, -5), (10, -1.6), (12.4, 2), (11.6, 5), (8.6, 6), (7, 8.6), (2, 9.4), (-4, 8)])), skin, k=0.6, group='claspL', cast_on=on + ['claspR'], **c)
+    for q in ([(1, -0.8), (6, 0.4), (11.4, 3)], [(0, 3.8), (4, 5), (8.4, 6.4)]):
+        f.fold('claspL', P(q), w=2.6, d=0.9, lip=0.9, ends=(0.02, 0.02))
+    f.form('claspL.back', spline(P([(-14, -1), (-10.6, -6), (-4.6, -7.4), (0, -5), (2, 0), (0, 5.6), (-5, 8), (-11, 6), (-14, 4)])), skin, k=0.55, group='claspL', lower=-0.15, cast_on=on, **c)
+    for q in ([(1, -0.8), (6, 0.4), (11.4, 3)], [(0, 3.8), (4, 5), (8.4, 6.4)]):
+        f.ink(P(q), [r[1], sk0, sk0], on='claspL')
+    for n, q, w in (('claspR.th', [(9, -6.6), (5, -9.6), (0.4, -10.6)], (2.5, 2.4, 1.9)), ('claspL.th', [(-8, -5), (-3, -7.6), (2.4, -7.6)], (2.8, 2.6, 2.0))):
+        f.form(n, tube(P(q), w), skin, k=0.9, group=n, cast_on=on + ['claspR', 'claspL'], **c)
+    for x, y in P([(0, -3.6), (1, 1.4), (-1, 5.6)]):
+        f.glow('claspL', (x, y), 2.0, 1.6, 1.0)
+
+
+def bone(f, on, at, side=-1):
+    """a bare elbow is a corner with a bone on it: a light, and a shade below it"""
+    f.glow(on, at, 3.0, 2.6, 1.3)
+    f.glow(on, (at[0] - side * 1.6, at[1] + 4.6), 4.0, 2.2, -1.3)
+
+
 def arm_down(f, name, S, side, mat, r=(11, 10.6, 7.8), skin='skin', cuff=True, out=0.0, lower=0.0):
     """an arm hanging at his side (the mourning clothes): shoulder, elbow, wrist, the hand cut by the frame below the wrist.
     side: -1 his near arm (the picture's left), +1 the far one"""
