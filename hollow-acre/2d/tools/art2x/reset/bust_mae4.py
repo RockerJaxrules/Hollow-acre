@@ -34,19 +34,21 @@ from bust_lit import mound, ridge, mix  # noqa: E402
 CW, CH = 128, 200
 X0, Y0, Z = S.VIEW_A
 HAIR = ['#5a3a20', '#a27434', '#cfa458', '#ecd084', '#f9e7ae', '#fffbe6']
-PINK = ['#6b2452', '#a93b7d', '#c94f90', '#dc5f9f', '#f590bb', '#ffcbdd']
+PINK = ['#6b2550', '#a4467c', '#bd5890', '#d46aa0', '#ee95bd', '#fdcbdc']      # her walking figure's own pink
 RAMPS = {
     'skin': ['#a85a4a', '#d58d70', '#e9ae8e', '#f6c9a6', '#fde0bc', '#fff1dc'],
     'hair': HAIR,
     'pink': PINK,
-    'melt': [mix(a, b, 0.5) for a, b in zip(HAIR, PINK)],
+    'melt': [mix(a, b, 0.66) for a, b in zip(HAIR, PINK)],
+    'melt1': [mix(a, b, 0.33) for a, b in zip(HAIR, PINK)],
     'top': ['#121018', '#1b1924', '#2a2835', '#3b3949', '#4a4860', '#66647c'],
     'jeans': ['#2c4470', '#44649a', '#5a7fb0', '#7598c6', '#93b6da'],
     'belt': ['#4a3020', '#7d5836', '#8f6038', '#b08050'],
 }
-INNER = {'skin': '#a85a4a', 'hair': '#8a6026', 'pink': '#8a2c66', 'melt': '#8a4646', 'top': '#121018',
+INNER = {'skin': '#a85a4a', 'hair': '#8a6026', 'pink': '#8a2c66', 'melt': '#8a4646', 'melt1': '#8a5236', 'top': '#121018',
          'jeans': '#2c4470', 'belt': '#4a3020'}
-FAMILY = {'pink': 'hair', 'melt': 'hair'}
+FAMILY = {'pink': 'hair', 'melt': 'hair', 'melt1': 'hair'}
+FADE = 14.0                             # the pink fades in over the last 14 px of every lock
 KEY = '#ff00ff'
 # each ribbon's wave of light: its length, and how far from the root its first crest lies (the cell's px along its flow
 # line). The four ribbons of the crown have their crests at one height: the ring of light round her head
@@ -70,13 +72,15 @@ def build(features=True):
     def hp(p):
         return H([p])[0]
     t = S.POSE_A
+    L.HAIR_SPEC = (9.0, 9.0)            # no lights by rule on her hair: every light is typed (LIGHTS)
     sc = L.Scene(CW, CH, RAMPS, INNER, FAMILY)
 
     def lock(name, cast=(), cast_on=None, lower=0):
         k = S.LOCKS[name]
         hang = k.get('hang', 'fall')
         sc.locks(name, [H(S.spline(k['pts']), hang)], [H(S.curve(sp), hang) for sp in k['spines']],
-                 pink=k.get('tips'), cast=cast, cast_on=cast_on, lower=lower, waves=WAVES.get(name))
+                 pink=[FADE] * len(k['spines']) if k.get('tips') else None, cast=cast, cast_on=cast_on, lower=lower,
+                 waves=WAVES.get(name))
 
     # ---- behind her
     sc.add('back', [H(S.spline(S.HAIR_BACK), 'fall')], 'hair', k=0.5, thr=[-0.3, 0.1, 0.5], lower=2, cap=1)
@@ -91,7 +95,7 @@ def build(features=True):
     bumps.append(mound((px, py), 3.8, 3.6, -1.9))
     for b in t['bust']:
         (cx, cy), = T([b['c']])
-        bumps.append(mound((cx, cy), b['rx'] * Z, b['ry'] * Z, b['h'] * Z, ry2=b['ry2'] * Z, p=1.6))
+        bumps.append(mound((cx, cy), b['rx'] * Z, b['ry'] * Z, b['h'] * 0.8 * Z, ry2=b['ry'] * 0.9 * Z, p=1.6))
     # her arms: a hint of the muscle's turn on each upper arm, the round of her shoulder, the bone of her near elbow
     an, af = t['near'], t['far']
     mid = lambda a, f: T([S.lerp(a['S'], a['E'], f)])[0]
@@ -134,6 +138,7 @@ def build(features=True):
     # and the soft shade under her lower lip
     sc.shade(one(S.spline([(42.6, 64.8), (45.0, 65.5), (47.6, 64.7), (45.1, 66.3)])), 1, on=['face'])
     # ---- in front of her shoulder, then over her forehead
+    lock('F2', cast=[(1, 1, 2), (2, 2, 1)], cast_on=['body', 'top'])
     lock('N2', cast=[(1, 1, 3), (2, 2, 2), (3, 3, 1)], cast_on=['body', 'top', 'face'])
     lock('NB', cast=[(1, 1, 3), (2, 2, 2), (3, 4, 1)], cast_on=['body', 'top', 'near', 'face', 'N2', 'NC'])
     # three or four deep darks between the locks and under her jaw
@@ -158,70 +163,27 @@ SK = RAMPS['skin']
 LET = {'k': S.FRAME, 'l': '#241014', 'W': '#f8f9f4', 'w': '#d3dcd6', 'i': '#22403a', 'j': '#5a8f80', 'e': '#9ad2b8',
        'n': '#7a4a26', 'N': '#a06c3c', 'p': '#8a3040', 'f': '#c8606a', 'x': '#e08c88', 'X': '#f2b0a6', 'c': '#b77a62',
        'q': '#f2b3a2', '0': SK[0], '1': SK[1], '2': SK[2], '3': SK[3], '4': SK[4], '5': SK[5],
-       'A': HAIR[0], 'B': HAIR[1], 'C': HAIR[2], 'D': HAIR[3], 'E': HAIR[4]}
+       'A': HAIR[0], 'B': HAIR[1], 'C': HAIR[2], 'D': HAIR[3], 'E': HAIR[4], 'F': HAIR[5],
+       'P': RAMPS['top'][0], 'Q': RAMPS['top'][1], 'R': RAMPS['top'][2], 'S': RAMPS['top'][3], 'T': RAMPS['top'][4], 'o': L.LINE}
 GLASSES = """
-72 52 kkkkk                | the near frame: its top bar two pixels, climbing
-73 51 kkkkkk
-71 57 kkkkkkk
-72 57 kkkkkkk
-70 64 kkkkk
-71 64 kkkkkk
-74 51 k
-75 51 k
-76 51 k
-77 51 k
-78 51 k
-79 52 k
-80 52 k
-81 52 k
-82 52 k
-83 52 k
-84 53 kkkkkk               | its lower rim, one pixel
-83 59 kkkkkkk
-82 66 kkkk
-72 69 k
-73 69 k
-74 69 k
-75 69 k
-76 69 k
-77 70 k
-78 70 k
-79 70 k
-80 70 k
-81 70 k
-72 70 k                    | the bridge: a low arch
-71 71 kkk
+71-72 52 kkkkkkkkkkkkkkkkkk  | the near frame, as heavy as on her walking figure: two pixels on top, then a pixel
+73-83 51 k                   | of skin to her lash; its lower rim even, without a step
+73-83 70 k
+84 52 kkkkkkkkkkkkkkkkkk
+72 51 k
+72 70 k
+72 71 k                      | the bridge
+71 72 kk
 72 74 k
-69 75 kkkkkk               | the far frame
-70 75 kkkkkk
-68 81 kkkkkk
-69 81 kkkkkk
-71 75 k
-72 75 k
-73 75 k
-74 75 k
-75 75 k
-76 76 k
-77 76 k
-78 76 k
-79 76 k
-80 76 k
-81 77 kkkkkk
-80 83 kkkkkk
-70 87 k
-71 87 k
-72 87 k
-73 87 k
-74 87 k
-75 88 k
-76 88 k
-77 88 k
-78 88 k
-79 88 k
+69-70 76 kkkkkkkkkkkk        | the far frame
+71-80 75 k
+71-80 88 k
+81 76 kkkkkkkkkkkk
+70 75 k
+70 88 k
 """
 FACE_HAND = """
-70 52 nn                   | her near brow: one pixel of skin over the frame's bar, heavier toward her nose
-69 54 nnn
+69 52 nnnnn                | her near brow: one pixel of skin over the frame's bar, heavier toward her nose
 68 56 nnnnnnnnnnn
 67 58 nnnnnnnnn
 66 75 nnnn                 | her far brow
@@ -266,22 +228,169 @@ FACE_HAND = """
 87 57 qqqqq
 84 82 qqq
 """
+# Her hair's lights, every one typed: long, tapered, each along its own strand. Across her crown they make ONE broken
+# band, brightest at the upper left; on each side lock one light lies on the belly
+LIGHTS = """
+42 65 EE                   | the crown, near side: three lights that turn with her skull
+43 63 EEE
+44 62 FFE
+45 60 EFFE
+46 59 EFE
+47 58 EE
+48 58 E
+46 56 E
+47 54 EE
+48 53 EFE
+49 52 EFE
+50 51 EFE
+51 50 EE
+52 50 E
+53 49 E
+51 67 EE
+52 65 EEE
+53 64 EEE
+54 62 EEE
+55 61 EE
+56 61 E
+42 79 E                    | the crown, far side: shorter, dimmer
+43 80 E
+44 80 EE
+45 81 EE
+46 82 EE
+47 82 EE
+48 83 E
+49 84 E
+51 78 E
+52 78 E
+53 79 E
+54 80 E
+55 80 E
+66-67 40 E                 | the near locks: one light on each belly
+68 39 E
+69-74 38 EE
+75 38 E
+76-77 39 E
+84-85 47 E
+86-90 46 EE
+91-93 48 E
+70-74 33 E
+75-81 32 E
+66-67 94 E                 | the far lock
+68 95 E
+69-70 94 EE
+71-73 95 EE
+74-76 97 E
+"""
+# Her top below the neckline, typed: first its own base tone over what the rule left there, then ONE soft shadow under
+# the bust that runs into the far side, the shade down the far side, three folds (from each armpit, and from the near
+# waist; a fourth in the far side's shade), and one clean line down its near edge. An ordinary top on a natural figure
+TOP_HAND = """
+146-199 38 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+146-153 99 QQQQQQQ            | the far side turns away
+154-161 97 QQQQQQQ
+162-168 95 QQQQQQ
+169-199 93 QQQQQQQQ
+146-153 103 PPP
+154-161 101 PPP
+162-168 98 PPP
+169-192 96 PP
+193-199 97 PPPPP
+159 44 QQQQQQQ                | the one shadow under her bust
+160 45 QQQQQQQQQQQQQQ
+161 48 QQQQQQQQQQQQQQQQQQQQ
+162 54 QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+163 60 QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+164 66 QQQQQQQQQQQQQQQQQQQQ
+148 44 QQ                     | a fold from her near armpit, its lit side above it
+149 45 QQ
+150 47 QQ
+151 48 QQQ
+152 50 QQQ
+153 52 QQ
+154 53 QQ
+147 45 SS
+148 46 SS
+149 47 SSS
+150 49 SSS
+151 51 SS
+152 53 SS
+147 102 PP                    | and from the far one, in the shade
+148 101 PP
+149 100 PP
+150 99 PP
+151 98 PP
+152 97 PP
+147 100 SS
+148 99 SS
+149 98 SS
+150 97 SS
+181 50 QQQ                    | two folds from her near waist, where it pinches
+180 52 QQQ
+179 55 QQQ
+178 57 QQQ
+177 60 QQQ
+176 62 QQ
+175 64 Q
+180 50 SS
+179 52 SSS
+178 54 SSS
+177 57 SSS
+176 59 SSS
+175 61 SSS
+174 63 SS
+189 49 QQQ
+188 51 QQQQ
+187 55 QQQQ
+186 59 QQQQ
+185 63 QQQ
+188 48 SSS
+187 51 SSSS
+186 55 SSSS
+185 59 SSSS
+184 63 SSS
+183 94 PPP                    | one on the far side
+182 92 PPP
+181 90 PPP
+180 88 PP
+182 90 SS
+181 88 SS
+180 86 SS
+146-153 42 o                  | her top's near edge: one clean line
+154-157 43 o
+158-160 44 o
+161-163 45 o
+164-167 46 o
+168-171 47 o
+172-174 48 o
+175-184 49 o
+185-187 48 o
+188-189 47 o
+190-191 46 o
+192-193 45 o
+194-195 44 o
+196-197 43 o
+198-199 44 o
+"""
 # a few strands loose over her shoulders: each a line of light hair with its dark under it
 STRANDS = [[(43.0, 124.0), (40.0, 129.0), (38.0, 135.0), (38.6, 141.0)], [(46.0, 131.0), (44.0, 137.0), (44.6, 143.0)],
            [(100.0, 103.0), (103.0, 108.0), (105.0, 114.0), (104.4, 120.0)]]
 
 
-def poke(sc, text):
+def poke(sc, text, only=None):
+    """only: a family of materials (a light typed for hair never lands on skin or cloth)"""
+    fam = [sc.family.get(m, m) for m in sc.mats]
     for ln in text.strip('\n').split('\n'):
         ln = ln.split('|')[0].strip()
         if not ln:
             continue
-        y, x0, row = ln.split()
-        y, x0 = int(y), int(x0)
-        for i, ch in enumerate(row):
-            if ch != '-':
-                sc.over[y, x0 + i] = L.rgb(LET[ch])
-                sc.over_on[y, x0 + i] = True
+        ys, x0, row = ln.split()
+        y0, y1 = (int(v) for v in ys.split('-')) if '-' in ys else (int(ys), int(ys))        # 'y0-y1': the row on each
+        x0 = int(x0)
+        for y in range(y0, y1 + 1):
+            for i, ch in enumerate(row):
+                if ch != '-' and (only is None or (sc.mat[y, x0 + i] >= 0 and fam[sc.mat[y, x0 + i]] == only)):
+                    sc.over[y, x0 + i] = L.rgb(LET[ch])
+                    sc.over_on[y, x0 + i] = True
 
 
 def flat(sc, P):
@@ -293,6 +402,8 @@ def flat(sc, P):
         m = np.array(m, dtype=bool)
         sc.paint(L.shift(m, 1, 1) & (sc.mat == sc.mats.index('skin')), SK[2])
         sc.paint(m, HAIR[3])
+    poke(sc, LIGHTS, only='hair')
+    poke(sc, TOP_HAND, only='top')
     before = sc.over_on.copy()
     poke(sc, GLASSES)
     gon = sc.over_on & ~before

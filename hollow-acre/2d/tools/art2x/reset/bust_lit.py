@@ -198,7 +198,14 @@ class Scene:
             st = np.where(v1 < HAIR_THR[0], 1, np.where(v1 < HAIR_THR[1], 2, 3))
             st = np.where((s1 > HAIR_SPEC[0]) & (v1 > HAIR_THR[0]), np.maximum(st, 4), st)
             st = np.where((s1 > HAIR_SPEC[1]) & (v1 > HAIR_THR[1]), 5, st)
-            if pink:
+            if isinstance(pink, (int, float)):
+                # the pink fades in over the lock's last `pink` px, straight across it (a little aslant), in three
+                # zones: a third pink in the blonde, two thirds, then the pink itself. No wedge
+                reach = pink * (1.0 - 0.14 * u)
+                z = [self._down((depth < reach * f).astype(float), mss, m1) >= 0.5 for f in (1.0, 0.66, 0.34)]
+                for zz, nm in zip(z, ('melt1', 'melt', 'pink')):
+                    matmap = np.where(zz, self.mats.index(nm), matmap)
+            elif pink:
                 length, wedges = pink
                 reach = length * (1.0 - 0.3 * np.abs(u))
                 for uk, more, hw in wedges:
