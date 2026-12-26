@@ -371,6 +371,20 @@ TOP_HAND = """
 196-197 43 o
 198-199 44 o
 """
+# Her elbows, typed: the bone's light with a small shade under it outside, the crease inside
+ARMS_HAND = """
+167 14 5                      | the near elbow's bone
+168 13 55
+170 13 22
+168 20 111                    | and its crease
+167 23 11
+168 22 0
+169 122 5                     | the far elbow
+170 122 5
+172 121 22
+170 112 1
+171 113 1
+"""
 # a few strands loose over her shoulders: each a line of light hair with its dark under it
 STRANDS = [[(43.0, 124.0), (40.0, 129.0), (38.0, 135.0), (38.6, 141.0)], [(46.0, 131.0), (44.0, 137.0), (44.6, 143.0)],
            [(100.0, 103.0), (103.0, 108.0), (105.0, 114.0), (104.4, 120.0)]]
@@ -404,6 +418,7 @@ def flat(sc, P):
         sc.paint(m, HAIR[3])
     poke(sc, LIGHTS, only='hair')
     poke(sc, TOP_HAND, only='top')
+    poke(sc, ARMS_HAND, only='skin')
     before = sc.over_on.copy()
     poke(sc, GLASSES)
     gon = sc.over_on & ~before
@@ -445,6 +460,21 @@ def rgba():
     return a
 
 
+MOON = 0.75                             # at night she takes this much of the game's moon grade (her figure takes all of it)
+
+
+def moon(a):
+    """her bust at night: cooler and darker with her walking figure's own moon colours (three quarters of the game's
+    moon grade); the lit sides of her top's folds are lifted a little so that two folds survive the dark"""
+    import bust as B
+    n = B.night(a).astype(float)
+    out = a.astype(float) + (n - a.astype(float)) * MOON
+    lit = np.all(a[..., :3] == np.array(L.rgb(RAMPS['top'][3])), axis=-1)
+    out[lit, :3] += (14.0, 15.0, 24.0)
+    out[..., 3] = a[..., 3]
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
 def judge(out):
     """the critic's folder, made to be read cold: no labels, no names; today's portrait goes in unnamed (piece_x). The
     talk box on the game's own frames (kept beside the folder): by day under half of that scene's light, and at night
@@ -457,7 +487,7 @@ def judge(out):
     dark = (16, 18, 30, 255)
     for k in (1, 3):
         save(B.row([B.up(a, k, B.SHEET)], ['']), 'bust_%dx.png' % k)
-        save(B.row([B.up(B.moonlit(a), k, dark)], [''], ground=dark), 'bust_night_%dx.png' % k)
+        save(B.row([B.up(moon(a), k, dark)], [''], ground=dark), 'bust_night_%dx.png' % k)
         save(B.row([B.up(B.today('mae', 'neutral'), k, B.SHEET)], ['']), 'piece_x_%dx.png' % k)
     save(B.row([B.up(a[28:128, 26:110], 6, B.SHEET)], ['']), 'face_6x.png')
     save(B.row([B.up(B.grey(a), 3, B.SHEET)], ['']), 'bust_grey_3x.png')
@@ -468,8 +498,8 @@ def judge(out):
         kw = dict(fs=v.get('fs', 18), ns=v.get('ns', 15), pad=tuple(v.get('pad', (14, 12))))
         day = B.lit(a, tuple(v['light'])) if v.get('light') else a
         save(B.chat_box(still, *args, day, BF.CHAT_SCALE[n] * dpr, **kw), 'chat_%s_day.png' % n)
-        moon = Image.fromarray(B.night(np.array(still.convert('RGBA'))))
-        save(B.chat_box(moon, *args, B.moonlit(a), BF.CHAT_SCALE[n] * dpr, **kw), 'chat_%s_night.png' % n)
+        frame = Image.fromarray(B.night(np.array(still.convert('RGBA'))))
+        save(B.chat_box(frame, *args, moon(a), BF.CHAT_SCALE[n] * dpr, **kw), 'chat_%s_night.png' % n)
     print('wrote', out, sorted(os.listdir(out)))
 
 
