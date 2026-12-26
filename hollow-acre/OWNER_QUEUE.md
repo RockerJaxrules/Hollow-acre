@@ -966,6 +966,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
        and comes alive by itself when its sheet is in. So nobody turns into the old figure by picking a shirt. A saved look with an undrawn piece falls back to the
        starting piece in the same colour and keeps its own choice for later.
   137. TALL BOOTS (wellies, riding boots) are worn over the trousers, the trouser leg tucked in, for him and for her; every other shoe stays under the hem.
-  138. CHAPTER 3: the hat does not come before Everett has had his three pages told; for that errand he waits at the school step, as in his other one.
+  138. CHAPTER 3: the hat does not come before Everett has had his three pages told. He waits in Coyle's store, where the scene is written, until they are told or the day ends; an errand you have set out for isn't dropped on the way; a second tap meant for the first never costs an hour.
   139. NO TREE, POST OR PROP on the painted tread of a path or within a pace of it, and no two props whose pictures cover one another by a third; the map tool stops the
        build on it. The two landmark trees, the farm's fir and the school's maple, stand beside their paths.
