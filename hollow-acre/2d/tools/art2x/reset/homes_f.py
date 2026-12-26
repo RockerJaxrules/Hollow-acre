@@ -7,6 +7,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 from town2_f import *
 from civic_f import bricks, LIV, LIM, VRD
+import house3 as H
 WSH, OXB, SAG = S2.WSH, S2.OXB, S2.SAG
 BLUE = ['#1f3140', '#335062', '#4d7285', '#6f94a2', '#9bb8bd', '#c9dbd6']               # her door
 
@@ -69,7 +70,7 @@ def _mill(lit_, turn):
     line = ay + S.slope(np.abs(xs - cx), half, fall)
     wl = rect(w, h, a, ay, z, fl) & (ys > line)
     S.boards(c, wl, WSH, 342, step=6)
-    shade(c, wl & (xs > z - 22), .84)
+    H.turn(c, wl, z, 22, 972, course=6)
     shade(c, wl & (ys <= line + 14), .74)
     c.r(a - 1, 130, a - 1, fl, OUT)
     c.r(z + 1, 130, z + 1, fl, OUT)
@@ -77,7 +78,7 @@ def _mill(lit_, turn):
     corner(c, z - 5, 134, fl - 4, CR, True)
     lo = rect(w, h, a - 2, fl, z + 2, Gd)
     S3.rubble(c, lo, FLD, 343, course=10)
-    shade(c, lo & (xs > z - 20), .8)
+    H.turn(c, lo, z, 20, 980, course=10)
     c.r(a - 3, fl, a - 3, Gd, OUT)
     c.r(z + 3, fl, z + 3, Gd, OUT)
     c.box(a - 5, fl - 5, z + 5, fl, OAK[2])                                                              # the great beam
@@ -138,10 +139,19 @@ def _mill(lit_, turn):
     step(c, cx - 23, cx + 23, Gd - 5, 1, STN, 6)
     # the race: a stone trough, dry, last year's leaves in it
     c.box(196, 190, 286, Gd, DRK)
-    shade(c, rect(w, h, 197, 191, 285, Gd), .9)
+    bd = rect(w, h, 197, 214, 285, Gd - 1)                                                    # its bed: dried mud, cracked, stones that the water rolled, a green line where it used to stand
+    c.on(bd, '#54433a')
+    c.on(bd & (ys < 217 + 2 * np.sin(xs / 5.)), '#3b2f2f')
+    for q in range(60):
+        r_ = np.random.default_rng(q + 77)
+        x, y = int(r_.integers(198, 280)), int(r_.integers(220, Gd - 3))
+        c.r(x, y, x + int(r_.integers(1, 5)), y, ('#6f5a4a', '#3f322e', FLD[2], '#b0713a', '#c98f3c')[q % 5], bd)
+        if q % 5 == 2:
+            c.r(x, y - 1, x + 3, y - 1, FLD[4], bd)
+    c.r(197, 206, 285, 207, MOS[1], rect(w, h, 197, 191, 285, Gd) & (nz(w, h, 5, 78) > -.2))
     k = rect(w, h, 280, 176, 296, Gd)
     S3.rubble(c, k, FLD, 347, course=9)
-    shade(c, k & (xs > 290), .8)
+    H.turn(c, k, 296, 8, 912, course=9)
     c.box(277, 171, 299, 177, FLD[4])
     c.r(278, 172, 298, 172, FLD[5])
     c.r(279, 178, 279, Gd, OUT)
@@ -239,7 +249,7 @@ def _cottage(lit_):
     f = nz(w, h, 22, 362)
     c.on(k & (f > .6), PLA[5])
     c.on(k & (f < -.8), PLA[3])
-    c.on(k & (xs > z - 24), PLA[3])
+    H.turn(c, k, z, 26, 961, course=9, d=.36)
     c.on(k & (ys > Gd - 14) & (f < .5), PLA[2])
     for (x, y, q) in ((92, 176, 0), (64, 190, 1), (190, 160, 0)):                                               # plaster gone from a corner, laths under it
         c.grid(x, y, "..aaaa..\n.abbbba.\nabbcbbba\n.abbbcba\n..aabba.\n....aa..", {'a': PLA[2], 'b': PLA[1], 'c': OAK[2]}, k)
@@ -330,21 +340,20 @@ def _cottage(lit_):
     c.over(t)
     # the kite, and its tail
     t = Cv(w, h)
-    k = poly(w, h, [(190, 8), (206, 24), (186, 46), (176, 22)])
+    k = poly(w, h, [(208, 70), (219, 82), (205, 99), (198, 80)])
     t.on(k, RED[3])
-    t.on(k & (xs - 190 > (ys - 8) * -.1), RED[2])
-    t.on(k & (ys > 23 + (xs - 176) * .06), M(RED[3], '#f0c04c', .75))
-    t.on(k & (ys > 23 + (xs - 176) * .06) & (xs - 190 > (ys - 8) * -.1), M(RED[2], '#c98a2c', .75))
-    for i in range(38):
-        t.px(int(round(190 - .1 * i)), 8 + i, OAK[1])
-    for i in range(30):
-        t.px(176 + i, int(round(22 + .066 * i)), OAK[1])
+    t.on(k & (xs - 208 > (ys - 70) * -.1), RED[2])
+    t.on(k & (ys > 81), M(RED[3], '#f0c04c', .75))
+    t.on(k & (ys > 81) & (xs - 208 > (ys - 70) * -.1), M(RED[2], '#c98a2c', .75))
+    for i in range(28):
+        t.px(int(round(208 - .1 * i)), 71 + i, OAK[1])
+    t.r(199, 81, 218, 81, OAK[1])
     W.ring_out(t)
     c.over(t)
-    P_ = [(186 + 6 * np.sin(i / 7.) + i * .22, 47 + i) for i in range(40)]
+    P_ = [(205 + 4 * np.sin(i / 6.) + i * .1, 100 + i) for i in range(34)]
     for i, (x, y) in enumerate(P_):
         c.px(int(round(x)), int(y), '#e8d9b0')
-        if i in (8, 18, 28, 37):
+        if i in (9, 20, 31):
             c.grid(int(round(x)) - 3, int(y) - 1, "oo...oo\noaoooao\noaaaaao\noaoooao\noo...oo", {'o': OUT, 'a': ('#f0c04c', '#d8553c')[i % 2]})
     S.under(c, Gd + 1, a, 88)
     S.under(c, Gd + 1, 134, z)
@@ -365,148 +374,198 @@ def _hut(lit_):
     w, h, cx, Gd = 268, 196, 104, 183
     c = Cv(w, h)
     ys, xs = grid(w, h)
-    ASH, TIN, RS = S3.ASH, S2.TIN, S2.RST
+    ASH = S3.ASH
+    SLT = ['#272a3e', '#3d4459', '#586274', '#76828c', '#98a3a0', '#c2c5b0']                              # the slates: her quarry's own, blue in the shade and buff in the sun
+    QRY = ['#3a2f3a', '#584c52', '#7d7068', '#a19179', '#bfae8d', '#d8c8a4']                              # the walls, a bed lower down
+    CUT = ['#4a3f43', '#75675f', '#9c8c78', '#bfae92', '#d9cbab', '#efe5c8']                              # what she squared with the chisel
     CR = [WTH[0], WTH[1], WTH[2], WTH[4], WTH[5]]
-    a, z, ev = 26, 178, 108
-    c.box(142, 40, 151, 80, IRN[2])                                                                       # the pipe, its hat on crooked
-    c.r(143, 41, 144, 80, IRN[4])
-    c.r(150, 41, 150, 80, IRN[1])
-    c.r(142, 58, 151, 59, IRN[1])
-    c.grid(138, 31, ".......ooo........\n....ooojjjooo.....\n..oojjjjiiiiioo...\noojjiiiiiiiiiiiooo\n.ooooooooooooooooo\n......o.....o.....\n......o.....o.....\n......o.....o.....\n......o.....o.....", {'o': OUT, 'j': IRN[4], 'i': IRN[3]})
-    k = rect(w, h, a, ev, z, Gd)
-    S3.rubble(c, k, ASH, 371, course=11, base=3)
-    f = nz(w, h, 9, 372)
-    shade(c, k & (xs > z - 20), .80)
+    a, z, ev = 26, 178, 106
+    wl = rect(w, h, a, ev, z, Gd)
+    S3.rubble(c, wl, QRY, 371, course=13, base=3)
+    rng = np.random.default_rng(377)
+    for i in range(9):                                                                                       # a buff stone here and there among the blue
+        x, y = int(rng.integers(a + 4, z - 20)), ev + 14 + 13 * int(rng.integers(0, 4))
+        c.on(wl & rect(w, h, x, y, x + int(rng.integers(8, 14)), y + 9) & (nz(w, h, 4, 60 + i) > -.55), M(QRY[4], CUT[3], .4))
+        c.r(x + 1, y, x + 7, y, CUT[4], wl)
+    H.turn(c, wl, z, 22, 378, course=13, d=.5)
+    for i, y in enumerate(range(ev + 9, Gd - 10, 13)):                                                        # the corners: long and short
+        for x0, x1, q in ((a, a + (17 if i % 2 else 11), 3), (z - (11 if i % 2 else 17), z, 2)):
+            c.box(x0, y, x1, y + 13, CUT[q])
+            c.r(x0 + 1, y + 1, x1 - 1, y + 1, CUT[q + 1])
+            c.r(x0 + 1, y + 12, x1 - 1, y + 12, CUT[q - 1])
     c.r(a - 1, ev, a - 1, Gd, OUT)
     c.r(z + 1, ev, z + 1, Gd, OUT)
-    # the roof: sheets of tin laid as they came, two of them red with rust
-    rf = poly(w, h, [(38, 66), (166, 62), (190, ev), (14, ev + 2)])
-    c.on(rf, TIN[3])
-    n = 9
-    for i in range(n):
-        x0, x1 = 38 + 128 * i / n, 38 + 128 * (i + 1) / n
-        b0, b1 = 14 + 176 * i / n, 14 + 176 * (i + 1) / n
-        u = (ys - 64) / (ev - 64.)
-        s0, s1 = x0 + (b0 - x0) * u, x0 + (b0 - x0) * u + (x1 - x0) + ((b1 - b0) - (x1 - x0)) * u
-        q = rf & (xs >= s0) & (xs < s1)
-        rust = i in (2, 6)
-        R_ = [RS[0], RS[1], RS[2], RS[2], RS[3], RS[3]] if rust else TIN
-        lv = 3 if i % 3 else 4
-        c.on(q, R_[lv])
-        ph = ((xs - s0) / np.maximum(s1 - s0, 1) * 3.0) % 1                                                      # its ribs
-        c.on(q & (ph > .72), R_[lv - 1])
-        c.on(q & (ph < .22), R_[min(5, lv + 1)])
-        c.on(q & (xs < s0 + 1), R_[1])
-        yb = (84, 90, 80, 88, 92, 82, 90, 85, 91)[i]                                                             # where the upper sheet ends
-        c.on(q & (np.abs(ys - yb) < .6), R_[1])
-        c.on(q & (np.abs(ys - yb - 1) < .6), R_[2])
-        if not rust:
-            c.on(q & (nz(w, h, 6, 373 + i) > .95) & (ys > 70), RS[2])
-    c.on(rf & (ys > ev - 3), TIN[1])
-    c.on(rf & ~np.roll(rf, 1, 0), TIN[5])
-    c.on(Y.edge(rf), OUT)
-    c.r(12, ev + 1, 192, ev + 4, OUT)
-    c.r(13, ev + 2, 191, ev + 3, WTH[3])
-    c.r(13, ev + 2, 191, ev + 2, WTH[4])
-    shade(c, k & (ys < ev + 12), .60)
-    t = Cv(w, h)
-    for (x, y, r1, r2) in ((60, 78, 7, 5), (96, 98, 8, 5), (126, 76, 6, 5), (166, 97, 7, 5)):                 # what holds it down
-        q = ell(w, h, x, y, r1, r2)
-        t.on(q, ASH[3])
-        t.on(q & (xs - x + (ys - y) * 1.4 < -3), ASH[5])
-        t.on(q & (xs - x + (ys - y) * 1.4 > 4), ASH[2])
-    W.ring_out(t)
-    c.over(t)
-    # a window, small and deep, a lamp behind it; the door is one slab of oak in a frame of cut stone
-    c.box(40, 132, 76, 160, FLD[4])
-    c.r(41, 133, 75, 133, FLD[5])
-    win(c, 46, 138, 70, 154, CR, lit_, bars=(1, 0), sill=False)
-    c.box(37, 160, 79, 166, FLD[4])
-    c.r(38, 161, 78, 161, FLD[5])
-    c.r(38, 165, 78, 165, FLD[1])
-    for i, y in enumerate(range(Gd - 60, Gd - 5, 11)):                                                         # long and short, up both sides of it
-        q = 9 if i % 2 else 13
-        c.box(cx - 14 - q, y, cx - 14, y + 11, FLD[4])
-        c.r(cx - 13 - q, y + 1, cx - 15, y + 1, FLD[5])
-        c.box(cx + 14, y, cx + 14 + q, y + 11, FLD[3])
-        c.r(cx + 15, y + 1, cx + 13 + q, y + 1, FLD[4])
-    c.box(cx - 25, Gd - 72, cx + 25, Gd - 60, FLD[4])
-    c.r(cx - 24, Gd - 71, cx + 24, Gd - 71, FLD[5])
-    c.r(cx - 24, Gd - 61, cx + 24, Gd - 61, FLD[1])
-    for x, y in ((cx - 10, 0), (cx - 3, 0), (cx + 4, 0)):                                                      # three marks cut in the lintel: a chisel, a ring, a line
-        c.grid(x, Gd - 68, {cx - 10: "..a..\n..a..\n..a..\n.aaa.\n..a..", cx - 3: ".aaa.\na...a\na...a\na...a\n.aaa.", cx + 4: ".....\n.....\naaaaa\n.....\n....."}[x], {'a': FLD[1]})
-    door(c, cx, Gd - 4, 24, 54, WTH, CR, False, 'plank')
-    c.r(cx - 12 - 5, Gd - 63, cx - 12 - 5, Gd - 4, OUT)
-    lantern(c, cx + 31, 122, lit_)
-    c.r(cx + 28, 121, cx + 34, 121, IRN[1])
-    footing(c, a, z, Gd - 3, Gd, ASH, 374)
-    step(c, cx - 22, cx + 22, Gd - 5, 1, FLD, 6)
+    # the roof comes toward you: small slates at the ridge, slabs a man can hardly lift at the gutter
+    c0, c = c, Cv(w, h)                                                                                       # (the roof on a sheet of its own, laid over the walls)
+    rf = poly(w, h, [(46, 40), (158, 40), (194, 113), (10, 113)])
+    rows, y = [], 40
+    for q in (6, 7, 8, 9, 10, 11, 12, 13):
+        rows.append((y, q))
+        y += q
+    ok = rf.copy()
+    ok[113:118] |= ok[112:113] & (nz(w, h, 7, 380)[113:118] > -9)
+    H.slates(c, ok & (ys < 117), SLT, rows, 381, lambda x, y: 4.5 - (y - 40) / 55. - (x - 20) / 165.)
+    e = c.m & rf | (c.m & (ys >= 113) & (ys < 119) & (xs >= 10) & (xs <= 194))
+    c.on(Y.edge(e), OUT)
+    x = 10                                                                                                    # their thick front edges, hanging over the wall
+    while x < 194:
+        q = min(194, x + int(rng.integers(15, 27)))
+        d = int(rng.integers(0, 2))
+        lv = 4 if x < 80 else 3 if x < 140 else 2
+        c.r(x, 111, q, 118 + d, OUT)
+        c.r(x + 1, 112, q - 1, 117 + d, SLT[lv - 1])
+        c.r(x + 1, 112, q - 1, 113, SLT[lv + 1])
+        c.r(x + 1, 116 + d, q - 1, 117 + d, SLT[lv - 2])
+        x = q
+    c.r(44, 38, 160, 42, OUT)                                                                              # the ridge: a row of half round stones
+    x = 45
+    while x < 159:
+        q = min(159, x + int(rng.integers(12, 17)))
+        c.r(x, 39, q - 2, 41, SLT[4])
+        c.r(x, 39, q - 3, 39, SLT[5])
+        c.r(x, 41, q - 2, 41, SLT[2])
+        x = q
+    # one corner is mended with a sheet of tin, and three stones off the heap hold it down
+    q = poly(w, h, [(116, 63), (160, 61), (172, 92), (119, 95)])
+    H.dim(c, np.roll(np.roll(q, 3, 0), 3, 1) & ~q & rf, .9)
+    c.on(q, S2.RST[2])
+    ph = ((xs - 116 - (ys - 62) * .18 * ((xs - 116) / 44.)) / 5.4) % 1
+    c.on(q & (ph > .66), S2.RST[1])
+    c.on(q & (ph < .22), M(S2.RST[3], "#f0b070", .5))
+    c.on(q & (nz(w, h, 9, 382) > .42), M(S2.RST[2], S2.TIN[3], .55))
+    c.on(q & (nz(w, h, 9, 382) > .42) & (ph < .22), S2.TIN[4])
+    c.on(Y.edge(q), OUT)
+    H.rock(c, 119, 66, 1, SLT)
+    H.rock(c, 153, 71, 0, SLT)
+    H.rock(c, 132, 86, 3, SLT)
+    for i, (x, y) in enumerate(((22, 104), (40, 86), (60, 107), (30, 97), (88, 72), (178, 106), (70, 58))):
+        H.tuft(c, x, y, 390 + i, MOS)
+    # the chimney, built like the wall; you look down on its cap
+    ck = rect(w, h, 58, 20, 82, 62)
+    H.dim(c, poly(w, h, [(83, 44), (100, 56), (100, 74), (83, 63)]) & rf, .95)
+    S3.rubble(c, ck, QRY, 383, course=9)
+    H.turn(c, ck, 82, 12, 384, course=9, d=.8)
+    c.r(57, 20, 57, 62, OUT)
+    c.r(83, 20, 83, 62, OUT)
+    c.r(57, 63, 83, 63, OUT)
+    c.box(54, 11, 86, 22, CUT[2])
+    c.r(55, 12, 85, 17, CUT[4])
+    c.r(55, 12, 85, 12, CUT[5])
+    c.r(55, 18, 85, 18, CUT[3])
+    c.box(63, 13, 77, 16, '#17131c')
+    H.under_eave(c, ck, 23, 5, 385)
+    c.a = np.roll(c.a, -6, 0)
+    c0.over(c)
+    c = c0
+    H.under_eave(c, wl, 113, 13, 379)
+    # her window: deep in the wall, one shutter; on the sill a bird she cut for nobody
+    c.box(46, 132, 82, 161, CUT[3])
+    c.r(47, 133, 81, 133, CUT[5])
+    c.r(47, 134, 47, 160, CUT[4])
+    c.r(50, 136, 78, 139, '#2a2433')
+    win(c, 53, 140, 75, 156, CR, lit_, bars=(1, 1), sill=False)
+    c.box(43, 161, 85, 167, CUT[4])
+    c.r(44, 162, 84, 163, CUT[5])
+    c.r(44, 166, 84, 166, CUT[1])
+    c.grid(64, 153, ".oo.....\noaao....\nobaaoooo\n.oaaaaao\n..obbbo.\n...ooo..", {'o': OUT, 'a': CUT[5], 'b': CUT[3]})
+    c.box(31, 136, 45, 160, BLUE[2])
+    for x in (35, 40):
+        c.r(x, 137, x, 159, BLUE[1])
+        c.r(x + 1, 137, x + 1, 159, BLUE[4])
+    c.r(32, 137, 32, 159, BLUE[4])
+    for y in (141, 153):
+        c.r(32, y, 44, y + 2, BLUE[3])
+        c.r(32, y + 2, 44, y + 2, BLUE[0])
+    # the door, a slab of oak under a lintel as long as a man, her three marks in it
+    for i, y in enumerate(range(Gd - 57, Gd - 14, 13)):
+        for x0, x1, q in ((cx - 27 + (4 if i % 2 else 0), cx - 14, 3), (cx + 14, cx + 27 - (4 if i % 2 else 0), 2)):
+            c.box(x0, y, x1, y + 13, CUT[q])
+            c.r(x0 + 1, y + 1, x1 - 1, y + 1, CUT[q + 2])
+            c.r(x0 + 1, y + 12, x1 - 1, y + 12, CUT[q - 1])
+    c.box(cx - 32, Gd - 69, cx + 32, Gd - 56, CUT[3])
+    c.r(cx - 31, Gd - 68, cx + 31, Gd - 67, CUT[4])
+    c.r(cx - 31, Gd - 68, cx + 20, Gd - 68, CUT[5])
+    c.r(cx - 31, Gd - 57, cx + 31, Gd - 57, CUT[1])
+    H.under_eave(c, rect(w, h, cx - 32, Gd - 69, cx + 32, Gd - 56), Gd - 69, 4, 386, d=.6)
+    for x, g in ((cx - 13, "..a..\n..a..\n..a..\n.aaa.\n..a.."), (cx - 3, ".aaa.\na...a\na...a\na...a\n.aaa."), (cx + 8, ".....\n.....\naaaaa\n.....\n.....")):
+        c.grid(x, Gd - 64, g, {'a': CUT[0]})
+    door(c, cx, Gd - 4, 24, 48, OAK, CR, False, 'cross')
+    H.dim(c, rect(w, h, cx - 12, Gd - 52, cx + 11, Gd - 49), .9)
+    lantern(c, cx + 36, 126, lit_)
+    c.r(cx + 33, 125, cx + 39, 125, IRN[1])
+    step(c, cx - 24, cx + 24, Gd - 5, 1, CUT, 6)
     W.ring_out(c)
-    # her tools by the door
-    t = Cv(w, h)
-    t.r(146, 140, 148, Gd - 2, OAK[3])
-    t.r(146, 140, 146, Gd - 2, OAK[5])
-    t.grid(135, 135, "......iiiiiiiiii......\n...iiijjjjjjjjjjiii...\n.iijjjjkkkkkkkkjjjjii.\niijkkk..........kkkjii\nik..................ki", {'i': IRN[4], 'j': IRN[3], 'k': IRN[1]})
-    for i, x in enumerate((158, 163, 168)):
-        t.r(x, 132 + i * 5, x + 1, Gd - 1, IRN[3])
-        t.r(x, 132 + i * 5, x, Gd - 1, IRN[4])
-    W.ring_out(t)
-    c.over(t)
-    # the crane: two legs and a boom, a winch, the chain, a block with its drill holes along one edge
-    t = Cv(w, h)
-
-    def pole(x0, y0, x1, y1, wd, R_=OAK):
+    # her tools against the wall, each at its own slant and with its own shade on the stone
+    def stick(t, x0, y0, x1, y1, R_, wd=2):
         n_ = int(max(abs(x1 - x0), abs(y1 - y0)))
         for i in range(n_ + 1):
             x, y = int(round(x0 + (x1 - x0) * i / n_)), int(round(y0 + (y1 - y0) * i / n_))
-            if abs(y1 - y0) >= abs(x1 - x0):
-                t.r(x, y, x + wd - 1, y, R_[3])
-                t.px(x, y, R_[5])
-                t.px(x + wd - 1, y, R_[1])
-            else:
-                t.r(x, y, x, y + wd - 1, R_[3])
-                t.px(x, y, R_[5])
-                t.px(x, y + wd - 1, R_[1])
-    pole(198, Gd - 1, 213, 84, 5)
-    pole(228, Gd - 1, 214, 84, 5)
-    t.r(202, 146, 225, 149, OAK[2])
-    t.r(202, 146, 225, 146, OAK[4])
-    pole(204, 104, 250, 66, 6)
-    t.r(205, 126, 222, 136, IRN[2])                                                                          # the drum of its winch
-    for x in range(207, 222, 3):
-        t.r(x, 126, x, 136, IRN[4])
-    t.r(224, 128, 230, 130, IRN[3])
-    t.r(230, 124, 231, 131, IRN[3])
-    W.ring_out(t)
-    c.over(t)
-    for (x0, y0, x1, y1) in ((213, 126, 250, 70),):
-        for i in range(60):
-            c.px(int(round(x0 + (x1 - x0) * i / 59)), int(round(y0 + (y1 - y0) * i / 59)), IRN[1])
-    for y in range(73, 126, 4):
-        c.grid(249, y, ".o.\no.o\no.o\n.o.", {'o': IRN[1]})
-        c.px(249, y + 1, IRN[4])
+            t.r(x, y, x + wd - 1, y, R_[3])
+            t.px(x, y, R_[-1])
+            t.px(x + wd - 1, y, R_[1])
     t = Cv(w, h)
-    t.r(233, 136, 262, 156, ASH[3])
-    t.r(233, 132, 262, 136, ASH[5])
-    t.r(255, 137, 262, 156, ASH[2])
-    t.r(247, 128, 253, 131, IRN[3])
-    t.r(242, 132, 243, 156, IRN[2])
-    t.r(257, 132, 258, 156, IRN[1])
-    for x in range(235, 262, 4):
-        t.r(x, 137, x, 140, ASH[0])
+    stick(t, 150, Gd - 2, 157, 143, OAK, 3)
+    t.grid(147, 137, "......iiiiiiiiii......\n...iiijjjjjjjjjjiii...\n.iijjjjkkkkkkkkjjjjii.\niijkkk..........kkkjii\nik..................ki", {'i': IRN[4], 'j': IRN[3], 'k': IRN[1]})
+    stick(t, 166, Gd - 2, 163, 150, IRN)
+    stick(t, 172, Gd - 2, 168, 156, IRN)
+    W.ring_out(t)
+    H.dim(c, np.roll(np.roll(t.m, 2, 0), 4, 1) & wl, .9)
+    c.over(t)
+    # the crane: two legs and a boom, a winch, the chain, and the block that has hung in it since spring
+    t = Cv(w, h)
+    stick(t, 200, Gd - 1, 214, 84, OAK, 5)
+    stick(t, 231, Gd - 1, 216, 84, OAK, 5)
+    t.r(205, 150, 227, 154, OAK[2])
+    t.r(205, 150, 227, 150, OAK[4])
+    for i in range(54):
+        x, y = 202 + i, int(round(104 - 40 * i / 53.))
+        t.r(x, y, x, y + 5, OAK[3])
+        t.px(x, y, OAK[5])
+        t.r(x, y + 4, x, y + 5, OAK[1])
+    t.r(206, 126, 224, 137, OAK[2])
+    for y in range(126, 137, 3):
+        t.r(206, y, 224, y, WTH[4])
+        t.r(206, y + 1, 224, y + 1, WTH[2])
+    t.r(203, 124, 205, 139, IRN[3])
+    t.r(225, 124, 227, 139, IRN[2])
+    t.grid(228, 126, "iii..\n..i..\n..i..\n..iii\n....i", {'i': IRN[4]})
     W.ring_out(t)
     c.over(t)
-    t = Cv(w, h)                                                                                               # what she has cut and nobody has come for
-    for (x0, y0, x1, q) in ((234, Gd - 9, 264, 3), (238, Gd - 18, 262, 4)):
-        t.r(x0, y0, x1, y0 + 8, ASH[q])
-        t.r(x0, y0, x1, y0 + 2, ASH[5])
-        t.r(x1 - 6, y0 + 3, x1, y0 + 8, ASH[2])
-        t.r(x0, y0 + 8, x1, y0 + 8, ASH[1])
+    for i in range(60):
+        c.px(int(round(216 + 37 * i / 59)), int(round(126 - 58 * i / 59)), IRN[1])
+    for y in range(70, 126, 4):
+        c.grid(252, y, ".o.\no.o\no.o\n.o.", {'o': IRN[1]})
+        c.px(252, y + 1, IRN[4])
+    t = Cv(w, h)                                                                                               # a block: its top in the sun, its long side, its rough end
+    t.on(poly(w, h, [(238, 134), (243, 129), (265, 129), (261, 134)]), CUT[5])
+    t.r(238, 135, 261, 156, CUT[3])
+    t.on(poly(w, h, [(262, 134), (265, 130), (265, 151), (262, 156)]), CUT[1])
+    t.r(238, 154, 261, 156, CUT[2])
+    for x, q in ((240, 7), (245, 9), (250, 6), (255, 8)):                                                      # half a drill hole each
+        t.r(x, 135, x + 1, 135 + q, CUT[1])
+        t.px(x + 2, 136, CUT[4])
+    t.r(251, 125, 255, 129, IRN[3])
+    t.r(247, 129, 248, 156, IRN[1])
+    t.r(259, 129, 260, 156, IRN[1])
     W.ring_out(t)
     c.over(t)
-    S.under(c, Gd + 1, a, 80)
-    S.under(c, Gd + 1, 128, 264)
-    weeds(c, Gd + 3, ((30, 42), (60, 74), (176, 190), (212, 222)), 375)
+    t = Cv(w, h)                                                                                               # what she has cut and nobody has come for: no two alike
+    for x0, y0, x1, y1 in ((234, Gd - 10, 262, Gd), (240, Gd - 19, 257, Gd - 11)):
+        t.on(poly(w, h, [(x0, y0), (x0 + 4, y0 - 4), (x1 + 3, y0 - 4), (x1, y0)]), CUT[5])
+        t.r(x0, y0, x1, y1, CUT[3])
+        t.r(x0, y1 - 1, x1, y1, CUT[2])
+        t.on(poly(w, h, [(x1 + 1, y0), (x1 + 4, y0 - 4), (x1 + 4, y1 - 4), (x1 + 1, y1)]), CUT[1])
+        for i in range(5):
+            t.px(x0 + 3 + i * 4 + i % 2, y0 + 3 + (i * 5) % 4, CUT[4])
+    W.ring_out(t)
+    H.dim(t, rect(w, h, 236, Gd - 10, 262, Gd - 7), .7)
+    c.over(t)
+    S.under(c, Gd + 1, a, 78)
+    S.under(c, Gd + 1, 130, z)
+    for i, (x, y) in enumerate(((190, 184), (196, 182), (212, 185), (222, 183), (184, 186), (228, 186), (146, 187), (138, 186))):  # chips
+        c.r(x, y, x + 1 + i % 2, y, CUT[4])
+        c.r(x, y + 1, x + 2, y + 1, CUT[1])
+    weeds(c, Gd + 3, ((30, 42), (56, 70), (174, 184), (204, 212)), 375)
     return c
 
 
@@ -544,7 +603,7 @@ def _boathouse(lit_):
     line = ay + S.slope(np.abs(xs - cx), half, fall)
     wl = rect(w, h, a, ay, z, Gd) & (ys > line)
     upright(c, wl, TAR, 383, step=10)
-    shade(c, wl & (xs > z - 20), .84)
+    H.turn(c, wl, z, 20, 915, course=0)
     shade(c, wl & (ys <= line + 14), .72)
     c.r(a - 1, 134, a - 1, Gd, OUT)
     c.r(z + 1, 134, z + 1, Gd, OUT)
@@ -572,7 +631,7 @@ def _boathouse(lit_):
     W.ring_out(t)
     c.over(t)
     # the door and the window of the front room, nets to dry, the ring
-    door(c, cx, Gd - 5, 27, 54, VRD, CR, lit_, 'half')
+    door(c, cx, Gd - 5, 27, 54, VRD, CR, lit_, 'porthole')
     win(c, 48, 176, 78, 202, CR, lit_, bars=(2, 1), curtain=[OUT, RED[1], RED[3], '#ecd2b8'])
     t = Cv(w, h)
     k = ell(w, h, 158, 186, 15, 15) & ~ell(w, h, 158, 186, 7.4, 7.4)

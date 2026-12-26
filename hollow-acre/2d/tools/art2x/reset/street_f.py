@@ -49,6 +49,9 @@ def slope(d, half, fall):
     return fall * (1.18 * t - .18 * t * t)
 
 
+CALM = 1.0                                  # how many shingles go their own way: town2_f.py asks for few
+
+
 def gable_roof(c, ax, ay, half, fall, deep, R, seed, tl=4, tr=1, step=7, worn=.5):
     """a roof seen from its gable end: the ridge runs away from us, up the picture; one slope is turned to the light, the other from it. Its courses lie
     along the ridge, so they stand upright here. Every shingle is its own: its butt a px or two long or short, its joint never in line with the next course's,
@@ -77,7 +80,7 @@ def gable_roof(c, ax, ay, half, fall, deep, R, seed, tl=4, tr=1, step=7, worn=.5
                 if b.any():
                     v = float(n[b].mean())
                     f = (d0 + d1) / 2 / half
-                    t = t0 + (v > .20) - (v < -.24) - (f > .72) * (s_ < 0) + (f > .62) * (s_ > 0) * (v > -.05) + (rng.random() < .08) - (rng.random() < .12)
+                    t = t0 + (v > .20) - (v < -.24) - (f > .72) * (s_ < 0) + (f > .62) * (s_ > 0) * (v > -.05) + (rng.random() < .08 * CALM) - (rng.random() < .12 * CALM)
                     t = int(np.clip(t, 0, 5))
                     gone = rng.random() < .025 * worn * 2 and 0 < q < len(E) - 2
                     c.on(b, R[t] if not gone else R[0])

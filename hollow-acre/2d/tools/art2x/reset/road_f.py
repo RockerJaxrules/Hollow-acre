@@ -12,6 +12,7 @@ import town_f as T
 import street_f as S
 import signs_f as G
 import town2_f as H
+import house3 as HS
 from farm_f import Cv, M, OUT, OAK, CRM, IRN, STN, WTH, TNR, RST, DRK, grid, nz, rect, ell, poly, weeds
 from town2_f import shade, win, door, footing, tidy
 
@@ -86,19 +87,20 @@ def _motel(lit_):
         c.over(t)
         x += (len(rows[0]) + 2) * 4
     # the roof: old ribbed tin, falling this way, the coral board along its edge
-    rf = poly(w, h, [(a + 6, 56), (z - 6, 56), (z + 10, 84), (a - 10, 84)])
+    rf = poly(w, h, [(a + 13, 43), (z - 13, 43), (z + 10, 84), (a - 10, 84)])
     c.on(rf, TEL[2])
     n = nz(w, h, 30, 301)
     c.on(rf & (n > .12), M(TEL[2], TEL[3], .6))
     c.on(rf & (n < -.3), M(TEL[2], TEL[1], .5))
     for q in range(-26, 27):
-        U = (xs - cx) / (1 + (ys - 56) * .0032)
+        U = (xs - cx) / (1 + (ys - 43) * .0024)
         c.on(rf & (np.abs(U - q * 7.6) < .6), TEL[1])
         c.on(rf & (np.abs(U - q * 7.6 - 1.2) < .6), TEL[4] if q < 8 else TEL[3])
     k = rf & (nz(w, h, 8, 302) + (ys - 74) * .06 > .55)
     c.on(k, RST[1])
     c.on(k & (nz(w, h, 4, 303) > .2), RST[2])
-    c.on(rf & (ys < 58), TEL[5])
+    c.on(rf & (ys < 45), TEL[5])
+    HS.turn(c, rf, z + 10, 90, 942, course=7, d=.4)
     c.on(Y.edge(rf), OUT)
     c.box(a - 11, 84, z + 11, 94, COR[3])
     c.r(a - 10, 85, z + 10, 86, COR[4])
@@ -111,11 +113,8 @@ def _motel(lit_):
     wl = rect(w, h, a, 95, z, Gd - 5)
     c.on(wl, PIT[4])
     n = nz(w, h, 24, 304)
-    c.on(wl & (n > .30), PIT[5])
-    c.on(wl & (n < -.26), M(PIT[4], PIT[3], .6))
     c.on(wl & (ys > Gd - 26) & (nz(w, h, 9, 305) + (ys - Gd + 20) * .07 > .3), PIT[3])                   # damp, coming up
-    shade(c, wl & (ys < 110), .66)
-    shade(c, wl & (ys >= 110) & (ys < 116), .82)
+    HS.under_eave(c, wl, 95, 19, 943)
     c.r(a, Gd - 18, z, Gd - 17, COR[2], wl)
     c.r(a - 1, 95, a - 1, Gd, OUT)
     c.r(z + 1, 95, z + 1, Gd, OUT)
@@ -130,24 +129,24 @@ def _motel(lit_):
         c.r(dx - 9, Gd - 51, dx - 9, Gd - 30, R[4])
         c.r(dx + 10, Gd - 50, dx + 10, Gd - 30, R[1])
         text(c, dx - 1, Gd - 45, '123456'[i], T.GLD[3], R[0])
-        wx = x0 + 34
+        wx = x0 + 33
         lt = lit_ and i == 5
         if i == 1:                                                                                  # 2 is boarded over
-            win(c, wx, Gd - 46, wx + 13, Gd - 27, CR, False, bars=(0, 0), sill=False)
+            win(c, wx, Gd - 46, wx + 10, Gd - 27, CR, False, bars=(0, 0), sill=False)
             for (y, q) in ((Gd - 47, 0), (Gd - 39, 1), (Gd - 32, 0)):
-                c.box(wx - 6 + q * 2, y, wx + 18 + q, y + 5, WTH[3])
-                c.r(wx - 5 + q * 2, y + 1, wx + 17 + q, y + 1, WTH[5])
-                for x in (wx - 3 + q * 2, wx + 15 + q):
+                c.box(wx - 6 + q * 2, y, wx + 14 + q, y + 5, WTH[3])
+                c.r(wx - 5 + q * 2, y + 1, wx + 13 + q, y + 1, WTH[5])
+                for x in (wx - 3 + q * 2, wx + 11 + q):
                     c.px(x, y + 3, IRN[0])
         else:
-            win(c, wx, Gd - 46, wx + 13, Gd - 27, CR, lt, bars=(0, 0), sill=False, curtain=[OUT, ('#7a5a3a', '#4e6a5a', '#7a5a3a', '#6a4a52', '#4e6a5a', '#8a3a34')[i], ('#b58f5a', '#7c9a80', '#b58f5a', '#96707a', '#7c9a80', '#b85a48')[i], ('#cfae78', '#9ab59a', '#cfae78', '#b08e94', '#9ab59a', '#cf7a62')[i]])
+            win(c, wx, Gd - 46, wx + 10, Gd - 27, CR, lt, bars=(0, 0), sill=False, curtain=[OUT, ('#7a5a3a', '#4e6a5a', '#7a5a3a', '#6a4a52', '#4e6a5a', '#8a3a34')[i], ('#b58f5a', '#7c9a80', '#b58f5a', '#96707a', '#7c9a80', '#b85a48')[i], ('#cfae78', '#9ab59a', '#cfae78', '#b08e94', '#9ab59a', '#cf7a62')[i]])
             if i == 5:                                                                              # 6: drawn right across, and a light behind
-                k = rect(w, h, wx, Gd - 46, wx + 13, Gd - 27)
+                k = rect(w, h, wx, Gd - 46, wx + 10, Gd - 27)
                 c.on(k, '#e8a64c' if lit_ else '#b85a48')
-                for x in range(wx + 1, wx + 14, 4):
+                for x in range(wx + 1, wx + 11, 4):
                     c.r(x, Gd - 46, x, Gd - 27, '#c8783a' if lit_ else '#8a3a34')
                     c.r(x + 1, Gd - 46, x + 1, Gd - 27, '#fbd27a' if lit_ else '#cf7a62')
-                c.r(wx, Gd - 46, wx + 13, Gd - 45, '#c8783a' if lit_ else '#8a3a34')
+                c.r(wx, Gd - 46, wx + 10, Gd - 45, '#c8783a' if lit_ else '#8a3a34')
         c.r(dx + 13, Gd - 40, dx + 15, Gd - 37, IRN[2])                                                     # the porch lights: dead, but for the one
         c.r(dx + 13, Gd - 39, dx + 15, Gd - 38, '#fff0b4' if lt else PIT[2])
     # the office
@@ -157,7 +156,7 @@ def _motel(lit_):
     c.box(o0 + 5, 103, o0 + 51, 114, TEL[1])
     c.r(o0 + 6, 104, o0 + 50, 104, TEL[3])
     text(c, o0 + 28 - wide('OFFICE') // 2, 105, 'OFFICE', CRM[4] if not lit_ else '#fff0b4', TEL[0])
-    door(c, cx - 11, Gd - 5, 20, 53, TEL, CR, lit_, 'half')
+    door(c, cx - 11, Gd - 5, 20, 53, TEL, CR, lit_, 'shop')
     win(c, cx + 7, Gd - 50, cx + 21, Gd - 22, CR, lit_, bars=(0, 1))
     if lit_:
         c.grid(cx + 10, Gd - 34, "..bb.\n.bbbb\nbbbbb\n..o..\n..o..\n.ooo.", {'b': '#fff0b4', 'o': OUT})

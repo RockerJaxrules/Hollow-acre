@@ -18,10 +18,25 @@ import wick_f as I
 import halt_f as J
 import wayside_f as K
 import bounds_f as B
+import house3 as Q
 import touch
 
 MAKE = dict(H.MAKE, **R.MAKE, **V.MAKE, **P.MAKE, **C.MAKE, **I.MAKE, **J.MAKE, **K.MAKE, **B.MAKE)
 FEET = dict(H.FEET, **R.FEET, **V.FEET, **P.FEET, **C.FEET, **I.FEET, **J.FEET, **K.FEET, **B.FEET)
+# every house in the same light: warm where the sun is, blue violet where it isn't (house3.grade)
+HOUSES = [n for n, (x, y) in FEET.items() if n not in ('dolltree', 'firewatch', 'minehead') and MAKE[n].__module__ in ('town2_f', 'road_f', 'civic_f', 'homes_f', 'country_f', 'wick_f', 'halt_f') and y >= 150 and n not in ('motelsign',)]
+
+
+def _lit(f):
+    def g(l):
+        c = f(l)
+        c.a = Q.grade(c.a)
+        return c
+    return g
+
+
+for _n in HOUSES:
+    MAKE[_n] = _lit(MAKE[_n])
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 
 

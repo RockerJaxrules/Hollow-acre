@@ -9,6 +9,8 @@ from town2_f import *
 from homes_f import PLA, TAR, THA, thatch
 from civic_f import VRD
 from road_f import text, wide
+import house3 as H
+GRN_ = ['#1c3330', '#2c4d46', '#3f6a5e', '#5a8a78', '#86ae98', '#b8d2bc']
 
 TIL = ['#48231f', '#76392b', '#a05539', '#bf744a', '#d99762', '#efbd8a']                 # clay tiles
 TIM = ['#1d1719', '#33282a', '#4a3a38', '#665149', '#87705f', '#a89078']                 # tarred oak
@@ -147,7 +149,7 @@ def _inn(lit_):
     # below: stone
     k = rect(w, h, a, jt, z, Gd)
     S3.rubble(c, k, FLD, 503, course=10)
-    shade(c, k & (xs > z - 30), .86)
+    H.turn(c, k, z, 30, 952, course=10)
     c.r(a - 1, jt, a - 1, Gd, OUT)
     c.r(z + 1, jt, z + 1, Gd, OUT)
     # above: plaster in its frame, standing out a hand's breadth
@@ -157,10 +159,11 @@ def _inn(lit_):
     c.r(z + 9, ev, z + 9, jt, OUT)
     # the roof
     rf = poly(w, h, [(62, 52), (338, 52), (z + 24, ev), (a - 24, ev)])
-    pantiles(c, rf, 505, lambda x, y: 3.7 - (x - 40) / 190 - (y - 52) / 90)
+    pantiles(c, rf, 505, lambda x, y: 4.2 - (x - 40) / 165 - (y - 52) / 75)
     c.on(Y.edge(rf), OUT)
     ridge(c, 58, 342, 51, TIL)
-    eave(c, a - 25, z + 25, ev, TIM, k2)
+    H.butts(c, a - 25, z + 25, ev - 1, TIL, 951, wide=(9, 12), deep=6)
+    H.under_eave(c, k2, ev + 6, 13, 952)
     # the frame
     for x in (a - 5, 84, 140, 260, 316, z + 5):
         frame(c, x, ev + 6, x, jt - 4)
@@ -169,7 +172,7 @@ def _inn(lit_):
     for x, d in ((a - 5, 1), (z + 5, -1)):
         frame(c, x + d * 4, jt - 12, x + d * 40, ev + 14, wd=5)
     # two dormers and the big gable in the middle, over the door
-    for x in (106, 294):
+    for x in (106,):
         dormer(c, x, 104, 17, TIL, PLA, CR, lit_, 507 + x, up=24)
     k3 = poly(w, h, [(cx - 50, 86), (cx, 36), (cx + 50, 86), (cx + 50, jt - 8), (cx - 50, jt - 8)])
     t = Cv(w, h)
@@ -184,12 +187,14 @@ def _inn(lit_):
     frame(c, cx, 52, cx, 90)
     frame(c, cx - 26, 90, cx - 8, 60, wd=5)
     frame(c, cx + 26, 90, cx + 8, 60, wd=5)
-    for s_ in (-1, 1):                                                                       # crosses under the window
-        frame(c, cx + s_ * 46, 176, cx + s_ * 24, 154, wd=4)
-        frame(c, cx + s_ * 46, 154, cx + s_ * 24, 176, wd=4)
+    for x in (cx - 21, cx + 18):                                                             # two posts under the window's ends: the crosses end in them
+        frame(c, x, 150, x, jt - 8, wd=5)
+    for s_ in (-1, 1):
+        frame(c, cx + s_ * 44, 183, cx + s_ * 23, 155, wd=4)
+        frame(c, cx + s_ * 44, 155, cx + s_ * 23, 183, wd=4)
     frame(c, cx - 50, jt - 8, cx + 50, jt - 8, wd=7)
     rakes(c, cx, 28, 62, TIL, TIM)
-    win(c, cx - 30, 102, cx + 29, 140, CR, lit_, bars=(5, 2), curtain=[OUT, RED[1], RED[3], '#ecd2b8'])
+    win(c, cx - 30, 102, cx + 29, 140, CR, lit_, bars=(3, 1), curtain=[OUT, RED[1], RED[3], '#ecd2b8'])
     for x in (54, 104):
         win(c, x, 136, x + 22, 166, CR, lit_ and x != 54, bars=(1, 1), curtain=[OUT, RED[1], RED[3], '#ecd2b8'])
     for x in (274, 324):
@@ -202,9 +207,20 @@ def _inn(lit_):
         c.r(x + 1, jt - 3, x + 5, jt - 3, TIM[5])
         c.r(x + 1, jt + 2, x + 5, jt + 2, TIM[1])
     # below: the door, a bay to each side, and small panes at the ends
-    door(c, cx, Gd - 6, 32, 58, ['#1d2f30', '#2c4a49', '#3e6a64', '#588a7e', '#83ad9b', '#b5d0bd'], TIM + [], lit_, 'half')
+    door(c, cx, Gd - 6, 32, 58, ['#1d2f30', '#2c4a49', '#3e6a64', '#588a7e', '#83ad9b', '#b5d0bd'], TIM + [], lit_, 'porthole')
     bay(c, 116, 218, Gd - 1, 37, CR, lit_, 511, TIL, [OUT, RED[1], RED[3], '#ecd2b8'], 4)
-    bay(c, 284, 218, Gd - 1, 37, CR, lit_, 512, TIL, [OUT, RED[1], RED[3], '#ecd2b8'], 4)
+    for x in (252, 292):                                                                       # the taproom's side: two windows with shutters, a box of late flowers under each
+        win(c, x + 4, 222, x + 24, 252, CR, lit_, bars=(1, 1), sill=False, shut=None)
+        c.box(x - 6, 219, x - 2, 256, GRN_[2])
+        c.r(x - 5, 220, x - 5, 255, GRN_[4])
+        c.box(x + 30, 219, x + 34, 256, GRN_[2])
+        c.r(x + 31, 220, x + 31, 255, GRN_[3])
+        c.box(x - 1, 257, x + 29, 265, OAK[2])
+        c.r(x, 258, x + 28, 258, OAK[4])
+        rg = np.random.default_rng(x)
+        for q in range(26):
+            u, v = x + 1 + int(rg.integers(0, 27)), 252 + int(rg.integers(0, 6))
+            c.r(u, v, u + 1, v + 1, (MOS[1], MOS[2], MOS[3], RED[3], '#e8b84a')[int(rg.integers(0, 5))])
     for x in (47, 336):
         win(c, x, 226, x + 17, 252, CR, lit_, bars=(1, 2))
     # its sign
@@ -266,7 +282,7 @@ def _surgery(lit_):
     chimney(c, 176, 196, 28, 74, STN, 521, brick=True)
     k = rect(w, h, a, ev, z, Gd)
     S.boards(c, k, WB, 522, step=6)
-    shade(c, k & (xs > z - 24), .88)
+    H.turn(c, k, z, 24, 974, course=6)
     c.r(a - 1, ev, a - 1, Gd, OUT)
     c.r(z + 1, ev, z + 1, Gd, OUT)
     corner(c, a, ev, Gd, MNT)
@@ -361,7 +377,7 @@ def _printer(lit_):
     line = ay + S.slope(np.abs(xs - cx), half, fall)
     wl = rect(w, h, a, ay, z, Gd) & (ys > line)
     upright(c, wl, TAR, 541, step=9)
-    shade(c, wl & (xs > z - 22), .84)
+    H.turn(c, wl, z, 22, 972, course=0)
     shade(c, wl & (ys <= line + 15), .70)
     c.r(a - 1, 134, a - 1, Gd, OUT)
     c.r(z + 1, 134, z + 1, Gd, OUT)
@@ -432,7 +448,7 @@ def _printer(lit_):
         c.r(x + 2, 201, x + 7, 202, m('#3a2c2a' if i % 2 else '#a83a30', .1), kk)
         for y in range(204, yb - 1, 2):
             c.r(x + 2, y, x + (7 if y % 4 else 6), y, m('#8a7e70', .2), kk)
-    door(c, cx, Gd - 5, 28, 54, GN, GN, False, 'half')
+    door(c, cx, Gd - 5, 28, 54, GN, GN, False, 'dutch')
     footing(c, a, z, Gd - 4, Gd, STN, 543)
     step(c, cx - 20, cx + 20, Gd - 5, 1, STN, 6)
     W.ring_out(c)
@@ -497,7 +513,7 @@ def _kerrigan(lit_):
             c.on(kk & (nz(w, h, 6, 555) < -.8), WTH[3])
             c.on(kk & (yy == 0), HAR[4])
             c.on(kk & (yy == 8), HAR[1])
-    shade(c, k & (xs > z - 24), .84)
+    H.turn(c, k, z, 24, 914, course=8)
     c.r(a - 1, ev, a - 1, Gd, OUT)
     c.r(z + 1, ev, z + 1, Gd, OUT)
     for x, r_ in ((a, False), (z - 7, True)):                                                # corner posts, whole trunks
@@ -748,7 +764,7 @@ def _chapel(lit_):
     t0, t1, ty = cx - 36, cx + 36, 96
     k = rect(w, h, t0, ty, t1, 214)
     upright(c, k, SIL, 571, step=9)
-    shade(c, k & (xs > t1 - 16), .80)
+    H.turn(c, k, t1, 16, 971, course=0)
     c.r(t0 - 1, ty, t0 - 1, 214, OUT)
     c.r(t1 + 1, ty, t1 + 1, 214, OUT)
     corner(c, t0, ty, 214, CR)
@@ -793,10 +809,10 @@ def _chapel(lit_):
     line = ay + S.slope(np.abs(xs - cx), half, fall)
     wl = rect(w, h, a, ay, z, Gd) & (ys > line)
     upright(c, wl, SIL, 572, step=10)
-    shade(c, wl & (xs > z - 28), .84)
+    H.turn(c, wl, z, 28, 919, course=0)
     lo = wl & (ys > 330)
     S3.rubble(c, lo, FLD, 573, course=10)
-    shade(c, lo & (xs > z - 28), .84)
+    H.turn(c, lo, z, 28, 922, course=10)
     c.r(a, 327, z, 330, OUT)
     c.r(a, 328, z, 329, CRM[2])
     c.r(a, 328, z, 328, CRM[4])
@@ -938,7 +954,7 @@ def _mosshut(lit_):
         c.on(kk & (nz(w, h, 7, 584) < -.8), WTH[3])
         c.r(x, ev, x, fl, R[4])
         c.r(x + ww - 1, ev, x + ww - 1, fl, R[1])
-    shade(c, k & (xs > z - 18), .84)
+    H.turn(c, k, z, 18, 967, course=0)
     c.r(a - 1, ev, a - 1, fl, OUT)
     c.r(z + 1, ev, z + 1, fl, OUT)
     # the roof
@@ -1059,7 +1075,7 @@ def _rest(lit_):
     for x in range(a + 6, z, 11):                                                            # wet, down from the gutter
         q = int(18 + 14 * f[ev + 4, x] + (x * 7) % 13)
         shade(c, rect(w, h, x, ev, x + 5, ev + max(6, q)) & k, .84)
-    shade(c, k & (xs > z - 34), .82)
+    H.turn(c, k, z, 34, 991, course=11)
     # a steep slate roof with a flat top and an iron crest
     rf = poly(w, h, [(58, 58), (410, 58), (z + 14, ev), (a - 14, ev)])
     shingles(c, rf, RF, 605, lambda x, y: 3.4 - (x - 20) / 230 - (y - 58) / 70, course=8, wide=(9, 10, 11))
@@ -1087,7 +1103,7 @@ def _rest(lit_):
     k3 = poly(w, h, [(m0, 84), (cx, 36), (m1, 84), (m1, Gd), (m0, Gd)])
     S3.rubble(t, k3, G_, 610, course=11)
     shade(t, k3 & (ys < 36 + np.abs(xs - cx) + 15), .70)
-    shade(t, k3 & (xs > m1 - 12), .84)
+    H.turn(t, k3, m1, 12, 922, course=11)
     t.on(Y.edge(k3), OUT)
     c.over(t)
     for y in range(90, Gd - 10, 11):

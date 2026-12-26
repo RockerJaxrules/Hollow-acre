@@ -8,6 +8,7 @@ sys.dont_write_bytecode = True
 from town2_f import *
 from homes_f import PLA, TAR
 from road_f import text, wide
+import house3 as H
 
 BLS = ['#3c1a20', '#682a2c', '#94403a', '#b65a48', '#cf7c60', '#e4a586']                 # the red of a good apple, forty years in the sun
 AGR = ['#26361f', '#3f5a2c', '#5e7f3a', '#83a44e', '#abc570', '#d3e0a0']                 # green apples: the door and the shutters
@@ -73,19 +74,20 @@ def _orchard(lit_):
     chimney(c, 182, 202, 26, 62, STN, 401, brick=True)
     k = rect(w, h, a, ev - 4, z, Gd - 9)
     S.boards(c, k, BLS, 402, step=6)
-    shade(c, k & (xs > z - 26), .86)
+    H.turn(c, k, z, 26, 975, course=6)
     c.r(a - 1, ev - 4, a - 1, Gd, OUT)
     c.r(z + 1, ev - 4, z + 1, Gd, OUT)
     corner(c, a, ev, Gd - 9, CR)
     corner(c, z - 5, ev, Gd - 9, CR, True)
     # the main roof, from the side: a green one
     rf = poly(w, h, [(a - 2, 46), (z + 2, 46), (z + 15, ev), (a - 15, ev)])
-    shingles(c, rf, FRN, 403, lambda x, y: 3.5 - (x - 30) / 150 - (y - 46) / 90, course=8)
+    shingles(c, rf, FRN, 403, lambda x, y: 4.1 - (x - 30) / 120 - (y - 46) / 80, course=9, grow=.7)
     c.r(a - 3, 43, z + 3, 47, OUT)
     c.r(a - 2, 44, z + 2, 46, FRN[4])
     c.r(a - 2, 46, z + 2, 46, FRN[2])
     c.on(Y.edge(rf), OUT)
-    eave(c, a - 16, z + 16, ev, CRM, k)
+    H.butts(c, a - 16, z + 16, ev - 1, FRN, 944)
+    H.under_eave(c, k, ev + 5, 11, 945)
     # upstairs: Orla's window and the spare one, small under the eave
     for x in (58, 184):
         win(c, x, 112, x + 21, 128, CR, lit_ and x == 184, bars=(1, 0), sill=False, curtain=[OUT, AGR[1], AGR[3], AGR[5]])
@@ -99,7 +101,7 @@ def _orchard(lit_):
         for x in range(cx - 40 + (y // 5 % 2) * 4, cx + 40, 8):
             t.on(ell(w, h, x, y, 4.2, 4.6) & (ys >= y) & fs, BLS[4] if x < cx else BLS[3])
             t.on(ell(w, h, x, y, 4.2, 4.6) & ~ell(w, h, x, y - 1, 4.2, 4.6) & (ys >= y) & fs, BLS[1])
-    shade(t, k2 & (xs > cx + 26), .86)
+    H.turn(t, k2, cx + 36, 14, 913, course=6)
     shade(t, k2 & (ys < 41 + np.abs(xs - cx) + 6), .74)
     t.on(Y.edge(k2), OUT)
     c.over(t)
@@ -116,7 +118,7 @@ def _orchard(lit_):
     shade(c, k3 & (ys < pe + 20), .66)
     shade(c, k3 & (ys >= pe + 20), .90)
     foot = Gd - 10
-    door(c, cx, foot, 28, 56, AGR, CR, lit_, 'half')
+    door(c, cx, foot, 28, 56, AGR, CR, lit_, 'dutch')
     for x in (50, 172):
         win(c, x, 172, x + 34, 204, CR, lit_, bars=(2, 1), curtain=[OUT, RED[1], RED[3], '#ecd2b8'])
     lantern(c, cx + 25, 172, lit_)
@@ -126,12 +128,12 @@ def _orchard(lit_):
     for x in range(a - 2, z + 4, 4):
         c.r(x, Gd - 5, x, Gd - 1, CRM[2])
     k4 = poly(w, h, [(a + 2, 128), (z - 2, 128), (z + 15, pe), (a - 15, pe)])
-    shingles(c, k4, FRN, 405, lambda x, y: 4.0 - (x - 30) / 160 - (y - 128) / 60, course=7)
+    shingles(c, k4, FRN, 405, lambda x, y: 4.4 - (x - 30) / 130 - (y - 128) / 40, course=7, grow=.6)
     c.on(Y.edge(k4), OUT)
-    c.r(a - 16, pe, z + 16, pe + 6, OUT)
-    c.r(a - 15, pe + 1, z + 15, pe + 5, CRM[3])
-    c.r(a - 15, pe + 1, z + 15, pe + 1, CRM[4])
-    c.r(a - 15, pe + 5, z + 15, pe + 5, CRM[1])
+    c.r(a - 13, pe + 4, z + 13, pe + 8, OUT)
+    c.r(a - 12, pe + 4, z + 12, pe + 7, CRM[2])
+    c.r(a - 12, pe + 7, z + 12, pe + 7, CRM[1])
+    H.butts(c, a - 16, z + 16, pe - 1, FRN, 946)
     P_ = (a - 6, 96, 154, z + 1)
     for x in P_:
         c.box(x, pe + 6, x + 6, Gd - 10, CRM[3])
@@ -151,17 +153,9 @@ def _orchard(lit_):
             c.grid(x - 2, y, ".ooo..\noaaao.\noabcao\noaccao\noaaao.\n.ooo..", {'o': '#7a3a24', 'a': ('#f0dcae', '#e6c98e', '#efd9b4')[int(rng.integers(0, 3))], 'b': '#8a5a30', 'c': '#b98c5a'})
     step(c, cx - 24, cx + 24, Gd - 9, 2, WTH, 5)
     W.ring_out(c)
-    # a rope ladder out of Bram's window, over the porch roof and down beside a post
-    t = Cv(w, h)
-    for y in range(118, 137):
-        for x in (cx - 11, cx - 1):
-            t.px(x, y, '#d8c088')
-        if y % 6 == 1:
-            t.r(cx - 11, y, cx - 1, y + 1, OAK[4])
-    W.ring_out(t)
-    c.over(t)
     # crates on the ground at the left, the picking ladder against the roof at the right
-    ladder(c, 254, Gd, 238, 86, 17)
+    H.dim(c, poly(w, h, [(256, Gd), (262, Gd), (236, 92), (230, 92)]) & c.m, .8)
+    ladder(c, 247, Gd, 224, 88, 17)
     applecrate(c, 14, Gd, 28, 16, 1)
     applecrate(c, 48, Gd + 1, 26, 15, 2, (1, 1, 0))
     applecrate(c, 26, Gd - 23, 26, 14, 3, (2, 2, 1))
@@ -176,8 +170,7 @@ def _orchard(lit_):
     c.over(t)
     S.under(c, Gd + 1, a - 4, cx - 34)
     S.under(c, Gd + 1, cx + 34, z + 4)
-    S.shrub(c, 188, Gd + 2, 12, 13, 406)
-    weeds(c, Gd + 3, ((84, 94), (166, 174), (206, 216), (258, 266)), 407)
+    weeds(c, Gd + 3, ((84, 94), (166, 174), (188, 198)), 407)
     return c
 
 
@@ -195,11 +188,11 @@ def _ciderbarn(lit_):
     line = ay + S.slope(np.abs(xs - cx), half, fall)
     wl = rect(w, h, a, ay, z, Gd) & (ys > line)
     upright(c, wl, WTH, 411, step=9)
-    shade(c, wl & (xs > z - 28), .86)
+    H.turn(c, wl, z, 28, 903, course=0)
     lo = wl & (ys > 196)
     c.on(lo, FLD[2])
     S3.rubble(c, lo, FLD, 412, course=10)
-    shade(c, lo & (xs > z - 28), .84)
+    H.turn(c, lo, z, 28, 907, course=10)
     c.r(a, 194, z, 197, OUT)
     c.r(a, 195, z, 196, OAK[2])
     c.r(a, 195, z, 195, OAK[4])
@@ -389,7 +382,7 @@ def _gas(lit_):
     f = nz(w, h, 24, 431)
     c.on(k & (f > .7), PLA[5])
     c.on(k & (f < -.9), PLA[3])
-    c.on(k & (xs > z - 26), PLA[3])
+    H.turn(c, k & (ys <= 166), z, 30, 947, course=11, d=.34)
     lo = k & (ys > 168)                                                                      # green tiles to the knee
     c.on(lo, PT[2])
     for y in range(169, Gd, 7):
@@ -399,20 +392,26 @@ def _gas(lit_):
             c.r(x, y, x, y + 6, PT[1], lo)
     c.r(a, 166, z, 168, OUT)
     c.r(a, 167, z, 167, PT[4])
-    shade(c, lo & (xs > z - 26), .82)
+    H.turn(c, lo, z, 26, 913, course=8)
     rng = np.random.default_rng(432)                                                         # damp, and what the rain has brought down
-    for i in range(9):
-        x = int(rng.integers(a + 6, z - 6))
-        for q in range(int(rng.integers(6, 20))):
-            c.px(x, top + 14 + q, PLA[2], k & (ys < 160))
+    for x, n_ in ((a + 4, 15), (z - 13, 22)):                                                 # two old runs of water under the canopy's ends
+        for q in range(9):
+            c.r(x + q, 106, x + q, 122 + int(n_ * (1 - abs(q - 4) / 5.) * (1 if q % 2 else .6)), PLA[3], k)
     c.r(a - 1, top, a - 1, Gd, OUT)
     c.r(z + 1, top, z + 1, Gd, OUT)
+    H.flat(c, a - 5, z + 5, 32, top - 5, 11, ['#3c3a44', '#57545c', '#74706f', '#918b82', '#aca595', '#c5bda8'], 948, lip=PT)
+    for x, y in ((66, 38), (150, 42)):                                                        # a vent and the stove's pipe, up there
+        H.dim(c, rect(w, h, x + 8, y + 8, x + 22, y + 11) & c.m, .8)
+        c.box(x, y - 10, x + 8, y + 10, IRN[3])
+        c.r(x + 1, y - 9, x + 2, y + 9, IRN[4])
+        c.box(x - 2, y - 13, x + 10, y - 9, IRN[2])
+        c.r(x - 1, y - 12, x + 9, y - 12, IRN[4])
     c.box(a - 5, top - 6, z + 5, top + 3, PT[3])                                              # the parapet's lip
     c.r(a - 4, top - 5, z + 4, top - 5, PT[5])
     c.r(a - 4, top + 1, z + 4, top + 2, PT[1])
     # behind the glass
     foot = Gd - 5
-    door(c, cx, foot, 29, 58, PT, CR, lit_, 'half')
+    door(c, cx, foot, 29, 58, PT, CR, lit_, 'shop')
     g = win(c, 38, 132, 92, 160, CR, lit_, bars=(1, 0))
     g = rect(w, h, 38, 132, 92, 160)
     m = lambda v: M(v, DIM[2], .30) if lit_ else M(v, GLS[1], .22)
@@ -438,7 +437,8 @@ def _gas(lit_):
     win(c, 160, 132, 190, 160, CR, lit_, bars=(1, 1), curtain=[OUT, AGR[1], AGR[2], AGR[4]])
     # the roof out over the pumps
     under_ = k & (ys > cy + 14) & (ys < cy + 34)
-    shade(c, under_, .66)
+    H.under_eave(c, k, cy + 17, 17, 950)
+    H.flat(c, 12, 298, cy - 13, cy, 8, CRM + [CRM[-1]], 949, seam=26, lip=PT)
     c.box(12, cy, 298, cy + 16, CRM[3])
     c.r(13, cy + 1, 297, cy + 1, CRM[4])
     c.r(13, cy + 12, 297, cy + 15, PT[2])

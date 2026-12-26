@@ -7,6 +7,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 from town2_f import *
 from town2_f import _nell                                                                      # noqa: F401  (the kit's names, all of them)
+import house3 as H
 
 LIV = ['#321c20', '#56302f', '#7a4840', '#976050', '#b47f66', '#cea187']                 # the sheriff's brick: liver, weathered to rose
 LIM = ['#4b474f', '#77706c', '#a0978a', '#c2b8a3', '#dbd2ba', '#efe8d2']                 # limestone
@@ -28,7 +29,7 @@ def bricks(c, k, R, seed, course=5, wd=11):
             if rng.random() < .05:
                 t = max(1, t - 1)
             c.r(x, y, x + wd - 2, y + course - 2, R[t], k)
-            c.r(x, y, x + wd - 3, y, R[min(5, t + 1)] if q > .1 else R[t], k)
+            c.r(x, y, x + wd - 3, y, R[min(5, t + 1)] if q > .1 and rng.random() < .34 else R[t], k)
             x += wd
 
 
@@ -47,13 +48,13 @@ def _dunn(lit_):
     chimney(c, 144, 164, 24, 70, LIM, 301, brick=True)
     k = rect(w, h, 144, 24, 164, 70)
     bricks(c, k, LIV, 301)
-    shade(c, k & (xs > 157), .72)
+    H.turn(c, k, 164, 9, 911, course=6, d=.9)
     shade(c, k & (ys < 28), .7)
     # the cell: one room of big stone, a flat roof
     b0, b1, bt = z, 236, 166
     k = rect(w, h, b0, bt, b1, Gd)
     S3.rubble(c, k, FLD, 302, course=11)
-    shade(c, k & (xs > b1 - 12), .80)
+    H.turn(c, k, b1, 12, 955, course=11)
     shade(c, k & (xs < b0 + 9) & (ys > bt + 6), .66)
     c.r(b1 + 1, bt, b1 + 1, Gd, OUT)
     c.box(b0 - 2, bt - 8, b1 + 4, bt, FLD[3])
@@ -65,12 +66,14 @@ def _dunn(lit_):
     k |= rect(w, h, a + 24, top - 14, z - 24, top)
     k |= rect(w, h, a + 48, top - 28, z - 48, top)
     bricks(c, k, LIV, 303)
-    shade(c, k & (xs > z - 16), .84)
+    H.turn(c, k, z, 16, 967, course=6)
     c.on(W.dil(k) & ~k & (ys <= Gd), OUT) if hasattr(W, 'dil') else None
     c.r(a - 1, top, a - 1, Gd, OUT)
     c.r(z + 1, top, z + 1, Gd, OUT)
     for (x0, x1, y) in ((a - 3, a + 24, top), (z - 24, z + 3, top), (a + 21, a + 48, top - 14), (z - 48, z - 21, top - 14), (a + 45, z - 45, top - 28)):       # the coping
-        c.box(x0, y - 6, x1, y, LIM[3])
+        c.box(x0, y - 11, x1, y, LIM[3])                                                                   # you see the top of the wall as well as its face
+        c.r(x0 + 1, y - 10, x1 - 1, y - 5, LIM[4])
+        c.r(x0 + 1, y - 10, x1 - 1, y - 10, LIM[5])
         c.r(x0 + 1, y - 5, x1 - 1, y - 5, LIM[5])
         c.r(x0 + 1, y - 1, x1 - 1, y - 1, LIM[1])
         shade(c, k & (ys > y) & (ys <= y + 4) & (xs >= x0) & (xs <= x1), .66)
@@ -111,7 +114,6 @@ def _dunn(lit_):
         c.r(x, 95, x, 96, q('#7c2f2e'), g)
         c.px(x, y, q('#6a2828'), g)
         c.px(x, y - 1, q('#c4604c'), g)
-    c.r(144, 107, 144, 113, q('#d8cca8'), g)
     # the belt between the floors, his trade on it
     c.box(a - 3, fl - 14, z + 3, fl, LIM[3])
     c.r(a - 2, fl - 13, z + 2, fl - 13, LIM[5])
@@ -144,7 +146,7 @@ def _dunn(lit_):
     c.r(x0 - 6, y0 - 11, x1 + 6, y0 - 11, LIM[5])
     c.r(x0 - 6, y0 - 5, x1 + 6, y0 - 5, LIM[1])
     # the door, and the blue lamp over it
-    door(c, cx, Gd - 5, 26, 54, SBL, CR, lit_, 'half')
+    door(c, cx, Gd - 5, 26, 54, SBL, CR, lit_, 'office')
     c.r(cx - 1, fl + 1, cx + 1, fl + 4, IRN[1])
     c.grid(cx - 6, fl + 3, "....ooooo....\n...oiiiiio...\n..ooooooooo..\n..obBBBBbbo..\n..oBwwBBbbo..\n..oBwBBBbbo..\n...oBBBbbo...\n....ooooo....\n......i......",
            {'o': OUT, 'i': IRN[3], 'b': '#3d7fb0' if lit_ else '#2f5f8c', 'B': '#8fd0ee' if lit_ else '#4f8cb8', 'w': '#e8fbff' if lit_ else '#bfe0ee'})
@@ -255,7 +257,7 @@ def _hall(lit_):
     # the walls
     k = rect(w, h, a, ev, z, base)
     ashlar(c, k, LIM, 321)
-    shade(c, k & (xs > z - 20), .84)
+    H.turn(c, k, z, 20, 963, course=8)
     c.r(a - 1, ev, a - 1, base, OUT)
     c.r(z + 1, ev, z + 1, base, OUT)
     for x, r_ in ((a, False), (z - 9, True)):                                                              # quoins
@@ -282,7 +284,7 @@ def _hall(lit_):
     rng = np.random.default_rng(323)
     for i in range(16):                                                                                   # a few streaks under the seams
         x = int(rng.integers(40, 330)); y = int(rng.integers(150, 176)); q = int(rng.integers(6, 16))
-        c.r(x, y, x, y + q, VRD[4] if i % 3 else '#8a6a52', rf)
+        c.r(x, y, x, y + q, VRD[4] if i % 3 else VRD[1], rf)
     c.on(rf & ~np.roll(rf, 1, 0), VRD[5])
     c.on(Y.edge(rf), OUT)
     c.box(58, 128, 314, 133, VRD[4])
@@ -292,7 +294,7 @@ def _hall(lit_):
     t0, t1, ty = cx - 31, cx + 31, 74
     k = rect(w, h, t0, ty, t1, 178)
     ashlar(c, k, LIM, 324, course=9, wd=15)
-    shade(c, k & (xs > t1 - 14), .82)
+    H.turn(c, k, t1, 14, 903, course=9)
     c.r(t0 - 1, ty, t0 - 1, 178, OUT)
     c.r(t1 + 1, ty, t1 + 1, 178, OUT)
     c.box(t0 - 5, ty - 7, t1 + 5, ty, LIM[4])
@@ -306,7 +308,7 @@ def _hall(lit_):
     b0, b1, bt = cx - 22, cx + 22, 36
     k = rect(w, h, b0, bt, b1, ty - 8)
     c.on(k, LIM[3])
-    shade(c, k & (xs > b1 - 10), .80)
+    H.turn(c, k, b1, 10, 917, course=8)
     c.r(b0 - 1, bt, b0 - 1, ty - 8, OUT)
     c.r(b1 + 1, bt, b1 + 1, ty - 8, OUT)
     for x in (cx - 11, cx + 10):
@@ -407,7 +409,7 @@ def _hall(lit_):
         c.r(p0 - 9 - i * 5, y, p1 + 9 + i * 5, y + 1, LIM[5])
         c.r(p0 - 9 - i * 5, y + 4, p1 + 9 + i * 5, y + 4, LIM[1])
         c.r(cx - 24, y, cx + 22, y, LIM[3])                                                                 # worn where everybody goes up
-    for x in (p0 + 4, p0 + 34, p1 - 34, p1 - 4):
+    for x in (p0 + 4, p0 + 23, p1 - 23, p1 - 4):
         column(c, x, 212, base, 6, LIM)
     gb = Cv(w, h)
     gb.r(p0 - 9, 196, p1 + 9, 212, LIM[3])

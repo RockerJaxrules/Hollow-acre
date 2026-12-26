@@ -11,6 +11,7 @@ from civic_f import bricks
 from road_f import text, wide
 from wick_f import CR, roof, ridge, rakes, frame, lamp2, TIM, SIL
 from wayside_f import post, beam
+import house3 as H
 
 MRN = ['#2a1520', '#4a2230', '#6e3340', '#8e4a50', '#ad6b66', '#cf9a8a']                 # railway maroon, faded
 BUF = ['#5a4a34', '#84704c', '#ab9468', '#cbb688', '#e0d0a6', '#f0e6c4']                 # and buff
@@ -40,7 +41,7 @@ def _halt(lit_):
     c.r(a, 153, z, 157, OUT)
     c.r(a, 154, z, 156, MRN[3])
     c.r(a, 154, z, 154, MRN[4])
-    shade(c, k & (xs > z - 24), .84)
+    H.turn(c, k, z, 24, 942, course=0)
     c.r(a - 1, ev, a - 1, Gd, OUT)
     c.r(z + 1, ev, z + 1, Gd, OUT)
     # one deep roof, out over the platform on brackets
@@ -140,7 +141,7 @@ def _signalbox(lit_):
     a, z = 22, 130
     k = rect(w, h, a, 136, z, Gd)
     bricks(c, k, OXR, 711)
-    shade(c, k & (xs > z - 16), .80)
+    H.turn(c, k, z, 16, 945, course=6)
     shade(c, k & (ys < 148), .62)
     c.r(a - 1, 60, a - 1, Gd, OUT)
     c.r(z + 1, 60, z + 1, Gd, OUT)
@@ -267,7 +268,7 @@ def _empty(op, lit_):
         kk = k & (f > .9)
         c.on(kk, WTH[3])
         c.on(kk & ((ys - ev) % 6 == 0), WTH[2])
-    shade(c, k & (xs > z - 24), .86)
+    H.turn(c, k, z, 24, 975, course=6)
     c.r(a - 1, ev, a - 1, Gd, OUT)
     c.r(z + 1, ev, z + 1, Gd, OUT)
     corner(c, a, ev, Gd - 8, CR)

@@ -16,6 +16,9 @@ import street3_f as S3
 import farm_f as F
 import signs_f as G
 from farm_f import Cv, M, OUT, OAK, CRM, IRN, STN, WTH, BRN, SHG, TNR, RST, DRK, HAY, OXR, grid, nz, rect, ell, poly, weeds, upright
+import house3 as H
+HS = H
+S.CALM = .25
 
 GLS, RED, GRN, MOS, SLT, PUM = T.GLS, T.RED, T.GRN, T.MOS, S.SLT, T.PUM
 DIM = S.DIM
@@ -29,7 +32,7 @@ HAR = ['#25323f', '#3c5164', '#587387', '#7994a3', '#9fb6bb', '#c8d6d0']        
 
 
 # ---------------------------------------------------------------- the parts of a house
-def shingles(c, k, R, seed, tone, course=8, wide=(7, 9, 11, 13), worn=.10):
+def shingles(c, k, R, seed, tone, course=8, wide=(7, 9, 11, 13), worn=.035, grow=0):
     """a roof or a wall of shingles in level courses, every one its own: tone(x, y) says how much light falls there, as a step of R"""
     ys, xs = np.nonzero(k)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
@@ -37,12 +40,15 @@ def shingles(c, k, R, seed, tone, course=8, wide=(7, 9, 11, 13), worn=.10):
     n = nz(c.w, c.h, 26, seed) + .5 * nz(c.w, c.h, 11, seed + 1)
     y = y0
     row = 0
+    base = course
     while y <= y1:
+        if grow:                                                                          # a roof that leans toward you: small courses at the ridge, tall ones at the gutter
+            course = max(4, int(round(base * (1 - grow / 2. + grow * (y - y0) / float(y1 - y0)))))
         x = x0 - int(rng.integers(0, 9))
         while x <= x1:
             L = int(rng.choice(wide))
             xm, ym = min(c.w - 1, max(0, x + L // 2)), min(c.h - 1, y + course // 2)
-            t = tone(xm, ym) + n[ym, xm] * 1.0 + (rng.random() < worn) * .8 - (rng.random() < worn) * .9
+            t = tone(xm, ym) + n[ym, xm] * .62 + (rng.random() < worn) * .8 - (rng.random() < worn) * .9
             t = int(np.clip(round(t), 1, 5))
             dy = int(rng.random() < .22)
             b = k & rect(c.w, c.h, max(0, x), y, min(c.w - 1, max(0, x + L - 1)), min(c.h - 1, y + course - 1 + dy)) if x + L > 0 else None
@@ -109,6 +115,97 @@ def win(c, x0, y0, x1, y1, R, lit_, bars=(1, 1), sill=True, curtain=None, shut=N
     return g
 
 
+def _planks(c, a, z, t, foot, R, wd=5):
+    for i, x in enumerate(range(a, z + 1, wd)):
+        c.r(x, t, min(z, x + wd - 1), foot - 1, R[3 if i % 3 else 4])
+        c.r(x, t, x, foot - 1, R[5 if len(R) > 5 and i < 2 else 4])
+        c.r(min(z, x + wd - 1), t, min(z, x + wd - 1), foot - 1, R[1])
+
+
+def _sunk(c, x0, y0, x1, y1, R):
+    c.r(x0, y0, x1, y1, R[2])
+    c.r(x0, y0, x1, y0, R[0])
+    c.r(x0, y0, x0, y1, R[1])
+    c.r(x0 + 1, y1, x1, y1, R[4])
+    c.r(x1, y0 + 1, x1, y1, R[4])
+
+
+def _cross(c, a, z, t, foot, w, h, R, lit_):
+    """boards held by two ledges and a brace"""
+    _planks(c, a, z, t, foot, R)
+    y0, y1 = t + 7, foot - 13
+    for i in range(y1 - y0):
+        x = z - 3 - int(round((w - 7) * i / float(y1 - y0)))
+        c.r(x - 1, y0 + i, x + 3, y0 + i, R[4])
+        c.px(x + 3, y0 + i, R[1])
+        c.px(x - 2, y0 + i, R[1])
+    for y in (y0, y1):
+        c.r(a, y - 1, z, y + 5, R[1])
+        c.r(a, y, z, y + 4, R[4])
+        c.r(a, y, z, y, R[-1])
+        for x in (a + 2, a + w // 2, z - 3):
+            c.px(x, y + 2, IRN[0])
+
+
+def _shop(c, a, z, t, foot, w, h, R, lit_):
+    """one tall pane over a kick plate, a brass bar across: a shop's"""
+    c.r(a + 2, t + 3, z - 2, foot - 15, OUT)
+    S.pane(c, a + 3, t + 4, z - 3, foot - 16, lit_)
+    c.r(a + 1, foot - 31, z - 1, foot - 29, T.GLD[2])
+    c.r(a + 1, foot - 31, z - 1, foot - 31, T.GLD[3])
+    _sunk(c, a + 3, foot - 12, z - 3, foot - 4, R)
+
+
+def _six(c, a, z, t, foot, w, h, R, lit_):
+    """six panels, no glass: a front door"""
+    m = (a + z) // 2
+    for y0, y1 in ((t + 4, t + 11), (t + 15, t + 15 + h * 3 // 10), (t + 19 + h * 3 // 10, foot - 4)):
+        for x0, x1 in ((a + 3, m - 2), (m + 1, z - 3)):
+            _sunk(c, x0, y0, x1, y1, R)
+
+
+def _porthole(c, a, z, t, foot, w, h, R, lit_):
+    """upright boards and a round light, off a boat"""
+    _planks(c, a, z, t, foot, R, 6)
+    k = ell(c.w, c.h, (a + z) / 2., t + 15, 7.5, 7.5)
+    c.on(k, OUT)
+    c.on(ell(c.w, c.h, (a + z) / 2., t + 15, 6.5, 6.5), T.GLD[2])
+    c.on(ell(c.w, c.h, (a + z) / 2. - .6, t + 14.4, 6, 6) & ~ell(c.w, c.h, (a + z) / 2. + .4, t + 15.4, 5.6, 5.6), T.GLD[3])
+    S.pane(c, int((a + z) / 2. - 4), t + 11, int((a + z) / 2. + 4), t + 19, lit_)
+    for y in (t + 30, foot - 9):
+        c.r(a, y, a + w * 2 // 3, y + 2, IRN[2])
+        c.r(a, y, a + w * 2 // 3, y, IRN[4])
+
+
+def _dutch(c, a, z, t, foot, w, h, R, lit_):
+    """cut in two across the middle, a shelf on the lower half, four small lights above"""
+    y = t + h * 46 // 100
+    c.r(a + 2, t + 4, z - 2, y - 6, OUT)
+    S.pane(c, a + 3, t + 5, z - 3, y - 7, lit_)
+    m = (a + z) // 2
+    c.r(m, t + 5, m + 1, y - 7, R[4])
+    c.r(a + 3, (t + y) // 2 - 1, z - 3, (t + y) // 2, R[4])
+    c.r(a - 1, y - 2, z + 1, y + 1, R[4])
+    c.r(a - 1, y - 2, z + 1, y - 2, R[-1])
+    c.r(a - 1, y + 2, z + 1, y + 2, OUT)
+    _sunk(c, a + 3, y + 6, z - 3, foot - 5, R)
+    for i in range(min(z - a - 8, foot - y - 14)):
+        c.r(a + 5 + i, y + 8 + i, a + 6 + i, y + 8 + i, R[1])
+
+
+def _office(c, a, z, t, foot, w, h, R, lit_):
+    """a flat door, a square light at the height of the eyes, a slot for letters"""
+    c.r(a + 5, t + 7, z - 5, t + 20, OUT)
+    S.pane(c, a + 6, t + 8, z - 6, t + 19, lit_)
+    c.r(a + 5, t + 30, z - 8, t + 32, T.GLD[1])
+    c.r(a + 5, t + 30, z - 8, t + 30, T.GLD[3])
+    c.r(a + 1, foot - 7, z - 1, foot - 2, IRN[3])
+    c.r(a + 1, foot - 7, z - 1, foot - 7, IRN[4])
+
+
+DOORS = {'cross': _cross, 'shop': _shop, 'six': _six, 'porthole': _porthole, 'dutch': _dutch, 'office': _office}
+
+
 def door(c, cx, foot, w, h, R, F_, lit_, kind='panel', hand=1):
     """a door in its frame, w x h px, its foot on `foot`. R: its paint, F_: the frame's. kind: 'panel' (two lights over panels), 'plank' (boards and straps), 'half' (glass above)"""
     a, z, t = cx - w // 2, cx - w // 2 + w - 1, foot - h
@@ -120,7 +217,9 @@ def door(c, cx, foot, w, h, R, F_, lit_, kind='panel', hand=1):
     c.r(a, t, z, t, R[4])
     c.r(a, t, a, foot - 1, R[4])
     c.r(z, t, z, foot - 1, R[1])
-    if kind == 'plank':
+    if kind in DOORS:
+        DOORS[kind](c, a, z, t, foot, w, h, R, lit_)
+    elif kind == 'plank':
         for q in range(1, 4):
             x = a + q * w // 4
             c.r(x, t + 1, x, foot - 1, R[1])
@@ -201,14 +300,17 @@ def chimney(c, x0, x1, y0, y1, R, seed, pots=1, brick=True):
         c.r(x + 1, y0 - 12, x + 7, y0 - 12, '#1d1512')
 
 
-def eave(c, x0, x1, y, R, wall=None, deep=8):
+def eave(c, x0, x1, y, R, wall=None, deep=8, roof=None):
     c.r(x0, y, x1, y + 4, OUT)
     c.r(x0 + 1, y + 1, x1 - 1, y + 3, R[3])
     c.r(x0 + 1, y + 1, x1 - 1, y + 1, R[4])
     c.r(x0 + 1, y + 3, x1 - 1, y + 3, R[1])
+    if roof:
+        H.butts(c, x0, x1, y - 1, roof, int(x0 + y))
+        y += 1
     if wall is not None:
         ys, _ = grid(c.w, c.h)
-        shade(c, wall & (ys > y + 4) & (ys <= y + 4 + deep), .68)
+        H.under_eave(c, wall, y + 5, deep + 4, int(x0 + y))
 
 
 def corner(c, x, y0, y1, R, right=False):
@@ -268,7 +370,7 @@ def _silas(lit_):
     a, z, ev = 28, 186, 116
     wl = rect(w, h, a, ev, z, Gd)
     S3.rubble(c, wl, FLD, 202, course=10)
-    shade(c, wl & (xs > z - 22), .80)
+    H.turn(c, wl, z, 22, 972, course=10)
     c.r(a - 1, ev, a - 1, Gd, OUT)
     c.r(z + 1, ev, z + 1, Gd, OUT)
     # the roof: one slope, sagging a little in the middle
@@ -381,7 +483,7 @@ def _school(lit_):
     line = ay + S.slope(np.abs(xs - cx), half, fall)
     wl = rect(w, h, cx - 122, ay, cx + 122, Gd) & (ys > line)
     S.boards(c, wl, MUS, 221, step=6)
-    shade(c, wl & (xs > cx + 104), .86)
+    H.turn(c, wl, cx + 116, 18, 931, course=6)
     shade(c, wl & (ys <= line + 14), .76)
     corner(c, cx - 122, 184, Gd, CRM + [CRM[4]])
     corner(c, cx + 117, 184, Gd, CRM + [CRM[4]], True)
@@ -409,16 +511,39 @@ def _school(lit_):
     for i, x0 in enumerate((cx - 110, cx - 75, cx + 55, cx + 90)):
         win(c, x0, 212, x0 + 20, 254, CRM + [CRM[4]], lit_, bars=(1, 2), hood=True)
         for j, (dx, dy) in enumerate(((2, 3), (13, 17), (3, 32))):
-            if (i + j) % 4 != 3:
+            if i in (0, 2) and (i + j) % 4 != 3:
                 leafpic(c, x0 + dx, 212 + dy, i + j)
+        g = rect(w, h, x0, 212, x0 + 20, 254)
+        cr = [M(q, DIM[2], .4) for q in CRM] if lit_ else CRM
+        if i == 1:                                                                                        # a blind, let down crooked
+            for q in range(21):
+                c.r(x0 + q, 212, x0 + q, 230 + q // 7, cr[3], g)
+                c.r(x0 + q, 230 + q // 7, x0 + q, 231 + q // 7, cr[1], g)
+            c.r(x0, 212, x0 + 20, 213, cr[1], g)
+            c.r(x0 + 10, 233, x0 + 10, 238, cr[4], g)
+        if i == 3:                                                                                        # the globe on its stand, and three books
+            t = Cv(w, h)
+            t.on(ell(w, h, x0 + 7, 243, 5, 5), '#5f8f9c')
+            t.on(ell(w, h, x0 + 5, 242, 2.4, 3), '#a8b06a')
+            t.on(ell(w, h, x0 + 9, 245, 1.8, 2), '#a8b06a')
+            t.r(x0 + 6, 249, x0 + 8, 254, OAK[3])
+            for q, col in enumerate(('#a8443a', '#c99b3a', '#4e6a80')):
+                t.r(x0 + 14 + q * 2, 245 + q % 2, x0 + 15 + q * 2, 254, col)
+            W.ring_out(t)
+            t.a[~g] = 0
+            c.over(t)
     # the bell in its cote, set back on the ridge
     m = S.gable_roof(c, cx, ay, half, fall, 34, FRN, 222)
     S.rakes(c, cx, ay, half, fall, 5, CRM, FRN)
     b0, b1 = 34, 92
-    c.box(cx - 24, 78, cx + 24, b1, MUS[3])
-    for y in (81, 85, 89):
-        c.r(cx - 23, y, cx + 23, y, MUS[2])
-    c.r(cx + 12, 79, cx + 23, b1 - 1, MUS[2])
+    bk = poly(w, h, [(cx - 24, 78), (cx + 24, 78), (cx + 24, 109), (cx, 93), (cx - 24, 109)])                 # it stands astride the ridge
+    H.dim(c, poly(w, h, [(cx + 24, 96), (cx + 44, 112), (cx + 44, 126), (cx + 24, 112)]) & c.m, .9)
+    c.on(bk, MUS[3])
+    for y in range(81, 109, 4):
+        c.r(cx - 23, y, cx + 23, y, MUS[2], bk)
+        c.r(cx - 23, y + 1, cx - 2, y + 1, MUS[4], bk)
+    H.turn(c, bk, cx + 24, 16, 941, course=4, d=.8)
+    c.on(Y.edge(bk), OUT)
     c.box(cx - 27, 74, cx + 27, 79, CRM[3])
     c.r(cx - 26, 75, cx + 26, 75, CRM[4])
     c.r(cx - 26, 78, cx + 26, 78, CRM[1])
@@ -435,9 +560,7 @@ def _school(lit_):
     shingles(c, k, FRN, 223, lambda x, y: 3.9 if x < cx else 2.2, course=7)
     c.on(Y.edge(k), OUT)
     c.r(cx - 30, 42, cx + 30, 43, OUT)
-    c.r(cx - 1, 3, cx + 1, 15, IRN[3])
-    c.r(cx - 1, 3, cx - 1, 15, IRN[4])
-    c.grid(cx - 8, 5, "ooooooooooooooooo\nogggggggggggggoo.\n.oooooooooooooo..", {'o': OUT, 'g': T.GLD[2]})
+    H.vane(c, cx, 9, T.GLD, IRN, 15)
     # the porch: two posts, a small gable with SCHOOL on it, both doors
     door(c, cx - 14, Gd - 9, 25, 54, GRN, CRM + [CRM[4]], lit_, 'half')
     door(c, cx + 13, Gd - 9, 25, 54, GRN, CRM + [CRM[4]], lit_, 'half', hand=-1)
@@ -503,7 +626,7 @@ def _nell(lit_):
     c.on(k | np.roll(k, 1, 0) & rf, SBL[5])
     c.on(Y.edge(rf), OUT)
     dormer(c, 76, 86, 20, SBL, CED, CRM + [CRM[4]], lit_, 245)
-    eave(c, 12, 224, ev, CRM, up)
+    eave(c, 12, 224, ev, CRM, up, roof=SBL)
     CR = CRM + [CRM[4]]
     corner(c, a, ev + 5, fl - 5, CR)
     corner(c, z - 5, ev + 5, fl - 5, CR, True)
@@ -578,7 +701,7 @@ def _nell(lit_):
         c.r(x0 - 4, y, x0 + 8, y + 3, SBL[3])
         c.r(x0 - 4, y + 4, x0 + 8, y + 4, SBL[0])
     # her own door, a window with the finished one in it, boards leaned at the corner
-    door(c, cx + 5, Gd - 4, 27, 54, SBL, CR, lit_, 'half')
+    door(c, cx + 5, Gd - 4, 27, 54, SBL, CR, False, 'six')
     win(c, 151, fl + 22, 182, Gd - 24, CR, lit_, bars=(1, 0))
     k = lambda q: M(q, DIM[2], .3) if lit_ else M(q, GLS[1], .25)
     for x in (158, 172):
@@ -594,7 +717,7 @@ def _nell(lit_):
     t = Cv(w, h)
     for i, (x, hh, q) in enumerate(((200, 86, 4), (206, 74, 3), (211, 92, 5), (217, 66, 4))):
         for y in range(hh):
-            X = x - y * 6 // 92
+            X = x - (1 if y > hh * .45 else 0)                                               # straight boards, stood up on end: one step in their whole length
             t.r(X, Gd - y, X + 4, Gd - y, OAK[q])
             t.px(X, Gd - y, OAK[min(5, q + 1)])
             t.px(X + 4, Gd - y, OAK[1])
@@ -673,12 +796,25 @@ def _bait(lit_):
     c.r(x0 + 18, y1 - 1, x0 + 25, y1 - 1, RED[4])
     # a net on the wall, its floats along the top
     t = Cv(w, h)
-    k = (xs > cx - 66) & (xs < cx - 24) & (ys > 156 + 5 * np.sin((xs - cx + 66) / 42 * np.pi)) & (ys < 194 + 9 * np.sin((xs - cx + 60) / 13.))
-    mesh = k & (((xs + ys) % 9 < 1) | ((xs - ys) % 9 < 1))
-    c.on(np.roll(mesh, 1, 0) & wl, HAR[1])
-    c.on(mesh, '#d9c9a0')
+    sag = lambda u: 12 * np.sin(u * 2 * np.pi) if u < .5 else 8 * np.sin((u - .5) * 2 * np.pi)              # hung from three nails: it sags twice, and drags at the hem
+    knot = {}
+    for r_ in range(7):
+        for j in range(7):
+            u = min(1., max(0., (j + (r_ % 2) * .5) / 6.))
+            knot[r_, j] = (cx - 65 + u * 40 + (.5 - u) * r_ * 1.2, 155 + sag(u) * (1 - r_ * .07) + r_ * 6 + (2 if r_ == 6 and j % 2 else 0))
+    for off, col in ((1, HAR[1]), (0, '#d9c9a0')):
+        for (r_, j), (x0_, y0_) in knot.items():
+            for q in ((r_ + 1, j), (r_ + 1, j - 1 if r_ % 2 == 0 else j + 1)):
+                if q in knot:
+                    x1_, y1_ = knot[q]
+                    n_ = int(max(abs(x1_ - x0_), abs(y1_ - y0_), 1))
+                    for e_ in range(n_ + 1):
+                        c.px(int(round(x0_ + (x1_ - x0_) * e_ / n_)) + off, int(round(y0_ + (y1_ - y0_) * e_ / n_)) + off, col)
+        for e_ in range(41):
+            c.px(cx - 65 + e_ + off, int(round(155 + sag(e_ / 40.))) + off, col)
     for i, x in enumerate((cx - 65, cx - 55, cx - 45, cx - 35, cx - 26)):
-        y = int(154 + 5 * np.sin((x - cx + 66) / 42 * np.pi))
+        u1 = (x - cx + 66) / 42.
+        y = int(153 + (13 * np.sin(u1 * 2 * np.pi) if u1 < .5 else 9 * np.sin((u1 - .5) * 2 * np.pi)))
         c.grid(x - 3, y - 2, ".ooooo.\nohhffdo\nohfffdo\noffffdo\noffdddo\n.ooooo.", {'o': OUT, 'h': ('#f0a080', '#fbe6a8')[i % 2], 'f': ('#c9452e', '#e0a83c')[i % 2], 'd': ('#7a2a2c', '#97702c')[i % 2]})
     footing(c, cx - 76, cx + 76, Gd - 5, Gd, STN, 263)
     step(c, cx - 20, cx + 20, Gd - 5, 1, WTH, 8)
@@ -686,11 +822,16 @@ def _bait(lit_):
     W.ring_out(c)
     # out on the ground: rods in a cask, two pots
     t = Cv(w, h)
-    for (x0, y0, x1, y1) in ((188, 196, 176, 112), (193, 196, 196, 104), (197, 196, 212, 118)):
-        for q in range(85):
-            x, y = x0 + (x1 - x0) * q / 84, y0 + (y1 - y0) * q / 84
-            t.px(int(round(x)), int(round(y)), OAK[4] if q > 20 else OAK[2])
-            t.px(int(round(x)) + 1, int(round(y)), OAK[3] if q > 20 else OAK[1]) if q < 60 else None
+    for (x0, lean, top, reel) in ((187, -7, 108, 168), (194, 2, 98, 172), (200, 10, 114, 166)):              # straight cane, thick at the hand, its tip bent by the line
+        n_ = 198 - top
+        for q in range(n_):
+            y = 198 - q
+            x = x0 + int(lean * q / n_ + (1.6 if lean > 0 else -1.6) * max(0, (q - n_ * .82) / (n_ * .18)) ** 2)
+            t.px(x, y, OAK[5] if q % 17 else OAK[2])
+            if q < n_ * .55:
+                t.px(x + 1, y, OAK[2])
+            if y in (reel, reel - 1, reel - 2):
+                t.r(x - 3, y, x - 1, y, IRN[4 if y == reel - 2 else 3])
     W.ring_out(t)
     c.over(t)
     b = F.barrel()
