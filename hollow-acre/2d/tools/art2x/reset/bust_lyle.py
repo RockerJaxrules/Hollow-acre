@@ -93,7 +93,7 @@ ON = ['torso', 'ctN', 'ctF', 'vest', 'lapN', 'lapF', 'vb140', 'vb153', 'vb166', 
 def arms(f, mourn):
     if mourn:                                                # a white handkerchief in his breast pocket is all that is not black
         G.sleeve(f, 'armF', SF, (111, 160), (105, 207), 1, 'coat', (10.6, 9.8, 9.2, 8.4, 7.4), on=ON, lower=0.45, k=0.6)
-        G.sleeve(f, 'armN', SN, (11, 157), (35, 184), -1, 'coat', (10.8, 10, 9.6, 8.8, 7.4), on=ON, k=0.6)
+        G.sleeve(f, 'armN', SN, (12.6, 157), (35, 184), -1, 'coat', (10.8, 10, 9.6, 8.8, 7.4), on=ON, k=0.6)
         G.pocket(f, 'armN', [(25, 180), (37, 177), (49, 171)], 'coat', ['ctN', 'torso'], TORSO)
         f.form('hank', spline([(84, 131.4), (87, 126.6), (89.4, 129.4), (92, 125.4), (95, 131), (95, 131), (84, 132.4)]), 'linen', k=0.5, lower=0.5, cast=((0, 1, 1.0),), cast_on='ctF')
         f.ink([(83, 132.4), (89.6, 132.8), (96, 131.4)], f.ramps['coat'][0], on='ctF')
