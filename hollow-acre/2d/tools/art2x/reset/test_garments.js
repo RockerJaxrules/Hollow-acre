@@ -5,7 +5,7 @@
    - three more sets of colours: the same frames, each drawn colour of a slot going to one colour of the look, no pixel gained or lost;
    - no underclothes colour in any frame;
    - a garment with no reset sheet still drops the whole look to today's;
-   - the maker's figure shows the same frames; walking in the world draws from the same rows;
+   - the maker's figure shows the same frames; walking and running in the world draw from the same rows;
    - no page errors.
    Usage: node test_garments.js <build url> [outdir]; exit 1 on a failure. Run it on the gate build (P1_ROLLOUT.md) */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),zlib=require('zlib');
@@ -54,16 +54,16 @@ const diff=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return 
   const fig=async(clip,dir)=>ev(`(async()=>{WDU.anim=WDU_ANIM.findIndex(a=>a[2]==='${clip}'&&!a[1]);WDU.dir=WDU_DIRS.indexOf('${dir}');WDU.pvKey='';const P=()=>shPlan(S.look.w);for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,60));if(WDU.pvKey&&!SH.pend&&(!P()||shReady(P())))break;}
     WDU.pvKey='';for(let k=0;k<100&&!WDU.pvKey;k++)await new Promise(r=>setTimeout(r,50));const c=document.createElement('canvas');c.width=432;c.height=64;c.getContext('2d').drawImage(WDU.pvc,0,0);return [WDU.pvRow].concat(__gt.b64(c));})()`);
   const mk=[];let fc=0;for(const [t,bt] of [['tee','shorts'],['shirt','trousers'],['sweater','skirt'],['hoodie','shorts'],['blouse','skirt'],['tee','skirt']]){const L=EX.looks.find(l=>l.top===t&&l.bottom===bt);await ev(`__gt.look('${t}','${bt}',${JSON.stringify(L.first)})`);
-    for(const clip of ['walk','idle'])for(const f of ['S','E','N','W']){const [r,w,d]=await fig(clip,f);const B=Buffer.from(d,'base64');if(!EX.rows.includes(r)){mk.push([t,clip,f,'row '+r]);continue;}
+    for(const clip of ['walk','idle','run'])for(const f of ['S','E','N','W']){const [r,w,d]=await fig(clip,f);const B=Buffer.from(d,'base64');if(!EX.rows.includes(r)){mk.push([t,clip,f,'row '+r]);continue;}
       for(let q=0;q<9;q++){const want=drawn[t+'+'+bt][r+'_'+q];if(!want)continue;fc++;const e=diff(want,cell(B,w,0,q));if(e)mk.push([t+'+'+bt,clip,f,q,e]);}}
     if(OUT){await fig('walk','S');await W(300);await pg.screenshot({path:path.join(OUT,`maker_${t}_${bt}.png`)});}}
   ok(`the maker's figure shows the same frames (${fc})`,fc>0&&!mk.length,mk.slice(0,6));
   // in the world: walking each way draws from the installed rows
   await pg.evaluate(()=>document.getElementById('cGo').click());await W(900);await pg.evaluate(()=>{try{__game.skip();}catch(e){}});await W(1500);
   await ev(`__gt.look('sweater','skirt',{})`);await ev(`(()=>{const o=CanvasRenderingContext2D.prototype.drawImage;window.__rows={};CanvasRenderingContext2D.prototype.drawImage=function(im,sx,sy,sw,sh){if(arguments.length===9&&im===IMG[SPR.farmer.src]&&sw===48&&sh===64){const k=sy/64;__rows[k]=(__rows[k]||0)|1<<(sx/48);}return o.apply(this,arguments);};})();1`);
-  const world={};for(const [key,f] of [['s','S'],['d','E'],['w','N'],['a','W']]){for(const slow of [1,0]){await ev('window.__rows={};1');await pg.keyboard.down(key);if(slow)await ev(`(()=>{clearInterval(window.__sl);})();1`);await W(1500);
-      if(OUT&&slow)await pg.screenshot({path:path.join(OUT,'world_'+f+'.png')});await pg.keyboard.up(key);await W(300);world[f]=await ev('JSON.stringify([__rows,P.dir,+P.spd.toFixed(2)])');}}
+  const world={};for(const [key,f] of [['s','S'],['d','E'],['w','N'],['a','W']]){for(const slow of [1,0]){await ev('window.__rows={};1');if(!slow)await pg.keyboard.down('Shift');await pg.keyboard.down(key);await W(1500);
+      if(OUT&&slow)await pg.screenshot({path:path.join(OUT,'world_'+f+'.png')});await pg.keyboard.up(key);if(!slow)await pg.keyboard.up('Shift');await W(300);world[f+(slow?'':'_run')]=await ev('JSON.stringify([__rows,P.dir,+P.spd.toFixed(2)])');}}
   console.log('  rows drawn in the world: '+JSON.stringify(world));
-  const WR={N:0,W:1,S:2,E:3};ok('walking and standing in the world draw from rows the garments have',Object.entries(world).every(([f,v])=>{const [r]=JSON.parse(v);return Object.keys(r).length&&(r[WR[f]]||r[WR[f]+4]);}),world);
+  const WR={N:0,W:1,S:2,E:3};ok('walking, running and standing in the world draw from rows the garments have',Object.entries(world).every(([f,v])=>!!JSON.parse(v)[0][WR[f[0]]+(f.endsWith('_run')?4:0)]),world);
   ok('no page errors',!errs.length,errs);
   await b.close();console.log(bad?`${bad} of ${n} FAILED`:`all ${n} passed`);process.exit(bad?1:0);})();

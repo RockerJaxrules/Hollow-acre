@@ -173,9 +173,9 @@ const cell96=px=>{const o=[];for(let y=16;y<80;y++)for(let x=24;x<72;x++){const 
 const out96=px=>{let n=0;for(let y=0;y<96;y++)for(let x=0;x<96;x++)if((x<24||x>=72||y<16||y>=80)&&px[(y*96+x)*4+3])n++;return n;};
 const hx=(d,i)=>'#'+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');
 const cmp=(a,b)=>{let d=0;for(let i=0;i<a.length;i+=4){const ta=a[i+3]===0,tb=b[i+3]===0;if(ta&&tb)continue;if(ta!==tb||a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])d++;}return d;};
-// ---- the default look (P1_ROLLOUT §5.6): a page at the title, ready for New game (delay: spr/sh/index.json held back that many ms)
-async function maker(b,q,delay){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
-  if(delay)await ctx.route(/spr\/sh\/index\.json/,async r=>{await W(delay);try{await r.continue();}catch(e){}});
+// ---- the default look (P1_ROLLOUT §5.6): a page at the title, ready for New game (held: a promise spr/sh/index.json waits for)
+async function maker(b,q,held){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+  if(held)await ctx.route(/spr\/sh\/index\.json/,async r=>{await held;try{await r.continue();}catch(e){}});
   await ctx.addInitScript(()=>{window.WebSocket=function(){return {readyState:0,send(){},close(){},addEventListener(){},removeEventListener(){}};};});
   const pg=await ctx.newPage();const errs=[],reqs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));pg.on('request',r=>{const u=r.url();if(/spr\/sh\/|sh1/.test(u))reqs.push(u.replace(/^.*?:\d+\//,''));});
   const title=async()=>{await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});await pg.evaluate(c=>__game.ev(c),MK);};
@@ -500,7 +500,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
           pin=.97;await sl(150);pin=null;log=[];const t0=performance.now();fishAct();o.cast=fish.state;await sl(900);o.throw=log.map(e=>Object.assign(e,{t:Math.round(e.t-t0)}));
           // the float lands; no more nibbles, and it takes: the bite flicks 6 and 7
           for(let k=0;k<60&&!F2.landed;k++)await sl(50);o.landed=F2.landed;fish.nib=0;fish.t=Math.min(fish.t,.05);for(let k=0;k<60&&fish.state!=='bite';k++)await sl(50);
-          o.bit=fish.state;log=[];await sl(500);o.bite=log;
+          o.bit=fish.state;log=[];for(let k=0;k<60&&fish.state==='bite'&&new Set(log.map(e=>e.f)).size<2;k++)await sl(15);o.bite=log;
           // the strike starts the fight (the catch bar; the game pauses under it and the world is still drawn): 5 and 6
           log=[];fishAct();o.fight=MG.on;await sl(600);o.mg=log;log=null;endMG(false);S.paused=false;await sl(300);o.after={state:fish.state,mg:MG.on,rf:rodFrame()};}}
       finally{drawSpr=_d;fishDraw=_f;update=_u;log=null;pin=null;try{if(MG.on)endMG(false);}catch(e){}S.paused=false;fish.state='off';__game.tp(x0,z0);}return out;})()`);
@@ -651,9 +651,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('default look: a save is never changed (today\'s default on the female body is still today\'s on Continue)',r.b==='f'&&r.enc===r.def&&r.saved===r.def&&!r.maker,{b:r.b,same:r.enc===r.def,saved:r.saved===r.def,maker:r.maker,mode:r.mode});
     ok('default look: no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
   // the index in after the maker opened (Female already picked): her costume still goes on
-  {const M=await maker(b,'?sh=1',7000);await M.begin();await M.pg.click('#wdRoot [data-bd="f"]');await W(200);
-    const r=await M.ev(`({idx:SH.idx,st:__mk.st(),def:__mk.def()})`);
-    const r2=await M.ev(`(async()=>{for(let k=0;k<200&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,300));return {idx:SH.idx,st:__mk.st(),her:__mk.her()};})()`);
+  {let letIn;const M=await maker(b,'?sh=1',new Promise(r=>letIn=r));await M.begin();   // (the index is held until the maker is open and read)
+    await M.pg.click('#wdRoot [data-bd="f"]');await W(200);
+    const r=await M.ev(`({idx:SH.idx,st:__mk.st(),def:__mk.def()})`);letIn();
+    const r2=await M.ev(`(async()=>{for(let k=0;k<450&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,300));return {idx:SH.idx,st:__mk.st(),her:__mk.her()};})()`);
     ok('default look: an index that comes in after the maker opened still puts her costume on',!r.idx&&r.st.b==='f'&&r.st.enc===r.def&&r2.idx&&r2.st.enc===r2.her&&r2.st.hist===1,
       {before:{idx:r.idx,today:r.st.enc===r.def},after:{idx:r2.idx,hers:r2.st.enc===r2.her,hist:r2.st.hist}});
     ok('default look (index late): no page errors',M.errs.length===0,M.errs);await M.ctx.close();}

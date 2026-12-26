@@ -7,7 +7,7 @@ checks, their sheets for the game and the critic folder.
     python3 -I garment_motion.py rows                which rows of the sheet the garments draw, and which fall back to today's
     python3 -I garment_motion.py expect              every mix's frames as drawn, as JSON (test_garments.js reads it)
     python3 -I garment_motion.py install <outdir>    sheet.py write <outdir> --install --body f: her sheets, these laid over them
-    python3 -I garment_motion.py judge <folder>      the critic folder (garment_motion_judge.py)
+    python3 -I garment_motion.py judge <folder> [run] the critic folder (garment_motion_judge.py)
 
 A frame goes by sheet.py's name: idle_<F> (the rest pose, walk column 0, and the breath's held frames), idle_<F>_3 (the
 blink), walk_<F>_1..8. Nothing here draws a pixel: every part is typed (clothes_f's rest drawings, garment_motion_f's parts)
@@ -54,6 +54,7 @@ import hair_f as HF
 import clothes_f as CF
 import clothes as CL
 import garment_motion_f as MF
+import garment_motion_run_f as MR
 
 B = 'f'
 FACINGS = 'SENW'
@@ -67,7 +68,8 @@ OWN = {'blouse': 'top', 'trousers': 'bottom', 'boots': 'shoes', 'apron': 'outer'
 LOOKS = [(t, b, 'boots') + a for t in ['blouse'] + TOPS for b in ['trousers'] + BOTTOMS for a in ((), ('apron',))]
 WALKS = ['walk_%s_%d' % (f, k) for f in FACINGS for k in range(1, 9)]
 RESTS = ['idle_%s' % f for f in FACINGS] + ['idle_%s_3' % f for f in FACINGS]
-FRAMES = RESTS + WALKS
+RUNS = ['run_%s_%d' % (f, k) for f in FACINGS for k in range(1, 9)]
+FRAMES = RESTS + WALKS + RUNS
 
 
 def parse(name):
@@ -85,6 +87,8 @@ def spec(name):
     """how a passed frame places her: the bands of the torso [(first row, end, dx)] from y 37, the bob, the hips' own offset
     now and on the last contact or passing frame, the legs' part (its first five rows carried by the hips), its arms"""
     clip, f, k = parse(name)
+    if clip == 'run':
+        return run_spec(f, k)
     assert clip == 'walk', name
     sx = {'S': G.SWAY_S, 'N': SM.SWAY_N}[f][k] if f in 'SN' else 0
     h = k - k % 2
@@ -93,9 +97,41 @@ def spec(name):
     return {'f': f, 'k': k, 'bands': bands, 'dy': G.BOB[k], 'hips': -sx, 'held': (-hx, G.BOB[h]), 'arms': walk_arms(f, k)}
 
 
-def bare_arm(name, pose, rows):
-    """a passed arm with its sleeve rows replaced by the typed bare arm (garment_motion_f.BARE_ARM)"""
-    top = C.part(MF.BARE_ARM[(name, pose)])
+def run_spec(f, k):
+    """the same for run frame k (sample.run_S, run_N, run_E, run_W): facing S and N the shoulders and hips sway as on the walk; side
+    on her shoulders lean 2 px, her waist 1; her legs bob with her"""
+    m, dy, h = F, SM.RUN_BOB[k], k - k % 2
+    if f in 'SN':
+        sway = {'S': G.SWAY_S, 'N': SM.SWAY_N}[f]
+        sx, bands = sway[k], [(-9, 6, sway[k]), (6, 10, 0), (10, 99, -sway[k])]
+        poses, low = {'S': (SM.RUN_ARMS_S[k], (0, 0)), 'N': (SM.RUN_ARMS_N[k], SM.RUN_SHOULDER_N[k])}[f]
+        arms = []
+        for side, pose, x, d in zip('LR', poses, m.ARM_X['S'], low):
+            nm = {'S': 'ARM_S', 'N': 'ARM_N'}[f] + side
+            rows = C.part(getattr(m, 'ARM_RUN_%s%s' % (f, side))[pose])
+            arms.append((nm, pose, bare_arm(nm, pose, rows, MR.BARE_ARM), x + sx, 37 + dy + d, False))
+        return {'f': f, 'k': k, 'bands': bands, 'dy': dy, 'hips': -sx, 'held': (-sway[h], dy), 'arms': arms}
+    s = 1 if f == 'E' else -1
+    near, far = G.ARMS_E[k]
+    nm, T = 'ARM_%sN' % f, getattr(m, 'ARM_RUN_%sN' % f)
+    lean = [(-9, 5, 2 * s), (5, 8, s), (8, 99, 0)]
+    assert [n for _, _, n in SM.RUN_LEAN_E] == [2, 1, 0]
+    arms = []
+    for pose, is_far in ((far, True), (near, False)):
+        if is_far and pose == 'back1':
+            continue
+        x, y, rows = T[pose]
+        rows = bare_arm(nm, pose, C.part(rows), MR.BARE_ARM)
+        if is_far:
+            n = len(C.part(MR.BARE_ARM[(nm, pose)]))
+            rows = [r.translate(MF.FAR_SKIN) for r in rows[:n]] + [r.translate(G.FAR) for r in rows[n:]]
+        arms.append((nm, pose, rows, x + 2 * s, y + dy, is_far))
+    return {'f': f, 'k': k, 'bands': lean, 'dy': dy, 'hips': 0, 'held': (0, dy), 'arms': arms}
+
+
+def bare_arm(name, pose, rows, typed=None):
+    """a passed arm with its sleeve rows replaced by the typed bare arm (garment_motion_f.BARE_ARM; the run's MR.BARE_ARM)"""
+    top = C.part((typed or MF.BARE_ARM)[(name, pose)])
     assert len(top[0]) == len(rows[0]), (name, pose)
     return top + rows[len(top):]
 
@@ -116,7 +152,7 @@ def walk_arms(f, k):
     near, far = SM.own(m, 'ARMS_E')[k]
     nm = 'ARM_%sN' % f
     if not far.startswith('back'):
-        x, y, rows = (G.ARM_EF_X[far], 38, SM.own(m, 'ARM_EF')[far]) if f == 'E' else m.ARM_WF_WALK[far]
+        x, y, rows = (SM.own(m, 'ARM_EF_X')[far], 38, SM.own(m, 'ARM_EF')[far]) if f == 'E' else m.ARM_WF_WALK[far]
         top = [r.translate(MF.FAR_SKIN) for r in C.part(MF.BARE_ARM[(nm, far)])]
         out.append((nm, far, top + C.part(rows)[len(top):], x, y + dy, True))
     x, y, rows = (m.ARM_EN_X[near], 38, m.ARM_EN[near]) if f == 'E' else m.ARM_WN_WALK[near]
@@ -154,11 +190,20 @@ def base_parts(name):
         return out + ([('head', C.part(F.BLINK[f][2]), F.BLINK[f][0], F.BLINK[f][1])] if name.endswith('_3') and F.BLINK.get(f) else [])
     sp = spec(name)
     out = [('back0', r, x, y) for _, _, r, x, y, far in sp['arms'] if far]
-    x, y, r = MF.LEGS[f][k]
-    r = C.part(r)
-    out += [('legs', r[:5], x + sp['hips'], y), ('legs', r[5:], x, y + 5)]
+    if clip == 'walk':
+        x, y, r = MF.LEGS[f][k]
+        r = C.part(r)
+        out += [('legs', r[:5], x + sp['hips'], y), ('legs', r[5:], x, y + 5)]
+    else:
+        x, y = MR.LEGS_X[f], 48 + sp['dy']
+        r = C.part(MR.LEGS[f][k])
+        if f in 'SN':
+            out += [('legs', r[:5], x + sp['hips'], y), ('legs', r[5:], x, y + 5)]
+        else:
+            out += [('legs', [q.translate(MF.FAR_SKIN) for q in C.part(MR.LEGS[f][(k + 4) % 8])], x, y), ('legs', r, x, y)]
     x, y, r = CF.BASE[f]['body']
-    out += [('body', rr, xx, yy) for rr, xx, yy in banded(C.part(r)[:TORSO_ROWS - max(0, sp['dy'])], x, y, sp)]
+    n = TORSO_ROWS - (max(0, sp['dy']) if clip == 'walk' else int(f == 'W'))   # (the run's legs bob with her, the walk's stand)
+    out += [('body', rr, xx, yy) for rr, xx, yy in banded(C.part(r)[:n], x, y, sp)]
     out += [('front%d' % i, r, x, y) for i, (_, _, r, x, y, far) in enumerate(a for a in sp['arms'] if not a[5])]
     x, y, r = HF.BALD[f]
     _, dx, dy = table()[name]
@@ -233,6 +278,23 @@ def whole_of(parts, sp, truth, name):
         c[m != '.'] = m[m != '.']
     miss = (c != truth) & (truth == 'o')
     ap[miss] = 'o'
+    # a leg or a boot her apron's hem closed (a leg driven up on the run) closes itself, under the apron
+    if name.startswith('run'):
+        for _ in range(3):
+            for x, y in [(x, y) for _, x, y, _ in C.lint(ch) if out['bottom'][y, x] != '.' and ap[y, x] != '.']:
+                out['bottom'][y, x] = ch[y, x] = 'o'
+        _, f, k = parse(name)
+        if (f, k) in MR.UNDER_APRON:                          # the driven knee's trousers as they are without the apron
+            x0, y0, rows = MR.UNDER_APRON[(f, k)]
+            for j, r in enumerate(C.part(rows)):
+                for i, q in enumerate(r):
+                    x, y = x0 + i, y0 + j
+                    if q != ch[y, x]:
+                        assert ap[y, x] != '.', (name, x, y, q, ch[y, x])
+                        out['bottom'][y, x] = ch[y, x] = q
+        for x, y in [(x, y - 1) for _, x, y, _ in C.lint(ch) if out['shoes'][y, x] != '.']:
+            if ch[y, x] == '.' and ap[y, x] != '.':
+                out['shoes'][y, x] = ch[y, x] = 'o'
     out['outer'] = ap
     return out
 
@@ -246,15 +308,59 @@ def body_parts(iid, name):
     sp = spec(name)
     if iid in MF.BODY:
         d = MF.BODY[iid][f]
+        if clip == 'run':                                    # (one drawing: its folds hold; its hem trails)
+            low = max(y + len(C.part(r)) for _, y, r in d['L'])
+            return [q for x, y, r in d['L'] for q in banded(r, x, y, hem_lag(sp, low - 2))]
         return [q for x, y, r in d[MF.BODY_OF.get((iid, f), 'LLLLLLLL')[k]] for q in banded(r, x, y, sp)]
     d = MF.BOTTOM[iid]
     wx, wy, waist = d['waist'][f]
-    lx, ly, legs = d['legs'][f][d['legs_of'][f][k]]
     top = (C.part(waist), wx + sp['hips'], wy + sp['dy'])
+    if clip == 'run' and iid == 'skirt':
+        top = ([lit(r) for r in top[0]],) + top[1:]
+    if clip == 'run' and iid == 'shorts':
+        y = 48 + sp['dy']
+        if f in 'EW':
+            near = C.part(MR.LEGS[f][k])                     # (the near leg is in front of the far one's cloth)
+            far = [''.join('.' if j < len(near) and near[j][i] != '.' else c for i, c in enumerate(r.translate(MR.FAR_SHORTS)))
+                   for j, r in enumerate(C.part(MR.SHORTS[f][(k + 4) % 8]))]
+            cut = MR.SHORTS_CUT.get((f, k), 0) - top[1]
+            top = ([''.join('.' if i < cut else c for i, c in enumerate(r)) for r in top[0]],) + top[1:]
+            return [(far, MR.LEGS_X[f], y), (C.part(MR.SHORTS[f][k]), MR.LEGS_X[f], y), top]
+        lx, _, legs = d['legs'][f][MR.SHORTS_OF[f][k]]
+        return [(C.part(legs), lx + sp['hips'], y), top]
+    lx, ly, legs = (MR.SKIRT_LOW if clip == 'run' and f in 'EW' else {f: d['legs'][f]})[f][(MR.SKIRT_OF if clip == 'run' else d['legs_of'])[f][k]]
+    if clip == 'run':
+        legs = '\n'.join(lit(r) for r in C.part(legs))
     if iid in MF.HELD:                                   # the skirt: its hem where the hips were a frame ago
-        j = d['join'].get((f, k))
+        j = (MR.SKIRT_JOIN if clip == 'run' else d['join']).get((f, k))
         return [top, (C.part(legs), lx + sp['held'][0], ly + sp['held'][1])] + ([(['o'],) + j] if j else [])
     return [(C.part(legs), lx + sp['hips'], ly), top]      # the shorts: the legs' part with the legs, the waist over it
+
+
+def lit(row):
+    """the run's skirt a step up beside its lit edge: her long strides carry it over the grass, whose value its base cloth shares"""
+    return row.replace('oNM', 'oNN', 1)
+
+
+def hem_lag(sp, y):
+    """a top's bands on the run: its hem (from row y: the last row and its outline) holds the place the hips had a frame ago; side on
+    it hangs a px back while she drives forward and flies (frames 3, 4, 7 and 8)"""
+    f, k = sp['f'], sp['k']
+    was = -{'S': G.SWAY_S, 'N': SM.SWAY_N}[f][k - 1] if f in 'SN' else (-1 if f == 'E' else 1) * (k % 4 >= 2)
+    a, b, (at, _, dx) = sp['bands']
+    return dict(sp, bands=[a, b, (at, y - 37, dx), (y - 37, 99, was)])
+
+
+def over_bands(sp):
+    """a part lying over her shoulders: it sways (or leans) with them, and below them holds"""
+    return dict(sp, bands=sp['bands'][:1] + [(6, 99, 0)]) if sp['f'] in 'SN' else sp
+
+
+def run_sleeve(kit, part, pose):
+    """a run arm's sleeve; a short one facing S and N is the walk's own cap"""
+    if kit == 'short' and pose in MR.SHORT_WALK.get(part, {}):
+        return MF.SLEEVE[kit][(part, MR.SHORT_WALK[part][pose])]
+    return {'long': MR.LONG, 'roll': MR.ROLL, 'short': MR.SHORT}[kit][(part, pose)]
 
 
 def edge_parts(iid, name):
@@ -263,7 +369,8 @@ def edge_parts(iid, name):
     if clip == 'idle':
         return [(C.part(r), x, y) for x, y, r in MF.EDGE.get((iid, f), []) + MF.EDGE_REST.get((iid, f), [])]
     sp = spec(name)
-    return [(C.part(r), x + sp['bands'][0][2], y + sp['dy']) for x, y, r in MF.EDGE.get((iid, f), [])]
+    out = [(C.part(r), x + sp['bands'][0][2], y + sp['dy']) for x, y, r in MF.EDGE.get((iid, f), [])]
+    return out + [(C.part(r), x, y + sp['dy']) for x, y, r in (MR.EDGE.get((iid, f), []) if clip == 'run' else [])]
 
 
 def sleeve_parts(iid, name, far=False):
@@ -278,11 +385,13 @@ def sleeve_parts(iid, name, far=False):
     for part, pose, _, x, y, fr in spec(name)['arms']:
         if fr != far:
             continue
-        dx, dy, rows = MF.SLEEVE[MF.SLEEVE_OF[iid]][(part, pose)]
+        dx, dy, rows = (run_sleeve if clip == 'run' else lambda a, b, c: MF.SLEEVE[a][(b, c)])(MF.SLEEVE_OF[iid], part, pose)
+        if far and clip == 'run' and MF.SLEEVE_OF[iid] == 'short' and (part, pose) in MR.FAR_SHORT:
+            dx, dy, rows = MR.FAR_SHORT[(part, pose)]
         rows = [r.translate(cuff) for r in C.part(rows)]
         out.append(([r.translate(MF.FAR_CLOTH) for r in rows] if far else rows, x + dx, y + dy))
     if not far:
-        out += [q for x, y, r in MF.OVER.get((iid, f), []) for q in banded(r, x, y, dict(spec(name), bands=spec(name)['bands'][:1] + [(6, 99, 0)]))]
+        out += [q for x, y, r in MF.OVER.get((iid, f), []) for q in banded(r, x, y, over_bands(spec(name)))]
     return out
 
 
@@ -324,24 +433,32 @@ def paint(name, items, hair=True):
     if parse(name)[0] != 'idle':
         for i in order:
             if i in TOPS:
-                seams(ch, (who == i) & (own != 'edge'))
+                seams(ch, (who == i) & (own != 'edge'), under=(own == 'sleeve') & (parse(name)[0] == 'run' and parse(name)[1] in 'EW'))
+    clip, f, k = parse(name)
+    if clip == 'run' and f in 'EW' and k in (2, 6):           # a forearm across her front: the cloth under it a step down
+        x0, y0 = [(x, y) for _, pose, _, x, y, far in spec(name)['arms'] if pose == 'mid' and not far][0]
+        for i, j in MR.FOREARM_SHADE[f]:
+            x, y = x0 + i, y0 + j
+            if who[y, x] in TOPS and own[y, x] == 'cloth' and ch[y, x] in 'UTR':
+                ch[y, x] = {'U': 'R', 'T': 'R', 'R': 'Q'}[ch[y, x]]
     hr = split(name)[0]['hair']
     m = (hr != '.') & hair
     ch[m], who[m], own[m] = hr[m], 'hair', 'hair'
     return ch, who, own
 
 
-def seams(ch, mine):
+def seams(ch, mine, under=None):
     """no outline inside a top: where a sleeve lies on the top's own cloth its outline (every neighbour the same top's pixel) is a
     step of the cloth's colour: the shadow, or the deep step where the cloth beside it is in shadow already (and no deep edge is
-    beside it: the line is one px)"""
+    beside it: the line is one px). under: the sleeves whose underside (cloth below it that is not the sleeve) is always the deep step:
+    side on a running arm keeps its lower edge against a shirt of its own colour"""
     p = np.pad(mine, 1)
     inside = mine & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
     was = ch.copy()
     for y, x in zip(*np.nonzero(inside & (was == 'o'))):
         near = [was[y + a, x + b] for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0))]
         near = [q for q in near if q in 'QRTU'] or [q for q in was[y - 1:y + 2, x - 1:x + 2].ravel() if q in 'QRTU'] or ['R']
-        ch[y, x] = 'Q' if 'R' in near and 'Q' not in near else 'R'
+        ch[y, x] = 'Q' if 'R' in near and 'Q' not in near or under is not None and under[y, x] and not under[y + 1, x] else 'R'
 
 
 def item_layer(iid, name):
@@ -492,7 +609,8 @@ def check_modesty(name, look, over=None, hair=True):
         legs = (who == 'base') & (own == 'legs') if clip != 'idle' else (who == 'base') & (own == 'body') & (np.arange(H)[:, None] >= 49)
         cols = np.nonzero(cloth.any(0))[0]
         low = {x: int(np.nonzero(cloth[:, x])[0].max()) for x in cols}
-        bad = [(x, y) for x, y in at(legs, 999) if y < low[min(cols, key=lambda v: abs(v - x))] and c[y, x] != 'o' and y < 53]
+        bad = [(x, y) for x, y in at(legs, 999) if y < low[min(cols, key=lambda v: abs(v - x))] and c[y, x] != 'o' and y < 53
+               and not (clip == 'run' and f in 'EW' and x not in low and y >= 50)]     # (a shin kicked up behind the hem)
         if bad:
             out.append('MODESTY: her thigh shows over the %s\'s hem at %s' % (iid, bad[:10]))
     return out
@@ -743,4 +861,4 @@ if __name__ == '__main__':
         SH.write(sys.argv[2], B, True)
     elif cmd in ('faults', 'judge'):
         import garment_motion_judge as J
-        sys.exit(J.faults() if cmd == 'faults' else J.main(sys.argv[2]))
+        sys.exit(J.faults() if cmd == 'faults' else J.main(*sys.argv[2:4]))

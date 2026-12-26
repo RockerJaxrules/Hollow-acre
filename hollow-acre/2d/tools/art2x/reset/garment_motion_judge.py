@@ -27,8 +27,11 @@ TODAY_SHEET = {'boots': 'pl_shoes_ridingboots', 'trousers': 'pl_bottom_trousers'
 DEPTH = ['boots', 'trousers', 'shorts', 'skirt', 'blouse', 'tee', 'shirt', 'sweater', 'hoodie']
 
 
+CLIP = 'walk'                                    # `judge <folder> run` for the run
+
+
 def cols(f):
-    return ['idle_' + f] + ['walk_%s_%d' % (f, k) for k in range(1, 9)]
+    return ['idle_' + f] + ['%s_%s_%d' % (CLIP, f, k) for k in range(1, 9)]
 
 
 def new_row(look, f):
@@ -36,12 +39,13 @@ def new_row(look, f):
 
 
 def today_row(look, f, row=None):
-    """today's same clothes on the shipped sheets (read only): the walk row, column 0 the stand"""
+    """today's same clothes on the shipped sheets (read only): the walk or the run row, column 0 the stand"""
     out = []
-    r = TODAY_WALK[f] if row is None else row
+    stand = TODAY_WALK[f] if row is None else row
     names = ['pl_base'] + [TODAY_SHEET[n] for n in DEPTH if n in look] + ['pl_hair_bob']
     ims = [Image.open(os.path.join(CL.TODAY, n + '.png')).convert('RGBA') for n in names]
     for k in range(9):
+        r = stand + (4 if CLIP == 'run' and k and row is None else 0)
         a = ims[0].crop((k * 48, r * 64, k * 48 + 48, r * 64 + 64))
         for im in ims[1:]:
             a.alpha_composite(im.crop((k * 48, r * 64, k * 48 + 48, r * 64 + 64)))
@@ -67,7 +71,10 @@ def gif(rows, path, ms, scale=4):
     out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0, disposal=1)
 
 
-def main(folder):
+def main(folder, clip='walk'):
+    global CLIP
+    CLIP = clip
+    ms = {'walk': 50, 'run': 50}[clip]
     os.makedirs(folder, exist_ok=True)
     P = lambda n: os.path.join(folder, n)
     new = {}
@@ -78,17 +85,17 @@ def main(folder):
         C.sheet([C.grey(a) for a in fs], 9, bg=BG, scale=4).save(P(iid + '_grey_4x.png'))
         C.sheet([C.night(a) for a in fs], 9, bg=(30, 38, 52, 255), scale=4).save(P(iid + '_night_4x.png'))
         rows = [new[iid][f][1:] for f in ORDER]
-        gif(rows, P(iid + '_game.gif'), 50)
+        gif(rows, P(iid + '_game.gif'), ms)
         gif(rows, P(iid + '_study.gif'), 110)
     out = [new_row(l, f) for l in OUTFITS for f in ORDER]
     strip(out, P('outfits_strips'))
     for i, l in enumerate(OUTFITS):
-        gif([r[1:] for r in out[4 * i:4 * i + 4]], P('outfits_%s_%s_game.gif' % l[:2]), 50)
+        gif([r[1:] for r in out[4 * i:4 * i + 4]], P('outfits_%s_%s_game.gif' % l[:2]), ms)
     # the stand and the blink
     strip([[M.look_rgba(n % f, LOOK[i]) for f in 'SWE' for n in ('idle_%s', 'idle_%s_3')] for i in LOOK], P('idle_strips'), 6)
     own = [[M.own_rgba(n) for n in cols(f)] for f in ORDER]
-    strip(own, P('own_walk_strips'))
-    gif([r[1:] for r in own], P('own_walk_game.gif'), 50)
+    strip(own, P('own_%s_strips' % clip))
+    gif([r[1:] for r in own], P('own_%s_game.gif' % clip), ms)
     # a page a garment: contact, down, passing and up in every facing
     C.sheet([new[i][f][k] for i in LOOK for f in ORDER for k in (0, 1, 3, 5)], 16, bg=BG, scale=4).save(P('contact_4x.png'))
     print('written', folder, len(os.listdir(folder)), 'files')
