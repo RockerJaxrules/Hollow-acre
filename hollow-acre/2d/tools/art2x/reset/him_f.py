@@ -36,7 +36,7 @@ HEAD_S = (6, 16, """
 ........o334443333333333332o........
 ........o333333333333333322o........
 ........o333333333333333322o........
-.......oo333CCCC33333CCCC32oo.......
+.......oo333333333333333332oo.......
 ......o433333oooo333oooo33223o......
 ......o32333owgjw333wgjwo2223o......
 ......o32o433wiiw333wiiw22o23o......
@@ -140,47 +140,58 @@ ooooo
 
 # trousers: a dark waistband under the tee's hem, straight legs to the boot
 TROUSERS_S = (17, 46, """
-oHHHHHHHHHHGGGo
-oNMMMMMMHHHHHGo
-oNMMMMMMHHHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMMHoNMHHHGo
-oNMMMHHoNMHHHGo
-oNMMMHo.oNMHHGo
-oNMMMHo.oNMHHGo
+oHHHHHHHHHHGGGo.
+oNMMMMMMHHHHHGo.
+oNMMMMMMHHHHHGo.
+oNMMMMHoNMHHHGo.
+oNMMMMHoNMHHHGo.
+oNMMMMHoNMHHHGo.
+oNMMMMHoNMHHHGo.
+oNMMMMHoNMHHHGo.
+oNMMMHo.oNMHHHGo
+oNMMMHo.oNMHHHGo
+oNMMMHo.oNMHHHGo
 """)
 
-# boots
+# boots: the standing foot straight, the eased foot turned out
 BOOTS_S = (15, 57, """
-..oZYYXXo.oZYXXWo...
-..oZYYXXo.oZYXXWoo..
-.oZZYYXXo.oZYYXXXWo.
-.oZYYXXXo.oYYYXXXWWo
-.oooooooo.oooooooooo
+..oZYYXXo.oZYYXXWo...
+..oZYYXXo.oZYYXXWoo..
+.oZZYYXXo.oZYYXXXXWo.
+.oZYYXXXo.oYYYXXXXWWo
+.oooooooo.ooooooooooo
 """)
 
-# his own short hair: 2-3 px over the skull, two small tufts on the crown, parted over his left eye: the top swept across
-# to his right, its edge rising from his right temple to the parting so his forehead shows; the sides short over the
-# tops of his ears
-SHORT_S = (10, 14, """
-...........oo..ooo..........
-.........ooEEooFFEoo........
-......oooEFFFFFFFEEDooo.....
-....ooEEFFFFEEEEFEEDDCoo....
-...oDEFFFEEEEEEEEDBDDDCCo...
-..oDEEFFEEEDDEEEDBCDDDCCBo..
-..oDEEEEEEDDCDEEDBCCDDCCBo..
-..oCDEEEEDDCCDDDCBooooCBAo..
-..oCDDEEDDCCoooooo...oCBAo..
-..oCDDDCoooo.........oBAo...
-..oCDCoo.............oBAo...
-..oCCo...............oBAo...
-..oCBo...............oBAo...
-..oCBo...............oBAo...
-...oo.................oo....
+# HIS HAIR, one cut with character (the coordinator, after the first standing picture: his was a cap; the reference's young
+# men's hair breaks the outline and falls into the face). TOUSLED: four masses and a light band. The CROWN, three strands
+# standing out of its top; the FRINGE, parted over his left eye and swept to his right in two locks that fall over his
+# forehead to pointed ends, the longer over his right brow; his RIGHT SIDE, down over the top of his ear and out in a
+# flick under it; his LEFT SIDE, short, with one strand out at the temple. The light band lies across the top of the
+# fringe and the front of the crown (F), the masses part on dark lines (B).
+TOUSLED_S = (11, 13, """
+...............o...........
+..........oo..oFo..........
+........ooEEooFFEoooo......
+......ooEEFFEFFFFEEDoo.....
+....ooDEFFFFEEFFFEEDDCoo...
+...oDEEFFEEEEEFEEDDBDDCo...
+..oDEEFEEEDDEEFEEDBCDDCCo..
+.oDEEEEEDDCDEEEEDBCCDDCCBo.
+.oCDEEEDDCCDDEEDCBCCCDCCBBo
+.oCDDEEDDBDDEEDCoooooCCBAo.
+.oCDDDDCCoDDEDCo.....oCBAo.
+.oCDDDCCo.oDCoo......oBAo..
+.oCDDCoo...oo........oBAo..
+.oCDCo...............oBAo..
+oDCBo................oBAo..
+oCoo..................oo...
+.o.........................
+""")
+
+# his brows: a part of their own in the hair's letters (they follow the hair colour, as hers do), laid over his head and
+# under his hair: 4 px right over each eye
+BROWS_S = (18, 26, """
+CCCC.....CCCC
 """)
 
 # ==================================================================================================================
@@ -635,7 +646,8 @@ ITEMS = {
 }
 ITEM_FRONT = {'tee': {'S': TEE_FRONT_S, 'E': TEE_FRONT_E, 'N': TEE_FRONT_N, 'W': TEE_FRONT_W}}
 ITEM_Z = {'trousers': 30, 'boots': 20, 'tee': 40}
-HAIR = {'short': {'S': SHORT_S, 'E': SHORT_E, 'N': SHORT_N, 'W': SHORT_W}}
+HAIR = {'tousled': {'S': TOUSLED_S, 'E': SHORT_E, 'N': SHORT_N, 'W': SHORT_W}}
+BROWS = {'S': BROWS_S}
 
 # his first colours (the wardrobe recolours every slot; these are only what the pictures show)
 PAL = {

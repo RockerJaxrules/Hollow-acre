@@ -44,7 +44,7 @@ import him_f as HM
 
 FACINGS = [f for f in 'SENW' if f in HM.BODY]
 LOOK = ('tee', 'trousers', 'boots')
-HAIR = 'short'
+HAIR = 'tousled'
 BG = (92, 110, 84)
 
 
@@ -63,7 +63,7 @@ def hair_part(f, hid=HAIR):
 
 def parts(f, look=LOOK, hair=HAIR):
     """his look in paint order: the body, the items' body parts by depth, his arms, the items' parts over his arms, his
-    head, his hair -> [(name, rows, x0, y0)]"""
+    head, his brows, his hair -> [(name, rows, x0, y0)]"""
     seq = [('body',) + part(HM.BODY[f])]
     items = sorted(look, key=lambda i: HM.ITEM_Z[i])
     seq += [(i,) + part(HM.ITEMS[i][f]) for i in items]
@@ -71,6 +71,8 @@ def parts(f, look=LOOK, hair=HAIR):
     for i in items:
         seq += [(i,) + part(g) for g in HM.ITEM_FRONT.get(i, {}).get(f, [])]
     seq.append(('head',) + part(HM.HEAD[f]))
+    if f in HM.BROWS:
+        seq.append(('brows',) + part(HM.BROWS[f]))
     if hair:
         seq.append(('hair',) + hair_part(f, hair))
     return seq
