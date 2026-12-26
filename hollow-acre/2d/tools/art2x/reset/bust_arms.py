@@ -237,7 +237,7 @@ def flat(f, pose, side, at, mat='skin', n=None, on=None, lower=0.0, deg=None, be
     f.form(n + '.f0', spline(P(H['mitt'])), mat, k=0.55, group=n, inner=CUT, lower=lower + 0.1, cast=((0, 1, 1.0),) + c.get('cast', ()), cast_on=[n + '.f3'] + list(on or []))
     f.form(n, spline(P(H['back'])), mat, k=0.6, group=n, lower=lower, **c)
     if thumb == 'pinch':
-        f.form(n + '.f1', tube(P(H['first'][0]), [v * s for v in H['first'][1]]), mat, k=0.8, group=n + 'i', inner=CUT, lower=lower, cast=((0, 1, 1.2),), cast_on=[n, n + '.f0'])
+        f.form(n + '.f1', tube(P(H['first'][0]), [v * s for v in H['first'][1]]), mat, k=0.8, group=n + 'i', inner=f.ramps[mat][1], lower=lower, cast=((0, 1, 1.2),), cast_on=[n, n + '.f0'])
         f.melt(P([(6, -7), (14.6, -8.4), (14.6, -1.6), (6, 0)]))
     if 'curl' in (pose, 'curl' * (pose == 'strap')):                                # the fingers bend round the thing's edge: their ends turn from the light
         f.plane(n + '.f0', P([(18.6, -8), (24, -8), (24, 8), (18.6, 8)]), -0.9, 0.8)
