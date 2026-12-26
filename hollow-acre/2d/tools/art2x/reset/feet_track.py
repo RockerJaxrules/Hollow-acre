@@ -21,7 +21,7 @@ FACING US OR AWAY (S and N) a foot's place is its sole's row, the feet either si
   jump      no foot moves more than JUMP_SN rows in one frame
   bob       the top of the head moves at most 1 px between two frames and 2 px in all
 """
-import json, os, sys
+import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
@@ -185,6 +185,29 @@ def check_her(say=print):
     return bad
 
 
+def rate(n, f):
+    """the px of ground a frame carries for one of the town: 32 over the frames to a metre in his or her row of src/people3.js (fpm side on, ns facing
+    us and away; fpm where there is no ns, 3 px where there is neither)"""
+    m = re.search(r"pe3Row\('%s',\{(.*)" % re.escape(n), open(os.path.join(ROOT, 'src', 'people3.js')).read())
+    v = {k: float(x) for k, x in re.findall(r'\b(fpm|ns):([\d.]+)', m.group(1))} if m else {}
+    r = v.get('fpm') if f in 'EW' else v.get('ns', v.get('fpm'))
+    return 32 / r if r else 3
+
+
+def bare(n, f):
+    """the walk of somebody whose skirt, lantern or bag would be taken for a foot, without it: women.unladen(id, facing, k) or people_t.unladen, a
+    frame's rgba or None"""
+    for mod, use in (('people_t', n in UNLADEN and f in 'EW'), ('women', n not in UNLADEN)):
+        if use:
+            try:
+                fr = [getattr(__import__(mod), 'unladen')(n, f, k) for k in range(1, 9)]
+            except (ImportError, AttributeError):
+                continue
+            if all(a is not None for a in fr):
+                return fr
+    return None
+
+
 def people(ids, say=print):
     d, bad = os.path.join(ROOT, 'spr', 'v3', 'people'), 0
     for n in ids or sorted(f[:-4] for f in os.listdir(d) if f.endswith('.png') and not f.endswith('_black.png')):
@@ -192,10 +215,7 @@ def people(ids, say=print):
             fr = cells(os.path.join(d, n + '.png'), row, range(1, 9))
             if not all(a[..., 3].any() for a in fr):
                 continue
-            if n in UNLADEN and f in 'EW':
-                import people_t as PT
-                fr = [PT.unladen(n, f, k) for k in range(1, 9)] if hasattr(PT, 'unladen') else fr
-            m, out = judge(fr, f, 3 if f in 'EW' else 2.4, band=ROWS.get(n, BAND))
+            m, out = judge(bare(n, f) or fr, f, rate(n, f), band=ROWS.get(n, BAND))
             say('%-8s walk %s %s' % (n, f, 'ok' if not out else 'FAILS: ' + '; '.join(out)))
             bad += bool(out)
     return bad
