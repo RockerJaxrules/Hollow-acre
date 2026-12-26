@@ -491,6 +491,8 @@ def frame(who, name, k, look='day'):
     kind, f = name
     if kind == 'scrub':
         return C.compose(scrub(who, f, k))
+    if kind == 'walk' and who in NW.UP:                       # she works on her knees and gets up to go
+        return frame(NW.UP[who], name, k, look)
     if kind == 'walk' and NW.WALK[who].get('still'):
         return chars(who, f, look)
     if kind == 'run':

@@ -4763,3 +4763,148 @@ _CORER = """
 ..o.
 """
 HOLD['hettie'] = {'S': ('L', -1, -1, _CORER), 'N': ('R', -1, -1, _CORER), 'E': ('near', -1, -1, _CORER)}
+
+# ---- Winifred on her feet: the way in and out of a car (women_nw_g.UP); at her place she is on her knees
+NW['winifred_up'] = {
+    'N': [(15, 37, """
+oooooo22222oooooo
+oqqnvnnnnnnnvnnmo
+oqnnvvnnnnnvvnnmo
+.oqnnvvnnnvvnnmo
+.oqnnnvvnvvnnnmo
+.oqnnnnvvvnnnnmo
+..oqnnnnvnnnnmo
+..oqnnnnnnnnnmo
+..oxxxxvvyyxxxo
+..oqnnvvyvvynmo
+..oqnvvynnvvymo
+..oqnvvnnnnvvmo
+.oqnnnvnnnnvnnmo
+.oqnnnmnnnnmnnmo
+.oqnnmnnnnnmnnmo
+.oqnnmnnnnnmnnmo
+oqnnnmnnnnnmnnnmo
+oqnnnmnnnnnmnnnmo
+oqnnnmnnnnnmnnnmo
+oqnnmnnnnnnnmnnmo
+olllllllllllllllo
+...oZYXo.oZYXo
+...oZYXo.oZYXo
+..oZYYXo.oZYYXo
+..oooooo.oooooo
+"""), (12, 38, """
+..oUUU
+.oUUTT
+.oUTTR
+.oUTTR
+.oUTRo
+.oUTRo
+.oTRo
+.oQQo
+.o43o
+.o43o
+.o43o
+.o433o
+.o332o
+..ooo
+"""), (28, 38, """
+TTRo
+TTTRo
+oTTRo
+oTTRo
+.oTRo
+.oTRo
+.oTRo
+.oQQo
+.o32o
+.o32o
+.o32o
+.o332o
+.o322o
+..ooo
+"""), 'HEAD', (12, 15, """
+........rrrrrrrrr
+......rruuuuuttttrr
+.....ruuuuuuttttttsr
+....ruuuuuutttttttssr
+...ruuuuuutttttttttssr
+..ruuuuuuttttttttttsssr
+..ruuusuutttttttsttsssr
+..ruuutsuttttttststtssr
+..ruuuttsutttttsttsttsr
+..rsuuuttsutttstttttsrr
+..rsssuuutsutstttssssrr
+ACDrsssssuuttttssssssrA
+AEDrrsssssrrrsssssrrCCA
+AEDDDrrrrruturrrrrDDCCA
+.AEDDDCCrututrCDDDDCA
+..ACDDDCrutsrDDDDDCA
+....AACDCrutsrCDDCA
+.......AAA.rtsr.AAA
+...........rrrr
+""")],
+    'W': [(17, 37, """
+....oooooooooo
+....ovvqqnnnno
+...ovvyqnnnnno
+..ovvvyqnnnnno
+..ovvvyqnnnnno
+..ovvvyqnnnnno
+..ovvyyqnnnnno
+...ovvyqnnnnno
+..oxxxxxxxxxxo
+...ovvvyqnnnno
+..ovvvvyqnnnno
+..ovvvvyqnnnno
+.ovvvvyyqnnnnno
+.ovvvvyyqnnnmno
+.ovvvvyyqnnnmno
+ovvvvyyxqnnnmno
+ovvvvyyxqnnnmno
+ovvvvyyxqnnnmnno
+ovvvvyyxqnnnmnno
+oxxxxxxxqnnnmnno
+ollllllllllllllo
+..oZYXo.oXWo
+..oZYXo.oXWo
+.oZYYXooXXWo
+.ooooooooooo
+"""), (25, 38, """
+..UUTo
+.UTTRQo
+.UTTRQo
+.UTTRQo
+.UTTRQo
+.UTTRQo
+.TRRQo
+.oQQQo
+o334o
+o334o
+o334o
+o334o
+o23o
+.oo
+"""), 'HEAD', (14, 16, """
+........rrrrrrrrr
+.....rruuuttttttsrr
+...Aruuuuutttttttssrr
+..ADEruuuuuttttttttssr
+.ADDEruuuustttttttttssr
+.ACDDEruuuusttttttttssr
+.ADCDDEruuuustttttttssr
+..BDCDDEruuuusttttttssr
+...BDCDDEruuuustttttssr
+....BDCDDErusuustttttsr
+.....BDCDDEruuussttstsr
+.......BDCDDErusssstsr
+........BDDCDErsssssrr
+.........BCCDDErrrrrrurr
+..........BCCDDDDDCArutur
+...........AACDDCAA..rttr
+....................rtur
+.....................rr
+""")]}
+WALK['winifred_up'] = {'shoe': (4, None), 'arm': 'rolled', 'skirt': 20,
+    'S': ['body:21', 'L', 'R', 'head', 'head'], 'N': ['body:21', 'L', 'R', 'head', 'head'], 'E': ['body:21', 'near', 'head', 'head'], 'W': ['body:21', 'near', 'head', 'head']}
+BLACK['winifred_up'] = {'pal': {}}
+UP = {'winifred': 'winifred_up'}
