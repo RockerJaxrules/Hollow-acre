@@ -528,7 +528,7 @@ HEAD_W = (11, 16, """
 .......o344433333333222o.......
 ......o3444333333333222o.......
 ......o3444333333333222o.......
-.....o4CCCC332334433222o.......
+.....o44433332334433222o.......
 .....o44ooo333332423222o.......
 .....o43igw333332423222o.......
 ....o443jiw333332433222o.......
@@ -542,113 +542,125 @@ HEAD_W = (11, 16, """
 ..........o333322o.............
 """)
 
-BODY_W = (16, 37, """
-..ooooooooooooo.
-.o443333333322o.
-.o433333333322o.
-.o433333333332o.
-.o433333333322o.
-..o43333333332o.
-..o4333333322o..
-..o4333333322o..
-..o4333333322o..
-..o8888888877o..
-..o6666666655o..
-..o6666666655o..
-..o6666666655o..
-...o44333322o...
-...o44333322o...
-...o44333322o...
-...o44333322o...
-...o43433322o...
-....o4333322o...
-....o4333322o...
-....o4333322o...
-....o4333322o...
-...o43333222o...
-..o333332222o...
-..ooooooooooo...
+BODY_W = (15, 37, """
+..oooooooooooooo..
+.o44333333333322o.
+.o43333333333332o.
+o433333333333332o.
+o433333333333322o.
+.o43333333333322o.
+..o433333333322o..
+..o43333333322o...
+..o43333333322o...
+..o888888888877o..
+..o6666666666655o.
+..o6666666666655o.
+..o666666666655o..
+....o44333322o....
+....o44333322o....
+....o44333322o....
+....o44333322o....
+....o43433322o....
+.....o4333322o....
+.....o4333322o....
+.....o4333322o....
+.....o4333322o....
+....o43333222o....
+...o333332222o....
+...ooooooooooo....
 """)
 
 FRONT_W = [
-    (20, 38, """
-....o443o
-....o443o
-....o443o
-....o443o
-....o432o
-...o4332o
-..o3322o.
-.o3322o..
-.o332o...
-..ooo....
+    (22, 38, """
+.o443o
+.o443o
+.o443o
+.o443o
+.o432o
+.o432o
+o4332o
+o432o.
+o432o.
+o432o.
+o433o.
+o332o.
+.ooo..
 """),
 ]
 
-TEE_W = (16, 37, """
-..ooooooooooooo.
-.oUUUTTTTTTRRRo.
-.oUUTTTTTTTRRRo.
-.oUUTTTTTTTRRQo.
-.oUTTTTTTTRRRQo.
-..oUTTTTTTRRRQo.
-..oTTTTTTRRRQo..
-..oTTTTTRRRRQo..
-..oTTTTRRRRQQo..
-..oooooooooooo..
+# the tee from his left: the chest is the lit side here, a fold under it, the back in shade
+TEE_W = (15, 37, """
+..oooooooooooooo..
+.oUUUUTTTTTTRRRQo.
+.oUUUTTTTTTTRRRQo.
+oUUUTTTTTTTTRRRQo.
+oUUTTTTTTTTRRRRQo.
+.oUTTTRTTTTRRRRQo.
+..oUTTTRTTRRRRQo..
+..oUTTTTRRRRQQo...
+..oTTTRRRRRQQQo...
+..oooooooooooooo..
 """)
 TEE_FRONT_W = [
-    (24, 38, """
+    (23, 38, """
 oUUTo
 oUTTo
+oUTRo
 oTTRo
-oTRRo
 ooooo
 """),
 ]
 
-TROUSERS_W = (18, 46, """
-oHHHHHHHGGGo.
-oNMMMMMHHHGo.
-oNMMMMMHHHGo.
-oNMMMMMHHHGo.
-.oNMMMMHHoHGo
-.oNMMMMHHoHGo
-.oNMMMMHHoHGo
-.oNMMMMHHoHGo
-.oNMMMMHHoHGo
-.oNMMMMHHoHGo
-.oNMMMMHHoHGo
+TROUSERS_W = (17, 46, """
+oHHHHHHHHHGGGo.
+oNMMMMMMMHHHHGo
+oNMMMMMMMHHHHGo
+oNMMMMMMHHHHGo.
+.oNMMMMMHHGoHGo
+.oNMMMMMHHGoHGo
+.oNMMMMMHHGoHGo
+.oNMMMMMHHGoHGo
+.oNMMMMMHHGoHGo
+..oNMMMMHHGoHGo
+..oNMMMMHHGoHGo
 """)
 
 BOOTS_W = (17, 57, """
-..oZYYXXXWoXWo..
-..oZYYXXXWoXWo..
-.oZZYYXXXWoXXWo.
-oZYYYXXXWWoXXWo.
-ooooooooooooooo.
+...oZYYXXXWoXWo..
+...oZYYXXXWoXWo..
+..oZZYYXXXWoXXWo.
+.oZYYYXXXWWoXXWo.
+.ooooooooooooooo.
 """)
 
-SHORT_W = (15, 14, """
-........ooo..oo.........
-.....oooFFEooEEoo.......
-...ooEFFFFFFFEEDDoo.....
-..ooEEFFFFEEEEEEDDCoo...
-..oDEEFFEEEEEEEEDDDCCo..
-.oDEEEEEEDDEEEEDDDCCBo..
-.oCDEEEEDDCCDEEDDDCCCBo.
-.oCDDEEDDCCCDDDDCCCBBAo.
-..ooooCDDDDDCCCDDCCCCBo.
-......oooCDDDDCCCCCCBBo.
-.........ooCDDDCCCCCBBo.
-...........oCDDCCCCCBBo.
-...........oCDCCCCBBBBo.
-..........oBo..oCDCCCBo.
-...........oo...oCCCCBo.
-................oCCCBo..
-.................oCCBo..
-.................oCBo...
-..................oo....
+# TOUSLED from his left: the fringe is the lit side here (its locks and the crown's front carry the light), the back of
+# his head and the nape are in shade
+TOUSLED_W = (14, 12, """
+...........o..............
+..........oFo...oo........
+......ooooFFEoooEDoo......
+....ooEFFFFFFFEEEDDCoo....
+..ooEFFFFFFEEEEEEDDDCCo...
+..oEFFFFEEEEEEDDEEDDCCBo..
+.oEEFFEEEEDDCDEEDDDCCBBo..
+.oDEEFEEEDDCCDDEDDDCCCBBo.
+oDEEEEDDCCCDDDDDDCCCCBBAo.
+oDEEEDDDCCCDDDDCCCCCBBBAo.
+oEEDBDEEDDCCDDDDCCCCCBBAo.
+.oEDooDEEDCCCDDDCCCCCBBAo.
+..oDo.oDoDDCCCDDCCCCBBBAo.
+...o...o.ooDDCCCCDCCBBBAo.
+...........oDCCCCCCCBBBAo.
+...........oCo..oCCCCBBAo.
+............o....oCCCBBAo.
+..................oCCBBAo.
+...................oCCBBAo
+...................oCBBoAo
+...................oBAo.o.
+....................oo....
+""")
+BROWS_W = (18, 26, """
+CCCC
 """)
 
 HEAD = {'S': HEAD_S, 'E': HEAD_E, 'N': HEAD_N, 'W': HEAD_W}
@@ -661,8 +673,8 @@ ITEMS = {
 }
 ITEM_FRONT = {'tee': {'S': TEE_FRONT_S, 'E': TEE_FRONT_E, 'N': TEE_FRONT_N, 'W': TEE_FRONT_W}}
 ITEM_Z = {'trousers': 30, 'boots': 20, 'tee': 40}
-HAIR = {'tousled': {'S': TOUSLED_S, 'E': TOUSLED_E, 'N': TOUSLED_N, 'W': SHORT_W}}
-BROWS = {'S': BROWS_S, 'E': BROWS_E}
+HAIR = {'tousled': {'S': TOUSLED_S, 'E': TOUSLED_E, 'N': TOUSLED_N, 'W': TOUSLED_W}}
+BROWS = {'S': BROWS_S, 'E': BROWS_E, 'W': BROWS_W}
 
 # his first colours (the wardrobe recolours every slot; these are only what the pictures show)
 PAL = {
