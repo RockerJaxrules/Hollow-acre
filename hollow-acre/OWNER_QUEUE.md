@@ -930,3 +930,16 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       townswomen and the male player take it from there.
   113. A PORTRAIT WEARS WHAT ITS PERSON WEARS IN THAT SCENE (mourning clothes at the funeral). Clothes are their own layer; face, hair and pose stay.
   114. TUCK'S FRONT, TROT AND GROWL are drawn afresh: his critics put him level with today's only, because the poses themselves were still the old ones.
+  115. THE TOWNSPEOPLE'S RED NIGHT EYES STAY (the owner likes them) and follow the drawn eye in every facing and pose, blink included.
+  116. NOTHING PASSES ON THE COORDINATOR'S LOOK ALONE, PEOPLE LEAST OF ALL: a stand-in goes in only when both critics put it ahead of today's, wears the symbol, and
+      is judged again after its fixes.
+  117. HIRED HANDS come out of the new game (old art, an old system); the friends' cabins on Homestead Lane stay.
+  118. ANIMALS LEAVE THE WAY THEY CAME: the night deer walks off into the dark, birds fly out of the picture; the yard pigeons are off until they are drawn.
+  119. ONE DIRECTION FOR EVERY SHADOW on the whole map: light from the upper left, shadows to the right and down.
+  120. A PORTRAIT STANDS UNFRAMED on the talk box, 128 x 200, with a day, a night and a mourning sheet; what stands behind it in the scene is kept clear or a step
+      darker so that nothing seems to belong to the person.
+  121. HOUSES IN STAGES: the farmhouse grows in the order docs/SYSTEMS_V2.md gives; the sixteen-pace house and the tavern are out. Caitlyn's own rooms go on the list
+      "homes worth visiting" after chapter 6.
+  122. THE CROP TOP may show three to four rows of her midriff, an ordinary summer top for the grown player; nothing below the waistband shows.
+  123. TWO PORTRAIT ARTISTS from now on, one for the women and Pastor Hale, one for the men and Everett; the pass mark for both is unchanged.
+  124. TREES: no two colours of a maple share an outline; a wood of one outline reads as planted.
