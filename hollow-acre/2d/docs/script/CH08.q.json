@@ -66,7 +66,7 @@
 
 {"id": "ch8_lever", "gate": {"done": "ch8_the_halt"}, "mine": "He pulled it four more times. He just liked it.",
  "steps": [
-  {"do": "talk", "who": "hollis", "h": [7, 16], "need": {"I:lamp_oil": 1}, "take": {"I:lamp_oil": 1}, "has": {"I:lamp_oil": 1}, "g": "A jar of lamp oil to Hollis. There’s a lever that won’t move.", "play": [["hollis", "w", "“What sort of a lever?” He’s already got his coat on. “As tall as me? Is it?”"]], "fade": 1, "fx": {"to": ["marrow_halt", "box"], "say": "He doesn’t say anything about the view. He’s thinking about the lever."}},
+  {"do": "talk", "who": "hollis", "h": [7, 16], "need": {"I:lamp_oil": 1}, "take": {"I:lamp_oil": 1}, "has": {"I:lamp_oil": 1}, "short": {"g": "A jar of lamp oil, for Hollis. Caitlyn sells it, at Coyle’s.", "at": ["coyle_store", "step"]}, "g": "A jar of lamp oil to Hollis. There’s a lever that won’t move.", "play": [["hollis", "w", "“What sort of a lever?” He’s already got his coat on. “As tall as me? Is it?”"]], "fade": 1, "fx": {"to": ["marrow_halt", "box"], "say": "He doesn’t say anything about the view. He’s thinking about the lever."}},
   {"do": "use", "at": ["marrow_halt", "box"], "h": [6, 18.6], "label": "Look at the lever", "g": "Go up in the signal box, at Marrow Halt, with Hollis.", "play": "ch8_the_lever"},
   {"do": "use", "at": ["marrow_halt", "box"], "n": 4, "h": [6, 18.8], "label": ["Lean on it", "Rest", "Lean", "All of you, both of you"], "sfx": "scrape", "g": "Free the lever with Hollis. Lean, and rest. {n} of 4.", "play": "ch8_the_lever/2", "fx": {"give": {"I:hollis_oil_can": 1}, "heart": {"hollis": 100}, "mark": "lever8"}}]},
 

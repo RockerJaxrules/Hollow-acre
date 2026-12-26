@@ -44,17 +44,17 @@
 {"id": "ch6_rope", "gate": {"done": "ch6_nan"}, "mine": "She found the one bad inch. She found it with her thumb.",
  "wait": {"mae": "ch6_off"},
  "steps": [
-  {"do": "until", "is": {"item": {"I:rope": 1}}, "has": {"I:fiber": 3}, "skip": {"any": [{"item": {"I:rope": 1}}, {"seen": "job_nan"}]}, "at": {"is": "farmbench"}, "g": "Make a coil of rope at Grandpa’s workbench."},
+  {"do": "until", "is": {"item": {"I:rope": 1}}, "has": {"I:fiber": 3}, "skip": {"any": [{"item": {"I:rope": 1}}, {"seen": "job_nan"}]}, "at": {"is": "bench"}, "short": {"g": "Three flax, for a rope. Cut the long grass. You have {n}."}, "g": "Make a coil of rope at Grandpa’s workbench."},
   {"do": "talk", "who": "nan", "at": ["black_lake", "step"], "h": [7, 16.5], "need": {"I:rope": 1}, "take": {"I:rope": 1}, "skip": {"seen": "job_nan"}, "g": "Take the rope to Nan.", "play": [["nan", "n", "“That’s a rope.” She’s got one end of it already. “Now it wants to be a line. Finn! Take the other.”"]]},
   {"do": "go", "at": ["black_lake", "shore"], "r": 4, "h": [7, 17], "g": "Walk Nan’s line out along the shore, to Finn.", "say": "It’s a hundred foot, near enough. Finn’s got the end in his teeth."},
   {"do": "use", "at": ["black_lake", "step", 1.6, 0.8], "n": 4, "h": [7, 17], "label": ["Over one", "Under one", "Pull", "Over one"], "sfx": "plant", "g": "Splice it with Nan. {n} of 4.", "play": "ch6_splice", "fx": {"give": {"I:boat_line": 1}, "heart": {"nan": 50}}}]},
 
 {"id": "ch6_glass", "gate": {"done": "ch6_nan"}, "mine": "He held it up to look through. He looked at me through it. It was the first time.",
  "steps": [
-  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0.9, "dz": 0.4}, "label": "Fill a jar with ash", "sfx": "scrape", "g": "A jar of ash from your own stove, for Gideon’s glass.", "fx": {"give": {"I:ash_jar": 1}}},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "label": "Fill a jar with ash", "sfx": "scrape", "g": "A jar of ash from your own stove, for Gideon’s glass.", "fx": {"give": {"I:ash_jar": 1}}},
   {"do": "use", "at": [["black_lake", "shore"], ["black_lake", "stand1"], ["black_lake", "stand3"], ["black_lake", "stand5"]], "n": 4, "h": [6, 19], "each": {"I:lake_sand": 2}, "skip": {"item": {"I:lake_sand": 8}}, "label": "Dig sand", "anim": "hoe", "sfx": "till", "g": "Eight sand from the lake’s edge, where the water’s just been. {n} of 4."},
   {"do": "talk", "who": "gideon", "h": [7, 17], "need": {"I:lake_sand": 8, "I:ash_jar": 1}, "take": {"I:lake_sand": 8, "I:ash_jar": 1}, "g": "The sand and the ash, to Gideon.", "play": "ch6_glass_pour"},
-  {"do": "game", "at": {"r": "shop_forge", "spr": "in_forgehearth", "dx": 0.6, "dz": 0.9}, "h": [7, 18.5], "label": "Work the bellows", "g": "Keep the bellows steady while he turns it. Don’t stop.", "scene": "forge", "name": "The lamp glass", "icon": "lamp", "steps": [{"k": "bellows", "t": "Keep it orange. Don’t stop", "band": [0.5, 0.82]}], "low": [["gideon", "n", "“It knows.” He puts the rod back in."]], "play": "ch6_glass_pour/2", "fx": {"give": {"I:lamp_glass": 1}, "call": "storm", "heart": {"gideon": 100}, "say": "Two glasses. Yours is on your window lamp: three nights to a fill, and it won’t lean."}}]},
+  {"do": "game", "at": {"r": "shop_forge", "spr": "in_forgehearth", "dx": 0.6, "dz": 0.9}, "h": [7, 17.5], "label": "Work the bellows", "g": "Keep the bellows steady while he turns it. Don’t stop.", "scene": "forge", "name": "The lamp glass", "icon": "lamp", "steps": [{"k": "bellows", "t": "Keep it orange. Don’t stop", "band": [0.5, 0.82]}], "low": [["gideon", "n", "“It knows.” He puts the rod back in."]], "play": "ch6_glass_pour/2", "fx": {"give": {"I:lamp_glass": 1}, "call": "storm", "heart": {"gideon": 100}, "say": "Two glasses. Yours is on your window lamp: three nights to a fill, and it won’t lean."}}]},
 
 {"id": "ch6_loft", "gate": {"done": "ch6_nan"}, "mine": "A doorknob, a spoon, a boot, half a plate. He’s got most of a house.",
  "later": {"finn": "ch6_window"},
@@ -79,7 +79,7 @@
 {"id": "ch6_dam", "gate": {"done": "ch6_nan"}, "mine": "Chimneys. I’d thought they were rocks.",
  "later": {"nan": "ch6_roofs"},
  "steps": [
-  {"do": "talk", "who": "corwin", "h": [7, 18], "g": "Ask Corwin for the sluice handle. He keeps the gas pump, by the lake.", "play": "ch6_corwin", "fx": {"give": {"I:sluice_handle": 1}, "heart": {"corwin": 50}}},
+  {"do": "talk", "who": "corwin", "h": [7, 18], "g": "Ask Corwin for the sluice handle. His gas pump’s out west, on Route 9.", "play": "ch6_corwin", "fx": {"give": {"I:sluice_handle": 1}, "heart": {"corwin": 50}}},
   {"do": "use", "at": ["black_lake", "dam"], "n": 4, "h": [6, 18.5], "label": ["Fit the handle", "Wind it to the left", "And again", "And again"], "sfx": "scrape", "g": "Let two foot of water out of Black Lake. The wheel’s on the dam. {n} of 4.", "tell": ["A chimney. Another chimney. You’d thought they were rocks.", "A long ridge with a hole in it. Then a road sign, straight up out of the water, with weed on it: LOWER MARROW. DRIVE SLOW.", "Last of all, a weathercock."], "fx": {"open": {"lake": 1}, "mark": "dam6", "odd": "sign6", "heart": {"nan": 50}}}]},
 
 {"id": "ch6_row_out", "night": 1, "gate": {"done": ["ch6_rope", "ch6_glass", "ch6_loft", "ch6_dam"]}, "mine": "There’s another boat, underneath. It keeps time with us.",

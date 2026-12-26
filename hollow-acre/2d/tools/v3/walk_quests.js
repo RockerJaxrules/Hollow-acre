@@ -26,7 +26,7 @@ const MARKS={},PLACE=new Set();
 for(const m of read('place2.js').matchAll(/(\w+):\[-?[\d.]+,-?[\d.]+\]/g))PLACE.add(m[1]);
 for(const [,s] of ALL)for(const part of s.split('v3Marks(').slice(1)){const id=(part.match(/^'(\w+)'/)||[])[1];if(!id)continue;PLACE.add(id);const M=MARKS[id]=MARKS[id]||new Set(),t=part.split('\n').slice(0,12).join('\n');
   const V=(part.match(/^'\w+',(\w+)\)/)||[])[1];if(V)for(const m of s.matchAll(new RegExp('\\b'+V+"\\['(\\w+)'\\+\\(?i",'g')))M.add(m[1]+'#');   /* marks named by a counter: K['knock'+(i+1)] */
-  for(const m of t.matchAll(/(?:get )?(\w+)(?:\(\)\{|:\[|:v3Cy|:G\b)/g))M.add(m[1]);for(const m of t.matchAll(/val3Named\('(\w+)'/g))M.add(m[1]+'#');}
+  for(const m of t.matchAll(/(?:get )?(\w+)(?:\(\)\{|:\[|:v3Cy|:val3|:G\b)/g))M.add(m[1]);for(const m of t.matchAll(/val3Named\('(\w+)'/g))M.add(m[1]+'#');}
 for(const m of read('valley3.js').matchAll(/Object\.assign\(PLACES,\{([^}]*)\}/g))for(const k of m[1].matchAll(/(\w+):\[/g))PLACE.add(k[1]);for(const m of read('valley3.js').matchAll(/PLACES\.(\w+)=/g))PLACE.add(m[1]);
 for(const k of ['mill','della_house'])MARKS[k]=new Set([...(MARKS[k]||[]),'door','step','view']);
 for(let i=1;i<=40;i++)(MARKS.deep_corn=MARKS.deep_corn||new Set()).add('hook'+i);
@@ -77,7 +77,7 @@ function world(D,who,done,opt){
     function st3Bed(){return spot('room.cabin.in_bed');}function st3LampAt(){return spot('room.cabin.lamp');}function st3Put(id,x,z){ST3.cast[id]={x,z};const n=npcById(id);n.x=x;n.z=z;return ST3.cast[id];}function st3Off(id){delete ST3.cast[id];}function st3Walk(id){st3Off(id);}
     function fade(){}function faceTo(){}function burst(){}function startAnim(a,t,at,f){f&&f();}function addFriend(k,n){W.hearts=W.hearts||{};W.hearts[k]=(W.hearts[k]||0)+n;}function fearAdd(){}function updateHud(){}function syncSlots(){}function renderHotbar(){}function mg4Run(o,n,cb){cb(W.fail?.1:1);}const m4ico=k=>k;function henSync(){}
     function tk3Fill(t){return t;}function tk3Say(L,end,o){if(W.mid)W.mid();const go=L=>{for(const r of L){if(r.ev&&o&&o.on)o.on(r.ev);if(r.c)go((r.c.find(c=>W.want&&/"ev":"flag:/.test(JSON.stringify(c)))||r.c[W.second?r.c.length-1:0]||[])[1]||[]);}};go(L);end&&end();}
-    function openNote(){}function raining(){return false;}function toast(){}var HENS=[];const lamps=[];function kp3BackDoor(){}function kp3LampAt(){return spot('room.cabin.lamp');}function kp3Ch(){return cp3Ch();}
+    function openNote(){}function raining(){return false;}function toast(){}var HENS=[];const lamps=[];function kp3BackDoor(){}function cp3Put(id){return ST3.cast[id]={x:0,z:0};}function cp3Off(id){delete ST3.cast[id];}function kp3LampAt(){return spot('room.cabin.lamp');}function kp3Ch(){return cp3Ch();}
     function dayOfMonth(){return (S.day-1)%31+1;}function newDay(){S.day++;}function val3Open(){}function val3Bridge(){}function kp3SetLit(){}var KP3_FULL=1;`);
   run(CHAP);for(const f of files)if(/^ch\d\d\.js$/.test(f))try{run(read(f));}catch(e){log.push('error '+f+' '+e.message);}
   // what the parts of the game say about themselves, and what a builder will add, are facts here: false until the player goes and does it
@@ -86,6 +86,8 @@ function world(D,who,done,opt){
     CP3_C.ripe=v=>!!W.facts['ripe.'+v];CP3_C.more=o=>Object.keys(o).every(k=>W.facts['more.'+k+'.'+cp3S().start+'.'+o[k]]);CP3_C.house=([k,n])=>(W.facts['house.'+k]|0)>=n;CP3_C.thing=([k,n])=>(W.facts['thing.'+k]|0)>=n;CP3_C.bench=v=>!!W.facts['bench.'+v];CP3_C.kept=n=>cp3Kept()>=n;`);
   // the calendar, the presents, the train: the engine asks other parts of the game about these, and here they are facts too
   W.eng=new Set(['mday','trip','gift','lastoil','love'].filter(k=>W.has.c.includes(k)));for(const k of W.eng){W.newc.add(k);run(`CP3_C[${JSON.stringify(k)}]=${NEWC[k]||`v=>typeof v==='number'?(W.facts[${JSON.stringify(k)}]||0)>=v:!!W.facts[${JSON.stringify(k)}+'.'+JSON.stringify(v)]`}`);}
+  // the train's own calendar: the table sets it (until chap3.js does, it's done here)
+  run(`{const _f=cp3Fx;cp3Fx=function(f,q){_f(f,q);if(f&&f.trip!==undefined)cp3S().trip=f.trip;};}`);
   W.S=()=>run('S');W.fill=n=>{const b=W.S().basket;while(b.length<n)b.push({kind:'turnip',value:1});};W.run=run;W.ctx=ctx;W.flush=()=>{let n=0;while(Q.length&&n++<9999)Q.shift()();};
   W.facts['is.bench']=W.facts.bench=D.ch>2?1:0;W.second=who==='main';
   for(const r of W0ROOMS)run(`ROOMS[${JSON.stringify(r)}]={w:10,d:8,ox:0,oz:0,out:{x:0,z:0}}`);
@@ -96,7 +98,7 @@ function world(D,who,done,opt){
 // a condition the player can go and make true: made, grown, built, seen to. True if it holds afterwards
 // words still to be built that mean the calendar, and can't be hurried
 const NEWC={mday:'([a,b])=>{const d=(S.day-1)%31+1;return d>=a&&d<=b;}',
-  trip:'([a,b])=>{const d0=(S.v3.chap.f["@ch9"]||S.day),t=S.day-d0+1+(S.hour>=22||S.hour<5?.5:0);return t>=a&&(b===undefined||t<=b);}'};
+  trip:'([a,b])=>{const t=cp3S().trip||0;return t>=a&&(b===undefined||t<=b);}'};
 const TIME=new Set(['mday','trip','day','h','after','since','out','room']);
 function make(W,c,q,built){if(!c)return true;if(Array.isArray(c))return c.some(x=>make(W,x,q,built));let ok=true;
   for(const k in c){const v=c[k];W.ctx.__c={[k]:v};W.ctx.__q=q;const has=W.has.c.includes(k);if(has&&W.run('cp3Is(__c,__q)'))continue;

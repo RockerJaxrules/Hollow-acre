@@ -18,7 +18,7 @@
 {"id": "ch12_day", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "I did the hens. They don’t know what day it is. I found it restful.",
  "steps": [
   {"do": "use", "at": ["farm_yard", "barn"], "h": [5, 17.6], "label": "See to the animals", "sfx": "plant", "g": "Feed the animals.", "tell": ["They’re all looking at the door, and then you come in, and they all look at the bucket.", "Nobody’s told them what day it is."]},
-  {"do": "use", "at": ["square", "stage"], "h": [7, 17.8], "need": {"P:": 3}, "take": {"P:": 3}, "skip": {"h": [17.8, 26]}, "label": "Put them on the long table", "sfx": "plant", "g": "Bring three things you’ve grown to the long table, for the morning.", "tell": ["Ida moves them half an inch. She says they look very nice there."], "fx": {"heart": {"ida": 100}}}]},
+  {"do": "use", "at": ["square", "stage"], "h": [7, 17.8], "need": {"P:": 3}, "take": {"P:": 3}, "skip": {"h": [17.8, 26]}, "label": "Put them on the long table", "sfx": "plant", "short": {"g": "Three things you’ve grown, for the long table. You have {n}."}, "g": "Bring three things you’ve grown to the long table, for the morning.", "tell": ["Ida moves them half an inch. She says they look very nice there."], "fx": {"heart": {"ida": 100}}}]},
 
 {"id": "ch12_things", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "I didn’t put it on. I just thought he’d want it.",
  "steps": [
@@ -111,7 +111,7 @@
 
 {"id": "ch12_tea", "night": 1, "gate": {"done": "ch12_main_street"}, "mine": "He looked at what I’d done to the place. He didn’t say. He looked at it twice.",
  "steps": [
-  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0.9, "dz": 0.4}, "label": "Put the kettle on", "g": "Go home. Put the kettle on.", "play": "ch12_tea", "fx": {"card": 1, "chapter": 14}}]}
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "label": "Put the kettle on", "g": "Go home. Put the kettle on.", "play": "ch12_tea", "fx": {"card": 1, "chapter": 14}}]}
 ],
 "cast": [
  {"who": "june", "at": ["the_acre", "post", -5.6, 3.2], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},

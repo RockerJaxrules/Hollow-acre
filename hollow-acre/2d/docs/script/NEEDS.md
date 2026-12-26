@@ -12,33 +12,19 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 
 | | Word | Where | What it means | Used by |
 |---|---|---|---|---|
-| ● | `ship` | a condition: `{"ship": 150}` | `S.shipped` is at least that. It counts everything since day 1, the Supper's pumpkins too | ch 4's main line; seeds at 50, 60 coins at 100 |
-| ● | `count: "ship"` | a step | the goal line's `{n}` is `S.shipped` | "Ship a hundred and fifty crops. {n} so far." |
-| ○ | `gift` | a condition: `{"gift": ["gift_marble", "left"]}` | how far that gift has got: `left` (it's lying there, or it's further on), `taken` (or home), `home`. `gifts3.js` already tells all three | every gift from ch 4 on |
-| ○ | `mday` | a condition: `{"mday": [21, 21]}` | the day of the month, so a table never needs to know which month it is | the Lantern Dance, the Hollow Fair; ch 12's Harvest Night ● |
-| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing, and `{"stair": 1}`, the rockfall gone (`val3Open('stair')`) ●, and `{"rim": 1}`, the Company gate ● | ch 5 to 8 |
-| ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7; ch 10 ●: the Long Night's over, so it's tomorrow, on your own step (nobody's slept) |
-| ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it; `ch8_every_evening`: from then on it's Caitlyn, and all but the last night |
-| ○ | `lastoil` | a condition: `{"lastoil": 1}` | you're not on the farm, nobody's sitting, and there's one night's oil left in the window lamp | Tuck comes to fetch you, ch 5 to 7 |
-| ○ | `names` | `fx` | how many of the hundred names Everett's list has: `{"names": 69}` sets it. The notebook shows the count | ch 5; ch 11 and 12 ● |
-| ○ | `brass` | `fx.call` | the window lamp is mended in brass: two nights on one fill, and its light reaches further down the yard | `ch4_lamp_brass` |
-| ○ | `storm` | `fx.call` | the storm glass on it: three nights on one fill, and it never leans | `ch6_glass` |
-| ○ | `hearth` | `fx.call` | the cabin's hearth is slate from now on: the fire's in till dawn, and if the window lamp dies there's still a light behind it (one night's grace, once) | `ch7_slate` |
-| ● | `trip` | a condition: `{"trip": [3]}`, `{"trip": [3, 3.4]}` | how far the No. 9 has got, as one number: 1 is the first day, 1.5 its night, 2 the second day, to 7, the last dawn. True from the first number on, and up to the second if there is one. `S.n9.trip` has both halves: `d`, and `ph` (`day`, `night`) | all of ch 9 |
-| ● | `n9board` | `fx.call`, and a look's | you're aboard: `n9jBoard` with this chapter's coat on (berth 197; the porter takes no bags; the first morning's bell waits until you've found your berth). Pressed again while you're aboard it does nothing | the start of ch 9; the platform, if a save's come back there |
-| ● | `n9off` | `fx.call` | the trip's over: `n9jStepDown`, but `S.day` goes on by six, with the farm looked after (`CH08.md` §1): fed, watered, the ripe things boxed in the barn, the lamp lit for five of the nights | `ch9_off` |
-| ● | `date` | `fx` | the calendar reads that day of October from now on, whatever `S.day` says, and stays there till the next `date`: `{"date": 28}`. `{"date": 0}` lets it go again, from the first of November. `mday` reads the same | the three days of ch 11, which wait for you (28, 29, 30); Harvest Night, 31 |
-| ○ | `love` | a condition: `{"love": 1}` | you're walking out with somebody, or married | the night before, ch 11 |
-| ● | `chapter` | `fx`, with `card` | the chapter the card turns to is this one, not the next: `{"card": 1, "chapter": 14}`. Without it every road out of ch 12 goes to `ch13.json`; its first errand, `end_harvest_home`, passes a player who came home straight on, so the story still plays through today | ch 12's last step (14, the epilogue); the other endings (13) |
+| ● | `trip` | `fx`, and in a table's `start` | the day aboard the No. 9, set by the table: `{"trip": 1}` is the first day, `1.5` its night, to `7`, the last dawn; `0.5` is the hour you got on, `0` is off the train. The condition `trip` reads this number and nothing of the old train. While it isn't 0: the clock runs from the `hour` the table sets and stands still at half past nine by day and at two at night; no day turns; the farm's own goal lines (*light the lamp*, *go to bed*) are quiet | all of ch 9 |
+| ● | `days` | `fx` | the valley goes on by so many days at once, with the farm looked after (`CH08.md` §1): fed, watered, the ripe things boxed in the barn, the lamp lit. `{"days": 6}`; the last of those nights the lamp went out | `ch9_off` |
+| ● | `to` into a room | `fx`, and `start` | `{"to": {"r": "n9n_third", "x": 12.65, "z": 1.9}}`: you're in that car. From car to car you go through the end doors, by the arrows that are there for every room | ch 9 |
 | ● | `dusk_save` | `fx.call` | writes a save of its own, *Harvest Night, dusk*, and never writes over it again. It's called at 18:30 on the 31st | `ch12_ring` |
 | ● | `ending` | `fx.call` | the last page of an ending, over black: **Go back to Harvest Night, dusk** (lit, first; loads what `dusk_save` wrote) · **Go on** · **Title**. *Go on* closes the page and the table goes on from there. After the Keeper that's October; after the other two the card turns and the letter comes. Until it's built nothing shows, and *Go on* happens by itself | the Keeper, the Burning, the Last Train |
 | ○ | `date` with -1 | `fx` | `{"date": -1}`: it's the 1st of October tomorrow, and after every 31st it's the 1st of October again, for good | the Keeper |
 | ● | `credits` | `fx.call` | the credits (**Jaxon Charlton**, and nobody else but the players), over `ep_39_everybody` once it's drawn; then it's 6:18 in your own kitchen and the story's finished: `S.st.done`, or what it's called now, which the seasons, the late crops and `mending.js` look for. The goal line and the arrow go | `ep_cup` |
 | ● | `part2` | `fx.call` | saves, and starts Part 2 as the game does it today (the letter, the goodbye if you're married, the car). `S.end` is `home`, `burning` or `train` | `ep_letter_in` |
 | ● | `elias` | a person | your grandfather: old, thin, a hat. Standing, sitting on a step, on a kitchen chair, with a mug. The table stands him in the churchyard, on the hill and on your step, from day 1 to day 4; nothing waits for him, so the errands work without him | the epilogue, ch 12's last scene |
-| ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
-**October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
+**Built, all in `src/chap3.js`:** `ship`, `count: "ship"`, `gift`, `mday`, `lastoil`, `trip`, `love`, `open`, `sleep`, `names`, `date`, `chapter`, `forgebench`, the calls `brass`, `storm`, `hearth` and `sitter`, a table's `idle` line, and October's 31 days. New since then: **`short`** on a step, `{"g": "Three flax, for a rope. You have {n}.", "at": …}`: what the goal line says, and where it points, while you haven't got what the step takes.
+
+**Still wanted for people:** ● somebody a table has already placed goes to their next place when the row changes (Agnes, from her porch into Ruth's room, `ch4_agnes_hooks`). They set out, walk, and go in at the door; nobody is suddenly there.
 
 ## 2. Things that belong to every chapter
 
@@ -144,6 +130,18 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **When it goes wrong:** lose the lantern, and the rows close; you're on your own step again, and it's waiting a little way in.
 - **Simplest:** one straight row, a lantern that keeps twelve paces ahead and waits when you stop, eight people (grown-ups, all from behind), a bare post at the end. *In the table now:* five lines and the scene, when you wake.
 
+### Chapter 4 · The three fair games (`ch4_fair`) ●
+Decided: three small real games, in the style of the making games. The steps in the table are played as touches until then, three goes, three goes, one go. Each step carries its hook's name in `real`, and lines for how it went in `tells`. A game hands back one word: `miss`, `fair` or `good`. Nothing in the errand hangs on which.
+
+| Hook | You do | `good` |
+|---|---|---|
+| `fair_toss` | one ring, at Nell's pegs. Hold, let go | the far peg |
+| `fair_crows` | one stone, at Hollis's tin crows. There's a white tin hen among them you mustn't hit | a crow down |
+| `fair_bell` | one swing of the mallet, at Gideon's bell | it rings |
+
+### Chapter 4 · The Lantern Dance (`ch4_lantern_dance`) ●
+Decided: you ask, they answer, and then it's a short scene, not words on a dark screen. No rhythm game. **`ch4_dance`**, four shots and no talking: the boards from above, with the strings of lamps over them; the two of you among the couples (or, if you're minding the coats, you and Otto on the bench with everybody's coats between you, watching); Abel's bow, and he looks up at the seventh turn; the water, nineteen lanterns and twenty under them. Grown-ups only on the boards: every child's home by six, Wes and Vera too. *In the table now:* two lines over black.
+
 ### Chapter 4 · Folding a sheet with Agnes (`ch4_agnes_hooks`) ○
 - **You do:** hold two corners, walk toward her, and the corners meet. Three times.
 - **When it goes wrong:** the edge drops, she says nothing, you do that fold again.
@@ -227,14 +225,26 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **Simplest:** six lamps with a state each (lit, dipping, out), a timer, a bench that speeds the clock. The Hollow is one standing picture under whichever lamp is out, or a glow in the trees. *In the table now:* the same evening in touches, one after another, and it can't be missed.
 - **For whoever finds it too much:** the Fear setting keeps it to two dips, and Dunn offers to do the far end himself, whistling.
 
-### Chapter 9 · The train that's there (all of it) ●
-The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a coat on top of it. It asks for the three small words above, and for two things that go with them:
+### Chapter 9 · The No. 9 (all of it) ●
+Eight rooms, and the table. Nothing comes from the old `n9…` files: not the clock, not the nights, not the walk between the cars (decided for the nights; the days need nothing of it either, so the old train can stay switched off as a whole).
 
-- **The day** is the built day, with its bells and meals. Its toasts can stay; the roll call is in the talk box now (`ch9_roll_1` to `_6`, a touch at your berth), so the built one, with its "{Title} Marsh", goes quiet.
-- **The nights** are the built nights, whole: every rule, every checkpoint. The table only says what tonight's is, in one line, and waits for morning (`until {"trip": [n]}`). Nothing in it can be missed for good: whatever a player didn't get to by day comes to them (the hamper outside the berth, the page on the bunk).
-- **Sitting it out.** Berth four, from ten to half past five: the night at four times the speed, and nothing finds you.
-- **The people aboard are people to the engine:** Rook, Emmanuel, Hester, Jean, Winifred, Bastien, Lyman, Thrale, Bellweather, Rand, Horace, Stroud, Gedge, Hargis, Fell. Then they say their day's line (`d1` to `d6`) when you talk to them, and `wait` works. *In the table now:* their scenes are touches at the spot where they are, so none of it waits for this.
-- **Rooms.** `n9n_third`, `n9n_sleeper`, `n9n_dining`, `n9n_lounge`, `n9n_obs`; `n9n_u3` is the baggage car, `n9n_u4` the mail, `n9n_u115` Boxcar 4409, made when you come to them.
+- **The day waits for you.** The table sets it (`trip`), and it ends when you draw your curtain. Nothing on the main line has an hour you can miss.
+- **The people aboard are people to the engine:** Rook, Emmanuel, Hester, Jean, Winifred, Bastien, Lyman, Thrale, Bellweather, Rand, Horace, Stroud, Gedge, Hargis, Fell. Then they say their day's line (`d1` to `d6`) when you talk to them. *In the table now:* their scenes are touches at the spot where they are, so none of it waits for this.
+- **Rooms.** `n9n_third`, `n9n_sleeper`, `n9n_dining`, `n9n_lounge`, `n9n_obs`; `n9n_u3` is the baggage car, `n9n_u4` the mail, `n9n_u115` Boxcar 4409. In the order of the train, from the front: mail, baggage, 4409, dining (with the galley), sleeper, Third, lounge, observation car.
+
+### Chapter 9 · The nights ●
+One small game with five faces, on the farm's own rules (`src/keep3.js`): **a lit lamp is a wall; looked at, it stands; it's never drawn moving, and it moves only while none of it is drawn.** What's new is the corridor: it has two ends, and you've one pair of eyes. `CH09.md` §5 has each night. Each hook hands back nothing; the errand goes on when it's done. *In the table now:* the same nights in touches, and none can be lost.
+
+| Hook | Night | You do | When it goes wrong |
+|---|---|---|---|
+| `n9_lamps` | 1 | three lamps in your car tick before they go. Light each again, with your back to one end or the other, till twenty past ten | it stands in every bay that's dark. All three out, and it's dark: you wake in your berth, and Emmanuel's lit two of them |
+| `n9_curtain` | 2 | in your berth. Three knocks: keep still while the curtain moves. A voice: draw it back | you draw it back for a knock. Dark. You wake with your boots put straight |
+| `n9_pass` | 3 | it stands in the corridor, and you've to go by. Keep your light on it, sideways, then backward to the door. The tunnel's too loud to hear it | you look away: it's nearer. Three times, and you wake at the other end again |
+| `n9_whistle` | 4 | walk behind Horace through two cars. He stops whistling: stop. He starts: go on | you walk on: he puts an arm out. It can't be lost |
+| `n9_rounds` | 5 | Rook comes down the train, a car every forty seconds, and you can see his light under a door before he opens it. Get behind a curtain, or be in the next car. Three people to move | he sees you home to 197. You've lost two minutes |
+| `n9_corn` | 6 | the corn on the floor, and don't look | it can't be lost |
+
+**It**, on the train, isn't the Hollow. It's as tall, in a railwayman's greatcoat too big for it, with a cap, and a dark place under the cap; long hands past its knees. Standing (three facings), and sitting on the floor with its chin on its hands. No teeth, no blood, and it never runs in a picture: feet are a sound.
 
 ### Chapter 9 · Sorting (`ch9_mail`) ○
 - **You do:** read the address, throw it in its slot. Eleven slots, and a hamper on the floor. It speeds up. Then there's a hand you know, and it stops.
@@ -327,9 +337,9 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 | ○ | The window lamp in brass | prop | the same | the tin one |
 | ○ | `ch4_car3`, two parts. The car goes west out of the picture, and comes up your lane from the house side | cutscene | `ch4_car_3` | the words, and the car standing in the two places |
 | ○ | `ch4_land` | cutscene | `ch4_land_office` | the words |
-| ○ | The lake's north shore laid out for the dance: lanterns on lines, a fiddle, the floor Nell built; paper lanterns on the water with their reflections drawn on their own, because there's one more of them | place | `ch4_lantern_dance` | the dock as it is. The table turns off the dance in the square on the 21st |
+| ○ | Paper lanterns on the water off the dock, with their reflections drawn on their own, because there's one more of them. (The boards, the strings and the shore are there now) | place | `ch4_lantern_dance` | the words |
 | ○ | `ch4_dance_open`: the children float theirs in daylight and walk home in a line, before six | cutscene | the same | the words |
-| ○ | The Hollow Fair: the crow shoot is right as it is (sixteen stones, tin crows, and a white tin hen you mustn't hit). The card tent stands empty (*BACK WHEN THERE'S A BRIDGE*), and Hollis runs the shoot | place | `ch4_fair` | today's fair |
+| ○ | The Hollow Fair's booths stand on the square on the 28th. The three games are in part 4; today's old ones at the same booths have to be quiet while `?v3=1` runs, so there's one thing to press | place | `ch4_fair` | touches |
 | ● | `ch4_19_hale` (cut 19): the church at seven in the evening, two candles, the vestry door, his hand over the key | cutscene | `ch4_hale` | the words |
 | ● | `ch4_20_bell` (cut 20): Main Street from above at night, every porch lit, every curtain shut. This shot comes back in chapter 12 | cutscene | `ch4_bell` | the words |
 | ○ | One white sheet on the corkboard, dead straight, and the tape on the shelf under it. They stay from now on; chapter 11 uses them | prop | `ch4_three_ways` | the words |
