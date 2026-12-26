@@ -18,9 +18,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 import bust_lady as W  # noqa: E402
-from bust_kit import judge, moon  # noqa: E402
+from bust_kit import both, judge, moon  # noqa: E402
 from bust_lady import SL, SR, TORSO, Lady, eyes  # noqa: E402
-from bust_men import MOODS, oval, spline, tube  # noqa: E402
+from bust_men import MOODS, along, curve, oval, spline, tube  # noqa: E402
 
 RAMPS = {
     'skin': ['#74382a', '#a85e46', '#cd8464', '#e5a27c', '#f3bd95', '#fcd7b3', '#ffeed6'],
@@ -53,10 +53,18 @@ FRONT_R = [(79.6, 90.6), (88, 93.2), (96, 95.6), (101.2, 102), (95.4, 114), (91.
            (75.4, 158), (77.6, 142), (80.6, 126), (82, 112), (81, 100)]
 
 
-def checks(f, on, line, m='shirt'):
-    """a woven check that turns with the cloth: broad calm stripes, the crossings lighter"""
-    if m == 'shirt':
-        f.weft(on, line, pitch=9, w=2.6, d=-0.75, dye='check')
+def checks(f, on, line, pitch=9.6, w=3.4):
+    """a woven check that turns with the cloth: broad quiet bands both ways, one tone where they lie alone and where they cross"""
+    P = curve(f._o(line))
+    d, t, sd = along(P, f.X, f.Y)
+    L = sum(np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:]))
+    (x0, y0), (x1, y1) = P[-2], P[-1]
+    l = np.hypot(x1 - x0, y1 - y0)
+    past = (f.X - x1) * (x1 - x0) / l + (f.Y - y1) * (y1 - y0) / l                # past its end the line runs on straight
+    a, b = (d * sd + 60 * pitch) % pitch, np.where(past > 0, L + past, t * L) % pitch
+    ok = f.where(on)
+    f.val += np.where(ok & ((a < w) | (b < w)), 0.85, 0) + np.where(ok & (a < w) & (b < w), 0.55, 0)
+    f.mat[ok & ((a < w) | (b < w))] = f.mats.index('check')
 
 
 def clothes(f, wear):
@@ -65,7 +73,9 @@ def clothes(f, wear):
     f.form('pants', spline([(30, 186), (30, 186), (98, 178), (98, 178), (99, 208), (99, 208), (30, 208), (30, 208)]), 'brown' if day else 'black', k=0.5, clip=['torso'], body=body)
     if day:
         f.form('vest', spline(VEST), 'vest', k=0.5, clip=['torso', 'pants'], body=body, cast=((0, 1, 0.8), (0, 2, 0.3)), cast_on='torso')
-        f.glow('vest', (56, 122), 14, 12, 0.6, rot=-14)
+        f.glow('vest', (56, 124), 13, 11, 0.6, rot=-14)
+        f.glow('vest', (73, 123), 8, 8, 0.35)
+        f.plane('vest', [(52, 137), (60, 140), (70, 139), (80, 135), (80, 146), (68, 150), (54, 147)], -0.8, 1.6)
         f.fold('vest', [(50, 134), (58, 138), (66, 136.4), (74, 138), (82, 133)], w=7, d=1.2, lip=0.3, ends=(0.1, 0.1))
         for q, d in (([(52, 150), (60, 155), (70, 157), (78, 163)], 1.3), ([(51, 163), (60, 168), (70, 170), (78, 176)], 1.3), ([(78, 146), (70, 150), (62, 151)], 1.0)):
             f.fold('vest', q, w=5, d=d, lip=0.6, ends=(0.1, 0.4))
@@ -154,17 +164,23 @@ def flower(f):
 def arms(f, wear):
     on = ['torso', 'vest', 'fL', 'fR', 'belt', 'pants', 'buckle']
     if wear == 'bare':
-        A.arm(f, 'hip', 'R', SR, lower=0.3)
+        A.arm(f, 'belt', 'R', SR, lower=0.3)
         A.arm(f, 'fist', 'L', SL)
-        A.hand(f, 'hip', 'R', SR, on=on, lower=0.25)
+        A.hand(f, 'belt', 'R', SR, on=on, lower=0.25)
         A.hand(f, 'fist', 'L', SL, on=on, deg=-22)
+        A.shoulder(f, 'R', SR)
+        A.shoulder(f, 'L', SL)
         return
     if wear == 'day':
-        A.arm(f, 'hip', 'R', SR, lower=0.3)
-        A.rolled(f, 'hip', 'R', SR, 'shirt', t=0.74, lower=0.3)
-        checks(f, 'sleeveR', [(97, 96), (104, 116), (115, 136)])
+        # the far arm hangs, its thumb behind the belt
+        A.arm(f, 'belt', 'R', SR, on=on, lower=0.3)
+        A.rolled(f, 'belt', 'R', SR, 'shirt', t=0.74, lower=0.3)
+        checks(f, 'sleeveR', [(97, 96), (102, 116), (109, 138)])
         f.melt([(84, 88), (108, 88), (108, 100), (96, 104), (84, 100)])
-        A.hand(f, 'hip', 'R', SR, on=on, lower=0.25)
+        f.keep = f.where(['belt', 'buckle'])
+        A.hook(f, 'R', SR, on=on, lower=0.2)
+        f.keep = None
+        A.hand(f, 'belt', 'R', SR, on=on + ['hookR'], lower=0.25)
         A.arm(f, 'fist', 'L', SL, on=on)
         A.rolled(f, 'fist', 'L', SL, 'shirt', t=0.72)
         checks(f, 'sleeveL', [(31, 98), (26, 120), (22, 144)])
@@ -211,7 +227,7 @@ def hair(f, wear):
     f.form('dome', spline([(43.6, 42), (43, 32), (50, 22), (60, 17), (70, 16), (80, 19.6), (87, 29), (87.6, 42), (78, 30), (64, 26), (51, 31)]), 'hair', k=0.6, group='hair', cast=())
     for q in ([(48, 30), (56, 23), (68, 18)], [(58, 26), (66, 21), (73, 18)], [(84, 32), (80, 24), (74, 19)]):
         f.fold('dome', q, w=2.6, d=1.4, lip=1.0, ends=(0.15, 0.1))
-    f.form('tie', tube([(81.4, 10.4), (82, 13.4), (81.4, 16.4)], (2.2, 2.4, 2.2)), m, k=0.9, cast=((1, 1, 1.2),), cast_on=['dome', 'tail'])
+    f.form('tie', tube([(82.6, 7), (85.6, 11), (86.8, 16), (85.6, 21.6)], (1.8, 2.0, 2.0, 1.7), cap=False), m, k=0.9, clip=['dome', 'tail'], cast=((1, 0, 1.4), (2, 1, 0.8)), cast_on=['dome', 'tail'])
     # in front of the band: a broad sweep to the near side, a chin-long lock beside it, a dark wedge between the two
     f.form('hUnder', spline([(52, 30), (43, 38), (39.6, 54), (40.6, 72), (46.6, 86), (50, 80), (47.4, 66), (47, 52), (54, 42)]), 'hair', k=0.3, lower=2.4, cast=((1, 1, 0.8),), cast_on='face')
     f.form('hLine', spline([(45, 56), (42.4, 42), (47, 33), (56, 27.6), (66, 26), (77, 28.6), (85, 36), (87.6, 46), (87, 58), (84.4, 54), (83, 45), (77, 37), (69, 34), (59, 35.6), (50.6, 43)]), 'hair', k=0.4, lower=0.9, cast=((0, 1, 1.1), (0, 2, 0.6)), cast_on='face')
@@ -226,7 +242,7 @@ def hair(f, wear):
     f.wedge('hSweep', [(65, 28.8), (55, 33), (48.6, 41.6)], (0, 2.7, 0), -1.7)
     f.wedge('hSweep', [(44.6, 47), (43.6, 53), (43.6, 59)], (0, 0.9, 0), -0.8)
     f.ink([(49, 33.6), (43.6, 43), (42, 54), (43.6, 61)], RAMPS['hair'][1], on=['hNear', 'hSweep'])
-    f.form('band', tube([(41.4, 38), (47, 29.6), (56, 24.4), (66, 22.8), (76, 24.8), (84, 30.6), (88.4, 39)], (2.4, 2.8, 3, 3, 3, 2.8, 2.4)), m, k=0.8, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['hLine', 'hNear', 'hSweep', 'hFar'])
+    f.form('band', tube([(35, 48), (39.6, 38.6), (46.6, 29.8), (56, 24.4), (66, 22.8), (76, 24.8), (83, 30.6), (86, 38), (87, 47)], (2, 2.4, 2.8, 3, 3, 3, 2.7, 2.2, 1.6), cap=False), m, k=0.8, clip=['hLine', 'hNear', 'hSweep', 'hFar', 'dome', 'hUnder'], cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['hLine', 'hNear', 'hSweep', 'hFar'])
     f.glow('band', (53, 26), 7, 3, 0.9, rot=-28)
 
 
@@ -242,7 +258,7 @@ FACE = dict(
     iris=('#1e3a18', '#477a30', '#86b852', '#cbe690'), brow=('#8c5220', '#b57a38'), eye=dict(S='#d89a78', s='#c08068', t='#deaa88', m='#b46a54'), blush=None,
     mouth=dict(o='#8c362e', r='#c25c4c', p='#de8872', h='#f6bca4'),
     nose=[(63, 63, '5'), (63, 64, '5'), (63, 65, '6'), (63, 66, '5'), (65, 64, '3'), (65, 65, '3'), (65, 66, '2'), (66, 67, '2'), (62, 69, '2'), (63, 70, '1'), (64, 70, '2'), (65, 70, '1'), (66, 69, '2'), (61, 68, '3')],
-    lines=[(55, 70, '4'), (54, 71, '3'), (54, 72, '3'), (74, 71, '3'), (75, 72, '3'), (75, 73, '3'), (57, 60, '4'), (56, 61, '3'), (55, 61, '3'), (54, 61, '4'), (72, 60, '3'), (73, 61, '3'), (74, 61, '3'), (75, 61, '3')],
+    lines=[(74, 71, '3'), (75, 72, '3'), (75, 73, '3'), (57, 60, '4'), (56, 61, '3'), (55, 61, '3'), (54, 61, '4'), (72, 60, '3'), (73, 61, '3'), (74, 61, '3'), (75, 61, '3')],
     EYES={k: eyes(v) for k, v in NEAR.items()},
     BROWS={'neutral': (44, ['...bbbbbbbb.', '.bbbbbbbbbb.', '.bbb....ccc.']), 'warm': (43, ['....bbbbbb..', '.bbbbbbbbbb.', '.bbb....ccc.']), 'laughing': (43, ['...bbbbbb...', '.bbbbbbbbbb.', '.bbb....ccc.']),
            'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........'], 1), 'cold': (46, ['.bbb........', '..bbbbbb....', '.....bbbbbb.', '........bbb.'])},
@@ -252,6 +268,7 @@ FACE = dict(
            'worried': (58, 73, ['....rrrrr....', '..rrooooorr..', '.oo.......oo.', '....pphpp....', '.....ppp.....', '.....sss.....']),
            'afraid': (59, 72, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']),
            'cold': (59, 74, ['...rrrrr...', '.ooooooooo.', '...pphpp...', '....sss....'])})
+JAW = both([(64, 28), (52, 31), (46, 42), (44, 54), (45, 64), (47.6, 72), (53.2, 78.8), (59.6, 82.2), (64, 82.6)])                      # late thirties: a little firmer
 LEAN = 4.5                                                                     # the head leans away from the saw
 LINE_ = '\u201cHold this end. No, the other end.\u201d'      # a plain line for the critics' talk box
 
@@ -265,14 +282,14 @@ def build(look='neutral', wear='day'):
     f.at, f.lean = (0, -2), 0
     W.torso(f, TRUNK, neckline=not bare)
     if bare:
-        f.dye('torso', [(20, 98), (44, 98), (64, 101), (84, 97), (110, 94), (110, 210), (20, 210)], 'gray')
+        W.dummy(f)
     else:
         clothes(f, wear)
         if wear == 'day':
             tools(f)
     arms(f, wear)
     f.at, f.lean = (0, 0), LEAN
-    W.head(f, on=['torso', 'vest', 'colL', 'colR'], cheek=0.1)
+    W.head(f, on=['torso', 'vest', 'colL', 'colR'], cheek=0.1, outline=JAW)
     f.form('ear', spline([(84, 51), (87, 49.6), (89, 52), (88.4, 57), (86.4, 62), (84, 62.6)]), 'skin', k=0.6, lower=0.6, cast=())
     f.fold('ear', [(87.4, 52), (86, 55), (86.4, 59)], w=1.6, d=1.4, lip=0.3, ends=(0.1, 0.2))
     W.features(f, look, FACE)
