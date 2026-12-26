@@ -165,10 +165,10 @@ def walk(who, f, k, look='day'):
     edge = W.get('edge', 'o')
     dy, front, side = GS.BOB[k], f in 'SN', {'E': -1, 'W': 1}.get(f, 0)
     sx = {'S': GS.SWAY_S[k], 'N': -GS.SWAY_S[k]}.get(f, 0)
-    legs = NW.LEGS.get(f, {}).get(k) or {'S': GS.LEGS_S, 'N': GF.LEGS_N, 'E': GF.LEGS_E, 'W': GF.LEGS_W}[f][k]
-    legs = shod(C.part(legs), *W['shoe'], front)
-    if W.get('skirt') and k in NW.FEET_SIDE.get(f, {}):
+    legs = C.part({'S': GS.LEGS_S, 'N': GF.LEGS_N, 'E': GF.LEGS_E, 'W': GF.LEGS_W}[f][k])
+    if W.get('skirt') and k in NW.FEET_SIDE.get(f, {}):       # under a hem only the feet show: typed so that both can be told apart
         legs = legs[:6] + part(NW.FEET_SIDE[f][k])
+    legs = shod(legs, *W['shoe'], front)
     under = UNDER.get(W.get('under') if look == 'day' or W.get('under') == 'boots' else None, {})
     legs = [r.translate(under) for r in legs]
     arms = {}
@@ -209,6 +209,10 @@ def walk(who, f, k, look='day'):
                         out.append((a, (17, 25)[foot], max(NW.FEET_AT[f][foot][k], y + h + 2) - len(a) + 1))
                     late = {'S': GS.SWAY_S[k - 1], 'N': -GS.SWAY_S[k - 1]}[f]
                     out += [(b[h - 3:], x - late, y + h - 3 + dy), (b[10:h - 3], x - sx, y + 10 + dy), (b[6:10], x, y + 6 + dy), (b[:6], x + sx, y + dy)]
+                elif h and W.get('short'):
+                    for (what, fx, fy), dark in ((NW.STEPS[f][k][1], str.maketrans('ZYX', 'XXW')), (NW.STEPS[f][k][0], {})):
+                        out.append(([r.translate(dark) for r in part(NW.FOOT[f][what])], fx, fy))
+                    out += [(b[h - 4:], x + side * (k % 4 == 3), y + h - 4 + dy), (b[:h - 4], x, y + dy)]
                 elif h:
                     hem = [r[:len(r) // 2] + r[len(r) // 2] + r[len(r) // 2:] for r in b[h - 4:]] if k % 4 < 2 else b[h - 4:]
                     out += [(legs[y + h - 48:], 14, y + h), (hem, x + side * (k % 4 == 3) - (k % 4 < 2) * (f == 'W'), y + h - 4 + dy), (b[:h - 4], x, y + dy)]

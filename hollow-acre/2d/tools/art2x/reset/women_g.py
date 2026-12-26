@@ -2142,9 +2142,9 @@ nUUKTTR
 .oNNMMHMMMMMMMHGo
 .oNMMMHMMMMMMMHGo
 .oGGGGGGGGGGGGGGo
-....oXXooZYYXo...
-....oXXXoZYYYXo..
-....ooooooooooo..
+...oXXo.oZYYXo...
+...oXXXo.oZYYYXo.
+...ooooo.ooooooo.
 """), ('HEAD', 3, 5), ('OLD', 3, 5), (30, 33, """
 .AAA
 Awgi
