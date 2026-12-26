@@ -2709,3 +2709,155 @@ oqnnml
 432.
 .2..
 """)]}
+
+# ---- RUTH, 9, a child: small and straight-backed, brown hair to her shoulders with a blue ribbon in it, a buttoned navy coat with a white collar, a red wool
+# dress to the calf, wool tights, gray knee socks (one is down), brown shoes (docs/PEOPLE_LOOKS.md)
+WOMEN['ruth'] = {'pal': dict(SKIN['fair'], **{'0': '#e09a88', '2': '#dd957e', '3': '#fbd0b4', '4': '#ffe8d2', 'b': '#f4aa98', 'p': '#d98478', 'L': '#c4685e',
+    'A': '#24130e', 'B': '#3a2018', 'C': '#523022', 'D': '#70452e', 'E': '#966240', 'F': '#c08c5e', 'w': '#ece8e4', 'g': '#ffffff', 'i': '#3c2010', 'j': '#8a5a30',
+    'l': '#141b36', 'm': '#202c54', 'n': '#314478', 'q': '#5a72ac', 'Q': '#8a8ca0', 'R': '#b9bac8', 'T': '#e2e2ea', 'U': '#ffffff', 'K': '#e6c468', 'k': '#141b36',
+    'r': '#4a0f18', 's': '#7e1c26', 't': '#b23238', 'u': '#dc6458', 'G': '#3e3f4a', 'H': '#5a5c68', 'M': '#7c7e8a', 'N': '#a6a8b2', 'a': '#8a6a4c', 'c': '#b08c68', 'd': '#d0ae88',
+    'W': '#22130b', 'X': '#46291a', 'Y': '#704630', 'Z': '#a06e4c', '5': '#1a3c78', '6': '#2c62ae', '7': '#4a8cd8', '8': '#96c6f4'}),
+ 'S': [(16, 45, """
+..oooUUU3TTTooo..
+..oqnUUTkTTRnmo..
+..oqnnnnKnnnnmo..
+..oqnnnnnnnnnmo..
+..oqnnnnKnnnnmo..
+..oqnnnnmnnnnmo..
+.oqnnnnnKnnnnnmo.
+.oqnnnnnmnnnnnmo.
+.olllllllllllllo.
+.outttsttttsttso.
+outttsttttsttttso
+orrrrrrrrrrrrrrro
+...oNMHo.odcao...
+...oNMHo.oNNMHo..
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), (14, 46, """
+..oqqq
+.oqqnn
+.oqnnm
+.oqmo
+.oqmo
+.oUTo
+.o43o
+.o433o
+.o332o
+..ooo
+"""), (28, 46, """
+nnmo
+nnnmo
+onnmo
+.onmo
+.onmo
+.oUTo
+.o32o
+.o332o
+.o322o
+..ooo
+"""), (17, 38, """
+CBBBBBBBBBBBBBC
+CBBBBBBBBBBBBBC
+CBBBBBBBBBBBBBC
+CBBBBBBBBBBBBBC
+CBBBBBBBBBBBBBC
+CBBBBBBBBBBBBBC
+.BBBB.....BBBB.
+"""), ('HEAD', 0, 8), (18, 21, """
+.5555...5555.
+5887755577665
+5777766677665
+.57765.56765.
+..555...555..
+"""), (10, 23, """
+..........AAAAAAAAA..........
+.......AAAEEFFEEDDAAA........
+.....AAEEFFFFEEDDDDDDAA......
+....AEEFFFFEEEDDDCDDDDCA.....
+...AEFFFFEEEDDCDDDDDDDDCA....
+...AEFFEEEDDDCBDDDDEEDDCA....
+..AEFFEEDDDCCB.BCDDDEEDDCA...
+..AEFEEDDDCB.....BCDDEEDCA...
+..AEEEDDCCB........BCDDEDCA..
+..AEEDDCB...........BCDDDCA..
+.AEEEDDCB............BCDDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCB..............BCDDCA.
+.AEEDDCCB............BCDDDCA.
+.AEEDDDCCB..........BCCDDDCA.
+.AEDDDDDCA..........ACDDDDCA.
+.AEDDEDDCA..........ACDDDDCA.
+..ADDDDCCA..........ACCDDCA..
+...AAAAAA............AAAAA...
+""")],
+ 'E': [(17, 45, """
+...ooooUUUTo....
+...oqnnUUTTRo...
+..oqnnnnnnnKo...
+..oqnnnnnnnno...
+..oqnnnnnnnKo...
+..oqnnnnnnnno...
+..oqnnnnnnnnKo..
+.oqnnnnnnnnnno..
+.ollllllllllllo.
+.outttsttttsttso
+outttsttttstttso
+orrrrrrrrrrrrrro
+....oHGooNMHo...
+....oHGo.oNMHo..
+....oXWo.oZYXo..
+....oXXWooZYYXo.
+....ooooooooooo.
+"""), (18, 46, """
+.oqqn
+oqnnml
+oqnnml
+.oqnml
+.oqnml
+..oUTRl
+..o433o
+..o433o
+...o32o
+....oo
+"""), ('HEAD', 0, 8), (9, 23, """
+..........AAAAAAAAA........
+.......AAAEFFFEEDDDAA......
+.....AAEEFFFEEDDDDDDDA.....
+....AEEFFFEEEDDDDCDDDDA....
+...AEEFFFEEDDDDDCDDDDDCA...
+..AEEFFFEEDDDDDCCDDDDDDA...
+..AEFFFEEDDDDDDCDDDDDDCA...
+.AEEFFEEDDDDDDCCDDDDDCB....
+.AEFFEEDDDCDDDCDDDDCB......
+.AEFEEDDDCCDDDCDDCCB.......
+.AEEEEDDDCDDDCCDCB.........
+.AEEEDDDCCDDDCCCB..........
+.AEEEDDDCDDDDCCB...........
+.AEEDDDCCDDDDCCB...........
+.AEEDDDCDDDDDCCB...........
+.AEEDDCCDDDDCCB............
+.AEDDDCCDDDDCCB............
+.AEDDDCDDDDDCCB............
+.AEDDCCDDDDDCCB............
+.AEDDCDDDDDDCCB............
+.AEDDCDDDDDDCB.............
+.AEDDCDDDDDCCA.............
+..ADDCCDDDCCA..............
+...AAAAAAAAA...............
+"""), (10, 21, """
+..5555...
+.5887755.
+588777665
+577766575
+.5555765.
+...5765..
+..5765...
+..555....
+""")]}

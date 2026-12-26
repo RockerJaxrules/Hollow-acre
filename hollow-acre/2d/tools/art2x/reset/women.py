@@ -379,7 +379,7 @@ def grip(who, f, pose, hang=False):
 # fast she walks, metres a second: never over 20 frames a second (people3.js pe3Top)
 PACE = {'agnes': 'fps:12,fpm:16,ns:16,v:.8', **{w: 'fps:%d,ns:16,v:%s' % (n, v) for w, n, v in (
     ('mae', 13, '1.25'), ('june', 13, '1.25'), ('nell', 13, '1.2'), ('iris', 12, '1.15'), ('maud', 12, '1.1'), ('cora', 12, '1.1'), ('tess', 11, '1.05'),
-    ('ida', 11, 1), ('orla', 10, '.95'), ('della', 10, '.95'), ('nan', 10, '.95'), ('vera', 13, '1.25'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8'}
+    ('ida', 11, 1), ('orla', 10, '.95'), ('della', 10, '.95'), ('nan', 10, '.95'), ('vera', 13, '1.25'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8', 'ruth': 'fps:12,ns:16,v:1.1'}
 
 
 def resting(who, f):

@@ -3237,3 +3237,149 @@ WALK['ada'] = {'short': True, 'shoe': (9, None), 'arm': 'long', 'pushed': True, 
     'E': ['body:17', 'hold', 'near', 'head', 'head', 'hair:26', 'head'], 'W': ['body:17', 'hold', 'hold', 'head', 'head', 'hair:26', 'head']}
 BLACK['ada'] = {'pal': dict(_COAL, **_TOP, r='#121015', s='#211f29', t='#353240', u='#55525f', x='#292631', y='#403c4a', v='#5a5664', K='#6b6778'),
     'S': {3: None}, 'N': {1: None}, 'E': {}, 'W': {2: None}}
+
+# ---- RUTH -----------------------------------------------------------------------------------------------------------
+NW['ruth'] = {
+ 'N': [(15, 45, """
+..ooooooooooooo..
+..oqnnUUTTRnnmo..
+..oqnnnnnnnnnmo..
+..oqnnnnnnnnnmo..
+..oqnnnnmnnnnmo..
+..olKlllllllKlo..
+.oqnnnnnmnnnnnmo.
+.oqnnnnnmnnnnnmo.
+.olllllllllllllo.
+.outttsttttsttso.
+outttsttttsttttso
+orrrrrrrrrrrrrrro
+...odcao.oNMHo...
+..oNNMHo.oNMHo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), (13, 46, """
+..oqqq
+.oqqnn
+.oqnnm
+.oqmo
+.oqmo
+.oUTo
+.o43o
+.o433o
+.o332o
+..ooo
+"""), (27, 46, """
+nnmo
+nnnmo
+onnmo
+.onmo
+.onmo
+.oUTo
+.o32o
+.o332o
+.o322o
+..ooo
+"""), ('HEAD', 0, 8), (9, 23, """
+..........AAAAAAAAA..........
+.......AAAEEFFEEDDAAA........
+.....AAEEFFFFEEDDDDDDAA......
+....AEEFFFFEEEDDDCDDDDCA.....
+...AEFFFFEEEEDDDDCDDDDDCA....
+..AEEFFFEEEEDDDDCCDDDDDDCA...
+..AEFFFEEEEDDDDDCDDDDEDDDCA..
+.AEEFFEEEEDDDDDCCDDDDEEDDDCA.
+.AEEFEEEEDDDDDDCCDDDDDEDDDCA.
+.AEEEEEEDDCDDDCCCDDDDDEDDDCA.
+.AEEEEEDDDCDDDCCDDDCDDEDDDCA.
+.AEEEEEDDCCDDDCCDDDCDDDDDDCA.
+.AEEEEDDDCCDDDCBDDDCCDDDDDCA.
+.AEEEDDDDCDDDDCBDDDCCDDDDDCA.
+.AEEEDDDCCDDDDCBDDDDCDDDDDCA.
+.AEEEDDDCCDDDCCBDDDDCDDDDDCA.
+.AEEDDDDCCDDDCCBDDDDCCDDDDCA.
+.AEEDDDDCDDDDCCBDDDDCCDDDDCA.
+.AEEDDDDCDDDDCBBDDDDCCDDDDCA.
+.AEDDDDCCDDDDCBCDDDDCCDDDDCA.
+.AEDDDDCCDDDCCBCDDDDCCDDDDCA.
+.ACDDDCCDDDDCBCCDDDDDCCDDCCA.
+..ACCDCCCDDCCBCCCDDDCCCDCCA..
+...AAAAAAAAAAAAAAAAAAAAAAA...
+"""), (17, 26, """
+.5555...5555.
+5887755577665
+5777766677665
+5776657566765
+.55557675555.
+...576.5765..
+..5765..5765.
+..555....555.
+""")],
+ 'W': [(17, 45, """
+....oUUUTooooo..
+...oUUUTTnnnmo..
+...oKqnnnnnnnmo.
+...oqnnnnnnnnmo.
+...oKnnnnnnnnmo.
+...oqnnnnnnnnmo.
+..oKqnnnnnnnnmo.
+..oqnnnnnnnnnnmo
+.olllllllllllllo
+outttsttttsttso.
+outtttsttttsttso
+orrrrrrrrrrrrrro
+...odcaooHGo....
+..oNNMHo.oHGo...
+..oZYXo.oXWo....
+.oZYYXooXXWo....
+.ooooooooooo....
+"""), (25, 46, """
+..nqqo
+.lqnnmo
+.lqnnmo
+.lqnmo
+.lqnmo
+lUTRo
+o433o
+o332o
+o32o
+.oo
+"""), ('HEAD', 0, 8), (14, 23, """
+........AAAAAAAAA..........
+......AAEEFFFEEDDAAA.......
+.....AEEFFFEEDDDDDDDAA.....
+....AEFFFEEDCDDDDDDDDDA....
+...AEFFEEDDDCDDDDDDDDDCA...
+...AEFEEDDDCCDDDDDDDDDDCA..
+...AEEDDDDDCDDDDDDEEDDDCA..
+....BCDDDDDCCDDDDDEEDDDDCA.
+......BCDDDDCDDDCDDEEDDDCA.
+.......BCCDDCDDDCCDDEEDDCA.
+.........BCDCCDDDCDDEEDDCA.
+..........BCCCDDDCCDDEDDCA.
+...........BCCDDDDCDDEDDCA.
+...........BCCDDDDCCDDDDCA.
+...........BCCDDDDDCDDDDCA.
+............BCCDDDDCCDDDCA.
+............BCCDDDDCCDDDCA.
+............BCCDDDDDCDDDCA.
+............BCCDDDDDCCDDCA.
+............BCCDDDDDDCDDCA.
+.............BCDDDDDDCDDCA.
+.............ACCDDDDDCDDCA.
+..............ACCDDDCCDCA..
+...............AAAAAAAAA...
+"""), (31, 21, """
+...5555..
+.5588775.
+588777665
+585776665
+.5765555.
+..5765...
+...5765..
+....555..
+""")]}
+WALK['ruth'] = {'shoe': (3, None), 'arm': 'long', 'skirt': 11, 'low': 8, 'cut': 4, 'out': {'S': (2, -2), 'N': (2, -2)}, 'far': {'E': (-1, 6), 'W': (1, 6)},
+    'S': ['body:12', 'L', 'R', 'head', 'head', 'head', 'hair:19'], 'N': ['body:12', 'L', 'R', 'head', 'hair:19', 'head'],
+    'E': ['body:12', 'near', 'head', 'hair:19', 'head'], 'W': ['body:12', 'near', 'head', 'hair:19', 'head']}
+BLACK['ruth'] = {'pal': dict(_COAL, r='#17151c', s='#292631', t='#403c4a', u='#5a5664', K='#403c4a', k='#17151c')}
