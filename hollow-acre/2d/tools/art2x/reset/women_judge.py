@@ -3,13 +3,14 @@
 the ones the game shows today are among them. No name anywhere: the key is KEY, here and not in the folder.
 
     python3 -I women_judge.py <folder> <key> <the commit whose sheets are today's>"""
-import io, os, subprocess, sys
+import io, json, os, random, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 import core as C
 import creatures as K
 import people_judge as J
+import people_w as PW
 import sample as SM
 import women as V
 from creatures_judge import grid
@@ -33,6 +34,18 @@ ABOUT['5'] = '''  - a woman of 45 who cuts stone: strong, brown from the sun, at
   - a woman of 58 who keeps the orchard: a warm face that has been in all weathers
   - a woman of 62, the midwife: calm, she has seen everything; her bag
   - a woman of 74, small and stooped, sharp and kind'''
+# the train's five and the four who come home; '.train' is the washed stand-in the train shows until then. The order is drawn by lot, the key is written to argv[4]
+KEY['6'] = [w + '.new' for w in 'hester jean rand thrale winifred hettie marian silence mercy'.split()] + [w + '.train' for w in 'hester rand thrale'.split()]
+ABOUT['6'] = '''  - a woman of 58 who has had the buffet on a night train for thirty years: round, soft, quick with a cup
+  - a woman of 24, the cook's girl: sturdy, she laughs easily; her spoon
+  - a woman of 66, a widow, tall and graceful, taking her husband home in an urn
+  - a woman of 29 who sends the telegrams: slight, exact, round wire glasses
+  - a woman of 50 who does the floors of the train; at rest she is at her work, on her knees, and stroke_<letter> is her brush
+  - a woman of 63, small, brown, bent forward, who knows apple trees; a man's boots
+  - a woman of 44 who milks: tall, calm, big hands
+  - a woman of 27 of a hundred years ago: thin, very upright, a woman in gray
+  - a woman of 19 of a hundred years ago: sturdy, dry, at her baking
+trot_strip, trot_EW.gif, trot_SN.gif: a boy of 12 who has to keep up with somebody quicker. Is he hurrying, and is he still a boy of 12?'''
 GROUND = {'E': 3, 'W': 3, 'S': 2, 'N': 2}                # px of ground a frame, as the game steps the player's own walk
 ONE = '''PEOPLE OF A TOWN. World sprites for a farming game with a horror story, one art pixel per game unit, every pixel typed by hand, seen at 1x
 on a 640 x 360 screen (shown enlarged on the player's display). Each frame is 48 x 64 px. The light is top left in every facing. The
@@ -71,7 +84,25 @@ def frames(im):
     return lambda kind, f, k: a[('NWSE'.index(f) + 4 * (kind == 'idle')) * 64:][:64, k * 48:k * 48 + 48]
 
 
-def main(out, which, commit):
+def loop(path, pic, faces, px, ms):
+    """a gif of two facings, the ground going by as the game moves it"""
+    fr, way = [], {'S': (0, 1), 'E': (1, 0), 'N': (0, -1), 'W': (-1, 0)}
+    for k in range(192 // px):
+        row = []
+        for f in faces:
+            g = K.farm_ground(56, 76, way[f][0] * px * k % 192, way[f][1] * px * k % 192)
+            K.foot_shadow(g, 28, 64, 9)
+            K.over(g, pic(f, k), 4, 4)
+            row.append(g)
+        im = Image.fromarray(np.hstack(row).astype(np.uint8))
+        fr.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
+    fr[0].save(path, save_all=True, append_images=fr[1:], duration=ms, loop=0)
+
+
+def main(out, which, commit, keyfile=None):
+    if which == '6':
+        random.SystemRandom().shuffle(KEY[which])
+        json.dump(dict(zip('ABCDEFGHIJKL', KEY[which])), open(keyfile, 'w'), indent=1)
     key, letters = KEY[which], [chr(65 + i) for i in range(len(KEY[which]))]
     os.makedirs(os.path.join(out, 'two'), exist_ok=True)
     j = lambda n: os.path.join(out, n)
@@ -80,6 +111,8 @@ def main(out, which, commit):
         who, new = k.split('.')
         if new == 'new':
             return frames(V.sheet(who, look))
+        if new == 'train':
+            return frames(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../spr/v3/train/%s.png' % who)))
         path = 'hollow-acre/2d/spr/v3/people/%s%s.png' % (who, '_black' * (look == 'black'))
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 5)
         return frames(Image.open(io.BytesIO(subprocess.check_output(['git', '-C', root, 'show', commit + ':' + path]))))
@@ -97,21 +130,17 @@ def main(out, which, commit):
         put([[d('walk', f, k) for k in range(9)] for f in F], list(F), ['stand'] + [str(k) for k in range(1, 9)], 'piece_' + a)
         put([[d('idle', f, k) for k in range(4)] for f in F], list(F), ['rest', 'breath', 'breath', 'blink'], 'two/idle_' + a, (4,))
         for faces in ('SN', 'EW'):
-            px, fr = GROUND[faces[0]], []
-            way = {'S': (0, 1), 'E': (1, 0), 'N': (0, -1), 'W': (-1, 0)}
-            for k in range(192 // px):
-                row = []
-                for f in faces:
-                    g = K.farm_ground(56, 76, way[f][0] * px * k % 192, way[f][1] * px * k % 192)
-                    K.foot_shadow(g, 28, 64, 9)
-                    K.over(g, d('walk', f, k % 8 + 1), 4, 4)
-                    row.append(g)
-                im = Image.fromarray(np.hstack(row).astype(np.uint8))
-                fr.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
-            fr[0].save(j('walk_%s_%s.gif' % (a, faces)), save_all=True, append_images=fr[1:], duration=80, loop=0)
+            loop(j('walk_%s_%s.gif' % (a, faces)), lambda f, k: d('walk', f, k % 8 + 1), faces, GROUND[faces[0]], 80)
     put([[J.solid(a) for a in r] for r in cold], list(F), letters, 'two/outlines')
-    rows = [[d('idle', f, 0) for d in black] for f in F]
-    put(rows + [[J.night(a) for a in r] for r in rows], list(F) * 2, letters, 'two/funeral')
+    if which != '6':
+        rows = [[d('idle', f, 0) for d in black] for f in F]
+        put(rows + [[J.night(a) for a in r] for r in rows], list(F) * 2, letters, 'two/funeral')
+    else:                                                    # nobody aboard goes to a funeral; one scrubs; and the boy's trot
+        a = letters[key.index('winifred.new')]
+        put([[C.render(V.frame('winifred', ('scrub', f), k), V.palette('winifred')) for k in (0, 1)] for f in 'EW'], ['E', 'W'], ['1', '2'], 'two/stroke_' + a)
+        put([[PW.rgba('pip', f, k, 'run') for k in range(8)] for f in F], list(F), [str(k) for k in range(1, 9)], 'two/trot_strip')
+        for faces in ('SN', 'EW'):
+            loop(j('two/trot_%s.gif' % faces), lambda f, k: PW.rgba('pip', f, k % 8, 'run'), faces, {'E': 4, 'S': 3}[faces[0]], 50)
     for name, text in (('brief.txt', ONE), ('two/brief_two.txt', TWO)):
         with open(j(name), 'w') as fh:
             fh.write(text % {'halves': 'Take them in two halves, the first letters and then the rest, so that each gets the same care.\n' if len(key) > 6 else '', 'n': len(key), 'last': letters[-1], 'about': ABOUT[which]})
@@ -119,4 +148,4 @@ def main(out, which, commit):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
