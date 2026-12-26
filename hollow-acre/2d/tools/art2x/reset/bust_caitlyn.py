@@ -17,8 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 import bust_mae5 as M5  # noqa: E402
 import bust_mae6 as M6  # noqa: E402
-from bust_kit import C, both, judge, moon  # noqa: E402
-from bust_men import MOODS, Fig, along, curve, oval, spline, tube  # noqa: E402
+import bust_lady as W  # noqa: E402
+from bust_kit import C, judge, moon  # noqa: E402
+from bust_lady import SL, SR, TORSO, Lady  # noqa: E402
+from bust_men import MOODS, oval, spline, tube  # noqa: E402
 
 RAMPS = {
     'skin': A.SKIN,
@@ -37,29 +39,8 @@ RAMPS = {
 MID = {'skin': 4.1, 'hair': 3.4, 'melt1': 3.4, 'melt2': 3.4, 'pink': 3.4, 'top': 2.5, 'knit': 2.4, 'jeans': 2.5, 'slacks': 2.4, 'belt': 2.2, 'gold': 1.8, 'horn': 1.8}
 GAIN = {'skin': 3.4, 'hair': 4.6, 'top': 3.6, 'knit': 3.8, 'jeans': 3.8, 'slacks': 3.6, 'belt': 3.0, 'gold': 3.0, 'horn': 3.0}
 INNER = {'skin': '#7a3b33', 'hair': '#54321a', 'top': '#0b0a10', 'knit': '#08070b'}
-SL, SR = (33.8, 105.4), (94.4, 103.0)                      # her shoulder joints: the one over the hip she stands on hangs lower
 
 
-class Lady(Fig):
-    """the box, and a place that is kept free of what is drawn next (shoulders the hair falls behind)"""
-    keep = None
-
-    def _put(self, name, m, *a):
-        return super()._put(name, m & ~self.keep if self.keep is not None else m, *a)
-
-    def ends(self, name, pts, t0, mats=('melt1', 'melt2', 'pink'), step=0.075, ph=0.0):
-        """a lock's dyed end: the colour grows out of the strands, each a little earlier or later than the next"""
-        P = curve(self._o(pts))
-        d, t, sd = along(P, self.X, self.Y)
-        tt = t + 0.04 * np.sin(d * sd * 1.25 + ph)
-        for i, m in enumerate(mats):
-            q = self.where(name) & (tt > t0 + i * step)
-            self.mat[q] = self.mats.index(m)
-
-
-TORSO = [(57, 80), (56.6, 90), (51, 95.6), (43, 99), (36, 101.4), (31, 106), (34, 113), (39, 120), (42, 127), (41.6, 134), (43, 142), (45.4, 149), (45.6, 154), (43.4, 161), (39.6, 168), (36.4, 176),
-         (34.6, 185), (34.8, 195), (36, 206), (36, 206), (90, 206), (90, 206), (91, 197), (90, 187), (87.4, 177), (84.6, 167), (83.4, 158), (84.6, 149), (87.4, 140), (89, 131), (88, 122), (90, 113),
-         (95, 105), (92, 98.6), (84, 95.4), (76, 92), (71.6, 88), (71, 80)]
 TOP = [(46, 94), (46, 94), (50.4, 93.4), (50.4, 93.4), (51, 104), (53, 113), (58, 120), (64, 122), (70, 120), (75, 113), (77, 104), (78, 91), (78, 91), (82.4, 92), (82.4, 92), (83.6, 102), (87, 111), (92, 120),
        (92, 184), (92, 184), (78, 186), (62, 185), (48, 183), (34, 180), (34, 180), (34, 126), (41, 114), (45, 104)]
 BELT = [(33, 178.6), (48, 182.4), (62, 184.4), (76, 184.6), (92, 182.6)]
@@ -67,17 +48,7 @@ BELT = [(33, 178.6), (48, 182.4), (62, 184.4), (76, 184.6), (92, 182.6)]
 
 def body(f, wear):
     day = wear == 'day'
-    f.form('torso', spline(TORSO), 'skin', k=0.45)
-    # the chin's shadow on the neck, the hollow between the collarbones
-    f.plane('torso', [(55, 78), (73, 78), (73, 90), (69, 95), (64, 92), (58, 88)], -1.6, 1.0)
-    f.plane('torso', [(55, 78), (73, 78), (73, 86), (66, 87.4), (57, 84)], -0.9, 0.8)
-    f.fold('torso', [(61, 99.4), (54, 99.6), (46, 101.6), (37, 105)], w=3, d=1.2, lip=0.8, ends=(0.1, 0.4))
-    f.fold('torso', [(67.4, 98.4), (75, 96.8), (83, 97.4), (92, 100)], w=3, d=1.2, lip=0.8, side=1, ends=(0.1, 0.4))
-    f.glow('torso', (64.4, 99.6), 2.4, 3, -1.0)
-    # the light from the upper left over the whole chest; at the neckline one short soft shadow
-    f.glow('torso', (54, 109), 11, 9, 0.7, rot=-20)
-    f.plane('torso', [(62.8, 111), (65.2, 111), (67, 119), (66.4, 127), (62, 127), (61, 119)], -1.0, 0.8)
-    f.plane('torso', [(63.2, 115), (64.8, 115), (65, 127), (63, 127)], -1.0, 0.4)
+    W.torso(f)
     # jeans
     f.form('jeans', spline([(30, 178), (30, 178), (96, 180), (96, 180), (96, 208), (96, 208), (30, 208), (30, 208)]), 'jeans' if day else 'slacks', k=0.5, clip=['torso'], body=[spline(TORSO)])
     for q, sd in (([(66, 191), (57, 193), (48, 199), (42, 207)], 1), ([(67, 195), (60, 200), (55, 208)], 1), ([(68, 192), (75, 196), (82, 204)], -1)):
@@ -153,22 +124,12 @@ def arms(f, wear):
             f.form('cuff' + side, tube([(x - dx, y - dy), (x + dx * 0.3, y + dy * 0.3)], (4.9, 4.7), cap=False), 'knit', lower=0.2, cast=((0, 1, 1.0),), cast_on='hand' + side)
 
 
-HEAD = both([(64, 28), (52, 31), (46, 42), (44, 54), (45, 64), (48, 71), (54, 78), (60, 82), (64, 82.4)])
-
-
 def head(f, look):
-    f.form('face', spline(HEAD), 'skin', k=0.25, cast=((0, 2, 0.8), (0, 4, 0.6)), cast_on=['torso', 'top'])
-    f.glow('face', (58, 45), 12, 11, 0.3)                                      # the forehead, soft
-    f.glow('face', (52.6, 69), 6.5, 5.5, 0.4)
-    f.plane('face', [(80, 40), (87, 40), (87, 70), (77, 80), (67, 84.4), (72, 78), (77.6, 70), (80, 58)], -1.0, 1.0)
-    f.plane('face', [(44, 58), (46.6, 66), (53, 76), (60, 82), (56, 83), (44, 72)], -0.6, 0.8)
+    W.head(f)
     c = C()
     M5.face(c, look, EYES, BROWS, MOUTH, cheek=65 if look in ('warm', 'laughing') else 66, brow_x=48 if look in ('afraid', 'cold') else 47)
-    on = np.zeros((200, 128), bool)
-    dy = int(f.at[1])
-    src = np.roll(c.a, dy, 0)
-    on = (src[..., 3] > 0) & f.where('face')
-    f.over[on], f.on[on] = src[on][:, :3], True
+    on = (c.a[..., 3] > 0) & f.where('face')
+    f.over[on], f.on[on] = c.a[on][:, :3], True
 
 
 # ---- the faces: hers from the round before, the warm, the cold and the neutral one typed anew
@@ -193,6 +154,7 @@ RIGHT = [('hR1', [(66, 15.4), (81, 17.8), (93, 32), (96.4, 53), (96, 76), (100.4
 
 
 def hair(f):
+    W.hairline(f)
     for rows, low in ((RIGHT, 0.45), (LEFT, 0.0)):
         for i, (n, p, w, li, t0) in enumerate(rows):
             f.lock(n, p, w, 'hair', light=li, lower=low, root=0.6, tip=0.3, cast=((1, 1, 1.0), (2, 2, 0.6)), cast_on=['face', 'torso', 'top', 'armL', 'armR', 'sleeveL', 'sleeveR'] + [r[0] for r in rows])
@@ -213,8 +175,7 @@ def build(face='neutral', wear='day'):
     shoulders = f.where(['torso', 'top', 'armL', 'armR', 'sleeveL', 'sleeveR', 'jeans', 'handL', 'handR'])
     f.at = (0, 0)
     head(f, face)
-    neck = f.cover([[(40, 60), (88, 60), (88, 90), (78, 92), (52, 92), (40, 90)]]) >= 0.5
-    f.keep = shoulders & ~neck
+    f.keep = shoulders & ~(f.cover([[(40, 60), (88, 60), (88, 90), (78, 92), (52, 92), (40, 90)]]) >= 0.5)
     hair(f)
     f.keep = None
     return f

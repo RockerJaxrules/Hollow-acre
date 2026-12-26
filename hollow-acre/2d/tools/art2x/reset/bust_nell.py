@@ -9,7 +9,6 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bust_june  # noqa: E402
 from bust_locks import Hair  # noqa: E402
 from bust_typed import CH, CW, Face, Typed  # noqa: E402
 from bust_woman import crook, look_px, moon, run, stripe  # noqa: E402
@@ -138,7 +137,14 @@ FACES = {
 19 2 uuuuu
 20 3 333
 """),
-    'laughing': dict(brows=bust_june.FACES['laughing']['brows'], eyes="""
+    'laughing': dict(brows="""
+-12 -7 gggggg
+-11 -10 gggGGggg
+-10 -11 ggg
+-12 9 ggggg
+-11 8 gGGggggg
+-10 14 gg
+""", eyes="""
 -6 -8 222222
 -4 -8 llllll
 -3 -10 lllllllll

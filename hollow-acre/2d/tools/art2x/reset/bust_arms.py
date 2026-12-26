@@ -4,7 +4,7 @@ for the left and the right of the picture. The light is the box's own, from the 
 
 THE MEASURES, on a head of 60 from crown to chin (python3 bust_arms.py measures reads them off the outlines): shoulder to elbow
 45 to 50, elbow to wrist 36 to 41, the upper half longer by a fifth to a quarter (the hand on the hip by a third: that forearm comes
-toward us); a hand 26 to 28, a fifth narrower than a man's with longer fingers; the wrist 6.5 to 7, the forearm 10 a third of the way below the elbow, the upper arm 11.
+toward us); a hand 26 to 28, a fifth narrower than a man's with longer fingers; the wrist 7, the forearm 12 a third of the way below the elbow, the upper arm 11.
 
   arm(f, pose, side, at)     'hip' the hand on the side of the hip, 'hang' hanging, 'hold' holding a flat thing, 'clasp' folded hands
   hand(f, pose, side, at)    the hand; for 'hold' draw the thing next, then thumb(f, side, at). 'fist' closes round a grip (Otto's
@@ -66,8 +66,30 @@ def crisp(q):
     return out
 
 
+def shape(pose):
+    """the typed outline with its elbow rounded (the outer corner drawn 1.6 px in) and the forearm's belly 1 px out on either side"""
+    q = [tuple(p) for p in ARMS[pose]]
+    i = [k for k, p in enumerate(q) if len(p) > 2][0]
+    E, I, V = q[i][:2], BEND[pose][1][0], WRIST[pose]
+    n = math.hypot(I[0] - E[0], I[1] - E[1])
+    q[i] = (E[0] + 1.6 * (I[0] - E[0]) / n, E[1] + 1.6 * (I[1] - E[1]) / n)
+    L = math.hypot(V[0] - E[0], V[1] - E[1])
+    ux, uy = (V[0] - E[0]) / L, (V[1] - E[1]) / L
+    mx, my = (E[0] + I[0]) / 2, (E[1] + I[1]) / 2                             # the forearm's middle line starts between corner and crease
+    out = []
+    for p in q:
+        t = ((p[0] - E[0]) * ux + (p[1] - E[1]) * uy) / L
+        if len(p) == 2 and p != q[i] and 0.06 < t < 0.94:
+            c = (mx + (V[0] - mx) * t, my + (V[1] - my) * t)
+            s = 1 if (p[0] - c[0]) * -uy + (p[1] - c[1]) * ux > 0 else -1
+            d = 1.1 * s * math.sin(math.pi * min(1, t * 1.05)) ** 0.6
+            p = (p[0] - uy * d, p[1] + ux * d)
+        out.append(p)
+    return out
+
+
 def outline(pose, side, at):
-    return spline(turn(crisp(ARMS[pose]), side, at))
+    return spline(turn(crisp(shape(pose)), side, at))
 
 
 def grow(poly, d):
