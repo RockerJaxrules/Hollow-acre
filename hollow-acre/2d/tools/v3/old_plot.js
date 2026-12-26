@@ -20,7 +20,8 @@ const watch=ev=>ev(`(()=>{if(window.__old)return 0;const W=window.__old={said:ne
   window.__oldAsk=()=>{if(!st3Has())return;for(const [n,f,k,w,by,on] of OLD3){let x;try{x=on&&on();}catch(e){x='threw '+e.message;}if(x&&!W.on.has(n))W.on.set(n,'day '+S.day+' '+S.hour.toFixed(1)+(typeof x==='string'?' '+x:'')+': '+w);}};return 1;})()`);
 async function verdict(ev,url){const [said,on]=JSON.parse(await ev('JSON.stringify([[...__old.said],[...__old.on]])')),bad=[],look=[];
   for(const [n,w] of on)bad.push('the old plot is on: '+n+', '+w);
-  for(const [t,[k,at,lines]] of said){const f=await where(url,lines[0]||1);if(NEW.test(f))continue;(PLOT.test(f)?bad:look).push((PLOT.test(f)?'the old plot speaks: ':'')+f+', '+at+', '+k+': '+t);}
+  for(const [t,[k,at,lines]] of said){const f=await where(url,lines[0]||1);if(NEW.test(f)||f==='social.js'&&/^[^♥]+ ♥ \d+$/.test(t))continue;   // (friendship is still counted: "Ezra Bell ♥ 1", and nothing else of social.js)
+    (PLOT.test(f)?bad:look).push((PLOT.test(f)?'the old plot speaks: ':'')+f+', '+at+', '+k+': '+t);}
   return {bad,look};}
 // timers run at once, and the game's own step by hand
 const HAND=`window.__oldAll=1;const T=[],real=window.setTimeout;window.setTimeout=(f,ms)=>{if(typeof f==='function')T.push([ms||0,f]);return 0;};const run=()=>{for(let r=0;r<3;r++)for(const x of T.splice(0).sort((a,b)=>a[0]-b[0])){try{x[1]();}catch(e){}}};

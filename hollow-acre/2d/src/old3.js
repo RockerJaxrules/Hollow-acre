@@ -49,7 +49,7 @@ const OLD3=[
   ['stStart','story.js','letter','“Chapter Two: The Tithe”, the letters in the mailbox, the last week','',()=>!!(S.st&&(S.st.started||S.st.mail||S.st.tithe))],
   ['storyUpdate','story.js','plot','everyone stops, the table laid for two, the lit windows','',null],
   ['stEnding','story.js','plot','the old endings','',()=>!!(S.st&&S.st.done)],
-  ['st37Card','story337.js','letter','the old chapters’ cards','',()=>!!($('chCard')&&$('chCard').classList.contains('on'))],
+  ['st37Card','story337.js','letter','the old chapters’ cards','',()=>{const c=$('chCard');return !!c&&c.classList.contains('on')&&Object.values(SG_CH).some(q=>q[1]===c.querySelector('.t').textContent);}],
   ['dkExileAsk','darkpath.js','letter','the dark path: gifts on the step, who is to be sent away','',()=>!!(S.dk&&(S.dk.exile||S.dk.taken))],
   ['sgPlay','saga.js','quest','the old story’s scenes','',null],
   ['sagaTick','saga.js','quest','the old story’s clock','story3.js',null],

@@ -16,11 +16,11 @@
  "feed_sack": ["Sack of hen feed", "sacks", "HOLLOW, on the label. Paid for to the end of the month."],
  "tuck_bowl": ["Tin bowl", "t_plate", "TUCK, scratched in the rim. It was behind the stove."],
  "supper_pumpkin": ["Pumpkin for the Supper", "pumpkin", "He’d put it to bed under a bit of blanket."],
- "taper": ["Taper", "in_candles", "For carrying a flame from one lamp to another."],
+ "taper": ["Taper", "in_candles", "For carrying a flame from one lamp to another.", "bag"],
  "print_stick": ["Notched stick", "wood", "Cut to the length of a footprint."],
- "stamps": ["Book of stamps", "it_mail", "June’s stamped the first one for you."],
- "worms": ["Worms", "bait", "A dozen, from Silas. He has no shortage."],
- "windfall": ["Windfall apple", "it_cranberry", "Bruised on one side. Orla wants them before the wasps do."],
+ "stamps": ["Book of stamps", "it_mail", "June’s stamped the first one for you.", "bag"],
+ "worms": ["Worms", "bait", "A dozen, from Silas. He has no shortage.", "bag"],
+ "windfall": ["Windfall apple", "it_cranberry", "Bruised on one side. Orla wants them before the wasps do.", "bag"],
  "moss": ["Moss", "fiber", "From the north side of something."],
  "pencil": ["Dunn’s pencil", "wood", "Chewed at one end. He’ll know it."],
  "flour_sack": ["Sack for the mill", "sacks", "It isn’t heavy. It’s only heavy to carry."],
@@ -60,7 +60,7 @@
 
 {"id": "ch2_tuck", "gate": {"past": ["ch2_promise_ezra", 1]}, "mine": "It was only that it wasn’t his bowl.",
  "steps": [
-  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0.9, "dz": 0.4}, "label": "Look behind the stove", "g": "Tuck won’t eat. There’s a bowl behind the stove at home.", "play": [["", "A tin bowl, behind the stove. TUCK, scratched in the rim."], ["", "You put a scoop of feed in it, and an egg."]], "fx": {"give": {"I:tuck_bowl": 1}}},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "label": "Look behind the stove", "g": "Tuck won’t eat. There’s a bowl behind the stove at home.", "play": [["", "A tin bowl, behind the stove. TUCK, scratched in the rim."], ["", "You put a scoop of feed in it, and an egg."]], "fx": {"give": {"I:tuck_bowl": 1}}},
   {"do": "use", "at": {"is": "tuck"}, "h": [7, 17], "label": "Put the bowl down", "need": {"I:tuck_bowl": 1}, "take": {"I:tuck_bowl": 1}, "g": "Put the bowl down by Tuck, at Bell’s.", "play": "ch2_tuck_bowl", "fx": {"flag": ["tuck"], "heart": {"ezra": 40}}},
   {"do": "go", "at": ["farm_yard", "view"], "r": 7, "g": "Walk home. See if he comes.", "say": "Tuck comes in at the gate behind you, as if he’d thought of it."}]},
 
