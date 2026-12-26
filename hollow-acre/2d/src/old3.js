@@ -70,13 +70,14 @@ const O3_SAY={test:m=>O3_RE.test(m)||TIER_MSG.includes(m)||NIGHTMARES.includes(m
 const O3={held:{},on:()=>typeof st3Has==='function'&&st3Has()};
 if(V3.on){
   const hold=(n,f,r)=>function(){if(!O3.on())return f.apply(this,arguments);O3.held[n]=(O3.held[n]||0)+1;return typeof r==='function'?r.apply(this,arguments):r;};
+  // (never mindInput: tapact.js hangs the walk to where you tapped on it, and sleep the standing still. Its own trick needs M.invert, which is 0 below)
   // the functions' own names: a setter each, for they are one script's and can't be reached by a string
   const O3_HOLD=[()=>encPick=hold('encPick',encPick,null),()=>postRequest=hold('postRequest',postRequest,null),()=>spMoveInNews=hold('spMoveInNews',spMoveInNews),
     ()=>gorePersonAdd=hold('gorePersonAdd',gorePersonAdd,null),()=>goreKillAdd=hold('goreKillAdd',goreKillAdd,null),()=>goreDecal=hold('goreDecal',goreDecal,null),()=>goreSplat=hold('goreSplat',goreSplat,null),
     ()=>goreSight=hold('goreSight',goreSight,false),()=>goreSightP=hold('goreSightP',goreSightP,false),()=>socialTalk=hold('socialTalk',socialTalk),()=>ldOnTalk=hold('ldOnTalk',ldOnTalk),
     ()=>jumpScare=hold('jumpScare',jumpScare),()=>answerPhone=hold('answerPhone',answerPhone),()=>rgnTick=hold('rgnTick',rgnTick),()=>rgnOnce=hold('rgnOnce',rgnOnce,false),
     ()=>w79pStart=hold('w79pStart',w79pStart),()=>w79pBOk=hold('w79pBOk',w79pBOk,false),()=>w79qOk=hold('w79qOk',w79qOk,false),()=>w79tOk=hold('w79tOk',w79tOk,false),
-    ()=>mindUpdate2=hold('mindUpdate2',mindUpdate2),()=>mindInput=hold('mindInput',mindInput,(x,z)=>[x,z]),()=>mindBlackout=hold('mindBlackout',mindBlackout),()=>fakeDeath=hold('fakeDeath',fakeDeath),
+    ()=>mindUpdate2=hold('mindUpdate2',mindUpdate2),()=>mindBlackout=hold('mindBlackout',mindBlackout),()=>fakeDeath=hold('fakeDeath',fakeDeath),
     ()=>mindNPCOver=hold('mindNPCOver',mindNPCOver),()=>mindCropOver=hold('mindCropOver',mindCropOver),()=>fearFumble=hold('fearFumble',fearFumble),
     ()=>stStart=hold('stStart',stStart),()=>storyUpdate=hold('storyUpdate',storyUpdate),()=>stEnding=hold('stEnding',stEnding),()=>st37Card=hold('st37Card',st37Card),()=>dkExileAsk=hold('dkExileAsk',dkExileAsk),
     ()=>sgPlay=hold('sgPlay',sgPlay),()=>maeUpdate=hold('maeUpdate',maeUpdate),()=>openWard=hold('openWard',openWard),
@@ -84,7 +85,7 @@ if(V3.on){
     ()=>showLevelUps=hold('showLevelUps',showLevelUps,()=>{S.skPending.length=0;}),()=>levelUp=hold('levelUp',levelUp,k=>{if(k==='combat'){S.hpMax+=5;S.hp=Math.min(S.hpMax,S.hp+5);}})];
   O3.miss=[];for(const f of O3_HOLD)try{f();}catch(e){O3.miss.push(String(f).slice(4,24));console.error('old3',String(f).slice(4,40),e.message);}
   // what no function starts: a list that is looked at, a clock that runs down
-  O3.tick=()=>{S.enc=S.req=null;GORE.huntT=99;const K=S.gore&&S.gore.kills;if(K&&K.length){for(const k of K)goreKillHide(k.id);K.length=0;}
+  O3.tick=()=>{S.enc=S.req=null;M.invert=0;GORE.huntT=99;const K=S.gore&&S.gore.kills;if(K&&K.length){for(const k of K)goreKillHide(k.id);K.length=0;}
     if(D373.o3n==null)D373.o3n=D373.log.length;if(D373.rec&&D373.rec.gap<200)D373.rec.gap=300;TRAIL.length=0;HZ.sessionT=0;
     if(NIGHTROOM.cabinDoor){NIGHTROOM.cabinDoor.hide=true;O3.door=NIGHTROOM.cabinDoor;NIGHTROOM.cabinDoor=null;}if(!NIGHTROOM.o3){NIGHTROOM.o3=1;if(NIGHTROOM.state.church)for(const p of NIGHTROOM.pews){p.o.hide=false;if(p.r&&!rects.includes(p.r))rects.push(p.r);}}
     NIGHTROOM.state.church=isNight()&&!S.bound;if(S.skPending&&S.skPending.length)S.skPending.length=0;};
