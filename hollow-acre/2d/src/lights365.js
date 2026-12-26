@@ -23,11 +23,13 @@
     // leaves it clear of your head), two rings, your fist round it, the tail cap nearest us
     [lit?'.....kLWLk.':'...........','....kcCCCk.','.....kcHbk.','.....kHbk..','....kcHk...','....kHbk...','...kcHk....','...kHbk....','..KKKKK....','.K33332K...','.K22221K...','.K11100K...','..KKKKK....','..kcHk.....','...kk......'];
   // held in the player's own drawn fist (LI_OWNFIST): no fist here, only the barrel that runs through it
-  if(own){if(dir==='S')R.splice(0,5);else R.splice(8,5,'...kcHk....','..kHbk.....','..kHbk.....','..kcHk.....','..kHbk.....');}
+  // facing away that hand hangs on the other side of her (the screen's left): the torch points up the screen and out past that hip, short because
+  // it points away from us, so its bezel shines beside her forearm and never over her sleeve, her shoulder or her hair
+  if(own){if(dir==='S')R.splice(0,5);else R.splice(0,R.length,lit?'.kLWLk...':'.........','.kcCCk...','..kcHk...','..kHbk...','...kHbk..','...kcHk..','...kHbk..','....kHbk.','....kcHk.','....kHbk.','.....kbbk','......kk.');}
   const W=R[0].length,H=R.length;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const map={k:'#0c0c10',K:'#1a0a0a',C:pal.C,c:pal.c,L:pal.L,W:lit?pal.W:pal.L,H:pal.H,B:pal.B,b:pal.b,'0':sk[0],'1':sk[1],'2':sk[2],'3':sk[3]};
   R.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;g.fillStyle=map[ch];g.fillRect(i,j,1,1);}});
-  return LI_FC[key]=dir==='S'?own?{c,ax:3,ay:1,lx:3,ly:4.5}:{c,ax:3,ay:2,lx:3,ly:9.5}:{c,ax:4,ay:10,lx:7,ly:.5};};}
+  return LI_FC[key]=dir==='S'?own?{c,ax:3,ay:1,lx:3,ly:4.5}:{c,ax:3,ay:2,lx:3,ly:9.5}:own?{c,ax:6,ay:7,lx:3,ly:.5}:{c,ax:4,ay:10,lx:7,ly:.5};};}
 // from the side its knurling is a ring too (its pixels alternated)
 LI_FLASH.E.rows=['.....s...kkk','kkkkkkkkkcLk','kHHHHHcHkCWk','kbbbbbHbkcWk','kkkkkkkkkcLk','.........kkk'];
 // the beam: bright from the lens itself, so it has a source you can see; facing away it leaves the bezel at the torch's tip, and
@@ -36,10 +38,11 @@ LI_FLASH.E.rows=['.....s...kkk','kkkkkkkkkcLk','kHHHHHcHkCWk','kbbbbbHbkcWk','kk
 // (t366) facing away, the beam leaves the torch turned this much toward its side (about two degrees); liAim() is the same aim,
 // for the cone that catches the Hollow, so the light you see is the light that catches it
 const LI_AWAY_TURN=.04;
-function liAim(){let fx=P.fx||0,fz=P.fz||0;let m=Math.hypot(fx,fz)||1;fx/=m;fz/=m;try{if(LI_ON&&liCur()==='flash'&&P.dir==='N'){fx+=LI_AWAY_TURN;m=Math.hypot(fx,fz);fx/=m;fz/=m;}}catch(e){}return [fx,fz];}
+const liAwayTurn=x=>x<sx(P.x)?-LI_AWAY_TURN:LI_AWAY_TURN;   // (toward the side the torch is on)
+function liAim(){let fx=P.fx||0,fz=P.fz||0;let m=Math.hypot(fx,fz)||1;fx/=m;fz/=m;try{if(LI_ON&&liCur()==='flash'&&P.dir==='N'){fx+=liAwayTurn(lanternPos().x);m=Math.hypot(fx,fz);fx/=m;fz/=m;}}catch(e){}return [fx,fz];}
 LI_BR.splice(0,LI_BR.length,[0,.62],[.06,.72],[.22,.86],[.4,1],[.62,.86],[.8,.5],[.92,.18],[1,0]);for(const k of Object.keys(LI_BT))delete LI_BT[k];
 liBeamDraw=function(g,ox,oy,fx,fz,a){if(!(a>0))return;let me=false;try{const lp=liCur()==='flash'?lanternPos():null;me=!!lp&&Math.abs(lp.x-ox)<.6&&Math.abs(lp.y-oy)<.6;}catch(e){}   // (a friend's beam is drawn by the same call)
-  let m=Math.hypot(fx,fz)||1;fx/=m;fz/=m;const away=me&&P.dir==='N';if(away){fx+=LI_AWAY_TURN;m=Math.hypot(fx,fz);fx/=m;fz/=m;}
+  let m=Math.hypot(fx,fz)||1;fx/=m;fz/=m;const away=me&&P.dir==='N';if(away){fx+=liAwayTurn(ox);m=Math.hypot(fx,fz);fx/=m;fz/=m;}
   const ang=Math.atan2(fz*.82,fx),sl=Math.hypot(fx,fz*.82);const T=liBeamTex(11.8*PPM*(.82+.18*sl));
   g.save();if(away){const X=sx(P.x),Y=sz(P.z);g.beginPath();g.rect(0,0,g.canvas.width,g.canvas.height);g.ellipse(X,Y-24,10.5,15,0,0,Math.PI*2);g.clip('evenodd');}
   g.translate(ox,oy);g.rotate(ang);g.globalAlpha=Math.min(1,a);g.drawImage(T.c,0,-T.cy);g.restore();

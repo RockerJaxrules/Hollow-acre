@@ -142,7 +142,7 @@ const liText=k=>({tin:'the tin lantern',walt:'Walt’s lantern',flash:'Dunn’s 
 function liChanged(){try{lastHud='';updateHud();}catch(e){}try{renderHotbar();}catch(e){}try{liChip(true);}catch(e){}try{if(typeof coopSend==='function')coopSend(true);}catch(e){}}
 // carry another light you own: a short note says where each one goes
 function liCarry(k,quiet){const L=liS();if(!L.own[k]||!LI_KINDS.includes(k))return false;const prev=L.cur;if(prev===k)return false;L.cur=k;
-  if(!quiet){const hang=k==='flash'?'You take Dunn’s flashlight in your hand.':`You hang ${liText(k)} on your belt.`;const away=prev==='flash'?'The flashlight goes in your pack.':prev==='walt'?'Walt’s lantern goes in your pack.':'The tin one goes in your pack.';
+  if(!quiet){const hang=k==='flash'?'You take Dunn’s flashlight in your hand.':`You carry ${liText(k)} now.`;const away=prev==='flash'?'The flashlight goes in your pack.':prev==='walt'?'Walt’s lantern goes in your pack.':'The tin one goes in your pack.';
     let tail='';if(k==='flash'&&L.batt<=0)tail=L.cells>0?' Its battery is flat; you put in a fresh one.':' Its battery is flat.';if(k==='flash'&&L.batt<=0&&L.cells>0){L.cells--;L.batt=100;}
     if(k!=='flash'&&L.own.hood&&L.hood)tail=' The hood goes on it.';toast(hang+' '+away+tail,3.4);try{SFX.click?SFX.click():A.tone(900,.04,'square',.03);}catch(e){}}
   liChanged();return true;}
@@ -151,7 +151,7 @@ function liGain(k){const L=liS();const had=!!L.own[k];L.own[k]=1;S.flashlight=tr
   if(k==='hood'){L.hood=1;toast(L.cur==='flash'?'The hood is for a lantern. It goes in your pack, for when you carry one.':`You fit the hood over ${L.cur==='walt'?'Walt’s lantern':'your lantern'}. Its light reaches out ahead of you now.`,3.6);liChanged();return;}
   if(k==='flash'&&!had){L.batt=100;L.cells=Math.max(L.cells,1);}
   if(L.cur===k){liChanged();return;}const prev=L.cur;L.cur=k;
-  const msg=k==='walt'?`You hang Walt’s lantern on your belt. ${prev==='flash'?'The flashlight goes in your pack.':'The tin one goes in your pack.'}`
+  const msg=k==='walt'?`You carry Walt’s lantern now. ${prev==='flash'?'The flashlight goes in your pack.':'The tin one goes in your pack.'}`
     :`You take Dunn’s flashlight in your hand. ${prev==='walt'?'Walt’s lantern goes':'Your lantern goes'} in your pack. A spare battery rattles in your pocket.`;
   setTimeout(()=>{try{toast(msg+' (Switch in your backpack.)',4.2);}catch(e){}},700);liChanged();}
 // ---- in the backpack and on the toolbar: each light you own is an item you can Carry
