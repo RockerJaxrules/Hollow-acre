@@ -6,13 +6,15 @@ Every system the rebuild (`?v3=1`) still runs from the old game, and what become
 - **Rebuild:** the player needs it, but not like this.
 - **Remove:** the new story has no place for it. `src/out3.js` takes it out behind the switch; the old game keeps it.
 
+**These verdicts are the ruling (decision 125).** What goes is only taken out behind the switch, one block each in `src/out3.js`, so that any of it can come back if it's missed: the shares, the bank and the branches above all.
+
 What a player can reach was read from the running game, with the first evening behind you: every door, sign, counter and shop row.
 
 ## The ten worst
 
 | # | System | What is wrong today | Verdict |
 |---|---|---|---|
-| 1 | **Weapons and armour** (`benches.js`, forge rows `sickle`, `machete`, `a_jacket`, `a_coat`, `a_mail`) | Gideon sells a machete for 240 and mail for 280. The story's rule is "You can't hurt it. You can only hold it" | **Remove** |
+| 1 | **Weapons and armour** (`benches.js`, forge rows `sickle`, `machete`, `a_jacket`, `a_coat`, `a_mail`) | Gideon sells a machete for 240 and mail for 280. The story's rule is "You can't hurt it. You can only hold it" | **Remove** the fighting: the blades stay at the forge as tools, the coats at the sewing table as clothes, neither with a number |
 | 2 | **"Is the Hollow bound?"** (`S.bound`, read 87 times in 38 files) | One old flag decides whether nights are dangerous, whether people sleep, and which lines they say. The new story never sets it, so nothing would change after its ending | **Rebuild:** one question, "what has the story reached", asked everywhere |
 | 3 | **A friend in the new story** (`host.js`, `mpstory.js`) | On a shared farm only the old story moves on together. A friend on the other story is told so and sent home | **Rebuild:** one shared order book (STORY_V2 9.3) |
 | 4 | **Shares, mortgages and a shop empire** (`bizx.js`, `bizgrow.js`, `empire.js`, `stores330.js`) | At the town hall you can buy shares in the town's shops, open branches with staff and borrow from a bank. A second game that has nothing to do with the lamp | **Remove** shares, branches, bank and staff. **Rebuild** "your own shop" as the promise STORY_V2 names |
@@ -44,7 +46,7 @@ What a player can reach was read from the running game, with the first evening b
 | Crop quality (`quality.js`) | Stars and a better price | | **Keep** |
 | Sprinklers, greenhouse, coop (`sprink2.js`, `farm.js`) | Work that does itself | Promise chains with their teachers | **Keep;** they open by promises, not from Hollis's price list |
 | Hired hands (`hands333.js`, `handshed.js`) | Paid workers do the field | Decision 117 | **Remove:** done in `out3.js`. The friends' cabins stay |
-| Machines (`mach334.js`) | Engines, kerosene and grease | Not in the story or in the plan | **Remove** |
+| Machines (`mach334.js`) | Engines, kerosene and grease | SYSTEMS_V2 names the tractor, the still, the keg and the press | **Keep** those four as promises. **Remove** the upkeep, fuel and grease |
 | The tractor (`empire.js`) | Ploughs, drills and reaps; 2,400 coins and up | One of the promises | **Keep** the tractor, not its price list |
 | Animals (`world379b.js`, `butchery.js`) | Hens and cows, milk and eggs | Ezra teaches animals | **Keep** |
 | Butchering at every gore level (`butchkill.js`, `butchsteps.js`, `butchx.js`) | Done by hand, step by step | A promise chain; the owner asked for it, by choice only | **Keep,** offered by Ezra, never needed |
@@ -101,9 +103,8 @@ What a player can reach was read from the running game, with the first evening b
 
 ## Order of work
 
-1. Weapons, armour and the health bar (1, 10): small, and the plainest break with the story.
-2. The town hall: shares, bank, machines, land (4, 5).
-3. "What has the story reached" in place of the old flag (2): before anybody builds past chapter 10.
-4. Skills into teachers (6), lessons out (8), shelves by chapter.
-5. The shared order book (3).
-6. Hearts, fishing, map: each with its chapter.
+1. Fighting, the shares and bank, the mine's floors (1, 4, 10): `out3.js`.
+2. The one shop screen: `shop3.js`.
+3. "What has the story reached" in place of the old flag (2; decision 126): before anybody builds past chapter 10.
+4. Then from the top: the shared order book (3), the land (5), skills into teachers (6), hearts (7), lessons (8), fishing (9).
+5. The rest of the tables, each with its chapter: the shelves, the health bar, machine upkeep, the map.
