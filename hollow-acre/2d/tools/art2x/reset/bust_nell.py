@@ -190,18 +190,15 @@ def arms(f, wear):
         saw(f)
         A.fist(f, 'L', SL, 'skin', 'handL', on + ['blade', 'grip'], 0.0, -22, o=(61, 149.4))
         return
-    A.sleeve(f, 'belt', 'R', SR, 'black', d=1.6, on=['vest'], lower=0.3)
-    f.keep = f.cover([[(70, 190), (92, 184), (112, 179), (112, 214), (70, 214)]]) >= 0.5
-    A.hand(f, 'belt', 'R', SR, on=on, lower=0.3, joined=False)
-    f.keep = None
-    f.ink([(82, 188.6), (92, 186), (101, 183.6)], RAMPS['black'][0], on=['handR', 'pants', 'belt'])
+    A.sleeve(f, 'hang', 'R', SR, 'black', d=1.6, on=['vest'], lower=0.3)
+    A.hand(f, 'hang', 'R', SR, on=on, lower=0.25, joined=False)
     A.sleeve(f, 'fist', 'L', SL, 'black', d=1.6, on=on)
     f.melt([(18, 90), (46, 90), (46, 101), (36, 104), (18, 102)])
     f.melt([(84, 86), (108, 86), (108, 99), (96, 102), (84, 99)])
     flower(f)
     A.hand(f, 'fist', 'L', SL, on=on + ['stem'], joined=False)
-    for s, at, pose in (('R', SR, 'belt'), ('L', SL, 'fist')):
-        x, y = A.turn([A.WRIST['belt' if pose == 'belt' else 'hold']], s, at)[0]
+    for s, at, pose in (('R', SR, 'hang'), ('L', SL, 'fist')):
+        x, y = A.turn([A.WRIST['hang' if pose == 'hang' else 'hold']], s, at)[0]
         e = A.turn([[q for q in A.ARMS[pose] if len(q) > 2][0][:2]], s, at)[0]
         n = np.hypot(x - e[0], y - e[1])
         u, v = (x - e[0]) / n, (y - e[1]) / n
