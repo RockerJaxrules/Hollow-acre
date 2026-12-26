@@ -245,12 +245,11 @@ ABEL_SACK_S = R("""
 """)
 ABEL_BODY_E = R("""
 37 18 ooooooooooooo
-38 17 oqqnnnnnnnnnnmo
+38 17 oqqnnnnnnnnnnnmo
 39 16 oqqnnnnnnnrttttso
-40 15 oqqnnnnnnnnnrttttso
-41-42 15 oqqnnnnnnnnnnrttttso
-43 15 oqqnnnnnnnnnrttssttso
-44 15 oqqnnnnnnnnnrtttsttso
+40-42 15 oqqnnnnnnnnrttttso
+43 15 oqqnnnnnnnrttssttso
+44 15 oqqnnnnnnnnrtttsttso
 45 15 oqqnnnnnnnnnrttttttso
 46 15 oqqnnnnnnnnnrtsttttso
 47 15 oqqnnnnnnnnnrtttttsso
@@ -563,8 +562,9 @@ OTTO_BODY_N = R("""
 OTTO_BODY_E = R("""
 38 17 ooqqnnnnnnnmmoo
 39 16 oqqnnnnnnnnnnmmmo
-40 15 oqqnnnnnnnnnnnnmmmo
-41-43 15 oqqnlqnnlqnnlqnnlmmo
+40 15 oqqnnnnnnnnnnnmmmo
+41-42 15 oqqnlqnnlqnnlqnlmo
+43 15 oqqnlqnnlqnnlqnnlmo
 44-46 15 oqqnlqnnlqnnlqnnlmmo
 47 15 oqmqmqmnmnmnmnmlmlmo
 48 16 oNNMMMMMMMMMMMHHGo
@@ -666,12 +666,12 @@ DUNN_HEAD_N = R("""
 37 16 oolllllllllllloo
 """)
 DUNN_BODY_E = R("""
-37 19 oqqnnnnmmoo
+37 19 oqqnnnnnmmoo
 38 18 oqqnnnnnnnssro
 39 18 oqnnnnnnnnstsro
-40 18 oqnnnnnnnnnlssro
-41-42 18 oqnnnnnnnnnnlsro
-43-46 18 oqnnnnnnnnnnmmmo
+40 18 oqnnnnnnnnlssro
+41-42 18 oqnnnnnnnnnlsro
+43-46 18 oqnnnnnnnnnmmmo
 47 18 oqnnnnnnnnnmmmo
 48-49 18 oqnnnnnnnnmmmo
 50 17 oLLLLLLLLLLLIIo
@@ -1599,10 +1599,10 @@ EZRA_BODY_N = R("""
 61 15 oooooooo 25 oooooooo
 """)
 EZRA_BODY_E = R("""
-36 21 ooqnnnnnmmoo
-37 19 ooqqnuttssrnmo
-38 18 oqquuttttssrrmo
-39-40 17 oqquutttttsssrmo
+36 21 ooqnnnnmmoo
+37 19 ooqqnuttssnmo
+38 18 oqquuttttssrmo
+39-40 17 oqquuttttsssrmo
 41-43 17 oquuuttttsssrro
 44 17 ouuutttttsssrro
 45 17 orrrrrrrrrrrro
@@ -3236,8 +3236,8 @@ CORWIN_BODY_E = R("""
 37 23 o322221o
 38 18 ooqqqnuuttnmo
 39 17 oqqqnnnnuutsnmo
-40-41 16 oqqnnnnnnnutsnmmo
-42-44 16 oqnnnnnnnnutsnmmo
+40-41 16 oqqnnnnnnnutsnmo
+42-44 16 oqnnnnnnnnutsnmo
 45-47 17 oqnnnnnnnutsnmo
 48 17 olllllllllttllo
 49 18 oNMMMMMMHHGo
@@ -4101,7 +4101,7 @@ QUINN_BODY_E = R("""
 35 21 o22221o
 36 20 o322221o
 37 19 oxyyvvvvxo
-38 17 ooqqnnnnnnyvo
+38 17 ooqqnnnnnnnyvo
 39 16 oqqqnnnnnnnnnmo
 40 15 oqqqnnnnnnnnnnmmo
 41-43 15 oqqnnnnnnnnnnnmmo
@@ -4713,13 +4713,12 @@ HOB_LEGS_N = R("""
 61 13 ooooooooooo 24 ooooooooooo
 """)
 HOB_BODY_E = R("""
-38 18 ooqqqnnnnnoo
-39 17 oqqqnnnnnnutso
-40 16 oqqqnnnnnnnuytso
+38 18 ooqqqnnnnnnoo
+39 17 oqqqnnnnnnnutso
+40 16 oqqqnnnnnnnnuytso
 41 16 oqqnnnnnnnnuyttso
-42 15 oqqnnnnnnnnnuyttyso
-43 15 oqqnnnnnnnnnuyttytso
-44 15 oqqnnnnnnnnnuyttytso
+42-43 15 oqqnnnnnnnnuyttyso
+44 15 oqqnnnnnnnnuyttytso
 45 15 oqqnnnnnnnnnuyttytso
 46 15 ouuutttttttsuyttytso
 47 15 oqqnnnnnnnnnuyttytso

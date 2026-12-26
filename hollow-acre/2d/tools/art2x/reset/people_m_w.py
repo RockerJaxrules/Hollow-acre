@@ -406,9 +406,9 @@ LEG = {
     'hollis': {'L': R("51-52 14 oNNNMMMMHHo\n53 14 ooNMMMMHHHo\n54-60 16 oNMMMMHHo"), 'R': R("51-53 24 oMMMMHHHGo\n54-60 24 oMMMHHHGo")},
     'silas': {'L': R("49-60 18 oNMHo"), 'R': R("49-60 25 oMHGo")},
 }
-# the sole's row by step, for every man facing us and away (people_t.py walks by this table too). Steps 1 to 5 are on the ground, 6 to 8 in the
-# air: the foot in the air is never more than 4 rows over the other one (more is a peg-leg's hop). The planted foot goes a px a frame
-STEP = {'S': [62, 61, 60, 59, 58, 58, 58, 60], 'N': [58, 59, 60, 61, 62, 61, 59, 58]}
+# the sole's row by step, for every man facing us and away (people_t.py and people_w.py walk by this table too). Steps 1 to 5 are on the ground, 6
+# to 8 in the air. The planted foot goes 2 px a frame, the town's ground (ns:16 in src/people3.js), so it stays where it was put
+STEP = {'S': [62, 60, 58, 56, 55, 56, 59, 61], 'N': [55, 57, 59, 61, 62, 60, 57, 55]}
 
 # ---- the arms ------------------------------------------------------------------------------------------------------------
 HOLLIS_SIDE = {n: R("39 19 oqqnnmo\n40-41 18 oqqqnnmo\n" + t) for n, t in {          # the upper arm swings from the shoulder, the elbow bends, the forearm hangs or reaches
@@ -865,7 +865,12 @@ def walk(who, f, k, black=False):
 
 
 def frame(who, f, k, clip='walk', black=False):
-    return sit(who, f, k) if clip == 'sit' else walk(who, f, k, black) if clip == 'walk' and k else idle(who, f, k, black)
+    if clip == 'walk' and k:
+        ch = walk(who, f, k, black).copy()
+        for x, y, c in P.edges(ch) if f in 'SN' else ():       # (a trouser leg cut short by the boot over it: its open px is line)
+            ch[y, x] = G.INK[G.SLOT[c]][1] if c in G.SLOT else 'o'
+        return ch
+    return sit(who, f, k) if clip == 'sit' else idle(who, f, k, black)
 
 
 def rgba(who, f, k, clip='walk', funeral=False):
@@ -921,7 +926,7 @@ def track(out):
                 text.append('  frame %d  %s' % (k + 1, '  '.join('%d-%d' % (p + x, q + x) for p, q in runs(who, f, k + 1))))
             rows.append(im)
         for f in 'SN':
-            text.append('%s facing %s: the sole\'s row by step %s: a px a frame from step 1 to step 5, then in the air' % (who, f, STEP[f]))
+            text.append('%s facing %s: the sole\'s row by step %s: 2 px a frame from step 1 to step 5, then in the air' % (who, f, STEP[f]))
     pad = [np.pad(r, ((0, 0), (0, 6), (0, 0)), constant_values=110) for r in rows]
     im = Image.fromarray(np.vstack([np.hstack(pad[i:i + 2]) for i in range(0, len(pad), 2)]))
     im.resize((im.width * s, im.height * s), Image.NEAREST).save(os.path.join(out, 'ground_track_4x.png'))
@@ -946,7 +951,7 @@ def check():
                     if e:
                         bad.append('%s: open to the outside %s' % (tag, e[:6]))
                     ys, xs = np.nonzero(ch != '.')
-                    if clip != 'walk' and ys.max() != SOLE or not SOLE - 1 <= ys.max() <= FH - 1:
+                    if clip != 'walk' and ys.max() != SOLE or not SOLE - 2 <= ys.max() <= FH - 1:
                         bad.append('%s: the soles on row %d' % (tag, ys.max()))
                     if xs.min() < 1 or xs.max() > FW - 2 or ys.min() < 2:
                         bad.append('%s: past the frame (%d-%d, top %d)' % (tag, xs.min(), xs.max(), ys.min()))

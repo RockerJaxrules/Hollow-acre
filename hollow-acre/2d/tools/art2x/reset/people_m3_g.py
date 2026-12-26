@@ -987,13 +987,11 @@ SILAS_BODY_E = R("""
 40 15 oqqqoooooooommmmo
 41-42 14 oqqnnnnnnnnnnmmmlo
 43 14 oqqnnnnnnnnnmmmlo
-44 15 oqnnnnnnnnmmmlo
-45 15 oqnnnnnnnmmmlo
-46 16 oqnnnnnnnmmlo
-47 16 oqnnnnnnmmlo
-48 16 oxyxxxxxxxvo
-49 16 oooooooooooo
-50-51 17 oNMHo 24 oHGo
+44-45 15 oqnnnnnnnnnmmmlo
+46-47 16 oqnnnnnnnnnmmlo
+48 16 oxyxxxxxxxxxxvo
+49 16 ooooooooooooooo
+50-51 17 oNMHo 25 oHGo
 52-53 16 oNMHo 25 oHGo
 54 16 oNMHo 26 oHGo
 55-56 15 oNMHo 26 oHGo

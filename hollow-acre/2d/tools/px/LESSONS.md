@@ -8169,6 +8169,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P3 town's men, mourning] Shirt, arms and trousers in one black are one block. Give the arms the next step of the same ramp and the trousers another colour (grey).
 - [P3 town's men, turning] A hand turned to the other side with G.turn leaves its light at the elbow. Turn sleeve, cuff and skin each for itself (people_m3_g.turn_arm, people_t.mirror).
 - [P3 town's men, typing] Before replacing a row "+" in a grid, print that row's number again: Ezra's cheeks went in one row too high, through the lower half of his eyes, and at 3x nobody would have seen it.
+- [P3 town's men, chest] **No man's chest comes to a point side on.** One straight line from the collar to the belt (a px of play); a stout man's belly rounds only
+  below his chest, the upper five rows stay flat. people_t.front_faults reads it off the body without arms, by day and in mourning, for all eighteen; two planted faults
+  must be found or the check stops.
+- [P3 town's men, feet] Toward us and away the sole goes 2 px a frame while it stands (rows 62 to 55), and the row in people3.js says ns:16 with a pace in metres a second.
+  A boot that hides under a hem is a peg leg: let the hem go up with the knee, or make the coat two rows shorter.
+- [P3 town's men, feet] Spare leg rows drawn under a hem come out at the shoulder when the foot goes seven rows up. Draw a row or two of them, and count the leg px above the hip.
 - [P4.9 creatures, r14] Loose bits under an animal's raised tail read as droppings, whatever they are. Let soil fly from the hole in front, with the tail down.
 - [P4.9 creatures, r14] A lifted paw seen from the front needs a wrist: the forearm ends, a dark crease, then the pale paw hanging. A shorter leg with the same foot is a stump.
 - [P4.9 creatures, r14] A tail drawn down the middle of a rump reads as a seam. Swing it past the edge of the body, so that the outline shows it.

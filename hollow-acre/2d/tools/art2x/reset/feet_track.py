@@ -30,7 +30,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 BAND = 5            # rows of the boots (more, and a long hem is taken for a foot)
 ROWS = {'quinn': 4, 'corwin': 4}      # who has something else in the fifth row: his coat's hem, his petrol can when he sinks
-UNLADEN = ('lyle',)  # whose load hangs in front of his feet: measured on the same step with nothing carried (people_t.unladen)
+UNLADEN = ('lyle', 'hollis', 'gideon', 'wes', 'corwin', 'finn')  # whose load (or a boy's hand) hangs in front of his feet: measured on the same step with nothing carried (people_t.unladen)
 JUMP = 0.75         # of a swing's whole way, in one frame
 JUMP_SN = 6
 
@@ -197,11 +197,11 @@ def rate(n, f):
 def bare(n, f):
     """the walk of somebody whose skirt, lantern or bag would be taken for a foot, without it: women.unladen(id, facing, k) or people_t.unladen, a
     frame's rgba or None"""
-    for mod, use in (('people_t', n in UNLADEN and f in 'EW'), ('women', n not in UNLADEN)):
+    for mod, use in (('people_t', n in UNLADEN), ('women', n not in UNLADEN)):
         if use:
             try:
                 fr = [getattr(__import__(mod), 'unladen')(n, f, k) for k in range(1, 9)]
-            except (ImportError, AttributeError):
+            except (ImportError, AttributeError, KeyError):   # (KeyError: a man, women.py doesn't know him)
                 continue
             if all(a is not None for a in fr):
                 return fr

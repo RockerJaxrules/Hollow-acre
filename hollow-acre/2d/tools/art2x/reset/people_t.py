@@ -756,14 +756,14 @@ GAIT = {'gideon': {'reach': 4, 'swings': 1, 'heavy': 1, 'grip': 18, 'fps': 8, 'b
         'otto': {'reach': 3, 'both': 'E', 'fps': 9, 'bob': (0, 1, 0, -1), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (-1, -1, 0, 0, 1, 1, 0, 0), 'back': (5, 8)},   # rolls
         'ezra': {'reach': 3, 'fps': 8, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 8)},              # bow-legged, careful of the hen
         'wes': {'reach': 2, 'fps': 8, 'bob': (1, 0, -1, 0), 'swings': 1, 'small': 1, 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},   # slouches along, the spanner swinging
-        'tobias': {'reach': 2, 'fps': 11, 'low': 59, 'small': 1, 'bob': (0, 1, 0, -1), 'roll': (0, 1, 1, 0, 0, -1, -1, 0), 'back': (4, 6)},                       # bounces
+        'tobias': {'reach': 2, 'low': 56, 'knee': 2, 'fps': 11, 'small': 1, 'bob': (0, 1, 0, -1), 'roll': (0, 1, 1, 0, 0, -1, -1, 0), 'back': (4, 6)},                       # bounces
         'bram': {'reach': 3, 'pass': -2, 'fps': 10, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (4, 6)},                     # light on his toes
         'corwin': {'reach': 3, 'fps': 7, 'bob': (1, 0, -1, 0), 'small': 1, 'lean': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},      # drifts along, flares flapping
-        'finn': {'reach': 2, 'fps': 11, 'short': 1, 'low': 59, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
-        'lyle': {'reach': 3, 'fps': 8, 'right': 1, 'swings': 1, 'steady': 'W', 'tuck': 1, 'hem': 4, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0,) * 8, 'back': (6, 9)},                                # upright, on his rounds
-        'quinn': {'reach': 4, 'far': 1, 'pass': -2, 'fps': 8, 'tuck': 1, 'hem': 5, 'low': 59, 'bob': (0, 1, 0, 0), 'small': 1, 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                    # small steps under a long coat
-        'hob': {'reach': 3, 'fps': 8, 'low': 59, 'wide': 1.3, 'both': 'EW', 'bob': (0, 1, 0, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},   # both hands on the pot, not a drop spilt
-        'moss': {'reach': 4, 'fps': 9, 'low': 59, 'both': 'E', 'hem': 3, 'bob': (0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                      # long quiet strides
+        'finn': {'reach': 2, 'low': 56, 'knee': 2, 'fps': 11, 'short': 1, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
+        'lyle': {'reach': 3, 'low': 56, 'knee': 1, 'fps': 8, 'right': 1, 'swings': 1, 'steady': 'W', 'tuck': 1, 'hem': 4, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0,) * 8, 'back': (6, 9)},                                # upright, on his rounds
+        'quinn': {'reach': 4, 'low': 56, 'knee': 1, 'far': 1, 'pass': -2, 'fps': 8, 'tuck': 1, 'hem': 5, 'bob': (0, 1, 0, 0), 'small': 1, 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                    # small steps under a long coat
+        'hob': {'reach': 3, 'fps': 8, 'wide': 1.3, 'both': 'EW', 'bob': (0, 1, 0, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},   # both hands on the pot, not a drop spilt
+        'moss': {'reach': 4, 'low': 56, 'knee': 1, 'fps': 9, 'both': 'E', 'hem': 3, 'bob': (0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                      # long quiet strides
         'dunn': {'reach': 7, 'trail': 1, 'far': 1, 'fps': 8, 'bob': (0, 1, 1, 0), 'nod': (1, 1, 1, 1), 'lean': 1, 'small': 1, 'roll': (0,) * 8, 'back': (6, 8)}}             # trudges
 WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEAD HAT', 'E': 'BODY ARM HEAD HAT', 'W': 'BODY ARM HEAD HAT'},
          'corwin': {f: 'BODY TOOL HEAD HAT ARM' if f == 'E' else 'BODY TOOL HEAD HAT ARM_HOLD' if f == 'W' else 'BODY ARM_L TOOL ARM_R HEAD HAT' for f in 'SENW'},
@@ -814,8 +814,8 @@ def foot(who, f, q, i, black=False):
         if q == 'R':
             a = full(G.turn(a, 47))
             a = a[0], a[1], [r.translate(DIM) for r in a[2]]
-        return shod(who, (0, hip - 6, [low[2][0]] * (a[1] - hip + 6) + a[2]), black)
-    return shod(who, (0, hip - 6, [low[2][0]] * 7 + low[2]), black)
+        return shod(who, (0, hip - 1, [low[2][0]] * (a[1] - hip + 1) + a[2]), black)      # (a row or two of spare leg under the hem, never up to his shoulders)
+    return shod(who, (0, hip - 1, [low[2][0]] * 2 + low[2]), black)
 
 
 def hem(who, p, dx):
@@ -826,6 +826,17 @@ def hem(who, p, dx):
         return p
     x, y, rows = full(p)
     return closed((0, y, [(('.' + r)[:FW] if dx > 0 else r[1:] + '.') if y + j > HIP[who] - n else r for j, r in enumerate(rows)]))
+
+
+def kneed(p, q, n):
+    """the hem on the viewer's left ('L') or right n rows higher"""
+    x, y, rows = full(p)
+    j = len(rows) - 3
+    half = lambda r: r[:24] if q == 'L' else r[24:]
+    other = lambda r: r[24:] if q == 'L' else r[:24]
+    mine = [half(r) for r in rows]
+    mine = mine[:j - n + 1] + mine[j + 1:] + ['.' * 24] * n
+    return x, y, [a + other(r) if q == 'L' else other(r) + a for a, r in zip(mine, rows)]
 
 
 def walk(who, f, k, black=False):
@@ -894,7 +905,7 @@ def walk(who, f, k, black=False):
                 top = n in ('HEAD', 'HAT', 'CROWN')
                 put(thing(who, n, f, black), lean * top, up + (top and gait.get('nod', (0,) * 4)[i % 4]), n in ('ARM_UP', 'SACK', 'CREEL', 'ARM_C', 'ARM_FAR'), n)
         return C.compose(L)
-    low = gait.get('low', 0)                                  # (legs of six rows can't lift a boot four)
+    low = gait.get('low', 0)                                  # (a hem hides the boot that is highest up the screen: two of its rows show)
     sole = {'L': max(STEP[f][i], low), 'R': max(STEP[f][(i + 4) % 8], low)}
     for q in sorted('LR', key=lambda q: sole[q]):             # the leg nearer to us last
         put(foot(who, f, q, i, black), 0, sole[q] - SOLE)
@@ -904,7 +915,11 @@ def walk(who, f, k, black=False):
     side = lambda n: n[-1] if f == 'S' else {'L': 'R', 'R': 'L'}[n[-1]]       # his ARM_L is on the viewer's right from behind
     for n in names:
         if n in ('BODY', 'TORSO'):
-            put(hem(who, thing(who, n, f, black), (0, 1, 1, 0, 0, -1, -1, 0)[i]), sway, up)
+            p = hem(who, thing(who, n, f, black), (0, 1, 1, 0, 0, -1, -1, 0)[i])
+            for q in 'LR' if gait.get('knee') else '':        # over the foot that is far up the screen the hem (a boy's shorts, a coat) goes up with the knee
+                if sole[q] <= HIP[who] + 3:
+                    p = kneed(p, q, gait['knee'])
+            put(p, sway, up)
         elif n in ('ARM_L', 'ARM_R'):
             pose = a[side(n)]
             p = thing(who, n, f, black)
@@ -936,13 +951,20 @@ def sealed(ch):
 
 
 def unladen(who, f, k):
-    """step k with nothing carried, for feet_track.py: a doctor's bag hangs before his feet and would be taken for one"""
-    mine = WALKS[who]
-    WALKS[who] = {q: ' '.join(n for n in v.split() if n != 'TOOL') for q, v in mine.items()}
+    """step k with nothing carried (and facing us or away without his arms), for feet_track.py: a doctor's bag, a spanner or a boy's hand hangs
+    before his feet and would be taken for one"""
+    if who in RENAME:
+        return C.render(sealed(W.walk(who, f, k, True)), P.palette(who, False))
+    had = who in WALKS
+    mine = WALKS.get(who) or REST[who]
+    WALKS[who] = {q: ' '.join(n for n in v.split() if n != 'TOOL' and not (q in 'SN' and n[:3] == 'ARM')) for q, v in mine.items()}
     try:
         return rgba(who, f, k, 'walk')
     finally:
-        WALKS[who] = mine
+        if had:
+            WALKS[who] = mine
+        else:
+            del WALKS[who]
 
 
 def frame(who, f, k, clip='walk', black=False):
@@ -1059,6 +1081,42 @@ def gaps(files):
     return bad
 
 
+# side on nobody but a grown woman has a chest that comes to a point: a man's front is one straight line from the collar to the belt (rows), and
+# a stout one's belly rounds only below his chest
+FRONT_LINE = {'gideon': (37, 50), 'abel': (38, 50, 'belly'), 'otto': (39, 50, 'belly'), 'dunn': (38, 50), 'ezra': (37, 48), 'wes': (36, 49), 'tobias': (46, 54),
+              'bram': (40, 54), 'corwin': (38, 48), 'finn': (47, 54), 'lyle': (37, 48), 'quinn': (38, 47), 'hob': (39, 50, 'belly'), 'moss': (39, 48),
+              'hale': (38, 49), 'hollis': (37, 50, 'belly'), 'silas': (40, 49), 'pip': (39, 51)}
+
+
+def front_faults(rows, f, belly=False):
+    """rows: what is drawn from the collar to the belt, a string each. Its foremost px may vary by 1, and none may stand more than 1 before both the
+    collar and the belt. With a belly that holds for his chest, the upper five rows; below it the line goes out a px a row, 3 at most"""
+    front = [len(r.rstrip('.')) if f == 'E' else len(r.lstrip('.')) for r in rows]
+    if belly:
+        chest, low = front[:5], front[4:]
+        return ['the chest is not straight, %s' % front] * (max(chest) - min(chest) > 1) + \
+               ['the belly is a point, %s' % front] * (any(abs(b - a) > 1 for a, b in zip(low, low[1:])) or max(low) - min(chest) > 3 or max(low) < max(chest))
+    return ['the front line is not straight, %s' % front] * (max(front) - min(front) > 1 or max(front) > max(front[0], front[-1]) + 1)
+
+
+def chests(who=None):
+    """front_faults of every man and boy without his arms, by day and in mourning, standing and at every step (his body goes up and down with a step,
+    and a coat's hem to and fro); then two planted faults, which must be found"""
+    import people_w as PW
+    bad = []
+    for w in who or FRONT_LINE:
+        a, b = FRONT_LINE[w][:2]
+        for f in 'EW':
+            for black in (False, True):
+                p = PW.part(w, f, 'body') if w == 'pip' else dict(W.parts(w, f, black))['BODY'] if w in RENAME else thing(w, 'BODY', f, black)
+                for d in (0, 1, -1) if w in GAIT else (0,):
+                    _, y, rows = full(hem(w, p, d) if d else p)
+                    bad += ['%s %s%s: %s' % (w, f, ' in mourning' if black else '', t) for t in front_faults(rows[a - y:b - y + 1], f, len(FRONT_LINE[w]) > 2)]
+    straight = ['..oqqnnmo...'] * 9
+    assert not front_faults(straight, 'E') and front_faults(straight[:3] + ['..oqqnnnnmo.'] * 3 + straight[6:], 'E') and front_faults(straight[:2] + ['..oqqnnnmmo.'] * 7, 'E', True)
+    return sorted(set(bad))
+
+
 def check(who, sheets=True):
     bad = 0
 
@@ -1066,6 +1124,8 @@ def check(who, sheets=True):
         nonlocal bad
         bad += 1
         print('   FAIL', *a)
+    for t in chests([w for w in who if w in FRONT_LINE] + ['hale', 'hollis', 'silas', 'pip'] * (len(who) > 9)):
+        fail(t)
     for w in who:
         pals = [P.palette(w, b) for b in (False, True)]
         size, firm = [], []
