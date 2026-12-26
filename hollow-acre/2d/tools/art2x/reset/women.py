@@ -37,11 +37,19 @@ def typed(who, f):
     return G.WOMEN[who].get(f) or NW.NW.get(who, {}).get(f)
 
 
-def placed(p, f):
+def profile(who, f):
+    """her side face: the player's, or one of the two others (women_g.NOSES) by her 'face' """
+    x, y, rows = G.PROFILE[f]
+    rows, own = part(rows), G.NOSES.get(G.WOMEN.get(who, {}).get('face'), {}).get(f, {})
+    return x - (f == 'W'), y, [own.get(i, ('.' if f == 'W' else '') + r) for i, r in enumerate(rows)]
+
+
+def placed(p, f, who=None):
     """a typed entry -> [(rows, x, y), ...]"""
     name, dx, dy = p if isinstance(p[0], str) and len(p) == 3 and not isinstance(p, str) else (p, 0, 0)
     if name == 'HEAD':
-        got = [G.PROFILE[f]] if f in 'EW' else [HF.BALD[f]] + ([FACE[f]] if f in FACE else [])
+        got = [profile(who, f)] if f in 'EW' else [HF.BALD[f]] + ([FACE[f]] if f in FACE else [])
+        got += [G.AGES[G.WOMEN[who]['age']][f]] if f in G.AGES.get(G.WOMEN.get(who, {}).get('age'), {}) else []
     elif name in NAMED:
         got = [getattr(G, name)[f]]
     else:
@@ -70,7 +78,7 @@ def parts(who, f, look='day'):
                 continue
             if role in ('hold', 'carry') and isinstance(p, str):        # what it held is at home: the arm hangs and swings
                 role = {'SL': 'L', 'SR': 'R'}.get(p[:2], 'near')
-        got = placed(p, f)
+        got = placed(p, f, who)
         if look == 'black':
             got = [(mourning(role, rows, n, W['arm'], W.get('edge', 'o'), W.get('skirt')), x, y) for rows, x, y in got]
         out.append(('HEAD' if p == 'HEAD' or p[0] == 'HEAD' else role, held, n, got))
