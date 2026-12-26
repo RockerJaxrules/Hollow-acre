@@ -134,50 +134,82 @@ NOSE = [(63, 64, '5'), (63, 65, '5'), (63, 66, '5'), (65, 66, '2'), (65, 67, '2'
 def features(f, look, W):
     """W: iris (d e f g), brow (b c), EYES, BROWS (row, rows[, dx]), MOUTH (x, row, rows), and as wanted: eye, mouth (colours), nose, blush (two
     colours), cheek (its row), freckles [(x, y)], freckle (colour), lines [(x, y, tone)] (a fold of age), x (the near eye's column, 47)"""
-    c = C()
     sk = f.ramps['skin']
     ep = dict(FEAT['eye'], **W.get('eye', {}))
     ep.update(zip('defg', W['iris']))
     mp = dict(FEAT['mouth'], **W.get('mouth', {}))
     mp['s'] = sk[2]
     x0 = W.get('x', 47)
-    for x, y in W.get('freckles', ()):
-        c.px(x, y, W.get('freckle', sk[2]))
     warm = look in ('warm', 'laughing')
-    if W.get('blush'):
+
+    def dots():
+        c = C()
+        for x, y in W.get('freckles', ()):
+            c.px(x, y, W.get('freckle', sk[2]))
+        put(f, c, (64, 66), whole=False)
+    dots()
+    if W.get('blush') and look != 'afraid':
         b0, b1 = W['blush']
         y = W.get('cheek', 66) - warm
         for x in (48, 75):
+            c = C()
             for i in range(5):
                 c.px(x + i, y, b1)
                 if 0 < i < 4:
                     c.px(x + i, y - 1, b0)
                     c.px(x + i, y + 1, b0)
-        for x, y in W.get('freckles', ()):
-            c.px(x, y, W.get('freckle', sk[2]))
+            put(f, c, (x + 2, y))
+        dots()
     a, b = W['EYES'][look]
-    c.grid(x0, 49, a, ep)
-    c.grid(116 - x0, 49, b, ep)
+    for x, q in ((x0, a), (116 - x0, b)):
+        c = C()
+        c.grid(x, 49, q, ep)
+        put(f, c, (x + 6, 54))
     bp = dict(zip('bc', W['brow']))
     y, rows = W['BROWS'][look][:2]
     dx = W['BROWS'][look][2] if len(W['BROWS'][look]) > 2 else 0
-    c.grid(x0 + dx, y, rows, bp)
-    c.grid(129 - x0 - dx - len(rows[0]), y, rows, bp, flip=True)
-    for x, y, k in W.get('nose', NOSE) + W.get('lines', []):
+    for x, fl in ((x0 + dx, False), (129 - x0 - dx - len(rows[0]), True)):
+        c = C()
+        c.grid(x, y, rows, bp, flip=fl)
+        put(f, c, (x + len(rows[0]) / 2 - 0.5, 46), step=1)
+    c = C()
+    for x, y, k in W.get('nose', NOSE):
         c.px(x, y, sk[int(k)] if len(k) == 1 else k)
+    put(f, c, (64, 67))
+    c = C()
+    for x, y, k in W.get('lines', []):
+        c.px(x, y, sk[int(k)] if len(k) == 1 else k)
+    put(f, c, (64, 66), whole=False)
     x, y, rows = W['MOUTH'][look]
+    c = C()
     c.grid(x, y, rows, mp)
-    src = np.roll(c.a, int(f.at[1]), 0)
-    if f.lean:                                                                # the grids lean with the head in whole px: columns down, then rows aside
+    put(f, c, (x + len(rows[0]) / 2 - 0.5, 74), step=1)
+
+
+def leaned(f, a, at, step=0, whole=True):
+    """a typed grid carried along with the leaning head. The part goes as one piece with its middle `at` (an eye keeps its drawing); step: this
+    many px of tilt within it, taken in its middle (a mouth, a brow); whole=False: every pixel for itself (freckles, folds)"""
+    if f.lean:
         k = np.tan(np.radians(f.lean))
-        out = np.zeros_like(src)
-        for x in range(128):
-            out[:, x] = np.roll(src[:, x], int(np.round((x - f.PIVOT[0]) * k)), 0)
-        src = np.zeros_like(out)
-        for y in range(200):
-            src[y] = np.roll(out[y], int(np.round(-(y - f.PIVOT[1]) * k)), 0)
-    on = (src[..., 3] > 0) & f.where('face')
-    f.over[on], f.on[on] = src[on][:, :3], True
+        out = np.zeros_like(a)
+        cx, cy = f._lean(at)
+        mx, my = int(np.floor(cx - at[0] + 0.5)), cy - at[1]
+        n = step * (abs(k) > 0.03) * np.sign(k)                             # half of it up on one side, half down on the other
+        for y, x in zip(*np.nonzero(a[..., 3])):
+            if whole:
+                dy = my + n * (0.5 if x > at[0] else -0.5)
+                x2, y2 = x + mx, y + int(np.floor(dy + 0.5))
+            else:
+                x2, y2 = (int(np.floor(v + 0.5)) for v in f._lean((x, y)))
+            out[y2, x2] = a[y, x]
+        a = out
+    return np.roll(a, int(f.at[1]), 0)
+
+
+def put(f, c, at, step=0, whole=True, on='face'):
+    src = leaned(f, c.a, at, step, whole)
+    m = (src[..., 3] > 0) & f.where(on)
+    f.over[m], f.on[m] = src[m][:, :3], True
 
 
 def brow_over(f, look, W, on):
@@ -186,13 +218,13 @@ def brow_over(f, look, W, on):
     y, rows = W['BROWS'][look][:2]
     dx = W['BROWS'][look][2] if len(W['BROWS'][look]) > 2 else 0
     c.grid(W.get('x', 47) + dx, y, rows, dict(zip('bc', W['brow'])))
-    k = np.tan(np.radians(f.lean))
-    m = f.where(on)
-    for y, x in zip(*np.nonzero(c.a[..., 3])):
-        y2 = y + int(np.round((x - f.PIVOT[0]) * k))
-        x2 = x + int(np.round(-(y2 - f.PIVOT[1]) * k))
-        if m[y2, x2]:
-            f.over[y2, x2], f.on[y2, x2] = c.a[y, x, :3], True
+    put(f, c, (W.get('x', 47) + dx + len(rows[0]) / 2 - 0.5, 46), step=1, on=on)
+
+
+def dummy(f):
+    """the bare stage: a plain gray tank top, the shoulders free"""
+    f.dye('torso', [(47.4, 80), (48.6, 98), (52, 107), (58, 112.4), (64, 113.6), (70, 112), (75.4, 106), (78.4, 96), (79.4, 80), (84.4, 80), (85.6, 98), (88, 107), (92.6, 114), (112, 120), (112, 212), (18, 212), (18, 120), (36, 117), (40.6, 109), (42.8, 98),
+                    (42.6, 80)], 'gray')
 
 
 def rot(pts, deg, c=(64, 30)):
