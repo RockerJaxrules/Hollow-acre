@@ -282,7 +282,24 @@ function st3Cold(){const p=st3Stove();for(const it of interact){if(it.v3||it.v3c
 function st3Use(o){const g=o.at;delete o.at;o.v3=1;o.dyn=true;o.ok=o.ok||(()=>true);Object.defineProperties(o,{x:{get(){const p=g();return p?p.x:1e6;}},z:{get(){const p=g();return p?p.z:1e6;}}});interact.unshift(o);}
 function st3Notice(ev,d){if(ST3['n_'+ev]===S.day)return;ST3['n_'+ev]=S.day;v3Tell(ev,d);}
 
+// ---- a friend whose game is on the other story: the two valleys aren't the same place, so nobody comes in half-way. A knock says which story its game is on, and
+// a host on the other one says no before the friend is named, counted or given a cabin. (sent a farm of today's by a host who doesn't know this yet: the same card)
+function st3Other(host,neu){if(HOST.role!=='guest'||HOST.joined||$('st3Other'))return;const c=HOST.code;HOST.role=null;S.mode='paused';S.paused=true;
+  if(HOST.fromCont)try{sessionStorage.setItem('hollowContOffline',c);}catch(e){}   // (Continue goes to your own farm next, not back here)
+  const e=document.createElement('div'),b=document.createElement('b'),p=document.createElement('div'),k=document.createElement('button');e.id='st3Other';e.setAttribute('data-modal','');
+  e.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:90;width:min(400px,88vw);box-sizing:border-box;padding:18px;text-align:center;font:15px/1.45 "Hollow Pixel",monospace;color:#f4e6c8;background:#2a1a0e;box-shadow:0 0 0 2px #1a0e06,inset 0 0 0 2px #b8521c,6px 6px 0 rgba(0,0,0,.4)';
+  b.style.color='#ffd27a';b.textContent=(clean(host)||'The host')+(neu?' is playing the new story.':' is playing the old story.');p.style.cssText='margin:8px 0 14px';p.textContent=neu?'Your game is on the old one, so the two farms don’t match. Open the new story, then join again.':'Your game is on the new one, so the two farms don’t match. Open the old story, then join again.';
+  k.className='btn';k.textContent='Back to the title';k.onclick=()=>location.reload();e.append(b,p,k);document.body.appendChild(e);k.focus();}
+{const _hw=hostWire;hostWire=function(){const r=CO.room,neu=V3.on;if(r&&r.on&&r.emit&&!r.st3){r.st3=1;const on=r.on,em=r.emit,other=m=>HOST.role==='host'&&m&&!m.isMe&&!!(m.data&&m.data.v3)!==neu;
+    on.call(r,'no3',m=>{if(m&&!m.isMe&&m.data)st3Other(m.data.host,!!m.data.neu);});
+    on.call(r,'hello',m=>{if(other(m))em.call(r,'no3',{host:NAME()||'',neu},m.peer);});
+    r.on=function(t,f){return on.call(r,t,t==='hello'?function(m){return other(m)?undefined:f.apply(this,arguments);}:f);};
+    if(neu)r.emit=function(t,d,...k){return em.call(r,t,t==='hello'?Object.assign({v3:1},d):d,...k);};}
+  return _hw.apply(this,arguments);};}
 if(V3.on){
+  {const _as=applySnap;applySnap=function(data){if(HOST.role==='guest'&&!HOST.joined&&!(data&&data.S&&data.S.v3)){st3Other(HOST.hostName,false);return;}return _as.apply(this,arguments);};}
+  // Caitlyn at her counter is somebody: you can't stand where she's standing
+  {const _co=collide;collide=function(p,r){const q=_co.apply(this,arguments),c=S.room==='store'&&ST3.cast.mae;if(c&&!c.go&&!c.trail&&c.z<ROOMS.store.oz+2.6){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),R=(r||.3)+.3;if(d<R){if(d<.01)p.z=c.z-R;else{p.x=c.x+dx/d*R;p.z=c.z+dz/d*R;}}}return q;};}
   // ---- your look, kept beside the rebuild's own save (save.js): today's farm keeps the look it has. Until you've made someone here, the maker
   // opens on a woman, who has the redrawn art (sh1.js gives her its costume); every body and every piece is there to pick
   {const K='hollowLook'+ACCT_SUFFIX,V=K+'|v3',set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===K&&this===localStorage&&v===JSON.stringify(S.look))k=V;return set.call(this,k,v);};
@@ -329,10 +346,12 @@ if(V3.on){
   // ---- the way in: the last lamp, the maker, the drive in
   addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#begin'):null;if(!b||ST3.lamp||!v3Has('cut3')||/^Cancel/.test(b.textContent||''))return;e.stopImmediatePropagation();e.preventDefault();A.init&&A.init();ST3.lamp=true;$('title').hidden=true;
     let gone=false;const go=()=>{if(gone)return;gone=true;S.mode='title';wduOpen(false);};try{if(cut3Play('last_lamp',go)===false)go();}catch(x){console.error(x);go();}},true);
-  {const _sc=startCine;startCine=function(k){if(k==='intro'){st3Start();return;}if(k==='escape')return;return _sc.apply(this,arguments);};}
+  // (a friend on the way into somebody's farm has no opening of their own: this page can only join, its title says so)
+  const st3Joins=()=>HOST.role==='guest'||[...document.querySelectorAll('#title button')].some(b=>/^Join farm/.test(b.textContent));
+  {const _sc=startCine;startCine=function(k){if(k==='intro'){if(!st3Joins())st3Start();return;}if(k==='escape')return;return _sc.apply(this,arguments);};}
   finishIntro=function(){if(ST3.begun){if(TK3.on)tk3Skip();else if(typeof cut3Skip==='function')cut3Skip();return;}
-    cine=null;sub('');$('skip').hidden=true;fade(0);$('title').hidden=true;if($('creator'))$('creator').hidden=true;applyLook();S.storm=false;S.mode='play';H.vis=false;H.state='gone';$('hud').hidden=false;$('buttons').hidden=false;ui.obj.hidden=false;setTimeout(()=>{if(!ST3.begun)st3Start();},0);};
-  {const _lg=loadGame;loadGame=function(){const r=_lg.apply(this,arguments);if(st3Has())st3Resume();else{ST3.begun=false;st3Start();}return r;};}
+    cine=null;sub('');$('skip').hidden=true;fade(0);$('title').hidden=true;if($('creator'))$('creator').hidden=true;applyLook();S.storm=false;S.mode='play';H.vis=false;H.state='gone';$('hud').hidden=false;$('buttons').hidden=false;ui.obj.hidden=false;if(st3Joins())return;setTimeout(()=>{if(!ST3.begun)st3Start();},0);};
+  {const _lg=loadGame;loadGame=function(){const r=_lg.apply(this,arguments);if(st3Has())st3Resume();else if(!st3Joins()){ST3.begun=false;st3Start();}return r;};}
   {const _o=wduOpen;wduOpen=function(edit){const r=_o.apply(this,arguments);try{let e=$('st3Row');if(!e){e=document.createElement('div');e.id='st3Row';
         const mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
         e.innerHTML='<label class="bd">Birthday <select id="st3Mo" aria-label="Birthday month">'+mo.map((m,i)=>`<option value="${i}"${i===9?' selected':''}>${m}</option>`).join('')+'</select> <select id="st3Dy" aria-label="Birthday day">'+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')+'</select></label><label class="sk"><input type="checkbox" id="st3Skip"> Skip the opening</label>';
