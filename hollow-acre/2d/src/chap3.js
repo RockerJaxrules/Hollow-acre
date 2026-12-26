@@ -257,9 +257,6 @@ function cp3Folk(){if(S.mode!=='play'||ST3.only||S.hour<6||S.hour>=19.5||(typeof
     if(!n.vis){n.vis=true;CP3.lost=(CP3.lost||[]).concat(n.def.id+' unseen '+S.day+'/'+S.hour.toFixed(1)).slice(-9);}
     const w=wantFor(n),h=HOMES[L.home],to=w==='home'?h&&h.door:INDOOR[w]?INDOOR[w].door:PL[w];if(!to)continue;const q=n.cp3at||(n.cp3at={x:n.x,z:n.z,k:0});if(Math.hypot(q.x-n.x,q.z-n.z)>.25){q.x=n.x;q.z=n.z;q.k=0;continue;}
     if(Math.hypot(to[0]-n.x,to[1]-n.z)<(w!=='home'&&!INDOOR[w]&&to[2]||0)+2.5){q.k=0;continue;}if(++q.k<17||!S.room&&onScreen(n.x,n.z,60))continue;q.k=0;CP3.lost=(CP3.lost||[]).concat(n.def.id+' stuck '+S.day+'/'+S.hour.toFixed(1)+' '+n.x.toFixed()+','+n.z.toFixed()+' > '+w).slice(-9);n.loc=null;n.route=null;n.target=null;n.goingHome=false;}}
-// Today's game has a plot of its own that goes on by itself: chance meetings by the road (one is Everett lost at the edge of the woods; another puts a second Otto at the pond
-// and hides the real one), help wanted, and what the Hollow leaves in the fields. None of it is in this story (the people who go missing for days are off in valley3.js)
-function cp3Old(){if(!st3Has())return;S.enc=S.req=null;GORE.huntT=99;const K=S.gore&&S.gore.kills;if(K&&K.length){for(const k of K)goreKillHide(k.id);K.length=0;}}
 function cp3Slow(){const s=cp3S();if(ST3.b&&ST3.b.id==='promises'&&!s.ch){cp3Chapter(2);}if(st3Is('road')||s.ch)cp3Load(s.ch||2);for(const c of s.back||[])cp3Load(c);const D=cp3D();if(!D)return;cp3Folk();cp3Sits();
   if(CP3.fch!==s.ch){CP3.fch=s.ch;for(const k in D.fests||{})if(FESTS[k])Object.assign(FESTS[k],D.fests[k]);}
   if(!s.start){s.start=1;cp3Fx(D.start);}cp3Gates();cp3Knock();cp3Cast();const O=cp3Open();if((D.q||[]).length&&O.filter(cp3Main).length<=3)cp3Load(s.ch+1);
@@ -291,9 +288,6 @@ if(V3.on){
   {const _g=giftKeys;giftKeys=function(){const L=_g.apply(this,arguments),D=cp3On()&&cp3D();if(!D)return L;const s=cp3S(),no=new Set();for(const q of (D.q||[]).concat(cp3All().filter(q=>s.q[q.id])))if(!s.done[q.id])q.steps.forEach((p,i)=>{if(i>=(s.q[q.id]?s.q[q.id].i:0))for(const k in p.take||{})if(k[0]==='I')no.add(k);});return L.filter(k=>!no.has(k));};}   // what an errand still needs isn't offered as a present
   {const _w=wantFor;wantFor=function(n){return cp3Ch()>=2&&cp3Want(n)||_w.apply(this,arguments);};}
   {const _s=spend;spend=function(n){return _s.call(this,cp3F('sharp')?n*.85:n);};}
-  for(const k of ['encPick','postRequest','goreKillAdd','gorePersonAdd','goreDecal','goreSplat']){const f={encPick,postRequest,goreKillAdd,gorePersonAdd,goreDecal,goreSplat}[k],g=function(){return st3Has()?null:f.apply(this,arguments);};
-    if(k==='encPick')encPick=g;else if(k==='postRequest')postRequest=g;else if(k==='goreKillAdd')goreKillAdd=g;else if(k==='gorePersonAdd')gorePersonAdd=g;else if(k==='goreDecal')goreDecal=g;else goreSplat=g;}
-  {const _u=update;update=function(){cp3Old();return _u.apply(this,arguments);};}
   {const _n=newDay;newDay=function(){const L=[];for(const t of tiles)if(t.crop&&!t.gh&&t.crop.watered)L.push(t.crop);const r=_n.apply(this,arguments);try{cp3Grow(L);}catch(e){console.error('chap3',e);}return r;};}
   {let t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);if((t-=dt)<=0){t=.5;cp3Still();}if(st3Has()&&ST3.b&&S.mode!=='title')cp3Tick(dt);return r;};}
   // a lesson the script gives is given when the script gives it, not at the first hello
