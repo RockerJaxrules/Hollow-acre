@@ -3,7 +3,7 @@
      Left click · tap · Space · C   use what you're holding on that spot (from the keyboard: the spot in front of you)
      Right click · X                interact: talk, open, read, harvest, sleep, shop. Tapping a person, door or sign does this too.
    If the spot is out of reach you walk over first. Dragging still walks you like before. ================= */
-const TAP={auto:null,mark:null,mouse:null,hint:0,quiet:false};
+const TAP={auto:null,mark:null,mouse:null,hint:0,quiet:false,fr:0};
 const tSay=(m,t)=>{if(!TAP.quiet)toast(m,t);};const tDeny=()=>{if(!TAP.quiet)SFX.deny&&SFX.deny();};
 const fineP=()=>matchMedia('(pointer:fine)').matches;
 const screenToWorld=(cx,cy)=>{const r=view.getBoundingClientRect();const X=(cx-r.left)*VW/r.width,Y=(cy-r.top)*VH/r.height;return [(X+cam.px-(VW>>1))/PPM,(Y+cam.pz-Math.round(VH*.56))/PPM];};
@@ -173,7 +173,7 @@ function tapStand(t){const C=[[0,-.78],[0,.78],[-.78,0],[.78,0],[-.62,-.62],[.62
       if(near||a.t>7||a.stuck){TAP.auto=null;if(near||dT<(a.T.reach||a.T.r)+(a.T.kind==='item'&&a.stuck?1.3:.6))tapDo(a.T);else{TAP.mark=null;if(a.stuck)tSay('Can’t get there from here.',1);}}
       else{const k=Math.min(1,d*1.6)*.82;return _mi(dx/d*k,dz/d*k);}}}return _mi(mx,mz);};}
 // a little ring where you clicked
-{const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld(D,t);const m=TAP.mark;if(!m)return;m.t+=1/60;if(m.t>.9&&!TAP.auto){TAP.mark=null;return;}
+{const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld(D,t);TAP.fr++;const m=TAP.mark;if(!m)return;m.t+=1/60;if(m.t>.9&&!TAP.auto){TAP.mark=null;return;}
   D.push({z:m.z-.5,mind:1,draw(){nightUI(()=>{const X=sx(m.x),Y=sz(m.z)+2,k=(Math.sin(m.t*8)+1)/2;ctx2.strokeStyle=`rgba(255,230,140,${.5+k*.4})`;ctx2.lineWidth=2;ctx2.beginPath();ctx2.ellipse(X,Y,10+k*3,4+k,0,0,Math.PI*2);ctx2.stroke();});}});};}   // (t362) the ring over the dark
 // ---- the square your tool will hit: under the mouse on a computer, in front of you on a phone. Bright when it's in reach.
 const TILE_TOOLS=new Set(['hoe','can','seed','fert','pick']);
@@ -188,9 +188,12 @@ const TILE_TOOLS=new Set(['hoe','can','seed','fert','pick']);
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(!onWorld(e)){TAP.mouse=null;return;}TAP.mouse={x:e.clientX,y:e.clientY};},{passive:true});
   addEventListener('pointerleave',()=>{TAP.mouse=null;});
   addEventListener('pointerdown',e=>{if(!onWorld(e))return;if(PLACE&&PLACE.on)return;if(e.pointerType==='mouse'&&e.button!==0&&e.button!==2)return;A.init&&A.init();
-    down={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,btn:e.button};});   // when the finger touched, not when a slow phone got round to it
+    down={x:e.clientX,y:e.clientY,t:e.timeStamp,f:TAP.fr,id:e.pointerId,btn:e.button};});   // when the finger touched, not when a slow phone got round to it
   addEventListener('pointerup',e=>{const d0=down;down=null;if(!d0||e.pointerId!==d0.id)return;if(PLACE&&PLACE.on)return;if(S.mode!=='play'||S.paused)return;
-    if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>14||e.timeStamp-d0.t>420)return;
+    // a finger that went down and up on one spot is a tap, also a slow one, and also when a slow phone drew only a few pictures meanwhile
+    // (a mouse button held down keeps working instead: that's the older, shorter limit)
+    const ms=e.timeStamp-d0.t,slow=e.pointerType!=='mouse'&&typeof V3!=='undefined'&&V3.on;
+    if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>14||(slow?ms>900&&TAP.fr-d0.f>24:ms>420))return;
     const right=e.pointerType==='mouse'&&d0.btn===2;
     if(fishing()&&!right){if(!P.anim)fishAct();return;}if(P.anim||(typeof MG!=='undefined'&&MG.on))return;
     const [wx,wz]=screenToWorld(e.clientX,e.clientY);const T=tapTarget(wx,wz);
