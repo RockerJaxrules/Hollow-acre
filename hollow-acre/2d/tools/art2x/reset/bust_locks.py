@@ -35,10 +35,12 @@ def smooth(pts, n=80):
 
 
 class Hair:
-    def __init__(self, W, H, ramp, tips=None, line='#2e1a01', fade=14.0):
+    def __init__(self, W, H, ramp, tips=None, line='#2e1a01', fade=14.0, strand=3.0):
         self.W, self.H = W, H
         self.ramp, self.tips, self.line, self.fade = [rgb(c) for c in ramp], tips and [rgb(c) for c in tips], rgb(line), fade
         self.tone = np.full((H, W), NONE, int)
+        self.melt = None                           # or two typed ramps: the hair a third and two thirds dyed
+        self.strand = strand                       # how much earlier or later each strand's colour begins, px
         self.dye = np.zeros((H, W), int)          # 0 hair, 1 and 2 the melt, 3 the dyed end
         self.mine = np.full((H, W), NONE, int)       # which lock a pixel belongs to
         self.cast = np.zeros((H, W), bool)          # where hair throws its shadow on what isn't hair
@@ -156,7 +158,7 @@ class Hair:
                     self.tone[y, x] = min(self.tone[y, x], tn)
         # the dyed end: it fades in over the last px of the lock, each strand a little earlier or later than the next
         if dye and self.tips:
-            left_px = (1 - V) * ln + 3.0 * np.sin(U * 9.0 + me)
+            left_px = (1 - V) * ln + self.strand * np.sin(U * 9.0 + me)
             for lim, d in ((self.fade * 1.5, 1), (self.fade * 1.1, 2), (self.fade * .75, 3)):
                 self.dye[m & (left_px < lim)] = d
         return m
@@ -165,6 +167,8 @@ class Hair:
         t, d = self.tone[y, x], self.dye[y, x]
         a = np.array(self.ramp[t], float)
         if d and self.tips:
+            if d < 3 and self.melt:                # typed tones for the melt, where a mixture of the two would be mud
+                return rgb(self.melt[d - 1][t])
             a += (np.array(self.tips[t], float) - a) * d / 3.0
         return tuple(int(round(v)) for v in a)
 

@@ -177,18 +177,18 @@ MOUTH=dict(neutral=(58,73,['o...rr.rr...o','.orrrrrrrrro.','..ooooooooo..','...p
  worried=(59,74,['...rr.rr...','..ooooooo..','.o.......o.','...pphpp...','....sss....']),
  afraid=(59,73,['...rr.rr...','..rooooor..','..oMMMMMo..','..oMMMMMo..','...ooooo...','...pphpp...','....sss....']),
  cold=(58,74,['...rrr.rrr...','.ooooooooooo.','...ppphppp...','.....sss.....']))
-def face(c,look='neutral'):
+def face(c,look='neutral',EYES=EYES,BROWS=BROWS,MOUTH=MOUTH,cheek=66,brow_x=47):
     L='#26141c';G='#1b1820'
     ep=dict(L=L,l='#7a4048',W='#fffaf2',w='#d6c6cc',d='#153a37',e='#2f8a72',f='#74d0a0',g='#c4f3cf',H='#ffffff',m='#b8705f',s='#c98a86',t='#dba28f',S='#e2a98e')
     eL,eR=EYES[look]; c.grid(47,49,eL,ep); c.grid(69,49,eR,ep)
     bp=dict(b='#8a5f34',c='#b58a4e'); by,bl=BROWS[look]
-    c.grid(47,by,bl,bp); c.grid(70,by,bl,bp,flip=True)
+    c.grid(brow_x,by,bl,bp); c.grid(117-brow_x,by,bl,bp,flip=True)
     for x,y,k in((63,64,SK['hi']),(63,65,SK['hi']),(63,66,SK['light']),(65,66,SK['shad']),(65,67,SK['shad']),(62,69,SK['shad']),(63,70,SK['deep']),(64,70,SK['shad']),(65,70,SK['deep']),(66,69,SK['shad'])): c.px(x,y,k)
     mp=dict(o='#8a3440',r='#c4575f',p='#e58a86',h='#fbc9bd',s=SK['shad'],Z='#fffaf2',M='#4e1722',q='#c4575f')
     x,y,mo=MOUTH[look]; c.grid(x,y,mo,mp)
     for x0 in(48,75):
-        for x in range(x0+1,x0+4): c.px(x,65,'#f1b498'); c.px(x,67,'#f1b498')
-        for x in range(x0,x0+5): c.px(x,66,'#f0a892')
+        for x in range(x0+1,x0+4): c.px(x,cheek-1,'#f1b498'); c.px(x,cheek+1,'#f1b498')
+        for x in range(x0,x0+5): c.px(x,cheek,'#f0a892')
     for x0 in(45,67):
         for x in range(x0,x0+17):
             if x0<x<x0+16: c.px(x,48,G)
