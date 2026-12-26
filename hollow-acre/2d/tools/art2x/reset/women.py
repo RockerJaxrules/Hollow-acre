@@ -144,6 +144,12 @@ def sleeved(rows, kind, shade=False, edge='o'):
     return rows
 
 
+def trimmed(rows, cut):
+    """an arm for somebody shorter: so many rows out of the sleeve"""
+    rows = part(rows)
+    return rows[:3] + rows[3 + cut:]
+
+
 def moved(rows, x, y, n, dx, dy):
     """a part whose rows from n on hang loose: they go dx, dy further (the row over them is held where they leave a gap)"""
     out = [(rows[:n], x, y), (rows[n:], x + dx, y + n + dy)]
@@ -171,6 +177,7 @@ def walk(who, f, k, look='day'):
     legs = shod(legs, *W['shoe'], front)
     under = UNDER.get(W.get('under') if look == 'day' or W.get('under') == 'boots' else None, {})
     legs = [r.translate(under) for r in legs]
+    low, cut = W.get('low', 0), W.get('cut', 0)          # a shorter person: her shoulders sit lower and her arms are rows shorter
     arms = {}
     holds = NW.HOLD.get(who, {}).get(f, (None,))[0] if look == 'day' else None
     if front:
@@ -178,20 +185,24 @@ def walk(who, f, k, look='day'):
             if s == holds and f in W.get('calm', ''):
                 pose = CALM.get(pose, pose)
             pose = W.get('swing', {}).get(f, {}).get(pose, pose)
-            rows = sleeved(NW.ARM_S[s][pose], kind, s == 'R' or pose.startswith('back'), edge)
-            arms[s] = (rows, NW.ARM_X[s] + sx + W.get('out', {}).get(f, (0, 0))[i], NW.ARM_Y + dy)
+            rows = sleeved(trimmed(NW.ARM_S[s][pose], cut), kind, s == 'R' or pose.startswith('back'), edge)
+            arms[s] = (rows, NW.ARM_X[s] + sx + W.get('out', {}).get(f, (0, 0))[i], NW.ARM_Y + low + dy)
     else:
         near, far = GS.ARMS_E[k]
         if holds == 'near' and f in W.get('calm', ''):
             near = CALM.get(near, near)
         near = W.get('swing', {}).get(f, {}).get(near, near)
         x, rows = {'E': NW.ARM_E, 'W': NW.ARM_W}[f][near]
-        arms['near'] = (sleeved(rows, kind, edge=edge), x, NW.ARM_Y + dy)
+        arms['near'] = (sleeved(trimmed(rows, cut), kind, edge=edge), x, NW.ARM_Y + low + dy)
         busy = any(role in ('carry', 'hold') for role, *_ in P) and f not in W.get('free', '') or f in W.get('hidden', '')
         if far in NW.FAR[f] and not busy and not W.get('folded'):
             x, y, rows = NW.FAR[f][far]
             ax, ay = W.get('far', {}).get(f, (0, 0))
             arms['far'] = ([r.translate(DARKER) for r in sleeved(rows, kind, edge=edge)], x + ax, y + ay + dy)
+    if W.get('pushed') and look == 'day':                # her sleeves are pushed to the elbow: the blouse under them down to the hand
+        for a, (rows, x, y) in arms.items():
+            n = min(i for i, r in enumerate(rows) if set(r) & set('4321')) - 1
+            arms[a] = (rows[:n // 2] + [r.translate(str.maketrans('qnml', 'UTRQ')) if i < n - n // 2 else r for i, r in enumerate(rows[n // 2:])] + [], x, y)
     tied = W.get('tie', {}).get(f)
     if look == 'day' and tied in arms:                  # her hair tie, on the wrist
         rows, x, y = arms[tied]
@@ -243,6 +254,26 @@ def walk(who, f, k, look='day'):
     return out
 
 
+def unladen(who, f, k):
+    """walk frame k (1-8) for feet_track.py: her legs and feet as they go under a skirt, her body cut short, nothing in her hands; None: her own frame will do"""
+    W, k = NW.WALK[who], k - 1
+    if not W.get('skirt'):
+        return None
+    dy, out = GS.BOB[k], []
+    if W.get('short') and f in 'EW':
+        out = [(part(NW.FOOT[f][what]), x, y) for what, x, y in NW.STEPS[f][k]]
+    elif f in 'EW':
+        legs = C.part((GF.LEGS_E if f == 'E' else GF.LEGS_W)[k])
+        out = [(legs[:6] + part(NW.FEET_SIDE[f][k]) if k in NW.FEET_SIDE[f] else legs, 14, 48)]
+    else:
+        for foot in (0, 1):
+            a = part(NW.FEET[f][k in NW.FEET_BACK[f][foot]])
+            out.append((a, (17, 25)[foot], NW.FEET_AT[f][foot][k] - len(a) + 1))
+    for role, _, n, got in parts(who, f):
+        out += [(rows[:10] if role == 'body' else rows, x, y + dy) for rows, x, y in got if role in ('body', 'HEAD')]
+    return C.render(C.compose(out), palette(who))
+
+
 def idle(who, f, k, look='day'):
     """idle frame k: 0 rest, 1 and 2 the breath (the shoulders settle a px, then the hair's ends), 3 the blink (facing N as frame 0)"""
     out = []
@@ -276,7 +307,7 @@ POSED = {'rolled': str.maketrans('87695P', '43243Q'), 'bare': str.maketrans('UTR
 def armed(who, f, pose):
     """the pose arm as typed, where it sits on her"""
     x, y, rows = NW.USE[f][pose]
-    dx, dy = NW.FREE.get(who, {}).get('at', {}).get(f, (0, 0))
+    dx, dy = NW.FREE.get(who, {}).get('at', {}).get(f, (0, NW.WALK[who].get('low', 0)))
     return x + dx, y + dy, rows
 
 
@@ -344,8 +375,11 @@ def grip(who, f, pose, hang=False):
     return [mid, b - 60 if (pose, f) == ('give', 'S') else (b + d) // 2 - 60] + last
 
 
-PACE = {'agnes': 'fps:8,ns:16,v:.7', **{w: 'fps:10,ns:16,v:1.12' for w in ('orla', 'della', 'tess', 'cora', 'maud', 'nan')}}     # a slow metre a second: at the
-# game's 1.7 the feet would need 27 frames a second up and down the screen, and it gives 18
+# frames a second where the ground isn't known, frames a metre up and down the screen (2 px a frame; side on 3 px but for Agnes's short steps), and how
+# fast she walks, metres a second: never over 20 frames a second (people3.js pe3Top)
+PACE = {'agnes': 'fps:12,fpm:16,ns:16,v:.8', **{w: 'fps:%d,ns:16,v:%s' % (n, v) for w, n, v in (
+    ('mae', 13, '1.25'), ('june', 13, '1.25'), ('nell', 13, '1.2'), ('iris', 12, '1.15'), ('maud', 12, '1.1'), ('cora', 12, '1.1'), ('tess', 11, '1.05'),
+    ('ida', 11, 1), ('orla', 10, '.95'), ('della', 10, '.95'), ('nan', 10, '.95'), ('vera', 13, '1.25'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8'}
 
 
 def resting(who, f):
@@ -368,7 +402,7 @@ def table(who):
     eye = [-31 + dy - 2 * (who == 'mae'), -5 - dx, 5 + dx, -4, 3]
     bob = [[0] + [int(b) for b in GS.BOB], [0] + [int(b) for b in GS.SWAY_S]]
     text = "  %s:pe3Row('%s',{h:%d,%s,eye:%s,bob:{walk:%s},hand:{%s}%s,\n    use:{row:8,row2:12,%s,hang:{%s}}})," % (
-        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.12'), eye, bob, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
+        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.15'), eye, bob, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
         js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True))
     return text.replace(', ', ',')
 
