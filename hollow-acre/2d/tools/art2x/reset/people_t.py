@@ -702,10 +702,11 @@ def act(who, clip, f, k):
 
 # ---- the walk: one rig, eight steps, 3 px of ground a frame -------------------------------------------------------------
 # facing E, the left px of a leg's rows 50 to 57 (from x20) at each step, and which boot is under it: 1 the heel lands, 2 the weight comes
-# on, 3 under him, 4 behind, 5 the heel up with the toe still down, 6 to 8 through the air
+# on, 3 under him, 4 behind, 5 the heel up with the toe still down, 6 off the ground, 7 PASSING: the knee before him, the foot by the standing
+# ankle, 8 out in front (without the 7th he hops: feet_track.py)
 PATH = [((0, 1, 2, 3, 4, 5, 6, 6), 'HEEL', 0), ((0, 1, 2, 3, 3, 4, 4, 4), 'FLAT', 0), ((0, 0, 0, 1, 1, 1, 1, 1), 'FLAT', 0),
-        ((0, 0, 0, -1, -1, -2, -2, -2), 'FLAT', 0), ((0, 0, 0, -1, -2, -3, -4, -5), 'TOE', 0), ((0, 0, 0, -1, -3, -5, -6, -6), 'HANG', -1),
-        ((0, 0, -1, -2, -3, -4, -5, -5), 'HANG', -2), ((0, 1, 2, 3, 4, 4, 4, 4), 'HEEL', -1)]
+        ((0, 0, 0, -1, -1, -2, -2, -2), 'FLAT', 0), ((0, 0, 0, -1, -2, -3, -4, -5), 'TOE', 0), ((0, 1, 1, 0, -1, -3, -4, -4), 'HANG', -2),
+        ((0, 2, 3, 4, 4, 3, 1, -1), 'HANG', -2), ((0, 1, 2, 3, 4, 5, 5, 5), 'HEEL', -1)]
 STEP = W.STEP                                                 # facing us and away: the sole's row, one table for every man
 # an arm at his side, swung: px sideways for each row from the shoulder down (forward is +), and the rows its bend takes out
 # who has been drawn again with an elbow in his swing; the others walk as they stand in the game until their turn comes
@@ -728,15 +729,15 @@ GAIT = {'gideon': {'reach': 4, 'swings': 1, 'heavy': 1, 'grip': 18, 'fps': 8, 'b
         'otto': {'reach': 3, 'both': 'E', 'fps': 9, 'bob': (0, 1, 0, -1), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (-1, -1, 0, 0, 1, 1, 0, 0), 'back': (5, 8)},   # rolls
         'ezra': {'reach': 3, 'fps': 8, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 8)},              # bow-legged, careful of the hen
         'wes': {'reach': 2, 'fps': 8, 'bob': (0, 1, 1, 0), 'swings': 1, 'small': 1, 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'nod': (0, 0, 1, 1), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},   # slouches along, the spanner swinging
-        'tobias': {'reach': 2, 'fps': 11, 'low': 59, 'small': 1, 'bob': (0, 1, -1, -1), 'roll': (0, 1, 1, 0, 0, -1, -1, 0), 'back': (4, 6)},                       # bounces
+        'tobias': {'reach': 2, 'fps': 11, 'low': 59, 'small': 1, 'bob': (0, 1, 0, -1), 'roll': (0, 1, 1, 0, 0, -1, -1, 0), 'back': (4, 6)},                       # bounces
         'bram': {'reach': 3, 'fps': 10, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (4, 6)},                     # light on his toes
-        'corwin': {'reach': 3, 'fps': 7, 'bob': (0, 1, 1, 0), 'nod': (0, 0, 1, 0), 'small': 1, 'lean': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},      # drifts along, flares flapping
-        'finn': {'reach': 2, 'fps': 11, 'short': 1, 'low': 59, 'bob': (0, 1, -1, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
+        'corwin': {'reach': 3, 'fps': 7, 'bob': (0, 1, 1, 0), 'nod': (0, 0, 1, 1), 'small': 1, 'lean': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},      # drifts along, flares flapping
+        'finn': {'reach': 2, 'fps': 11, 'short': 1, 'low': 59, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
         'lyle': {'reach': 3, 'fps': 8, 'right': 1, 'swings': 1, 'hem': 4, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0,) * 8, 'back': (6, 9)},                                # upright, on his rounds
         'quinn': {'reach': 2, 'fps': 8, 'tuck': 1, 'hem': 5, 'low': 59, 'bob': (0, 1, 0, 0), 'small': 1, 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                    # small steps under a long coat
         'hob': {'reach': 3, 'fps': 8, 'low': 59, 'wide': 1.3, 'both': 'EW', 'bob': (0, 1, 0, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},   # both hands on the pot, not a drop spilt
         'moss': {'reach': 4, 'fps': 9, 'low': 59, 'both': 'E', 'hem': 3, 'bob': (0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                      # long quiet strides
-        'dunn': {'reach': 7, 'trail': 1, 'far': 1, 'fps': 8, 'bob': (0, 1, 1, 0), 'nod': (1, 1, 1, 0), 'lean': 1, 'small': 1, 'roll': (0,) * 8, 'back': (6, 8)}}             # trudges
+        'dunn': {'reach': 7, 'trail': 1, 'far': 1, 'fps': 8, 'bob': (0, 1, 1, 0), 'nod': (1, 1, 1, 1), 'lean': 1, 'small': 1, 'roll': (0,) * 8, 'back': (6, 8)}}             # trudges
 WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEAD HAT', 'E': 'BODY ARM HEAD HAT', 'W': 'BODY ARM HEAD HAT'},
          'corwin': {f: 'BODY TOOL HEAD HAT ARM' if f == 'E' else 'BODY TOOL HEAD HAT ARM_HOLD' if f == 'W' else 'BODY ARM_L TOOL ARM_R HEAD HAT' for f in 'SENW'},
          'finn': {f: 'BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM_R HEAD' for f in 'SENW'},
@@ -859,7 +860,7 @@ def walk(who, f, k, black=False):
                 put(face_w(bend(arm if f == 'E' else spare, *swing[near])), 0, up, True)
             elif n in LOAD + HOLD:
                 if f != away:
-                    put(thing(who, n, f, black), hand(near) if gait.get('swings') else slow, up, n != 'TOOL')
+                    put(thing(who, n, f, black), hand(near) if gait.get('swings') else slow, min(up, 0) if gait.get('heavy') else up, n != 'TOOL')      # (a hammer's weight stays where it is as he sinks)
             else:
                 top = n in ('HEAD', 'HAT', 'CROWN')
                 put(thing(who, n, f, black), lean * top, up + (top and gait.get('nod', (0,) * 4)[i % 4]), n in ('ARM_UP', 'SACK', 'CREEL', 'ARM_C', 'ARM_FAR'), n)
@@ -903,6 +904,16 @@ def sealed(ch):
         for x, y, c in P.edges(ch):
             ch[y, x] = G.INK[G.SLOT[c]][1] if c in G.SLOT else 'o'
     return ch
+
+
+def unladen(who, f, k):
+    """step k with nothing carried, for feet_track.py: a doctor's bag hangs before his feet and would be taken for one"""
+    mine = WALKS[who]
+    WALKS[who] = {q: ' '.join(n for n in v.split() if n != 'TOOL') for q, v in mine.items()}
+    try:
+        return rgba(who, f, k, 'walk')
+    finally:
+        WALKS[who] = mine
 
 
 def frame(who, f, k, clip='walk', black=False):

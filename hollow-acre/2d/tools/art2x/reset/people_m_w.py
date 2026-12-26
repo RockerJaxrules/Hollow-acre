@@ -126,21 +126,20 @@ HOLLIS_LEG = [R(t) for t in ("""
 57 26 oZYYYYXoooo
 58 26 oZYYYYYXXXXo
 59 26 oZYYYYYYXXXo
-60 26 oZYYYYXXXooo
-61 27 oooooooo
+60 27 oYYYYXXXooo
+61 28 ooooooo
 """, """
 50 20 oNMMMMHHHo
 51 21 oNMMMMHHHo
 52 22 oNMMMMHHHo
-53 23 oNMMMMHHHo
-54 23 oNMMMMHHHo
+53-54 23 oNMMMMHHHo
 55 24 oNMMMMHHo
 56 24 oHHHHHHGo
 57 24 oZYYYYXXo
 58 24 oZYYYYXXXoo
-59 24 oZYYYYYXXXXo
-60 24 oZZYYYYYXXXo
-61 24 oooooooooooo
+59 24 oZYYYYYXXXo
+60 24 oZZYYYYXXXo
+61 24 ooooooooooo
 """, """
 50-52 20 oNMMMMHHHo
 53-54 21 oNMMMMHHo
@@ -148,9 +147,9 @@ HOLLIS_LEG = [R(t) for t in ("""
 56 21 oHHHHHHGo
 57 21 oZYYYYXXo
 58 21 oZYYYYXXXoo
-59 21 oZYYYYYXXXXo
-60 21 oZZYYYYYXXXo
-61 21 oooooooooooo
+59 21 oZYYYYYXXXo
+60 21 oZZYYYYXXXo
+61 21 ooooooooooo
 """, """
 50-51 20 oNMMMMHHHo
 52 20 oNMMMMHHo
@@ -159,9 +158,9 @@ HOLLIS_LEG = [R(t) for t in ("""
 56 18 oHHHHHHGo
 57 18 oZYYYYXXo
 58 18 oZYYYYXXXoo
-59 18 oZYYYYYXXXXo
-60 18 oZZYYYYYXXXo
-61 18 oooooooooooo
+59 18 oZYYYYYXXXo
+60 18 oZZYYYYXXXo
+61 18 ooooooooooo
 """, """
 50-52 20 oNMMMMHHHo
 53 19 oNMMMMHHHo
@@ -172,29 +171,29 @@ HOLLIS_LEG = [R(t) for t in ("""
 58 15 oZYYYYYXXo
 59 15 oZYYYYYYXXo
 60 16 ooooYYYXXXo
-61 20 ooooooo
+61 20 oooooo
 """, """
 50 20 oNMMMMHHHo
-51-52 20 oNMMMMHHHHo
-53 19 oNMMMMHHHo
-54 17 oGMMMHHHo
-55 15 ooHHHHHGo
-56 14 oZYYYYXXo
-57 14 oZYYYYXXXo
-58 14 oZYYYYYXXXo
-59 15 ooZYYYYXXXo
-60 17 ooooooooo
+51-52 21 oNMMMMHHHo
+53 20 oNMMMMHHHo
+54 18 ooHMMHHHo
+55 17 oHHHHHHGo
+56 16 oZYYYYXXo
+57 16 oZYYYYXXXo
+58 16 oZYYYYYXXXo
+59 17 ooZYYYYXXXo
+60 19 ooooooooo
 """, """
-50 20 oNMMMMHHHHo
-51 20 oNMMMMHHHHo
-52 19 oNMMMMHHHo
-53 18 oNMMMHHHo
-54 16 ooHHHHHGo
-55 15 oZYYYYXXo
-56 15 oZYYYYXXXoo
-57 15 oZYYYYYXXXXo
-58 15 oZZYYYYYXXXo
-59 16 ooooooooooo
+50 21 oNMMMMHHHo
+51 23 oNMMMMHHHo
+52 24 oNMMMMHHHo
+53 24 oNMMMMHHo
+54 22 ooHHHHHGoo
+55 20 oZYYYYXXoo
+56 19 oZYYYYXXXo
+57 19 oZYYYYYXXXo
+58 20 ooZYYYYXXXo
+59 22 ooooooooo
 """, """
 50 20 oNMMMMHHHHo
 51 22 oNMMMMHHHo
@@ -205,7 +204,7 @@ HOLLIS_LEG = [R(t) for t in ("""
 56 26 oZYYYYXoooo
 57 26 oZYYYYYXXXXo
 58 26 oZYYYYYYXXXo
-59 26 oZYYYYXXXooo
+59 26 oZYYYYXXXoo
 60 27 oooooooo
 """)]
 
@@ -264,27 +263,28 @@ SILAS_LEG = [R(t) for t in ("""
 60 14 oooxYXXvo
 61 17 oooooo
 """, """
-49-50 20 oNMHo
-51-52 21 oNMHo
-53 20 oNMHo
-54 18 ooNMHo
-55 16 ooHHooo
-56 14 ooYXXo
-57 13 oxYYXXo
-58 13 oyxYYXXo
-59 14 ooyxYXXo
-60 16 oooooo
+49 20 oNMHo
+50 21 oNMHo
+51-52 22 oNMHo
+53 21 oNMHo
+54 20 oNHHo
+55 17 oooHHGo
+56 16 oZYXXoo
+57 15 oxYYXXo
+58 15 oyxYYXXo
+59 16 ooyxYXXo
+60 18 oooooo
 """, """
-49-50 21 oNMHo
-51 20 oNMHo
-52 19 oNMHo
-53 18 oNMHo
-54 17 oNHHo
-55 16 oHHGo
-56 15 oZYXXo
-57 15 oxYXXXoo
-58 14 oyxxYXXXvo
-59 15 ooooooooo
+49 21 oNMHo
+50 22 oNMHo
+51 23 oNMHo
+52-53 24 oNMHo
+54 22 ooHHGo
+55 20 ooZYXXo
+56 19 oxYXXXo
+57 18 oyxYYXXoo
+58 19 ooyxYXXXo
+59 21 ooooooo
 """, """
 49-50 20 oNMHo
 51 21 oNMHo
@@ -965,7 +965,7 @@ def check():
                     xs = [x + j for j, c in enumerate(rows[SOLE - y]) if c != '.']
                     at.append((min(xs) + g * GROUND * i, max(xs) + g * GROUND * i))
                 heel, toe = (0, 1) if f == 'E' else (1, 0)
-                if len({a[heel] for a in at[:4]}) > 1 or len({a[toe] for a in at[1:5]}) > 1:
+                if len({a[heel] for a in at[1:4]}) > 1 or abs(at[0][heel] - at[1][heel]) > 1 or len({a[toe] for a in at[1:5]}) > 1:      # (the heel lands on its edge)
                     bad.append('%s %s: the planted foot slides %s' % (who, f, at))
         print('%-7s %d frames a second, %.2f m/s, %s' % (who, FPS[who], FPS[who] * GROUND / 32, ', '.join(
             '%s %d-%d px a frame change' % (f, min(v), max(v)) for f in 'SENW' for v in [[int((walk(who, f, k % 8 + 1) != walk(who, f, k)).sum()) for k in range(1, 9)]])))
