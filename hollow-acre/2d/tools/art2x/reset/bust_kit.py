@@ -25,6 +25,18 @@ def spl(pts,closed=True,n=14):
 def mask(pts,closed=True):
     im=Image.new('L',(W*SS,H*SS),0); ImageDraw.Draw(im).polygon([((x+.5)*SS,(y+.5)*SS) for x,y in spl(pts,closed)],fill=255)
     a=np.asarray(im.resize((W,H),Image.BOX)); return a>=128
+def limb(a,b,ra,rb):
+    """a round-ended piece from a to b, ra thick (half) at a, rb at b: a finger"""
+    im=Image.new('L',(W*SS,H*SS),0); d=ImageDraw.Draw(im)
+    for t in np.linspace(0,1,60):
+        x,y,r=a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,ra+(rb-ra)*t; d.ellipse([(x+.5-r)*SS,(y+.5-r)*SS,(x+.5+r)*SS,(y+.5+r)*SS],fill=255)
+    return np.asarray(im.resize((W,H),Image.BOX))>=128
+def moon(a,k=.75,lift=()):
+    """a bust at night: k of the game's own moon grade; lift: (colour, how much) for lit cloth that must survive the dark"""
+    import bust as B
+    f=a.astype(float); o=f+(B.night(a).astype(float)-f)*k
+    for c,q in lift: o[np.all(a[...,:3]==hexc(c)[:3],axis=-1),:3]+=q
+    o[...,3]=a[...,3]; return np.clip(np.rint(o),0,255).astype(np.uint8)
 def mir(pts,ax=128): return [(ax-p[0],)+tuple(p[1:]) for p in pts][::-1]
 def both(left,ax=128): return left+mir(left,ax)   # left: from the top of the axis down the left side to the axis' bottom
 def sh(m,dx,dy):
