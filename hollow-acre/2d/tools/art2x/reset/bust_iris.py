@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""IRIS's bust (id iris, 38), on the brush box (bust_men.Fig), the women's head and body (bust_lady.py) and the arm sheet (bust_arms.py),
+after her walking figure: a dressmaker with pale blonde waves, blue eyes, a rose-pink jacket open over a purple dress with a low neckline, a
+yellow tape measure round her neck, a red corsage in one hand and the other on her hip. At a funeral the jacket is black and closed, a
+handkerchief in her hand.
+
+  python3 bust_iris.py one <out.png> [look] [day|mourning]
+  python3 bust_iris.py bare <out.png>        head, neck and arms, the trunk a plain form
+  python3 bust_iris.py install <folder>      the four sheets of six faces
+  python3 bust_iris.py judge <folder>        the critics' folder
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bust_arms as A  # noqa: E402
+import bust_lady as W  # noqa: E402
+from bust_kit import judge, moon  # noqa: E402
+from bust_lady import SL, SR, TORSO, Lady, eyes  # noqa: E402
+from bust_men import MOODS, oval, spline, tube  # noqa: E402
+
+RAMPS = {
+    'skin': ['#80403c', '#ba6c64', '#d99384', '#eeb8a2', '#f9d2bc', '#fee8d8', '#fff7ee'],
+    'hair': ['#5a4030', '#8a6a48', '#b8965e', '#d8ba7c', '#ebd49a', '#f7e8bc', '#fffae4'],
+    'rose': ['#5c1f38', '#8a3454', '#b44e72', '#d06c8e', '#e592ac', '#f4bccb'],
+    'plum': ['#22163c', '#35245c', '#4c357c', '#644a98', '#8168b2', '#a690cc'],
+    'black': ['#0b0a10', '#14131b', '#1f1e29', '#2b2a37', '#3b3a4a', '#515062'],
+    'slate': ['#17161f', '#262533', '#383747', '#4c4b5e', '#646378', '#83829a'],
+    'tape': ['#6a4a12', '#a87c20', '#dcae36', '#f4d45e', '#fdf0a4'],
+    'red': ['#5a0f1c', '#8e1c2a', '#c0303a', '#e0544e', '#f48c78'],
+    'leaf': ['#1c3020', '#2f5a38', '#4c8050', '#7eac6c'],
+    'linen': ['#8a8a9e', '#b0b0c4', '#d2d2de', '#eceaea', '#fbf8f2', '#ffffff'],
+    'gold': ['#6e451c', '#b07c2a', '#e2b448', '#f8e08a'],
+    'gray': ['#34323e', '#4c4a5a', '#5c5a6c', '#6e6c80', '#82809a', '#9a98b0'],
+}
+MID = {'skin': 4.1, 'hair': 3.5, 'rose': 2.8, 'plum': 2.5, 'black': 2.4, 'slate': 2.5, 'tape': 2.5, 'red': 2.3, 'leaf': 2.0, 'linen': 3.4, 'gold': 2.0, 'gray': 2.8}
+GAIN = {'skin': 3.3, 'hair': 4.4, 'rose': 3.8, 'plum': 3.8, 'black': 3.8, 'slate': 3.6, 'tape': 2.8, 'red': 3.2, 'leaf': 2.6, 'linen': 3.0, 'gold': 3.0, 'gray': 3.4}
+INNER = {'skin': '#80403c', 'hair': '#6e5034', 'rose': '#5c1f38', 'plum': '#22163c', 'black': '#08070b', 'slate': '#100f16', 'linen': '#8a8a9e', 'tape': '#6a4a12', 'red': '#5a0f1c'}
+LEAN = -4.5                                                                    # the head leans over the corsage
+TRUNK = [(x + 2.4 * np.clip((y - 158) / 14, 0, 1), y - 1.5 * np.clip((y - 158) / 14, 0, 1) * (y < 200)) if x > 70 and y > 158 else (x, y) for x, y in TORSO]
+DRESS = [(42, 95), (42, 95), (47, 94), (47, 94), (49, 104), (52.8, 112), (58.4, 116.8), (64.4, 121), (70.2, 116.6), (75.4, 111.6), (78.8, 103), (80.6, 91.6), (80.6, 91.6), (86, 92.6), (86, 92.6), (92, 118),
+         (90, 156), (90, 156), (64, 160), (40, 157), (40, 157), (38, 120)]
+SKIRT = [(43.4, 153), (43.4, 153), (64, 156.6), (86, 151), (86, 151), (92, 164), (98, 178), (101.6, 192), (103, 208), (103, 208), (28, 208), (28, 208), (30, 192), (34, 178), (39, 165)]
+FRONT_L = [(48, 92.6), (40, 95.8), (31, 99.4), (25.8, 105), (31, 116), (36.6, 125), (39.4, 135), (41, 145), (42, 152), (38.6, 163), (34, 174), (31.6, 184), (31.6, 184), (40, 187.6), (48, 186), (48, 186), (51.6, 172),
+           (54, 156), (54.6, 142), (52, 128), (47.6, 112), (46.4, 101)]
+FRONT_R = [(80, 90.6), (88, 93.2), (96, 95.6), (101.2, 102), (95.4, 114), (91.4, 124), (89.6, 134), (88, 145), (87, 153), (91, 163), (96.6, 173), (100, 182), (100, 182), (91, 185), (82, 183.6), (82, 183.6), (77.6, 170),
+           (75.6, 156), (75.4, 142), (78, 128), (82.6, 112), (82.4, 100)]
+
+
+def clothes(f, wear):
+    day = wear == 'day'
+    body = [spline(TRUNK)]
+    m, d = ('rose', 'plum') if day else ('black', 'slate')
+    dress = DRESS if day else [(46, 92), (52, 90), (58, 93), (65, 94), (72, 92), (77, 88), (84, 90), (92, 118), (90, 156), (90, 156), (64, 160), (40, 157), (40, 157), (38, 120)]
+    f.form('vest', spline(dress), d, k=0.5, clip=['torso'], body=body, cast=((0, 1, 0.9), (0, 2, 0.4)), cast_on='torso')
+    f.form('skirt', spline(SKIRT), d, k=0.5, lower=0.2, body=body, cast=())
+    f.glow('vest', (57, 124), 14, 12, 0.9, rot=-14)
+    f.fold('vest', [(50, 135), (58, 139), (66, 137.4), (74, 139), (82, 134)], w=7, d=1.2, lip=0.3, ends=(0.1, 0.1))
+    f.fold('vest', [(57, 126), (58.6, 140), (59.4, 156)], w=2.4, d=0.8, lip=0.5, ends=(0.2, 0.1))
+    f.fold('vest', [(73, 126), (71.6, 140), (70.4, 156)], w=2.4, d=0.8, lip=0.4, side=-1, ends=(0.2, 0.1))
+    for q, s in (([(55, 158), (51, 176), (47, 206)], 1), ([(62, 159), (61, 180), (59, 206)], 1), ([(70, 158), (73, 180), (76, 206)], -1), ([(78, 157), (84, 176), (90, 206)], -1)):
+        f.fold('skirt', q, w=6, d=1.7, lip=1.0, side=s, ends=(0.03, 0.05))
+    f.form('sash', tube([(43, 154), (54, 156.6), (65, 157.4), (76, 156), (87, 151.6)], (2.5, 2.6, 2.6, 2.6, 2.5), cap=False), d, k=0.8, lower=1.0, clip=['vest', 'skirt'], cast=((0, 1, 1.2), (0, 2, 0.5)), cast_on='skirt')
+    for n, q, low, s in (('fR', FRONT_R, 0.3, -1), ('fL', FRONT_L, 0.0, 1)):
+        if not day:                                                         # buttoned to the waist
+            q = q[:-6] + ([(66, 156), (66.6, 142), (66.6, 128), (66, 112), (60, 101), (52, 95)] if n == 'fL' else [(64, 156), (64, 142), (64, 128), (66, 112), (71.6, 100), (78, 93)])
+        f.form(n, spline(q), m, k=0.6, lower=low, body=body, cast=((s, 1, 1.4), (s * 2, 2, 0.7)), cast_on=['vest', 'torso', 'skirt', 'sash', 'fR'])
+    f.glow('fL', (41, 116), 12, 16, 0.7)
+    f.plane('fR', [(86, 100), (102, 100), (94, 124), (90, 150), (100, 184), (90, 186), (84, 160), (87, 130)], -0.8, 2.4)
+    for on, q, s, k in (('fL', [(53, 131), (47, 134), (39, 136)], 1, 1.4), ('fL', [(53, 151), (47, 152), (41, 155)], 1, 1.6), ('fL', [(48, 160), (43, 170), (39, 184)], 1, 1.3),
+                        ('fR', [(77, 130), (84, 133), (91, 134)], -1, 1.4), ('fR', [(76, 151), (82, 151.6), (88, 154)], -1, 1.6), ('fR', [(82, 160), (87, 170), (92, 183)], -1, 1.3)):
+        f.fold(on, q, w=5, d=k, lip=0.7, side=s, ends=(0.1, 0.4))
+    if day:                                                                 # a shawl collar that rolls down the open edge
+        cl = [(49.6, 89), (44, 92.6), (39, 100), (38.6, 110), (43, 122), (49, 134), (54.6, 143), (54.6, 143), (52.4, 128), (47.8, 112), (46.6, 101), (50, 94)]
+        cr = [(78.8, 87), (85, 91), (90, 98), (90.6, 108), (86.6, 120), (81, 132), (75.4, 143), (75.4, 143), (78, 128), (82.4, 112), (82.2, 100), (79, 93)]
+    else:
+        cl = [(50, 89), (44.4, 93), (42, 101), (47, 107), (57, 113), (66, 119), (66, 119), (64.6, 111), (58, 101), (52, 95)]
+        cr = [(78.8, 87), (85, 91), (87, 99), (82, 105.6), (74, 112), (66.4, 119), (66.4, 119), (67, 111), (72.6, 100), (78, 93)]
+    for n, q, low in (('colR', cr, 0.35), ('colL', cl, -0.35)):
+        f.form(n, spline(q), m, k=0.8, lower=low, cast=((1, 1, 1.3), (0, 2, 0.8)), cast_on=['fL', 'fR', 'torso', 'vest'])
+    if not day:
+        for i, y in enumerate((126, 140)):
+            f.form('b%d' % i, oval((62.6, y), 1.9, 1.9), 'gray', k=0.9, cast=((0, 1, 1.2),), cast_on=['fL', 'fR'])
+
+
+TAPE = ([(50.6, 87), (45.4, 97), (43.4, 112), (45, 130), (46.4, 146), (45, 164)], [(79, 85), (85.6, 95), (87.6, 110), (85.4, 126), (83.4, 142), (84.6, 154)])
+
+
+def tape(f):
+    on = ['fL', 'fR', 'colL', 'colR', 'torso', 'vest', 'skirt']
+    for n, q, low in (('tR', TAPE[1], 0.4), ('tL', TAPE[0], 0.0)):
+        f.form(n, tube(q, (2.3,) * 6, cap=False), 'tape', k=0.5, lower=low, cast=((1, 1, 1.4), (1, 2, 0.6)), cast_on=on)
+        P = np.array(q)
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+        for k in np.arange(8, s[-1] - 2, 5.0):
+            x, y = np.interp(k, s, P[:, 0]), np.interp(k, s, P[:, 1])
+            f.ink([(x - 1.6, y), (x + 0.2, y)], RAMPS['tape'][0], on=n)
+    x, y = TAPE[0][-1]
+    f.form('tEnd', spline([p for q in ((x - 2.6, y - 1.6), (x + 2.6, y - 1), (x + 2.2, y + 2.4), (x - 3, y + 1.8)) for p in (q, q)]), 'gold', k=0.6, cast=((1, 1, 1.0),), cast_on=on)
+
+
+def corsage(f):
+    """red silk on a pin: a rose of six petals, two leaves, a ribbon"""
+    on = ['vest', 'fL', 'fR', 'colL', 'colR', 'handL', 'tL', 'sash', 'skirt'] + ['handL.f%d' % i for i in range(4)]
+    P = lambda x, y: (x + 72, y + 127)
+    for i, q in enumerate(([(-4, 4), (-9, 8), (-13, 14), (-9.4, 13.6), (-8.4, 16.4), (-2, 8)], [(4, 5), (9, 8), (12, 14), (8.4, 13.4), (7, 16), (1, 8)])):
+        f.form('rib%d' % i, spline([P(*p) for p in q]), 'red', k=0.6, lower=0.5, cast=((1, 1, 1.0),), cast_on=on)
+    for i, q in enumerate(([(-5, 2), (-12, 0), (-16, 4), (-11, 7), (-5, 6)], [(5, -2), (12, -5.4), (17, -3), (13, 2), (6, 4)])):
+        f.form('leaf%d' % i, spline([P(*p) for p in q]), 'leaf', k=0.7, cast=((1, 1, 1.0),), cast_on=on)
+    names = []
+    for i, (a, r) in enumerate(((200, 5.4), (140, 5.4), (80, 5.4), (20, 5.4), (320, 5.4), (260, 5.4))):
+        x, y = P(r * np.cos(np.radians(a)), r * 0.86 * np.sin(np.radians(a)))
+        names.append('pet%d' % i)
+        f.form(names[-1], oval((x, y), 4.6, 4.2), 'red', k=0.8, lower=0.2, cast=((1, 1, 1.0),), cast_on=on + names[:-1] + ['leaf0', 'leaf1'])
+    f.form('bud', oval(P(-0.4, -0.6), 4.2, 3.8), 'red', k=0.9, lower=-0.5, cast=((1, 1, 1.4), (0, 1, 0.8)), cast_on=names)
+    f.ink([P(-2.6, 0.4), P(-1, 1.6), P(1.4, 0.8), P(1.8, -1.4), P(0, -2)], RAMPS['red'][1], on='bud')
+
+
+def kerchief(f):
+    on = ['vest', 'fL', 'fR', 'handL', 'b0', 'b1', 'sleeveL', 'sleeveR'] + ['handL.f%d' % i for i in range(4)]
+    f.form('cloth', spline([(62, 128), (67, 121.6), (72, 125), (78, 119.6), (82, 127), (88, 131), (84.6, 139), (87, 150), (81, 157), (77, 149), (71, 141), (64, 138)]), 'linen', k=0.6, cast=((1, 1, 1.3), (1, 2, 0.6)), cast_on=on)
+    for q in ([(69, 137), (72, 130), (72, 125)], [(74, 139), (80, 132), (86, 131)], [(76, 142), (81, 146), (82, 155)]):
+        f.fold('cloth', q, w=4, d=1.6, lip=0.8, ends=(0.05, 0.4))
+
+
+def arms(f, wear):
+    on = ['torso', 'vest', 'skirt', 'sash', 'fL', 'fR', 'colL', 'colR', 'tL', 'tR']
+    if wear == 'bare':
+        A.arm(f, 'hip', 'R', SR, lower=0.3)
+        A.arm(f, 'hold', 'L', SL)
+        A.hand(f, 'hip', 'R', SR, on=on, lower=0.25)
+        A.hand(f, 'hold', 'L', SL, on=on)
+        A.thumb(f, 'L', SL, on=on + ['handL'])
+        return
+    m, r = ('rose', 'hip') if wear == 'day' else ('black', 'hug')
+    A.sleeve(f, r, 'R', SR, m, d=1.7, on=on, lower=0.3)
+    f.melt([(84, 86), (108, 86), (108, 99), (96, 102), (84, 99)])
+    A.hand(f, r, 'R', SR, on=on, lower=0.25, joined=False)
+    A.sleeve(f, 'hold', 'L', SL, m, d=1.7, on=on + ['sleeveR', 'handR'])
+    f.melt([(18, 90), (46, 90), (46, 101), (36, 104), (18, 102)])
+    A.hand(f, 'hold', 'L', SL, on=on, joined=False)
+    (corsage if wear == 'day' else kerchief)(f)
+    A.thumb(f, 'L', SL, on=['handL', 'cloth', 'pet0', 'pet1', 'rib0', 'leaf0'])
+    for s, at, pose in (('R', SR, r), ('L', SL, 'hold')):
+        x, y = A.turn([A.WRIST[pose]], s, at)[0]
+        e = A.turn([[q for q in A.ARMS[pose] if len(q) > 2][0][:2]], s, at)[0]
+        n = np.hypot(x - e[0], y - e[1])
+        u, v = (x - e[0]) / n, (y - e[1]) / n
+        f.form('cuff' + s, tube([(x - 7 * u, y - 7 * v), (x - 0.4 * u, y - 0.4 * v)], (6.2, 5.8), cap=False), m, k=0.7, lower=0.1 if s == 'L' else 0.35, cast=((round(u), round(v), 1.2),), cast_on=['hand' + s])
+
+
+# ---- the hair: soft waves from a side parting to the shoulder, the near side turned out in front of it, the far side behind
+def hair_back(f):
+    f.form('hBack', spline([(68, 18), (52, 20), (39, 32), (35, 52), (37, 74), (33, 90), (46, 98), (64, 98), (84, 97), (95, 84), (95, 60), (96, 48), (92, 31), (82, 20)]), 'hair', k=0.3, lower=2.4)
+
+
+def hair(f):
+    W.hairline(f, strands=())
+    on = ['face', 'hLine', 'torso', 'vest', 'fL', 'fR', 'colL', 'colR', 'tL', 'tR', 'sleeveL', 'sleeveR']
+    low = lambda *a: dict(cast=((1, 1, 1.0), (2, 2, 0.7)), cast_on=on + list(a))
+    keep = f.keep
+    f.lock('hR1', [(67, 19.4), (83, 21.6), (93.4, 33), (97, 48), (94, 63), (94.6, 77), (99.4, 88), (106.6, 91)], (4, 6, 7, 6.8, 6.4, 6.6, 5, 0), 'hair', light=(0.24, 0.1, 1.0), lower=0.4, root=0.6, tip=0.2, **low())
+    f.lock('hR2', [(70, 22), (79, 26), (85.6, 37), (88, 51), (85.6, 65), (87.6, 79), (85, 93)], (2.4, 4.6, 5.4, 4.6, 4, 4.4, 2.6), 'hair', light=(0.3, 0.1, 0.9), lower=0.8, root=0.6, tip=0.2, **low('hR1'))
+    f.keep = None
+    f.lock('hL3', [(38, 62), (41, 78), (39, 92), (28, 104)], (3, 5.6, 5.4, 0), 'hair', light=(0.4, 0.18, 1.1), lower=0.3, root=0.6, tip=0.2, **low())
+    f.lock('hL1', [(71, 19.4), (54, 21.6), (41, 32), (36, 48), (38.4, 64), (36, 78), (28.6, 91), (18, 95.6)], (4, 6, 7, 7, 6.6, 7, 5.8, 0), 'hair', light=(0.2, 0.1, 1.5), root=0.6, tip=0.2, **low('hL3'))
+    f.lock('hL2', [(74, 22), (62, 25), (50.6, 34), (45, 47), (45.4, 61), (47.6, 74), (44.6, 88), (46.6, 99)], (2.4, 6, 7, 5.6, 4.4, 4.6, 4, 0), 'hair', light=(0.26, 0.1, 1.6), lower=0.15, root=0.6, tip=0.2, **low('hL1', 'hL3'))
+    f.keep = keep
+
+
+NEAR = {
+    'neutral': ['.....ttttt...', '...tsssssst..', 'L...LLLLLLL..', 'LL.LLLLLLLLL.', '.LLLwddddwLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
+    'warm': ['.....ttttt...', '...tsssssst..', 'L...LLLLLLL..', 'LL.LLLLLLLLL.', '.LLLwddddwLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..wdeffffeww.', '...lldggdll..', '.....mmmm....', '....sssss....'],
+    'laughing': ['.............', '.............', '....tttttt...', 'L...LLLLLL...', 'LLLLLLLLLLL..', '.LLL.....LLL.', '..L........L.', '.............', '.............', '.............', '.............'],
+    'worried': ['.......tttt..', '.....tssst...', '......LLLLLL.', 'L..LLLLLLLLL.', 'LLLLwddddLLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '...lllmmmll..'],
+    'afraid': ['....tttttt...', '...LLLLLLLL..', 'L.LLLLLLLLLL.', '.LWWdddddWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
+    'cold': ['.............', '..tttttttttt.', '.SSSSSSSSSSS.', 'L.LLLLLLLLLL.', 'LLLLwddddwLLL', '..WdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
+}
+FACE = dict(
+    iris=('#1c2f60', '#3868ae', '#78b0e2', '#d2ecfc'), brow=('#94703e', '#bb965c'), eye=dict(S='#d59aa0', s='#c08092', t='#e4b2ac', m='#b8707a'), blush=('#f6bfae', '#f2a9a0'), cheek=67,
+    mouth=dict(o='#84263e', r='#bd4660', p='#de7a8a', h='#fbc8cc'),
+    nose=[(63, 64, '5'), (63, 65, '6'), (63, 66, '5'), (65, 66, '3'), (65, 67, '2'), (62, 68, '2'), (63, 69, '1'), (64, 69, '2'), (65, 69, '1'), (66, 68, '2')],
+    lines=[(55, 71, '3'), (54, 72, '3'), (53, 74, '3'), (73, 71, '3'), (74, 72, '3'), (75, 74, '3')],
+    EYES={k: eyes(v) for k, v in NEAR.items()},
+    BROWS={'neutral': (43, ['.....bbbb...', '...bbbbbbbb.', '.bbbb....cc.', '.b..........']), 'warm': (42, ['.....bbbb...', '...bbbbbbbb.', '.bbbb....cc.', '.b..........']), 'laughing': (42, ['.....bbbb...', '...bbbbbbbb.', '.bbbb....cc.']),
+           'worried': (41, ['.........bb.', '......bbbbbb', '...bbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbb.', '...bbbbb....', '.bbbb.......', '.b..........'], 1), 'cold': (44, ['..bb........', '.bbbbbbb....', '.....bbbbbbb', '........bbb.'])},
+    MOUTH={'neutral': (58, 72, ['....rr.rr....', '..rrrrrrrrr.o', 'ooooooooooooo', '..ppphhpppp..', '...ppppppp...', '....ppppp....', '.....sss.....']),
+           'warm': (57, 71, ['o.............o', 'oo..rrr.rrr..oo', '.oorrrrrrrrroo.', '..orZZZZZZZro..', '...pppphhppp...', '....ppppppp....', '......sss......']),
+           'laughing': (56, 71, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rppppppprr...', '......pphpp......', '.......sss.......']),
+           'worried': (58, 73, ['....rr.rr....', '..rrrrrrrrr..', '.oooooooooo..', 'oo.pphhppp.o.', '....ppppp....', '.....sss.....']),
+           'afraid': (59, 72, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']),
+           'cold': (58, 73, ['....rr.rr....', '..rrrrrrrrr..', '.ooooooooooo.', '....pphpp....', '....ppppp....', '.....sss.....'])})
+LINE_ = '\u201cStand straight. I only need the shoulders.\u201d'      # a plain line for the critics' talk box
+
+
+def build(look='neutral', wear='day'):
+    f = Lady(RAMPS, MID, INNER, GAIN)
+    bare = wear == 'bare'
+    f.at, f.lean = (0, 0), LEAN
+    if not bare:
+        hair_back(f)
+    f.at, f.lean = (0, -2), 0
+    W.torso(f, TRUNK, neckline=not bare)
+    if bare:
+        f.dye('torso', [(20, 98), (44, 98), (64, 101), (84, 97), (110, 94), (110, 210), (20, 210)], 'gray')
+    else:
+        clothes(f, wear)
+        if wear == 'day':
+            tape(f)
+    arms(f, wear)
+    f.at, f.lean = (0, 0), LEAN
+    W.head(f, on=['torso', 'vest', 'colL', 'colR'])
+    W.features(f, look, FACE)
+    if not bare:
+        f.behind(['torso', 'vest', 'fL', 'fR', 'colL', 'colR', 'tL', 'tR', 'sleeveL', 'sleeveR'], neck=((40, 60), (90, 60), (90, 86), (76, 90), (52, 90), (40, 86)))
+        hair(f)
+        f.keep = None
+    return f
+
+
+def bust(look='neutral', wear='day'):
+    return build(look, wear).render()
+
+
+def faces(wear='day'):
+    return np.concatenate([bust(m, wear) for m in MOODS], axis=1)
+
+
+def night(a):
+    return moon(a, .75, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))])
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if len(a) > 1 and a[0] in ('one', 'bare'):
+        Image.fromarray(bust(*a[2:4]) if a[0] == 'one' else bust('neutral', 'bare')).save(a[1])
+    elif len(a) > 1 and a[0] == 'install':
+        for wear, n in (('day', 'iris'), ('mourning', 'iris_mourning')):
+            s = faces(wear)
+            Image.fromarray(s).save(os.path.join(a[1], n + '.png'), optimize=True)
+            Image.fromarray(night(s)).save(os.path.join(a[1], n + '_night.png'), optimize=True)
+    elif len(a) > 1 and a[0] == 'judge':
+        b = bust()
+        judge(a[1], b, night(b), faces(), 'iris', 'Iris', LINE_, head=(28, 6, 104, 92))
+    else:
+        print(__doc__)

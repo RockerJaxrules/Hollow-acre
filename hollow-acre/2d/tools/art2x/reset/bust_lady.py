@@ -5,6 +5,7 @@ brows, eyes, nose, mouth, freckles, colours and hair (bust_caitlyn.py, bust_june
 
   Lady(ramps, mid, inner, gain)   the box, with .keep (a place later forms leave free) and .ends (a lock's dyed end)
   head(f, on)                     the bare head with its soft lights
+  f.mass, f.wedge                 hair as big masses with dark wedges and one broken light (not ropes with a line round each)
   hairline(f, mat, strands)       the round hairline 32 px down and short strands falling in front of the brow
   torso(f)                        neck, shoulders and trunk of skin, the chin's shadow, the collarbones, a soft neckline
   features(f, look, W)            eyes, brows, nose, mouth, cheeks, freckles from the dict W (see FEAT)
@@ -18,7 +19,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 from bust_kit import C, both, hexc  # noqa: E402
-from bust_men import Fig, along, curve, spline  # noqa: E402
+from bust_men import Fig, along, curve, spline, tube  # noqa: E402
 
 HEAD = both([(64, 28), (52, 31), (46, 42), (44, 54), (45, 64), (48, 71), (54, 78), (60, 82), (64, 82.4)])
 SL, SR = (31.2, 105.4), (97.0, 103.0)                      # the shoulder joints: the one over the hip she stands on hangs lower
@@ -62,6 +63,15 @@ class Lady(Fig):
         for i, m in enumerate(mats):
             q = self.where(name) & (tt > t0 + i * step)
             self.mat[q] = self.mats.index(m)
+
+    # ---- hair: one mass a side with its own typed outline, no line inside it but where a lock really lies over another;
+    #      dark wedges run up from the tips and down from the parting, one broken light goes across
+    def mass(self, name, outline, lower=0.0, on=(), mat='hair', k=0.45):
+        return self.form(name, spline(outline), mat, k=k, group='hair', lower=lower, cast=((1, 1, 1.0), (2, 2, 0.6)), cast_on=list(on))
+
+    def wedge(self, on, pts, w, d=1.6, soft=0.2):
+        """a dark wedge (d < 0: a light one) along pts, w its half widths: it opens at one end and runs out at the other"""
+        self.val -= np.where(self.where(on), d * self.cover([tube(self._o(pts), w)], soft), 0)
 
     def behind(self, names, neck=((40, 60), (88, 60), (88, 90), (78, 92), (52, 92), (40, 90))):
         """from here on the hair falls behind these forms (not behind the neck)"""
