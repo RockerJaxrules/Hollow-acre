@@ -184,7 +184,7 @@ def build(features=True, wear='top', face='neutral'):
         i = sc.ids(nm)[0]
         sc.owner[y, x], sc.mat[y, x], sc.step[y, x] = i, sc.mats.index('skin'), 3
     if features:
-        flat(sc, P, face)
+        flat(sc, P, face, strands=wear != 'mourning')      # on black cloth the loose strands read as scratches
     return sc
 
 
@@ -582,10 +582,10 @@ def inner_strip(a, w):
     return edge + inner[::-1]
 
 
-def flat(sc, P, face='neutral'):
+def flat(sc, P, face='neutral', strands=True):
     """THE HAND PASS (the name is the first stage's): her glasses, her eyes, brows, nose and mouth typed; the faint line
     her glasses throw on her cheeks; a few loose strands"""
-    for q in STRANDS:
+    for q in STRANDS if strands else ():
         m = Image.new('1', (CW, CH), 0)
         ImageDraw.Draw(m).line(q, fill=1, width=1)
         m = np.array(m, dtype=bool)
