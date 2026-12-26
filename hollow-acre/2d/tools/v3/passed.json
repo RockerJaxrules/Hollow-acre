@@ -1,0 +1,13 @@
+{"_": "What has passed and on whose word: [picture under spr/v3 (sh/... for spr/sh), what it is, how much of it, who said so]. The register (tools/v3/oldart.js) prints it. A picture that has passed whole has no line in spr/v3/standin.json; add it here in the commit that takes the line out.",
+ "passed": [
+  ["people/ezra*", "Ezra, walking figure", "all of it", "two blind critics, then the coordinator's look at the finished sheet"],
+  ["people/lyle*", "Dr Ashby, walking figure", "all of it", "two blind critics, then the coordinator's look at the finished sheet"],
+  ["people/pip*", "Everett, walking figure", "all of it", "two blind critics, then the coordinator's look at the finished sheet"],
+  ["people/hale*", "Hale, walking figure", "standing, walking and idle (rows 0 to 7); not his seat and the poses of his hand", "two blind critics, then the coordinator's look at the finished sheet"],
+  ["people/iris*", "Iris, walking figure", "all of it", "the critics, reported by the artist"],
+  ["sh/pl/*_axe_*", "Her axe", "all four directions", "two blind critics for each, reported by the artist (tools/art2x/reset/sheet.py)"],
+  ["sh/pl/*_hoe_*", "Her hoe", "facing us and both sides; not facing away", "the coordinator"],
+  ["sh/pl/*_can_*", "Her watering can", "both sides; not facing us or away", "reported by the artist"],
+  ["sh/pl/pl_*_f", "Her act pose: sowing, picking up, setting down", "both sides; not facing us or away", "reported by the artist"],
+  ["", "Her jeans", "all of it", "the coordinator"]
+ ]}
