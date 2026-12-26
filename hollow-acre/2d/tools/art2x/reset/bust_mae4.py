@@ -67,7 +67,7 @@ def T(pts):
     return [((x - X0) * Z, (y - Y0) * Z) for x, y in pts]
 
 
-def build(features=True, wear='top'):
+def build(features=True, wear='top', face='neutral'):
     P = S.Place(S.PIVOT, S.HEAD_AT, -8.0, S.HEAD_A)
     hs = S.HEAD_A * Z                   # one of the head's own px in the cell
 
@@ -184,7 +184,7 @@ def build(features=True, wear='top'):
         i = sc.ids(nm)[0]
         sc.owner[y, x], sc.mat[y, x], sc.step[y, x] = i, sc.mats.index('skin'), 3
     if features:
-        flat(sc, P)
+        flat(sc, P, face)
     return sc
 
 
@@ -261,6 +261,131 @@ FACE_HAND = """
 87 57 qqqqq
 84 82 qqq
 """
+# THE SIX FACES: neutral is FACE_HAND; each other mood takes away what it changes ('~') and types it again. Only brows,
+# eyes and mouth change: pose, hair and clothes stay
+_BROWS = "67-69 52 ~~~~~~~~~~~~~~~~\n64-66 75 ~~~~~~~~~~~~\n"
+_EYES = "74-81 52 ~~~~~~~~~~~~~~~~~~\n71-78 76 ~~~~~~~~~~~~\n"
+_MOUTH = "86-91 69 ~~~~~~~~~~~~~\n"
+FACES = {
+    'warm': _MOUTH + """
+88 70 p                    | a real smile: wider, both corners up, the lower lids pushed up by it
+87 69 p
+89 71 ppppp
+88 76 pppp
+87 80 p
+86 81 p
+88 71 fffff
+87 76 ffff
+90 72 xXXx
+89 76 xxx
+91 73 222
+80 56 ccccccccc
+81 58 ~~~~~~
+77 77 cccccc
+78 78 ~~~~
+""",
+    'laughing': _BROWS + _EYES + _MOUTH + """
+68 52 nnnnn                | brows up; her eyes shut in two arcs; her mouth open on her teeth
+67 56 nnnnnnnnnnn
+66 58 nnnnnnnnn
+65 75 nnnn
+64 77 nnnnnnnn
+63 79 nnnnn
+65 85 nN
+76 56 llllllll
+77 54 ll
+77 64 ll
+78 53 l
+78 66 l
+73 79 llllll
+74 77 ll
+74 85 l
+75 76 l
+75 86 l
+87 69 p
+87 80 p
+88 70 pWWWWWWWWp
+89 71 pppfffppp
+90 72 pffffp
+91 73 xxxx
+""",
+    'worried': _BROWS + _MOUTH + """
+69 52 nnnnnn               | her brows' inner ends up; a small mouth, its corners down
+68 57 nnnnnn
+67 61 nnnnn
+66 64 nnn
+64 75 nnnn
+65 78 nnnnn
+66 82 nnnnn
+89 72 pppp
+88 76 ppp
+90 71 p
+89 79 p
+88 72 fff
+87 76 ff
+90 73 xxx
+89 76 xx
+""",
+    'afraid': _BROWS + _EYES + _MOUTH + """
+68 52 nnnnnn               | brows high, their inner ends up; her eyes wide, white over each iris; her mouth a little open
+67 57 nnnnnn
+66 61 nnnnn
+65 64 nnn
+63 75 nnnn
+64 78 nnnnn
+65 82 nnnnn
+73 56 lllll
+74 53 llllllllllllll
+73 52 l
+75 53 lWWWjiiiiijWWc
+76 53 lWWWjWikkijWWq
+77 54 WWWjikkkijWW
+78 54 WWWjikkiejWw
+79 55 wWjjeejjWw
+80 57 wwwwwww
+81 58 cccccc
+70 80 lllll
+71 77 lllllllll
+70 86 l
+72 76 cWjiiijWWl
+73 76 WWjWkkijWW
+74 76 WWikkijWWw
+75 76 wWjikijWw
+76 77 wwjejww
+77 78 cccc
+88 73 pppp
+89 72 pppppp
+90 73 pxxp
+91 74 22
+""",
+    'cold': _BROWS + _EYES + _MOUTH + """
+69 52 nnnn                 | brows low and level, their inner ends down; her lids half down; her mouth a flat line
+68 55 nnnnnnn
+69 61 nnnnnn
+66 75 nnnnn
+65 79 nnnnnn
+65 85 n
+76 55 lllll
+77 53 llllllllllllll
+76 52 l
+78 54 lWWiikkiijWWq
+79 55 WwjikkijeWw
+80 57 cccccc
+73 80 lllll
+74 77 lllllllll
+75 76 WWikkijWw
+76 76 wWjikijw
+77 78 cccc
+89 71 ppppp
+88 76 pppp
+90 70 p
+89 80 p
+88 72 fff
+87 76 fff
+90 73 xxx
+""",
+}
+MOODS = ('neutral', 'warm', 'laughing', 'worried', 'afraid', 'cold')
 # Her hair's lights, every one typed: long, tapered, each along its own strand. Across her crown they make ONE broken
 # band, brightest at the upper left; on each side lock one light lies on the belly
 LIGHTS = """
@@ -436,7 +561,9 @@ def poke(sc, text, only=None, pal=None):
         x0 = int(x0)
         for y in range(y0, y1 + 1):
             for i, ch in enumerate(row):
-                if ch != '-' and (only is None or (sc.mat[y, x0 + i] >= 0 and fam[sc.mat[y, x0 + i]] == only)):
+                if ch == '~':
+                    sc.over_on[y, x0 + i] = False                    # take what was typed here away again
+                elif ch != '-' and (only is None or (sc.mat[y, x0 + i] >= 0 and fam[sc.mat[y, x0 + i]] == only)):
                     sc.over[y, x0 + i] = L.rgb((pal or LET)[ch])
                     sc.over_on[y, x0 + i] = True
 
@@ -455,7 +582,7 @@ def inner_strip(a, w):
     return edge + inner[::-1]
 
 
-def flat(sc, P):
+def flat(sc, P, face='neutral'):
     """THE HAND PASS (the name is the first stage's): her glasses, her eyes, brows, nose and mouth typed; the faint line
     her glasses throw on her cheeks; a few loose strands"""
     for q in STRANDS:
@@ -473,6 +600,8 @@ def flat(sc, P):
     gon = sc.over_on & ~before
     sc.shade(L.shift(gon, 0, 1) & ~gon, 1, on=['face'])
     poke(sc, FACE_HAND)
+    if face != 'neutral':
+        poke(sc, FACES[face])
 
 
 def sheet(out, refs=(), wear='top'):
@@ -501,9 +630,9 @@ def sheet(out, refs=(), wear='top'):
     print('wrote', out, names)
 
 
-def rgba(wear='top'):
+def rgba(wear='top', face='neutral'):
     """the bust as the game gets it: the ground clear"""
-    sc = build(wear=wear)
+    sc = build(wear=wear, face=face)
     a = np.array(sc.render().convert('RGBA'))
     a[(sc.owner < 0) & ~sc.over_on, 3] = 0
     return a
@@ -522,6 +651,14 @@ def moon(a):
     out[lit, :3] += (14.0, 15.0, 24.0)
     out[..., 3] = a[..., 3]
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
+def faces(wear='top'):
+    """the six faces side by side, as the game takes them: one sheet of six cells of 128 x 200, the ground clear"""
+    sh = np.zeros((CH, CW * len(MOODS), 4), np.uint8)
+    for i, m in enumerate(MOODS):
+        sh[:, i * CW:(i + 1) * CW] = rgba(wear, m)
+    return sh
 
 
 def judge(out, a=None, pid='mae', name=None, line=None, head=(26, 28, 110, 128)):
