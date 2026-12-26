@@ -14,6 +14,7 @@ sys.path.insert(0, HERE)
 import numpy as np
 from PIL import Image
 import core as C
+import clothes as CL
 import him as H
 import him_f as HM
 import him_clothes_f as HC
@@ -82,6 +83,15 @@ def check():
             if own - keyed or own - set(HC.PAL[i]):
                 print('FAULT', i, f, 'letters with no slot or colour', sorted((own - keyed) | (own - set(HC.PAL[i]))))
                 bad += 1
+    # his chest side on (him.py's test): one straight front line, no point; an outer over its own top, an open jacket by itself, a px wider
+    for i in HC.ITEMS:
+        for f in 'EW':
+            if slot(i) == 'bottom':
+                continue
+            ps = ([HC.OUTER_OVER[i]] if i == 'overalls' else []) + [i]
+            for m in H.chest_faults(i, [(q,) + H.part(items_of(q, f)[0]) for q in ps], f, (13, 14) if i == 'jacket' else (12, 13)):
+                print('FAULT chest', f, m)
+                bad += 1
     for look in LOOKS:
         for f in 'SENW':
             ch, who = chars(f, look)
@@ -111,10 +121,17 @@ def check():
                     bad += 1
                 if slot(i) == 'outer':
                     top = [q for q in look if slot(q) == 'top'][0]
-                    a, b = m & (ch != 'o'), (who == top) & (ch != 'o')
-                    g2 = abs(np.median(n[a]) - np.median(n[b])) if b.sum() > 3 else 1
-                    if g2 < 0.05:
-                        print('note  night', f, i, 'over the', top, '%.3f apart' % g2)
+                    # as clothes.py's outer_night: the outer's and the top's fill within 2 px of each other, 0.08 apart
+                    o, t = m & (ch != 'o'), (who == top) & (ch != 'o')
+                    a, b = o & CL.dilate(t, 2), t & CL.dilate(o, 2)
+                    if a.sum() < 3 or b.sum() < 3:
+                        continue
+                    g2 = abs(np.median(n[a]) - np.median(n[b]))
+                    if g2 < 0.08:
+                        own = HC.OUTER_OVER[i] == top      # the rule holds over its own top; over another the wearer's colours decide
+                        print('FAULT' if own else 'note ', 'night', f, i, 'over the', top, 'where they touch: %.3f against %.3f, %.3f apart' % (
+                            np.median(n[a]), np.median(n[b]), g2))
+                        bad += own
     print('%d faults in %d looks' % (bad, len(LOOKS) * 4))
     return bad
 

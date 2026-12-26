@@ -22,19 +22,19 @@ oUTTTQUU.....UTQTRRQo
 ...ooTTTTUQTRRRQoo...
 .....ooooo.ooooo.....
 """)
-_SHIRT_E = (18, 37, """
-.oooooooooooooo..
-oUUTTTTTTUUUURRo.
-oUUTTTTTTQUUQRRo.
-oUUTTTTTTTQQTRRRo
-oUTTTTTTTTTTRRRQo
-oUTTTTTTTTTRRRQo.
-.oTTTTTTTTRRRQo..
-..oTTTTTTTRRRQo..
-..oTTTTTTRRRRQo..
-.oTTTTTTRRRRRQo..
-.oTTTTTRRRRRQo...
-..ooooooooooo....
+_SHIRT_E = (19, 37, """
+.ooooooooooo.
+oUUTTTTTTUUo.
+oUUTTTTTTUQRo
+oUTTTTTTTQRRo
+oUTTTTTTTRRQo
+oUTTTTTTRRRQo
+oUTTTTTTRRRQo
+.oTTTTTRRRRQo
+.oTTTTRRRRRQo
+.oTTTTRRRRQo.
+.oTTTRRRRQQo.
+..ooooooooo..
 """)
 _SHIRT_N = (14, 37, """
 .oooooo.......oooooo.
@@ -50,19 +50,19 @@ oUUTTQUUUUUUUUUQTRRQo
 ...ooTTTTTRRRRRQoo...
 .....ooooooooooo.....
 """)
-_SHIRT_W = (15, 37, """
-..oooooooooooooo.
-.oTUUUUTTTTTTRRQo
-.oUQUUQTTTTTTRRQo
-oUUTQQTTTTTTTRRQo
-oUUTTTTTTTTTRRRQo
-.oUUTTTTTTTTRRRQo
-..oUUTTTTTTRRRQo.
-..oUUTTTTTRRRQo..
-..oUTTTTTRRRRQo..
-..oUTTTTTRRRRQQo.
-...oUTTTTRRRRRQo.
-....ooooooooooo..
+_SHIRT_W = (18, 37, """
+.ooooooooooo.
+.oUUTTTTTRRo.
+oUQUTTTTTRRRo
+oUUQTTTTTRRQo
+oUTTTTTTTRRQo
+oUTTTTTTRRRQo
+oUTTTTTTRRRQo
+oUTTTTTRRRQo.
+oTTTTTRRRRQo.
+.oTTTTRRRRQo.
+.oTTTRRRRQQo.
+..ooooooooo..
 """)
 _SHIRT_FRONT_S0 = (13, 40, """
 oUUTo
@@ -82,7 +82,7 @@ oUTTRo
 oTRRQo
 oooooo
 """)
-_SHIRT_FRONT_E0 = (22, 38, """
+_SHIRT_FRONT_E0 = (23, 38, """
 oUUTo.
 oUTTo.
 oTTRo.
@@ -110,7 +110,7 @@ _SHIRT_FRONT_N1 = (30, 40, """
 .oTRRo
 oooooo
 """)
-_SHIRT_FRONT_W0 = (22, 38, """
+_SHIRT_FRONT_W0 = (21, 38, """
 .oUUTo
 .oUTTo
 .oTTRo
@@ -139,17 +139,17 @@ oNNNNNo.oNNNNNMo
 oMMMMHo.oMMMMHGo
 """)
 _WORKTROUSERS_E = (18, 46, """
-.oHHHHHHHHHHHHo
-oNNMMMMMMGMMHGo
-.oNHHMMMMGMHGo.
-..oHHMMMMMHHo..
-..oNNMMMMHHo...
-..oGNMMMMHHo...
-.oGHoNNMMHHo...
-.oGHooNMMHHo...
-.oGHo.oNMMHHo..
-oNMHo.oNNNNMo..
-oHHGo..oMMMHo..
+..oHHHHHHHHHo
+..oNMMMMGMHHo
+..oNHHMMMGMHo
+..oHHMMMMMHHo
+..oNNMMMMHHo.
+..oGNMMMMHHo.
+.oGHoNNMMHHo.
+.oGHooNMMHHo.
+.oGHo.oNMMHHo
+oNMHo.oNNNNMo
+oHHGo..oMMMHo
 """)
 _WORKTROUSERS_N = (16, 46, """
 .oHHHHHHHHHHHHHo
@@ -164,27 +164,27 @@ oNMMMMHo.oMMHHGo
 oNNNNNMo.oMMMMHo
 oMMMMHHo.oHHHHGo
 """)
-_WORKTROUSERS_W = (17, 46, """
-oHHHHHHHHHHHHo.
-oNNMGMMMMMMMHGo
-.oNMGMMMMMGGGo.
-..oNNMMMMMGGo..
-...oNNMMMMHHo..
-...oNNMMMHHGo..
-...oNNMMHHoHGo.
-...oNMMMHooHGo.
-..oNNMMHo.oHGo.
-..oNNNNMo.oMMHo
-..oMMMHo..oHHGo
+_WORKTROUSERS_W = (19, 46, """
+oHHHHHHHHHo..
+oNMMGMMMHGo..
+oNMGMMMGGGo..
+oNNMMMMMGGo..
+.oNNMMMMHHo..
+.oNNMMMHHGo..
+.oNNMMHHoHGo.
+.oNMMMHooHGo.
+oNNMMHo.oHGo.
+oNNNNMo.oMMHo
+oMMMHo..oHHGo
 """)
 ITEMS['worktrousers'] = {'S': _WORKTROUSERS_S, 'E': _WORKTROUSERS_E, 'N': _WORKTROUSERS_N, 'W': _WORKTROUSERS_W}
 
-# THE OVERALLS, an outer over the tee: tobacco canvas, two straps with brass buckles to a bib with a pocket, cut in under the arms so that
+# THE OVERALLS, an outer over the tee: tobacco canvas, two straps of pale webbing to a bib with a pocket, cut in under the arms so that
 # the tee shows, straight legs to the boots; from behind the straps meet over the waist; side on the bib lies on the chest.
 _OVERALLS_S = (17, 38, """
-..ut.......ts...
-..ut.......ts...
-..ut.......ts...
+..nl.......nl...
+..nl.......nl...
+..nl.......nl...
 ..nl.......nl...
 ..ruuuuuuttsr...
 ..rutrrrrrtsr...
@@ -203,34 +203,34 @@ outttso.outttsro
 ossssro.ossssrro
 """)
 _OVERALLS_E = (18, 38, """
-..........ut....
-..........ut....
-..ts.......ut...
-..ts.......nl...
-..ts......ruuuso
-..ts.....ruttso.
-...s....rutttso.
-...ruuuuuttttso.
-.ouuuuuuutttsso.
-outttttttrttsso.
-.outttttrttsso..
-..outtttttsso...
-..outttttsso....
-..orutttttso....
-.orsouttttso....
-.orsootttsso....
-.orso.otttsso...
-otsro.outttso...
-osrro..osssro...
+..........nl..
+..........nl..
+..nl......nl..
+..nl......ll..
+..nl.....ruuso
+..nl.....rutso
+...nl...ruttso
+...ruuuuutttso
+..ouuuuuuttso.
+..outtttrtsso.
+..outtttrtsso.
+..outtttttsso.
+..outttttsso..
+..orutttttso..
+.orsouttttso..
+.orsootttsso..
+.orso.otttsso.
+otsro.outttso.
+osrro..osssro.
 """)
 _OVERALLS_N = (16, 38, """
-..ut.........ts.
-..ut.........ts.
-...ut.......ts..
-....ut.....ts...
-.....ut...ts....
-......uttts.....
-......rutsr.....
+..nl.........nl.
+..nl.........nl.
+...nl.......nl..
+....nl.....nl...
+.....nl...nl....
+......nnnnl.....
+......rnnlr.....
 ....ruuuuttsr...
 .ouuuuuuttttssso
 .outttttttttssso
@@ -244,30 +244,31 @@ outtttso.ottssro
 outtttso.ottssro
 osssssro.osssrro
 """)
-_OVERALLS_W = (16, 38, """
-...ut...........
-...ut...........
-..ut........sr..
-..nl........sr..
-ouuutr......sr..
-.ouuttr....sr...
-.ouutttr...sr...
-.ouuutttttttr...
-.ouuuuuuttttsso.
-.ouuttrttttttsso
-..ouutrtttttsso.
-...ouutttttsso..
-....ouuttttsso..
-....ouutttssro..
-....ouuttssosro.
-....outttsoosro.
-...ouuttso.osro.
-...ouuttso.ossro
-...osssro..osrro
+_OVERALLS_W = (18, 38, """
+..nl..........
+..nl..........
+..nl.....nn...
+..ll.....nn...
+ouutr....nn...
+ouutr....nn...
+ouuttr...nn...
+ouuutttttsr...
+.ouuuuuttsso..
+.ouutrtttsso..
+.ouutrtttsso..
+.ouutttttsso..
+..ouuttttsso..
+..ouutttssro..
+..ouuttssosro.
+..outttsoosro.
+.ouuttso.osro.
+.ouuttso.ossro
+.osssro..osrro
 """)
 ITEMS['overalls'] = {'S': _OVERALLS_S, 'E': _OVERALLS_E, 'N': _OVERALLS_N, 'W': _OVERALLS_W}
 
-# THE JACKET, an outer over the tee: brown suede with a cream shearling collar and cuffs, worn open, square over the hips.
+# THE JACKET, an outer over the tee: brown suede with a cream shearling collar and cuffs, worn open, square over the hips; side on its
+# front edge falls straight from the collar.
 _JACKET_S = (14, 37, """
 .oooooo.......oooooo.
 ouuuqqn.......nnmssro
@@ -283,18 +284,18 @@ ouuuqqnn.....nnmmssro
 ...ooooo.....ooooo...
 """)
 _JACKET_E = (18, 37, """
-.oooooooooooooo
-ouutqqqqqqnnmo.
-ouuttsqnnnnmmr.
-ouutttttsnnnmr.
-ouuttttttttsur.
-ouutttttttsur..
-ouutttttttsur..
-outttttttssur..
-outttttttssur..
-ottttttttssur..
-ossssssssrrro..
-.ooooooooooo...
+..ooooooooooo.
+.ouutqqqqnnmo.
+ouuttsqnnnnmmo
+ouuttttsnnnmmo
+ouutttttttssuo
+ouutttttttssuo
+outtttttttssuo
+outtttttttssuo
+outttttttsssuo
+outttttttsssuo
+ossssssssrrrro
+.oooooooooooo.
 """)
 _JACKET_N = (14, 37, """
 .oooooo.......oooooo.
@@ -310,19 +311,19 @@ ouuutnnnnnnnmmmmtssro
 ..ossssssssssrrrrro..
 ...ooooooooooooooo...
 """)
-_JACKET_W = (17, 37, """
-oooooooooooooo.
-.oqqqqqnnnmtsro
-.rqqnnnnmmstsro
-.rqnnnsttttssro
-.ruuuttttttssro
-..ruutttttttsro
-..ruutttttttsro
-..ruutttttttsro
-..rutttttttssro
-..rutttttttssro
-..orrsssssssrro
-...ooooooooooo.
+_JACKET_W = (18, 37, """
+.ooooooooooo..
+.oqqqqnnnmtso.
+oqqnnnnnmttsro
+oqqnnsttttssro
+oustttttttssro
+oustttttttssro
+oustttttttssro
+oustttttttssro
+oustttttttssro
+ousttttttsssro
+orrssssssssrro
+.oooooooooooo.
 """)
 _JACKET_FRONT_S0 = (12, 40, """
 .ouuto.
@@ -344,14 +345,12 @@ _JACKET_FRONT_S1 = (30, 40, """
 onmmllo.
 ooooooo.
 """)
-_JACKET_FRONT_E0 = (21, 38, """
+_JACKET_FRONT_E0 = (22, 38, """
 ouuuto..
 ouutto..
 ouutso..
-ouutso..
 outtso..
 outtso..
-outttso.
 .oqnnnmo
 .onnnmmo
 .ooooooo
@@ -376,14 +375,12 @@ onnnmmo
 onnmmlo
 ooooooo
 """)
-_JACKET_FRONT_W0 = (21, 38, """
+_JACKET_FRONT_W0 = (20, 38, """
 ..ouuuto
 ..ouutto
 ..ouutso
-..ouutso
 ..outtso
 ..outtso
-.ouuttso
 oqnnnmo.
 onnnmmo.
 ooooooo.
@@ -400,7 +397,7 @@ SLOT = {
 PAL = {
     'shirt': {'Q': '#4a201c', 'R': '#7a3a30', 'T': '#a65a48', 'U': '#d08a70'},
     'worktrousers': {'G': '#1a2438', 'H': '#2a3a56', 'M': '#3c5478', 'N': '#6680a8'},
-    'overalls': {'r': '#3a2614', 's': '#5f4024', 't': '#8a643a', 'u': '#b48e5a', 'l': '#6a5830', 'n': '#d8c07a'},
+    'overalls': {'r': '#3a2614', 's': '#583a20', 't': '#7c5632', 'u': '#a98350', 'l': '#6a5836', 'n': '#dcc490'},
     'jacket': {'r': '#2a1812', 's': '#4a2c1e', 't': '#70442c', 'u': '#9c6844', 'l': '#85765c', 'm': '#aa9a7a', 'n': '#d0c29e', 'q': '#e8dec2'},
 }
 OUTER_OVER = {'overalls': 'tee', 'jacket': 'tee'}
