@@ -15,11 +15,18 @@ import civic_f as V
 import homes_f as P
 import country_f as C
 import wick_f as I
+import halt_f as J
+import wayside_f as K
+import bounds_f as B
 import touch
 
-MAKE = dict(H.MAKE, **R.MAKE, **V.MAKE, **P.MAKE, **C.MAKE, **I.MAKE)
-FEET = dict(H.FEET, **R.FEET, **V.FEET, **P.FEET, **C.FEET, **I.FEET)
+MAKE = dict(H.MAKE, **R.MAKE, **V.MAKE, **P.MAKE, **C.MAKE, **I.MAKE, **J.MAKE, **K.MAKE, **B.MAKE)
+FEET = dict(H.FEET, **R.FEET, **V.FEET, **P.FEET, **C.FEET, **I.FEET, **J.FEET, **K.FEET, **B.FEET)
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
+
+
+RUNS_ON = ('drywall_a', 'drywall_b', 'dock', 'halt_deck', 'halt_deck_b', 'picket', 'picket_v')                 # laid edge to edge with the next: their sides are cut on purpose
+TWO_POLES = ('nets', 'lanternline', 'rack', 'share')                                           # stand on their two ends only; the last lies flat
 
 
 def check(names):
@@ -32,6 +39,8 @@ def check(names):
     for n in names:
         a, b = MAKE[n](False), MAKE[n](True)
         e = []
+        if n == 'old_stone':                                                                 # chap7.js hangs it itself, from spr/v3/ch7
+            TB[n] = [a.w, a.h, *FEET[n]]
         if n not in TB or tuple(TB[n]) != (a.w, a.h) + FEET[n]:
             e.append('the game has %s, the picture %s' % (TB.get(n), (a.w, a.h) + FEET[n]))
         if not (MAKE[n](False).a == a.a).all():
@@ -46,10 +55,10 @@ def check(names):
         d = (a.a != b.a).any(-1)
         if d.any() and d.mean() > .35:
             e.append('the lamps change %.0f%% of it' % (100 * d.mean()))
-        if a.a[0, :, 3].any() or any((v[v[:, 3] > 0][:, :3] != Y.rgb(H.OUT)).any() for v in (a.a[:, 0], a.a[:, -1])):
+        if n not in RUNS_ON and (a.a[0, :, 3].any() or any((v[v[:, 3] > 0][:, :3] != Y.rgb(H.OUT)).any() for v in (a.a[:, 0], a.a[:, -1]))):
             e.append('cut off by its canvas')
         tt = touch.touch(a, FEET[n])
-        if not tt or sum(z - x for x, z, _ in tt) < .25 * (np.nonzero(a.m[-24:].any(0))[0].ptp() if hasattr(np.ndarray, 'ptp') else np.ptp(np.nonzero(a.m[-24:].any(0))[0])):
+        if n not in RUNS_ON + TWO_POLES and (not tt or sum(z - x for x, z, _ in tt) < .25 * (np.nonzero(a.m[-24:].any(0))[0].ptp() if hasattr(np.ndarray, 'ptp') else np.ptp(np.nonzero(a.m[-24:].any(0))[0]))):
             e.append('hardly touches the ground: %s' % tt)
         g = panes(n)
         if g != -1 and g < 24:
@@ -79,6 +88,9 @@ def install(names):
     out = os.path.join(ROOT, 'spr/v3')
     for n in names:
         a = MAKE[n](False)
+        if n == 'old_stone':
+            Image.fromarray(a.a).save(os.path.join(out, 'ch7', n + '.png'), optimize=True)
+            continue
         Image.fromarray(a.a).save(os.path.join(out, n + '.png'), optimize=True)
         b = lamplit(n)
         if (a.a != b.a).any():
