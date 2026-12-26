@@ -1,5 +1,812 @@
 {
- "note": "the valley's new plants (tools/art2x/reset/plants.py install): size, foot and touch of each picture; touch = the px that stand on the ground, [[x0, x1, y], ...]",
+ "note": "the valley's new plants (tools/art2x/reset/plants.py install): size, foot and touch of each picture; stands = px it reaches left, right and up from its foot; touch = the px that stand on the ground, [[x0, x1, y], ...]; files = all this tool wrote",
+ "files": [
+  "apple_gold_a.png",
+  "apple_gold_a_leaves.png",
+  "apple_gold_a_moon.png",
+  "apple_gold_a_shadow.png",
+  "apple_gold_a_w.png",
+  "apple_gold_a_w2.png",
+  "apple_gold_b.png",
+  "apple_gold_b_leaves.png",
+  "apple_gold_b_moon.png",
+  "apple_gold_b_shadow.png",
+  "apple_gold_b_w.png",
+  "apple_gold_b_w2.png",
+  "apple_gold_c.png",
+  "apple_gold_c_leaves.png",
+  "apple_gold_c_moon.png",
+  "apple_gold_c_shadow.png",
+  "apple_gold_c_w.png",
+  "apple_gold_c_w2.png",
+  "apple_green_a.png",
+  "apple_green_a_leaves.png",
+  "apple_green_a_moon.png",
+  "apple_green_a_shadow.png",
+  "apple_green_a_w.png",
+  "apple_green_a_w2.png",
+  "apple_green_b.png",
+  "apple_green_b_leaves.png",
+  "apple_green_b_moon.png",
+  "apple_green_b_shadow.png",
+  "apple_green_b_w.png",
+  "apple_green_b_w2.png",
+  "apple_green_c.png",
+  "apple_green_c_leaves.png",
+  "apple_green_c_moon.png",
+  "apple_green_c_shadow.png",
+  "apple_green_c_w.png",
+  "apple_green_c_w2.png",
+  "barley_a.png",
+  "barley_a_leaves.png",
+  "barley_a_moon.png",
+  "barley_a_shadow.png",
+  "barley_a_w.png",
+  "barley_a_w2.png",
+  "barley_b.png",
+  "barley_b_leaves.png",
+  "barley_b_moon.png",
+  "barley_b_shadow.png",
+  "barley_b_w.png",
+  "barley_b_w2.png",
+  "barley_c.png",
+  "barley_c_leaves.png",
+  "barley_c_moon.png",
+  "barley_c_shadow.png",
+  "barley_c_w.png",
+  "barley_c_w2.png",
+  "birch_gold_a.png",
+  "birch_gold_a_leaves.png",
+  "birch_gold_a_moon.png",
+  "birch_gold_a_shadow.png",
+  "birch_gold_a_w.png",
+  "birch_gold_a_w2.png",
+  "birch_gold_b.png",
+  "birch_gold_b_leaves.png",
+  "birch_gold_b_moon.png",
+  "birch_gold_b_shadow.png",
+  "birch_gold_b_w.png",
+  "birch_gold_b_w2.png",
+  "birch_gold_c.png",
+  "birch_gold_c_leaves.png",
+  "birch_gold_c_moon.png",
+  "birch_gold_c_shadow.png",
+  "birch_gold_c_w.png",
+  "birch_gold_c_w2.png",
+  "birch_green_a.png",
+  "birch_green_a_leaves.png",
+  "birch_green_a_moon.png",
+  "birch_green_a_shadow.png",
+  "birch_green_a_w.png",
+  "birch_green_a_w2.png",
+  "birch_green_b.png",
+  "birch_green_b_leaves.png",
+  "birch_green_b_moon.png",
+  "birch_green_b_shadow.png",
+  "birch_green_b_w.png",
+  "birch_green_b_w2.png",
+  "birch_green_c.png",
+  "birch_green_c_leaves.png",
+  "birch_green_c_moon.png",
+  "birch_green_c_shadow.png",
+  "birch_green_c_w.png",
+  "birch_green_c_w2.png",
+  "bush_gold_a.png",
+  "bush_gold_a_leaves.png",
+  "bush_gold_a_moon.png",
+  "bush_gold_a_shadow.png",
+  "bush_gold_a_w.png",
+  "bush_gold_a_w2.png",
+  "bush_gold_b.png",
+  "bush_gold_b_leaves.png",
+  "bush_gold_b_moon.png",
+  "bush_gold_b_shadow.png",
+  "bush_gold_b_w.png",
+  "bush_gold_b_w2.png",
+  "bush_gold_c.png",
+  "bush_gold_c_leaves.png",
+  "bush_gold_c_moon.png",
+  "bush_gold_c_shadow.png",
+  "bush_gold_c_w.png",
+  "bush_gold_c_w2.png",
+  "bush_green_a.png",
+  "bush_green_a_leaves.png",
+  "bush_green_a_moon.png",
+  "bush_green_a_shadow.png",
+  "bush_green_a_w.png",
+  "bush_green_a_w2.png",
+  "bush_green_b.png",
+  "bush_green_b_leaves.png",
+  "bush_green_b_moon.png",
+  "bush_green_b_shadow.png",
+  "bush_green_b_w.png",
+  "bush_green_b_w2.png",
+  "bush_green_c.png",
+  "bush_green_c_leaves.png",
+  "bush_green_c_moon.png",
+  "bush_green_c_shadow.png",
+  "bush_green_c_w.png",
+  "bush_green_c_w2.png",
+  "bush_red_a.png",
+  "bush_red_a_leaves.png",
+  "bush_red_a_moon.png",
+  "bush_red_a_shadow.png",
+  "bush_red_a_w.png",
+  "bush_red_a_w2.png",
+  "bush_red_b.png",
+  "bush_red_b_leaves.png",
+  "bush_red_b_moon.png",
+  "bush_red_b_shadow.png",
+  "bush_red_b_w.png",
+  "bush_red_b_w2.png",
+  "bush_red_c.png",
+  "bush_red_c_leaves.png",
+  "bush_red_c_moon.png",
+  "bush_red_c_shadow.png",
+  "bush_red_c_w.png",
+  "bush_red_c_w2.png",
+  "corn_a.png",
+  "corn_a_leaves.png",
+  "corn_a_moon.png",
+  "corn_a_shadow.png",
+  "corn_a_w.png",
+  "corn_a_w2.png",
+  "corn_b.png",
+  "corn_b_leaves.png",
+  "corn_b_moon.png",
+  "corn_b_shadow.png",
+  "corn_b_w.png",
+  "corn_b_w2.png",
+  "corn_c.png",
+  "corn_c_leaves.png",
+  "corn_c_moon.png",
+  "corn_c_shadow.png",
+  "corn_c_w.png",
+  "corn_c_w2.png",
+  "cornstub_a.png",
+  "cornstub_a_leaves.png",
+  "cornstub_a_moon.png",
+  "cornstub_a_shadow.png",
+  "cornstub_a_w.png",
+  "cornstub_a_w2.png",
+  "cornstub_b.png",
+  "cornstub_b_leaves.png",
+  "cornstub_b_moon.png",
+  "cornstub_b_shadow.png",
+  "cornstub_b_w.png",
+  "cornstub_b_w2.png",
+  "cornstub_c.png",
+  "cornstub_c_leaves.png",
+  "cornstub_c_moon.png",
+  "cornstub_c_shadow.png",
+  "cornstub_c_w.png",
+  "cornstub_c_w2.png",
+  "crop_barley_0.png",
+  "crop_barley_0_moon.png",
+  "crop_barley_1.png",
+  "crop_barley_1_moon.png",
+  "crop_barley_2.png",
+  "crop_barley_2_moon.png",
+  "crop_barley_3.png",
+  "crop_barley_3_moon.png",
+  "crop_cabbage_0.png",
+  "crop_cabbage_0_moon.png",
+  "crop_cabbage_1.png",
+  "crop_cabbage_1_moon.png",
+  "crop_cabbage_2.png",
+  "crop_cabbage_2_moon.png",
+  "crop_cabbage_3.png",
+  "crop_cabbage_3_moon.png",
+  "crop_carrot_0.png",
+  "crop_carrot_0_moon.png",
+  "crop_carrot_1.png",
+  "crop_carrot_1_moon.png",
+  "crop_carrot_2.png",
+  "crop_carrot_2_moon.png",
+  "crop_carrot_3.png",
+  "crop_carrot_3_moon.png",
+  "crop_corn_0.png",
+  "crop_corn_0_moon.png",
+  "crop_corn_1.png",
+  "crop_corn_1_moon.png",
+  "crop_corn_2.png",
+  "crop_corn_2_moon.png",
+  "crop_corn_3.png",
+  "crop_corn_3_moon.png",
+  "crop_grapes_0.png",
+  "crop_grapes_0_moon.png",
+  "crop_grapes_1.png",
+  "crop_grapes_1_moon.png",
+  "crop_grapes_2.png",
+  "crop_grapes_2_moon.png",
+  "crop_grapes_3.png",
+  "crop_grapes_3_moon.png",
+  "crop_hops_0.png",
+  "crop_hops_0_moon.png",
+  "crop_hops_1.png",
+  "crop_hops_1_moon.png",
+  "crop_hops_2.png",
+  "crop_hops_2_moon.png",
+  "crop_hops_3.png",
+  "crop_hops_3_moon.png",
+  "crop_potato_0.png",
+  "crop_potato_0_moon.png",
+  "crop_potato_1.png",
+  "crop_potato_1_moon.png",
+  "crop_potato_2.png",
+  "crop_potato_2_moon.png",
+  "crop_potato_3.png",
+  "crop_potato_3_moon.png",
+  "crop_pumpkin_0.png",
+  "crop_pumpkin_0_moon.png",
+  "crop_pumpkin_1.png",
+  "crop_pumpkin_1_moon.png",
+  "crop_pumpkin_2.png",
+  "crop_pumpkin_2_moon.png",
+  "crop_pumpkin_3.png",
+  "crop_pumpkin_3_moon.png",
+  "crop_turnip_0.png",
+  "crop_turnip_0_moon.png",
+  "crop_turnip_1.png",
+  "crop_turnip_1_moon.png",
+  "crop_turnip_2.png",
+  "crop_turnip_2_moon.png",
+  "crop_turnip_3.png",
+  "crop_turnip_3_moon.png",
+  "deadoak_a.png",
+  "deadoak_a_leaves.png",
+  "deadoak_a_moon.png",
+  "deadoak_a_shadow.png",
+  "deadoak_a_w.png",
+  "deadoak_a_w2.png",
+  "deadoak_b.png",
+  "deadoak_b_leaves.png",
+  "deadoak_b_moon.png",
+  "deadoak_b_shadow.png",
+  "deadoak_b_w.png",
+  "deadoak_b_w2.png",
+  "deadoak_c.png",
+  "deadoak_c_leaves.png",
+  "deadoak_c_moon.png",
+  "deadoak_c_shadow.png",
+  "deadoak_c_w.png",
+  "deadoak_c_w2.png",
+  "deadtree_a.png",
+  "deadtree_a_leaves.png",
+  "deadtree_a_moon.png",
+  "deadtree_a_shadow.png",
+  "deadtree_a_w.png",
+  "deadtree_a_w2.png",
+  "deadtree_b.png",
+  "deadtree_b_leaves.png",
+  "deadtree_b_moon.png",
+  "deadtree_b_shadow.png",
+  "deadtree_b_w.png",
+  "deadtree_b_w2.png",
+  "deadtree_c.png",
+  "deadtree_c_leaves.png",
+  "deadtree_c_moon.png",
+  "deadtree_c_shadow.png",
+  "deadtree_c_w.png",
+  "deadtree_c_w2.png",
+  "elder_a.png",
+  "elder_a_leaves.png",
+  "elder_a_moon.png",
+  "elder_a_shadow.png",
+  "elder_a_w.png",
+  "elder_a_w2.png",
+  "elder_b.png",
+  "elder_b_leaves.png",
+  "elder_b_moon.png",
+  "elder_b_shadow.png",
+  "elder_b_w.png",
+  "elder_b_w2.png",
+  "elder_c.png",
+  "elder_c_leaves.png",
+  "elder_c_moon.png",
+  "elder_c_shadow.png",
+  "elder_c_w.png",
+  "elder_c_w2.png",
+  "fern_a.png",
+  "fern_a_leaves.png",
+  "fern_a_moon.png",
+  "fern_a_shadow.png",
+  "fern_a_w.png",
+  "fern_a_w2.png",
+  "fern_b.png",
+  "fern_b_leaves.png",
+  "fern_b_moon.png",
+  "fern_b_shadow.png",
+  "fern_b_w.png",
+  "fern_b_w2.png",
+  "fern_c.png",
+  "fern_c_leaves.png",
+  "fern_c_moon.png",
+  "fern_c_shadow.png",
+  "fern_c_w.png",
+  "fern_c_w2.png",
+  "fern_green_a.png",
+  "fern_green_a_leaves.png",
+  "fern_green_a_moon.png",
+  "fern_green_a_shadow.png",
+  "fern_green_a_w.png",
+  "fern_green_a_w2.png",
+  "fern_green_b.png",
+  "fern_green_b_leaves.png",
+  "fern_green_b_moon.png",
+  "fern_green_b_shadow.png",
+  "fern_green_b_w.png",
+  "fern_green_b_w2.png",
+  "fern_green_c.png",
+  "fern_green_c_leaves.png",
+  "fern_green_c_moon.png",
+  "fern_green_c_shadow.png",
+  "fern_green_c_w.png",
+  "fern_green_c_w2.png",
+  "holly_a.png",
+  "holly_a_leaves.png",
+  "holly_a_moon.png",
+  "holly_a_shadow.png",
+  "holly_a_w.png",
+  "holly_a_w2.png",
+  "holly_b.png",
+  "holly_b_leaves.png",
+  "holly_b_moon.png",
+  "holly_b_shadow.png",
+  "holly_b_w.png",
+  "holly_b_w2.png",
+  "holly_c.png",
+  "holly_c_leaves.png",
+  "holly_c_moon.png",
+  "holly_c_shadow.png",
+  "holly_c_w.png",
+  "holly_c_w2.png",
+  "juniper_a.png",
+  "juniper_a_leaves.png",
+  "juniper_a_moon.png",
+  "juniper_a_shadow.png",
+  "juniper_a_w.png",
+  "juniper_a_w2.png",
+  "juniper_b.png",
+  "juniper_b_leaves.png",
+  "juniper_b_moon.png",
+  "juniper_b_shadow.png",
+  "juniper_b_w.png",
+  "juniper_b_w2.png",
+  "juniper_c.png",
+  "juniper_c_leaves.png",
+  "juniper_c_moon.png",
+  "juniper_c_shadow.png",
+  "juniper_c_w.png",
+  "juniper_c_w2.png",
+  "log_apple.png",
+  "log_apple_moon.png",
+  "log_apple_shadow.png",
+  "log_birch.png",
+  "log_birch_moon.png",
+  "log_birch_shadow.png",
+  "log_conifer.png",
+  "log_conifer_moon.png",
+  "log_conifer_shadow.png",
+  "log_dead.png",
+  "log_dead_moon.png",
+  "log_dead_shadow.png",
+  "log_deadsmall.png",
+  "log_deadsmall_moon.png",
+  "log_deadsmall_shadow.png",
+  "log_maple.png",
+  "log_maple_moon.png",
+  "log_maple_shadow.png",
+  "log_oak.png",
+  "log_oak_moon.png",
+  "log_oak_shadow.png",
+  "log_willow.png",
+  "log_willow_moon.png",
+  "log_willow_shadow.png",
+  "maple_gold_a.png",
+  "maple_gold_a_leaves.png",
+  "maple_gold_a_moon.png",
+  "maple_gold_a_shadow.png",
+  "maple_gold_a_w.png",
+  "maple_gold_a_w2.png",
+  "maple_gold_b.png",
+  "maple_gold_b_leaves.png",
+  "maple_gold_b_moon.png",
+  "maple_gold_b_shadow.png",
+  "maple_gold_b_w.png",
+  "maple_gold_b_w2.png",
+  "maple_gold_c.png",
+  "maple_gold_c_leaves.png",
+  "maple_gold_c_moon.png",
+  "maple_gold_c_shadow.png",
+  "maple_gold_c_w.png",
+  "maple_gold_c_w2.png",
+  "maple_green_a.png",
+  "maple_green_a_leaves.png",
+  "maple_green_a_moon.png",
+  "maple_green_a_shadow.png",
+  "maple_green_a_w.png",
+  "maple_green_a_w2.png",
+  "maple_green_b.png",
+  "maple_green_b_leaves.png",
+  "maple_green_b_moon.png",
+  "maple_green_b_shadow.png",
+  "maple_green_b_w.png",
+  "maple_green_b_w2.png",
+  "maple_green_c.png",
+  "maple_green_c_leaves.png",
+  "maple_green_c_moon.png",
+  "maple_green_c_shadow.png",
+  "maple_green_c_w.png",
+  "maple_green_c_w2.png",
+  "maple_orange_a.png",
+  "maple_orange_a_leaves.png",
+  "maple_orange_a_moon.png",
+  "maple_orange_a_shadow.png",
+  "maple_orange_a_w.png",
+  "maple_orange_a_w2.png",
+  "maple_orange_b.png",
+  "maple_orange_b_leaves.png",
+  "maple_orange_b_moon.png",
+  "maple_orange_b_shadow.png",
+  "maple_orange_b_w.png",
+  "maple_orange_b_w2.png",
+  "maple_orange_c.png",
+  "maple_orange_c_leaves.png",
+  "maple_orange_c_moon.png",
+  "maple_orange_c_shadow.png",
+  "maple_orange_c_w.png",
+  "maple_orange_c_w2.png",
+  "maple_red_a.png",
+  "maple_red_a_leaves.png",
+  "maple_red_a_moon.png",
+  "maple_red_a_shadow.png",
+  "maple_red_a_w.png",
+  "maple_red_a_w2.png",
+  "maple_red_b.png",
+  "maple_red_b_leaves.png",
+  "maple_red_b_moon.png",
+  "maple_red_b_shadow.png",
+  "maple_red_b_w.png",
+  "maple_red_b_w2.png",
+  "maple_red_c.png",
+  "maple_red_c_leaves.png",
+  "maple_red_c_moon.png",
+  "maple_red_c_shadow.png",
+  "maple_red_c_w.png",
+  "maple_red_c_w2.png",
+  "mushroom_a.png",
+  "mushroom_a_leaves.png",
+  "mushroom_a_moon.png",
+  "mushroom_a_shadow.png",
+  "mushroom_a_w.png",
+  "mushroom_a_w2.png",
+  "mushroom_b.png",
+  "mushroom_b_leaves.png",
+  "mushroom_b_moon.png",
+  "mushroom_b_shadow.png",
+  "mushroom_b_w.png",
+  "mushroom_b_w2.png",
+  "mushroom_brown_a.png",
+  "mushroom_brown_a_leaves.png",
+  "mushroom_brown_a_moon.png",
+  "mushroom_brown_a_shadow.png",
+  "mushroom_brown_a_w.png",
+  "mushroom_brown_a_w2.png",
+  "mushroom_brown_b.png",
+  "mushroom_brown_b_leaves.png",
+  "mushroom_brown_b_moon.png",
+  "mushroom_brown_b_shadow.png",
+  "mushroom_brown_b_w.png",
+  "mushroom_brown_b_w2.png",
+  "mushroom_brown_c.png",
+  "mushroom_brown_c_leaves.png",
+  "mushroom_brown_c_moon.png",
+  "mushroom_brown_c_shadow.png",
+  "mushroom_brown_c_w.png",
+  "mushroom_brown_c_w2.png",
+  "mushroom_c.png",
+  "mushroom_c_leaves.png",
+  "mushroom_c_moon.png",
+  "mushroom_c_shadow.png",
+  "mushroom_c_w.png",
+  "mushroom_c_w2.png",
+  "oak_green_a.png",
+  "oak_green_a_leaves.png",
+  "oak_green_a_moon.png",
+  "oak_green_a_shadow.png",
+  "oak_green_a_w.png",
+  "oak_green_a_w2.png",
+  "oak_green_b.png",
+  "oak_green_b_leaves.png",
+  "oak_green_b_moon.png",
+  "oak_green_b_shadow.png",
+  "oak_green_b_w.png",
+  "oak_green_b_w2.png",
+  "oak_green_c.png",
+  "oak_green_c_leaves.png",
+  "oak_green_c_moon.png",
+  "oak_green_c_shadow.png",
+  "oak_green_c_w.png",
+  "oak_green_c_w2.png",
+  "oak_russet_a.png",
+  "oak_russet_a_leaves.png",
+  "oak_russet_a_moon.png",
+  "oak_russet_a_shadow.png",
+  "oak_russet_a_w.png",
+  "oak_russet_a_w2.png",
+  "oak_russet_b.png",
+  "oak_russet_b_leaves.png",
+  "oak_russet_b_moon.png",
+  "oak_russet_b_shadow.png",
+  "oak_russet_b_w.png",
+  "oak_russet_b_w2.png",
+  "oak_russet_c.png",
+  "oak_russet_c_leaves.png",
+  "oak_russet_c_moon.png",
+  "oak_russet_c_shadow.png",
+  "oak_russet_c_w.png",
+  "oak_russet_c_w2.png",
+  "outcrop_a.png",
+  "outcrop_a_leaves.png",
+  "outcrop_a_moon.png",
+  "outcrop_a_shadow.png",
+  "outcrop_a_w.png",
+  "outcrop_a_w2.png",
+  "outcrop_b.png",
+  "outcrop_b_leaves.png",
+  "outcrop_b_moon.png",
+  "outcrop_b_shadow.png",
+  "outcrop_b_w.png",
+  "outcrop_b_w2.png",
+  "outcrop_c.png",
+  "outcrop_c_leaves.png",
+  "outcrop_c_moon.png",
+  "outcrop_c_shadow.png",
+  "outcrop_c_w.png",
+  "outcrop_c_w2.png",
+  "pine_a.png",
+  "pine_a_leaves.png",
+  "pine_a_moon.png",
+  "pine_a_shadow.png",
+  "pine_a_w.png",
+  "pine_a_w2.png",
+  "pine_b.png",
+  "pine_b_leaves.png",
+  "pine_b_moon.png",
+  "pine_b_shadow.png",
+  "pine_b_w.png",
+  "pine_b_w2.png",
+  "pine_c.png",
+  "pine_c_leaves.png",
+  "pine_c_moon.png",
+  "pine_c_shadow.png",
+  "pine_c_w.png",
+  "pine_c_w2.png",
+  "plants.json",
+  "pumpkin_a.png",
+  "pumpkin_a_leaves.png",
+  "pumpkin_a_moon.png",
+  "pumpkin_a_shadow.png",
+  "pumpkin_a_w.png",
+  "pumpkin_a_w2.png",
+  "pumpkin_b.png",
+  "pumpkin_b_leaves.png",
+  "pumpkin_b_moon.png",
+  "pumpkin_b_shadow.png",
+  "pumpkin_b_w.png",
+  "pumpkin_b_w2.png",
+  "pumpkin_c.png",
+  "pumpkin_c_leaves.png",
+  "pumpkin_c_moon.png",
+  "pumpkin_c_shadow.png",
+  "pumpkin_c_w.png",
+  "pumpkin_c_w2.png",
+  "pumpkinwhite_a.png",
+  "pumpkinwhite_a_leaves.png",
+  "pumpkinwhite_a_moon.png",
+  "pumpkinwhite_a_shadow.png",
+  "pumpkinwhite_a_w.png",
+  "pumpkinwhite_a_w2.png",
+  "pumpkinwhite_b.png",
+  "pumpkinwhite_b_leaves.png",
+  "pumpkinwhite_b_moon.png",
+  "pumpkinwhite_b_shadow.png",
+  "pumpkinwhite_b_w.png",
+  "pumpkinwhite_b_w2.png",
+  "pumpkinwhite_c.png",
+  "pumpkinwhite_c_leaves.png",
+  "pumpkinwhite_c_moon.png",
+  "pumpkinwhite_c_shadow.png",
+  "pumpkinwhite_c_w.png",
+  "pumpkinwhite_c_w2.png",
+  "reeds_a.png",
+  "reeds_a_leaves.png",
+  "reeds_a_moon.png",
+  "reeds_a_shadow.png",
+  "reeds_a_w.png",
+  "reeds_a_w2.png",
+  "reeds_b.png",
+  "reeds_b_leaves.png",
+  "reeds_b_moon.png",
+  "reeds_b_shadow.png",
+  "reeds_b_w.png",
+  "reeds_b_w2.png",
+  "reeds_c.png",
+  "reeds_c_leaves.png",
+  "reeds_c_moon.png",
+  "reeds_c_shadow.png",
+  "reeds_c_w.png",
+  "reeds_c_w2.png",
+  "rock_a.png",
+  "rock_a_leaves.png",
+  "rock_a_moon.png",
+  "rock_a_shadow.png",
+  "rock_a_w.png",
+  "rock_a_w2.png",
+  "rock_b.png",
+  "rock_b_leaves.png",
+  "rock_b_moon.png",
+  "rock_b_shadow.png",
+  "rock_b_w.png",
+  "rock_b_w2.png",
+  "rock_c.png",
+  "rock_c_leaves.png",
+  "rock_c_moon.png",
+  "rock_c_shadow.png",
+  "rock_c_w.png",
+  "rock_c_w2.png",
+  "snag_a.png",
+  "snag_a_leaves.png",
+  "snag_a_moon.png",
+  "snag_a_shadow.png",
+  "snag_a_w.png",
+  "snag_a_w2.png",
+  "snag_b.png",
+  "snag_b_leaves.png",
+  "snag_b_moon.png",
+  "snag_b_shadow.png",
+  "snag_b_w.png",
+  "snag_b_w2.png",
+  "snag_c.png",
+  "snag_c_leaves.png",
+  "snag_c_moon.png",
+  "snag_c_shadow.png",
+  "snag_c_w.png",
+  "snag_c_w2.png",
+  "spruce_a.png",
+  "spruce_a_leaves.png",
+  "spruce_a_moon.png",
+  "spruce_a_shadow.png",
+  "spruce_a_w.png",
+  "spruce_a_w2.png",
+  "spruce_b.png",
+  "spruce_b_leaves.png",
+  "spruce_b_moon.png",
+  "spruce_b_shadow.png",
+  "spruce_b_w.png",
+  "spruce_b_w2.png",
+  "spruce_c.png",
+  "spruce_c_leaves.png",
+  "spruce_c_moon.png",
+  "spruce_c_shadow.png",
+  "spruce_c_w.png",
+  "spruce_c_w2.png",
+  "stump_apple.png",
+  "stump_apple_moon.png",
+  "stump_apple_shadow.png",
+  "stump_birch.png",
+  "stump_birch_moon.png",
+  "stump_birch_shadow.png",
+  "stump_conifer.png",
+  "stump_conifer_moon.png",
+  "stump_conifer_shadow.png",
+  "stump_dead.png",
+  "stump_dead_moon.png",
+  "stump_dead_shadow.png",
+  "stump_deadsmall.png",
+  "stump_deadsmall_moon.png",
+  "stump_deadsmall_shadow.png",
+  "stump_maple.png",
+  "stump_maple_moon.png",
+  "stump_maple_shadow.png",
+  "stump_oak.png",
+  "stump_oak_moon.png",
+  "stump_oak_shadow.png",
+  "stump_willow.png",
+  "stump_willow_moon.png",
+  "stump_willow_shadow.png",
+  "sumac_a.png",
+  "sumac_a_leaves.png",
+  "sumac_a_moon.png",
+  "sumac_a_shadow.png",
+  "sumac_a_w.png",
+  "sumac_a_w2.png",
+  "sumac_b.png",
+  "sumac_b_leaves.png",
+  "sumac_b_moon.png",
+  "sumac_b_shadow.png",
+  "sumac_b_w.png",
+  "sumac_b_w2.png",
+  "sumac_c.png",
+  "sumac_c_leaves.png",
+  "sumac_c_moon.png",
+  "sumac_c_shadow.png",
+  "sumac_c_w.png",
+  "sumac_c_w2.png",
+  "tgold_a.png",
+  "tgold_a_leaves.png",
+  "tgold_a_moon.png",
+  "tgold_a_shadow.png",
+  "tgold_a_w.png",
+  "tgold_a_w2.png",
+  "tgold_b.png",
+  "tgold_b_leaves.png",
+  "tgold_b_moon.png",
+  "tgold_b_shadow.png",
+  "tgold_b_w.png",
+  "tgold_b_w2.png",
+  "tgold_c.png",
+  "tgold_c_leaves.png",
+  "tgold_c_moon.png",
+  "tgold_c_shadow.png",
+  "tgold_c_w.png",
+  "tgold_c_w2.png",
+  "tgrass_a.png",
+  "tgrass_a_leaves.png",
+  "tgrass_a_moon.png",
+  "tgrass_a_shadow.png",
+  "tgrass_a_w.png",
+  "tgrass_a_w2.png",
+  "tgrass_b.png",
+  "tgrass_b_leaves.png",
+  "tgrass_b_moon.png",
+  "tgrass_b_shadow.png",
+  "tgrass_b_w.png",
+  "tgrass_b_w2.png",
+  "tgrass_c.png",
+  "tgrass_c_leaves.png",
+  "tgrass_c_moon.png",
+  "tgrass_c_shadow.png",
+  "tgrass_c_w.png",
+  "tgrass_c_w2.png",
+  "weeds_a.png",
+  "weeds_a_leaves.png",
+  "weeds_a_moon.png",
+  "weeds_a_shadow.png",
+  "weeds_a_w.png",
+  "weeds_a_w2.png",
+  "weeds_b.png",
+  "weeds_b_leaves.png",
+  "weeds_b_moon.png",
+  "weeds_b_shadow.png",
+  "weeds_b_w.png",
+  "weeds_b_w2.png",
+  "weeds_c.png",
+  "weeds_c_leaves.png",
+  "weeds_c_moon.png",
+  "weeds_c_shadow.png",
+  "weeds_c_w.png",
+  "weeds_c_w2.png",
+  "willow_a.png",
+  "willow_a_leaves.png",
+  "willow_a_moon.png",
+  "willow_a_shadow.png",
+  "willow_a_w.png",
+  "willow_a_w2.png",
+  "willow_b.png",
+  "willow_b_leaves.png",
+  "willow_b_moon.png",
+  "willow_b_shadow.png",
+  "willow_b_w.png",
+  "willow_b_w2.png",
+  "willow_c.png",
+  "willow_c_leaves.png",
+  "willow_c_moon.png",
+  "willow_c_shadow.png",
+  "willow_c_w.png",
+  "willow_c_w2.png"
+ ],
  "pieces": {
   "maple_gold_a": {
    "old": [
@@ -7,77 +814,90 @@
     "maple_gold_b"
    ],
    "size": [
-    168,
-    196
+    176,
+    200
    ],
    "foot": [
-    84,
-    188
+    88,
+    190
+   ],
+   "stands": [
+    69,
+    72,
+    172
    ],
    "touch": [
     [
-     71,
-     76,
+     72,
+     77,
      191
     ],
     [
-     77,
      78,
-     190
+     78,
+     194
     ],
     [
      79,
      81,
-     189
+     195
     ],
     [
      82,
-     83,
-     188
+     82,
+     194
     ],
     [
-     87,
-     88,
-     188
+     83,
+     83,
+     193
+    ],
+    [
+     84,
+     84,
+     192
     ],
     [
      89,
-     90,
-     189
-    ],
-    [
-     91,
-     94,
-     190
-    ],
-    [
-     95,
-     97,
+     89,
      191
     ],
     [
-     98,
-     98,
-     190
+     90,
+     90,
+     193
+    ],
+    [
+     91,
+     91,
+     194
+    ],
+    [
+     92,
+     92,
+     195
+    ],
+    [
+     93,
+     94,
+     196
+    ],
+    [
+     95,
+     95,
+     195
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_gold_a.png",
-    "maple_gold_a_w.png",
-    "maple_gold_a_moon.png",
-    "maple_gold_a_shadow.png",
-    "maple_gold_a_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -87,62 +907,110 @@
     "maple_gold_b"
    ],
    "size": [
-    168,
-    196
+    188,
+    188
    ],
    "foot": [
-    84,
-    188
+    94,
+    178
+   ],
+   "stands": [
+    86,
+    77,
+    156
    ],
    "touch": [
     [
-     78,
-     78,
-     189
-    ],
-    [
      79,
      79,
-     190
+     179
     ],
     [
      80,
      81,
-     191
+     180
     ],
     [
      82,
+     82,
+     181
+    ],
+    [
+     83,
+     84,
+     180
+    ],
+    [
+     85,
+     85,
+     182
+    ],
+    [
+     86,
      87,
-     192
+     183
     ],
     [
      88,
      89,
-     191
+     182
     ],
     [
      90,
      90,
-     189
+     181
+    ],
+    [
+     91,
+     91,
+     179
+    ],
+    [
+     95,
+     95,
+     181
+    ],
+    [
+     96,
+     96,
+     182
+    ],
+    [
+     97,
+     97,
+     183
+    ],
+    [
+     98,
+     99,
+     184
+    ],
+    [
+     100,
+     100,
+     183
+    ],
+    [
+     101,
+     101,
+     182
+    ],
+    [
+     106,
+     112,
+     179
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_gold_b.png",
-    "maple_gold_b_w.png",
-    "maple_gold_b_moon.png",
-    "maple_gold_b_shadow.png",
-    "maple_gold_b_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -152,62 +1020,120 @@
     "maple_gold_b"
    ],
    "size": [
-    168,
-    196
+    160,
+    214
    ],
    "foot": [
-    84,
-    188
+    80,
+    204
+   ],
+   "stands": [
+    53,
+    72,
+    183
    ],
    "touch": [
     [
+     68,
+     68,
+     204
+    ],
+    [
+     69,
+     71,
+     205
+    ],
+    [
+     72,
+     72,
+     204
+    ],
+    [
+     73,
+     73,
+     207
+    ],
+    [
+     74,
+     75,
+     208
+    ],
+    [
+     76,
+     76,
+     207
+    ],
+    [
+     77,
+     77,
+     206
+    ],
+    [
+     78,
+     78,
+     205
+    ],
+    [
      79,
      79,
-     189
+     204
     ],
     [
      80,
+     80,
+     205
+    ],
+    [
      81,
-     190
+     81,
+     208
     ],
     [
      82,
-     83,
-     191
+     85,
+     209
     ],
     [
-     84,
+     86,
+     86,
+     208
+    ],
+    [
+     88,
      89,
-     192
+     204
     ],
     [
      90,
-     90,
-     191
+     91,
+     205
     ],
     [
-     91,
-     91,
-     190
+     92,
+     94,
+     206
+    ],
+    [
+     95,
+     96,
+     205
+    ],
+    [
+     97,
+     97,
+     204
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_gold_c.png",
-    "maple_gold_c_w.png",
-    "maple_gold_c_moon.png",
-    "maple_gold_c_shadow.png",
-    "maple_gold_c_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -217,77 +1143,105 @@
     "maple_green_b"
    ],
    "size": [
-    168,
-    196
+    188,
+    186
    ],
    "foot": [
-    84,
-    188
+    94,
+    176
+   ],
+   "stands": [
+    77,
+    78,
+    154
    ],
    "touch": [
     [
-     71,
+     75,
      76,
-     191
+     177
     ],
     [
      77,
-     78,
-     190
+     80,
+     178
     ],
     [
-     79,
      81,
-     189
+     83,
+     177
     ],
     [
-     82,
-     83,
-     188
+     84,
+     84,
+     179
+    ],
+    [
+     85,
+     85,
+     180
+    ],
+    [
+     86,
+     86,
+     181
     ],
     [
      87,
      88,
-     188
+     180
     ],
     [
      89,
+     89,
+     179
+    ],
+    [
      90,
-     189
+     90,
+     177
     ],
     [
-     91,
-     94,
-     190
+     96,
+     96,
+     178
     ],
     [
-     95,
      97,
-     191
+     97,
+     179
     ],
     [
      98,
      98,
-     190
+     180
+    ],
+    [
+     99,
+     99,
+     181
+    ],
+    [
+     100,
+     101,
+     182
+    ],
+    [
+     102,
+     102,
+     181
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_green_a.png",
-    "maple_green_a_w.png",
-    "maple_green_a_moon.png",
-    "maple_green_a_shadow.png",
-    "maple_green_a_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -297,62 +1251,120 @@
     "maple_green_b"
    ],
    "size": [
-    168,
-    196
+    128,
+    168
    ],
    "foot": [
-    84,
-    188
+    64,
+    158
+   ],
+   "stands": [
+    44,
+    53,
+    149
    ],
    "touch": [
     [
-     78,
-     78,
-     189
+     52,
+     52,
+     158
     ],
     [
-     79,
-     79,
-     190
+     53,
+     56,
+     159
     ],
     [
-     80,
-     81,
-     191
+     57,
+     57,
+     158
     ],
     [
-     82,
-     87,
-     192
+     58,
+     58,
+     160
     ],
     [
-     88,
-     89,
-     191
+     59,
+     60,
+     161
     ],
     [
-     90,
-     90,
-     189
+     61,
+     61,
+     160
+    ],
+    [
+     62,
+     62,
+     159
+    ],
+    [
+     63,
+     63,
+     157
+    ],
+    [
+     64,
+     64,
+     160
+    ],
+    [
+     65,
+     65,
+     161
+    ],
+    [
+     66,
+     67,
+     162
+    ],
+    [
+     68,
+     68,
+     161
+    ],
+    [
+     69,
+     69,
+     160
+    ],
+    [
+     70,
+     70,
+     157
+    ],
+    [
+     71,
+     72,
+     158
+    ],
+    [
+     73,
+     73,
+     159
+    ],
+    [
+     74,
+     75,
+     158
+    ],
+    [
+     76,
+     76,
+     157
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_green_b.png",
-    "maple_green_b_w.png",
-    "maple_green_b_moon.png",
-    "maple_green_b_shadow.png",
-    "maple_green_b_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -362,62 +1374,120 @@
     "maple_green_b"
    ],
    "size": [
-    168,
-    196
+    192,
+    204
    ],
    "foot": [
-    84,
-    188
+    96,
+    194
+   ],
+   "stands": [
+    75,
+    83,
+    179
    ],
    "touch": [
     [
-     79,
-     79,
-     189
+     76,
+     77,
+     195
     ],
     [
-     80,
-     81,
-     190
-    ],
-    [
-     82,
+     78,
      83,
-     191
+     196
     ],
     [
      84,
+     85,
+     195
+    ],
+    [
+     87,
+     87,
+     198
+    ],
+    [
+     88,
+     88,
+     199
+    ],
+    [
      89,
-     192
-    ],
-    [
      90,
-     90,
-     191
+     200
     ],
     [
      91,
-     91,
-     190
+     92,
+     199
+    ],
+    [
+     93,
+     93,
+     198
+    ],
+    [
+     94,
+     94,
+     196
+    ],
+    [
+     99,
+     99,
+     195
+    ],
+    [
+     100,
+     100,
+     196
+    ],
+    [
+     101,
+     101,
+     198
+    ],
+    [
+     102,
+     103,
+     199
+    ],
+    [
+     104,
+     105,
+     200
+    ],
+    [
+     106,
+     106,
+     199
+    ],
+    [
+     107,
+     108,
+     195
+    ],
+    [
+     109,
+     113,
+     196
+    ],
+    [
+     114,
+     114,
+     195
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_green_c.png",
-    "maple_green_c_w.png",
-    "maple_green_c_moon.png",
-    "maple_green_c_shadow.png",
-    "maple_green_c_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -427,77 +1497,120 @@
     "maple_red_b"
    ],
    "size": [
-    168,
-    196
+    196,
+    180
    ],
    "foot": [
-    84,
-    188
+    98,
+    170
+   ],
+   "stands": [
+    92,
+    66,
+    151
    ],
    "touch": [
     [
-     71,
-     76,
-     191
-    ],
-    [
-     77,
      78,
-     190
+     80,
+     171
     ],
     [
-     79,
      81,
-     189
+     81,
+     172
     ],
     [
      82,
-     83,
-     188
+     86,
+     171
     ],
     [
      87,
-     88,
-     188
+     87,
+     175
     ],
     [
-     89,
+     88,
      90,
-     189
+     176
     ],
     [
      91,
+     91,
+     175
+    ],
+    [
+     92,
+     92,
+     174
+    ],
+    [
+     93,
+     93,
+     173
+    ],
+    [
      94,
-     190
+     94,
+     172
     ],
     [
      95,
-     97,
-     191
+     95,
+     171
     ],
     [
-     98,
-     98,
-     190
+     100,
+     100,
+     171
+    ],
+    [
+     101,
+     101,
+     173
+    ],
+    [
+     102,
+     102,
+     174
+    ],
+    [
+     103,
+     103,
+     175
+    ],
+    [
+     104,
+     106,
+     176
+    ],
+    [
+     107,
+     107,
+     175
+    ],
+    [
+     108,
+     108,
+     174
+    ],
+    [
+     110,
+     117,
+     171
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_red_a.png",
-    "maple_red_a_w.png",
-    "maple_red_a_moon.png",
-    "maple_red_a_shadow.png",
-    "maple_red_a_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -507,62 +1620,120 @@
     "maple_red_b"
    ],
    "size": [
-    168,
-    196
+    152,
+    212
    ],
    "foot": [
-    84,
-    188
+    76,
+    202
+   ],
+   "stands": [
+    71,
+    56,
+    190
    ],
    "touch": [
     [
+     60,
+     60,
+     202
+    ],
+    [
+     61,
+     62,
+     203
+    ],
+    [
+     63,
+     64,
+     204
+    ],
+    [
+     65,
+     67,
+     203
+    ],
+    [
+     68,
+     68,
+     202
+    ],
+    [
+     69,
+     69,
+     206
+    ],
+    [
+     70,
+     71,
+     207
+    ],
+    [
+     72,
+     72,
+     206
+    ],
+    [
+     73,
+     73,
+     205
+    ],
+    [
+     74,
+     74,
+     204
+    ],
+    [
+     75,
+     76,
+     202
+    ],
+    [
+     77,
+     77,
+     204
+    ],
+    [
      78,
      78,
-     189
+     205
     ],
     [
      79,
      79,
-     190
+     206
     ],
     [
      80,
      81,
-     191
+     207
     ],
     [
      82,
+     82,
+     206
+    ],
+    [
+     83,
+     83,
+     205
+    ],
+    [
+     85,
      87,
-     192
-    ],
-    [
-     88,
-     89,
-     191
-    ],
-    [
-     90,
-     90,
-     189
+     202
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_red_b.png",
-    "maple_red_b_w.png",
-    "maple_red_b_moon.png",
-    "maple_red_b_shadow.png",
-    "maple_red_b_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
@@ -572,316 +1743,7037 @@
     "maple_red_b"
    ],
    "size": [
-    168,
-    196
+    176,
+    190
    ],
    "foot": [
-    84,
-    188
+    88,
+    180
+   ],
+   "stands": [
+    69,
+    75,
+    163
    ],
    "touch": [
     [
-     79,
-     79,
-     189
+     70,
+     70,
+     181
+    ],
+    [
+     71,
+     75,
+     182
+    ],
+    [
+     76,
+     78,
+     181
     ],
     [
      80,
-     81,
-     190
+     80,
+     185
     ],
     [
+     81,
      82,
+     186
+    ],
+    [
      83,
-     191
+     83,
+     185
     ],
     [
      84,
-     89,
-     192
+     84,
+     184
     ],
     [
-     90,
-     90,
-     191
+     85,
+     85,
+     183
+    ],
+    [
+     86,
+     86,
+     182
     ],
     [
      91,
      91,
-     190
+     181
+    ],
+    [
+     92,
+     92,
+     183
+    ],
+    [
+     93,
+     94,
+     184
+    ],
+    [
+     95,
+     96,
+     185
+    ],
+    [
+     97,
+     97,
+     184
+    ],
+    [
+     99,
+     104,
+     181
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "maple_red_c.png",
-    "maple_red_c_w.png",
-    "maple_red_c_moon.png",
-    "maple_red_c_shadow.png",
-    "maple_red_c_leaves.png"
-   ],
    "stump": "stump_maple",
    "log": "log_maple"
   },
   "oak_green_a": {
    "old": [
-    "oak_green"
+    "oak_green",
+    "tree_green"
    ],
    "size": [
-    184,
-    176
+    216,
+    172
    ],
    "foot": [
-    92,
-    168
+    108,
+    160
+   ],
+   "stands": [
+    99,
+    94,
+    141
    ],
    "touch": [
     [
-     74,
-     74,
-     170
+     93,
+     93,
+     162
     ],
     [
-     75,
-     81,
-     171
+     94,
+     94,
+     164
     ],
     [
-     82,
-     85,
-     170
-    ],
-    [
-     86,
-     88,
-     169
-    ],
-    [
-     89,
-     91,
-     168
-    ],
-    [
-     96,
+     95,
      98,
-     168
+     165
     ],
     [
      99,
+     100,
+     164
+    ],
+    [
+     101,
+     101,
+     163
+    ],
+    [
      102,
-     169
+     102,
+     162
     ],
     [
      103,
-     106,
-     170
+     103,
+     161
     ],
     [
-     107,
      111,
-     171
+     111,
+     161
     ],
     [
      112,
      112,
-     170
+     162
+    ],
+    [
+     113,
+     113,
+     164
+    ],
+    [
+     114,
+     115,
+     165
+    ],
+    [
+     116,
+     118,
+     166
+    ],
+    [
+     119,
+     119,
+     165
+    ],
+    [
+     120,
+     120,
+     164
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "oak_green_a.png",
-    "oak_green_a_w.png",
-    "oak_green_a_moon.png",
-    "oak_green_a_shadow.png",
-    "oak_green_a_leaves.png"
-   ],
    "stump": "stump_oak",
    "log": "log_oak"
   },
   "oak_green_b": {
    "old": [
-    "oak_green"
+    "oak_green",
+    "tree_green"
    ],
    "size": [
-    184,
+    216,
     176
    ],
    "foot": [
-    92,
-    168
+    108,
+    164
+   ],
+   "stands": [
+    95,
+    90,
+    143
    ],
    "touch": [
     [
-     86,
-     86,
-     169
-    ],
-    [
-     87,
-     87,
-     170
-    ],
-    [
      88,
-     90,
-     171
+     93,
+     165
     ],
     [
-     91,
+     95,
+     95,
+     167
+    ],
+    [
+     96,
      99,
-     172
+     168
     ],
     [
      100,
+     100,
+     167
+    ],
+    [
      101,
-     171
+     101,
+     166
     ],
     [
      102,
      102,
+     165
+    ],
+    [
+     110,
+     110,
+     166
+    ],
+    [
+     111,
+     111,
+     167
+    ],
+    [
+     112,
+     112,
+     168
+    ],
+    [
+     113,
+     113,
+     169
+    ],
+    [
+     114,
+     116,
      170
     ],
     [
-     103,
-     103,
+     117,
+     117,
      169
+    ],
+    [
+     118,
+     118,
+     168
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "oak_green_b.png",
-    "oak_green_b_w.png",
-    "oak_green_b_moon.png",
-    "oak_green_b_shadow.png",
-    "oak_green_b_leaves.png"
-   ],
    "stump": "stump_oak",
    "log": "log_oak"
   },
   "oak_green_c": {
    "old": [
-    "oak_green"
+    "oak_green",
+    "tree_green"
    ],
    "size": [
-    184,
-    176
+    204,
+    200
    ],
    "foot": [
-    92,
-    168
+    102,
+    188
+   ],
+   "stands": [
+    93,
+    80,
+    184
    ],
    "touch": [
     [
+     78,
      87,
-     87,
-     169
+     189
     ],
     [
      88,
+     88,
+     192
+    ],
+    [
      89,
-     170
+     89,
+     193
     ],
     [
      90,
-     92,
-     171
-    ],
-    [
      93,
-     100,
-     172
+     194
     ],
     [
-     101,
-     102,
-     171
+     94,
+     95,
+     193
     ],
     [
-     103,
-     103,
-     170
+     96,
+     96,
+     192
     ],
     [
-     104,
-     104,
-     169
+     97,
+     97,
+     191
+    ],
+    [
+     98,
+     98,
+     189
+    ],
+    [
+     106,
+     106,
+     189
+    ],
+    [
+     107,
+     107,
+     190
+    ],
+    [
+     108,
+     108,
+     191
+    ],
+    [
+     109,
+     109,
+     192
+    ],
+    [
+     110,
+     113,
+     193
+    ],
+    [
+     114,
+     114,
+     192
+    ],
+    [
+     115,
+     115,
+     191
+    ],
+    [
+     117,
+     124,
+     189
     ]
    ],
    "ground": {
     "size": [
-     190,
-     70
+     236,
+     74
     ],
     "foot": [
-     81,
-     24
+     96,
+     28
     ]
    },
-   "layers": [
-    "oak_green_c.png",
-    "oak_green_c_w.png",
-    "oak_green_c_moon.png",
-    "oak_green_c_shadow.png",
-    "oak_green_c_leaves.png"
-   ],
    "stump": "stump_oak",
    "log": "log_oak"
   },
-  "stump_maple": {
+  "spruce_a": {
+   "old": [
+    "spruce_0",
+    "spruce_1",
+    "pine_0",
+    "pine_1",
+    "pine_3",
+    "pine_4"
+   ],
    "size": [
-    64,
-    40
+    136,
+    234
    ],
    "foot": [
-    32,
-    34
+    68,
+    224
+   ],
+   "stands": [
+    53,
+    53,
+    211
    ],
    "touch": [
     [
-     18,
-     18,
+     55,
+     56,
+     224
+    ],
+    [
+     57,
+     58,
+     225
+    ],
+    [
+     59,
+     60,
+     224
+    ],
+    [
+     61,
+     61,
+     227
+    ],
+    [
+     62,
+     63,
+     228
+    ],
+    [
+     64,
+     64,
+     227
+    ],
+    [
+     65,
+     65,
+     226
+    ],
+    [
+     66,
+     66,
+     225
+    ],
+    [
+     67,
+     67,
+     224
+    ],
+    [
+     68,
+     68,
+     226
+    ],
+    [
+     69,
+     69,
+     227
+    ],
+    [
+     70,
+     70,
+     228
+    ],
+    [
+     71,
+     71,
+     229
+    ],
+    [
+     72,
+     72,
+     228
+    ],
+    [
+     73,
+     73,
+     227
+    ],
+    [
+     75,
+     76,
+     224
+    ],
+    [
+     77,
+     79,
+     225
+    ],
+    [
+     80,
+     80,
+     224
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_conifer",
+   "log": "log_conifer"
+  },
+  "spruce_b": {
+   "old": [
+    "spruce_0",
+    "spruce_1",
+    "pine_0",
+    "pine_1",
+    "pine_3",
+    "pine_4"
+   ],
+   "size": [
+    146,
+    204
+   ],
+   "foot": [
+    73,
+    194
+   ],
+   "stands": [
+    59,
+    57,
+    182
+   ],
+   "touch": [
+    [
+     59,
+     60,
+     195
+    ],
+    [
+     61,
+     62,
+     196
+    ],
+    [
+     63,
+     65,
+     195
+    ],
+    [
+     67,
+     67,
+     198
+    ],
+    [
+     68,
+     69,
+     199
+    ],
+    [
+     70,
+     70,
+     198
+    ],
+    [
+     71,
+     71,
+     197
+    ],
+    [
+     72,
+     72,
+     195
+    ],
+    [
+     74,
+     74,
+     195
+    ],
+    [
+     75,
+     75,
+     197
+    ],
+    [
+     76,
+     76,
+     198
+    ],
+    [
+     77,
+     77,
+     199
+    ],
+    [
+     78,
+     79,
+     200
+    ],
+    [
+     80,
+     80,
+     199
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_conifer",
+   "log": "log_conifer"
+  },
+  "spruce_c": {
+   "old": [
+    "spruce_0",
+    "spruce_1",
+    "pine_0",
+    "pine_1",
+    "pine_3",
+    "pine_4"
+   ],
+   "size": [
+    116,
+    178
+   ],
+   "foot": [
+    58,
+    168
+   ],
+   "stands": [
+    43,
+    40,
+    159
+   ],
+   "touch": [
+    [
+     47,
+     47,
+     167
+    ],
+    [
+     48,
+     52,
+     168
+    ],
+    [
+     53,
+     53,
+     167
+    ],
+    [
+     57,
+     57,
+     169
+    ],
+    [
+     58,
+     58,
+     171
+    ],
+    [
+     59,
+     61,
+     172
+    ],
+    [
+     62,
+     62,
+     171
+    ],
+    [
+     63,
+     63,
+     167
+    ],
+    [
+     64,
+     65,
+     168
+    ],
+    [
+     66,
+     69,
+     169
+    ],
+    [
+     70,
+     70,
+     168
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_conifer",
+   "log": "log_conifer"
+  },
+  "pine_a": {
+   "old": [
+    "pine_2",
+    "pine_o0",
+    "pine_o1",
+    "pine_o2",
+    "pine_o3"
+   ],
+   "size": [
+    164,
+    236
+   ],
+   "foot": [
+    82,
+    226
+   ],
+   "stands": [
+    56,
+    68,
+    221
+   ],
+   "touch": [
+    [
+     68,
+     71,
+     227
+    ],
+    [
+     74,
+     74,
+     230
+    ],
+    [
+     75,
+     76,
+     231
+    ],
+    [
+     77,
+     77,
+     230
+    ],
+    [
+     78,
+     78,
+     229
+    ],
+    [
+     79,
+     79,
+     228
+    ],
+    [
+     82,
+     82,
+     228
+    ],
+    [
+     83,
+     83,
+     230
+    ],
+    [
+     84,
+     84,
+     231
+    ],
+    [
+     85,
+     86,
+     232
+    ],
+    [
+     87,
+     87,
+     231
+    ],
+    [
+     88,
+     88,
+     230
+    ],
+    [
+     92,
+     95,
+     227
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_conifer",
+   "log": "log_conifer"
+  },
+  "pine_b": {
+   "old": [
+    "pine_2",
+    "pine_o0",
+    "pine_o1",
+    "pine_o2",
+    "pine_o3"
+   ],
+   "size": [
+    212,
+    214
+   ],
+   "foot": [
+    106,
+    204
+   ],
+   "stands": [
+    24,
+    96,
+    201
+   ],
+   "touch": [
+    [
+     88,
+     89,
+     205
+    ],
+    [
+     90,
+     93,
+     206
+    ],
+    [
+     94,
+     96,
+     205
+    ],
+    [
+     98,
+     98,
+     208
+    ],
+    [
+     99,
+     99,
+     209
+    ],
+    [
+     100,
+     101,
+     210
+    ],
+    [
+     102,
+     102,
+     209
+    ],
+    [
+     103,
+     103,
+     208
+    ],
+    [
+     104,
+     104,
+     207
+    ],
+    [
+     105,
+     105,
+     205
+    ],
+    [
+     107,
+     107,
+     206
+    ],
+    [
+     108,
+     108,
+     207
+    ],
+    [
+     109,
+     109,
+     208
+    ],
+    [
+     110,
+     111,
+     209
+    ],
+    [
+     112,
+     112,
+     208
+    ],
+    [
+     113,
+     113,
+     207
+    ],
+    [
+     116,
+     117,
+     205
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_conifer",
+   "log": "log_conifer"
+  },
+  "pine_c": {
+   "old": [
+    "pine_2",
+    "pine_o0",
+    "pine_o1",
+    "pine_o2",
+    "pine_o3"
+   ],
+   "size": [
+    140,
+    198
+   ],
+   "foot": [
+    70,
+    188
+   ],
+   "stands": [
+    54,
+    49,
+    183
+   ],
+   "touch": [
+    [
+     58,
+     59,
+     188
+    ],
+    [
+     60,
+     60,
+     189
+    ],
+    [
+     61,
+     62,
+     188
+    ],
+    [
+     69,
+     69,
+     190
+    ],
+    [
+     70,
+     70,
+     191
+    ],
+    [
+     71,
+     71,
+     192
+    ],
+    [
+     72,
+     72,
+     193
+    ],
+    [
+     73,
+     73,
+     192
+    ],
+    [
+     74,
+     74,
+     191
+    ],
+    [
+     77,
+     78,
+     188
+    ],
+    [
+     79,
+     83,
+     189
+    ],
+    [
+     84,
+     84,
+     188
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_conifer",
+   "log": "log_conifer"
+  },
+  "birch_gold_a": {
+   "old": [
+    "birch_gold",
+    "birch_gold_b"
+   ],
+   "size": [
+    136,
+    220
+   ],
+   "foot": [
+    68,
+    210
+   ],
+   "stands": [
+    50,
+    54,
+    205
+   ],
+   "touch": [
+    [
+     56,
+     56,
+     209
+    ],
+    [
+     57,
+     61,
+     210
+    ],
+    [
+     62,
+     62,
+     209
+    ],
+    [
+     65,
+     66,
+     209
+    ],
+    [
+     67,
+     67,
+     211
+    ],
+    [
+     68,
+     68,
+     213
+    ],
+    [
+     69,
+     71,
+     214
+    ],
+    [
+     72,
+     72,
+     213
+    ],
+    [
+     73,
+     73,
+     209
+    ],
+    [
+     74,
+     75,
+     210
+    ],
+    [
+     76,
+     79,
+     211
+    ],
+    [
+     80,
+     80,
+     210
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_birch",
+   "log": "log_birch"
+  },
+  "birch_gold_b": {
+   "old": [
+    "birch_gold",
+    "birch_gold_b"
+   ],
+   "size": [
+    150,
+    206
+   ],
+   "foot": [
+    75,
+    196
+   ],
+   "stands": [
+    54,
+    62,
+    178
+   ],
+   "touch": [
+    [
+     60,
+     60,
+     196
+    ],
+    [
+     61,
+     65,
+     197
+    ],
+    [
+     66,
+     67,
+     196
+    ],
+    [
+     69,
+     69,
+     199
+    ],
+    [
+     70,
+     71,
+     200
+    ],
+    [
+     72,
+     72,
+     199
+    ],
+    [
+     73,
+     73,
+     198
+    ],
+    [
+     74,
+     74,
+     196
+    ],
+    [
+     75,
+     75,
+     199
+    ],
+    [
+     76,
+     76,
+     200
+    ],
+    [
+     77,
+     79,
+     201
+    ],
+    [
+     80,
+     80,
+     200
+    ],
+    [
+     83,
+     85,
+     196
+    ],
+    [
+     86,
+     87,
+     197
+    ],
+    [
+     88,
+     89,
+     196
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_birch",
+   "log": "log_birch"
+  },
+  "birch_gold_c": {
+   "old": [
+    "birch_gold",
+    "birch_gold_b"
+   ],
+   "size": [
+    124,
+    186
+   ],
+   "foot": [
+    62,
+    176
+   ],
+   "stands": [
+    40,
+    50,
+    166
+   ],
+   "touch": [
+    [
+     51,
+     51,
+     176
+    ],
+    [
+     52,
+     55,
+     177
+    ],
+    [
+     56,
+     56,
+     176
+    ],
+    [
+     57,
+     57,
+     175
+    ],
+    [
+     60,
+     61,
+     175
+    ],
+    [
+     62,
+     62,
+     177
+    ],
+    [
+     63,
+     63,
+     179
+    ],
+    [
+     64,
+     65,
+     180
+    ],
+    [
+     66,
+     66,
+     179
+    ],
+    [
+     67,
+     68,
+     175
+    ],
+    [
+     69,
+     72,
+     176
+    ],
+    [
+     73,
+     73,
+     175
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_birch",
+   "log": "log_birch"
+  },
+  "birch_green_a": {
+   "old": [
+    "birch_green",
+    "birch_green_b"
+   ],
+   "size": [
+    158,
+    234
+   ],
+   "foot": [
+    79,
+    224
+   ],
+   "stands": [
+    68,
+    54,
+    194
+   ],
+   "touch": [
+    [
+     65,
+     66,
+     224
+    ],
+    [
+     67,
+     68,
+     225
+    ],
+    [
+     69,
+     71,
+     224
+    ],
+    [
+     74,
+     74,
+     228
+    ],
+    [
+     75,
+     77,
+     229
+    ],
+    [
+     78,
+     78,
+     228
+    ],
+    [
+     79,
+     79,
+     227
+    ],
+    [
+     80,
+     80,
+     224
+    ],
+    [
+     81,
+     81,
+     226
+    ],
+    [
+     82,
+     82,
+     227
+    ],
+    [
+     83,
+     84,
+     228
+    ],
+    [
+     85,
+     85,
+     227
+    ],
+    [
+     87,
+     88,
+     224
+    ],
+    [
+     89,
+     93,
+     225
+    ],
+    [
+     94,
+     94,
+     224
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_birch",
+   "log": "log_birch"
+  },
+  "birch_green_b": {
+   "old": [
+    "birch_green",
+    "birch_green_b"
+   ],
+   "size": [
+    132,
+    220
+   ],
+   "foot": [
+    66,
+    210
+   ],
+   "stands": [
+    51,
+    37,
+    185
+   ],
+   "touch": [
+    [
+     55,
+     55,
+     209
+    ],
+    [
+     56,
+     59,
+     210
+    ],
+    [
+     60,
+     61,
+     209
+    ],
+    [
+     62,
+     62,
+     213
+    ],
+    [
+     63,
+     64,
+     214
+    ],
+    [
+     65,
+     65,
+     213
+    ],
+    [
+     66,
+     66,
+     211
+    ],
+    [
+     67,
+     68,
+     209
+    ],
+    [
+     71,
+     71,
+     209
+    ],
+    [
+     72,
+     72,
+     210
+    ],
+    [
+     73,
+     76,
+     211
+    ],
+    [
+     77,
+     77,
+     210
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_birch",
+   "log": "log_birch"
+  },
+  "birch_green_c": {
+   "old": [
+    "birch_green",
+    "birch_green_b"
+   ],
+   "size": [
+    144,
+    232
+   ],
+   "foot": [
+    72,
+    222
+   ],
+   "stands": [
+    54,
+    52,
+    187
+   ],
+   "touch": [
+    [
+     60,
+     60,
+     222
+    ],
+    [
+     61,
+     64,
+     223
+    ],
+    [
+     65,
+     66,
+     222
+    ],
+    [
+     67,
+     67,
+     221
+    ],
+    [
+     68,
+     68,
+     225
+    ],
+    [
+     69,
+     71,
+     226
+    ],
+    [
+     72,
+     72,
+     225
+    ],
+    [
+     73,
+     73,
+     223
+    ],
+    [
+     74,
+     75,
+     221
+    ],
+    [
+     78,
+     78,
+     221
+    ],
+    [
+     79,
+     83,
+     222
+    ],
+    [
+     84,
+     84,
+     221
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_birch",
+   "log": "log_birch"
+  },
+  "apple_green_a": {
+   "old": [
+    "apple_tree"
+   ],
+   "size": [
+    152,
+    140
+   ],
+   "foot": [
+    76,
+    130
+   ],
+   "stands": [
+    64,
+    62,
+    129
+   ],
+   "touch": [
+    [
+     61,
+     65,
+     131
+    ],
+    [
+     70,
+     70,
+     134
+    ],
+    [
+     71,
+     71,
+     135
+    ],
+    [
+     72,
+     72,
+     136
+    ],
+    [
+     73,
+     74,
+     135
+    ],
+    [
+     75,
+     75,
+     134
+    ],
+    [
+     76,
+     76,
+     132
+    ],
+    [
+     79,
+     79,
+     132
+    ],
+    [
+     80,
+     80,
+     133
+    ],
+    [
+     81,
+     81,
+     134
+    ],
+    [
+     82,
+     83,
+     135
+    ],
+    [
+     84,
+     84,
+     134
+    ],
+    [
+     85,
+     86,
+     131
+    ],
+    [
+     87,
+     89,
+     132
+    ],
+    [
+     90,
+     90,
+     131
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_apple",
+   "log": "log_apple"
+  },
+  "apple_green_b": {
+   "old": [
+    "apple_tree"
+   ],
+   "size": [
+    160,
+    132
+   ],
+   "foot": [
+    80,
+    122
+   ],
+   "stands": [
+    61,
+    75,
+    119
+   ],
+   "touch": [
+    [
+     63,
+     64,
+     123
+    ],
+    [
+     65,
+     67,
+     124
+    ],
+    [
+     68,
+     70,
+     123
+    ],
+    [
+     72,
+     72,
+     126
+    ],
+    [
+     73,
+     74,
+     127
+    ],
+    [
+     75,
+     75,
+     126
+    ],
+    [
+     76,
+     76,
+     125
+    ],
+    [
+     77,
+     77,
+     124
+    ],
+    [
+     79,
+     79,
+     124
+    ],
+    [
+     80,
+     80,
+     126
+    ],
+    [
+     81,
+     81,
+     127
+    ],
+    [
+     82,
+     83,
+     128
+    ],
+    [
+     84,
+     84,
+     127
+    ],
+    [
+     85,
+     85,
+     126
+    ],
+    [
+     91,
+     95,
+     123
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_apple",
+   "log": "log_apple"
+  },
+  "apple_green_c": {
+   "old": [
+    "apple_tree"
+   ],
+   "size": [
+    136,
+    158
+   ],
+   "foot": [
+    68,
+    148
+   ],
+   "stands": [
+    54,
+    50,
+    142
+   ],
+   "touch": [
+    [
+     55,
+     55,
+     148
+    ],
+    [
+     56,
+     58,
+     149
+    ],
+    [
+     59,
+     60,
+     148
+    ],
+    [
+     67,
+     67,
+     150
+    ],
+    [
+     68,
+     68,
+     151
+    ],
+    [
+     69,
+     69,
+     152
+    ],
+    [
+     70,
+     70,
+     153
+    ],
+    [
+     71,
+     71,
+     152
+    ],
+    [
+     72,
+     72,
+     151
+    ],
+    [
+     76,
+     76,
+     148
+    ],
+    [
+     77,
+     79,
+     149
+    ],
+    [
+     80,
+     81,
+     150
+    ],
+    [
+     82,
+     83,
+     149
+    ],
+    [
+     84,
+     84,
+     148
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_apple",
+   "log": "log_apple"
+  },
+  "apple_gold_a": {
+   "old": [
+    "apple_gold"
+   ],
+   "size": [
+    144,
+    176
+   ],
+   "foot": [
+    72,
+    166
+   ],
+   "stands": [
+    52,
+    52,
+    149
+   ],
+   "touch": [
+    [
+     56,
+     56,
+     166
+    ],
+    [
+     57,
+     58,
+     167
+    ],
+    [
+     59,
+     60,
+     168
+    ],
+    [
+     61,
+     63,
+     167
+    ],
+    [
+     64,
+     64,
+     166
+    ],
+    [
+     68,
+     68,
+     169
+    ],
+    [
+     69,
+     69,
+     170
+    ],
+    [
+     70,
+     70,
+     171
+    ],
+    [
+     71,
+     71,
+     170
+    ],
+    [
+     72,
+     72,
+     169
+    ],
+    [
+     73,
+     73,
+     168
+    ],
+    [
+     80,
+     81,
+     166
+    ],
+    [
+     82,
+     84,
+     167
+    ],
+    [
+     85,
+     85,
+     166
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_apple",
+   "log": "log_apple"
+  },
+  "apple_gold_b": {
+   "old": [
+    "apple_gold"
+   ],
+   "size": [
+    160,
+    152
+   ],
+   "foot": [
+    80,
+    142
+   ],
+   "stands": [
+    59,
+    58,
+    121
+   ],
+   "touch": [
+    [
+     66,
+     66,
+     143
+    ],
+    [
+     67,
+     69,
+     144
+    ],
+    [
+     70,
+     71,
+     143
+    ],
+    [
+     72,
+     72,
+     146
+    ],
+    [
+     73,
+     74,
+     147
+    ],
+    [
+     75,
+     75,
+     146
+    ],
+    [
+     76,
+     76,
+     145
+    ],
+    [
+     77,
+     77,
+     144
+    ],
+    [
+     80,
+     80,
+     144
+    ],
+    [
+     81,
+     81,
+     146
+    ],
+    [
+     82,
+     83,
+     147
+    ],
+    [
+     84,
+     84,
+     148
+    ],
+    [
+     85,
+     85,
+     147
+    ],
+    [
+     86,
+     86,
+     146
+    ],
+    [
+     91,
+     95,
+     143
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_apple",
+   "log": "log_apple"
+  },
+  "apple_gold_c": {
+   "old": [
+    "apple_gold"
+   ],
+   "size": [
+    168,
+    157
+   ],
+   "foot": [
+    84,
+    147
+   ],
+   "stands": [
+    78,
+    62,
+    133
+   ],
+   "touch": [
+    [
+     69,
+     73,
+     148
+    ],
+    [
+     79,
+     79,
+     151
+    ],
+    [
+     80,
+     80,
+     152
+    ],
+    [
+     81,
+     82,
+     153
+    ],
+    [
+     83,
+     83,
+     152
+    ],
+    [
+     84,
+     84,
+     151
+    ],
+    [
+     85,
+     85,
+     149
+    ],
+    [
+     87,
+     87,
+     149
+    ],
+    [
+     88,
+     88,
+     150
+    ],
+    [
+     89,
+     89,
+     151
+    ],
+    [
+     90,
+     91,
+     152
+    ],
+    [
+     92,
+     92,
+     151
+    ],
+    [
+     94,
+     96,
+     148
+    ],
+    [
+     97,
+     99,
+     149
+    ],
+    [
+     100,
+     101,
+     148
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_apple",
+   "log": "log_apple"
+  },
+  "deadoak_a": {
+   "old": [
+    "deadoak"
+   ],
+   "size": [
+    212,
+    206
+   ],
+   "foot": [
+    106,
+    194
+   ],
+   "stands": [
+    94,
+    103,
+    174
+   ],
+   "touch": [
+    [
+     83,
+     92,
+     194
+    ],
+    [
+     94,
+     94,
+     197
+    ],
+    [
+     95,
+     95,
+     198
+    ],
+    [
+     96,
+     99,
+     199
+    ],
+    [
+     100,
+     100,
+     198
+    ],
+    [
+     101,
+     101,
+     197
+    ],
+    [
+     102,
+     102,
+     196
+    ],
+    [
+     103,
+     103,
+     195
+    ],
+    [
+     104,
+     105,
+     194
+    ],
+    [
+     106,
+     106,
+     195
+    ],
+    [
+     107,
+     109,
+     194
+    ],
+    [
+     110,
+     110,
+     195
+    ],
+    [
+     111,
+     111,
+     196
+    ],
+    [
+     112,
+     112,
+     197
+    ],
+    [
+     113,
+     113,
+     198
+    ],
+    [
+     114,
+     117,
+     199
+    ],
+    [
+     118,
+     118,
+     198
+    ],
+    [
+     119,
+     119,
+     197
+    ],
+    [
+     120,
+     128,
+     194
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_dead",
+   "log": "log_dead"
+  },
+  "deadoak_b": {
+   "old": [
+    "deadoak"
+   ],
+   "size": [
+    212,
+    176
+   ],
+   "foot": [
+    106,
+    164
+   ],
+   "stands": [
+    48,
+    99,
+    148
+   ],
+   "touch": [
+    [
+     81,
+     90,
+     165
+    ],
+    [
+     92,
+     92,
+     167
+    ],
+    [
+     93,
+     93,
+     168
+    ],
+    [
+     94,
+     97,
+     169
+    ],
+    [
+     98,
+     98,
+     168
+    ],
+    [
+     99,
+     99,
+     167
+    ],
+    [
+     100,
+     100,
+     166
+    ],
+    [
+     101,
+     101,
+     165
+    ],
+    [
+     103,
+     105,
+     165
+    ],
+    [
+     106,
+     106,
+     166
+    ],
+    [
+     107,
+     107,
+     168
+    ],
+    [
+     108,
+     108,
+     169
+    ],
+    [
+     109,
+     113,
+     170
+    ],
+    [
+     114,
+     114,
+     169
+    ],
+    [
+     115,
+     115,
+     168
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_dead",
+   "log": "log_dead"
+  },
+  "deadoak_c": {
+   "old": [
+    "deadoak"
+   ],
+   "size": [
+    184,
+    224
+   ],
+   "foot": [
+    92,
+    212
+   ],
+   "stands": [
+    87,
+    80,
+    204
+   ],
+   "touch": [
+    [
+     74,
+     78,
+     212
+    ],
+    [
+     84,
+     84,
+     215
+    ],
+    [
+     85,
+     85,
+     216
+    ],
+    [
+     86,
+     88,
+     217
+    ],
+    [
+     89,
+     89,
+     216
+    ],
+    [
+     90,
+     90,
+     215
+    ],
+    [
+     91,
+     91,
+     214
+    ],
+    [
+     92,
+     92,
+     212
+    ],
+    [
+     96,
+     96,
+     213
+    ],
+    [
+     97,
+     97,
+     214
+    ],
+    [
+     98,
+     98,
+     215
+    ],
+    [
+     99,
+     102,
+     216
+    ],
+    [
+     103,
+     103,
+     215
+    ],
+    [
+     104,
+     104,
+     214
+    ],
+    [
+     105,
+     107,
+     212
+    ],
+    [
+     108,
+     112,
+     213
+    ],
+    [
+     113,
+     114,
+     212
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_dead",
+   "log": "log_dead"
+  },
+  "deadtree_a": {
+   "old": [
+    "deadtree"
+   ],
+   "size": [
+    120,
+    140
+   ],
+   "foot": [
+    60,
+    130
+   ],
+   "stands": [
+    47,
+    40,
+    114
+   ],
+   "touch": [
+    [
+     47,
+     48,
+     130
+    ],
+    [
+     49,
+     49,
+     131
+    ],
+    [
+     50,
+     52,
+     130
+    ],
+    [
+     60,
+     60,
+     132
+    ],
+    [
+     61,
+     61,
+     133
+    ],
+    [
+     62,
+     62,
+     134
+    ],
+    [
+     63,
+     63,
+     135
+    ],
+    [
+     64,
+     64,
+     134
+    ],
+    [
+     65,
+     65,
+     133
+    ],
+    [
+     67,
+     67,
+     130
+    ],
+    [
+     68,
+     72,
+     131
+    ],
+    [
+     73,
+     73,
+     130
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_deadsmall",
+   "log": "log_deadsmall"
+  },
+  "deadtree_b": {
+   "old": [
+    "deadtree"
+   ],
+   "size": [
+    124,
+    128
+   ],
+   "foot": [
+    62,
+    118
+   ],
+   "stands": [
+    35,
+    49,
+    107
+   ],
+   "touch": [
+    [
+     47,
+     47,
+     118
+    ],
+    [
+     48,
+     53,
+     119
+    ],
+    [
+     54,
+     54,
+     118
+    ],
+    [
+     57,
+     57,
+     121
+    ],
+    [
+     58,
+     58,
+     122
+    ],
+    [
+     59,
+     59,
+     123
+    ],
+    [
+     60,
+     60,
+     122
+    ],
+    [
+     61,
+     61,
+     121
+    ],
+    [
+     62,
+     62,
+     120
+    ],
+    [
+     70,
+     71,
+     118
+    ],
+    [
+     72,
+     74,
+     119
+    ],
+    [
+     75,
+     75,
+     118
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_deadsmall",
+   "log": "log_deadsmall"
+  },
+  "deadtree_c": {
+   "old": [
+    "deadtree"
+   ],
+   "size": [
+    112,
+    112
+   ],
+   "foot": [
+    56,
+    102
+   ],
+   "stands": [
+    34,
+    52,
+    90
+   ],
+   "touch": [
+    [
+     41,
+     42,
+     102
+    ],
+    [
+     43,
+     44,
+     103
+    ],
+    [
+     45,
+     47,
+     102
+    ],
+    [
+     56,
+     56,
+     103
+    ],
+    [
+     57,
+     57,
+     105
+    ],
+    [
+     58,
+     59,
+     106
+    ],
+    [
+     60,
+     60,
+     107
+    ],
+    [
+     61,
+     61,
+     106
+    ],
+    [
+     62,
+     62,
+     105
+    ],
+    [
+     63,
+     64,
+     102
+    ],
+    [
+     65,
+     69,
+     103
+    ],
+    [
+     70,
+     70,
+     102
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_deadsmall",
+   "log": "log_deadsmall"
+  },
+  "maple_orange_a": {
+   "old": [
+    "maple_orange",
+    "maple_orange_b",
+    "tree_orange"
+   ],
+   "size": [
+    160,
+    224
+   ],
+   "foot": [
+    80,
+    214
+   ],
+   "stands": [
+    53,
+    75,
+    177
+   ],
+   "touch": [
+    [
+     69,
+     71,
+     214
+    ],
+    [
+     73,
+     73,
+     217
+    ],
+    [
+     74,
+     74,
+     218
+    ],
+    [
+     75,
+     76,
+     219
+    ],
+    [
+     77,
+     77,
+     218
+    ],
+    [
+     78,
+     78,
+     217
+    ],
+    [
+     79,
+     79,
+     216
+    ],
+    [
+     80,
+     81,
+     214
+    ],
+    [
+     82,
+     82,
+     216
+    ],
+    [
+     83,
+     83,
+     217
+    ],
+    [
+     84,
+     84,
+     218
+    ],
+    [
+     85,
+     86,
+     219
+    ],
+    [
+     87,
+     87,
+     218
+    ],
+    [
+     88,
+     88,
+     214
+    ],
+    [
+     89,
+     91,
+     215
+    ],
+    [
+     92,
+     93,
+     216
+    ],
+    [
+     94,
+     95,
+     215
+    ],
+    [
+     96,
+     96,
+     214
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_orange_b": {
+   "old": [
+    "maple_orange",
+    "maple_orange_b",
+    "tree_orange"
+   ],
+   "size": [
+    184,
+    220
+   ],
+   "foot": [
+    92,
+    210
+   ],
+   "stands": [
+    71,
+    69,
+    172
+   ],
+   "touch": [
+    [
+     85,
+     85,
+     215
+    ],
+    [
+     86,
+     87,
+     216
+    ],
+    [
+     88,
+     88,
+     215
+    ],
+    [
+     89,
+     89,
+     214
+    ],
+    [
+     90,
+     90,
+     213
+    ],
+    [
+     91,
+     91,
+     211
+    ],
+    [
+     96,
+     96,
+     212
+    ],
+    [
+     97,
+     97,
+     213
+    ],
+    [
+     98,
+     98,
+     214
+    ],
+    [
+     99,
+     101,
+     215
+    ],
+    [
+     102,
+     102,
+     214
+    ],
+    [
+     103,
+     108,
+     211
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_orange_c": {
+   "old": [
+    "maple_orange",
+    "maple_orange_b",
+    "tree_orange"
+   ],
+   "size": [
+    204,
+    202
+   ],
+   "foot": [
+    102,
+    192
+   ],
+   "stands": [
+    69,
+    95,
+    157
+   ],
+   "touch": [
+    [
+     83,
+     90,
+     193
+    ],
+    [
+     92,
+     92,
+     196
+    ],
+    [
+     93,
+     93,
+     197
+    ],
+    [
+     94,
+     96,
+     198
+    ],
+    [
+     97,
+     97,
+     197
+    ],
+    [
+     98,
+     98,
+     196
+    ],
+    [
+     99,
+     99,
+     195
+    ],
+    [
+     100,
+     100,
+     193
+    ],
+    [
+     105,
+     105,
+     193
+    ],
+    [
+     106,
+     106,
+     194
+    ],
+    [
+     107,
+     107,
+     195
+    ],
+    [
+     108,
+     108,
+     196
+    ],
+    [
+     109,
+     109,
+     197
+    ],
+    [
+     110,
+     112,
+     198
+    ],
+    [
+     113,
+     113,
+     197
+    ],
+    [
+     114,
+     118,
+     193
+    ],
+    [
+     119,
+     119,
+     194
+    ],
+    [
+     120,
+     122,
+     193
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "oak_russet_a": {
+   "old": [
+    "oak_russet"
+   ],
+   "size": [
+    224,
+    196
+   ],
+   "foot": [
+    112,
+    184
+   ],
+   "stands": [
+    87,
+    100,
+    151
+   ],
+   "touch": [
+    [
+     102,
+     102,
+     188
+    ],
+    [
+     103,
+     103,
+     189
+    ],
+    [
+     104,
+     106,
+     190
+    ],
+    [
+     107,
+     107,
+     189
+    ],
+    [
+     108,
+     108,
+     188
+    ],
+    [
+     109,
+     109,
+     187
+    ],
+    [
+     110,
+     110,
+     186
+    ],
+    [
+     118,
+     118,
+     185
+    ],
+    [
+     119,
+     119,
+     186
+    ],
+    [
+     120,
+     120,
+     187
+    ],
+    [
+     121,
+     124,
+     188
+    ],
+    [
+     125,
+     125,
+     187
+    ],
+    [
+     127,
+     132,
+     185
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_oak",
+   "log": "log_oak"
+  },
+  "oak_russet_b": {
+   "old": [
+    "oak_russet"
+   ],
+   "size": [
+    212,
+    232
+   ],
+   "foot": [
+    106,
+    220
+   ],
+   "stands": [
+    76,
+    94,
+    185
+   ],
+   "touch": [
+    [
+     84,
+     91,
+     221
+    ],
+    [
+     93,
+     93,
+     223
+    ],
+    [
+     94,
+     94,
+     224
+    ],
+    [
+     95,
+     98,
+     225
+    ],
+    [
+     99,
+     99,
+     224
+    ],
+    [
+     100,
+     100,
+     223
+    ],
+    [
+     101,
+     101,
+     222
+    ],
+    [
+     102,
+     102,
+     221
+    ],
+    [
+     110,
+     110,
+     221
+    ],
+    [
+     111,
+     111,
+     223
+    ],
+    [
+     112,
+     112,
+     224
+    ],
+    [
+     113,
+     114,
+     225
+    ],
+    [
+     115,
+     118,
+     226
+    ],
+    [
+     119,
+     119,
+     225
+    ],
+    [
+     120,
+     120,
+     224
+    ],
+    [
+     121,
+     130,
+     221
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_oak",
+   "log": "log_oak"
+  },
+  "oak_russet_c": {
+   "old": [
+    "oak_russet"
+   ],
+   "size": [
+    224,
+    184
+   ],
+   "foot": [
+    112,
+    172
+   ],
+   "stands": [
+    101,
+    103,
+    138
+   ],
+   "touch": [
+    [
+     100,
+     100,
+     176
+    ],
+    [
+     101,
+     101,
+     177
+    ],
+    [
+     102,
+     104,
+     178
+    ],
+    [
+     105,
+     106,
+     177
+    ],
+    [
+     107,
+     107,
+     176
+    ],
+    [
+     108,
+     108,
+     174
+    ],
+    [
+     109,
+     109,
+     173
+    ],
+    [
+     117,
+     117,
+     173
+    ],
+    [
+     118,
+     118,
+     174
+    ],
+    [
+     119,
+     119,
+     175
+    ],
+    [
+     120,
+     121,
+     176
+    ],
+    [
+     122,
+     125,
+     177
+    ],
+    [
+     126,
+     126,
+     176
+    ],
+    [
+     127,
+     127,
+     174
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_oak",
+   "log": "log_oak"
+  },
+  "bush_green_a": {
+   "old": [
+    "bush_green"
+   ],
+   "size": [
+    88,
+    64
+   ],
+   "foot": [
+    44,
+    56
+   ],
+   "stands": [
+    31,
+    31,
+    42
+   ],
+   "touch": [
+    [
+     36,
+     36,
+     57
+    ],
+    [
+     37,
+     39,
+     58
+    ],
+    [
+     40,
+     40,
+     57
+    ],
+    [
+     41,
+     41,
+     56
+    ],
+    [
+     42,
+     42,
+     55
+    ],
+    [
+     43,
+     43,
+     56
+    ],
+    [
+     44,
+     44,
+     57
+    ],
+    [
+     45,
+     45,
+     56
+    ],
+    [
+     46,
+     47,
+     55
+    ],
+    [
+     48,
+     48,
+     56
+    ],
+    [
+     49,
+     51,
+     57
+    ],
+    [
+     52,
+     52,
+     56
+    ],
+    [
+     53,
+     53,
+     53
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_green_b": {
+   "old": [
+    "bush_green"
+   ],
+   "size": [
+    102,
+    54
+   ],
+   "foot": [
+    51,
+    46
+   ],
+   "stands": [
+    38,
+    42,
+    31
+   ],
+   "touch": [
+    [
+     41,
+     41,
+     45
+    ],
+    [
+     42,
+     42,
+     47
+    ],
+    [
+     43,
+     45,
+     48
+    ],
+    [
+     46,
+     46,
+     47
+    ],
+    [
+     47,
+     48,
+     46
+    ],
+    [
+     49,
+     49,
+     47
+    ],
+    [
+     50,
+     51,
+     46
+    ],
+    [
+     52,
+     54,
+     47
+    ],
+    [
+     55,
+     55,
+     46
+    ],
+    [
+     56,
+     56,
+     45
+    ],
+    [
+     57,
+     59,
+     46
+    ],
+    [
+     60,
+     62,
+     45
+    ],
+    [
+     63,
+     63,
+     44
+    ],
+    [
+     64,
+     65,
+     43
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_green_c": {
+   "old": [
+    "bush_green"
+   ],
+   "size": [
+    76,
+    72
+   ],
+   "foot": [
+    38,
+    64
+   ],
+   "stands": [
+    22,
+    26,
+    45
+   ],
+   "touch": [
+    [
+     30,
+     30,
+     65
+    ],
+    [
+     31,
+     33,
+     66
+    ],
+    [
+     34,
+     34,
+     65
+    ],
+    [
+     35,
+     35,
+     64
+    ],
+    [
+     36,
+     36,
+     63
+    ],
+    [
+     37,
+     37,
+     64
+    ],
+    [
+     38,
+     38,
+     65
+    ],
+    [
+     39,
+     39,
+     64
+    ],
+    [
+     40,
+     41,
+     63
+    ],
+    [
+     42,
+     42,
+     64
+    ],
+    [
+     43,
+     45,
+     65
+    ],
+    [
+     46,
+     46,
+     64
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_gold_a": {
+   "old": [
+    "bush_gold"
+   ],
+   "size": [
+    92,
+    60
+   ],
+   "foot": [
+    46,
+    52
+   ],
+   "stands": [
+    35,
+    38,
+    38
+   ],
+   "touch": [
+    [
+     36,
+     36,
+     50
+    ],
+    [
+     37,
+     37,
+     53
+    ],
+    [
+     38,
+     40,
+     54
+    ],
+    [
+     41,
+     41,
+     53
+    ],
+    [
+     42,
+     42,
+     51
+    ],
+    [
+     43,
+     46,
+     52
+    ],
+    [
+     47,
+     47,
+     53
+    ],
+    [
+     48,
+     49,
+     54
+    ],
+    [
+     50,
+     50,
+     53
+    ],
+    [
+     51,
+     54,
+     52
+    ],
+    [
+     55,
+     55,
+     51
+    ],
+    [
+     56,
+     56,
+     50
+    ],
+    [
+     57,
+     57,
+     49
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_gold_b": {
+   "old": [
+    "bush_gold"
+   ],
+   "size": [
+    78,
+    68
+   ],
+   "foot": [
+    39,
+    60
+   ],
+   "stands": [
+    30,
+    27,
+    46
+   ],
+   "touch": [
+    [
+     31,
+     31,
+     61
+    ],
+    [
+     32,
+     32,
+     62
+    ],
+    [
+     33,
+     33,
+     63
+    ],
+    [
+     34,
+     35,
+     62
+    ],
+    [
+     36,
+     36,
+     61
+    ],
+    [
+     37,
+     37,
+     59
+    ],
+    [
+     38,
+     40,
+     60
+    ],
+    [
+     41,
+     42,
+     59
+    ],
+    [
+     43,
+     43,
+     60
+    ],
+    [
+     44,
+     46,
+     61
+    ],
+    [
+     47,
+     47,
+     60
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_gold_c": {
+   "old": [
+    "bush_gold"
+   ],
+   "size": [
+    100,
+    50
+   ],
+   "foot": [
+    50,
+    42
+   ],
+   "stands": [
+    35,
+    42,
+    30
+   ],
+   "touch": [
+    [
+     37,
+     38,
+     39
+    ],
+    [
+     39,
+     39,
+     40
+    ],
+    [
+     40,
+     40,
+     41
+    ],
+    [
+     41,
+     41,
+     43
+    ],
+    [
+     42,
+     44,
+     44
+    ],
+    [
+     45,
+     45,
+     43
+    ],
+    [
+     46,
+     47,
+     42
+    ],
+    [
+     48,
+     48,
+     43
+    ],
+    [
+     49,
+     50,
+     42
+    ],
+    [
+     51,
+     53,
+     43
+    ],
+    [
+     54,
+     54,
+     42
+    ],
+    [
+     55,
+     55,
+     41
+    ],
+    [
+     56,
+     58,
+     42
+    ],
+    [
+     59,
+     59,
+     41
+    ],
+    [
+     60,
+     61,
+     40
+    ],
+    [
+     62,
+     62,
+     39
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_red_a": {
+   "old": [
+    "bush_red"
+   ],
+   "size": [
+    84,
+    66
+   ],
+   "foot": [
+    42,
+    58
+   ],
+   "stands": [
+    32,
+    32,
+    40
+   ],
+   "touch": [
+    [
+     32,
+     32,
+     55
+    ],
+    [
+     33,
+     33,
+     59
+    ],
+    [
+     34,
+     36,
+     60
+    ],
+    [
+     37,
+     37,
+     59
+    ],
+    [
+     38,
+     39,
+     58
+    ],
+    [
+     40,
+     40,
+     59
+    ],
+    [
+     41,
+     42,
+     58
+    ],
+    [
+     43,
+     45,
+     59
+    ],
+    [
+     46,
+     46,
+     58
+    ],
+    [
+     47,
+     47,
+     57
+    ],
+    [
+     48,
+     49,
+     58
+    ],
+    [
+     50,
+     51,
+     57
+    ],
+    [
+     52,
+     52,
+     56
+    ],
+    [
+     53,
+     53,
+     55
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_red_b": {
+   "old": [
+    "bush_red"
+   ],
+   "size": [
+    96,
+    56
+   ],
+   "foot": [
+    48,
+    48
+   ],
+   "stands": [
+    39,
+    37,
+    38
+   ],
+   "touch": [
+    [
+     38,
+     38,
+     47
+    ],
+    [
+     39,
+     39,
+     49
+    ],
+    [
+     40,
+     42,
+     50
+    ],
+    [
+     43,
+     43,
+     49
+    ],
+    [
+     44,
+     44,
+     47
+    ],
+    [
+     45,
+     48,
+     48
+    ],
+    [
+     49,
+     49,
+     49
+    ],
+    [
+     50,
+     51,
+     50
+    ],
+    [
+     52,
+     52,
+     49
+    ],
+    [
+     53,
+     56,
+     48
+    ],
+    [
+     57,
+     58,
+     47
+    ],
+    [
+     59,
+     60,
+     46
+    ],
+    [
+     61,
+     61,
+     45
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "bush_red_c": {
+   "old": [
+    "bush_red"
+   ],
+   "size": [
+    78,
+    74
+   ],
+   "foot": [
+    39,
+    66
+   ],
+   "stands": [
+    28,
+    27,
+    49
+   ],
+   "touch": [
+    [
+     31,
+     31,
+     67
+    ],
+    [
+     32,
+     34,
+     68
+    ],
+    [
+     35,
+     35,
+     67
+    ],
+    [
+     36,
+     36,
+     66
+    ],
+    [
+     37,
+     37,
+     65
+    ],
+    [
+     38,
+     38,
+     66
+    ],
+    [
+     39,
+     39,
+     67
+    ],
+    [
+     40,
+     40,
+     66
+    ],
+    [
+     41,
+     42,
+     65
+    ],
+    [
+     43,
+     43,
+     66
+    ],
+    [
+     44,
+     46,
+     67
+    ],
+    [
+     47,
+     47,
+     66
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "elder_a": {
+   "old": [
+    "elder"
+   ],
+   "size": [
+    100,
+    78
+   ],
+   "foot": [
+    50,
+    70
+   ],
+   "stands": [
+    36,
+    47,
+    52
+   ],
+   "touch": [
+    [
+     40,
+     40,
+     71
+    ],
+    [
+     41,
+     41,
+     72
+    ],
+    [
+     42,
+     44,
+     73
+    ],
+    [
+     45,
+     45,
+     72
+    ],
+    [
+     46,
+     50,
+     71
+    ],
+    [
+     51,
+     53,
+     72
+    ],
+    [
+     54,
+     54,
+     71
+    ],
+    [
+     55,
+     58,
+     70
+    ],
+    [
+     59,
+     59,
+     69
+    ],
+    [
+     60,
+     60,
+     68
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "elder_b": {
+   "old": [
+    "elder"
+   ],
+   "size": [
+    106,
+    68
+   ],
+   "foot": [
+    53,
+    60
+   ],
+   "stands": [
+    47,
+    43,
+    49
+   ],
+   "touch": [
+    [
+     41,
+     41,
+     57
+    ],
+    [
+     42,
+     42,
+     58
+    ],
+    [
+     43,
+     43,
+     60
+    ],
+    [
+     44,
+     44,
+     61
+    ],
+    [
+     45,
+     47,
+     62
+    ],
+    [
+     48,
+     48,
+     61
+    ],
+    [
+     49,
+     49,
+     60
+    ],
+    [
+     50,
+     53,
+     61
+    ],
+    [
+     54,
+     56,
+     62
+    ],
+    [
+     57,
+     57,
+     61
+    ],
+    [
+     58,
+     58,
+     60
+    ],
+    [
+     59,
+     60,
+     61
+    ],
+    [
+     61,
+     61,
+     60
+    ],
+    [
+     62,
+     62,
+     59
+    ],
+    [
+     63,
+     63,
+     58
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "elder_c": {
+   "old": [
+    "elder"
+   ],
+   "size": [
+    88,
+    84
+   ],
+   "foot": [
+    44,
+    76
+   ],
+   "stands": [
+    30,
+    36,
+    58
+   ],
+   "touch": [
+    [
+     34,
+     34,
+     76
+    ],
+    [
+     35,
+     35,
+     77
+    ],
+    [
+     36,
+     36,
+     78
+    ],
+    [
+     37,
+     38,
+     79
+    ],
+    [
+     39,
+     39,
+     78
+    ],
+    [
+     40,
+     43,
+     77
+    ],
+    [
+     44,
+     44,
+     76
+    ],
+    [
+     45,
+     45,
+     77
+    ],
+    [
+     46,
+     47,
+     78
+    ],
+    [
+     48,
+     48,
+     77
+    ],
+    [
+     49,
+     52,
+     76
+    ],
+    [
+     53,
+     53,
+     75
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "sumac_a": {
+   "old": [
+    "sumac"
+   ],
+   "size": [
+    106,
+    82
+   ],
+   "foot": [
+    53,
+    74
+   ],
+   "stands": [
+    47,
+    48,
+    61
+   ],
+   "touch": [
+    [
+     41,
+     41,
+     74
+    ],
+    [
+     42,
+     42,
+     75
+    ],
+    [
+     43,
+     43,
+     76
+    ],
+    [
+     44,
+     44,
+     77
+    ],
+    [
+     45,
+     45,
+     76
+    ],
+    [
+     46,
+     46,
+     75
+    ],
+    [
+     47,
+     47,
+     73
+    ],
+    [
+     48,
+     50,
+     74
+    ],
+    [
+     51,
+     51,
+     75
+    ],
+    [
+     52,
+     54,
+     76
+    ],
+    [
+     55,
+     55,
+     75
+    ],
+    [
+     56,
+     56,
+     74
+    ],
+    [
+     57,
+     58,
+     75
+    ],
+    [
+     59,
+     60,
+     74
+    ],
+    [
+     61,
+     61,
+     75
+    ],
+    [
+     62,
+     63,
+     76
+    ],
+    [
+     64,
+     64,
+     75
+    ],
+    [
+     65,
+     65,
+     73
+    ],
+    [
+     66,
+     66,
+     72
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "sumac_b": {
+   "old": [
+    "sumac"
+   ],
+   "size": [
+    100,
+    72
+   ],
+   "foot": [
+    50,
+    64
+   ],
+   "stands": [
+    46,
+    43,
+    50
+   ],
+   "touch": [
+    [
+     36,
+     36,
+     61
+    ],
+    [
+     37,
+     37,
+     62
+    ],
+    [
+     38,
+     38,
+     64
+    ],
+    [
+     39,
+     39,
+     65
+    ],
+    [
+     40,
+     41,
+     66
+    ],
+    [
+     42,
+     42,
+     65
+    ],
+    [
+     43,
+     44,
+     64
+    ],
+    [
+     45,
+     45,
+     65
+    ],
+    [
+     46,
+     47,
+     64
+    ],
+    [
+     48,
+     48,
+     65
+    ],
+    [
+     49,
+     51,
+     66
+    ],
+    [
+     52,
+     52,
+     65
+    ],
+    [
+     53,
+     55,
+     64
+    ],
+    [
+     56,
+     56,
+     63
+    ],
+    [
+     57,
+     57,
+     65
+    ],
+    [
+     58,
+     60,
+     66
+    ],
+    [
+     61,
+     61,
+     65
+    ],
+    [
+     62,
+     62,
+     64
+    ],
+    [
+     63,
+     63,
+     61
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "sumac_c": {
+   "old": [
+    "sumac"
+   ],
+   "size": [
+    86,
+    92
+   ],
+   "foot": [
+    43,
+    84
+   ],
+   "stands": [
+    38,
+    34,
+    71
+   ],
+   "touch": [
+    [
+     33,
+     33,
+     84
+    ],
+    [
+     34,
+     34,
+     85
+    ],
+    [
+     35,
+     35,
+     86
+    ],
+    [
+     36,
+     36,
+     87
+    ],
+    [
+     37,
+     38,
+     86
+    ],
+    [
+     39,
+     39,
+     85
+    ],
+    [
+     40,
+     41,
+     84
+    ],
+    [
+     42,
+     42,
+     83
+    ],
+    [
+     43,
+     43,
+     85
+    ],
+    [
+     44,
+     46,
+     86
+    ],
+    [
+     47,
+     47,
+     85
+    ],
+    [
+     48,
+     51,
+     84
+    ],
+    [
+     52,
+     52,
+     83
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "holly_a": {
+   "old": [
+    "holly"
+   ],
+   "size": [
+    74,
+    84
+   ],
+   "foot": [
+    37,
+    76
+   ],
+   "stands": [
+    28,
+    28,
+    67
+   ],
+   "touch": [
+    [
+     29,
+     29,
+     77
+    ],
+    [
+     30,
+     32,
+     78
+    ],
+    [
+     33,
+     33,
+     77
+    ],
+    [
+     34,
+     35,
+     76
+    ],
+    [
+     36,
+     38,
+     77
+    ],
+    [
+     39,
+     39,
+     76
+    ],
+    [
+     40,
+     40,
+     75
+    ],
+    [
+     41,
+     41,
+     76
+    ],
+    [
+     42,
+     44,
+     77
+    ],
+    [
+     45,
+     45,
+     76
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "holly_b": {
+   "old": [
+    "holly"
+   ],
+   "size": [
+    86,
+    66
+   ],
+   "foot": [
+    43,
+    58
+   ],
+   "stands": [
+    33,
+    34,
+    47
+   ],
+   "touch": [
+    [
+     35,
+     35,
+     59
+    ],
+    [
+     36,
+     36,
+     60
+    ],
+    [
+     37,
+     38,
+     61
+    ],
+    [
+     39,
+     39,
+     60
+    ],
+    [
+     40,
+     40,
+     59
+    ],
+    [
+     41,
+     41,
+     58
+    ],
+    [
+     42,
+     44,
+     59
+    ],
+    [
+     45,
+     45,
+     58
+    ],
+    [
+     46,
+     46,
+     57
+    ],
+    [
+     47,
+     47,
+     58
+    ],
+    [
+     48,
+     50,
+     59
+    ],
+    [
+     51,
+     51,
+     58
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "holly_c": {
+   "old": [
+    "holly"
+   ],
+   "size": [
+    72,
+    74
+   ],
+   "foot": [
+    36,
+    66
+   ],
+   "stands": [
+    22,
+    27,
+    53
+   ],
+   "touch": [
+    [
+     28,
+     28,
+     67
+    ],
+    [
+     29,
+     31,
+     68
+    ],
+    [
+     32,
+     32,
+     67
+    ],
+    [
+     33,
+     34,
+     66
+    ],
+    [
+     35,
+     37,
+     67
+    ],
+    [
+     38,
+     38,
+     66
+    ],
+    [
+     39,
+     39,
+     65
+    ],
+    [
+     40,
+     40,
+     66
+    ],
+    [
+     41,
+     43,
+     67
+    ],
+    [
+     44,
+     44,
+     66
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "juniper_a": {
+   "old": [
+    "juniper"
+   ],
+   "size": [
+    110,
+    52
+   ],
+   "foot": [
+    55,
+    44
+   ],
+   "stands": [
+    51,
+    50,
+    36
+   ],
+   "touch": [
+    [
+     42,
+     43,
+     41
+    ],
+    [
+     44,
+     45,
+     42
+    ],
+    [
+     46,
+     46,
+     43
+    ],
+    [
+     47,
+     47,
+     45
+    ],
+    [
+     48,
+     50,
+     46
+    ],
+    [
+     51,
+     51,
+     45
+    ],
+    [
+     52,
+     52,
+     44
+    ],
+    [
+     53,
+     53,
+     43
+    ],
+    [
+     54,
+     54,
+     44
+    ],
+    [
+     55,
+     55,
+     45
+    ],
+    [
+     56,
+     56,
+     44
+    ],
+    [
+     57,
+     58,
+     43
+    ],
+    [
+     59,
+     59,
+     44
+    ],
+    [
+     60,
+     62,
+     45
+    ],
+    [
+     63,
+     63,
+     44
+    ],
+    [
+     64,
+     64,
+     43
+    ],
+    [
+     65,
+     65,
+     42
+    ],
+    [
+     66,
+     66,
+     41
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "juniper_b": {
+   "old": [
+    "juniper"
+   ],
+   "size": [
+    100,
+    60
+   ],
+   "foot": [
+    50,
+    52
+   ],
+   "stands": [
+    44,
+    39,
+    45
+   ],
+   "touch": [
+    [
+     41,
+     41,
+     50
+    ],
+    [
+     42,
+     42,
+     53
+    ],
+    [
+     43,
+     45,
+     54
+    ],
+    [
+     46,
+     46,
+     53
+    ],
+    [
+     47,
+     47,
+     52
+    ],
+    [
+     48,
+     48,
+     51
+    ],
+    [
+     49,
+     49,
+     52
+    ],
+    [
+     50,
+     50,
+     53
+    ],
+    [
+     51,
+     51,
+     52
+    ],
+    [
+     52,
+     53,
+     51
+    ],
+    [
+     54,
+     54,
+     52
+    ],
+    [
+     55,
+     57,
+     53
+    ],
+    [
+     58,
+     58,
+     52
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "juniper_c": {
+   "old": [
+    "juniper"
+   ],
+   "size": [
+    118,
+    46
+   ],
+   "foot": [
+    59,
+    38
+   ],
+   "stands": [
+    58,
+    46,
+    30
+   ],
+   "touch": [
+    [
+     44,
+     45,
+     35
+    ],
+    [
+     46,
+     47,
+     36
+    ],
+    [
+     48,
+     49,
      37
     ],
     [
-     19,
-     22,
+     50,
+     50,
      38
     ],
     [
+     51,
+     51,
+     39
+    ],
+    [
+     52,
+     54,
+     40
+    ],
+    [
+     55,
+     55,
+     39
+    ],
+    [
+     56,
+     56,
+     38
+    ],
+    [
+     57,
+     57,
+     37
+    ],
+    [
+     58,
+     60,
+     38
+    ],
+    [
+     61,
+     62,
+     37
+    ],
+    [
+     63,
+     63,
+     38
+    ],
+    [
+     64,
+     66,
+     39
+    ],
+    [
+     67,
+     67,
+     38
+    ],
+    [
+     68,
+     68,
+     36
+    ],
+    [
+     69,
+     69,
+     35
+    ]
+   ],
+   "ground": {
+    "size": [
+     124,
+     44
+    ],
+    "foot": [
+     48,
+     18
+    ]
+   }
+  },
+  "fern_a": {
+   "old": [
+    "fern"
+   ],
+   "size": [
+    72,
+    44
+   ],
+   "foot": [
+    36,
+    38
+   ],
+   "stands": [
+    25,
+    24,
+    26
+   ],
+   "touch": [
+    [
+     16,
+     16,
+     36
+    ],
+    [
+     17,
+     17,
+     37
+    ],
+    [
+     18,
+     19,
+     38
+    ],
+    [
+     20,
+     20,
+     37
+    ],
+    [
+     21,
+     22,
+     36
+    ],
+    [
      23,
+     24,
+     35
+    ],
+    [
+     25,
+     26,
+     36
+    ],
+    [
+     27,
+     27,
+     35
+    ],
+    [
+     28,
+     28,
+     36
+    ],
+    [
+     29,
+     33,
+     37
+    ],
+    [
+     34,
+     34,
+     38
+    ],
+    [
+     35,
+     37,
+     39
+    ],
+    [
+     38,
+     38,
+     38
+    ],
+    [
+     39,
+     42,
+     37
+    ],
+    [
+     43,
+     43,
+     36
+    ],
+    [
+     44,
+     45,
+     35
+    ],
+    [
+     46,
+     48,
+     36
+    ],
+    [
+     49,
+     50,
+     37
+    ],
+    [
+     51,
+     53,
+     38
+    ],
+    [
+     54,
+     54,
+     37
+    ],
+    [
+     55,
+     55,
+     36
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "fern_b": {
+   "old": [
+    "fern"
+   ],
+   "size": [
+    72,
+    44
+   ],
+   "foot": [
+    36,
+    38
+   ],
+   "stands": [
+    26,
+    24,
+    26
+   ],
+   "touch": [
+    [
+     24,
+     24,
+     35
+    ],
+    [
+     25,
      25,
      37
     ],
     [
      26,
+     26,
+     38
+    ],
+    [
      27,
+     27,
+     39
+    ],
+    [
+     28,
+     29,
+     38
+    ],
+    [
+     30,
+     33,
+     37
+    ],
+    [
+     34,
+     34,
+     38
+    ],
+    [
+     35,
+     37,
+     39
+    ],
+    [
+     38,
+     38,
+     38
+    ],
+    [
+     39,
+     42,
+     37
+    ],
+    [
+     43,
+     43,
      36
+    ],
+    [
+     44,
+     44,
+     37
+    ],
+    [
+     45,
+     45,
+     38
+    ],
+    [
+     46,
+     46,
+     37
+    ],
+    [
+     47,
+     47,
+     36
+    ],
+    [
+     58,
+     58,
+     34
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "fern_c": {
+   "old": [
+    "fern"
+   ],
+   "size": [
+    72,
+    44
+   ],
+   "foot": [
+    36,
+    38
+   ],
+   "stands": [
+    23,
+    26,
+    26
+   ],
+   "touch": [
+    [
+     18,
+     18,
+     36
+    ],
+    [
+     19,
+     19,
+     37
+    ],
+    [
+     20,
+     20,
+     38
+    ],
+    [
+     21,
+     22,
+     39
+    ],
+    [
+     23,
+     24,
+     38
+    ],
+    [
+     25,
+     26,
+     37
+    ],
+    [
+     27,
+     28,
+     36
+    ],
+    [
+     29,
+     29,
+     35
+    ],
+    [
+     30,
+     31,
+     36
+    ],
+    [
+     32,
+     33,
+     37
+    ],
+    [
+     34,
+     34,
+     38
+    ],
+    [
+     35,
+     37,
+     39
+    ],
+    [
+     38,
+     38,
+     38
+    ],
+    [
+     39,
+     40,
+     37
+    ],
+    [
+     41,
+     42,
+     38
+    ],
+    [
+     43,
+     43,
+     39
+    ],
+    [
+     44,
+     44,
+     38
+    ],
+    [
+     45,
+     45,
+     37
+    ],
+    [
+     46,
+     46,
+     35
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "fern_green_a": {
+   "old": [
+    "fern_green"
+   ],
+   "size": [
+    72,
+    44
+   ],
+   "foot": [
+    36,
+    38
+   ],
+   "stands": [
+    26,
+    27,
+    30
+   ],
+   "touch": [
+    [
+     15,
+     15,
+     36
+    ],
+    [
+     16,
+     16,
+     37
+    ],
+    [
+     17,
+     17,
+     38
+    ],
+    [
+     18,
+     19,
+     39
+    ],
+    [
+     20,
+     21,
+     38
+    ],
+    [
+     22,
+     23,
+     37
+    ],
+    [
+     24,
+     25,
+     36
+    ],
+    [
+     26,
+     29,
+     35
+    ],
+    [
+     30,
+     30,
+     36
+    ],
+    [
+     31,
+     33,
+     37
+    ],
+    [
+     34,
+     34,
+     38
+    ],
+    [
+     35,
+     37,
+     39
+    ],
+    [
+     38,
+     38,
+     38
+    ],
+    [
+     39,
+     42,
+     37
+    ],
+    [
+     43,
+     43,
+     36
+    ],
+    [
+     44,
+     46,
+     35
+    ],
+    [
+     47,
+     48,
+     36
+    ],
+    [
+     49,
+     49,
+     37
+    ],
+    [
+     50,
+     50,
+     36
+    ],
+    [
+     51,
+     51,
+     37
+    ],
+    [
+     52,
+     52,
+     38
+    ],
+    [
+     53,
+     53,
+     39
+    ],
+    [
+     54,
+     54,
+     38
+    ],
+    [
+     55,
+     55,
+     39
+    ],
+    [
+     56,
+     56,
+     38
+    ],
+    [
+     57,
+     57,
+     37
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "fern_green_b": {
+   "old": [
+    "fern_green"
+   ],
+   "size": [
+    72,
+    44
+   ],
+   "foot": [
+    36,
+    38
+   ],
+   "stands": [
+    26,
+    28,
+    31
+   ],
+   "touch": [
+    [
+     24,
+     24,
+     37
+    ],
+    [
+     25,
+     25,
+     38
+    ],
+    [
+     26,
+     26,
+     39
+    ],
+    [
+     27,
+     28,
+     38
+    ],
+    [
+     29,
+     33,
+     37
+    ],
+    [
+     34,
+     34,
+     38
+    ],
+    [
+     35,
+     38,
+     39
+    ],
+    [
+     39,
+     39,
+     38
+    ],
+    [
+     40,
+     40,
+     37
+    ],
+    [
+     41,
+     41,
+     36
+    ],
+    [
+     42,
+     42,
+     37
+    ],
+    [
+     43,
+     43,
+     38
+    ],
+    [
+     44,
+     44,
+     39
+    ],
+    [
+     45,
+     46,
+     40
+    ],
+    [
+     47,
+     47,
+     39
+    ],
+    [
+     48,
+     48,
+     38
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "fern_green_c": {
+   "old": [
+    "fern_green"
+   ],
+   "size": [
+    72,
+    44
+   ],
+   "foot": [
+    36,
+    38
+   ],
+   "stands": [
+    28,
+    25,
+    31
+   ],
+   "touch": [
+    [
+     25,
+     25,
+     38
+    ],
+    [
+     26,
+     26,
+     39
+    ],
+    [
+     27,
+     30,
+     40
+    ],
+    [
+     31,
+     31,
+     39
+    ],
+    [
+     32,
+     33,
+     38
+    ],
+    [
+     34,
+     37,
+     39
+    ],
+    [
+     38,
+     38,
+     38
+    ],
+    [
+     39,
+     41,
+     37
+    ],
+    [
+     42,
+     42,
+     36
+    ],
+    [
+     43,
+     43,
+     35
+    ],
+    [
+     44,
+     45,
+     36
+    ],
+    [
+     46,
+     46,
+     37
+    ],
+    [
+     47,
+     47,
+     38
+    ],
+    [
+     48,
+     48,
+     39
+    ],
+    [
+     49,
+     49,
+     40
+    ],
+    [
+     50,
+     51,
+     39
+    ],
+    [
+     52,
+     52,
+     40
+    ],
+    [
+     53,
+     53,
+     39
+    ],
+    [
+     54,
+     54,
+     38
+    ],
+    [
+     55,
+     55,
+     35
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "reeds_a": {
+   "old": [
+    "reeds",
+    "l35_reeds0",
+    "l35_reeds1",
+    "l35_reeds2"
+   ],
+   "size": [
+    72,
+    62
+   ],
+   "foot": [
+    34,
+    55
+   ],
+   "stands": [
+    27,
+    19,
+    47
+   ],
+   "touch": [
+    [
+     21,
+     21,
+     52
+    ],
+    [
+     22,
+     22,
+     56
+    ],
+    [
+     23,
+     26,
+     57
+    ],
+    [
+     27,
+     32,
+     56
+    ],
+    [
+     33,
+     37,
+     57
+    ],
+    [
+     38,
+     38,
+     56
+    ],
+    [
+     39,
+     42,
+     55
+    ],
+    [
+     43,
+     44,
+     56
+    ],
+    [
+     45,
+     45,
+     55
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "reeds_b": {
+   "old": [
+    "reeds",
+    "l35_reeds0",
+    "l35_reeds1",
+    "l35_reeds2"
+   ],
+   "size": [
+    72,
+    62
+   ],
+   "foot": [
+    34,
+    55
+   ],
+   "stands": [
+    24,
+    35,
+    44
+   ],
+   "touch": [
+    [
+     21,
+     21,
+     55
+    ],
+    [
+     22,
+     31,
+     56
+    ],
+    [
+     32,
+     32,
+     57
+    ],
+    [
+     33,
+     33,
+     56
+    ],
+    [
+     36,
+     36,
+     56
+    ],
+    [
+     37,
+     38,
+     57
+    ],
+    [
+     39,
+     39,
+     56
+    ],
+    [
+     40,
+     45,
+     55
+    ],
+    [
+     46,
+     46,
+     56
+    ],
+    [
+     47,
+     47,
+     57
+    ],
+    [
+     48,
+     48,
+     56
+    ],
+    [
+     49,
+     50,
+     55
+    ],
+    [
+     51,
+     51,
+     54
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "reeds_c": {
+   "old": [
+    "reeds",
+    "l35_reeds0",
+    "l35_reeds1",
+    "l35_reeds2"
+   ],
+   "size": [
+    72,
+    62
+   ],
+   "foot": [
+    34,
+    55
+   ],
+   "stands": [
+    26,
+    21,
+    45
+   ],
+   "touch": [
+    [
+     24,
+     24,
+     53
+    ],
+    [
+     25,
+     25,
+     56
+    ],
+    [
+     26,
+     30,
+     57
+    ],
+    [
+     31,
+     31,
+     56
+    ],
+    [
+     32,
+     35,
+     55
+    ],
+    [
+     36,
+     40,
+     56
+    ],
+    [
+     41,
+     42,
+     57
+    ],
+    [
+     43,
+     43,
+     56
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "tgrass_a": {
+   "old": [
+    "tgrass"
+   ],
+   "size": [
+    48,
+    40
+   ],
+   "foot": [
+    24,
+    34
+   ],
+   "stands": [
+    12,
+    17,
+    24
+   ],
+   "touch": [
+    [
+     15,
+     15,
+     31
+    ],
+    [
+     17,
+     17,
+     32
+    ],
+    [
+     18,
+     18,
+     33
+    ],
+    [
+     19,
+     20,
+     34
+    ],
+    [
+     21,
+     21,
+     35
+    ],
+    [
+     22,
+     29,
+     36
+    ],
+    [
+     30,
+     31,
+     34
+    ],
+    [
+     32,
+     32,
+     33
+    ],
+    [
+     33,
+     34,
+     32
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "tgrass_b": {
+   "old": [
+    "tgrass"
+   ],
+   "size": [
+    48,
+    40
+   ],
+   "foot": [
+    24,
+    34
+   ],
+   "stands": [
+    15,
+    21,
+    18
+   ],
+   "touch": [
+    [
+     13,
+     13,
+     32
+    ],
+    [
+     14,
+     17,
+     33
+    ],
+    [
+     18,
+     18,
+     32
+    ],
+    [
+     19,
+     20,
+     34
+    ],
+    [
+     21,
+     21,
+     35
+    ],
+    [
+     22,
+     22,
+     34
+    ],
+    [
+     23,
+     24,
+     35
+    ],
+    [
+     25,
+     28,
+     36
+    ],
+    [
+     29,
+     31,
+     34
+    ],
+    [
+     32,
+     32,
+     32
+    ],
+    [
+     33,
+     33,
+     31
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "tgrass_c": {
+   "old": [
+    "tgrass"
+   ],
+   "size": [
+    48,
+    40
+   ],
+   "foot": [
+    24,
+    34
+   ],
+   "stands": [
+    9,
+    12,
+    27
+   ],
+   "touch": [
+    [
+     18,
+     18,
+     31
+    ],
+    [
+     19,
+     19,
+     33
+    ],
+    [
+     20,
+     22,
+     35
+    ],
+    [
+     23,
+     26,
+     36
+    ],
+    [
+     27,
+     29,
+     35
+    ],
+    [
+     30,
+     31,
+     33
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "tgold_a": {
+   "old": [
+    "tgold"
+   ],
+   "size": [
+    48,
+    40
+   ],
+   "foot": [
+    24,
+    34
+   ],
+   "stands": [
+    16,
+    17,
+    25
+   ],
+   "touch": [
+    [
+     15,
+     15,
+     31
+    ],
+    [
+     18,
+     19,
+     33
+    ],
+    [
+     21,
+     25,
+     36
+    ],
+    [
+     27,
+     28,
+     36
+    ],
+    [
+     29,
+     32,
+     33
+    ],
+    [
+     33,
+     33,
+     32
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "tgold_b": {
+   "old": [
+    "tgold"
+   ],
+   "size": [
+    48,
+    40
+   ],
+   "foot": [
+    24,
+    34
+   ],
+   "stands": [
+    18,
+    17,
+    20
+   ],
+   "touch": [
+    [
+     14,
+     17,
+     33
+    ],
+    [
+     18,
+     20,
+     34
+    ],
+    [
+     21,
+     25,
+     36
+    ],
+    [
+     26,
+     26,
+     35
+    ],
+    [
+     27,
+     28,
+     36
+    ],
+    [
+     29,
+     30,
+     33
+    ],
+    [
+     32,
+     32,
+     31
+    ],
+    [
+     33,
+     33,
+     32
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "tgold_c": {
+   "old": [
+    "tgold"
+   ],
+   "size": [
+    48,
+    40
+   ],
+   "foot": [
+    24,
+    34
+   ],
+   "stands": [
+    15,
+    16,
+    27
+   ],
+   "touch": [
+    [
+     17,
+     17,
+     31
+    ],
+    [
+     18,
+     18,
+     32
+    ],
+    [
+     20,
+     20,
+     33
+    ],
+    [
+     21,
+     23,
+     35
+    ],
+    [
+     24,
+     26,
+     36
+    ],
+    [
+     27,
+     27,
+     34
     ],
     [
      28,
@@ -889,189 +8781,4681 @@
      35
     ],
     [
+     30,
+     30,
+     33
+    ],
+    [
+     31,
      32,
-     33,
+     32
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "weeds_a": {
+   "old": [
+    "weeds_0",
+    "weeds_1"
+   ],
+   "size": [
+    46,
+    42
+   ],
+   "foot": [
+    23,
+    36
+   ],
+   "stands": [
+    17,
+    16,
+    27
+   ],
+   "touch": [
+    [
+     14,
+     14,
+     33
+    ],
+    [
+     15,
+     15,
+     34
+    ],
+    [
+     16,
+     16,
      35
+    ],
+    [
+     17,
+     17,
+     34
+    ],
+    [
+     18,
+     18,
+     33
+    ],
+    [
+     19,
+     19,
+     36
+    ],
+    [
+     20,
+     20,
+     37
+    ],
+    [
+     21,
+     22,
+     38
+    ],
+    [
+     23,
+     23,
+     37
+    ],
+    [
+     24,
+     25,
+     38
+    ],
+    [
+     26,
+     26,
+     37
+    ],
+    [
+     27,
+     27,
+     36
+    ],
+    [
+     28,
+     28,
+     34
+    ],
+    [
+     29,
+     29,
+     35
+    ],
+    [
+     30,
+     30,
+     36
+    ],
+    [
+     31,
+     31,
+     35
+    ],
+    [
+     32,
+     32,
+     34
+    ],
+    [
+     37,
+     37,
+     33
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "weeds_b": {
+   "old": [
+    "weeds_0",
+    "weeds_1"
+   ],
+   "size": [
+    46,
+    42
+   ],
+   "foot": [
+    23,
+    36
+   ],
+   "stands": [
+    16,
+    16,
+    31
+   ],
+   "touch": [
+    [
+     7,
+     7,
+     33
+    ],
+    [
+     8,
+     8,
+     34
+    ],
+    [
+     9,
+     9,
+     35
+    ],
+    [
+     10,
+     10,
+     34
+    ],
+    [
+     11,
+     12,
+     33
+    ],
+    [
+     18,
+     18,
+     33
+    ],
+    [
+     19,
+     19,
+     36
+    ],
+    [
+     20,
+     20,
+     37
+    ],
+    [
+     21,
+     25,
+     38
+    ],
+    [
+     26,
+     26,
+     37
+    ],
+    [
+     27,
+     27,
+     36
+    ],
+    [
+     28,
+     28,
+     34
+    ],
+    [
+     29,
+     29,
+     33
+    ],
+    [
+     33,
+     33,
+     33
     ],
     [
      34,
      35,
-     36
+     34
     ],
     [
      36,
-     38,
-     37
-    ],
-    [
-     39,
-     42,
-     38
-    ],
-    [
-     43,
-     43,
-     37
-    ],
-    [
-     44,
-     44,
-     36
-    ]
-   ]
-  },
-  "log_maple": {
-   "size": [
-    110,
-    38
-   ],
-   "foot": [
-    52,
-    32
-   ],
-   "touch": [
-    [
-     10,
-     10,
-     30
-    ],
-    [
-     11,
-     11,
-     32
-    ],
-    [
-     12,
-     13,
-     33
-    ],
-    [
-     14,
-     52,
-     32
-    ],
-    [
-     53,
-     90,
-     31
-    ],
-    [
-     91,
-     92,
-     30
-    ]
-   ]
-  },
-  "stump_oak": {
-   "size": [
-    64,
-    40
-   ],
-   "foot": [
-    32,
-    34
-   ],
-   "touch": [
-    [
-     12,
-     12,
-     37
-    ],
-    [
-     13,
-     17,
-     38
-    ],
-    [
-     18,
-     22,
-     37
-    ],
-    [
-     23,
-     25,
-     36
-    ],
-    [
-     26,
-     28,
-     35
-    ],
-    [
-     33,
-     35,
-     35
-    ],
-    [
      36,
+     35
+    ],
+    [
+     37,
      37,
      36
     ],
     [
      38,
-     41,
+     38,
+     35
+    ],
+    [
+     39,
+     39,
+     34
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "weeds_c": {
+   "old": [
+    "weeds_0",
+    "weeds_1"
+   ],
+   "size": [
+    46,
+    42
+   ],
+   "foot": [
+    23,
+    36
+   ],
+   "stands": [
+    19,
+    19,
+    25
+   ],
+   "touch": [
+    [
+     6,
+     6,
+     33
+    ],
+    [
+     12,
+     12,
+     35
+    ],
+    [
+     13,
+     13,
+     36
+    ],
+    [
+     14,
+     14,
      37
     ],
     [
-     42,
-     48,
+     15,
+     15,
+     36
+    ],
+    [
+     16,
+     16,
+     35
+    ],
+    [
+     17,
+     18,
+     34
+    ],
+    [
+     19,
+     19,
+     36
+    ],
+    [
+     20,
+     20,
+     37
+    ],
+    [
+     21,
+     25,
      38
     ],
     [
-     49,
-     49,
+     26,
+     26,
      37
     ],
     [
-     50,
-     50,
+     27,
+     27,
      36
+    ],
+    [
+     28,
+     28,
+     34
+    ],
+    [
+     29,
+     29,
+     35
+    ],
+    [
+     30,
+     30,
+     36
+    ],
+    [
+     31,
+     31,
+     37
+    ],
+    [
+     32,
+     32,
+     38
+    ],
+    [
+     33,
+     33,
+     37
+    ],
+    [
+     34,
+     34,
+     36
+    ],
+    [
+     39,
+     39,
+     33
+    ],
+    [
+     40,
+     40,
+     34
+    ],
+    [
+     41,
+     41,
+     33
     ]
-   ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
   },
-  "log_oak": {
+  "mushroom_a": {
+   "old": [
+    "mushroom"
+   ],
    "size": [
-    118,
-    44
+    46,
+    34
    ],
    "foot": [
-    56,
-    38
+    22,
+    29
+   ],
+   "stands": [
+    12,
+    15,
+    20
+   ],
+   "touch": [
+    [
+     13,
+     13,
+     27
+    ],
+    [
+     14,
+     18,
+     28
+    ],
+    [
+     19,
+     19,
+     27
+    ],
+    [
+     23,
+     23,
+     28
+    ],
+    [
+     24,
+     28,
+     29
+    ],
+    [
+     29,
+     29,
+     28
+    ],
+    [
+     31,
+     31,
+     30
+    ],
+    [
+     32,
+     34,
+     31
+    ],
+    [
+     35,
+     35,
+     30
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "mushroom_b": {
+   "old": [
+    "mushroom"
+   ],
+   "size": [
+    46,
+    34
+   ],
+   "foot": [
+    22,
+    29
+   ],
+   "stands": [
+    14,
+    13,
+    22
+   ],
+   "touch": [
+    [
+     11,
+     11,
+     30
+    ],
+    [
+     12,
+     14,
+     31
+    ],
+    [
+     15,
+     15,
+     30
+    ],
+    [
+     18,
+     18,
+     28
+    ],
+    [
+     19,
+     25,
+     29
+    ],
+    [
+     26,
+     26,
+     28
+    ],
+    [
+     28,
+     28,
+     26
+    ],
+    [
+     29,
+     29,
+     30
+    ],
+    [
+     30,
+     32,
+     31
+    ],
+    [
+     33,
+     33,
+     30
+    ],
+    [
+     34,
+     34,
+     26
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "mushroom_c": {
+   "old": [
+    "mushroom"
+   ],
+   "size": [
+    46,
+    34
+   ],
+   "foot": [
+    22,
+    29
+   ],
+   "stands": [
+    14,
+    14,
+    22
+   ],
+   "touch": [
+    [
+     11,
+     11,
+     28
+    ],
+    [
+     12,
+     16,
+     29
+    ],
+    [
+     17,
+     17,
+     28
+    ],
+    [
+     18,
+     21,
+     26
+    ],
+    [
+     22,
+     22,
+     30
+    ],
+    [
+     23,
+     25,
+     31
+    ],
+    [
+     26,
+     26,
+     30
+    ],
+    [
+     27,
+     27,
+     27
+    ],
+    [
+     28,
+     32,
+     28
+    ],
+    [
+     33,
+     33,
+     27
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "mushroom_brown_a": {
+   "old": [
+    "mushroom_b"
+   ],
+   "size": [
+    46,
+    34
+   ],
+   "foot": [
+    22,
+    29
+   ],
+   "stands": [
+    15,
+    17,
+    14
+   ],
+   "touch": [
+    [
+     12,
+     12,
+     28
+    ],
+    [
+     13,
+     17,
+     29
+    ],
+    [
+     18,
+     18,
+     28
+    ],
+    [
+     22,
+     22,
+     27
+    ],
+    [
+     23,
+     29,
+     28
+    ],
+    [
+     30,
+     30,
+     27
+    ],
+    [
+     31,
+     31,
+     28
+    ],
+    [
+     32,
+     32,
+     30
+    ],
+    [
+     33,
+     35,
+     31
+    ],
+    [
+     36,
+     36,
+     30
+    ],
+    [
+     37,
+     37,
+     28
+    ],
+    [
+     38,
+     38,
+     27
+    ],
+    [
+     39,
+     39,
+     26
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "mushroom_brown_b": {
+   "old": [
+    "mushroom_b"
+   ],
+   "size": [
+    46,
+    34
+   ],
+   "foot": [
+    22,
+    29
+   ],
+   "stands": [
+    16,
+    15,
+    17
+   ],
+   "touch": [
+    [
+     7,
+     7,
+     25
+    ],
+    [
+     8,
+     8,
+     26
+    ],
+    [
+     9,
+     9,
+     29
+    ],
+    [
+     10,
+     14,
+     30
+    ],
+    [
+     15,
+     15,
+     29
+    ],
+    [
+     16,
+     16,
+     26
+    ],
+    [
+     17,
+     23,
+     27
+    ],
+    [
+     24,
+     24,
+     26
+    ],
+    [
+     25,
+     26,
+     25
+    ],
+    [
+     27,
+     27,
+     29
+    ],
+    [
+     28,
+     32,
+     30
+    ],
+    [
+     33,
+     33,
+     29
+    ],
+    [
+     34,
+     35,
+     25
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "mushroom_brown_c": {
+   "old": [
+    "mushroom_b"
+   ],
+   "size": [
+    46,
+    34
+   ],
+   "foot": [
+    22,
+    29
+   ],
+   "stands": [
+    16,
+    15,
+    19
+   ],
+   "touch": [
+    [
+     6,
+     6,
+     27
+    ],
+    [
+     7,
+     7,
+     28
+    ],
+    [
+     8,
+     8,
+     30
+    ],
+    [
+     9,
+     11,
+     31
+    ],
+    [
+     12,
+     12,
+     30
+    ],
+    [
+     13,
+     13,
+     28
+    ],
+    [
+     14,
+     14,
+     27
+    ],
+    [
+     15,
+     15,
+     28
+    ],
+    [
+     16,
+     22,
+     29
+    ],
+    [
+     23,
+     23,
+     28
+    ],
+    [
+     28,
+     28,
+     29
+    ],
+    [
+     29,
+     33,
+     30
+    ],
+    [
+     34,
+     34,
+     29
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "rock_a": {
+   "old": [
+    "rock_0",
+    "rock_1"
+   ],
+   "size": [
+    44,
+    40
+   ],
+   "foot": [
+    22,
+    23
+   ],
+   "stands": [
+    15,
+    16,
+    14
    ],
    "touch": [
     [
      9,
      9,
-     36
+     24
     ],
     [
      10,
      10,
-     37
+     25
     ],
     [
      11,
      11,
-     38
+     26
     ],
     [
      12,
+     12,
+     27
+    ],
+    [
      13,
-     39
+     16,
+     28
+    ],
+    [
+     17,
+     25,
+     29
+    ],
+    [
+     26,
+     26,
+     28
+    ],
+    [
+     27,
+     36,
+     27
+    ],
+    [
+     37,
+     37,
+     26
+    ],
+    [
+     38,
+     38,
+     24
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "rock_b": {
+   "old": [
+    "rock_0",
+    "rock_1"
+   ],
+   "size": [
+    48,
+    38
+   ],
+   "foot": [
+    24,
+    21
+   ],
+   "stands": [
+    15,
+    17,
+    13
+   ],
+   "touch": [
+    [
+     9,
+     9,
+     24
+    ],
+    [
+     10,
+     13,
+     25
     ],
     [
      14,
+     17,
+     26
+    ],
+    [
+     18,
+     21,
+     27
+    ],
+    [
+     22,
+     24,
+     26
+    ],
+    [
+     25,
+     26,
+     25
+    ],
+    [
+     27,
+     28,
+     24
+    ],
+    [
+     29,
+     31,
+     25
+    ],
+    [
+     32,
+     36,
+     26
+    ],
+    [
+     37,
+     38,
+     25
+    ],
+    [
+     39,
+     39,
+     24
+    ],
+    [
+     40,
+     40,
+     23
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "rock_c": {
+   "old": [
+    "rock_0",
+    "rock_1"
+   ],
+   "size": [
+    44,
+    44
+   ],
+   "foot": [
+    22,
+    27
+   ],
+   "stands": [
+    16,
+    16,
+    17
+   ],
+   "touch": [
+    [
+     6,
+     6,
+     28
+    ],
+    [
+     7,
+     7,
+     29
+    ],
+    [
+     8,
+     8,
+     30
+    ],
+    [
+     9,
+     9,
+     31
+    ],
+    [
+     10,
+     15,
+     32
+    ],
+    [
+     16,
+     17,
+     31
+    ],
+    [
+     18,
+     23,
+     30
+    ],
+    [
+     24,
+     29,
+     31
+    ],
+    [
+     30,
+     31,
+     30
+    ],
+    [
+     32,
+     33,
+     29
+    ],
+    [
+     34,
+     35,
+     28
+    ],
+    [
+     36,
+     37,
+     27
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "outcrop_a": {
+   "old": [
+    "rg_outcrop"
+   ],
+   "size": [
+    130,
+    96
+   ],
+   "foot": [
+    65,
+    83
+   ],
+   "stands": [
+    47,
+    42,
+    44
+   ],
+   "touch": [
+    [
+     21,
+     22,
+     84
+    ],
+    [
+     23,
+     23,
+     85
+    ],
+    [
+     24,
+     25,
+     86
+    ],
+    [
+     26,
+     26,
+     87
+    ],
+    [
+     27,
+     28,
+     88
+    ],
+    [
+     29,
+     29,
+     89
+    ],
+    [
+     30,
+     32,
+     88
+    ],
+    [
+     33,
+     35,
+     87
+    ],
+    [
+     36,
+     38,
+     86
+    ],
+    [
+     39,
+     40,
+     85
+    ],
+    [
+     41,
+     43,
+     84
+    ],
+    [
      44,
+     44,
+     85
+    ],
+    [
+     45,
+     49,
+     86
+    ],
+    [
+     50,
+     62,
+     85
+    ],
+    [
+     63,
+     63,
+     86
+    ],
+    [
+     64,
+     64,
+     87
+    ],
+    [
+     65,
+     65,
+     88
+    ],
+    [
+     66,
+     74,
+     89
+    ],
+    [
+     75,
+     76,
+     88
+    ],
+    [
+     77,
+     82,
+     87
+    ],
+    [
+     83,
+     85,
+     88
+    ],
+    [
+     86,
+     88,
+     89
+    ],
+    [
+     89,
+     92,
+     88
+    ],
+    [
+     93,
+     96,
+     87
+    ],
+    [
+     97,
+     99,
+     86
+    ],
+    [
+     100,
+     103,
+     85
+    ],
+    [
+     104,
+     106,
+     84
+    ]
+   ],
+   "ground": {
+    "size": [
+     186,
+     48
+    ],
+    "foot": [
+     65,
+     26
+    ]
+   }
+  },
+  "outcrop_b": {
+   "old": [
+    "rg_outcrop"
+   ],
+   "size": [
+    140,
+    82
+   ],
+   "foot": [
+    70,
+    69
+   ],
+   "stands": [
+    56,
+    55,
+    36
+   ],
+   "touch": [
+    [
+     16,
+     16,
+     71
+    ],
+    [
+     17,
+     20,
+     72
+    ],
+    [
+     21,
+     28,
+     73
+    ],
+    [
+     29,
+     29,
+     72
+    ],
+    [
+     30,
+     30,
+     73
+    ],
+    [
+     31,
+     31,
+     74
+    ],
+    [
+     32,
+     38,
+     75
+    ],
+    [
+     39,
+     47,
+     74
+    ],
+    [
+     48,
+     55,
+     73
+    ],
+    [
+     56,
+     57,
+     72
+    ],
+    [
+     58,
+     59,
+     71
+    ],
+    [
+     60,
+     60,
+     72
+    ],
+    [
+     61,
+     61,
+     73
+    ],
+    [
+     62,
+     63,
+     74
+    ],
+    [
+     64,
+     64,
+     75
+    ],
+    [
+     65,
+     67,
+     76
+    ],
+    [
+     68,
+     69,
+     75
+    ],
+    [
+     70,
+     71,
+     74
+    ],
+    [
+     72,
+     72,
+     73
+    ],
+    [
+     73,
+     73,
+     72
+    ],
+    [
+     74,
+     77,
+     71
+    ],
+    [
+     104,
+     104,
+     71
+    ],
+    [
+     105,
+     105,
+     72
+    ],
+    [
+     106,
+     106,
+     73
+    ],
+    [
+     107,
+     107,
+     74
+    ],
+    [
+     108,
+     108,
+     75
+    ],
+    [
+     109,
+     112,
+     74
+    ],
+    [
+     113,
+     116,
+     73
+    ],
+    [
+     117,
+     121,
+     72
+    ],
+    [
+     122,
+     122,
+     71
+    ]
+   ],
+   "ground": {
+    "size": [
+     196,
+     48
+    ],
+    "foot": [
+     70,
+     26
+    ]
+   }
+  },
+  "outcrop_c": {
+   "old": [
+    "rg_outcrop"
+   ],
+   "size": [
+    108,
+    102
+   ],
+   "foot": [
+    54,
+    89
+   ],
+   "stands": [
+    36,
+    44,
+    51
+   ],
+   "touch": [
+    [
+     22,
+     22,
+     90
+    ],
+    [
+     23,
+     27,
+     91
+    ],
+    [
+     28,
+     35,
+     92
+    ],
+    [
+     36,
+     41,
+     93
+    ],
+    [
+     42,
+     44,
+     92
+    ],
+    [
+     45,
+     46,
+     93
+    ],
+    [
+     47,
+     58,
+     94
+    ],
+    [
+     59,
+     59,
+     93
+    ],
+    [
+     60,
+     68,
+     90
+    ],
+    [
+     69,
+     72,
+     91
+    ],
+    [
+     73,
+     75,
+     90
+    ],
+    [
+     76,
+     77,
+     91
+    ],
+    [
+     78,
+     95,
+     92
+    ],
+    [
+     96,
+     96,
+     91
+    ],
+    [
+     97,
+     97,
+     89
+    ]
+   ],
+   "ground": {
+    "size": [
+     164,
+     48
+    ],
+    "foot": [
+     54,
+     26
+    ]
+   }
+  },
+  "corn_a": {
+   "old": [
+    "corn_2",
+    "corn_3"
+   ],
+   "size": [
+    56,
+    88
+   ],
+   "foot": [
+    28,
+    82
+   ],
+   "stands": [
+    17,
+    17,
+    67
+   ],
+   "touch": [
+    [
+     27,
+     27,
+     82
+    ],
+    [
+     28,
+     29,
+     83
+    ],
+    [
+     30,
+     30,
+     82
+    ]
+   ],
+   "ground": {
+    "size": [
+     84,
+     30
+    ],
+    "foot": [
+     32,
+     12
+    ]
+   }
+  },
+  "corn_b": {
+   "old": [
+    "corn_2",
+    "corn_3"
+   ],
+   "size": [
+    56,
+    88
+   ],
+   "foot": [
+    28,
+    82
+   ],
+   "stands": [
+    19,
+    16,
+    73
+   ],
+   "touch": [
+    [
+     27,
+     27,
+     82
+    ],
+    [
+     28,
+     29,
+     83
+    ],
+    [
+     30,
+     30,
+     82
+    ],
+    [
+     39,
+     39,
+     78
+    ],
+    [
+     40,
+     41,
+     79
+    ],
+    [
+     42,
+     42,
+     78
+    ]
+   ],
+   "ground": {
+    "size": [
+     84,
+     30
+    ],
+    "foot": [
+     32,
+     12
+    ]
+   }
+  },
+  "corn_c": {
+   "old": [
+    "corn_2",
+    "corn_3"
+   ],
+   "size": [
+    56,
+    88
+   ],
+   "foot": [
+    28,
+    82
+   ],
+   "stands": [
+    15,
+    19,
+    60
+   ],
+   "touch": [
+    [
+     27,
+     27,
+     82
+    ],
+    [
+     28,
+     29,
+     83
+    ],
+    [
+     30,
+     30,
+     82
+    ],
+    [
+     41,
+     41,
+     78
+    ],
+    [
+     42,
+     42,
+     79
+    ],
+    [
+     43,
+     43,
+     78
+    ]
+   ],
+   "ground": {
+    "size": [
+     84,
+     30
+    ],
+    "foot": [
+     32,
+     12
+    ]
+   }
+  },
+  "cornstub_a": {
+   "old": [
+    "corn_1"
+   ],
+   "size": [
+    44,
+    44
+   ],
+   "foot": [
+    22,
+    38
+   ],
+   "stands": [
+    11,
+    9,
+    27
+   ],
+   "touch": [
+    [
+     18,
+     18,
+     38
+    ],
+    [
+     19,
+     20,
+     39
+    ],
+    [
+     21,
+     21,
+     38
+    ],
+    [
+     25,
+     25,
+     39
+    ],
+    [
+     26,
+     27,
+     40
+    ],
+    [
+     28,
+     28,
+     39
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "cornstub_b": {
+   "old": [
+    "corn_1"
+   ],
+   "size": [
+    44,
+    44
+   ],
+   "foot": [
+    22,
+    38
+   ],
+   "stands": [
+    12,
+    12,
+    31
+   ],
+   "touch": [
+    [
+     21,
+     21,
+     38
+    ],
+    [
+     22,
+     23,
+     39
+    ],
+    [
+     24,
+     24,
+     38
+    ],
+    [
+     27,
+     27,
+     39
+    ],
+    [
+     28,
+     29,
+     40
+    ],
+    [
+     30,
+     30,
+     39
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "cornstub_c": {
+   "old": [
+    "corn_1"
+   ],
+   "size": [
+    44,
+    44
+   ],
+   "foot": [
+    22,
+    38
+   ],
+   "stands": [
+    7,
+    15,
+    23
+   ],
+   "touch": [
+    [
+     15,
+     15,
+     35
+    ],
+    [
+     16,
+     16,
+     36
+    ],
+    [
+     17,
+     17,
+     39
+    ],
+    [
+     18,
+     19,
+     40
+    ],
+    [
+     20,
+     20,
+     39
+    ],
+    [
+     23,
+     23,
+     38
+    ],
+    [
+     24,
+     25,
+     39
+    ],
+    [
+     26,
+     26,
+     38
+    ],
+    [
+     28,
+     28,
+     39
+    ],
+    [
+     29,
+     30,
+     40
+    ],
+    [
+     31,
+     31,
+     39
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "barley_a": {
+   "old": [
+    "barley_3"
+   ],
+   "size": [
+    56,
+    62
+   ],
+   "foot": [
+    28,
+    56
+   ],
+   "stands": [
+    20,
+    21,
+    45
+   ],
+   "touch": [
+    [
+     18,
+     20,
+     53
+    ],
+    [
+     21,
+     23,
+     55
+    ],
+    [
+     24,
+     24,
+     56
+    ],
+    [
+     25,
+     29,
+     55
+    ],
+    [
+     30,
+     32,
+     56
+    ],
+    [
+     33,
+     33,
+     54
+    ],
+    [
+     34,
+     34,
+     55
+    ],
+    [
+     35,
+     39,
+     54
+    ]
+   ],
+   "ground": {
+    "size": [
+     84,
+     30
+    ],
+    "foot": [
+     30,
+     12
+    ]
+   }
+  },
+  "barley_b": {
+   "old": [
+    "barley_3"
+   ],
+   "size": [
+    56,
+    62
+   ],
+   "foot": [
+    28,
+    56
+   ],
+   "stands": [
+    19,
+    20,
+    40
+   ],
+   "touch": [
+    [
+     17,
+     18,
+     53
+    ],
+    [
+     19,
+     19,
+     54
+    ],
+    [
+     20,
+     20,
+     53
+    ],
+    [
+     21,
+     23,
+     54
+    ],
+    [
+     24,
+     24,
+     56
+    ],
+    [
+     25,
+     26,
+     55
+    ],
+    [
+     27,
+     32,
+     56
+    ],
+    [
+     33,
+     33,
+     55
+    ],
+    [
+     34,
+     35,
+     54
+    ],
+    [
+     36,
+     36,
+     55
+    ],
+    [
+     37,
+     37,
+     54
+    ],
+    [
+     38,
+     39,
+     53
+    ]
+   ],
+   "ground": {
+    "size": [
+     84,
+     30
+    ],
+    "foot": [
+     30,
+     12
+    ]
+   }
+  },
+  "barley_c": {
+   "old": [
+    "barley_3"
+   ],
+   "size": [
+    56,
+    62
+   ],
+   "foot": [
+    28,
+    56
+   ],
+   "stands": [
+    21,
+    19,
+    51
+   ],
+   "touch": [
+    [
+     17,
+     17,
+     51
+    ],
+    [
+     18,
+     18,
+     52
+    ],
+    [
+     19,
+     19,
+     54
+    ],
+    [
+     20,
+     20,
+     53
+    ],
+    [
+     21,
+     21,
+     55
+    ],
+    [
+     22,
+     23,
+     54
+    ],
+    [
+     24,
+     25,
+     55
+    ],
+    [
+     26,
+     26,
+     56
+    ],
+    [
+     28,
+     28,
+     55
+    ],
+    [
+     29,
+     31,
+     56
+    ],
+    [
+     32,
+     32,
+     55
+    ],
+    [
+     34,
+     36,
+     55
+    ],
+    [
+     38,
+     38,
+     54
+    ],
+    [
+     39,
+     39,
+     52
+    ]
+   ],
+   "ground": {
+    "size": [
+     84,
+     30
+    ],
+    "foot": [
+     30,
+     12
+    ]
+   }
+  },
+  "willow_a": {
+   "old": [
+    "willow"
+   ],
+   "size": [
+    210,
+    210
+   ],
+   "foot": [
+    105,
+    197
+   ],
+   "stands": [
+    79,
+    80,
+    165
+   ],
+   "touch": [
+    [
+     81,
+     81,
+     197
+    ],
+    [
+     82,
+     83,
+     198
+    ],
+    [
+     84,
+     88,
+     199
+    ],
+    [
+     89,
+     91,
+     198
+    ],
+    [
+     92,
+     93,
+     197
+    ],
+    [
+     95,
+     95,
+     200
+    ],
+    [
+     96,
+     96,
+     201
+    ],
+    [
+     97,
+     100,
+     202
+    ],
+    [
+     101,
+     101,
+     201
+    ],
+    [
+     102,
+     102,
+     200
+    ],
+    [
+     103,
+     103,
+     198
+    ],
+    [
+     104,
+     107,
+     197
+    ],
+    [
+     108,
+     108,
+     198
+    ],
+    [
+     109,
+     109,
+     199
+    ],
+    [
+     110,
+     110,
+     200
+    ],
+    [
+     111,
+     111,
+     201
+    ],
+    [
+     112,
+     115,
+     202
+    ],
+    [
+     116,
+     116,
+     201
+    ],
+    [
+     117,
+     117,
+     200
+    ],
+    [
+     118,
+     118,
+     197
+    ],
+    [
+     119,
+     125,
+     198
+    ],
+    [
+     126,
+     126,
+     197
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_willow",
+   "log": "log_willow"
+  },
+  "willow_b": {
+   "old": [
+    "willow"
+   ],
+   "size": [
+    214,
+    194
+   ],
+   "foot": [
+    107,
+    181
+   ],
+   "stands": [
+    75,
+    85,
+    151
+   ],
+   "touch": [
+    [
+     86,
+     86,
+     181
+    ],
+    [
+     87,
+     93,
+     182
+    ],
+    [
+     94,
+     94,
+     181
+    ],
+    [
+     95,
+     95,
+     183
+    ],
+    [
+     96,
+     96,
+     184
+    ],
+    [
+     97,
+     100,
+     185
+    ],
+    [
+     101,
+     101,
+     184
+    ],
+    [
+     102,
+     102,
+     183
+    ],
+    [
+     103,
+     103,
+     182
+    ],
+    [
+     104,
+     108,
+     181
+    ],
+    [
+     109,
+     109,
+     182
+    ],
+    [
+     110,
+     110,
+     184
+    ],
+    [
+     111,
+     111,
+     185
+    ],
+    [
+     112,
+     115,
+     186
+    ],
+    [
+     116,
+     116,
+     185
+    ],
+    [
+     117,
+     117,
+     184
+    ],
+    [
+     119,
+     119,
+     181
+    ],
+    [
+     120,
+     123,
+     182
+    ],
+    [
+     124,
+     128,
+     183
+    ],
+    [
+     129,
+     130,
+     182
+    ],
+    [
+     131,
+     131,
+     181
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_willow",
+   "log": "log_willow"
+  },
+  "willow_c": {
+   "old": [
+    "willow"
+   ],
+   "size": [
+    188,
+    216
+   ],
+   "foot": [
+    94,
+    203
+   ],
+   "stands": [
+    77,
+    66,
+    172
+   ],
+   "touch": [
+    [
+     74,
+     74,
+     203
+    ],
+    [
+     75,
+     80,
+     204
+    ],
+    [
+     81,
+     82,
+     203
+    ],
+    [
+     83,
+     83,
+     205
+    ],
+    [
+     84,
+     84,
+     206
+    ],
+    [
+     85,
+     87,
+     207
+    ],
+    [
+     88,
+     89,
+     206
+    ],
+    [
+     90,
+     90,
+     205
+    ],
+    [
+     91,
+     91,
+     203
+    ],
+    [
+     93,
+     93,
+     204
+    ],
+    [
+     94,
+     94,
+     206
+    ],
+    [
+     95,
+     95,
+     207
+    ],
+    [
+     96,
+     99,
+     208
+    ],
+    [
+     100,
+     100,
+     207
+    ],
+    [
+     101,
+     101,
+     205
+    ],
+    [
+     104,
+     105,
+     203
+    ],
+    [
+     106,
+     108,
+     204
+    ],
+    [
+     109,
+     111,
+     205
+    ],
+    [
+     112,
+     113,
+     204
+    ],
+    [
+     114,
+     114,
+     203
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_willow",
+   "log": "log_willow"
+  },
+  "snag_a": {
+   "old": [
+    "snag"
+   ],
+   "size": [
+    100,
+    150
+   ],
+   "foot": [
+    50,
+    140
+   ],
+   "stands": [
+    23,
+    32,
+    124
+   ],
+   "touch": [
+    [
+     32,
+     33,
+     141
+    ],
+    [
+     34,
+     36,
+     142
+    ],
+    [
+     37,
+     39,
+     141
+    ],
+    [
+     45,
+     46,
+     141
+    ],
+    [
+     47,
+     49,
+     142
+    ],
+    [
+     50,
+     50,
+     143
+    ],
+    [
+     51,
+     51,
+     144
+    ],
+    [
+     52,
+     52,
+     145
+    ],
+    [
+     53,
+     54,
+     146
+    ],
+    [
+     55,
+     55,
+     145
+    ],
+    [
+     56,
+     56,
+     144
+    ],
+    [
+     59,
+     60,
+     141
+    ],
+    [
+     61,
+     66,
+     142
+    ],
+    [
+     67,
+     67,
+     141
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_deadsmall",
+   "log": "log_deadsmall"
+  },
+  "snag_b": {
+   "old": [
+    "snag"
+   ],
+   "size": [
+    104,
+    122
+   ],
+   "foot": [
+    52,
+    112
+   ],
+   "stands": [
+    23,
+    30,
+    94
+   ],
+   "touch": [
+    [
+     33,
+     33,
+     113
+    ],
+    [
+     34,
+     38,
+     114
+    ],
+    [
+     39,
+     41,
+     113
+    ],
+    [
+     45,
+     45,
+     116
+    ],
+    [
+     46,
+     46,
+     117
+    ],
+    [
+     47,
+     49,
+     118
+    ],
+    [
+     50,
+     50,
+     117
+    ],
+    [
+     51,
+     51,
+     116
+    ],
+    [
+     52,
+     54,
+     115
+    ],
+    [
+     55,
+     57,
+     114
+    ],
+    [
+     58,
+     58,
+     113
+    ],
+    [
+     62,
+     64,
+     113
+    ],
+    [
+     65,
+     68,
+     114
+    ],
+    [
+     69,
+     69,
+     113
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_deadsmall",
+   "log": "log_deadsmall"
+  },
+  "snag_c": {
+   "old": [
+    "snag"
+   ],
+   "size": [
+    96,
+    172
+   ],
+   "foot": [
+    48,
+    162
+   ],
+   "stands": [
+    30,
+    23,
+    144
+   ],
+   "touch": [
+    [
+     30,
+     30,
+     162
+    ],
+    [
+     31,
+     31,
+     163
+    ],
+    [
+     32,
+     36,
+     164
+    ],
+    [
+     37,
+     38,
+     163
+    ],
+    [
+     39,
+     40,
+     162
+    ],
+    [
+     43,
+     44,
+     162
+    ],
+    [
+     45,
+     47,
+     163
+    ],
+    [
+     48,
+     48,
+     164
+    ],
+    [
+     49,
+     49,
+     165
+    ],
+    [
+     50,
+     50,
+     166
+    ],
+    [
+     51,
+     52,
+     167
+    ],
+    [
+     53,
+     53,
+     166
+    ],
+    [
+     54,
+     54,
+     165
+    ],
+    [
+     56,
+     57,
+     162
+    ],
+    [
+     58,
+     63,
+     163
+    ],
+    [
+     64,
+     64,
+     162
+    ]
+   ],
+   "ground": {
+    "size": [
+     236,
+     74
+    ],
+    "foot": [
+     96,
+     28
+    ]
+   },
+   "stump": "stump_deadsmall",
+   "log": "log_deadsmall"
+  },
+  "pumpkin_a": {
+   "old": [
+    "pumpkin"
+   ],
+   "size": [
+    56,
+    34
+   ],
+   "foot": [
+    27,
+    28
+   ],
+   "stands": [
+    11,
+    11,
+    20
+   ],
+   "touch": [
+    [
+     17,
+     17,
+     24
+    ],
+    [
+     18,
+     18,
+     25
+    ],
+    [
+     19,
+     19,
+     26
+    ],
+    [
+     20,
+     21,
+     27
+    ],
+    [
+     22,
+     24,
+     28
+    ],
+    [
+     25,
+     29,
+     29
+    ],
+    [
+     30,
+     32,
+     28
+    ],
+    [
+     33,
+     34,
+     27
+    ],
+    [
+     35,
+     35,
+     26
+    ],
+    [
+     36,
+     36,
+     25
+    ],
+    [
+     37,
+     37,
+     24
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "pumpkin_b": {
+   "old": [
+    "pumpkin"
+   ],
+   "size": [
+    56,
+    34
+   ],
+   "foot": [
+    27,
+    28
+   ],
+   "stands": [
+    14,
+    14,
+    18
+   ],
+   "touch": [
+    [
+     13,
+     13,
+     23
+    ],
+    [
+     14,
+     14,
+     24
+    ],
+    [
+     15,
+     15,
+     25
+    ],
+    [
+     16,
+     17,
+     26
+    ],
+    [
+     18,
+     20,
+     27
+    ],
+    [
+     21,
+     33,
+     28
+    ],
+    [
+     34,
+     36,
+     27
+    ],
+    [
+     37,
+     38,
+     26
+    ],
+    [
+     39,
+     39,
+     25
+    ],
+    [
+     40,
+     40,
+     24
+    ],
+    [
+     41,
+     41,
+     23
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "pumpkin_c": {
+   "old": [
+    "pumpkin"
+   ],
+   "size": [
+    56,
+    34
+   ],
+   "foot": [
+    27,
+    29
+   ],
+   "stands": [
+    9,
+    17,
+    23
+   ],
+   "touch": [
+    [
+     21,
+     21,
+     26
+    ],
+    [
+     22,
+     22,
+     27
+    ],
+    [
+     23,
+     25,
+     28
+    ],
+    [
+     26,
+     28,
+     29
+    ],
+    [
+     29,
+     31,
+     28
+    ],
+    [
+     32,
+     32,
+     27
+    ],
+    [
+     33,
+     33,
+     28
+    ],
+    [
+     34,
+     34,
+     29
+    ],
+    [
+     35,
+     35,
+     30
+    ],
+    [
+     36,
+     40,
+     31
+    ],
+    [
+     41,
+     41,
+     30
+    ],
+    [
+     42,
+     42,
+     29
+    ],
+    [
+     43,
+     43,
+     28
+    ],
+    [
+     44,
+     44,
+     27
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "pumpkinwhite_a": {
+   "old": [
+    "pumpkin_b"
+   ],
+   "size": [
+    56,
+    34
+   ],
+   "foot": [
+    27,
+    28
+   ],
+   "stands": [
+    10,
+    10,
+    17
+   ],
+   "touch": [
+    [
+     18,
+     18,
+     25
+    ],
+    [
+     19,
+     19,
+     26
+    ],
+    [
+     20,
+     21,
+     27
+    ],
+    [
+     22,
+     23,
+     28
+    ],
+    [
+     24,
+     30,
+     29
+    ],
+    [
+     31,
+     32,
+     28
+    ],
+    [
+     33,
+     34,
+     27
+    ],
+    [
+     35,
+     35,
+     26
+    ],
+    [
+     36,
+     36,
+     25
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "pumpkinwhite_b": {
+   "old": [
+    "pumpkin_b"
+   ],
+   "size": [
+    56,
+    34
+   ],
+   "foot": [
+    27,
+    29
+   ],
+   "stands": [
+    18,
+    12,
+    23
+   ],
+   "touch": [
+    [
+     9,
+     9,
+     26
+    ],
+    [
+     10,
+     10,
+     28
+    ],
+    [
+     11,
+     11,
+     29
+    ],
+    [
+     12,
+     18,
+     30
+    ],
+    [
+     19,
+     19,
+     29
+    ],
+    [
+     20,
+     20,
+     28
+    ],
+    [
+     21,
+     22,
+     27
+    ],
+    [
+     23,
+     31,
+     28
+    ],
+    [
+     32,
+     33,
+     27
+    ],
+    [
+     34,
+     35,
+     26
+    ],
+    [
+     36,
+     36,
+     25
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "pumpkinwhite_c": {
+   "old": [
+    "pumpkin_b"
+   ],
+   "size": [
+    56,
+    34
+   ],
+   "foot": [
+    27,
+    28
+   ],
+   "stands": [
+    8,
+    8,
+    19
+   ],
+   "touch": [
+    [
+     20,
+     20,
+     25
+    ],
+    [
+     21,
+     21,
+     26
+    ],
+    [
+     22,
+     22,
+     27
+    ],
+    [
+     23,
+     24,
+     28
+    ],
+    [
+     25,
+     29,
+     29
+    ],
+    [
+     30,
+     31,
+     28
+    ],
+    [
+     32,
+     32,
+     27
+    ],
+    [
+     33,
+     33,
+     26
+    ],
+    [
+     34,
+     34,
+     25
+    ]
+   ],
+   "ground": {
+    "size": [
+     72,
+     28
+    ],
+    "foot": [
+     28,
+     12
+    ]
+   }
+  },
+  "stump_maple": {
+   "size": [
+    76,
+    46
+   ],
+   "foot": [
+    38,
+    35
+   ],
+   "touch": [
+    [
+     22,
+     27,
+     36
+    ],
+    [
+     28,
+     28,
+     39
+    ],
+    [
+     29,
+     31,
+     40
+    ],
+    [
+     32,
+     32,
+     39
+    ],
+    [
+     33,
+     33,
+     38
+    ],
+    [
+     34,
+     35,
+     39
+    ],
+    [
+     36,
+     40,
+     40
+    ],
+    [
+     41,
+     41,
+     39
+    ],
+    [
+     42,
+     42,
+     40
+    ],
+    [
+     43,
+     44,
+     41
+    ],
+    [
+     45,
+     45,
+     40
+    ]
+   ]
+  },
+  "log_maple": {
+   "size": [
+    132,
+    46
+   ],
+   "foot": [
+    66,
+    37
+   ],
+   "touch": [
+    [
+     10,
+     10,
+     33
+    ],
+    [
+     11,
+     11,
+     34
+    ],
+    [
+     12,
+     12,
+     35
+    ],
+    [
+     13,
+     43,
+     36
+    ],
+    [
+     44,
+     71,
+     35
+    ],
+    [
+     72,
+     110,
+     36
+    ],
+    [
+     111,
+     113,
+     37
+    ],
+    [
+     114,
+     117,
+     38
+    ],
+    [
+     118,
+     119,
+     37
+    ],
+    [
+     120,
+     120,
+     36
+    ]
+   ]
+  },
+  "stump_oak": {
+   "size": [
+    100,
+    58
+   ],
+   "foot": [
+    50,
+    45
+   ],
+   "touch": [
+    [
+     36,
+     36,
+     49
+    ],
+    [
+     37,
+     40,
+     50
+    ],
+    [
+     41,
+     42,
+     49
+    ],
+    [
+     43,
+     43,
+     50
+    ],
+    [
+     44,
+     45,
+     51
+    ],
+    [
+     46,
+     49,
+     52
+    ],
+    [
+     50,
+     50,
+     53
+    ],
+    [
+     51,
+     54,
+     52
+    ],
+    [
+     55,
+     56,
+     51
+    ],
+    [
+     57,
+     57,
+     50
+    ],
+    [
+     58,
+     60,
+     51
+    ],
+    [
+     61,
+     61,
+     50
+    ],
+    [
+     62,
+     62,
+     49
+    ]
+   ]
+  },
+  "log_oak": {
+   "size": [
+    140,
+    62
+   ],
+   "foot": [
+    70,
+    53
+   ],
+   "touch": [
+    [
+     13,
+     13,
+     49
+    ],
+    [
+     14,
+     14,
+     50
+    ],
+    [
+     15,
+     15,
+     51
+    ],
+    [
+     16,
+     16,
+     52
+    ],
+    [
+     17,
+     40,
+     53
+    ],
+    [
+     41,
+     50,
+     52
+    ],
+    [
+     51,
+     61,
+     51
+    ],
+    [
+     62,
+     68,
+     50
+    ],
+    [
+     69,
+     80,
+     51
+    ],
+    [
+     81,
+     114,
+     52
+    ],
+    [
+     115,
+     115,
+     51
+    ],
+    [
+     116,
+     116,
+     49
+    ],
+    [
+     117,
+     117,
+     50
+    ],
+    [
+     118,
+     120,
+     51
+    ],
+    [
+     121,
+     123,
+     52
+    ],
+    [
+     124,
+     125,
+     51
+    ],
+    [
+     126,
+     126,
+     50
+    ]
+   ]
+  },
+  "stump_conifer": {
+   "size": [
+    76,
+    46
+   ],
+   "foot": [
+    38,
+    35
+   ],
+   "touch": [
+    [
+     25,
+     28,
+     36
+    ],
+    [
+     30,
+     30,
+     38
+    ],
+    [
+     31,
+     33,
+     39
+    ],
+    [
+     34,
+     34,
+     38
+    ],
+    [
+     35,
+     35,
+     37
+    ],
+    [
+     36,
+     38,
+     38
+    ],
+    [
+     39,
+     39,
+     39
+    ],
+    [
+     40,
+     41,
+     40
+    ],
+    [
+     42,
+     42,
+     41
+    ],
+    [
+     43,
+     43,
+     40
+    ],
+    [
+     44,
+     44,
+     39
+    ],
+    [
+     48,
+     50,
+     36
+    ]
+   ]
+  },
+  "log_conifer": {
+   "size": [
+    132,
+    46
+   ],
+   "foot": [
+    66,
+    37
+   ],
+   "touch": [
+    [
+     8,
+     8,
+     32
+    ],
+    [
+     9,
+     9,
+     34
+    ],
+    [
+     10,
+     10,
+     35
+    ],
+    [
+     11,
+     29,
+     36
+    ],
+    [
+     30,
+     36,
+     37
+    ],
+    [
+     37,
+     57,
+     36
+    ],
+    [
+     58,
+     70,
+     35
+    ],
+    [
+     71,
+     118,
+     36
+    ],
+    [
+     119,
+     120,
+     35
+    ],
+    [
+     121,
+     121,
+     34
+    ],
+    [
+     122,
+     122,
+     33
+    ]
+   ]
+  },
+  "stump_birch": {
+   "size": [
+    76,
+    46
+   ],
+   "foot": [
+    38,
+    35
+   ],
+   "touch": [
+    [
+     26,
+     26,
+     34
+    ],
+    [
+     27,
+     31,
+     35
+    ],
+    [
+     32,
+     32,
+     34
+    ],
+    [
+     33,
+     33,
+     35
+    ],
+    [
+     34,
+     34,
+     36
+    ],
+    [
+     35,
+     36,
+     37
+    ],
+    [
+     37,
+     38,
+     38
+    ],
+    [
+     39,
+     41,
+     39
+    ],
+    [
+     42,
+     42,
+     38
+    ],
+    [
+     43,
+     45,
+     35
+    ],
+    [
+     46,
+     49,
+     36
+    ],
+    [
+     50,
+     50,
+     35
+    ]
+   ]
+  },
+  "log_birch": {
+   "size": [
+    132,
+    46
+   ],
+   "foot": [
+    66,
+    37
+   ],
+   "touch": [
+    [
+     8,
+     8,
+     31
+    ],
+    [
+     9,
+     9,
+     34
+    ],
+    [
+     10,
+     10,
+     35
+    ],
+    [
+     11,
+     53,
+     36
+    ],
+    [
+     54,
+     81,
+     35
+    ],
+    [
+     82,
+     97,
+     36
+    ],
+    [
+     98,
+     112,
+     35
+    ],
+    [
+     113,
+     117,
+     34
+    ],
+    [
+     118,
+     118,
+     33
+    ],
+    [
+     119,
+     119,
+     31
+    ]
+   ]
+  },
+  "stump_apple": {
+   "size": [
+    76,
+    46
+   ],
+   "foot": [
+    38,
+    35
+   ],
+   "touch": [
+    [
+     23,
+     27,
+     36
+    ],
+    [
+     32,
+     32,
+     39
+    ],
+    [
+     33,
+     33,
+     40
+    ],
+    [
+     34,
+     34,
+     41
+    ],
+    [
+     35,
+     36,
+     40
+    ],
+    [
+     37,
+     40,
+     39
+    ],
+    [
+     41,
+     42,
+     38
+    ],
+    [
+     43,
+     43,
+     39
+    ],
+    [
+     44,
+     45,
+     40
+    ],
+    [
+     46,
+     46,
+     39
+    ],
+    [
+     47,
+     48,
+     36
+    ],
+    [
+     49,
+     51,
+     37
+    ],
+    [
+     52,
+     52,
+     36
+    ]
+   ]
+  },
+  "log_apple": {
+   "size": [
+    132,
+    46
+   ],
+   "foot": [
+    66,
+    37
+   ],
+   "touch": [
+    [
+     10,
+     10,
+     32
+    ],
+    [
+     11,
+     11,
+     34
+    ],
+    [
+     12,
+     12,
+     35
+    ],
+    [
+     13,
+     38,
+     36
+    ],
+    [
+     39,
+     44,
+     35
+    ],
+    [
+     45,
+     51,
+     34
+    ],
+    [
+     52,
+     60,
+     33
+    ],
+    [
+     61,
+     73,
+     34
+    ],
+    [
+     74,
+     78,
+     33
+    ],
+    [
+     79,
+     85,
+     32
+    ],
+    [
+     86,
+     91,
+     33
+    ],
+    [
+     92,
+     97,
+     34
+    ],
+    [
+     98,
+     98,
+     35
+    ],
+    [
+     99,
+     99,
+     34
+    ],
+    [
+     100,
+     100,
+     33
+    ],
+    [
+     101,
+     101,
+     32
+    ]
+   ]
+  },
+  "stump_dead": {
+   "size": [
+    100,
+    58
+   ],
+   "foot": [
+    50,
+    45
+   ],
+   "touch": [
+    [
+     38,
+     38,
+     48
+    ],
+    [
+     39,
+     39,
+     49
+    ],
+    [
+     40,
+     44,
+     50
+    ],
+    [
+     45,
+     46,
+     51
+    ],
+    [
+     47,
+     53,
+     52
+    ],
+    [
+     54,
+     55,
+     51
+    ],
+    [
+     56,
+     61,
+     50
+    ],
+    [
+     62,
+     62,
+     49
+    ],
+    [
+     63,
+     63,
+     48
+    ]
+   ]
+  },
+  "log_dead": {
+   "size": [
+    140,
+    62
+   ],
+   "foot": [
+    70,
+    53
+   ],
+   "touch": [
+    [
+     13,
+     13,
+     49
+    ],
+    [
+     14,
+     14,
+     50
+    ],
+    [
+     15,
+     15,
+     51
+    ],
+    [
+     16,
+     17,
+     52
+    ],
+    [
+     18,
+     43,
+     53
+    ],
+    [
+     44,
+     53,
+     52
+    ],
+    [
+     54,
+     61,
+     51
+    ],
+    [
+     62,
+     78,
+     50
+    ],
+    [
+     79,
+     90,
+     51
+    ],
+    [
+     91,
+     111,
+     52
+    ],
+    [
+     112,
+     112,
+     51
+    ],
+    [
+     113,
+     114,
+     52
+    ],
+    [
+     115,
+     115,
+     51
+    ],
+    [
+     116,
+     118,
+     50
+    ],
+    [
+     119,
+     119,
+     49
+    ]
+   ]
+  },
+  "stump_deadsmall": {
+   "size": [
+    76,
+    46
+   ],
+   "foot": [
+    38,
+    35
+   ],
+   "touch": [
+    [
+     25,
+     26,
+     35
+    ],
+    [
+     27,
+     27,
+     36
+    ],
+    [
+     28,
+     30,
+     35
+    ],
+    [
+     33,
+     33,
+     36
+    ],
+    [
+     34,
+     35,
+     37
+    ],
+    [
+     36,
+     39,
+     38
+    ],
+    [
+     40,
+     40,
+     39
+    ],
+    [
+     41,
+     41,
+     40
+    ],
+    [
+     42,
+     42,
+     39
+    ],
+    [
+     43,
+     43,
      38
     ],
     [
      45,
-     76,
+     45,
+     35
+    ],
+    [
+     46,
+     50,
+     36
+    ],
+    [
+     51,
+     51,
+     35
+    ]
+   ]
+  },
+  "log_deadsmall": {
+   "size": [
+    132,
+    46
+   ],
+   "foot": [
+    66,
+    37
+   ],
+   "touch": [
+    [
+     8,
+     8,
+     31
+    ],
+    [
+     9,
+     9,
+     34
+    ],
+    [
+     10,
+     10,
+     35
+    ],
+    [
+     11,
+     38,
+     36
+    ],
+    [
+     39,
+     44,
+     35
+    ],
+    [
+     45,
+     81,
+     34
+    ],
+    [
+     82,
+     85,
+     33
+    ],
+    [
+     86,
+     88,
+     32
+    ],
+    [
+     89,
+     90,
+     31
+    ]
+   ]
+  },
+  "stump_willow": {
+   "size": [
+    76,
+    46
+   ],
+   "foot": [
+    38,
+    35
+   ],
+   "touch": [
+    [
+     21,
+     27,
+     36
+    ],
+    [
+     29,
+     29,
+     39
+    ],
+    [
+     30,
+     30,
+     40
+    ],
+    [
+     31,
+     31,
+     41
+    ],
+    [
+     32,
+     32,
+     40
+    ],
+    [
+     33,
+     35,
+     39
+    ],
+    [
+     36,
+     40,
+     40
+    ],
+    [
+     41,
+     42,
+     41
+    ],
+    [
+     43,
+     43,
+     40
+    ],
+    [
+     44,
+     44,
+     39
+    ],
+    [
+     45,
+     45,
+     36
+    ],
+    [
+     48,
+     49,
+     36
+    ],
+    [
+     50,
+     54,
      37
     ],
     [
-     77,
-     98,
+     55,
+     55,
+     36
+    ]
+   ]
+  },
+  "log_willow": {
+   "size": [
+    132,
+    46
+   ],
+   "foot": [
+    66,
+    37
+   ],
+   "touch": [
+    [
+     10,
+     10,
+     33
+    ],
+    [
+     11,
+     11,
+     34
+    ],
+    [
+     12,
+     12,
+     35
+    ],
+    [
+     13,
+     43,
+     36
+    ],
+    [
+     44,
+     71,
+     35
+    ],
+    [
+     72,
+     110,
+     36
+    ],
+    [
+     111,
+     113,
+     37
+    ],
+    [
+     114,
+     117,
+     38
+    ],
+    [
+     118,
+     119,
+     37
+    ],
+    [
+     120,
+     120,
      36
     ]
    ]
