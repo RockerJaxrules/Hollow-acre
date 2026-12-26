@@ -247,7 +247,7 @@ FACE = dict(
     nose=[(63, 65, '5'), (63, 66, '6'), (64, 66, '6'), (64, 65, '5'), (65, 67, '2'), (62, 68, '2'), (63, 69, '1'), (64, 69, '3'), (65, 69, '1'), (66, 68, '3')],
     EYES={k: eyes(v) for k, v in NEAR.items()},
     BROWS={'neutral': (44, ['.....bbbbb..', '..bbbbbbbbb.', '.bbb....ccc.']), 'warm': (42, ['....bbbbbb..', '..bbbbbbbbb.', '.bbb.....cc.']), 'laughing': (42, ['....bbbbb...', '..bbbbbbbbb.', '.bbb.....cc.']),
-           'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbb....', '.bbb........']), 'afraid': (41, ['.........bbb', '......bbbbb.', '...bbbbb....', '.bbbb.......'], 1), 'cold': (46, ['.bbbbbbbbb..', '..bbbbbbbbbb', '.......cccc.'])},
+           'worried': (42, ['..........bb', '.......bbbbb', '....bbbbbb..', '.bbbbbb.....', '.bbb........'], 2), 'afraid': (41, ['........bbbb', '.....bbbbbbb', '..bbbbbb....', '.bbbb.......', '.b..........'], 1), 'cold': (46, ['.bbbbbbbbb..', '..bbbbbbbbbb', '.......cccc.'])},
     MOUTH={'neutral': (57, 72, ['.....rr.rr.....', 'o..rrrrrrrrr..o', '.ooooooooooooo.', '....pphhppp....', '.....ppppp.....', '......sss......']),
            'warm': (56, 71, ['o...............o', 'oo....rr.rr....oo', '.oorrrrrrrrrrroo.', '..oZZZZZZZZZZZo..', '...oZZZZZZZZZo...', '....ppphhpppp....', '......ppppp......', '.......sss.......']),
            'laughing': (56, 70, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rooooooor....', '......pphpp......', '.......sss.......']),
@@ -295,6 +295,7 @@ def build(look='neutral', wear='day'):
     f.behind(['torso', 'top', 'topl', 'lapL', 'lapR', 'blouse', 'scarf', 'sleeveL', 'sleeveR', 'knot'], neck=((40, 60), (88, 60), (88, 84), (76, 88), (52, 88), (40, 86)))
     hair(f, wear)
     f.keep = None
+    W.brow_over(f, look, FACE, ['hS0', 'hS1', 'hNear', 'hFar'])
     f.at = (0, DOWN + 2)
     cap(f, wear)
     return f

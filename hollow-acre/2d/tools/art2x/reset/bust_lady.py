@@ -15,6 +15,7 @@ import os
 import sys
 
 import numpy as np
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
@@ -53,6 +54,17 @@ class Lady(Fig):
             x, y = self._lean((c[0] + self.at[0], c[1] + self.at[1]))
             c, rot = (x - self.at[0], y - self.at[1]), rot + self.lean
         super().glow(on, c, rx, ry, d, rot)
+
+    DARK = ('black', 'knit', 'slacks', 'slate', 'top')
+
+    def render(self):
+        """the outline of black clothes is blue black: a brown one looks like piping"""
+        im = super().render()
+        outer = self.lines()[0]
+        near = ndimage.distance_transform_edt(~((self.own >= 0) & ~outer), return_distances=False, return_indices=True)
+        dark = np.isin(self.mat[tuple(near)], [self.mats.index(m) for m in self.DARK if m in self.mats])
+        im[outer & dark, :3] = (13, 14, 26)
+        return im
 
     def _put(self, name, m, *a):
         return super()._put(name, m & ~self.keep if self.keep is not None else m, *a)
