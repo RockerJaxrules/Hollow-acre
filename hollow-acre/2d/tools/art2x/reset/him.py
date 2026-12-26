@@ -11,6 +11,9 @@ eyes, so the wardrobe can follow. Nothing here draws a pixel.
                                             reference's young men (study only: those pictures stay in the scratchpad)
     python3 -I him.py measure               the table of his and her widths, row by row (facing S)
     python3 -I him.py show <facing>         his look as letters with a ruler
+    python3 -I him.py motion [-v]           the moving frames (him_w.py): lint and the foot test
+    python3 -I him.py write <outdir>        his sheets for the game (pl_*_m.png and .json, body_m.json); `truth <png>`: the frames
+                                            finished on one sheet and `cells` where they lie, for the tests; `hold`: his free hand's place in each frame
 
 MEASURED FIRST (the reference's standing sprites at native size, study and measure only, nothing traced, copied or kept):
 six young men (Claude, Liam, Arvel, Jun, Wesley, Vaan) beside six young women (Lynn, Lucia, Vivi, Anne, Catherine, Kitty).
@@ -134,8 +137,48 @@ def show(f):
         print('%2d  %s' % (y, ''.join(ch[y])))
 
 
+def chest_faults(name, parts, f, wide=None):
+    """The test of his chest from the side: a man's front is one straight line from the collar to the belt, no breast and no belly.
+    parts: [(name, rows, x, y)] of ONE thing (his body, or one garment without its sleeve) in one frame facing E or W; its place
+    on him is read from the first part (his body's and the garments' grids all begin on BODY's top row), its lean from how
+    far its bands are shifted against each other. The foremost pixel of rows 38-45 may vary by 1 px, by the lean more if he
+    leans, and no row may stand more than 1 px before both the collar and the belt. wide: (least, most) px with the outline"""
+    y0 = parts[0][3] + 1
+    ch = compose([('body', C.part(r) if isinstance(r, str) else r, x, y) for _, r, x, y in parts])[0][y0:y0 + 8]
+    if not (ch != '.').any(1).all():
+        return ['%s: no pixel in some row between collar and belt' % name]
+    xs = [np.nonzero(r != '.')[0] for r in ch]
+    front = [int(x.max()) if f == 'E' else -int(x.min()) for x in xs]
+    lean = max(p[2] for p in parts) - min(p[2] for p in parts)
+    out = []
+    if max(front) - min(front) > 1 + lean or max(front) > max(front[0], front[-1]) + 1:
+        out.append('%s: the front line is not straight, collar to belt %s' % (name, [abs(v) for v in front]))
+    if wide and not all(wide[0] <= int(x.max() - x.min()) + 1 <= wide[1] for x in xs[1:6]):
+        out.append('%s: %s px wide, not %d to %d' % (name, [int(x.max() - x.min()) + 1 for x in xs], wide[0], wide[1]))
+    return out
+
+
+def check_chest():
+    """chest_faults of his body and every top at rest, and of the body and the tee in every side frame"""
+    bad = []
+    for f in 'EW':
+        bad += chest_faults('BODY_' + f, [('body', C.part(HM.BODY[f][2]), HM.BODY[f][0], HM.BODY[f][1])], f, (12, 13))
+        x, y, g = HM.ITEMS['tee'][f]
+        bad += chest_faults('TEE_' + f, [('tee', C.part(g), x, y)], f, (12, 13))
+    fr = frames()
+    for tool in HT.SWING:
+        fr.update(tool_cells(tool)[1])
+    for name, seq in fr.items():
+        if name.split('_')[1] in 'EW':
+            for n in ('body', 'tee'):
+                bad += chest_faults('%s %s' % (name, n), [p for p in seq if p[0] == n], name.split('_')[1])
+    for b in bad:
+        print('FAULT ' + b)
+    return len(bad)
+
+
 def check():
-    bad = 0
+    bad = check_chest()
     allowed = set(HM.PAL) | {'.'}
     for f in FACINGS:
         try:
@@ -222,6 +265,8 @@ def view(out, ref=None):
 # ==================================================================================================================
 # MOTION (him_w.py): the frames the game plays, each a list of parts in paint order
 import him_w as HW
+import him_r as HR
+import him_t as HT
 
 # the sheet layer a part's pixels belong to; a dressed part ('legs', 'darm': trousers and boots, a sleeve and its arm, in
 # one typed grid) goes by its letters, an outline pixel of it with the nearest fill pixel of the same part
@@ -274,6 +319,37 @@ def walk(f, k, hair=HAIR):
     return seq + head_parts(f, 0, dy, hair)
 
 
+def leaned(name, g, dy, sign):
+    """a part of the body side on, split into the run's leaning bands"""
+    return [cut(name, g, sign * n, dy, a, b) for a, b, n in HR.LEAN]
+
+
+def run(f, k, hair=HAIR):
+    """run frame k (0-7) facing f in his plain clothes: the legs, the body and the head go up and down together; facing S
+    and N the shoulders sway as on the walk, side on he leans forward"""
+    dy = HR.BOB[k]
+    lx, ly = HR.LEGS_RUN_AT[f]
+    legs = ('legs', C.part(HR.LEGS_RUN[f][k]), lx, ly + dy)
+    tee = HM.ITEMS['tee'][f]
+
+    def arm(A, pose, dx=0):
+        x, y, rows = A[pose]
+        return ('darm', C.part(rows), x + dx, y + dy)
+    if f in 'SN':
+        sx = (HW.SWAY_S if f == 'S' else HW.SWAY_N)[k]
+        AL, AR, T = (HR.ARM_RUN_SR, HR.ARM_RUN_SL, HR.ARMS_S) if f == 'S' else (HR.ARM_RUN_NL, HR.ARM_RUN_NR, HR.ARMS_N)
+        seq = [legs, cut('body', HM.BODY[f], sx, dy, 0, 6), cut('body', HM.BODY[f], 0, dy, 6, 9),
+               cut('tee', tee, sx, dy, 0, 6), cut('tee', tee, 0, dy, 6), arm(AL, T[k][0], sx), arm(AR, T[k][1], sx)]
+        return seq + head_parts(f, sx, dy, hair)
+    near, far = HW.ARMS_E[k]
+    sg = 1 if f == 'E' else -1
+    A, FAR = (HR.ARM_RUN_E, HR.FAR_RUN_E) if f == 'E' else (HR.ARM_RUN_W, HR.FAR_RUN_W)
+    lean = sg * HR.LEAN[0][2]
+    seq = [arm(FAR, far, lean)] if far in FAR else []
+    seq += [legs] + leaned('body', (HM.BODY[f][0], HM.BODY[f][1], '\n'.join(C.part(HM.BODY[f][2])[:9])), dy, sg) + leaned('tee', tee, dy, sg)
+    return seq + [arm(A, near, lean)] + head_parts(f, sg * HR.HEAD_LEAN, dy, hair)
+
+
 def idle(f, k=0, hair=HAIR):
     """idle frame k: 0 the standing figure, 1 and 2 the same held (his breath is not drawn yet), 3 the blink"""
     seq = [p for p in parts(f, LOOK, hair) if p[0] not in ('head', 'brows', 'hair')]
@@ -281,7 +357,8 @@ def idle(f, k=0, hair=HAIR):
 
 
 def frames(hair=HAIR):
-    """name -> parts, the names the women's sample uses: idle_<F> (frame 0), idle_<F>_<1-3>, walk_<F>_<1-8>"""
+    """name -> parts, the names the women's sample uses: idle_<F> (frame 0), idle_<F>_<1-3>, walk_<F>_<1-8>,
+    run_<F>_<1-8>"""
     out = {}
     for f in 'SWNE':
         out['idle_' + f] = idle(f, 0, hair)
@@ -289,6 +366,7 @@ def frames(hair=HAIR):
             out['idle_%s_%d' % (f, k)] = idle(f, k, hair)
         for k in range(8):
             out['walk_%s_%d' % (f, k + 1)] = walk(f, k, hair)
+            out['run_%s_%d' % (f, k + 1)] = run(f, k, hair)
     return out
 
 
@@ -342,6 +420,8 @@ def check_motion(verbose=False):
     bad = 0
     allowed = set(HM.PAL) | {'.'}
     fr = frames()
+    for tool in HT.SWING:
+        fr.update(tool_cells(tool)[1])
     for name, seq in fr.items():
         try:
             ch, lay = compose(seq)
@@ -360,26 +440,27 @@ def check_motion(verbose=False):
         bad += 1
     else:
         for f in 'EWSN':
-            m, out = FT.judge([frame_rgba(fr['walk_%s_%d' % (f, k)]) for k in range(1, 9)], f, HW.PX[f])
-            print('his walk %s: %s' % (f, 'feet ok' if not out else 'FAULT ' + '; '.join(out)))
-            if verbose or out:
-                print('    ' + FT.line(m))
-            bad += len(out)
+            for clip, px in (('walk', HW.PX[f]), ('run', HR.PX[f])):
+                m, out = FT.judge([frame_rgba(fr['%s_%s_%d' % (clip, f, k)]) for k in range(1, 9)], f, px, run=clip == 'run')
+                print('his %s %s: %s' % (clip, f, 'feet ok' if not out else 'FAULT ' + '; '.join(out)))
+                if verbose or out:
+                    print('    ' + FT.line(m))
+                bad += len(out)
     print('%d frames, %d faults' % (len(fr), bad))
     return bad
 
 
-def strips(out, sc=2):
-    """one sheet: a row a facing, the standing frame, the blink, then walk 1-8, on the game's grass green"""
+def strips(out, sc=2, clip='walk'):
+    """one sheet: a row a facing, the standing frame, the blink, then the clip's 1-8, on the game's grass green"""
     os.makedirs(out, exist_ok=True)
     fr = frames()
-    cols = ['idle_%s', 'idle_%s_3'] + ['walk_%%s_%d' % k for k in range(1, 9)]
+    cols = ['idle_%s', 'idle_%s_3'] + [clip + '_%%s_%d' % k for k in range(1, 9)]
     im = Image.new('RGB', (len(cols) * C.FW * sc, 4 * C.FH * sc), BG)
     for r, f in enumerate('SENW'):
         for c, n in enumerate(cols):
             t = tile(frame_rgba(fr[n % f]), sc)
             im.paste(t, (c * C.FW * sc, r * C.FH * sc), t)
-    p = os.path.join(out, 'him_motion_%dx.png' % sc)
+    p = os.path.join(out, 'him_%s_%dx.png' % (clip, sc))
     im.save(p)
     return p
 
@@ -401,12 +482,212 @@ def gif(out, f, sc=4, ms=125, beside=None):
     return p
 
 
+# ==================================================================================================================
+# THE SHEETS the game reads behind ?sh=1 (src/sh1.js): spr/sh/pl/pl_*_m, each layer the pixels it shows of the finished frame
+# (so the layers laid over each other give the frame exactly), the base with what it has under the clothes as well; and
+# body_m.json, his face anchors and his sample look, which the maker of a new game puts on the male body. A tool's rows
+# have no frames yet: those rows stay today's, whole, until his own are drawn.
+WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
+RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}
+IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
+TOOL_ROW = {'N': 12, 'W': 13, 'S': 14, 'E': 15}
+IN_SHEETS = ()          # the tools of him_t.py whose rows `write` puts into the game's sheets (the others stay today's, whole rows)
+TOOLS = ('_hoe', '_can', '_pick', '_axe', '_rod')
+CLOTH = lambda first, steps, look: {look: {'look': look, 'kind': 'cloth', 'first': HM.PAL[first], 'steps': [[HM.PAL[c], n] for c, n in steps]}}
+# layer -> (today's item it is, its keys, its fixed letters)
+SHEETS = {
+    'base': ('pl_base', dict({'skin': {'look': 'skin', 'kind': 'skin', 'first': HM.PAL['3'], 'steps': [[HM.PAL[c], int(c)] for c in '1234']},
+                              'eye': {'look': 'eye', 'kind': 'cloth', 'first': '#437293', 'steps': [[HM.PAL['i'], 2], [HM.PAL['j'], 4]]}}), 'wg5678'),
+    'hair': ('pl_hair_shaggy', {'hair': {'look': 'hair', 'kind': 'hair', 'first': HM.PAL['D'], 'steps': [[HM.PAL[c], n] for n, c in enumerate('ABCDEF')]}}, ''),
+    'top': ('pl_top_tee', CLOTH('T', (('Q', 1), ('R', 2), ('T', 3), ('U', 4)), 'top'), ''),
+    'bottom': ('pl_bottom_trousers', CLOTH('M', (('G', 1), ('H', 2), ('M', 3), ('N', 4)), 'bottom'), ''),
+    'shoes': ('pl_shoes_shoes', CLOTH('Y', (('W', 1), ('X', 2), ('Y', 3), ('Z', 4)), 'shoes'), ''),
+}
+# the lip: his skin's shadow step mixed with a warm brown, again when the skin is another
+DERIVE = {'base': [[HM.PAL['p'], 'skin', 2, '#865d4a', 0.42]]}
+
+
+def cells():
+    """[(row, col, frame's name)] of every frame the sheets draw; walk col 0 is the standing frame"""
+    fr, out = frames(), []
+    for f in 'NWSE':
+        out += [(WALK_ROW[f], 0, 'idle_' + f)] + [(WALK_ROW[f], k, 'walk_%s_%d' % (f, k)) for k in range(1, 9)]
+        out += [(RUN_ROW[f], k, 'run_%s_%d' % (f, k)) for k in range(1, 9) if 'run_%s_%d' % (f, k) in fr]
+        out += [(IDLE_ROW[f], k, 'idle_' + f + ('_%d' % k if k else '')) for k in range(4)]
+    return sorted(out), fr
+
+
+def under(seq):
+    """the base's own pixels, covered or not: what shows when a shorter sleeve or a lower collar is worn"""
+    ch = np.full((C.FH, C.FW), '.', dtype='<U1')
+    for name, rows, x0, y0 in seq:
+        for j, r in enumerate(rows):
+            for i, c in enumerate(r):
+                if c != '.' and (PART_LAYER.get(name) or (LETTER_LAYER[c] if c != 'o' else near_layer(rows, i, j))) == 'base':
+                    ch[y0 + j, x0 + i] = c
+    return ch
+
+
+def truth():
+    """the finished frames on one sheet, for the tests"""
+    a = np.zeros((29 * C.FH, 9 * C.FW, 4), np.uint8)
+    cs, fr = cells()
+    for r, c, n in cs:
+        a[r * C.FH:(r + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = frame_rgba(fr[n])
+    return a
+
+
+def face_anchor(seq, f):
+    """the face's anchor as her body's (sheet.py anchors_of): the column of the face's axis, the row over the eyes, the top of
+    the tee; and the crown's row"""
+    ch = compose([p for p in seq if p[0] != 'blink'])[0]
+    ys, xs = np.nonzero(np.isin(ch, list('wgij')))
+    tee = compose([p for p in seq if p[0] == 'tee'])[0]
+    tt = int(np.nonzero(np.isin(tee, list('QRTU')).any(1))[0].min())
+    if f == 'N':
+        a = [23, 30, 2, tt]
+    else:
+        cx = (int(xs.min()) + int(xs.max())) // 2 if f == 'S' else int(xs.min()) - 4 if f == 'E' else int(xs.max()) + 4
+        a = [cx, int(ys.min()) - 1, 0, tt]
+    return a, int(np.nonzero((ch != '.').any(1))[0].min())
+
+
+def lay_out(cs, fr, r0, nrows):
+    """({layer: the sheet's pixels}, {row: its frames}, the anchors, the head tops) of the cells [(row, col, name)] from row r0"""
+    full = {L: np.zeros((nrows * C.FH, 9 * C.FW, 4), np.uint8) for L in SHEETS}
+    mask, anc, top = {}, {}, {}
+    for r, c, n in cs:
+        ch, lay = compose(fr[n])
+        mask[str(r)] = mask.get(str(r), 0) | 1 << c
+        for L in SHEETS:
+            g = np.where(lay == L, ch, '.')
+            if L == 'base':
+                g = np.where(g == '.', np.where(ch == '.', '.', under(fr[n])), g)
+            full[L][(r - r0) * C.FH:(r - r0 + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = C.render(g, HM.PAL)
+        a, t = face_anchor(fr[n], n.split('_')[1])
+        anc.setdefault(str(r), {})[str(c)] = a
+        top.setdefault(str(r), {})[str(c)] = t
+    return full, mask, anc, top
+
+
+def tool_cells(tool):
+    """[(row, col, name)] and the frames of a tool's rows 12-15 (him_t.py), the facings drawn"""
+    fr = {'%s_%s_%d' % (tool, f, k): HT.tool_frame(tool, f, k) for f in HT.SWING[tool] for k in range(8)}
+    return [(TOOL_ROW[f], k, '%s_%s_%d' % (tool, f, k)) for f in 'NWSE' if f in HT.SWING[tool] for k in range(8)], fr
+
+
+def write(out):
+    import json
+    import sheet as SH
+    os.makedirs(out, exist_ok=True)
+    cs, fr = cells()
+    full, mask, anc, top = lay_out(cs, fr, 0, 29)
+    names, tools, T = [], {}, {}
+    dump = lambda o, p: json.dump(o, open(os.path.join(out, p), 'w'), separators=(',', ':'), sort_keys=True)
+    png = lambda a, n: Image.fromarray(a, 'RGBA').save(os.path.join(out, n + '.png'), optimize=True)
+    meta = {L: dict({'keys': k, 'outline': HM.PAL['o'], 'fixed': sorted(HM.PAL[c] for c in fx)}, **({'derive': DERIVE[L]} if L in DERIVE else {}))
+            for L, (sheet, k, fx) in SHEETS.items()}
+    for L, (sheet, _, _) in SHEETS.items():
+        png(full[L], sheet + '_m')
+        dump(dict(meta[L], frames=mask), sheet + '_m.json')
+        names.append(sheet + '_m')
+    for t in TOOLS:
+        tool = t[1:]
+        tcs, tfr = tool_cells(tool) if tool in IN_SHEETS else ([], {})
+        tf, tm, ta, tt = lay_out(tcs, tfr, 12, 4)
+        for L, (sheet, _, _) in SHEETS.items():
+            png(tf[L], sheet + t + '_m')
+            dump(dict(meta[L], frames=tm, rows=[12, 16]), sheet + t + '_m.json')
+            names.append(sheet + t + '_m')
+        if not tcs:
+            continue
+        # the tool itself, her drawing of it in his hands (him_t.tool_entry), on sheets of its own as hers (sheet.py tool_sheets)
+        cell = HT.CELL.get(tool, (C.FW, C.FH))
+        SH._CELLS['him/' + tool] = cell
+        ents = {f: [HT.tool_entry(tool, f, k) for k in range(8)] for f in HT.SWING[tool]}
+        T.update({(tool, f): [(e, 'him/%s/body' % tool, '') for e in es] for f, es in ents.items()})
+        tools[t] = dict({'anc': ta, 'headTop': tt, 'tip': {str(TOOL_ROW[f]): [list(e['tip']) for e in es] for f, es in ents.items()}},
+                        **HT.STAGING.get(tool, {}))
+    sheets, _ = SH.tool_sheets(T)
+    for (tool, p), (a, frs, z) in sorted(sheets.items()):
+        n = 'pl_tool_%s_%s_m' % (tool, p)
+        js = {'rows': [12, 16], 'frames': {str(r): m for r, m in frs.items()}, 'tool': tool, 'part': p, 'keys': SH.TOOL_KEYS,
+              'outline': C.OUTLINE, 'fixed': SH.tool_fixed(T, tool)}
+        if HT.CELL.get(tool):
+            js['cell'] = list(HT.CELL[tool])
+        if z is not None:
+            js['z'] = {str(r): v for r, v in z.items()}
+        png(a, n)
+        dump(js, n + '.json')
+        names.append(n)
+    s = anc['10']['0']
+    its = {L: v[0].split('_', 2)[2] for L, v in SHEETS.items() if L != 'base'}
+    col = {k['look']: k['first'] for _, keys, _ in SHEETS.values() for k in keys.values()}
+    farmer = json.load(open(os.path.join(HERE, '..', '..', '..', 'spr', 'lpc', 'farmer.json')))
+    dump({'v': 1, 'body': 'm', 'anc': anc, 'headTop': top, 'hud': [s[0] - 13, s[1] + 1 - 9, 28, 24], 'hands': farmer['hands'],
+          'look': {'v': 1, 'it': its, 'pat': {}, 'c': col}, 'tools': tools,
+          'note': "anc/headTop: only the frames this body has art for; the rest are today's"}, 'body_m.json')
+    # the sheets laid over each other give every frame, and with the tool's sheets every working frame
+    def laid(t):
+        a = None
+        for L in LAYERS:
+            b = np.array(Image.open(os.path.join(out, SHEETS[L][0] + t + '_m.png')).convert('RGBA'))
+            a = b.copy() if a is None else a
+            a[b[..., 3] > 0] = b[b[..., 3] > 0]
+        return a
+    d = int((laid('') != truth()).any(2).sum())
+    n = len(cs)
+    for (tool, f), fr3 in sorted(T.items()):
+        a, r, (cw, chh) = laid('_' + tool), TOOL_ROW[f] - 12, HT.CELL.get(tool, (C.FW, C.FH))
+        for k in range(8):
+            g = np.zeros((chh, 96, 4), np.uint8)
+            P = {p: sheets[(tool, p)][0][r * chh:(r + 1) * chh, k * cw:(k + 1) * cw] for p in ('back', 'front', 'smear')}
+            x = 48 - cw // 2
+            for b, x0, w in ((P['back'], x, cw), (a[r * C.FH:(r + 1) * C.FH, k * C.FW:(k + 1) * C.FW], 24, C.FW), (P['front'], x, cw), (P['smear'], x, cw)):
+                v = g[:b.shape[0], x0:x0 + w]
+                v[b[..., 3] > 0] = b[b[..., 3] > 0]
+            want = np.zeros_like(g)
+            wt = HT.with_tool(tool, f, k)[0]
+            want[:wt.shape[0]] = wt
+            d += int((g != want).any(2).sum())
+            n += 1
+    print('%d sheets, %d frames, %d px different from the drawn frames' % (len(names), n, d))
+    return d
+
+
+def hold():
+    """the free hand's fist in each frame, for the lantern (src/sh1.js SH_HOLD): the end of the arm part drawn over his body,
+    [x0, y0, x1, y1]; facing S the screen's right hand, facing N the screen's left, side on the near one"""
+    cs, fr = cells()
+    out = {}
+    for r, c, n in cs:
+        f = n.split('_')[1]
+        arms = [p for p in fr[n] if p[0] in ('arm', 'darm')]
+        name, rows, x0, y0 = arms[0] if f == 'N' else arms[-1]
+        q = [(x0 + i, y0 + j) for j in range(len(rows) - 4, len(rows)) for i, ch in enumerate(rows[j]) if ch != '.']
+        out.setdefault(r, {})[c] = [min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)]
+    for r in sorted(out):
+        print('%d:[%s],' % (r, ','.join(str(out[r].get(c, 0)).replace(' ', '') for c in range(max(out[r]) + 1))))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
+    if cmd == 'write':
+        sys.exit(1 if write(sys.argv[2]) else 0)
+    if cmd == 'truth':
+        Image.fromarray(truth(), 'RGBA').save(sys.argv[2])
+        sys.exit(0)
+    if cmd == 'cells':
+        import json
+        print(json.dumps(cells()[0]))
+        sys.exit(0)
+    if cmd == 'hold':
+        hold()
+        sys.exit(0)
     if cmd == 'motion':
         sys.exit(1 if check_motion('-v' in sys.argv) else 0)
     if cmd == 'strips':
-        print(strips(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2))
+        print(strips(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2, sys.argv[4] if len(sys.argv) > 4 else 'walk'))
         sys.exit(0)
     if cmd == 'check':
         sys.exit(1 if check() else 0)
