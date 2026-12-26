@@ -15,7 +15,7 @@ import core as C
 import creatures_f as G
 
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-CELL = {'hollow': (96, 176, 48, 171), 'crow': (24, 20, 12, 17), 'tuck': (48, 40, 24, 37), 'hen': (24, 22, 12, 20), 'cow': (80, 56, 31, 50), 'goat': (56, 48, 22, 44), 'sheep': (56, 46, 21, 42), 'horse': (96, 72, 34, 66)}   # w, h, anchor x, anchor y
+CELL = {'hollow': (96, 176, 48, 171), 'crow': (24, 20, 12, 17), 'tuck': (48, 40, 24, 37), 'hen': (24, 22, 12, 20), 'cow': (80, 56, 31, 50), 'goat': (56, 48, 22, 44), 'sheep': (56, 46, 21, 42), 'horse': (96, 72, 34, 66), 'doe': (72, 80, 28, 76), 'stag': (72, 80, 28, 76)}   # w, h, anchor x, anchor y
 RUN = re.compile(r'([a-zA-Z])(\d*)')
 
 
@@ -151,7 +151,7 @@ def poses(who, f):
 
 
 TODAY = {'hollow': os.path.join(REPO, 'spr', 'lpc', 'hollow.png'), 'scare': os.path.join(REPO, 'spr', 'lpc', 'obj', 'scarecrow.png')}
-GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm'), 'hen': set('e'), 'cow': set('eiK'), 'goat': set('eywbvcdKnrR'), 'sheep': set('wenKk'), 'horse': set('eiynrRz')}      # the letters that may stand alone (glow, eyes, teeth)
+GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm'), 'hen': set('e'), 'cow': set('eiK'), 'goat': set('eywbvcdKnrR'), 'sheep': set('wenKk'), 'horse': set('eiynrRz'), 'doe': set('eiwnkKW'), 'stag': set('eiwnkKWab')}      # the letters that may stand alone (glow, eyes, teeth)
 
 
 def chars(who, pose, f):

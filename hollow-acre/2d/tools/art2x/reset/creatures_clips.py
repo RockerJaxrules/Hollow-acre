@@ -21,7 +21,7 @@ import core as C
 import creatures as K
 import creatures_f as G
 
-TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW, 'goat': G.GOAT, 'sheep': G.SHEEP, 'horse': G.HORSE}
+TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW, 'goat': G.GOAT, 'sheep': G.SHEEP, 'horse': G.HORSE, 'doe': G.DEER, 'stag': G.DEER}
 LR = {'w': 'v', 'v': 'w'}                      # a stick mirrored: the lit letter back to the left
 FAR = {'w': 'v', 'v': 'u'}                     # the far stick, a step darker
 NEAR = {'v': 'w', 'u': 'v'}
@@ -250,6 +250,8 @@ def frames(who, clip, f):
         return [(shut(draw(who, p), 32, G.SHEEP_EDGE), G.SHEEP_PAL, ms) for p, ms in SHEEP[clip][f]]
     if who == 'horse':
         return [(seal(draw(who, p), G.HORSE_EDGE, 44, 44)[0], G.HORSE_PAL, ms) for p, ms in HORSE[clip][f]]
+    if who in ('doe', 'stag'):
+        return [(seal(draw(who, p), G.DEER_EDGE, 48, 56)[0], G.DEER_PAL, ms) for p, ms in {'doe': DOE, 'stag': STAG}[who][clip][f]]
     return [(draw(who, p) if clip in ('bowl', 'empty') else seal(draw(who, p))[0], G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
 
 
@@ -605,8 +607,69 @@ HORSE = {
     'uneasy': {'E': [(horse('headback', dy=-1), 620), (horse('headback', 3, dy=-1), 90), (horse('headback', 6, dy=-1), 150), (horse('headback', 3), 90), (horse('headback'), 420), (horse(dy=-1), 360)]},      # she won't go on: ears back, her head up, her tail lashing
     'walk': {'E': [(horsewalk(i), 140) for i in range(8)]},
 }
+# ================================================================================================ the deer
+# side on, both ways, and facing you: how she looks back out of the dark, and how she turns. She walks on four beats, 3 px a frame. She runs in bounds,
+# 18 px a frame: down on her forelegs, over them with the hind legs coming through, down on those, the push, and two frames in the air. The stag's antlers go on her head
+DEERFAR = {'q': 'o', 'L': 'B', 'A': 'B', 'B': 'C', 'k': 'K', 'w': 'v'}
+
+
+def deerleg(kind, ph, far=False):
+    ph %= 8
+    dx, dy, op = ({'hind': 2, 'fore': -1}[kind], -1, {'swap': DEERFAR}) if far else (0, 0, {})
+    if ph < 6:
+        return (kind, dx, dy, dict(op, swing=(57, 73, 8 - 3 * ph)))
+    if ph == 6:
+        return (kind + 'up', dx, dy, op)
+    return (kind + 'reach', dx + 1, dy, op)
+
+
+def deerhead(head, dx, dy, stag):
+    if head[:4] == 'face':
+        return [('neck', 0, 0), (head, dx, dy)] + ([('antlers', dx, dy)] if stag else [])
+    if head == 'graze':
+        return ([('antlerg', dx - 3, dy - 2, {'swap': {'q': 'o', 'a': 'b', 'b': 'C'}})] if stag else []) + [(head, dx, dy)] + ([('antlerg', dx, dy)] if stag else [])
+    return ([('antlerfar', dx, dy)] if stag else []) + [(head, dx, dy)] + ([('antler', dx, dy)] if stag else [])
+
+
+def deer(stag, head='head', tail='tail', dx=0, dy=0, fore='fore'):
+    return [('hind', 4, -1, {'swap': DEERFAR}), ('fore', -4, -1, {'swap': DEERFAR}), (tail, 0, 0), ('body', 0, 0), ('hind', 0, 0), (fore, 0, 0)] + deerhead(head, dx, dy, stag)
+
+
+def deerwalk(i, stag):
+    b = int(i % 4 in (1, 2))
+    return [deerleg('hind', i - 4, True), deerleg('fore', i - 6, True), ('tail', 0, -b), ('body', 0, -b), deerleg('hind', i), deerleg('fore', i - 2)] + deerhead('head', 0, (0, 1, 1, 0)[i % 4] - b, stag)
+
+
+# fore legs, hind legs, how far the body is off its height, and the head's own dx, dy on it
+BOUND = [('fland', 'hback', 0, 0, 0), ('funder', 'htuck', 1, 1, 2), ('ffold', 'hplant', 0, 1, 1), ('ffold', 'hpush', -2, 1, 0), ('ffold', 'hback', -7, 1, 1), ('freach', 'hback', -5, 1, 2)]
+
+
+def deerrun(i, stag):
+    f, h, b, hx, hy = BOUND[i]
+    fy, by = b if f in ('ffold', 'freach') else 0, b if h in ('hback', 'htuck') else 0
+    return [(h, 3, by - 1, {'swap': DEERFAR}), (f, 3, fy - 1, {'swap': DEERFAR}), ('flag', 0, b), ('body', 0, b), (h, 0, by), (f, 0, fy)] + deerhead('headrun', hx, b + hy, stag)
+
+
+def deerfront(stag, face='face', dy=0):
+    return [('front', 0, 0), (face, -18, dy)] + ([('antlers', -18, dy)] if stag else [])
+
+
+def deerclips(s):
+    return {
+        'stand': {'E': [(deer(s), 1500), (deer(s, 'headflick'), 170), (deer(s), 800), (deer(s, dy=1), 600)]},
+        'look': {'E': [(deer(s, 'face'), 1700), (deer(s, 'faceflick'), 160), (deer(s, 'face'), 700), (deer(s, 'faceflick'), 160)]},
+        'graze': {'E': [(deer(s, 'graze'), 480), (deer(s, 'graze', dx=-1), 110), (deer(s, 'graze', dx=-1, dy=-1), 180), (deer(s, 'graze', dy=-1), 120)]},
+        'alarm': {'E': [(deer(s, tail='flag', dy=-1), 420), (deer(s, tail='flag', dy=-1, fore='foreup'), 150), (deer(s, tail='flag'), 130)]},      # her white tail up, and she stamps
+        'walk': {'E': [(deerwalk(i, s), 110) for i in range(8)]},
+        'run': {'E': [(deerrun(i, s), 80) for i in range(6)]},
+        'front': {'S': [(deerfront(s), 2100), (deerfront(s, 'faceflick'), 170), (deerfront(s), 1200), (deerfront(s, dy=1), 900)]},
+    }
+
+
+DOE, STAG = deerclips(0), deerclips(1)
 CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}, 'hen': {k: ''.join(v) for k, v in HEN.items()},
-         'cow': {k: ''.join(v) for k, v in COW.items()}, 'goat': {k: ''.join(v) for k, v in GOAT.items()}, 'sheep': {k: ''.join(v) for k, v in SHEEP.items()}, 'horse': {k: ''.join(v) for k, v in HORSE.items()}}
+         'cow': {k: ''.join(v) for k, v in COW.items()}, 'goat': {k: ''.join(v) for k, v in GOAT.items()}, 'sheep': {k: ''.join(v) for k, v in SHEEP.items()}, 'horse': {k: ''.join(v) for k, v in HORSE.items()},
+         'doe': {k: ''.join(v) for k, v in DOE.items()}, 'stag': {k: ''.join(v) for k, v in STAG.items()}}
 # ================================================================================================ the game's pictures
 def on_post(body, head):
     """a body on the post with another head"""
@@ -725,12 +788,14 @@ def pictures():
     P['tuck'] = sheet(cells, 48, 40, 8, r)
     P['tuck_night'] = sheet(dark, 48, 40, 8, r)
     # the hens, the cow, the goat and the sheep: the same rows once for each coat, one block under another. W is E turned round
-    for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS), ('goat', GOAT, G.GOAT_COATS), ('sheep', SHEEP, G.SHEEP_COATS), ('horse', HORSE, G.HORSE_COATS)):
+    for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS), ('goat', GOAT, G.GOAT_COATS), ('sheep', SHEEP, G.SHEEP_COATS), ('horse', HORSE, G.HORSE_COATS), ('doe', DOE, G.DEER_COATS), ('stag', STAG, G.DEER_COATS)):
         if who in HOLD:
             continue
         cells, T[who], r = {}, {'coats': list(coats), 'px': TRACK[who, 'walk', 'E'][0], 'clip': {}}, 0
         for clip, fs in table.items():
-            T[who]['clip'][clip] = {'ms': [ms for _, ms in fs['E']], 'row': {}}
+            T[who]['clip'][clip] = {'ms': [ms for _, ms in next(iter(fs.values()))], 'row': {}}
+            if clip != 'walk' and (who, clip, 'E') in TRACK:
+                T[who]['clip'][clip]['px'] = TRACK[who, clip, 'E'][0]
             for f in fs:
                 for g in ('E', 'W') if f == 'E' else (f,):
                     T[who]['clip'][clip]['row'][g] = [r, len(fs[f])]
@@ -779,11 +844,12 @@ def installed():
     return bad
 
 
-LOOPS = ('walk', 'trot', 'leafwalk', 'fly', 'tail', 'growl', 'back')      # played round and round: the last frame is followed by the first
+LOOPS = ('walk', 'run', 'trot', 'leafwalk', 'fly', 'tail', 'growl', 'back')      # played round and round: the last frame is followed by the first
 # px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
 TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
          ('hollow', 'walk', 'N'): (3, 4, 3, 2) * 2, ('tuck', 'walk', 'E'): (2,) * 8, ('tuck', 'trot', 'E'): (6,) * 6,
-         ('tuck', 'walk', 'S'): (2,) * 8, ('tuck', 'walk', 'N'): (2,) * 8, ('tuck', 'back', 'E'): (2,) * 8, ('tuck', 'back', 'N'): (2,) * 8, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4, ('cow', 'walk', 'E'): (2,) * 8, ('goat', 'walk', 'E'): (2,) * 8, ('sheep', 'walk', 'E'): (2,) * 8, ('horse', 'walk', 'E'): (2,) * 8}
+         ('tuck', 'walk', 'S'): (2,) * 8, ('tuck', 'walk', 'N'): (2,) * 8, ('tuck', 'back', 'E'): (2,) * 8, ('tuck', 'back', 'N'): (2,) * 8, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4, ('cow', 'walk', 'E'): (2,) * 8, ('goat', 'walk', 'E'): (2,) * 8, ('sheep', 'walk', 'E'): (2,) * 8, ('horse', 'walk', 'E'): (2,) * 8,
+         ('doe', 'walk', 'E'): (3,) * 8, ('stag', 'walk', 'E'): (3,) * 8, ('doe', 'run', 'E'): (18,) * 6, ('stag', 'run', 'E'): (18,) * 6}
 TRACK.update({('tuck', 'leafwalk', f): TRACK['tuck', 'walk', f] for f in 'ESN'})
 
 
@@ -820,11 +886,11 @@ def check():
                     if miss:
                         fail(who, clip, f, i, 'letters with no colour', miss)
                         continue
-                    e = C.lint(c, edge_ok={'tuck': G.TUCK_EDGE | ({'I', 'G'} if clip in ('bowl', 'empty') else set()), 'hen': G.HEN_EDGE, 'cow': G.COW_EDGE, 'goat': G.GOAT_EDGE, 'sheep': G.SHEEP_EDGE, 'horse': G.HORSE_EDGE}.get(who, {'o'}))
+                    e = C.lint(c, edge_ok={'tuck': G.TUCK_EDGE | ({'I', 'G'} if clip in ('bowl', 'empty') else set()), 'hen': G.HEN_EDGE, 'cow': G.COW_EDGE, 'goat': G.GOAT_EDGE, 'sheep': G.SHEEP_EDGE, 'horse': G.HORSE_EDGE, 'doe': G.DEER_EDGE, 'stag': G.DEER_EDGE}.get(who, {'o'}))
                     if e:
                         fail(who, clip, f, i, 'fill open to the outside:', [(int(x), int(y), str(ch)) for _, x, y, ch in e][:8])
                     ln = K.lone(c, K.GLINT[who])
-                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03, 'cow': .02, 'goat': .03, 'sheep': .03, 'horse': .02}[who] * (c != '.').sum():
+                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03, 'cow': .02, 'goat': .03, 'sheep': .03, 'horse': .02, 'doe': .03, 'stag': .04}[who] * (c != '.').sum():
                         fail(who, clip, f, i, len(ln), 'lone pixels')
                     ys, xs = np.nonzero(c != '.')
                     if clip == 'walk' and who == 'hollow' and not (xs.min() > 0 and xs.max() < w - 1):
@@ -846,6 +912,7 @@ def check():
     legs += [('tuck', 'walk', 'S', lambda p, n=n_: [near_leg('fore%s_S' % n, '', BEAT_S, p)], 'y', 4, 1) for n_ in 'LR']
     legs += [('tuck', 'walk', 'N', lambda p, n=n_: [('hind%s_N' % n, 0, BEAT_N[p][0])], 'y', 4, -1) for n_ in 'LR']
     legs += [('horse', 'walk', 'E', lambda p, n=n_, far=far_: [horseleg(n, p, far)], 'x', 6, 1) for n_ in ('hind', 'fore') for far_ in (False, True)]
+    legs += [('doe', 'walk', 'E', lambda p, n=n_, far=far_: [deerleg(n, p, far)], 'x', 6, 1) for n_ in ('hind', 'fore') for far_ in (False, True)]
     for who, clip, f, leg, axis, k, sign in legs:
         at = [sole(who, leg(p), axis, sign) for p in range(k)]
         slip = [abs(sign * (at[p] - at[p + 1]) - TRACK[who, clip, f][p]) for p in range(k - 1)]

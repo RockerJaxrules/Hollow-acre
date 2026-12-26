@@ -8148,3 +8148,6 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures, r14] A sliver of red collar beside raised hair looks like a cut. Show the whole collar or none of it.
 - [P4.9 creatures, r15] When a body rises and falls on its legs, start the legs two rows inside it, or the grass shows through at the belly.
 - [P4.9 creatures, tooling] Two animals share one module: before adding a constant, search for its name. NEAR was the Hollow's, and Tuck's broke it.
+- [P4.9 creatures, deer] An animal that leaves is removed by where it is on the screen, not by a timer or a fade. Give it a state for leaving, and take it out only when it is out of the picture.
+- [P4.9 creatures, deer] Turning needs a drawing: side, front, other side. A flip in one frame reads as a jump even when the feet are right.
+- [P4.9 creatures, deer] wildlife.js swallows errors in its update, so a broken step looks like an animal that stands still. Test the step function by itself.

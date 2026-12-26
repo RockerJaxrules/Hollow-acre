@@ -5315,3 +5315,646 @@ HORSE['graze'] = """
 64 70-76:oG5o
 65 71-75:o5
 """
+
+
+# ---------------------------------------------------------------- the deer: a doe, and a stag, who is the doe with antlers
+# L A B C the coat, from its lit top to its shade; W w v the white of tail, belly, throat and muzzle; n the nose; e i the eye; k K the hooves; a b the antlers.
+# The edge: q lit, o in the shade, u under the belly
+DEER_PAL = {'L': '#bd9468', 'A': '#9a7050', 'B': '#755342', 'C': '#523c3a', 'q': '#80604c', 'u': '#43323a', 'o': '#2a1f28', 'W': '#f1e9dc', 'w': '#cfc2b4', 'v': '#a39a9c', 'n': '#2e2530', 'e': '#17121a', 'i': '#fdf6e3', 'k': '#4b3d43', 'K': '#33292f', 'a': '#d9c49e', 'b': '#a88d70'}
+DEER_COATS = {'plain': {}}
+DEER_EDGE = set('oqu')
+DEER = {}
+DEER['body'] = """
+43 16-20:q5
+44 14-23:q2L5q3
+45 13-35:qL10q12
+46 12-41:qL27Ao
+47 12-42:qL26A3o
+48 11-43:qL10A3L12A5Bo
+49 11-43:qL9A6L8A7Bo
+50 11-43:qL8A9L5A8Bo
+51 11-43:qL7A12L2A9Bo
+52 11-42:qL5A23B2o
+53 11-42:qL4A22B4o
+54 12-41:qL2A21B5o
+55 12-41:qA11B5A6B6o
+56 12-39:qA9B17o
+57 13-39:oA7B6w9B3o
+58 13-38:oA7B2o2w10B3o
+59 13-22:oA7Bo 25-37:u9B3o
+"""
+DEER['tail'] = """
+45 10-12:q3
+46 9-12:qwA2
+47 8-12:qwA2B
+48 8-13:qwA2Bo
+49 8-12:qwA2o
+50 8-12:qwABo
+51 8-12:qwABo
+52 9-12:qwBo
+53 9-11:qwo
+54 10-10:o
+"""
+DEER['flag'] = """
+35 8-10:q3
+36 7-11:qW3o
+37 6-11:qW4o
+38 6-12:qW5o
+39 6-13:qW5wo
+40 6-13:qW5wo
+41 7-13:qW4wo
+42 7-14:qW4w2o
+43 8-15:qW4w2o
+44 9-15:qW3w3
+45 10-14:qW3w
+46 11-14:qW2w
+47 11-13:qWw
+"""
+DEER['hind'] = """
+56 13-22:oA8B
+57 13-22:oA8B
+58 13-23:oA7B2o
+59 13-22:oA7Bo
+60 13-21:oA6Bo
+61 14-21:oA5Bo
+62 14-20:oA4Bo
+63 14-19:oA3Bo
+64 13-18:oA3Bo
+65 13-17:oA2Bo
+66 13-17:oA2Bo
+67 14-17:oABo
+68 14-17:oABo
+69 15-18:oABo
+70 15-18:oABo
+71 15-18:oABo
+72 15-18:oABo
+73 15-19:oA2Bo
+74 16-20:ok3o
+75 16-20:ok2Ko
+76 16-20:o5
+"""
+DEER['hindup'] = """
+56 13-22:oA8B
+57 13-23:oA8B2
+58 13-24:oA8B2o
+59 14-24:oA7B2o
+60 15-24:oA6B2o
+61 16-24:oA5B2o
+62 16-23:oA4B2o
+63 15-21:oA4Bo
+64 14-19:oA3Bo
+65 14-18:oA2Bo
+66 15-19:oA2Bo
+67 16-19:oABo
+68 16-19:oABo
+69 16-19:oABo
+70 15-18:oA2o
+71 14-18:ok2Ko
+72 14-17:okKo
+73 15-16:o2
+"""
+DEER['hindreach'] = """
+56 13-22:oA8B
+57 13-23:oA8B2
+58 13-24:oA8B2o
+59 14-24:oA7B2o
+60 15-24:oA6B2o
+61 16-24:oA5B2o
+62 17-23:oA4Bo
+63 17-22:oA3Bo
+64 17-22:oA3Bo
+65 17-21:oA2Bo
+66 18-22:oA2Bo
+67 19-22:oABo
+68 19-22:oABo
+69 20-23:oABo
+70 20-23:oABo
+71 21-24:oABo
+72 21-25:oA2Bo
+73 22-26:ok3o
+74 22-26:ok2Ko
+75 22-26:o5
+"""
+DEER['fore'] = """
+56 34-40:A5Bo
+57 34-40:oA4Bo
+58 34-40:oA4Bo
+59 34-39:oA3Bo
+60 35-39:oA2Bo
+61 35-39:oA2Bo
+62 35-39:oA2Bo
+63 35-39:oA2Bo
+64 35-39:oA2Bo
+65 35-39:oA2Bo
+66 36-39:oABo
+67 36-39:oABo
+68 36-39:oABo
+69 36-39:oABo
+70 36-39:oABo
+71 36-39:oABo
+72 36-39:oABo
+73 36-40:oA2Bo
+74 37-41:ok3o
+75 37-41:ok2Ko
+76 37-41:o5
+"""
+DEER['foreup'] = """
+56 34-40:A5Bo
+57 34-40:oA4Bo
+58 35-41:oA4Bo
+59 36-41:oA3Bo
+60 37-42:oA3Bo
+61 38-42:oA2Bo
+62 38-42:oA2Bo
+63 38-42:oA2Bo
+64 38-41:oABo
+65 37-40:oABo
+66 37-40:oABo
+67 36-39:oABo
+68 36-39:oABo
+69 35-38:oA2o
+70 34-38:ok2Ko
+71 34-37:okKo
+72 35-36:o2
+"""
+DEER['forereach'] = """
+56 34-40:A5Bo
+57 34-40:oA4Bo
+58 35-41:oA4Bo
+59 36-41:oA3Bo
+60 37-41:oA2Bo
+61 38-42:oA2Bo
+62 38-42:oA2Bo
+63 39-43:oA2Bo
+64 39-43:oA2Bo
+65 40-43:oABo
+66 40-43:oABo
+67 41-44:oABo
+68 41-44:oABo
+69 41-44:oABo
+70 42-45:oABo
+71 42-45:oABo
+72 42-46:oA2Bo
+73 43-47:ok3o
+74 43-47:ok2Ko
+75 43-47:o5
+"""
+DEER['head'] = """
+23 35-37:q3
+24 34-38:qA2wq 48-49:o2
+25 34-39:qAw2Aq 47-49:oBo
+26 35-40:qAw2Aq 46-49:oB2o
+27 35-41:qA2w2Aq 46-49:oB2o
+28 36-42:qA2w2Aq 45-49:oB3o
+29 37-48:qA4wAq2B2o
+30 40-50:qA3L4A2o
+31 42-51:qL6A2o
+32 42-52:qL5A4o
+33 41-53:qL5ieA3Bo
+34 41-54:qL5e2A4Bo
+35 41-56:qL4A8n2o
+36 41-57:qL3A8w2n2o
+37 41-57:qL3A7Bw3no
+38 41-56:qL3A2w2B4w3o
+39 39-48:qL3A3w2o
+40 38-48:qL4A2w2Bo
+41 38-48:qL4A2wABo
+42 37-47:qL5A3Bo
+43 36-47:qL5A4Bo
+44 35-46:qL6A3Bo
+45 34-46:qL7A3Bo
+46 34-46:L7A3B2o
+47 35-46:L6A4Bo
+48 36-45:L4A4Bo
+49 37-45:L3A4Bo
+50 38-44:LA4Bo
+51 39-44:A4Bo
+"""
+DEER['headflick'] = """
+24 48-49:o2
+25 47-49:oBo
+26 46-49:oB2o
+27 46-49:oB2o
+28 33-36:q4 45-49:oB3o
+29 32-40:qA3w2A2q 45-48:qB2o
+30 33-51:o2A2w2A2qA3L4A2o
+31 35-50:o3A3qL6A2o
+32 42-52:qL5A4o
+33 41-53:qL5ieA3Bo
+34 41-54:qL5e2A4Bo
+35 41-56:qL4A8n2o
+36 41-57:qL3A8w2n2o
+37 41-57:qL3A7Bw3no
+38 41-56:qL3A2w2B4w3o
+39 39-48:qL3A3w2o
+40 38-48:qL4A2w2Bo
+41 38-48:qL4A2wABo
+42 37-47:qL5A3Bo
+43 36-47:qL5A4Bo
+44 35-46:qL6A3Bo
+45 34-46:qL7A3Bo
+46 34-46:L7A3B2o
+47 35-46:L6A4Bo
+48 36-45:L4A4Bo
+49 37-45:L3A4Bo
+50 38-44:LA4Bo
+51 39-44:A4Bo
+"""
+DEER['neck'] = """
+34 41-49:qL4A4
+35 41-49:qL4A4
+36 41-49:qL4A4
+37 41-49:qL4A4
+38 41-49:qL4Aw2A
+39 39-48:qL3A3w2o
+40 38-48:qL4A2w2Bo
+41 38-48:qL4A2wABo
+42 37-47:qL5A3Bo
+43 36-47:qL5A4Bo
+44 35-46:qL6A3Bo
+45 34-46:qL7A3Bo
+46 34-46:L7A3B2o
+47 35-46:L6A4Bo
+48 36-45:L4A4Bo
+49 37-45:L3A4Bo
+50 38-44:LA4Bo
+51 39-44:A4Bo
+"""
+DEER['face'] = """
+24 32-34:q3 58-60:o3
+25 31-35:qA2wq 57-61:owA2o
+26 31-36:qAw2Aq 56-61:oAw2Bo
+27 32-38:qAw3Aq 54-60:oAw3Bo
+28 33-40:qA2w2A2q 52-59:oA2w2ABo
+29 35-42:qA6q 50-57:oA5Bo
+30 37-54:qA3qL5A3oA2Bo
+31 39-52:q2L7A3Bo
+32 40-52:qL7A3Bo
+33 40-52:qLieA5ieBo
+34 40-52:qLe2A5e2Bo
+35 41-51:qLA6B2o
+36 41-51:qLA6B2o
+37 42-50:qLA5Bo
+38 43-50:qLA4Bo
+39 44-50:qAn3Bo
+40 44-50:qwn3wo
+41 44-50:ow2nw2o
+42 45-49:o5
+"""
+DEER['faceflick'] = """
+24 58-60:o3
+25 57-61:owA2o
+26 56-61:oAw2Bo
+27 54-60:oAw3Bo
+28 31-33:q3 52-59:oA2w2ABo
+29 30-38:qA6q2 50-57:oA5Bo
+30 30-54:qAw4A5qL5A3oA2Bo
+31 31-52:o2A6q2L7A3Bo
+32 33-52:o7qL7A3Bo
+33 40-52:qLieA5ieBo
+34 40-52:qLe2A5e2Bo
+35 41-51:qLA6B2o
+36 41-51:qLA6B2o
+37 42-50:qLA5Bo
+38 43-50:qLA4Bo
+39 44-50:qAn3Bo
+40 44-50:qwn3wo
+41 44-50:ow2nw2o
+42 45-49:o5
+"""
+DEER['graze'] = """
+44 35-39:q5
+45 35-40:L4q2
+46 35-42:L6q2
+47 35-44:L8q2
+48 36-45:L9q
+49 37-46:L9q
+50 37-47:A2L8q
+51 38-48:A3L7q 56-56:o
+52 39-49:A4L6q 55-57:oBo 61-62:q2
+53 39-50:BA4L6q 55-57:oBo 60-62:qAo
+54 40-51:B2A4L5q 54-57:oB2o 59-62:qwAo
+55 41-52:oB2A4L4q 54-56:oBo 58-62:qAwAo
+56 42-55:oB2A4L4qoB 57-61:qA2wo
+57 44-60:oBA4L4q2A3wo
+58 45-59:oBA4L4qA2Bo
+59 46-58:oBA4L5o2
+60 47-57:oBA4L4q
+61 48-58:oBA4L4q
+62 49-58:oBA3ieL2q
+63 49-59:oBA3e2L3q
+64 50-59:oBA5L2q
+65 50-59:oB2A4L2q
+66 51-59:oBA4L2o
+67 51-59:oB2A3L2o
+68 52-59:oBA3L2o
+69 52-59:oBA4Lo
+70 53-59:oBA3wo
+71 53-59:ow2Aw2o
+72 54-59:own2wo
+73 54-59:own2wo
+74 55-59:ownwo
+75 56-58:o3
+"""
+DEER['headrun'] = """
+28 33-36:q4
+29 32-40:qA3w2A2q
+30 33-51:o2A2w2A2qA3L4A2o
+31 35-50:o3A3qL6A2o
+32 42-52:qL5A4o
+33 41-53:qL5ieA3Bo
+34 41-54:qL5e2A4Bo
+35 41-56:qL4A8n2o
+36 41-57:qL3A8w2n2o
+37 41-57:qL3A7Bw3no
+38 41-56:qL3A2w2B4w3o
+39 39-48:qL3A3w2o
+40 38-48:qL4A2w2Bo
+41 38-48:qL4A2wABo
+42 37-47:qL5A3Bo
+43 36-47:qL5A4Bo
+44 35-46:qL6A3Bo
+45 34-46:qL7A3Bo
+46 34-46:L7A3B2o
+47 35-46:L6A4Bo
+48 36-45:L4A4Bo
+49 37-45:L3A4Bo
+50 38-44:LA4Bo
+51 39-44:A4Bo
+"""
+DEER['hback'] = """
+56 12-22:oA9B
+57 12-22:oA8B2
+58 11-21:oA7B2o
+59 10-19:oA6B2o
+60 9-17:oA5B2o
+61 8-15:oA4B2o
+62 8-13:oA3Bo
+63 7-11:oA2Bo
+64 7-10:oA2o
+65 6-9:oABo
+66 6-9:oABo
+67 5-8:oABo
+68 5-8:okKo
+69 4-7:ok2o
+70 4-6:o3
+"""
+DEER['hpush'] = """
+56 12-22:oA9B
+57 12-22:oA8B2
+58 12-22:oA7B2o
+59 12-21:oA6B2o
+60 11-19:oA5B2o
+61 11-18:oA4B2o
+62 11-17:oA3B2o
+63 10-15:oA3Bo
+64 10-14:oA2Bo
+65 9-13:oA2Bo
+66 9-12:oABo
+67 9-12:oABo
+68 8-11:oABo
+69 8-11:oABo
+70 8-11:oABo
+71 7-10:oABo
+72 7-10:oABo
+73 7-10:oA2o
+74 7-10:ok2o
+75 7-10:okKo
+76 7-10:o4
+"""
+DEER['htuck'] = """
+56 13-23:oA9B
+57 13-24:oA10B
+58 13-25:oA10Bo
+59 14-26:oA9B2o
+60 15-26:oA8B2o
+61 16-26:oA7B2o
+62 16-25:oA6B2o
+63 16-23:oA4B2o
+64 16-21:oA3Bo
+65 16-20:oA2Bo
+66 17-21:oA2Bo
+67 18-21:oABo
+68 19-22:oABo
+69 20-23:oABo
+70 21-24:oABo
+71 22-25:ok2o
+72 22-26:ok2Ko
+73 23-26:o4
+"""
+DEER['hplant'] = """
+56 13-23:oA9B
+57 13-24:oA10B
+58 13-26:oA11Bo
+59 14-27:oA10B2o
+60 15-27:oA9B2o
+61 17-27:oA7B2o
+62 19-27:oA5B2o
+63 21-27:oA4Bo
+64 21-26:oA3Bo
+65 21-25:oA2Bo
+66 22-26:oA2Bo
+67 23-26:oABo
+68 24-27:oABo
+69 25-28:oABo
+70 26-29:oABo
+71 27-30:oABo
+72 28-31:oABo
+73 28-32:oA2Bo
+74 29-33:ok3o
+75 29-33:ok2Ko
+76 29-33:o5
+"""
+DEER['ffold'] = """
+55 35-42:A6Bo
+56 35-42:oA5Bo
+57 37-44:oA5Bo
+58 39-45:oA4Bo
+59 41-46:oA3Bo
+60 43-47:oA2Bo
+61 44-47:oA2o
+62 43-46:oABo
+63 42-45:oABo
+64 41-44:oABo
+65 40-43:okKo
+66 39-42:ok2o
+67 39-41:o3
+"""
+DEER['freach'] = """
+55 35-42:A6Bo
+56 35-43:oA6Bo
+57 37-45:oA6Bo
+58 40-47:oA5Bo
+59 43-49:oA4Bo
+60 45-50:oA3Bo
+61 47-51:oA2Bo
+62 49-52:oABo
+63 50-53:oABo
+64 52-55:oABo
+65 53-56:oABo
+66 54-57:ok2o
+67 55-58:okKo
+68 56-58:o3
+"""
+DEER['fland'] = """
+55 35-42:A6Bo
+56 35-42:oA5Bo
+57 36-42:oA4Bo
+58 37-43:oA4Bo
+59 38-43:oA3Bo
+60 39-44:oA3Bo
+61 40-44:oA2Bo
+62 40-44:oA2Bo
+63 41-45:oA2Bo
+64 41-45:oA2Bo
+65 42-45:oABo
+66 42-45:oABo
+67 43-46:oABo
+68 43-46:oABo
+69 44-47:oABo
+70 44-47:oABo
+71 45-48:oABo
+72 45-49:oA2Bo
+73 45-49:oA2Bo
+74 46-50:ok3o
+75 46-50:ok2Ko
+76 46-50:o5
+"""
+DEER['funder'] = """
+55 35-41:A6B
+56 34-41:oA5Bo
+57 34-40:oA4Bo
+58 34-40:oA4Bo
+59 34-39:oA3Bo
+60 34-39:oA3Bo
+61 34-38:oA2Bo
+62 34-38:oA2Bo
+63 34-38:oA2Bo
+64 33-37:oA2Bo
+65 33-36:oABo
+66 33-36:oABo
+67 32-35:oABo
+68 32-35:oABo
+69 31-34:oABo
+70 31-34:oABo
+71 30-33:oABo
+72 30-33:oABo
+73 29-33:oA2Bo
+74 29-33:ok3o
+75 29-33:ok2Ko
+76 29-33:o5
+"""
+DEER['front'] = """
+39 24-32:qL3A3Bo
+40 24-32:qL3A3Bo
+41 24-32:qL2w3ABo
+42 24-32:qL2w3ABo
+43 24-32:qL2w3ABo
+44 23-33:qL4A4Bo
+45 23-33:qL4A4Bo
+46 22-34:qL5A5Bo
+47 21-35:qL6A6Bo
+48 21-35:qL6A6Bo
+49 20-36:qL6A8Bo
+50 20-36:qL6A8Bo
+51 20-36:qL5A9Bo
+52 20-36:qL4A9B2o
+53 20-36:qL3A10B2o
+54 21-35:qL2A9B2o
+55 21-35:qA10B3o
+56 21-35:qA3BC5A3Bo
+57 21-35:qA3BoC3oA3Bo
+58 22-34:qA2BoC3oA2Bo
+59 22-25:qABo 27-29:oCo 31-34:oABo
+60 22-25:qABo 27-29:oCo 31-34:oABo
+61 22-25:qABo 27-29:oCo 31-34:oABo
+62 22-25:qABo 27-29:oCo 31-34:oABo
+63 22-25:qABo 27-29:oCo 31-34:oABo
+64 22-25:qABo 27-29:oCo 31-34:oABo
+65 22-25:qABo 27-29:oCo 31-34:oABo
+66 22-25:qABo 27-29:oCo 31-34:oABo
+67 22-25:qABo 27-29:oCo 31-34:oABo
+68 22-25:qABo 27-29:oCo 31-34:oABo
+69 22-25:qABo 27-29:oCo 31-34:oABo
+70 22-25:qABo 27-29:oCo 31-34:oABo
+71 22-25:qABo 27-29:oCo 31-34:oABo
+72 22-25:qABo 27-29:oKo 31-34:oABo
+73 22-25:qABo 27-29:oKo 31-34:oABo
+74 21-25:ok3o 27-29:o3 31-35:ok3o
+75 21-25:ok2Ko 31-35:ok2Ko
+76 21-25:o5 31-35:o5
+"""
+DEER['antler'] = """
+10 50-51:q2
+11 49-51:qao
+12 49-52:qabo
+13 43-44:q2 48-51:qabo
+14 42-44:qao 48-51:qabo
+15 42-44:qao 47-50:qabo
+16 42-44:qao 46-50:qa2bo
+17 42-49:qaoqa2bo
+18 42-49:qaoqa2bo
+19 42-48:qa4bo
+20 42-47:qa3bo
+21 42-46:qa2bo
+22 42-45:qabo 50-51:q2
+23 42-45:qabo 49-51:qao
+24 43-46:qabo 48-50:qao
+25 43-49:qaboqao
+26 44-49:qa4o
+27 45-49:qa2bo
+28 45-48:qabo
+29 45-48:qabo
+30 46-47:ab
+"""
+DEER['antlerfar'] = """
+12 55-56:o2
+13 54-56:obo
+14 54-56:obo
+15 53-55:obo
+16 53-55:obo
+17 52-54:obo
+18 51-53:obo
+19 50-52:obo
+20 49-51:obo
+21 48-50:obo
+22 47-49:obo
+"""
+DEER['antlers'] = """
+11 38-39:q2 53-54:o2
+12 37-39:qao 53-55:qao
+13 36-38:qao 54-56:qao
+14 35-37:qao 55-57:qao
+15 34-36:qao 38-38:q 54-54:o 56-58:qao
+16 33-35:qao 37-39:qao 53-55:qao 57-59:qao
+17 33-35:qao 37-39:qao 53-55:qao 57-59:qao
+18 33-35:qao 37-39:qao 53-55:qao 57-59:qao
+19 33-35:qao 37-39:qao 41-41:q 51-51:o 53-55:qao 57-59:qao
+20 34-42:qaoqaoqao 50-58:qaoqaoqao
+21 35-42:qa3oqao 50-57:qaoqa2bo
+22 36-42:qa2oqao 50-56:qaoqabo
+23 37-42:qa2bao 50-55:qababo
+24 38-42:qa3o 50-54:qa2bo
+25 39-42:qa2o 50-53:qabo
+26 40-43:qa2o 49-52:qabo
+27 41-44:qa2o 48-51:qabo
+28 41-44:qabo 48-51:qbao
+29 42-45:qabo 47-50:qbao
+"""
+DEER['antlerg'] = """
+44 66-66:q
+45 62-62:q 65-67:qao
+46 61-63:qao 66-68:qao
+47 61-63:qao 66-68:qao
+48 61-63:qao 66-68:qao
+49 61-63:qao 66-68:qao
+50 61-63:qao 65-67:qao
+51 61-63:qao 65-67:qao
+52 61-66:qaoqao
+53 61-66:qa3bo
+54 61-65:qa2bo
+55 60-63:qa2o
+56 59-62:qa2o
+57 58-61:qa2o
+58 57-60:qabo
+"""
