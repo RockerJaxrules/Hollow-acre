@@ -59,3 +59,18 @@ class C:
 def line(pts,w=1.0,closed=False):
     im=Image.new('L',(W*SS,H*SS),0); q=spl(pts,closed); ImageDraw.Draw(im).line([((x+.5)*SS,(y+.5)*SS) for x,y in q],fill=255,width=int(w*SS),joint='curve')
     return np.asarray(im.resize((W,H),Image.BOX))>=118
+def judge(out,a,n,sheet,pid,name,line,head=(34,12,94,86)):
+    """the critics' folder, read cold: no labels, no names. piece_k: the new bust (a: by day, n: by night, sheet: its six faces);
+    piece_x: today's portrait; the talk box on the game's own frames, by day and at night"""
+    import os; import bust as B, bust_f as BF
+    os.makedirs(out,exist_ok=True); save=lambda im,f: im.save(os.path.join(out,f)); dark=(16,18,30,255)
+    for z in (1,3):
+        save(B.row([B.up(a,z,B.SHEET)],['']),'piece_k_%dx.png'%z); save(B.row([B.up(n,z,dark)],[''],ground=dark),'piece_k_night_%dx.png'%z)
+        save(B.row([B.up(B.today(pid,'neutral'),z,B.SHEET)],['']),'piece_x_%dx.png'%z)
+    x0,y0,x1,y1=head; save(B.row([B.up(a[y0:y1,x0:x1],6,B.SHEET)],['']),'piece_k_face_6x.png'); save(B.row([B.up(B.grey(a),3,B.SHEET)],['']),'piece_k_grey_3x.png')
+    f=np.concatenate([np.concatenate([sheet[y0:y1,i*W+x0:i*W+x1] for i in r],axis=1) for r in ((0,1,2),(3,4,5))],axis=0); save(B.row([B.up(f,4,B.SHEET)],['']),'piece_k_faces_4x.png')
+    for q,(still,v) in sorted(B.stills(os.path.join(os.path.dirname(os.path.abspath(out)),B.STILLS)).items()):
+        dpr=v.get('dpr',1); args=([e*dpr for e in v['box']],v['su']*dpr,name,line); kw=dict(fs=v.get('fs',18),ns=v.get('ns',15),pad=tuple(v.get('pad',(14,12))))
+        save(B.chat_box(still,*args,B.lit(a,tuple(v['light'])) if v.get('light') else a,BF.CHAT_SCALE[q]*dpr,**kw),'chat_%s_day.png'%q)
+        save(B.chat_box(Image.fromarray(B.night(np.array(still.convert('RGBA')))),*args,n,BF.CHAT_SCALE[q]*dpr,**kw),'chat_%s_night.png'%q)
+    print(out,sorted(os.listdir(out)))

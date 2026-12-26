@@ -4,6 +4,7 @@ level and of one size, long blonde hair with pink ends, glasses, a black scoop-n
 
   python3 bust_mae5.py <out.png>             the neutral face
   python3 bust_mae5.py install <folder>      the four sheets of six faces
+  python3 bust_mae5.py judge <folder>        the critics' folder
 """
 import os
 import sys
@@ -116,7 +117,7 @@ def figure(wear='top'):
         c.px(int(round(b[0])),int(round(b[1]-.6)),SK['hi'])
     c.fill(edge(hand)&~armL&~sh(hand,1,1),SK['line'])
     if wear=='mourning':
-        # a black cardigan, open over the same cut in black, its sleeves to the wrist
+        # at a funeral: a black cardigan over it, its sleeves to the wrist
         kn=dict(line='#0b0a0f',Q='#17161e',R='#24222c',T='#33313d',U='#454352')
         slL=armL&~((X+Y*.55>132)&(Y>158)); slR=armR&(Y<by+3)
         for m,far in((slR,1),(slL,0)):
@@ -125,11 +126,21 @@ def figure(wear='top'):
         for q in([(12,151),(22,148),(32,148),(24,152),(14,156)],[(33,110),(38,114),(41,122),(38,122),(34,116)]): c.fill(mask(q),kn['T'],slL&~edge(slL))
         for q in([(13,157),(24,153),(33,151),(28,156),(18,161)],): c.fill(mask(q),kn['Q'],slL&~edge(slL))
         for q in([(104,146),(98,144),(94,147),(98,148)],): c.fill(mask(q),kn['R'],slR&~edge(slR))
-        side=[(51,93,1),(46,94),(41,97),(39,104),(41,118),(40,130),(43,142),(47,152),(47,162),(43,172),(39,183,1),(49,183,1),(52,168),(52,154),(50,140),(48,126),(47,112),(49,102)]
-        for q,far in((side,0),(mir(side),1)):
-            m=mask(q)&(body|sh(body,1,0))&~hand; c.fill(m,kn['Q' if far else 'R'])
-            if not far: c.fill(m&~sh(m,3,0)&(Y>104),kn['T'])
-            c.fill(m&(~sh(m,-2,0) if not far else ~sh(m,2,0)),kn['T' if far else 'U']); outline(c,m,kn['line'])
+        # buttoned to the collarbones: a round knitted edge, one row of buttons, soft planes, a few folds at the waist
+        m=mask(both([(64,103),(58,101.6),(53,98),(49,92.6,1),(42,95.6),(38,103),(40,118),(40,130),(43,142),(47,152),(47,162),(43,172),(39,183,1),(64,183,1)]))&(body|sh(body,1,0))&~hand
+        c.fill(m,kn['R'])
+        c.fill(mask([(43,98),(51,101),(59,106),(60,118),(57,127),(49,130),(43,126),(40,112)]),kn['T'],m)
+        c.fill(mask([(70,106),(77,103),(82,108),(82,120),(78,127),(71,127),(68,117)]),kn['T'],m)
+        c.fill(mask([(41,129),(48,134),(58,134),(64,132),(70,134),(80,134),(88,127),(85,138),(76,141),(64,139),(52,141),(43,138)]),kn['Q'],m)
+        c.fill(mask([(84,98),(92,98),(90,128),(84,146),(82,160),(90,184),(76,184),(77,162),(80,142),(84,124)]),kn['Q'],m)
+        c.fill(mask([(48,146),(54,147),(53,158),(49,172),(45,176),(48,160)]),kn['T'],m)
+        for q in([(47,168),(58,163),(63,163),(56,167),(47,172)],[(82,166),(72,164),(66,166),(73,168),(82,171)]): c.fill(mask(q),kn['Q'],m)
+        c.fill(m&~sh(m,0,2)&(Y<106)&(X>48)&(X<80),kn['U'])
+        c.fill(m&(X==66)&(Y>103),kn['line']); c.fill(m&(X==62)&(Y>104),kn['T'])
+        for y in range(107,181,11):
+            for x,cl in((63,'#6a6880'),(64,'#565469')): c.px(x,y,cl); c.px(x,y+1,'#3c3a4a')
+            c.px(63,y+2,kn['line']); c.px(64,y+2,kn['line'])
+        outline(c,m,kn['line'])
     # ---- head
     c.fill(head,SK['base'])
     c.fill(mask([(50,42),(60,36),(63,44),(60,50),(50,52)]),SK['light'],head)
@@ -204,5 +215,7 @@ def install(folder):
         a=faces(wear); Image.fromarray(a).save(os.path.join(folder,n+'.png'),optimize=True); Image.fromarray(night(a)).save(os.path.join(folder,n+'_night.png'),optimize=True)
 if __name__=='__main__':
     if len(sys.argv)>2 and sys.argv[1]=='install': install(sys.argv[2])
+    elif len(sys.argv)>2 and sys.argv[1]=='judge':
+        import bust_f as BF; a=fig().a; judge(sys.argv[2],a,night(a),faces(),'mae',BF.NAME['mae'],BF.CHAT_LINE['neutral'])
     elif len(sys.argv)>1: fig().save(sys.argv[1],1)
     else: print(__doc__)
