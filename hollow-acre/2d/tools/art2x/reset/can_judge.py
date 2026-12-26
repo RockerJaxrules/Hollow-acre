@@ -165,8 +165,31 @@ def verify(have):
         return len(diff)
 
 
+LOCK_STREAM = {'S': [-2, None], 'N': [7, 10]}       # the lock's "stream": facing S the row is the watered square's own (the game's aim)
+
+
+def lock(f, rnd):
+    """write the can's stand-in lock for facing f: locked/thrust_can_<f>_r<rnd> in the tool locks' format (her body frames
+    48x64, the frames composed with the can in the can's own cell, tools.json with the cell and the row's own water)"""
+    import json, sample, sheet, tools_f as TF
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locked', 'thrust_can_%s_r%d' % (f, rnd))
+    os.makedirs(d, exist_ok=True)
+    for k in range(8):
+        body = C.render(C.compose(sample.thrust_frame('f', f, k, 'can')), C.PAL['f'])
+        Image.fromarray(body, 'RGBA').save(os.path.join(d, 'f_thrust_%s_%d.png' % (f, k)), optimize=True)
+        Image.fromarray(sample.thrust_tool_rgba('f', f, k, 'can'), 'RGBA').save(os.path.join(d, 'f_thrust_can_%s_%d.png' % (f, k)),
+                                                                              optimize=True)
+    J = {'tool': 'can', 'facing': f, 'round': rnd, 'cell': list(TF.CELL['can']), 'stream': LOCK_STREAM[f],
+         'water': {str(k): v for k, v in sorted(TF.CAN_WATER.items())},
+         'frames': [sheet.tool_entry(sample.tool_parts('f', 'can', f, k)) for k in range(8)]}
+    json.dump(J, open(os.path.join(d, 'tools.json'), 'w'), indent=1)
+    print('wrote', d)
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'build':
+    if sys.argv[1] == 'lock':
+        lock(sys.argv[2], int(sys.argv[3]))
+    elif sys.argv[1] == 'build':
         build(sys.argv[2])
         print('key (not in the folder): ' + ', '.join('%s = %s %s' % p for p in PIECES))
     elif sys.argv[1] == 'verify':

@@ -2605,35 +2605,60 @@ _CV_TIP.update({_CV0_W: (1, 1), _CS25: (1, 11), _CS50: (1, 14), _CNB0: (1, 2), _
 # 64 px wide, 8 px of room each side of her 48 (CELL; the coordinator's ruling: only a kind that asks, only its per-frame
 # tool sheets). Its water starts at the frame's tip and ends where CAN_STREAM says, from the tip (behind ?sh=1 the engine
 # reads the table; today's engine ends it at the square's middle + 3 facing S and 3 px right of the tip facing N).
-#   - S: the can pointing in, in her left hand. 0 level at the ready, carried low, the rose over her skirt's edge and a
-#     value lighter than the locked rose (_CS0L), the tank clear of her hip; 1 drawn in a pixel as her elbow bends; 2 and 7
-#     about 27 degrees (_CV25_W); 3-6 about 50 (_CV50_W), the rose on the soil 2 px clear of her boot
+#   - S: the can pointing in, in her left hand. 0 at the ready about 27 degrees (_CV25_W), carried out from her side, its
+#     whole spout and rose on the soil 2 px clear of her skirt; 1 lifted 2 px; 2 and 7 a pixel in; 3-6 about 50 degrees
+#     (_CS50L), the rose on the soil 2 px clear of her boot
 #   - N: the can pointing OUT, away from her, in her right hand (front parts, as every can frame: the water starts at
-#     the front part's tip; her arm reaches it from above and beside, outside the can): 0 level at her hip; 1 and 7 half way up; 2 lifted and tipped about 27 degrees (_CV25), 3-6 the pour, the water
-#     arcing out of the rose to the soil on her outer side
+#     the front part's tip; her arm reaches it from above and beside, outside the can): 0 level at her hip; 1 half way up; 2 and 7 the in-between, about 13 degrees (_CV12); 3-6 tipped
+#     about 27 degrees (_CV25), the water arcing out of the rose to the soil on her outer side
 CELL['can'] = (64, 64)
-CAN_STREAM = {'S': (-2, 23), 'N': (6, 5)}
+CAN_STREAM = {'S': (-2, 23), 'N': (7, 10)}
 # the water has weight (the coordinator): what the stream does on each pour frame. 'first': it has just left the rose, its
 # head half way down, nothing on the ground yet; 'full': the whole stream, landing where the soil turns wet (the action
 # takes effect inside frame 4); 'last': the can is tipping back, one last short piece falls and the puddle stays
 CAN_WATER = {3: 'first', 4: 'full', 5: 'full', 6: 'last'}
-_CS0L = """
-.oo......oomoooobo..
-oiio......omo..obo..
-oiiio.....ooloolooo.
-oiirio...oelllllllmo
-.oirrlo.oelmmmmmmbbo
-.oobblloolbbbbbbbbso
-...obblloelmmmmmmmbo
-....oobbblmmmmmmmmbo
-......oolmmmmmmmmmbo
-........obbbbbbbbso.
-.........ooooooooo.."""
-_CV_TIP.update({_CS0L: (1, 1), _CV25_W: (1, 11), _CV50_W: (1, 14)})
-_CS = [(_CS0L, (27, 47)), (_CS0L, (26, 47)), (_CV25_W, (30, 45)), (_CV50_W, (33, 45)), (_CV50_W, (33, 46)),
-       (_CV50_W, (33, 46)), (_CV50_W, (33, 45)), (_CV25_W, (30, 45))]
-_CN = [(_CV0, (30, 48)), (_CV0, (33, 44)), (_CV25, (31, 37)), (_CV25, (31, 37)), (_CV25, (31, 38)), (_CV25, (31, 38)),
-       (_CV25, (31, 37)), (_CV0, (33, 44))]
+# the fix pass (can_SN_r2's critics): facing S the level can's spout lay across her skirt at the ready (a handbag, BLOCKING), so
+# the ready is the 27 degree view carried out from her side, its whole spout and rose on the soil; the tipped can keeps its
+# light band (_CS50L: the lid's face a step lighter along the upper edge). Facing N an in-between from level to tipped and
+# back (_CV12, about 13 degrees: the level view's own pixels stepped down a row at the tank's middle, two at the spout's
+# root and three at the rose, seams typed by hand), and the water falls 5 px further.
+_CS50L = """
+....................
+............o.......
+...........oeo......
+....oooooooelmo.....
+.....omlboellbloo...
+.....omboellbmmmlo..
+......ooellbmmmmmlo.
+......olllbmmmmmmbo.
+......ollbmmmmmmso..
+.....obmbmmmmmmso...
+......obmmmmmmso....
+....oollbmmmmso.....
+..oollbbbbbmso......
+.oilbboooosso.......
+oirboo....oo........
+orgo................
+ogo.................
+.o.................."""
+_CV12 = """
+..omoo..............
+..omo.ooboo.........
+.ooolo.obo..........
+oelllloloo.......oo.
+oelmmmlllmo....oorio
+olbbbbmmmbbo..orrrio
+oelmmmbbbbso.olggrio
+olmmmmmmmmboollbgro.
+olmmmmmmmbbbllbbboo.
+.obbbbmmmbbsbbooo...
+..oooobbbbsooo......
+......ooooo........."""
+_CV_TIP.update({_CV25_W: (1, 11), _CV50_W: (1, 14), _CS50L: (1, 14), _CV12: (18, 4)})
+_CS = [(_CV25_W, (34, 44)), (_CV25_W, (34, 42)), (_CV25_W, (33, 43)), (_CS50L, (33, 45)), (_CS50L, (33, 46)),
+       (_CS50L, (33, 46)), (_CS50L, (33, 45)), (_CV25_W, (33, 43))]
+_CN = [(_CV0, (30, 48)), (_CV0, (34, 46)), (_CV12, (36, 44)), (_CV25, (31, 42)), (_CV25, (31, 43)), (_CV25, (31, 43)),
+       (_CV25, (31, 42)), (_CV12, (36, 44))]
 CAN['S'] = _can_side(_CS)
 CAN['N'] = _can_side(_CN)
 
