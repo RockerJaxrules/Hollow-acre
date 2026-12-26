@@ -324,6 +324,13 @@ TOOL_LOCKS['f'].update({('rod', 'W'): 'thrust_rod_W_r3'})
 # 17 px north of her feet) after a fresh render matched judge/her_axe_N_r5 (every file, 0 px). Round 4 is kept as AXE_N_R4F /
 # THRUST_AXE_N_R4F. The axe's four facings are now locked; its S and N rows are installed by the S/N install below
 TOOL_LOCKS['f'].update({('axe', 'S'): 'thrust_axe_S_r4', ('axe', 'N'): 'thrust_axe_N_r5'})
+# P1 B4: her WATERING CAN facing S and N as a STAND-IN (pixel round 3, the fix pass on round 2's two critics: new S 6/7 and 7/6,
+# new N 8/6 and 7/5 for read and finish, against today's 3/4, 4/4 and 2/3, 2/3; not passed, so spr/v3/standin.json names it), so the
+# old player is gone from those rows: locked/thrust_can_S_r3 and thrust_can_N_r3, written by can_judge.py lock: the bodies from grids_f THRUST_CAN_S/N with the can's own arm
+# parts, the frames composed with the locked side view of the can in the can's own 64x64 tool cell (tools.json "cell"), every
+# frame a front part, its tip the rose's mouth, and the row's own water ("stream": where it ends from the tip; "water": what it
+# does on each pour frame), which tool_staging() hands to body_<b>.json for src/sh1.js
+TOOL_LOCKS['f'].update({('can', 'S'): 'thrust_can_S_r3', ('can', 'N'): 'thrust_can_N_r3'})
 
 
 def tool_entry(e):
@@ -771,6 +778,14 @@ def tool_staging(T, tool):
                 out.setdefault('over', {})[str(TOOL_ROW[f])] = list(TOOL_OVER[(t, f)])
     if out and tool in BITE:
         out['bite'] = bite_targets()
+    # (the can S and N) a row's own water, from its lock's tools.json: "stream" [dx, dy] (dy null: the row the game aims at)
+    # and "water" {frame: 'first' | 'full' | 'last'}, given per row with a phase or null for each of the 8 frames
+    for (t, f), fr in sorted(T.items()):
+        if t == tool:
+            J = json.load(open(os.path.join(os.path.dirname(fr[0][1]), 'tools.json')))
+            if J.get('stream'):
+                out.setdefault('stream', {})[str(TOOL_ROW[f])] = list(J['stream'])
+                out.setdefault('water', {})[str(TOOL_ROW[f])] = [J.get('water', {}).get(str(k)) for k in range(8)]
     return out
 
 
@@ -1430,7 +1445,7 @@ def check(b):
                 for a in ([cell('smear')] if z == 'back' else []) + [cell('back')] + ([cell('bite')] if bz == 'back' else []) + \
                         [body, cell('front')] + ([cell('bite')] if bz == 'front' else []) + ([cell('smear')] if z == 'top' else []):
                     out[a[..., 3] > 0] = a[a[..., 3] > 0]
-                dt += int((out != rgba_png(cp)).any(axis=2).sum())
+                dt += int((out != in_cell_of(rgba_png(cp, lc), lc, (cw, chh))).any(axis=2).sum())
                 dt += tips[t][r][k] != list(e['tip'])
                 # (the bite) drawn on no frame but its own (its z set exactly where it has pixels), and its part without it the
                 # head and the haft alone: the part with the bite left off over the body, then the bite, gives the lock again (above)

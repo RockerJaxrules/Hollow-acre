@@ -46,7 +46,7 @@ function shLoad(){if(!SH.on)return Promise.resolve();
   return fetch('spr/sh/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(L=>{if(!L||L.v!==1||!L.pl)return;
     for(const [n,e] of Object.entries(L.pl)){if(!e||typeof e.src!=='string'||!/^spr\/sh\/pl\/pl_[a-z0-9_]+\.png$/.test(e.src))continue;
       const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};
-      if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null,shaft:Array.isArray(e.shaft)&&e.shaft.length===2?e.shaft:null});}   // (a per-frame tool sheet: its kind, its part, the smear's z, the rod's shaft)
+      if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null,shaft:Array.isArray(e.shaft)&&e.shaft.length===2?e.shaft:null,cell:Array.isArray(e.cell)&&e.cell.length===2?e.cell:null});}   // (a per-frame tool sheet: its kind, its part, the smear's z, the rod's shaft, a kind's own cell)
     return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
       .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
       if(typeof WDU!=='undefined')WDU.pvKey='';try{shDefLook();}catch(e){}});}
@@ -146,7 +146,10 @@ function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.cli
   if(SH.pv){const V=SH.pvc;if(V&&V.t===t&&V.row===row)P=V.P;}else{const im=IMG[m.src];P=im&&typeof im==='object'&&SH.cvP.get(im)||null;}
   if(!P||!P.tl||!P.tl[t]||!shCov(P,t,row,f))return null;
   const B=SH.body[P.bd],T=B&&B.tools&&B.tools[t],tr=T&&T.tip&&T.tip[row],tip=Array.isArray(tr)&&Array.isArray(tr[f])&&tr[f].length===2?tr[f]:null;
-  return {S:P.tl[t],row,f,tip};}
+  // (P1 B4 can S and N) a row's own water: body_<b>.json tools._can "stream" (per row: where the stream ends from the tip, [dx,dy];
+  // dy null = the row the game aims at, the watered square's) and "water" (per row, per frame: 'first', 'full', 'last' or null)
+  const sr=T&&T.stream&&T.stream[row],wr=T&&T.water&&T.water[row];
+  return {S:P.tl[t],row,f,tip,stream:Array.isArray(sr)&&sr.length===2?sr:null,water:Array.isArray(wr)&&wr[f]||null};}
 // draw it: 'back' the smear if its z is 'back', then the back part; 'front' the front part, then the smear if its z is 'top'. Returns the tip
 // (where hitFx throws the chips): the drawn edge, in her cell, never today's reach into the next tile
 // (P1 B4 hoe) the tools whose drawn frames carry their own hit: the hoe's strike and drag draw its clods, its trough and its lip, so hitFx's
@@ -171,7 +174,16 @@ function shToolDraw(g,R,ox,oy,layer,o,bite){const S=R.S,gr=o&&o.grade||toolGrade
   // of columns on each side of her 48, taller by rows at the bottom, so her anchor stays where it is
   const put=s=>{const c=shToolCv(s,gr,lv),cw=s.cell?s.cell[0]:WD_FW,ch=s.cell?s.cell[1]:WD_FH;if(c)g.drawImage(c,R.f*cw,(R.row-12)*ch,cw,ch,ox-((cw-WD_FW)>>1),oy,cw,ch);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);if(bz==='back')put(S.bite);}else{put(S.front);if(bz==='front')put(S.bite);if(z==='top')put(S.smear);}
-  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz)SH.own.add(tip);return tip;}
+  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz)SH.own.add(tip);if(R.stream)tip.sh={d:R.stream,ph:R.water};return tip;}
+// (P1 B4 can S and N) the stream of a row that has its own water table (the tip carries it, .sh): it ends where the art says from the tip, and has
+// weight: 'first' its upper half only, nothing landed yet; 'full' the engine's own stream to that end; 'last' one short piece still falling over
+// the wet patch and the puddle it left, no hopping drops; a pour frame the table leaves out draws none. The dabs, their path and their colours are
+// toolfx.js waterStream's own. Every other tip (today's can, the drawn can E and W) goes to the engine's stream unchanged
+function shWater(g,from,to,t,ph){const [x0,y0]=from,[x1,y1]=to,lo=ph==='first'?0:.62,hi=ph==='first'?.5:.82;
+  if(ph==='last'){g.fillStyle='rgba(28,16,8,.32)';g.fillRect(Math.round(x1)-4,Math.round(y1),9,2);g.fillRect(Math.round(x1)-3,Math.round(y1)+2,7,1);g.fillStyle='#a8d4f0';g.fillRect(Math.round(x1)-2,Math.round(y1)+1,5,1);}
+  const n=Math.max(16,Math.ceil(Math.hypot(x1-x0,y1-y0)/1.5));
+  for(let i=0;i<n;i++){const u=((i/n)+t*2.2)%1;if(u<lo||u>hi)continue;const x=x0+(x1-x0)*Math.sqrt(u),y=y0+(y1-y0)*u*u,hh=Math.max(1,Math.min(3,Math.round(y1)-Math.round(y)));
+    g.fillStyle=(i+Math.floor(t*13.3))%4===0?'#e6f4ff':'#7ab8e0';g.fillRect(Math.round(x),Math.round(y),2,hh);if(hh>1){g.fillStyle='#4a86b8';g.fillRect(Math.round(x)+1,Math.round(y)+1,1,hh-1);}}}
 // ---- (P1 B4 axe S and N) the stump the swing was drawn for. body_<f|m>.json tools._axe: "target" per row (the target's anchor from hers,
 // px: S [0, 15], N [16, -17]), "over" (S: frames 5-6, drawn over the stump) and "bite" (the stump sprites the bite fits: the felled
 // maple's, and the one the same in every pixel's place). SH.chop: the swing at a stump there ({o, dir, row, at, over, bite, anim})
@@ -299,6 +311,9 @@ if(SH.on&&typeof WD!=='undefined'){
   wdFromLook=function(look){const w=SH.base.wdFromLook.apply(this,arguments);try{const b=look&&look.body;if(w&&(b==='f'||b==='m'))w.body=b;}catch(e){}return w;};
   // (P1 B4) the tools: a row drawn per frame (shToolAt) gets the drawn tool, its tip and no fists; any other, today's stamp and fists. The
   // grip table (farmer_<tool>.json tool) is never changed: today's stamps, the weapon swing's and every other tool's read it as before
+  if(typeof waterStream==='function'){const _ws=waterStream;SH.base.waterStream=_ws;
+    waterStream=function(g,from,to,t){const W=from&&from.sh;if(!W)return _ws.apply(this,arguments);
+      const end=[from[0]+W.d[0],W.d[1]==null?to[1]:from[1]+W.d[1]];if(W.ph==='full')return _ws.call(this,g,from,end,t);if(W.ph==='first'||W.ph==='last')shWater(g,from,end,t,W.ph);};}
   if(typeof toolOverlay==='function'){const _to=toolOverlay;SH.base.toolOverlay=_to;
     toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(!R)return _to.apply(this,arguments);
       // (P1 B4 axe S and N) the bite: o.bite forces it (the tests), else only on the chop at a stump it fits; her front part in the world is

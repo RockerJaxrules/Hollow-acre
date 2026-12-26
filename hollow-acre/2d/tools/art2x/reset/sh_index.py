@@ -319,6 +319,15 @@ def check_staging(kind, b, T, rows):
         O = json.load(open(os.path.join(G2D, 'spr', 'lpc', 'objects.json')))
         if not (isinstance(bt, list) and bt and all(isinstance(n, str) and n.startswith('stump') and n in O for n in bt)) or tg is None:
             errs.append('%s: bite %r (the stump sprites it fits, with a target)' % (w, bt))
+    # (the can S and N) a row's own water: "stream" {row: [dx, dy]} from the tip (dy null: the row the game aims at) and "water"
+    # {row: [8 frames of 'first', 'full', 'last' or null]} for the rows with a stream
+    st, wa = T.get('stream'), T.get('water')
+    if st is not None and not (isinstance(st, dict) and all(r in rows and isinstance(v, list) and len(v) == 2 and isinstance(v[0], int)
+                                                            and (v[1] is None or isinstance(v[1], int)) for r, v in st.items())):
+        errs.append('%s: stream %r (per row the set lists, [dx, dy] from the tip; dy null = the row the game aims at)' % (w, st))
+    if (wa is not None or st is not None) and not (isinstance(wa, dict) and set(wa) == set(st or {}) and all(
+            isinstance(v, list) and len(v) == 8 and all(q in (None, 'first', 'full', 'last') for q in v) for v in wa.values())):
+        errs.append('%s: water %r (per row with a stream, 8 frames of first, full, last or null)' % (w, wa))
     return errs
 
 
@@ -352,8 +361,11 @@ def check_tool_sets(idx, bodies):
                 if not m >> c & 1:
                     continue
                 t = tip[c] if isinstance(tip, list) and c < len(tip) else None
-                if not (isinstance(t, list) and len(t) == 2 and 0 <= t[0] < FW and 0 <= t[1] < FH):
-                    errs.append('body_%s.json: tools._%s has no tip inside the frame for row %s frame %d (%r)' % (b, kind, r, c, t))
+                cw, chh = S['front'].get('cell') or (FW, FH)        # (the kind's own cell: the tip lies in it, counted from her frame)
+                ex = (cw - FW) // 2
+                if not (isinstance(t, list) and len(t) == 2 and -ex <= t[0] < FW + ex and 0 <= t[1] < chh):
+                    errs.append('body_%s.json: tools._%s has no tip inside the %s for row %s frame %d (%r)' % (
+                        b, kind, 'frame' if not ex and chh == FH else 'kind\'s %dx%d cell' % (cw, chh), r, c, t))
                 a = anc.get(str(c))
                 if not (isinstance(a, list) and len(a) == 4):
                     errs.append('body_%s.json: tools._%s has no face anchor for row %s frame %d' % (b, kind, r, c))
