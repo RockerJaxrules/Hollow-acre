@@ -2967,3 +2967,677 @@ oqnnml
 ..5765...
 ..555....
 """)]}
+
+
+# ---- the women on the train ----
+# HESTER QUAY, 58, of the buffet car: round and soft, sandy waves with a straight fringe, a white cap, the mint-green overall, a cup on its saucer
+WOMEN['hester'] = {'face': 'soft', 'age': 'late',
+    'pal': {'1': '#a34a43', '2': '#dd8f78', '3': '#fbccb6', '4': '#ffe6d6', 'b': '#f59f94', 'p': '#d97870', 'L': '#c0485a', '0': '#e8948a', 'A': '#5a2f22', 'B': '#7c4630',
+    'C': '#a0623f', 'D': '#c48457', 'E': '#e2aa7c', 'F': '#f6d0a6', 'w': '#d2d6de', 'g': '#ffffff', 'i': '#4a4a22', 'j': '#8a8a48', 'l': '#2a5548', 'm': '#4c8a74',
+    'n': '#7cbda2', 'q': '#b4e2cc', 'Q': '#9a98a8', 'R': '#c4c2ce', 'T': '#e4e2ea', 'U': '#ffffff', 'K': '#e2c884', 'r': '#8c8a9a', 's': '#b6b4c2', 't': '#dcdae4',
+    'u': '#fbfafd', 'G': '#6a5a56', 'H': '#8a7872', 'M': '#ae9a92', 'N': '#cdbcb2', '6': '#3f6ea8', 'W': '#100e14', 'X': '#211e28', 'Y': '#393542', 'Z': '#625d6e'},
+    'S': [(15, 40, """
+..ooooo33221ooooo..
+.oqnnnUU3TTnnnnmmo.
+oqnnuunUTTnnttnnmmo
+oqnnuunnKnnnttnnmmo
+oqnnuuuuuuuuttsnmmo
+oqnuuuuuuuuuuttsnmo
+oqnuuuuuuuuuuttsnmo
+oqnuuuuuuuuuuttsnmo
+osuuttttttttttttsso
+oqnuuuuuuuuuuttsnmo
+oqnuuuuuuuuuuttsnmo
+oqnuuuuutuuuuttsnmo
+oqnuuuuutuuuuttsnmo
+oqnuuuuutuuuuttsnmo
+oqnnttttttttttsnnmo
+oqnnnnmnnnnmnnnnmmo
+olllllllllllllllllo
+....oNMHo..oNMHo...
+....oNMHo..oNMHo...
+....oZYXo..oZYXo...
+...oZYYXo..oZYYXo..
+...oooooo..oooooo..
+"""), (11, 41, """
+..oqqq
+.oqqnn
+.oqnnm
+.oqnmo
+.oqnmo
+.oqmo
+.oqmo
+.oUTo
+.oUTo
+.o43o
+.o433o
+.o332o
+..ooo
+"""), (25, 41, """
+......nmo
+......nnmo
+......onnmo
+......onnmo
+......onnmo
+......oonnmo
+.oooooqnnnmo
+o43UUnnnnmmo
+o332TTnmmmo
+.ooooooooo
+"""), (20, 43, """
+.oooooo..
+oggggwwo.
+oggggwwoo
+o666666owo
+oggggwwoo
+.ogggwo..
+oggggggwo
+.ooooooo.
+"""), ('HEAD', 0, 3), ('AGE', 0, 3), (11, 18, """
+.........AAAAAAAAA.........
+......AAAEFFFEEDDDAAA......
+....AAEFFFFEEEDDDDDDCAA....
+...AEEFFFEEEDDDDDDDDDCCA...
+..AEEFFEEEDDDCDDDDDDDDCCA..
+.AEEFFEEDDDDCDDDDDDCDDDCCA.
+.AEFFEEDDDDCDDDDDDDCDDDCCA.
+AEFFEEDDDCDDEDDCDDEDDCDDCCA
+AEFEEDDEDCDEEDCDEEDDCDDDCCA
+AEFEDDCEECDEEDCDEEDCCDDDDCA
+AEEDDCBCCBCDDCBCDDCBCBCDDCA
+AEEDCB...............BCDDCA
+AEFEDB...............BDEDCA
+AFFECB...............BDEDCA
+AEEDCB...............BCDDCA
+.ADDCB...............BCDCA.
+.AEDCB...............BCDDA.
+AEFEDB...............BDEDCA
+AEEDCB...............BCDDCA
+ACDDCA...............ACDDCA
+.ACCA.................ACCA.
+..AA...................AA..
+"""), (17, 15, """
+...ooooooooo...
+..oggggggwwwo..
+.oggggggggwwwo.
+.ogwgwgwgwgwwo.
+oggggggggggwwwo
+.ooooooooooooo.
+""")],
+    'E': [(16, 40, """
+...ooooooooo....
+..oqqnnnnUTno...
+.oqnnnnnnuutnmo.
+.oqnnnnnnuuuttso
+.oqnnnnnuuuuttso
+.oqnnnnnuuuuttso
+.oqnnnnnuuuuttso
+.oqnnnnnuuuutso.
+.ossssstttttsso.
+.oqnnnnnuuuuttso
+oqnnnnnnuuuuttso
+oqnnnnnnuuuuttso
+oqnnnnnnuuuuttso
+oqnnnnnnuuuuttso
+oqnnnnnntttttsmo
+oqnnnmnnnnmnnnmo
+ollllllllllllllo
+....oHGo.oNMHo..
+....oHGo.oNMHo..
+....oXWo.oZYXo..
+....oXXWooZYYXo.
+....ooooooooooo.
+"""), (29, 47, """
+.ooooo...
+qnmUU43o.
+mmlTT32o.
+ooooooo..
+"""), (32, 42, """
+oooooo...
+ogggwwoo.
+o66666owo
+ogggwwoo.
+.oggwo...
+oggggwo..
+"""), (17, 41, """
+.oqqn
+oqnnml
+oqnnml
+oqnnml
+oqnnml
+.oqnml
+.oqnml
+..oUTRl
+..oUTRl
+..o433o
+..o433o
+...o32o
+....oo
+"""), ('HEAD', 0, 3), ('AGE', 0, 3), (10, 18, """
+.........AAAAAAAAA.......
+......AAAEFFEEDDDDDAA....
+....AAEFFFEEDDDDDDDDDA...
+...AEEFFFEEDDDDDDDDDDDA..
+..AEEFFFEEDDDCDDDDDDDDDA.
+..AEFFFEEDDDCDDDDDCDDDDA.
+.AEEFFEEDDDCDDDDDCDDDDDCA
+.AEFFEEDDDCCDDEDDCDDEDDCA
+.AEFFEEDDCDDEEDCDEEDCDDCA
+.AEFEEDDDCDEEDCDEEDCDECB.
+.AEEEDDDCCDEEDCCBCCBCB...
+.AEEDDDCCDEEDCB..........
+.AEFEDDCDEFEDCB..........
+.AFFEEDCDEEEDCB..........
+.AEEDDCCDEDDDCB..........
+..ADDDCCDDDDCCB..........
+..AEDDCDDEDDCB...........
+.AEFEDCDEEDDCB...........
+.AEEEDCDEDDDCB...........
+.ACDDCCCDDDCCA...........
+..ACCAAACCCA.............
+...AA...AAA..............
+"""), (13, 15, """
+...ooooooooo...
+..oggggggwwwo..
+.oggggggggwwwo.
+.ogwgwgwgwgwwo.
+oggggggggggwwwo
+.ooooooooooooo.
+""")]}
+# ODILE RAND, 66, a widow taking her husband home: white hair under a flat gray hat, the dove-gray coat, a lavender scarf, gray gloves, the urn in both hands
+WOMEN['odile'] = {'age': 'old',
+    'pal': {'1': '#a34a43', '2': '#d9978a', '3': '#fad8c8', '4': '#fff0e6', 'b': '#f0b0a8', 'p': '#c87a80', 'L': '#ac4c62', '0': '#e3a49c', 'A': '#747290', 'B': '#a3a1ba',
+    'C': '#c3c2d6', 'D': '#dddcea', 'E': '#f1f0f8', 'F': '#ffffff', 'w': '#d4d6e0', 'g': '#ffffff', 'i': '#2c5488', 'j': '#7aa6d4', 'l': '#43465a', 'm': '#6e7288',
+    'n': '#9a9eb4', 'q': '#cbcfde', 'Q': '#3e4052', 'R': '#5c5f74', 'T': '#7f8298', 'U': '#a8abc0', 'K': '#e8e6ee', '5': '#54407a', '6': '#7a62a6', '7': '#a48cce',
+    '8': '#d2c0ee', 'c': '#5a341a', 'd': '#8e5a2a', 'e': '#c68a42', 'f': '#f2cc82', 'G': '#2e2c38', 'H': '#454352', 'M': '#605e70', 'N': '#85839a', 'W': '#17151d',
+    'X': '#2a2733', 'Y': '#454152', 'Z': '#716c82'},
+    'S': [(16, 37, """
+oooooo33221oooooo
+oqqnnnnnnnnnnnmmo
+oqnnnnnnnnnnnnnmo
+.oqnnnnnmnnnnnmo.
+.oqnnnnnmnnnnnmo.
+.oqnnnnnmnnnnnmo.
+..oqnnnnmnnnnmo..
+..oqnnnnmnnnnmo..
+..oqnnnnKnnnnmo..
+..oqnnnnmnnnnmo..
+..oqnnnnKnnnnmo..
+..oqnnnnmnnnnmo..
+.oqnnnnnKnnnnnmo.
+.oqnnnnnmnnnnnmo.
+.oqnnnmnmnnmnnmo.
+.oqnnnmnmnnmnnmo.
+oqnnnnmnmnnmnnnmo
+oqnnnnmnmnnmnnnmo
+oqnnnnmnmnnmnnnmo
+oqnnnmnnmnnnmnnmo
+olllllllllllllllo
+...oZYXo.oZYXo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), (18, 41, """
+...ogggwwo...
+...ogwggwo...
+...occcdco...
+.oooeedccooo.
+odoefeddccodo
+oeoeffeddcoco
+.oeefeedddcco
+..oeeedddco..
+...oeeddco...
+....oedco....
+...oeeddco...
+...ooooooo...
+"""), (12, 38, """
+....oqq
+...oqnn
+..oqnnm
+..oqnmo
+..oqnmo
+.oqnmo
+.oqnmo
+.oqnnmoo
+.oqnnnlUTo
+.ommnnnlTTo
+..ooomnlTRo
+.....oooooo
+"""), (26, 38, """
+....nmo
+....nnmo
+....onnmo
+....onnmo
+....onnmo
+.....onnmo
+.....onnmo
+...oonnnmo
+.oTUlnnnmo
+oTTTlnnmmo
+oRTTlnooo
+oooooo
+"""), 'HEAD', 'AGE', (18, 36, """
+.587.....765.
+5887788877665
+.57788776665.
+..5578g655...
+....5765.....
+....5.5......
+"""), (11, 15, """
+........AAEFFEEDDDAA.......
+.....AAEFFFEEEDDDDDAA......
+....AEFFFEEDDEEDDDDDDCA....
+...AEFFEEDDEEFEDDDEEDDCA...
+..AEFFEDDEEFEDDCDDDEEDDCA..
+..AEFEEDEEFEDDC.CDDDEEDCA..
+..AEEDDEEEDDC.....CDDEDCA..
+..AEEDDEEDDC.......CDDDCA..
+..AEDDEEDDC.........CDDCA..
+...AEDDDDC..........CDCA...
+...AEDDDC............CCA...
+....AEDDC............CA....
+....ADDC..............A....
+.....AC....................
+"""), (12, 9, """
+.......ooooooooooo.......
+.....ooqqqnnnnnnmmoo.....
+....oqqqnnnnnnnnnmmmo....
+....olllllllllllllllo....
+.ooooqqnnnnnnnnnnmmmoooo.
+oqqqnnnnnnnnnnnnnnnmmmmmo
+.ooooooooooooooooooooooo.
+"""), (28, 9, """
+.587.
+58g76
+57876
+.565.
+""")],
+    'E': [(17, 37, """
+..oooooooooo....
+..oqqnnnnnnmo...
+..oqnnnnnnnnmo..
+..oqnnnnnnnnmo..
+..oqnnnnnnnnmo..
+..oqnnnnnnnnmo..
+..oqnnnnnnnmo...
+..oqnnnnnnnmo...
+..oqnnnnnnnmo...
+..oqnnnnnnnKo...
+..oqnnnnnnnmo...
+..oqnnnnnnnKo...
+.oqnnnnnnnnnmo..
+.oqnnnmnnnnnKo..
+.oqnnnmnnnnnnmo.
+.oqnnnmnnnnnnmo.
+.oqnnnmnnnnnnmo.
+oqnnnmnnnnmnnnmo
+oqnnnmnnnnmnnnmo
+oqnnnmnnnnmnnnmo
+ollllllllllllllo
+....oXWo.oZYXo..
+....oXWo.oZYXo..
+....oXXWooZYYXo.
+....ooooooooooo.
+"""), (28, 38, """
+..ogggwwo..
+..ogwggwo..
+..oocccoo..
+..oefedco..
+.oefeeddco.
+oeffeeddcco
+oeefeedddco
+.oeeedddco.
+..oeeddco..
+...oedco...
+..oeedcco..
+..ooooooo..
+"""), (18, 38, """
+.oqqn
+oqnnml
+oqnnml
+oqnnml
+oqnnml
+oqnnml
+oqnnml
+oqnnmllllllooo
+.oqnnnnnnnlUTTo
+..omnnnnnmlTTRRo
+....ooooooooooo
+"""), 'HEAD', 'AGE', (21, 36, """
+.587..765
+588778766
+.57788665
+..5578g65
+...57765.
+...5.5.5.
+"""), (12, 15, """
+.....AAAEFFEEDDDAAA.....
+....AEEFFFEEDDDDDDDCA...
+...AEFFFEEDDEEDDDDDDCA..
+..AEFFFEEDEEFEDDDDDDDCA.
+..AEFFEEDEEFEDDCDDDDDCA.
+.AEEFEEDEEFEDDCDDDDDC...
+.AEEFEDDEEEDDCDDDDC.....
+.AEEEEDDEEDDCDDDDC......
+.AEEEDDEEDDCCDDDC.......
+.AEEEDDEEDDCDDDC........
+.ADEEDDEEDDCDDC.........
+.ADEDDDEDDCCDC..........
+..ADDDDEDDCCC...........
+..ACDDDDDDCC............
+...ACDDDDCCC............
+....ACDDDCC.............
+.....ACCCCA.............
+......AAAA..............
+"""), (11, 9, """
+.......ooooooooooo.......
+.....ooqqqnnnnnnmmoo.....
+....oqqqnnnnnnnnnmmmo....
+....olllllllllllllllo....
+.ooooqqnnnnnnnnnnmmmoooo.
+oqqqnnnnnnnnnnnnnnnmmmmmo
+.ooooooooooooooooooooooo.
+""")]}
+# JEAN TOLLEY, 24, the cook's girl: dark curls in a blue spotted scarf, a sky-blue dress with its sleeves rolled, a big apron, a wooden spoon
+WOMEN['jean'] = {'face': 'soft', 'age': 'smile',
+    'pal': {'1': '#83452e', '2': '#c58258', '3': '#ecb988', '4': '#ffddb2', 'b': '#e89672', 'p': '#c86a5a', 'L': '#b0443e', '0': '#cf8468', 'A': '#22130d', 'B': '#38221a',
+    'C': '#543426', 'D': '#744a34', 'E': '#9a6a4a', 'F': '#c08c68', 'w': '#ece8e2', 'g': '#ffffff', 'i': '#3a2010', 'j': '#8c5a2c', 'Q': '#22486c', 'R': '#3a74a4',
+    'T': '#62a4d2', 'U': '#a2d4f0', 'l': '#22486c', 'm': '#3a74a4', 'n': '#62a4d2', 'q': '#a2d4f0', 'x': '#a8a094', 'y': '#d6d0c4', 'v': '#f8f4ea', 'r': '#14245a',
+    's': '#1f3a88', 't': '#3258b4', 'u': '#6288dc', 'G': '#7a5848', 'H': '#a07a64', 'M': '#c49c80', 'N': '#e0bea0', 'c': '#8a5a2c', 'd': '#b88248', 'e': '#dcae70',
+    'W': '#1c1410', 'X': '#36261c', 'Y': '#563c2c', 'Z': '#806048'},
+    'S': [(16, 37, """
+oooooo33221oooooo
+oUUTUU43322TTRRRo
+oUTTvUU332TTxTTRo
+.oUTvUUUTTTTxTRo.
+.oUTvvvvvvvyxTRo.
+.oUTvvvvvvvyxTRo.
+..oUvvvvvvvyxRo..
+..oUvvvvvvvyxRo..
+...ovvvvvvvyxo...
+..oyyyyyyyyyyxo..
+.oUvvvvvvvvvyxRo.
+.oUvvvvvvvvvyxRo.
+oUTvvvvyvvvvyxTRo
+oUTvvvvyvvvvyxTRo
+oUTvvvvyvvvvyxTRo
+oUTTyyyyyyyyyTTRo
+oUTTTTRTTTTRTTTRo
+oQQQQQQQQQQQQQQQo
+...oNMHo.oNMHo...
+...oNMHo.oNMHo...
+...oNMHo.oNMHo...
+...oNMHo.oNMHo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), (13, 50, """
+.cd.
+.cd.
+oedo
+oeeo
+.oo.
+"""), (12, 38, """
+..oUUU
+.oUUTT
+.oUTTR
+.oUTTR
+.oUTRo
+.oUTRo
+.oTRo
+.oQQo
+.o43o
+.o43o
+.o43o
+.o433o
+.o332o
+..ooo
+"""), (27, 38, """
+...TRo
+...TTTRo
+...oTTTRo
+....oTTTRo
+.....oTTRRo
+......oTTRRo
+......oTRRRo
+....ooo3QQQo
+..oo4333332o
+.23343332oo
+.o332oooo
+..ooo
+"""), 'HEAD', (11, 22, """
+.AEFDAEDAAEFDAAEDAAEFDEDA.
+AEFEDCDCAEDCADCABEDCDEDDCA
+AEEDCB.A...A....A..BCDDDCA
+ACDDCB..............BCDDCA
+.AEDCB..............BCDCA.
+AEFEDB..............BDEEDA
+AEEDCB..............BCDDCA
+ACDDCB..............BCDDCA
+.AEDCB..............BCEDA.
+AEFEDB..............BDEEDA
+AEEDDCB............BCDDDCA
+ACDDCBA............ABCDDCA
+.ACCCA..............ACCCA.
+..AAA................AAA..
+"""), (12, 11, """
+.......rrr..rrr..........
+......ruutrruttsr........
+.......rutrrutsr.........
+........rrutssrr.........
+......rrrrusrrrrrr.......
+....rruuugttttgtssrr.....
+...ruuutttttgtttttssr....
+..ruugttttttttttgttssr...
+.ruuttttgttttttttttgssr..
+.rutttttttttgtttttttssr..
+.rugttttttttttttgtttssr..
+.rssssssssssssssssssssr..
+""")],
+    'E': [(17, 37, """
+..oooooo2211oo..
+..oUUTTTUU32To..
+..oUTTTTvUTTTRo.
+..oUTTTTvTTTTRo.
+..oUTTTTvvvvyxo.
+..oUTTTTvvvvyxo.
+...oUTTTvvvvxo..
+...oUTTTvvvyxo..
+...oUTTTvvvyo...
+..oyyyyyyyyyxo..
+.oUTTTTTvvvvyxo.
+.oUTTTTTvvvvyxo.
+.oUTTTTTvvvvvyxo
+.oUTTTTTvvvvvyxo
+.oUTTTTTvvvvvyxo
+oUTTTRTTyyyyyTRo
+oUTTTRTTTTRTTTRo
+oQQQQQQQQQQQQQQo
+....oHHGooNMHo..
+....oHHGooNMHo..
+....oHGo.oNMHo..
+....oHGo.oNMHo..
+...oWXXooZYYXo..
+...oWXXXoZYYYXo.
+...oooooooooooo.
+"""), (20, 50, """
+.cd.
+.cd.
+oedo
+oeeo
+.oo.
+"""), (18, 38, """
+.oUUT
+oUTTRQ
+oUTTRQ
+oUTTRQ
+oUTTRQ
+oUTTRQ
+.oTRRQ
+.oQQQo
+..o433o
+..o433o
+..o433o
+..o433o
+...o32o
+....oo
+"""), 'HEAD', (11, 22, """
+.AEFDAEDAAEFDAAEDAAEFDA.
+AEFEDCDCBEDCBBDCBEFDCBA.
+AEEDCBEDBCDCBEDCACA.ACA.
+ACDDCBDCBEDBEDCB........
+.ADDCBEFDBCDCB..........
+AEFEDCDDCBEFDB..........
+AEEDCBBCBEEDCB..........
+ACDDCBEDBCDDCB..........
+.AEDCBEDCBCCB...........
+AEFEDCDDCBEDCB..........
+AEEDDCBCBEFDCB..........
+ACDDCBADBCDDCA..........
+.ACCCA.ACACCA...........
+..AAA...A.AA............
+"""), (11, 11, """
+......rrr..rrr.........
+.....ruutrruttsr.......
+......rutrrutsr........
+.......rrutssrr........
+.....rrrrusrrrrrr......
+...rruuugttttgtssrr....
+..ruuutttttgtttttssr...
+.ruugttttttttttgttssr..
+ruuttttgttttttttttgssr.
+rutttttttttgtttttttssr.
+rugttttttttttttgtttssr.
+.rrsssssssssssssssssr..
+""")]}
+# CONSTANCE THRALE, 29, telegraphist: auburn hair in a roll low on her neck, round wire glasses, a white blouse to the chin, a checked jacket, a long navy skirt, a notebook
+WOMEN['constance'] = {
+    'pal': {'1': '#a34a43', '2': '#df9684', '3': '#fdd8c4', '4': '#fff0e2', 'b': '#f6b2a4', 'p': '#d4767a', 'L': '#bc4654', '0': '#eaa79c', 'A': '#34130e', 'B': '#541f16',
+    'C': '#7a3022', 'D': '#a24a30', 'E': '#c86f48', 'F': '#eca074', 'w': '#e2ecea', 'g': '#ffffff', 'i': '#1f5238', 'j': '#58a478', 'l': '#1f1d26', 'm': '#45414f',
+    'n': '#8f8b98', 'q': '#dedce4', 'Q': '#8e8c9e', 'R': '#bebcca', 'T': '#e2e0ea', 'U': '#ffffff', 'k': '#121016', 'K': '#c8a85c', 'r': '#111a34', 's': '#1c2a50',
+    't': '#2c4074', 'u': '#5570a8', 'd': '#8a6a3a', 'e': '#c4503a', 'f': '#f0c04a', 'x': '#7a2430', 'y': '#c6c2cc', 'v': '#f4f2f6', 'I': '#8a6832', 'O': '#8a6832',
+    'G': '#23212b', 'H': '#383542', 'M': '#524e60', 'N': '#767186', 'W': '#17100d', 'X': '#2e201a', 'Y': '#4c352a', 'Z': '#765646'},
+    'S': [(16, 37, """
+ooooooUUTTRoooooo
+onmmnUUTTTRmnnmmo
+onmmnUUTdTRmnnmmo
+.onnqqUTdTRnqqno.
+.onnqqUTdTRnqqno.
+..omnnmTdTmmnno..
+..omnnmTdTmmnno..
+..onqqnTfTnnqqo..
+..onqqnTfTnnqqo..
+..omnnmmenmmnno..
+..omnnmmknmmnno..
+..olllllllllllo..
+.outttttttttttsso
+.outttsttttsttso.
+.outttsttttsttso.
+.outttsttttsttso.
+outttsttttsttttso
+outttsttttsttttso
+outttsttttsttttso
+outtsttttttsttsso
+orrrrrrrrrrrrrrro
+...oZYXo.oZYXo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), 'SL_EASY', 'SR_IN', (20, 42, """
+oooooo
+oxvvyo
+oxvvyo
+oxvvyo
+oxyyyo
+"""), (16, 33, """
+.AAAA.......AAAA.
+AEEDDCCCCCCDDDDCA
+AEDDDCCCCCCCDDCCA
+.ADDCCCCCCCCCCCA.
+..AAA.......AAA..
+"""), 'HEAD', (21, 35, """
+oUUTTRo
+.UTTTR.
+"""), (16, 27, """
+.O.............O
+.O.....OOO.....O
+.O.....O.O.....O
+..O...O...O...O.
+...OOO.....OOO..
+"""), (12, 15, """
+........AAAAAAAAA........
+.....AAAEEFFEEDDAAA......
+....AEEFFFFEEDDDDDCA.....
+...AEFFFFEEEDDCDDDDDCA...
+..AEFFFEEEDDDCBDDDDDDCA..
+..AEFFEEEDDDCB.BDDDDDCA..
+..AEFEEEDDDCB...BCDDDDCA.
+..AEEEEDDDCB.....BCDDDCA.
+..AEEEDDDCB.......BCDDCA.
+..AEEDDDCB.........BCDCA.
+..AEDDDCB...........BCCA.
+..AEDDCB.............BCA.
+...ADCB...............BA.
+...ACB................A..
+""")],
+    'E': [(17, 37, """
+..oooooUUTTo....
+..onnmmnnUTTo...
+..onnmmnnUTTTo..
+..oqqnnqqUTTTo..
+..oqqnnqqUTTTo..
+..onnmmnnUTTo...
+..onnmmnnmTTo...
+..oqqnnqqnTTo...
+..oqqnnqqnnTo...
+..onnmmnnmmno...
+..onnmmnnmmno...
+..ollllllllllo..
+.outttttttttttso
+.outttsttttttsso
+.outttsttttttsso
+.outttsttttttsso
+outttsttttsttsso
+outttsttttsttsso
+outttsttttsttsso
+outttsttttsttsso
+orrrrrrrrrrrrrro
+....oXWo.oZYXo..
+....oXWo.oZYXo..
+....oXXWooZYYXo.
+....ooooooooooo.
+"""), (29, 41, """
+..oooooo
+..oxvvyo
+..oxvvyo
+ooxvvyyo
+qnUT4yyo
+mlTR32oo
+oooooo..
+"""), 'E_EASY', 'HEAD', (23, 35, """
+.oUUTTo
+.oUTTRo
+"""), 'SPECS', (12, 15, """
+.....AAAAAAAAAAA........
+...AAEEFFFEEDDDDAA......
+..AEEFFFFEEEDDDDDDAA....
+.AEEFFFFEEEDDDCDDDDCA...
+.AEFFFFEEEDDDCDDDDDDCA..
+AEEFFFEEEDDDCCDDDDDDCA..
+AEFFFEEEDDDCCDDDDDCC....
+AEFFEEEDDDDCDDDDDCB.....
+AEFFEEEDDDCCDDDDCB......
+AEEEEEDDDDCDDDDCB.......
+AEEEEEDDDCCDDDCB........
+AEEEEDDDDCDDDCB.........
+.AEEEDDDCCDDCB..........
+.AEEDDDDCDDCC...........
+.AEEDDDCCDDCC...........
+..ADDDDCDDCC............
+.AAEEDDDCCCA............
+.AEFEEDDDCCA............
+.AEEEDDDCCCA............
+.ADDDDCCCCA.............
+..AAACCCAA..............
+.....AAA................
+""")]}

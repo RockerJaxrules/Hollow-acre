@@ -320,6 +320,11 @@ def armed(who, f, pose):
     return x + dx, y + dy, rows
 
 
+def gloved(W, rows):
+    """an arm's rows, its hand in the glove's letters for somebody who wears them (WALK's 'gloves')"""
+    return [r.translate(str.maketrans('4321S', 'UTRQo')) for r in rows] if W.get('gloves') else rows
+
+
 def use(who, f, pose, look='day'):
     """(the layers of her with that arm in the pose, the arm's place among them): what that hand held is put away, the rest stays"""
     W, P, mine = NW.WALK[who], parts(who, f, look), {'S': 'L', 'N': 'R'}.get(f, 'near')
@@ -330,7 +335,7 @@ def use(who, f, pose, look='day'):
     for role, _, _, got in P:
         if role == mine or role == 'hold' and not has:
             if at is None and f == 'S' and not has:             # both hands were full: the other arm hangs
-                out.append((sleeved(NW.ARM_S['R']['mid'], kind, True, edge), NW.ARM_X['R'], NW.ARM_Y))
+                out.append((gloved(W, sleeved(NW.ARM_S['R']['mid'], kind, True, edge)), NW.ARM_X['R'], NW.ARM_Y))
             at = len(out) if at is None else at
         elif role == 'body' and f in free:
             x, y, rows = free[f]
@@ -341,6 +346,7 @@ def use(who, f, pose, look='day'):
     rows = [r.translate(str.maketrans('UTRQ87695P', free['arm']) if free else POSED[kind]) for r in part(rows)]
     if kind == 'bare' and look == 'day':
         rows = [r.replace('o', edge) for r in rows]
+    rows = gloved(W, rows)
     if at is None:                                              # hands folded into her body: the free arm comes right over it
         at = next(i for i, L in enumerate(out) if L[0] and i) if f == 'N' else 1
     at = {'S': len(out), 'N': 0 if pose == 'hold' else at}.get(f, at)
@@ -388,7 +394,8 @@ def grip(who, f, pose, hang=False):
 # fast she walks, metres a second: never over 20 frames a second (people3.js pe3Top)
 PACE = {'agnes': 'fps:12,fpm:16,ns:16,v:.8', **{w: 'fps:%d,ns:16,v:%s' % (n, v) for w, n, v in (
     ('mae', 13, '1.25'), ('june', 13, '1.25'), ('nell', 13, '1.2'), ('iris', 12, '1.15'), ('maud', 12, '1.1'), ('cora', 12, '1.1'), ('tess', 11, '1.05'),
-    ('ida', 11, 1), ('orla', 10, '.95'), ('della', 10, '.95'), ('nan', 10, '.95'), ('vera', 13, '1.25'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8', 'ruth': 'fps:12,ns:16,v:1.1'}
+    ('ida', 11, 1), ('orla', 10, '.95'), ('della', 10, '.95'), ('nan', 10, '.95'), ('vera', 13, '1.25'),
+    ('hester', 11, '.95'), ('odile', 10, '.9'), ('jean', 13, '1.2'), ('constance', 12, '1.1'))}, 'ada': 'fps:12,fpm:16,ns:16,v:.8', 'ruth': 'fps:12,ns:16,v:1.1'}
 
 
 def resting(who, f):

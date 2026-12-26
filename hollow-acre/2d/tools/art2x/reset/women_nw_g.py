@@ -3389,3 +3389,629 @@ WALK['ruth'] = {'shoe': (3, None), 'arm': 'long', 'skirt': 11, 'low': 8, 'cut': 
     'S': ['body:12', 'L', 'R', 'head', 'head', 'head', 'hair:19'], 'N': ['body:12', 'L', 'R', 'head', 'hair:19', 'head'],
     'E': ['body:12', 'near', 'head', 'hair:19', 'head'], 'W': ['body:12', 'near', 'head', 'hair:19', 'head']}
 BLACK['ruth'] = {'pal': dict(_COAL, r='#17151c', s='#292631', t='#403c4a', u='#5a5664', K='#403c4a', k='#17151c')}
+
+
+# ---- the women on the train: they wear one set of clothes, day and night ----
+NW['hester'] = {
+    'N': [(10, 41, """
+....oqq
+...oqnn
+..oqnnm
+.oqnnmo
+.oqnnmo
+.oqnnmo
+..oqnnmoo
+..ommnnnn
+...olmmmm
+....ooooo
+"""), (14, 40, """
+..ooooo22222ooooo..
+.oqnnnmmmmmmmnnnmo.
+oqnnnuunnnnnuunnnmo
+oqnnnnuunnnuunnnnmo
+oqnnnnnuunuunnnnnmo
+oqnnnnnnuuunnnnnnmo
+oqnnnnnnuuunnnnnnmo
+oqnnnnnuunuunnnnnmo
+osuuuuuuuuuuuuuutso
+oqnnnnuutttuunnnnmo
+oqnnnuuttnttuunnnmo
+oqnnnnttnnnttnnnnmo
+oqnnnnutnnnutnnnnmo
+oqnnnnutnnnutnnnnmo
+oqnnmnnnnmnnnmnnnmo
+oqnnmnnnnmnnnmnnnmo
+olllllllllllllllllo
+....oNMHo..oNMHo...
+....oNMHo..oNMHo...
+....oZYXo..oZYXo...
+...oZYYXo..oZYYXo..
+...oooooo..oooooo..
+"""), (30, 41, """
+nnmo
+nnnmo
+onnmo
+.onmo
+.onmo
+.onmo
+.onmo
+.oUTo
+.oUTo
+.o32o
+.o332o
+.o322o
+..ooo
+"""), ('HEAD', 0, 3), (11, 18, """
+.........AAAAAAAAA.........
+......AAAEFFFEEDDDAAA......
+....AAEFFFFEEEDDDDDDCAA....
+...AEEFFFEEEDDDDDDDDDCCA...
+..AEEFFEEEDDDCDDDDDDDDCCA..
+.AEEFFEEDDDDCDDDDDDCDDDCCA.
+.AEFFEEDDDDCDDDDDDDCDDDCCA.
+AEFFEEDDDCDDDEDDDCDDEDDDCCA
+AEFEEDDDCCDDEEDDDCCDEEDDDCA
+AEFEDDDDCDDDEEDDDDCDEEDDDCA
+AEEDDDDCCDDEEEDDDCCDDEDDCCA
+AEEDDDDCDDEEEDDDDCDDEDDDCCA
+AEFEDDDCDDEEDDDDCCDEEDDDDCA
+AFFEDDDCCDDEDDDDCDDEEDDDDCA
+AEEDDDDDCDDEEDDDCCDDEDDDCCA
+.ADDDDDDCCDDEDDDDCDDEDDCCA.
+.AEDDDDCCDDEEDDDCCDEDDDCCA.
+AEFEDDCCCDEFEDDCCCDEEDDDDCA
+AEEDDCBBCDEEDDCBBCDEEDDCCCA
+ACDDCCAACDDDDCCAACDDDDCCCCA
+.ACCCCA..ACCCCA...ACCCCCCA.
+..AAAA....AAAA.....AAAAAA..
+"""), (16, 15, """
+...ooooooooo...
+..oggggggwwwo..
+.oggggggggwwwo.
+.ogwgwgwgwgwwo.
+oggggggggggwwwo
+.ooooooooooooo.
+""")],
+    'W': [(18, 40, """
+....ooooooooo
+...onUTqqnnnno
+.onmuutqnnnnnno
+ouuuttsqnnnnnno
+ouuuuttsqnnnnno
+ouuuuttsqnnnnno
+ouuuuttsqnnnnno
+.ouuuutsqnnnnno
+.ossssstttttsso
+ouuuuttsqnnnnno
+ouuuuttsqnnnnnno
+ouuuuttsqnnnnnno
+ouuuuttsqnnnnnno
+ouuuuttsqnnnnnno
+omtttttsqnnnnnno
+oqnnnmnnnnmnnnmo
+ollllllllllllllo
+..oNMHo.oHGo
+..oNMHo.oHGo
+..oZYXo.oXWo
+.oZYYXooXXWo
+.ooooooooooo
+"""), (9, 42, """
+...oooooo
+.oowwgggo
+owo66666o
+.oowwgggo
+...owggo
+..owggggo
+"""), ('W_IN', 0, 3), ('HEAD', 0, 3), ('AGE', 0, 3), (15, 18, """
+.......AAAAAAAAA
+....AAEEDDDEEFFCAAA
+...AEEDDDDDDDEEFFFCAA
+..AEEDDDDDDDDDEEFFFECA
+.AEEDDDDDDDCDDDEEFFFECA
+.AEEDDCDDDDDCDDDEEFFFCA
+AEEDDDDCDDDDDCDDDEEFFECA
+AEEDEDDCDDEDDCCDDDEEFFCA
+AEEDCDEEDCDEEDDCDDEEFFCA
+.EEEDCDEEDCDEEDCDDDEEFCA
+...EEBCCBCCDEEDCCDDDEECA
+..........EEDEEDCCDDDECA
+..........EEDEFEDCDDEFCA
+..........EEDEEEDCDEEFCA
+..........EEDDDEDCCDDECA
+..........EECDDDDCCDDCA
+...........EEDDEDDCDDCA
+...........EEDDEEDCDEFCA
+...........EEDDDEDCDEECA
+...........AEEDDDCCCDDCA
+.............AEECAAACCA
+..............AAA...AA
+"""), (22, 15, """
+...ooooooooo
+..owwwggggggo
+.owwwggggggggo
+.owwgwgwgwgwgo
+owwwggggggggggo
+.ooooooooooooo
+""")]}
+NW['odile'] = {
+    'N': [(11, 38, """
+....oqq
+...oqnn
+..oqnnm
+..oqnmo
+..oqnmo
+.oqnnmo
+.oqnnmo
+.oqnnnmo
+..ommnnn
+...ooooo
+"""), (28, 38, """
+.nnmo
+.nnnmo
+.onnmo
+..onmo
+..onnmo
+..onnmo
+..onnmo
+.onnnmo
+nnnmmo
+ooooo
+"""), (15, 37, """
+oooooo22222oooooo
+oqqnnnnmmmnnnnnmo
+oqnnnnnnnnnnnnnmo
+.oqnnnnnmnnnnnmo.
+.oqnnnnnmnnnnnmo.
+.oqnnnnnmnnnnnmo.
+..oqnnnnmnnnnmo..
+..oqnnnnmnnnnmo..
+..omKmmmmmmmKmo..
+..oqnnnnmnnnnmo..
+..oqnnnnmnnnnmo..
+..oqnnnnmnnnnmo..
+.oqnnnnmnmnnnnmo.
+.oqnnnnmnmnnnnmo.
+.oqnnmnmnmnmnnmo.
+.oqnnmnmnmnmnnmo.
+oqnnnmnmnmnmnnnmo
+oqnnnmnmnmnmnnnmo
+oqnnnmnmnmnmnnnmo
+oqnnmnnmnmnnmnnmo
+olllllllllllllllo
+...oZYXo.oZYXo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), 'HEAD', (17, 36, """
+.58777777765.
+5887777777665
+.57777777665.
+..555555555..
+"""), (11, 15, """
+........AAEFFEEDDDAA......
+.....AAEFFFEEDDDDDDAA.....
+....AEFFFEEDDDDDCDDDCA....
+...AEFFFEEDDDCDDDCDDDCA...
+..AEFFFEEDDDCDDEDDCDDDCA..
+..AEFFEEDDDCCDDEDDCCDDCA..
+..AEFEEDDDCCDDEEDDDCDDDCA.
+..AEFEDDDDCDDDEEDDDCCDDCA.
+..AEEEDDDDCDDDEEDDDDCDDCA.
+..AEEDDDDCCDDDEEDDDDCDDCA.
+.AEEEDDDCDDDEEDDDDDCDDCCA
+.AEEDDDDCDDDEEDDDDDCDDDCA
+.ADEDDDDCDDDEEDDDDCCDDDCA
+.ADDDDDDCCDDEDDDDDCDDDCCA
+.ACDDDDDDCDDEDDDDCCDDDCCA
+..ACDDDDDCDDEDDDCCDDDCCA.
+...ACDDDDCCDEDDCCDDDCCA..
+.....AACDDCCDDCCDDCAA....
+........AACCCCCCAA.......
+"""), (11, 9, """
+.......ooooooooooo.......
+.....ooqqqnnnnnnmmoo.....
+....oqqqnnnnnnnnnmmmo....
+....olllllllllllllllo....
+.ooooqqnnnnnnnnnnmmmoooo.
+oqqqnnnnnnnnnnnnnnnmmmmmo
+.ooooooooooooooooooooooo.
+"""), (15, 9, """
+.587.
+58g76
+57876
+.565.
+""")],
+    'W': [(17, 37, """
+....oooooooooo
+...oqqnnnnnnmo
+..oqnnnnnnnnmo
+..oqnnnnnnnnmo
+..oqnnnnnnnnmo
+..oqnnnnnnnnmo
+...oqnnnnnnnmo
+...oqnnnnnnnmo
+...oqnnnnnnnmo
+...oKqnnnnnnno
+...oqnnnnnnnmo
+...oKqnnnnnnno
+..oqnnnnnnnnnmo
+..oKqnnnmnnnnno
+.oqnnnmnnnnnnmo
+.oqnnnmnnnnnnmo
+.oqnnnmnnnnnnmo
+oqnnnmnnnnmnnnmo
+oqnnnmnnnnmnnnmo
+oqnnnmnnnnmnnnmo
+ollllllllllllllo
+..oZYXo.oXWo
+..oZYXo.oXWo
+.oZYYXooXXWo
+.ooooooooooo
+"""), (11, 38, """
+..owwgggo
+..owggwgo
+..oocccoo
+..ocdefeo
+.ocddeefeo
+occddeeffeo
+ocdddeefeeo
+.ocdddeeeo
+..ocddeeo
+...ocdeo
+..occdeeo
+..ooooooo
+"""), (16, 38, """
+...........qqno
+..........qnnmlo
+..........qnnmlo
+..........qnnmlo
+..........qnnmlo
+..........qnnmlo
+..........qnnmlo
+..oooqnnmllllllo
+.oUTTqnnnnnnnlo
+oTTRRmnnnnnmlo
+.ooooooooooo
+"""), 'HEAD', 'AGE', (20, 36, """
+765..587
+588778766
+57788665
+65g5578
+.57765
+.5.5.5
+"""), (14, 15, """
+.....AAAEEDEEFFCAAA
+...AEEDDDDDDEEFFFECA
+..AEEDDDDDEEDDEEFFFCA
+.AEEDDDDDDEFEEDEEFFFCA
+.AEEDDDDCDDEFEEDEEFFCA
+...EEDDDDCDDEFEEDEEFECA
+.....EEDDDCDDEEEDDEFECA
+......EEDDDCDDEEDDEEECA
+.......EEDDCCDDEEDDEECA
+........EEDDCDDEEDDEECA
+.........EEDCDDEEDDEECA
+..........EECCDDEDDDECA
+...........EECDDEDDDCA
+............EEDDDDDDCA
+............EECDDDDCA
+.............EEDDDCA
+.............AEECCA
+..............AAAA
+"""), (14, 9, """
+.......ooooooooooo
+.....ooqqqnnnnnnmmoo
+....oqqqnnnnnnnnnmmmo
+....olllllllllllllllo
+.ooooqqnnnnnnnnnnmmmoooo
+oqqqnnnnnnnnnnnnnnnmmmmmo
+.ooooooooooooooooooooooo
+""")]}
+NW['jean'] = {
+    'N': [(8, 38, """
+.......oUT
+.....oUTTT
+....oUTTTo
+...oUTTTo
+..oUTTTo
+.oUTTTo
+.oUTTRo
+.oQQQ3ooo
+.o4333333oo
+..oo3333333
+....ooooooo
+"""), (15, 37, """
+oooooo22222oooooo
+oUUTTvTTTTTvTTRRo
+oUTTTvvTTTvvTTTRo
+.oUTTTvvTvvTTTRo.
+.oUTTTTvvvTTTTRo.
+.oUTTTTvvvTTTTRo.
+..oUTTTvTvTTTRo..
+..oUTTvvTvvTTRo..
+...oUTvTTTvTRo...
+..ovvvvyvyvvvyo..
+.oUTTTvvyvvTTTRo.
+.oUTTvvTyTvvTTRo.
+oUTTTvyTTTvyTTTRo
+oUTTTvyTTTvyTTTRo
+oUTTTTTTTTTTTTTRo
+oUTTRTTTRTTTRTTRo
+oUTTRTTTRTTTRTTRo
+oQQQQQQQQQQQQQQQo
+...oNMHo.oNMHo...
+...oNMHo.oNMHo...
+...oNMHo.oNMHo...
+...oNMHo.oNMHo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), (30, 50, """
+.cd.
+.cd.
+oedo
+oeeo
+.oo.
+"""), (28, 38, """
+TTRo
+TTTRo
+oTTRo
+oTTRo
+.oTRo
+.oTRo
+.oTRo
+.oQQo
+.o32o
+.o32o
+.o32o
+.o332o
+.o322o
+..ooo
+"""), 'HEAD', (11, 22, """
+.AEFDAEDCAEFDCAEDCAAEFDCA.
+AEFEDCDDCBEEDCBDDCBEEDDCCA
+AEEDCBCDCBCDDCBCCBBCDDCDCA
+ACDDCBEFDCBBCBEFDCBBCBEFDA
+.ACCBEFEDCBEBEEDDCBEBEEDA.
+AEFDBEEDDCBEDBEDDCBEDBEDCA
+AEEDCBCDDCBDDCBCDCBDDCBCCA
+ACDDCBBCCBBCCBEFDBBCCBEFDA
+.ACCBEFDCBEFDBEEDCBEFBEEDA
+AEFDBEEDCBEEDCBCDCBEEDBDCA
+AEEDCBCDCACDDCBBCBBCDDCBCA
+ACDDCBBCA.ACCBBEDBBACCBEDA
+.ACCABEDCA.AAEFDCAA.ABCDCA
+..AA.ACCA....ACCA....ACCA.
+......AA......AA......AA..
+"""), (11, 11, """
+.......rrr..rrr..........
+......ruutrruttsr........
+.......rutrrutsr.........
+........rrutssrr.........
+......rrrrusrrrrrr.......
+....rruuugttttgtssrr.....
+...ruuutttttgtttttssr....
+..ruugttttttttttgttssr...
+.ruuttttgttttttttttgssr..
+.rutttttttttgtttttttssr..
+.rugttttttttttttgtttssr..
+.rssttttttttttttttttssr..
+...rssstttttttttttssr....
+......rrsstttttssrr......
+.........rrsssrr.........
+""")],
+    'W': [(17, 37, """
+..oo1122oooooo
+..oT23UUTTTUUo
+.oUTTTRvUTTTTo
+.oTTTTRvUTTTTo
+.ovvvvyxUTTTTo
+.ovvvvyxUTTTTo
+..ovvvvxUTTTo
+..ovvvyxUTTTo
+...ovvvyUTTTo
+..oyyyyyyyyyxo
+.ovvvvyxUTTTTTo
+.ovvvvyxUTTTTTo
+ovvvvvyxUTTTTTo
+ovvvvvyxUTTTTTo
+ovvvvvyxUTTTTTo
+oTRyyyyyUTTTRTTo
+oUTTTRTTTTRTTTRo
+oQQQQQQQQQQQQQQo
+..oNMHooHHGo
+..oNMHooHHGo
+..oNMHo.oHGo
+..oNMHo.oHGo
+..oZYYXooWXXo
+.oZYYYXoWXXXo
+.oooooooooooo
+"""), (25, 38, """
+..UUTo
+.UTTRQo
+.UTTRQo
+.UTTRQo
+.UTTRQo
+.UTTRQo
+.TRRQo
+.oQQQo
+o334o
+o334o
+o334o
+o334o
+o23o
+.oo
+"""), 'HEAD', (15, 22, """
+.AEEEAADEAADFEAADEADFCA
+.AEEDFEBCDBBCDEBCDCDEFCA
+.AEA.AEACDEBCDCBDEBCDECA
+........EEDEBDEBCDBCDDCA
+..........EEDCBDFEBCDCA
+..........EEFEBCDDCDEFCA
+..........EEDEEBCBBCDECA
+..........EEDDCBDEBCDDCA
+...........EECBCDEBCDCA
+..........EEDEBCDDCDEFCA
+..........EEDFEBCBCDDECA
+..........AEEDCBDABCDDCA
+...........AEEACA.ACCCA
+............AA.A...AAA
+"""), (16, 11, """
+.........rrr..rrr
+.......rutttrrttsr
+........ruttrrtsr
+........rruttsrr
+......rrrrrrusrrrr
+....rruutgttttgtssrr
+...ruuuttttgtttttsssr
+..ruuuugttttttttssgssr
+.ruuguuttttttttgttssssr
+.rtttttttttgttttttssssr
+.rtttttgtttttttttsssgsr
+..rtttttttttttttssssrr
+""")]}
+NW['constance'] = {
+    'N': [(10, 38, """
+....oqq
+...oqnn
+..oqnnm
+.oqnnmo
+.oqnnmo
+oqnnmo.
+oqnnmooo
+oqnnnnnn
+.ommnnnn
+..oooooo
+"""), (15, 37, """
+ooooooUUTTRoooooo
+onnmmnnmmnnmmnnmo
+onnmmnnmmnnmmnnmo
+.oqnnqqnnqqnnqqo.
+.oqnnqqnnqqnnqqo.
+.onmmnnmmnnmmnno.
+..ommnnmmnnmmno..
+..onnqqnnqqnnqo..
+..onnqqnnqqnnqo..
+..ommnnmmnnmmno..
+..ommnnmmnnmmno..
+..olllllllllllo..
+.outttttttttttso.
+.outttsttttsttso.
+.outttsttttsttso.
+.outttsttttsttso.
+outttsttttsttttso
+outttsttttsttttso
+outttsttttsttttso
+outtsttttttsttsso
+orrrrrrrrrrrrrrro
+...oZYXo.oZYXo...
+...oZYXo.oZYXo...
+..oZYYXo.oZYYXo..
+..oooooo.oooooo..
+"""), 'SR_EASY', 'HEAD', (11, 15, """
+........AAAAAAAAA........
+.....AAAEEFFEEDDAAA......
+....AEEFFFFEEDDDDDCA.....
+...AEEFFFEEDDDDDDDDCA....
+..AEEFFFEEDDDCDDDDDDCA...
+..AEFFFEEDDDCDDDDDDDCA...
+.AEFFFEEDDDDCDDDEDDDDDCA.
+.AEFFEEDDCDDCDDDEDCDDDCA.
+.AEFFEDDCDDDCDDEEDDCDDCA.
+.AEFEEDDCDDDCDDEDDDCDDCA.
+.AEEEDDDCDDDCDDEDDDCDDCA.
+.AEEDDDDCCDDCDDEDDCCDDCA.
+.AEEDDDDDCDDCDEEDDCDDDCA.
+.ADEEDDDDCCDCDEDDCCDCDCA.
+..AEDDDDDDCDCDEDDCDDDCA..
+..AEDDDDDDCCCDDDCCDDDCA..
+..ACDDDDDDDCCDDCCDDCDCA..
+...ABBCCCCCBBCCCCCBBA....
+..AEFFEDDCEEDDCDDEDDCA...
+..AEFEDDCDEDDCDDEDDCCA...
+..AEEDDCDEDDCDDEDDCCCA...
+...ACDDCCDDCCDDCDDCCA....
+....AAAAAAAAAAAAAAAA.....
+""")],
+    'W': [(17, 37, """
+....oUUTTooooo
+...oUTTnnmmnno
+..oUTTTnnmmnno
+..oUTTTqqnnqqo
+..oUTTTqqnnqqo
+...oUTTnnmmnno
+...oTTnnmmnnmo
+...oTTqqnnqqno
+...oTqqnnqqnno
+...onnmmnnmmno
+...onnmmnnmmno
+..ollllllllllo
+outttttttttttso
+outttsttttttsso
+outttsttttttsso
+outttsttttttsso
+outttsttttsttsso
+outttsttttsttsso
+outttsttttsttsso
+outttsttttsttsso
+orrrrrrrrrrrrrro
+..oZYXo.oXWo
+..oZYXo.oXWo
+.oZYYXooXXWo
+.ooooooooooo
+"""), (13, 41, """
+oooooo
+oxvvyo
+oxvvyo
+oxvvyo
+oxyyyo
+oooooo
+"""), 'W_IN', 'HEAD', (20, 35, """
+oUUTTo
+oUTTRo
+"""), 'SPECS', (14, 15, """
+........AAAAAAAAAAA
+......AAEEDDEEFFFECAA
+....AAEEDDDDEEEFFFFECA
+...AEEDDDCDDDEEEFFFFECA
+..AEEDDDDDCDDDEEEFFFFCA
+..AEEDDDDDCCDDDEEEFFFECA
+....EEDDDDDCCDDDEEEFFFCA
+.....EEDDDDDCDDDDEEEFFCA
+......EEDDDDCCDDDEEEFFCA
+.......EEDDDDCDDDDEEEECA
+........EEDDDCCDDDEEEECA
+.........EEDDDCDDDDEEECA
+..........EEDDCCDDDEECA
+...........EEDDCDDDDECA
+...........EEDDCCDDDECA
+............EEDDCDDDCA
+............AEECDDDECAA
+............AEEDDDEEFCA
+............AEECDDDEECA
+.............AEECCDDDCA
+..............AACCCAAA
+................AAA
+""")]}
+WALK['hester'] = {'shoe': (3, None), 'arm': 'long', 'skirt': 16, 'low': 3, 'cut': 1, 'out': {'S': (0, 0), 'N': (1, 1)},
+    'S': ['body:17', 'L', 'hold', 'hold', 'head', 'head', 'hair:20', 'head'], 'N': ['hold', 'body:17', 'R', 'head', 'hair:20', 'head'],
+    'E': ['body:17', 'hold', 'hold', 'near', 'head', 'head', 'hair:20', 'head'], 'W': ['body:17', 'hold', 'hold', 'head', 'head', 'hair:20', 'head']}
+WALK['odile'] = {'gloves': True, 'shoe': (5, None), 'arm': 'long', 'skirt': 20,
+    'S': ['body:21', 'hold', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head', 'head'], 'N': ['hold', 'hold', 'body:21', 'head', 'head', 'head', 'head', 'head'],
+    'E': ['body:21', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head'], 'W': ['body:21', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head']}
+WALK['jean'] = {'shoe': (3, None), 'arm': 'rolled', 'skirt': 17,
+    'S': ['body:18', 'drop', 'L', 'hold', 'head', 'hair:12', 'head'], 'N': ['hold', 'body:18', 'drop', 'R', 'head', 'hair:12', 'head'],
+    'E': ['body:18', 'drop', 'near', 'head', 'hair:12', 'head'], 'W': ['body:18', 'near', 'head', 'hair:12', 'head']}
+_SPOON = """
+.cd.
+.cd.
+oedo
+oeeo
+.oo.
+"""
+HOLD['jean'] = {'S': ('L', -2, -1, _SPOON), 'N': ('R', -1, -1, _SPOON), 'E': ('near', -1, -1, _SPOON)}
+WALK['constance'] = {'shoe': (4, None), 'arm': 'long', 'skirt': 20,
+    'S': ['body:21', 'L', 'hold', 'hold', 'head', 'head', 'head', 'head', 'head'], 'N': ['hold', 'body:21', 'R', 'head', 'head'],
+    'E': ['body:21', 'hold', 'near', 'head', 'head', 'head', 'head'], 'W': ['body:21', 'hold', 'hold', 'head', 'head', 'head', 'head']}
+for _w in ('hester', 'odile', 'jean', 'constance'):         # nobody on the train goes to a funeral: they wear what they wear
+    BLACK[_w] = {'pal': {}}
