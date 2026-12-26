@@ -957,3 +957,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   132. NECKLINES IN THE TALK BOX: only the four grown young women, Caitlyn, June, Iris and Nell, wear an open or low everyday neckline, on a natural figure and in
       ordinary poses; the older townswomen dress their age, every child is covered to the collar.
   133. FROM THE SIDE a man, a boy and a girl have one straight front line from the collar to the belt, no chest that comes to a point; the player's check tests it.
+  134. ONE KIT FOR ALL PORTRAITS: arms and hands come from one shared sheet (tools/art2x/reset/bust_arms.py), cloth, sleeves and hair are shaded as in the
+       men's portraits (bust_men.py). A hanging hand is whole in the picture or hidden behind something, never cut through the fingers. June, Nell and Iris
+       get Caitlyn's even head, front on, and are told apart by brows, eyes, nose, mouth, freckles, colours and hair.
