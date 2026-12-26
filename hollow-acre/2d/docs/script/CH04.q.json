@@ -1,0 +1,201 @@
+{
+"t": "The Missing Board",
+"card": ["Four", "The Missing Board", "ch4_20_bell"],
+"start": {"flag": ["ch4"], "mark": "ch4", "teach": "furnace"},
+"when": {"knew": {"done": "ch4_caitlyn_knew"}, "bell": {"done": "ch4_bell"}},
+"dog": {"is": "tuck"},
+"fests": {"21": {"from": 99, "to": 99, "say": "Tonight at half past four it’s the Lantern Dance, on the lake’s north shore."}},
+"idle": "Ship what you grow. She’s keeping score on the truck.",
+"hours": {
+ "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
+ "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18, "store"]],
+ "agnes": [[9, 16, "home"]], "dunn": [[9, 15, "hall"]], "cora": [[8, 16, "school"]], "hale": [[9, 12, "church"], [13.5, 16.5, "church"]],
+ "pip": [[15, 18, "store"], [18, 24, "home"], [0, 7, "home"]], "tobias": [[17.8, 24, "home"], [0, 7, "home"]], "bram": [[17.8, 24, "home"], [0, 7, "home"]], "finn": [[17.8, 24, "home"], [0, 7, "home"]]
+},
+"items": {
+ "names_page": ["Everett’s ten names", "it_mail", "The last ten off the board, in his best writing. He’s ruled the lines himself."],
+ "elias_diary": ["Grandpa’s diary", "t_books", "It was under the floor by the stove. Three pages have their corners turned down."],
+ "corn_hook": ["Rusted lamp hook", "g_hooks", "Off the edge of the corn. There are thirty-nine more."],
+ "corn_hook_b": ["Polished lamp hook", "g_hooks", "Agnes rubbed the rust off with her thumb."],
+ "corn_silk": ["Thread of corn silk", "fiber", "You woke up holding it."]
+},
+"odd": {
+ "corn4": "It was a dream. My boots are wet.",
+ "drive3": "He drove west, and he came up my own lane from inside.",
+ "twenty": "Nineteen lanterns on the water. In the water, twenty.",
+ "bell3": "He said nobody rings it but him. He was in his bed."
+},
+"quests": [
+{"id": "ch4_big_harvest", "night": 1, "mine": "She’s keeping score on the truck. I’d like to see the number go round.",
+ "wait": {"mae": "ch4_ship_wait"},
+ "steps": [
+  {"do": "until", "is": {"ship": 150}, "if": {"item": {"P:": 1}}, "h": [5, 18.8], "count": "ship", "at": ["farm_yard", "box"], "g": "Ship a hundred and fifty crops. {n} so far."},
+  {"do": "talk", "who": "mae", "at": ["farm_lane", "gate"], "h": [18, 20.4], "g": "A hundred and fifty. Caitlyn’s at your gate at six, with the chalk.", "play": "ch4_ship_done", "fx": {"coins": 200, "heart": {"mae": 60}, "mark": "c150", "say": "200 coins, and a card for her corkboard."}}],
+ "knock": {"since": ["ch4", 4], "h": [8, 11], "who": "mae", "at": ["farm_lane", "gate"], "step": 0, "play": "ch4_ship_quiet", "fx": {"give": {"S:turnip": 12}, "say": "A dozen turnip seeds."}}},
+
+{"id": "ch4_fifty", "night": 1, "gate": {"ship": 50, "step": ["ch4_big_harvest", 0]}, "until": {"step": ["ch4_big_harvest", 0]},
+ "steps": [{"do": "talk", "who": "mae", "at": ["farm_lane", "gate"], "h": [18, 20.4], "g": "Fifty shipped. Caitlyn’s at your gate at six.", "play": "ch4_ship_50", "fx": {"give": {"S:turnip": 12}, "say": "A dozen turnip seeds."}}]},
+
+{"id": "ch4_hundred", "night": 1, "gate": {"ship": 100, "step": ["ch4_big_harvest", 0]}, "until": {"step": ["ch4_big_harvest", 0]},
+ "steps": [{"do": "talk", "who": "mae", "at": ["farm_lane", "gate"], "h": [18, 20.4], "g": "A hundred shipped. Caitlyn’s at your gate at six.", "play": "ch4_ship_100", "fx": {"coins": 60, "say": "60 coins, against her standing order."}}]},
+
+{"id": "ch4_board", "gate": {"after": ["ch4_big_harvest", 1]}, "mine": "One every autumn for a hundred years. Then nobody, for thirty.",
+ "wait": {"pip": "ch4_board_falls"},
+ "steps": [
+  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [15, 18], "label": "Pin the card up", "g": "Pin Caitlyn’s card to the corkboard, when Everett’s home from school.", "play": "ch4_17_board"},
+  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [7, 19.4], "n": 6, "label": ["Lift the eggs", "Lift the logs", "Lift Mr. Dunn’s pencil", "Lift the next", "Lift the one under it", "Lift the last"], "sfx": "page", "g": "Help Everett make room. {n} of 6 notices.", "play": "ch4_17_board/2"},
+  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [7, 19.4], "n": 6, "label": "Pin it back", "sfx": "thud", "g": "Put the pins back in the same holes. {n} of 6.", "play": "ch4_17_board/3"},
+  {"do": "talk", "who": "pip", "h": [15, 18], "g": "Everett’s written something out for you. He’s at the till.", "play": "ch4_board_after", "alt": [{"done": ["ch3_gift_button", "ch3_gift_knife", "ch3_gift_whistle"]}, "ch4_board_three"], "fx": {"give": {"I:names_page": 1}, "heart": {"pip": 60}, "mark": "ten", "say": "Ten names, in Everett’s writing."}}]},
+
+{"id": "ch4_box", "gate": {"after": ["ch4_board", 1]}, "mine": "A stone each. Nobody under them. Nobody under his.",
+ "later": {"silas": "ch4_silas_rod"},
+ "steps": [
+  {"do": "use", "at": [["churchyard", "grave", 6.25, -2.5], ["churchyard", "grave", 7.8, -2.4], ["churchyard", "grave", 9.2, -2.4]], "n": 3, "h": [6, 19], "label": "Read the stone", "g": "Look for the ten names in the churchyard. {n} of 3."},
+  {"do": "until", "is": {"day": [1]}, "idle": 1, "tell": ["AMOS PRUITT. October. WALTER FENN. October. NILS LINDQVIST. October. They’re all here, in one row.", "The grass in front of them is old and thick and flat. Nobody has ever cut it."]},
+  {"do": "talk", "who": "silas", "at": ["churchyard", "silas"], "h": [8, 16.5], "g": "Ask Silas about the grass.", "play": "ch4_18_box", "fx": {"heart": {"silas": 50}, "mark": "box"}}],
+ "knock": {"since": ["ten", 3], "h": [8, 11], "who": "silas", "at": ["farm_lane", "gate"], "step": 0, "play": "ch4_silas_gate", "to": 2}},
+
+{"id": "ch4_floorboard", "gate": {"done": "ch4_box"}, "mine": "He paid it in years. His own. So nobody else had to.",
+ "steps": [
+  {"do": "go", "at": {"r": "cabin", "spr": "in_stove", "dx": 0.9, "dz": 0.4}, "r": 2.6, "skip": {"no": "tuck"}, "g": "See what Tuck’s digging at. He’s by the stove at home.", "tell": ["Tuck’s digging at the floor by the stove. It’s where he’s slept every night since he came."]},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0.9, "dz": 0.4}, "n": 2, "label": ["Move the rug", "Lift the board"], "sfx": "scrape", "g": "There’s a loose board by the stove at home. Lift it.", "tell": ["A biscuit tin. In it, a book with a rubber band round it."], "fx": {"give": {"I:elias_diary": 1}}},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Read it", "sfx": "page", "g": "Read Grandpa’s diary. It’s on the table.",
+   "play": [["", "They drew Agnes’s girl. She’s nine. I was in the third pew. Nobody stood up. I didn’t stand up."], ["", "Went to every door. Asked them to come with a lamp. Put up forty hooks. Sat out there all night by myself with one on."], ["", "So I went up to the post and said no more names. It doesn’t talk. It waited, like a dog waits. I said, then take it off me."], ["", "Paid. A year, it was. I came down the hill and my knees hurt. Cut a notch, so I’d remember."], ["", "Called Caitlyn by her sister’s name. She let me. She looks at my hands. She’s worked it out. I’ve told her not to say."], ["", "The writing’s all over the place now."], ["", "One more in me, and it’s all I’ve got. After that it’ll want a Hollow. Kid, I’m sorry. Keep the lamp lit. The stove wants kicking on the left."], ["", "Three pages have their corners turned down. You close it."]], "fx": {"flag": ["diary"], "mark": "diary"}}]},
+
+{"id": "ch4_notches", "gate": {"done": "ch4_floorboard"}, "mine": "Thirty. The last one’s so shallow you’d miss it.",
+ "steps": [{"do": "use", "at": {"is": "bench"}, "n": 3, "label": ["Count the notches", "Keep counting", "The last few"], "g": "Count the notches on the old bench leg. It’s under Grandpa’s workbench.", "tell": ["Thirty. The last one’s so shallow you’d miss it."]}]},
+
+{"id": "ch4_caitlyn_knew", "night": 1, "gate": {"done": "ch4_floorboard"}, "mine": "She knew. She brought him bread.",
+ "steps": [{"do": "talk", "who": "mae", "at": ["farmhouse", "step"], "h": [18.3, 20.5], "g": "Caitlyn’s at your door this evening, with a bag.", "play": "ch4_cait_knew", "fx": {"heart": {"mae": 100}, "energy": 1, "say": "It’s the good cheese."}}]},
+
+{"id": "ch4_agnes_hooks", "gate": {"after": ["ch4_floorboard", 1]}, "mine": "Forty hooks. He’d counted every one of them.",
+ "later": {"gideon": "ch4_hook"},
+ "steps": [
+  {"do": "use", "at": [["deep_corn", "hook1"], ["deep_corn", "hook2"], ["deep_corn", "hook3"], ["deep_corn", "hook4"]], "h": [6, 18], "label": "Take the hook down", "skip": {"item": {"I:corn_hook": 1}}, "g": "Grandpa’s hooks are still along the edge of the corn. Take one down.", "tell": ["It’s made for a lamp. There are thirty-nine more, all the way up the edge."], "fx": {"give": {"I:corn_hook": 1}}},
+  {"do": "talk", "who": "agnes", "at": ["agnes_house", "porch"], "h": [10, 18], "g": "Ask Agnes about the hooks along the corn.", "play": "ch4_agnes_room"},
+  {"do": "use", "at": {"r": "home_agnes", "x": 7.6, "z": 1.3}, "h": [10, 18.5], "n": 2, "label": ["Take the curtain down", "Fold it with her"], "sfx": "page", "g": "Help Agnes with the curtain. Fold it, corners together.", "play": "ch4_agnes_room/2"},
+  {"do": "use", "at": {"r": "home_agnes", "x": 7.6, "z": 1.3}, "h": [10, 18.5], "label": "Hang the clean one", "g": "Hang the clean curtain for Agnes.", "play": "ch4_agnes_room/3", "take": {"I:corn_hook": 1}, "fx": {"give": {"I:corn_hook_b": 1}, "heart": {"agnes": 100}, "flag": ["ruthdoor"]}}],
+ "knock": {"since": ["diary", 4], "h": [10, 12], "who": "agnes", "at": ["farm_lane", "gate"], "step": 0, "play": "ch4_agnes_coat", "to": 1, "fx": {"give": {"I:corn_hook": 1}}}},
+
+{"id": "ch4_the_corn", "night": 1, "gate": {"done": "ch4_floorboard"}, "mine": "It was a dream. My boots are wet.",
+ "steps": [
+  {"do": "until", "is": {"after": 1}, "at": {"r": "cabin", "spr": "in_bed"}, "if": {"is": "lamplit"}, "wake": true, "g": "That’s enough for one day. Go to bed."},
+  {"do": "go", "at": {"r": "cabin", "spr": "in_bed"}, "r": 6, "wake": true, "g": "Follow the lantern.", "tell": ["You were asleep. The door was wide open, and the light coming in was the end of an afternoon.", "There wasn’t a yard. There was corn, right up to the step, and thirty paces in, a lantern, going away from you at an old man’s pace.", "You followed. Every few steps there was an iron hook, with a lamp on it that nobody had lit.", "Between the hooks, people, with their backs to you. Each had one hand held out behind them, open.", "The lantern stopped at the foot of a post with nothing on it. He didn’t turn round."], "play": "ch4_dream", "fx": {"give": {"I:corn_silk": 1}, "odd": "corn4", "say": "Morning. Your boots are wet."}}]},
+
+{"id": "ch4_lamp_brass", "gate": {"since": ["ch4", 1]}, "mine": "He said Tuesday. He did it while I stood there.",
+ "steps": [
+  {"do": "talk", "who": "gideon", "h": [7, 15.5], "need": {"I:copper_bar": 3}, "take": {"I:copper_bar": 3}, "g": "Three copper bars, and the window lamp, to Gideon at the forge.", "play": "ch4_brass", "fx": {"heart": {"gideon": 100}, "flag": ["brassout"]}},
+  {"do": "use", "at": {"is": "lamp3"}, "label": "Put the lamp back", "sfx": "thud", "g": "Put the lamp back in the window before dusk.", "fx": {"flag": ["brass"], "call": "brass", "say": "Brass. It burns two nights on one fill."}}],
+ "knock": {"h": [18.6, 20.4], "who": "gideon", "at": ["farmhouse", "step"], "step": 1, "again": 1, "play": "ch4_brass_late", "to": 2, "fx": {"flag": ["brass"], "call": "brass", "say": "Brass. It burns two nights on one fill."}}},
+
+{"id": "ch4_car_3", "gate": {"since": ["ch4", 2]}, "mine": "He came up my own lane, from inside.",
+ "steps": [
+  {"do": "go", "at": ["farm_lane", "sign"], "r": 3.4, "h": [9, 16], "g": "Hollis is taking the car west himself. Meet him by your sign.", "play": "ch4_car3"},
+  {"do": "talk", "who": "hollis", "at": ["farm_lane", "in", -1.7, 0.4], "g": "He’s stopped inside your gate. Go and see if he’s all right.", "play": "ch4_car3/2", "fx": {"heart": {"hollis": 100}, "odd": "drive3"}}]},
+
+{"id": "ch4_posts_and_bells", "gate": {"any": [{"done": "ch4_lamp_brass"}, {"done": "ch4_car_3"}]}, "mine": "It won’t cross the light. And I’d like to hear it not crossing.",
+ "wait": {"hollis": "ch4_posts", "gideon": "ch4_bells"},
+ "steps": [
+  {"do": "until", "is": {"thing": ["post", 1]}, "at": {"is": "forgebench"}, "has": {"I:plank": 6, "I:iron_bar": 2, "I:lamp_oil": 1}, "g": "Make a lamp post at your forge, and stand it in the yard."},
+  {"do": "until", "is": {"any": [{"house": ["bell", 1]}, {"thing": ["chimes", 1]}]}, "at": {"is": "forgebench"}, "has": {"I:copper_bar": 2}, "g": "Hang a bell on the door, or stand chimes by the fence.", "fx": {"heart": {"hollis": 40, "gideon": 40}}}]},
+
+{"id": "ch4_land_office", "gate": {"since": ["ch4", 2]}, "later": {"dunn": "ch4_land_done"}, "mine": "There’s a drawer for the forms. There’s three bags in the other one.",
+ "steps": [{"do": "talk", "who": "dunn", "h": [9, 15], "g": "Ask Sheriff Dunn about buying land. He’s at the town hall till three.", "play": "ch4_land", "fx": {"coins": 15, "heart": {"dunn": 100}, "say": "15 coins. He can’t account for them."}}]},
+
+{"id": "ch4_gift_marble", "t": "Nearer", "gate": {"gift": ["gift_marble", "left"]}, "mine": "Edwin Vance. He was ten. Cora’s fifty-one, and he’s her uncle.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_marble", "taken"]}, "at": {"is": "gift3"}, "h": [6, 20.2], "g": "A marble, on the mat. Somebody will know it."},
+  {"do": "until", "is": {"gift": ["gift_marble", "home"]}, "at": ["school", "step"], "h": [8, 16], "g": "Try the marble at the school. Cora has a jar of them."}]},
+
+{"id": "ch4_gift_glasses", "gate": {"gift": ["gift_glasses", "left"]}, "mine": "Harlan Dunn. Everything’s gone enormous.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_glasses", "taken"]}, "at": {"is": "gift3"}, "h": [6, 20.2], "g": "Reading glasses, on the sill, folded."},
+  {"do": "until", "is": {"gift": ["gift_glasses", "home"]}, "at": ["sheriff", "step"], "h": [9, 17], "g": "Try the reading glasses at the sheriff’s office."}]},
+
+{"id": "ch4_gift_key", "gate": {"gift": ["gift_key", "left"]}, "mine": "It’s the key to my own front door. It was on the inside.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_key", "taken"]}, "at": {"is": "gift3"}, "g": "Whose key is this? It’s on the floor, inside the door."},
+  {"do": "until", "is": {"gift": ["gift_key", "home"]}, "at": ["farmhouse", "step"], "g": "Try the key. Start with your own front door."}]},
+
+{"id": "ch4_lantern_dance", "gate": {"mday": [21, 21]}, "until": {"mday": [21, 21], "h": [6, 20]}, "mine": "Nineteen lanterns on the water. In the water, twenty.",
+ "wait": {"mae": "ch4_dance_over", "abel": "ch4_dance_over", "hollis": "ch4_dance_over", "della": "ch4_dance_over", "wes": "ch4_dance_over", "nan": "ch4_dance_over", "otto": "ch4_dance_over", "orla": "ch4_dance_over"},
+ "steps": [
+  {"do": "go", "at": ["black_lake", "shore"], "r": 9, "h": [16.3, 19.7], "g": "The Lantern Dance, on the lake’s north shore. Half past four.", "play": "ch4_dance_open", "fx": {"flag": ["danced"]}},
+  {"do": "use", "at": ["black_lake", "dock"], "h": [16.3, 19.8], "label": "Set your lantern on the water", "sfx": "splash", "g": "Set your lantern on the water, off the dock.", "tell": ["It goes out to join the others. You count them: nineteen.", "You count the ones in the water. Twenty. The twentieth isn’t drifting."], "fx": {"odd": "twenty"}},
+  {"do": "until", "opt": 1, "is": {"h": [19.6, 20]}, "g": "The grown-ups are dancing. Ask somebody."}]},
+
+{"id": "ch4_fair", "gate": {"mday": [28, 28]}, "until": {"mday": [28, 28], "h": [6, 17.2]}, "mine": "I put my hand in the card tent and waited. I don’t know what I thought either.",
+ "wait": {"gideon": "ch4_fair_over", "hollis": "ch4_fair_over", "ezra": "ch4_fair_over", "bram": "ch4_fair_over", "silas": "ch4_fair_over", "june": "ch4_fair_over"},
+ "steps": [
+  {"do": "go", "at": ["square", "view"], "r": 9, "h": [9, 16.9], "g": "The Hollow Fair’s on the square. Win some tickets.", "play": "ch4_fair_open"},
+  {"do": "until", "opt": 1, "is": {"h": [16.9, 17.2]}, "g": "The Hollow Fair. Five coins a go."}]},
+
+{"id": "ch4_hale", "night": 1, "gate": {"done": ["ch4_box", "ch4_floorboard", "ch4_the_corn", "ch4_agnes_hooks"]}, "mine": "He named me to save them. He’d do it again. He asked me to light the lamp first.",
+ "steps": [{"do": "use", "at": {"r": "church", "spr": "in_altar", "dx": 0.9, "dz": 1.5}, "h": [17, 20], "hold": 19, "label": "Talk to Hale", "g": "Pastor Hale is in the church until eight.", "play": "ch4_19_hale", "fade": 1, "fx": {"hour": 20, "to": ["farm_lane", "gate"], "say": "The bell goes as you get to your own gate."}}]},
+
+{"id": "ch4_bell", "night": 1, "gate": {"done": "ch4_hale"}, "mine": "He said nobody rings it but him.",
+ "steps": [
+  {"do": "until", "is": {"after": 1}, "at": {"r": "cabin", "spr": "in_bed"}, "if": {"is": "lamplit"}, "wake": true, "g": "Go to bed. Keep the lamp lit."},
+  {"do": "go", "at": {"r": "cabin", "spr": "in_bed"}, "r": 6, "wake": true, "g": "It rang three times. It was three o’clock.", "play": "ch4_20_bell", "fx": {"odd": "bell3", "mark": "bell"}}]},
+
+{"id": "ch4_three_ways", "gate": {"done": "ch4_bell"}, "mine": "He got as far as he could. He’s marked the pages.",
+ "wait": {"mae": "ch4_after_cait", "pip": "ch4_after_everett", "hale": "ch4_after_hale", "hollis": "ch4_after_town", "agnes": "ch4_after_town", "otto": "ch4_after_town", "dunn": "ch4_after_town", "june": "ch4_after_town", "ida": "ch4_after_town"},
+ "steps": [
+  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [7, 19.4], "label": "Look at the white sheet", "g": "There’s a new sheet on Caitlyn’s corkboard. Go and look at it.", "tell": ["One clean sheet, dead straight, in the middle of everything. There’s nothing on it.", "The tape’s on the shelf underneath, with its end folded over, ready."]},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Open the diary", "sfx": "page", "g": "Three pages in the diary have their corners turned down. It’s on your table.",
+   "play": [["", "Three corners, turned down. He turned them down for you."], ["", "Asked at Wickham. Before my time there were years the names weren’t ours. Strangers. Somebody sent them. The doctor shut his door. It was a polite door."], ["", "Nan rowed me again. Hundred foot of line and a lamp on the end. The street’s still there. I said good evening to them. Somebody’s kept a book down there, there’s a church."], ["", "Got up the falls stair while my legs still would. Read the old stone. Read the end of it twice. Rock came down behind me. Nobody ever told me it had an end."], ["", "Wickham’s first. You can see its lamps from your step. There’s only a river in the way."]], "fx": {"flag": ["ways"], "mark": "ways", "card": 1}}]}
+],
+"cast": [
+ {"who": "mae", "at": ["farm_lane", "gate"], "dir": "S", "if": {"step": ["ch4_big_harvest", 0], "h": [18, 19]}},
+ {"who": "mae", "at": ["farm_lane", "gate"], "dir": "S", "if": {"any": [{"step": ["ch4_big_harvest", 1]}, {"step": ["ch4_fifty", 0]}, {"step": ["ch4_hundred", 0]}], "h": [18, 20.5]}},
+ {"who": "mae", "at": ["farmhouse", "step"], "dir": "N", "if": {"step": ["ch4_caitlyn_knew", 0], "h": [18.3, 20.6]}},
+ {"who": "silas", "at": ["churchyard", "silas"], "dir": "S", "if": {"step": ["ch4_box", 2], "h": [8, 16.6]}},
+ {"who": "agnes", "at": ["agnes_house", "porch"], "dir": "S", "if": {"step": ["ch4_agnes_hooks", 1], "h": [9.8, 18.1]}},
+ {"who": "agnes", "at": {"r": "home_agnes", "x": 6.4, "z": 1.7}, "dir": "E", "if": {"step": ["ch4_agnes_hooks", 2, 3], "h": [9.8, 18.6]}},
+ {"who": "hollis", "at": ["farm_lane", "in", -1.7, 0.4], "dir": "S", "if": {"step": ["ch4_car_3", 1]}},
+ {"who": "hale", "at": {"r": "church", "x": 5, "z": 2.3}, "dir": "N", "if": {"step": ["ch4_hale", 0], "h": [16.8, 20.2]}}
+],
+"gather": {"key": "lake_dock", "who": ["mae", "abel", "hollis", "della", "wes", "nan", "otto", "orla", "ida", "hale", "agnes", "gideon", "nell", "ezra", "june", "dunn", "maud", "silas"], "if": {"mday": [21, 21], "h": [16, 20]}},
+"props": [
+ {"spr": "st37_car_clean", "at": ["farm_lane", "sign", 3, 2.4], "dy": 18, "if": {"step": ["ch4_car_3", 0], "h": [8.5, 16]}},
+ {"spr": "st37_car_clean", "at": ["farm_lane", "in", 1.2, 0.2], "dy": 18, "if": {"step": ["ch4_car_3", 1]}},
+ {"spr": "in_tincrate", "at": {"r": "cabin", "spr": "in_stove", "dx": 1.7, "dz": 0.5}, "if": {"past": ["ch4_floorboard", 2]}}
+],
+"looks": [
+ {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "if": {"not": {"any": [{"step": ["ch4_board", 0, 2]}, {"step": ["ch4_three_ways", 0]}]}}, "call": "board"},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": {"r": "cabin", "spr": "in_shelf_books", "dx": 0, "dz": 0.8}, "label": "Grandpa’s diary", "if": {"done": "ch4_floorboard"}, "play": [["", "Paid. Two, this time. It wants more when the harvest’s good. The harvest is always good."], ["", "E.’s side of the bed is still E.’s side. Forty-five years. I hope there’s a window. She liked a window."]]}
+],
+"jobs": {
+ "nan": {"say": "Hundred foot of rope. New. I’ll know.", "pay": 60, "steps": [{"do": "talk", "who": "nan", "need": {"I:rope": 1}, "take": {"I:rope": 1}, "g": "A coil of rope for Nan. You can make one at Grandpa’s workbench."}]},
+ "ezra": {"say": "Gone in early again. Would somebody come and stand in the field with them.", "pay": 25, "steps": [{"do": "use", "at": ["feed", "pen"], "h": [14, 16], "label": "Stand with the cows", "fade": 1, "g": "Stand in Ezra’s field with the cows for an hour, between two and four.", "tell": ["They come out and stand round you. Nobody says anything. After a while one of them eats."], "fx": {"hour": 17}}]},
+ "hollis": {"say": "Bells. Brass or whatever.", "pay": 55, "steps": [{"do": "talk", "who": "hollis", "h": [7, 18], "need": {"I:copper_bar": 2}, "take": {"I:copper_bar": 2}, "g": "Two copper bars, to Hollis, for bells."}]},
+ "ida": {"say": "Pumpkins, three, for soup, for no reason.", "pay": 54, "steps": [{"do": "talk", "who": "ida", "need": {"P:pumpkin": 3}, "take": {"P:pumpkin": 3}, "g": "Three pumpkins, to Ida, for no reason."}]},
+ "silas": {"say": "I’ve dug one too many. Free to a good home.", "pay": 30, "steps": [{"do": "use", "at": ["churchyard", "dug2", 0, 1.3], "n": 4, "h": [6, 19], "label": "Fill it in", "anim": "hoe", "sfx": "till", "g": "Fill in the one Silas dug too many of. {n} of 4."}, {"do": "talk", "who": "silas", "h": [8, 16.5], "g": "Tell Silas it’s filled in."}]},
+ "cora": {"say": "Chalk. We are getting through a great deal of chalk.", "pay": 32, "steps": [{"do": "talk", "who": "cora", "need": {"I:stone": 10}, "take": {"I:stone": 10}, "g": "Ten stone to Cora, for chalk."}]},
+ "abel": {"say": "The wheel turned in the night. River’s low. Would someone sit with it.", "pay": 40, "steps": [{"do": "use", "at": ["mill", "step"], "h": [15, 17], "label": "Sit with the wheel", "fade": 1, "g": "Sit on the mill step with the wheel, till six.", "tell": ["You sit. The river’s too low to turn it. At ten to six it turns once, half way, and stops."], "fx": {"hour": 18}}]},
+ "wes": {"say": "Wanted: anyone who has ever been anywhere. For talking to.", "pay": 10, "steps": [
+  {"do": "talk", "who": "wes", "h": [7, 18], "g": "Tell Wes about somewhere you’ve been.", "play": [["wes", "n", "“Just say a place. Anywhere.”"], ["?", [["The sea.", [["wes", "w", "“What’s it do?” You say it comes in and goes out. “And it doesn’t stop?”"]]], ["A city. At night.", [["wes", "w", "“With the lights on? All of them?” You say all of them. “And you just walk about.”"]]]]]]},
+  {"do": "talk", "who": "wes", "h": [7, 18], "g": "Wes has thought of another question.", "play": [["wes", "o", "“What’s the food like?”"], ["", "You tell him about a sandwich. He makes you tell him twice."]]}]},
+ "orla": {"say": "Row at the end. Count the trees. Tell me the number. Don’t tell me why.", "pay": 28, "steps": [
+  {"do": "use", "at": ["orchard", "view"], "h": [6, 18], "label": "Count the row", "g": "Count the trees in the end row at the orchard.", "tell": ["Eleven. You count them again from the other end. Eleven."]},
+  {"do": "talk", "who": "orla", "g": "Tell Orla the number.", "play": [["?", [["Eleven.", [["orla", "n", "“Eleven. Right.” She’s writing it on her wrist. “It was ten when I planted it.”"]]], ["You could count them.", [["orla", "n", "“I have. I wanted it to be somebody else’s eleven.”"]]]]]]}]}
+},
+"beats": [
+ {"if": {"step": ["ch4_board", 0], "since": ["c150", 3], "room": "store"}, "sfx": "page", "say": ["A notice comes down off the board by itself. Under it, for a second, there’s an eye."]},
+ {"if": {"step": ["ch4_box", 0], "near": [["churchyard", "grave", 7.8, -2.4], 6]}, "say": ["No birds in this corner. The crows are all along the other end of the wall."]},
+ {"if": {"step": ["ch4_floorboard", 0], "room": "cabin", "h": [6, 24]}, "daily": 1, "sfx": "scrape"},
+ {"if": {"step": ["ch4_hale", 0], "h": [6, 17], "near": [["farm_lane", "mailbox"], 5]}, "daily": 1, "sfx": "page", "say": ["There’s a note in the mailbox, in tidy writing. “I am in the church until eight. H.”"]},
+ {"if": {"mday": [22, 22], "h": [6, 9], "out": 1, "no": "danced"}, "say": ["There’s a paper lantern on your step. It’s dry. Nobody has lit it."]},
+ {"if": {"done": "ch4_bell", "h": [6, 10], "near": [["agnes_house", "step"], 6]}, "say": ["Two small dents in the road, side by side, just past the edge of Agnes’s light."]}
+],
+"told": {
+ "ch4_17_board": {"1": "The corkboard’s crowded edge to edge. There’s nowhere to put a card.", "3": ["MISSING. MISSING. MISSING. Each has an October on it, and the paper gets browner."], "4": "The newest. RUTH ABERNATHY, aged 9. The year’s under a pin. He doesn’t lift the pin.", "5": "He isn’t sad. He’s working something out, and he’s been working it out for a long time.", "6<": "The truck door, outside.", "7": "Your card’s on the board, dead straight. You’d never know."},
+ "ch4_18_box": {"1": "Wind in the long grass. Silas is leaning on his shovel, by an open grave, very neat.", "2": "He walks over to Grandpa’s grave. He takes his hat off.", "3": "There’s an open one by his foot, and two more beyond it."},
+ "ch4_cait_knew": {"1": "She comes in past you with the bag on her hip, saying something about cheese. Then she sees the book on the table.", "2": "She puts the bag down. She takes out the tea, and puts it in its ring. She takes out the eggs.", "3": "She’s heard it, the way everyone here says it. She sits down on the wrong chair. His.", "4": "The clock says half past six. She doesn’t get up. It says twenty-five to seven."},
+ "ch4_agnes_room": {"1": ["The door at the end of the hall’s open. She goes in first, and you follow. You’ve never been past it.", "A small bed. A coat on a low hook. Pencil marks up the door frame, with a date by each. They stop at about the height of your chest."], "2": "She takes the other end. You walk toward each other till the corners meet.", "3": "You put the hook down on the folded cloth, red with rust.", "4": [], "5": "Down the hall, past her, the porch lamp’s burning in the daylight.", "6": "The window fills up with sun."},
+ "ch4_car3": {"1": ["The car goes west. Hollis lifts one finger off the wheel.", "The engine gets smaller, and smaller. A bird. You wait by the sign."], "2": "The engine again, coming nearer. You look west. The road’s empty. It’s behind you.", "3": ["Up your own lane, from the house side, past the well, the car comes at walking pace. It stops at the inside of your gate.", "He turns the engine off. He doesn’t get out."], "4": [], "5": "He gets out. He shuts the door very gently, and puts his hand flat on the hood."},
+ "ch4_19_hale": {"1": "Empty pews. Two candles. Hale’s at the altar rail with his back to you.", "3": [], "4": "The organ’s holding one note. It goes down by a little. There’s nobody at it.", "5": "You try the vestry door. It’s locked. Hale’s there before you’ve let go of the handle.", "6": "There’s a key on a cord round his neck. His hand goes over it.", "7": "He looks at his watch. He’s relieved."},
+ "ch4_20_bell": {"1": ["You were asleep. The lamp was steady in the window. Crickets.", ["!", "sfx", "bell"], "The bell. One stroke, a long way off."], "2": "Three o’clock. Another. Tuck’s awake. He isn’t growling. He’s listening, with his head on one side.", "3": "In town every porch is lit and every curtain’s shut. Between the lights, it’s black.", "4": ["In one of the black gaps there’s a tall shadow that wasn’t there, with one small orange light at the top of it.", "Then it’s in the next gap. Nobody sees it cross. It never touches the light."], "5": "At the edge of Agnes’s light, the ends of two thin sticks, set down side by side. Her flame leans. It straightens.", "6": [], "7": "A cock, somewhere. Then a small dry sound: tape, coming off a roll.", "8": "Morning. On the corkboard at Coyle’s, in the middle of all the notices, there’s one new sheet of white paper."}
+}
+}

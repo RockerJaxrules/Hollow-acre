@@ -1,0 +1,12 @@
+{
+ "piece": "yard_shadows_r4",
+ "round": 4,
+ "scores": "how heavy things meet the ground: 6.5 / 6.5",
+ "drawn_by": "yard4.py",
+ "files": {
+  "shadows": [
+   640,
+   360
+  ]
+ }
+}

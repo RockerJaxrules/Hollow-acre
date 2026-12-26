@@ -1,0 +1,131 @@
+{
+"t": "The Drawing",
+"card": ["Eleven", "The Drawing", "ch11_the_night_before"],
+"start": {"flag": ["ch11"], "mark": "ch11"},
+"when": {"three": {"not": {"done": "ch11_meeting"}}, "after": {"done": "ch11_meeting", "not": {"since": ["line11", 1]}}, "two": {"since": ["line11", 1], "not": {"since": ["poles11", 1]}}, "one": {"since": ["poles11", 1]}},
+"dog": {"is": "tuck"},
+"idle": "Everybody’s home early. There’s nothing needs doing.",
+"hours": {
+ "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
+ "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18, "store"]],
+ "agnes": [[8, 18, "home"]], "dunn": [[9, 15, "hall"]], "cora": [[8, 16, "school"]], "hale": [[9, 12, "church"], [13.5, 16.5, "church"]],
+ "tess": [[6, 23, "home"]], "hob": [[6, 23, "home"]], "lyle": [[9, 18, "home"]], "quinn": [[8, 20, "home"]], "ada": [[9, 18, "home"]],
+ "pip": [[15, 18, "store"], [18, 24, "home"], [0, 7, "home"]], "tobias": [[17.8, 24, "home"], [0, 7, "home"]], "bram": [[17.8, 24, "home"], [0, 7, "home"]], "finn": [[17.8, 24, "home"], [0, 7, "home"]], "vera": [[17.8, 24, "home"], [0, 7, "home"]]
+},
+"items": {
+ "book_of_names": ["The Book of Names", "t_books", "Nine pounds of it. Every one, and the day. The last line’s been rubbed out, very clean."],
+ "names_big": ["Everett’s pages", "it_mail", "One to a sheet, big, and how it’s said, and who ought to have it."]
+},
+"odd": {
+ "corn11": "It rustles, and there isn’t a wind. When I put the spade in, it stopped. When I took it out, it started.",
+ "skip11": "Every calendar in the valley says 28. Everett says it’s skipped.",
+ "hooks11": "There were posts there already. Gray ones, with a number on each hook, facing the hill."
+},
+"quests": [
+{"id": "ch11_black", "gate": {"since": ["ch11", 1]}, "mine": "The calendar said 28. It hadn’t said that yesterday.",
+ "steps": [
+  {"do": "until", "is": {"since": ["ch11", 1]}, "idle": 1, "fx": {"date": 28}},
+  {"do": "use", "at": ["the_acre", "view"], "h": [5, 19], "label": "Look at the corn", "g": "There aren’t any birds. Look at the corn, on the hill.", "tell": ["It’s black, from the post to the trees. It’s standing up, and it’s as dry as paper. Yesterday it was corn.", "It’s rustling. You wet a finger and hold it up. There isn’t a wind."], "fx": {"odd": "corn11", "mark": "black11"}}]},
+
+{"id": "ch11_notice", "gate": {"done": "ch11_black"}, "mine": "It said ‘All households.’ It said ‘One name.’ It had a border.",
+ "wait": {"dunn": "ch11_at_the_door", "corwin": "ch11_at_the_door", "orla": "ch11_at_the_door", "otto": "ch11_at_the_door", "gideon": "ch11_at_the_door"},
+ "steps": [
+  {"do": "use", "at": ["school", "step"], "h": [6, 18.6], "label": "Look in at the window", "g": "See what everybody’s looking at. It’s in the school window.", "tell": ["The blackboard’s had everything rubbed off it. There’s one figure on it, the whole width of the wall, so white that it looks lit. 3."], "play": "ch11_board", "fx": {"odd": "skip11"}},
+  {"do": "use", "at": ["church", "step"], "h": [6, 18.8], "label": "Read the notice", "sfx": "page", "g": "Read the notice, on the church door.", "tell": ["It’s got a border, done with a ruler. CHURCH. NOON. ALL HOUSEHOLDS. One name, to spare the rest.", "And underneath, in different ink. I am so very sorry. H."], "fx": {"mark": "notice11"}}]},
+
+{"id": "ch11_chairs", "gate": {"done": "ch11_notice"}, "until": {"not": {"done": "ch11_meeting"}}, "mine": "She doesn’t know who it’s for. She said somebody would.",
+ "steps": [
+  {"do": "use", "at": {"r": "church", "x": 5, "z": 2.3}, "h": [6, 19], "label": "Ask what wants doing", "g": "Ida’s putting chairs out, in the church. The pews won’t do it.", "play": "ch11_ida_chairs"},
+  {"do": "use", "at": {"r": "church", "x": 5, "z": 2.3}, "h": [6, 19], "n": 6, "label": ["Two more", "Two more", "Along the wall", "By the door", "Two more", "And one by itself"], "sfx": "scrape", "g": "Put out the chairs. {n} of 6 rows.", "tell": ["The last one goes at the front, by itself, facing the rest. She stands and looks at it."], "fx": {"heart": {"ida": 200}}}]},
+
+{"id": "ch11_spelling", "gate": {"done": "ch11_notice"}, "until": {"not": {"done": "ch11_meeting"}}, "mine": "I said, ‘You don’t have to.’ He said, ‘I know. That’s why it’s me.’",
+ "steps": [
+  {"do": "talk", "who": "pip", "at": {"r": "store", "mark": ["coyle_store", "in_counter"]}, "h": [7, 17.9], "g": "Hear Everett’s names, at the store. School’s been sent home.", "play": "ch11_hear_me"},
+  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_counter"]}, "h": [7, 18], "n": 4, "label": ["Turn the page", "Turn it", "Turn it", "The last page"], "sfx": "page", "g": "Turn the pages for him. Stop him if he’s wrong. {n} of 4.", "play": "ch11_hear_me/2", "fx": {"heart": {"pip": 200}}}]},
+
+{"id": "ch11_meeting", "gate": {"done": "ch11_notice"}, "mine": "Nobody asked me anything. I’d thought it’d be me.",
+ "steps": [
+  {"do": "use", "at": ["church", "door"], "h": [11.5, 19.4], "hold": 12.5, "label": "Go in, and sit down", "fade": 1, "g": "Go to the church at noon. The bell won’t go till you’re in.", "tell": ["Every seat’s taken but one. It’s next to Everett. He’s put his hat on it, for you."], "play": "ch11_35_church", "fx": {"give": {"I:book_of_names": 1}, "mark": "book11", "to": ["church", "step"]}}]},
+
+{"id": "ch11_last_line", "gate": {"done": "ch11_meeting"}, "mine": "It was me. It was very neat. He’d got the middle of it right.",
+ "steps": [
+  {"do": "use", "at": ["church", "door"], "label": "Go through with him", "fade": 1, "g": "Look at the last page. Pastor Hale’s opened the vestry.", "play": "ch11_last_line", "fx": {"mark": "line11", "to": ["church", "step"], "heart": {"hale": 100}, "say": "In the school window, across the way, she’s at the board again. She’s got her coat on."}},
+  {"do": "until", "is": {"since": ["line11", 1]}, "idle": 1, "fx": {"date": 29}}]},
+
+{"id": "ch11_poles", "gate": {"since": ["line11", 1]}, "mine": "He’d put his in the same places. She’d measured, and he’d just known.",
+ "steps": [
+  {"do": "use", "at": [["the_acre", "post", -5.4, 2.6], ["the_acre", "post", -3.6, 4.4], ["the_acre", "post", -1.2, 5.2], ["the_acre", "post", 1.2, 5.2], ["the_acre", "post", 3.6, 4.4], ["the_acre", "post", 5.4, 2.6]], "n": 6, "h": [7, 18.6], "label": "Dig the hole", "anim": "hoe", "sfx": "thud", "g": "Dig holes where Nell’s pegs are, round the hill. {n} of 6. They’ve got the rest."},
+  {"do": "use", "at": ["the_acre", "view"], "h": [7, 18.7], "label": "Listen", "g": "It’s gone quiet. Listen to the corn.", "tell": ["You’d put the spade in, and the rustling stopped. You take it out, and it starts.", "Hollis drops a pole in. Wes stamps it down. Everybody’s working with their face to the post. Nobody mentions it."]},
+  {"do": "use", "at": [["the_acre", "post", -5.4, 2.6], ["the_acre", "post", -3.6, 4.4], ["the_acre", "post", -1.2, 5.2], ["the_acre", "post", 1.2, 5.2], ["the_acre", "post", 3.6, 4.4], ["the_acre", "post", 5.4, 2.6]], "n": 6, "h": [7, 18.8], "label": "Hang the hook", "sfx": "scrape", "g": "Hang the hooks. {n} of 6. There’s old posts there already. Leave those."},
+  {"do": "use", "at": ["the_acre", "post", -1.2, 5.6], "h": [7, 19], "label": "Look at the old hook", "g": "Agnes has stopped, by one of the gray posts.", "play": "ch11_gray_posts", "fx": {"odd": "hooks11", "mark": "poles11", "heart": {"hollis": 100, "nell": 100, "gideon": 100, "wes": 100, "agnes": 100}}},
+  {"do": "until", "is": {"since": ["poles11", 1]}, "idle": 1, "fx": {"date": 30}}]},
+
+{"id": "ch11_oil", "gate": {"since": ["poles11", 1]}, "mine": "There were a hundred and sixty-three. I’d have said there were thirty.",
+ "steps": [
+  {"do": "use", "at": {"row": ["square", "table", 6]}, "n": 6, "h": [6.5, 19], "label": "Fill them", "sfx": "plant", "g": "Every lamp in the valley’s in the square. Fill them. {n} of 6 tables."},
+  {"do": "use", "at": ["square", "view"], "h": [6.5, 19.4], "label": "Count them", "g": "Count the lamps with Agnes.", "tell": ["There’s a lamp off every porch, and a bicycle lamp, and a miner’s, and one with a duck on. They’ve all got a name tied to the handle.", "A hundred and sixty-three, she says. She’s done every wick herself. She holds up her thumb."], "fx": {"mark": "oil11", "heart": {"agnes": 200}}},
+  {"do": "until", "is": {"since": ["oil11", 1]}, "idle": 1, "fx": {"date": 31, "card": 1}}]},
+
+{"id": "ch11_whose", "gate": {"since": ["poles11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "Nobody asked what it was for. Two of them asked if they could keep it.",
+ "wait": {"abel": "ch11_pages", "june": "ch11_pages", "otto": "ch11_pages", "nell": "ch11_pages", "nan": "ch11_pages", "orla": "ch11_pages", "maud": "ch11_pages", "ezra": "ch11_pages", "gideon": "ch11_pages", "corwin": "ch11_pages", "cora": "ch11_pages", "silas": "ch11_pages"},
+ "steps": [
+  {"do": "talk", "who": "pip", "at": {"r": "store", "mark": ["coyle_store", "in_counter"]}, "h": [7, 17.9], "g": "Everett’s written the names out big. Fetch them, from the store.", "play": [["pip", "n", "“There’s one to a sheet. It says how it’s said, and who ought to have it. They’ll want to practice.”"], ["pip", "n", "“That one’s Mrs. Abernathy’s. (He’s put it at the bottom.) I’d do that one last.”"]], "fx": {"give": {"I:names_big": 1}}},
+  {"do": "until", "is": {"seen": "W_ch11_pages_june"}, "at": ["post", "step"], "h": [7, 18.5], "g": "Take the names round. Amos Pruitt’s is for June, at the post office."},
+  {"do": "until", "is": {"seen": "W_ch11_pages_gideon"}, "at": ["forge", "step"], "h": [7, 18.5], "g": "Take the names round. Job Brannock’s is for Gideon."},
+  {"do": "until", "is": {"seen": "W_ch11_pages_nell"}, "at": ["nell_yard", "step"], "h": [7, 18.5], "g": "Take the names round. Roy Hartley’s is for Nell."},
+  {"do": "until", "is": {"seen": "W_ch11_pages_cora"}, "at": ["school", "step"], "h": [7, 18.5], "g": "Take the names round. Edwin Vance’s is for Cora, at the school."},
+  {"do": "until", "is": {"seen": "W_ch11_pages_ezra"}, "at": ["feed", "step"], "h": [7, 18.5], "g": "Take the names round. Marian Bell’s is for Ezra, at the feed store."},
+  {"do": "talk", "who": "agnes", "at": ["agnes_house", "step"], "h": [7, 19], "need": {"I:names_big": 1}, "take": {"I:names_big": 1}, "one": 1, "g": "There’s one sheet left. It’s Agnes’s.", "play": "ch11_agnes_page", "fx": {"heart": {"agnes": 200, "june": 50, "gideon": 50, "nell": 50, "cora": 50, "ezra": 50}, "flag": ["pages11"]}}]},
+
+{"id": "ch11_places", "gate": {"since": ["poles11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "Iris had done them all a bit big. She said people come back thinner.",
+ "wait": {"ida": "ch11_table", "iris": "ch11_table", "hob": "ch11_table", "della": "ch11_table", "lyle": "ch11_table", "orla": "ch11_table", "bram": "ch11_table", "tobias": "ch11_table"},
+ "steps": [
+  {"do": "use", "at": ["square", "stage"], "h": [12, 19], "if": {"past": ["ch11_oil", 1]}, "n": 6, "label": ["A cloth", "A plate", "A spoon", "A cup", "A chair", "And one over"], "sfx": "plant", "g": "Help lay the long table, in the square, from noon. {n} of 6.", "tell": ["It goes from the church steps to the garage. A hundred and thirteen, and us. There’s one over. There’s always one over."], "fx": {"heart": {"ida": 100, "iris": 100, "hob": 100, "della": 50, "orla": 50}}}]},
+
+{"id": "ch11_lantern", "gate": {"since": ["poles11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "It’s got a dent in it the shape of a knee.",
+ "steps": [
+  {"do": "talk", "who": "silas", "at": ["churchyard", "shed"], "h": [7, 19], "g": "Silas wants a look at your lantern. He’s at his shed, in the churchyard.", "play": "ch11_silas_lantern", "fx": {"flag": ["shone11"], "heart": {"silas": 200}}}]},
+
+{"id": "ch11_red", "gate": {"since": ["line11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "He’s leaving it plain.",
+ "steps": [{"do": "use", "opt": 1, "at": ["church", "door"], "h": [9, 17], "label": "See who’s up the ladder", "g": "There’s a ladder in the church, and two hats at the foot of it.", "play": "ch11_red_pane", "fx": {"heart": {"dunn": 50, "hale": 50}}}]},
+
+{"id": "ch11_evening", "night": 1, "gate": {"since": ["poles11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "We talked about beans.",
+ "steps": [
+  {"do": "use", "opt": 1, "at": ["farmhouse", "chair"], "if": {"past": ["ch11_oil", 2]}, "h": [17, 22], "label": "Sit a while", "g": "Nothing needs doing. Sit a while, or go and knock on a door.", "alt": [{"love": 1}, "ch11_the_night_before"], "play": [["", "You can see every window in the valley from here. They’ve all got their shutters open. Nobody’s turned one down."], ["", "You think about what you’d plant, if there was a spring. Peas. Early peas."]]}]}
+],
+"cast": [
+ {"who": "pip", "at": {"r": "store", "mark": ["coyle_store", "in_counter"], "dz": 0.8}, "dir": "S", "hold": "pages", "if": {"any": [{"step": ["ch11_spelling", 0, 1]}, {"step": ["ch11_whose", 0]}], "h": [7, 18]}},
+ {"who": "cora", "at": ["school", "step", 1, 0.4], "dir": "S", "hold": "coat", "if": {"step": ["ch11_notice", 0], "h": [6, 18.6]}},
+ {"who": "dunn", "at": ["church", "step", 1.2, 0.8], "dir": "N", "if": {"step": ["ch11_notice", 0, 1], "h": [6, 18.8]}},
+ {"who": "otto", "at": ["church", "step", -1.4, 1], "dir": "N", "if": {"step": ["ch11_notice", 0, 1], "h": [6, 18.8]}},
+ {"who": "orla", "at": ["church", "step", 2.4, 1.8], "dir": "N", "if": {"step": ["ch11_notice", 0, 1], "h": [6, 18.8]}},
+ {"who": "corwin", "at": ["church", "step", -2.4, 2], "dir": "N", "if": {"step": ["ch11_notice", 0, 1], "h": [6, 18.8]}},
+ {"who": "gideon", "at": ["church", "step", 0.4, 2.8], "dir": "N", "if": {"step": ["ch11_notice", 0, 1], "h": [6, 18.8]}},
+ {"who": "ida", "at": {"r": "church", "x": 6, "z": 2.3}, "dir": "S", "hold": "chair", "if": {"step": ["ch11_chairs", 0, 1], "h": [6, 19]}},
+ {"who": "hollis", "at": ["the_acre", "post", -4.6, 5.4], "dir": "N", "hold": "pole", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
+ {"who": "nell", "at": ["the_acre", "post", -2.4, 6], "dir": "N", "hold": "tape", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
+ {"who": "wes", "at": ["the_acre", "post", 2.4, 6], "dir": "N", "hold": "pole", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
+ {"who": "gideon", "at": ["the_acre", "post", 4.6, 5.4], "dir": "N", "hold": "hook", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
+ {"who": "agnes", "at": ["the_acre", "post", -0.4, 6.2], "dir": "N", "hold": "lamp", "if": {"step": ["ch11_poles", 3], "h": [7, 19]}},
+ {"who": "agnes", "at": ["square", "view", 0.9, 0.6], "dir": "W", "hold": "wick", "if": {"step": ["ch11_oil", 0, 1], "h": [6.5, 19.4]}},
+ {"who": "silas", "at": ["churchyard", "shed", 0.9, 0.7], "dir": "S", "hold": "lantern", "if": {"step": ["ch11_lantern", 0], "h": [7, 19]}},
+ {"who": "agnes", "at": ["agnes_house", "step", 0.4, 0], "dir": "S", "if": {"step": ["ch11_whose", 6], "h": [7, 19]}}
+],
+"looks": [
+ {"at": ["the_acre", "stand"], "label": "Look up at it", "if": {"done": "ch11_black", "h": [5, 19]}, "say": "It’s on its post, tied at the wrists, in broad daylight. It’s facing you. It was facing you from the lane."},
+ {"at": ["school", "step"], "label": "Look at the board", "if": {"past": ["ch11_last_line", 1], "not": {"since": ["poles11", 1]}, "h": [5, 19.5]}, "say": "2. She’s gone over it twice."},
+ {"at": ["school", "step"], "label": "Look at the board", "if": {"since": ["poles11", 1], "h": [5, 19.5]}, "say": "1. It’s very straight. You wouldn’t know there was anything the matter with it."},
+ {"at": ["church", "step"], "label": "Look at the door", "if": {"past": ["ch11_last_line", 1]}, "say": "The notice has gone. It’s left four pinholes. Somebody’s put a daisy in one."}
+],
+"beats": [
+ {"if": {"done": "ch11_meeting", "h": [21, 23], "room": "cabin"}, "say": ["No bell. No prints. The lamp’s burning straight up. If you go to the window, it’s facing you."]},
+ {"if": {"past": ["ch11_oil", 2], "h": [17, 19.5], "near": [["square", "view"], 12]}, "say": ["Every shutter in the street’s open. You can see people having their supper."]},
+ {"if": {"since": ["poles11", 1], "h": [9, 17], "near": [["square", "view"], 8]}, "say": ["WELCOME HOME, it says, across the street. The W’s been done twice."]}
+],
+"told": {
+ "ch11_35_church": {"1": "It’s two towns, in every seat and down every aisle, and nobody’s elbow’s touching anybody’s. There’s one plain pane in the east window, and a square of real daylight on the third pew.", "4": "Everett’s standing on the third pew. He’s in the square of daylight. He’s got no paper.", "5": "He goes on. You can see them land. A head comes up. Somebody sits down. June’s lips are moving with his. Outside there’s a crow, and then another.", "8": "One person’s still sitting. She’s at the organ, with her back to them all. She shuts the lid.", "9": "The hat’s on the table, by Pastor Hale’s hand. He looks at it as if somebody’d left it on a bus.", "10": "He goes to the vestry, with the key on its cord. He comes back with a big plain book. He walks past the rail, and past the hat, and he stops at you."},
+ "ch11_last_line": {"1": "It’s a small room, with a desk, and a coat on a hook. It isn’t damp. There’s never been any damp.", "2": "Lines in ink, a year to each, in his father’s hand, and then in his. Ruth Abernathy. Then thirty lines, ruled, and nothing on them. And one more. In pencil.", "3": "Everett’s in the door. He’s still got pink ears. He’s holding something out."},
+ "ch11_gray_posts": {"1": "There’s a new yellow pole, with a new black hook. Beside it there’s a gray one, leaning, split down the middle, and the hook’s rusted into a comma.", "2": "There’s something scratched on the hook, with a nail. 6.", "3": "7. 8. 9. People have come along behind her. They’re each looking at a post. Gideon. Orla. Silas. Nobody’s told them which one’s theirs."},
+ "ch11_the_night_before": {"1": "Two bowls. One lamp. A window with the shutters open, for the first time since anybody can remember.", "3": "From the lane you’d see a window. The lamp gets turned down. It doesn’t go out."}
+}
+}

@@ -1,0 +1,119 @@
+S0 round 2: SKY, WEATHER, LIGHT and EFFECTS. The critic's S0 round 1 (5/10, did not ship), fixed. Same stage, same
+files and file names as round 1 (see sky_s0/brief.txt for the file list). Drawn by world/s0.py (`python3 s0.py`,
+which writes this folder). check.txt: 0 FAIL, 35 PASS (13 new checks).
+
+OLD vs NEW: old_vs_new_<name>.png for every plate and strip, and for every GIF (frame 0 and the middle frame).
+Round 1 is on the left and round 2 on the right.
+
+WHAT CHANGED (the critic's list, in order)
+BLOCKING
+1. 3 A.M. (time_3am.png; the pond at about x 20-400, y 520-700).
+   - The pond now shows the Hollow's DARK SILHOUETTE reflected: flipped under its foot, foreshortened to half height,
+     darker than the water, crossed by a few thin breaks of the surface.
+   - Its carved face is reflected upside down and burning, with a warm glow round it. It is the ONLY warm point on the
+     screen (checked: all 259 warm px are in the water). The lantern is out (its oil gone) and the window lamp is dead.
+   - The squiggles and the white hands are gone.
+   - The hour is lifted (a brighter, sicker grey-green moon; the pond takes a dead pale sky), so the silhouette reads
+     against the water. The edges sink in a vignette.
+   - The EMPTY post now reads: a scarecrow's cross with its cut ropes hanging, the moon catching it (lum 26 against the
+     field's 5). There is nothing on it; in the water, something stands on the bank.
+2. FROST (weather_frost.png) is rime, not snow.
+   - The ground keeps its colour, a little cooled and paled (the grass's mean is still green: 61, 82, 58).
+   - The frost is sparse crystals on the lit tops of the grass's own blade strokes, about half of them, each its own
+     brightness. Then a few tips of each tuft (never the whole tuft), and the lit tops of the field's ridges.
+   - There is no outline on any edge (checked: 0% of the sprites' edges whitened), and no white top border.
+   - The roof is silvered, its courses still reading and its outline dark, and bare over the warm chimney.
+   - A thin, broken skin of ice lies at the pond's edge.
+3. LEAVES (fx_leaves.gif, the wind GIF): real leaf shapes, 5-7 px.
+   - A pointed oval with a midrib and a stalk, the upper face lit on its top-left half and the underside a step darker,
+     with a dark edge.
+   - Each leaf TUMBLES as it falls: it spins (its own rate and direction) and turns over (the face, then the
+     underside), then lands and lies flat.
+   - Five autumn ramps (orange-red, gold, rust, crimson, olive-yellow), picked per leaf, so no two match.
+WORTH FIXING
+1. The pond reads as WATER at every hour.
+   - The dawn mist drifts out over the banks (40% of it past the water's edge). It is translucent (alpha at most 0.42)
+     in banks with clear gaps, so it never reads as ice or as the brightest thing.
+   - At golden hour the far half of the pond takes the warm low sky and the near half the deep sky overhead, with sun
+     glints (522 px), so it reads as water, not concrete.
+   - The sky's clouds in the water are smoother: no blocky checker under fog.
+2. PUDDLES lie flat on the path only (no tall slabs; the one behind the lamp post is gone). They are DARK water, with
+   only their far edge lit by the sky.
+3. NIGHT LAMP LIGHT on grass (STANDARD 12.4).
+   - The grass under any lamp is lit as warm-neutral light on its own green, part-greyed. It is never chartreuse or
+     neon, however many lamps overlap (checked: hue 75 deg and saturation .31 at night; 83 deg and .30 inside the
+     Harvest Night ring).
+   - The path takes the lamp a little less orange, so the pool falls off across the path and the grass as one soft
+     circle, with no hard step at the path's edge.
+4. BREATH puffs out in front of the mouth, clear of the face (checked: no lobe over the face), and fades between
+   breaths.
+5. LIGHTNING frame 7: the pond mirrors the lit sky and is now the BRIGHTEST surface (lum 186 against the rest's 162).
+   The storm clouds show dark in it, so it reads as water. The bolt is a white core with a violet halo on it.
+6. SMOKE: lumpy puffs (a main lobe and two or three smaller ones each), overlapping, on a CURVING line (it leaves a
+   straight line by 3.9 px), lit by the whole puff's form (§12.5).
+7. FOG has thick cores against clear gaps (checked: 41% clear, 14% thick at 1x).
+   - The story fog's bank is an organic shape of lobes with a broken edge, not a box. Through frames 7-10 it is a dark
+     bank against the clearer field, the lamp glowing in its edge.
+8. THE FAR VALLEY (S0_rim_times.png, rim_parallax.gif).
+   - The third house of the row is turned round and weathered another way (no two alike).
+   - The far crop rows run together into furrows, not brickwork.
+   - The haze lies in banks (thicker far off, thinner in the lit middle distance), not a flat tint.
+   - At 3 a.m. the valley keeps a faint silhouette with five dying lights.
+9. At 1x:
+   - the god rays are visible shafts (1.7 times the light inside them), with 150 dust motes in them;
+   - the drizzle shows as streaks in the still (288 streaks of 4+ px).
+10. The night's crowns catch the moon a step, so the woods read as trees.
+
+ENGINE NOTES: as in sky_s0/brief.txt, with these changes:
+- Lamp light on grass: in the light pass, grass tiles take the light map as half its own colour and half its
+  luminance (a warm neutral), applied to the grass's albedo part-greyed (a third toward its luminance). Bare earth
+  takes it a little less saturated. This is three lines in the shader, keyed on the ground layer's id.
+- 3 a.m.: the reflection layer draws a scripted sprite: the Hollow's frame flipped, at half height, its unlit pixels as
+  a dark multiply (x0.22) and its glow-mask pixels at full colour on the glow layer, plus one warm glow point. The
+  night pass at 3 a.m.:
+  - moon level 0.46 with the grey-green tint;
+  - lamps 0;
+  - a 38% saturation drain;
+  - a vignette to 0.55 at the corners.
+- Lightning: on the flash frames the water's reflection layer is the flash sky (a pale cold sky with the storm-cloud
+  texture dark in it), mixed in by the flash curve.
+- Smoke: each puff particle carries 2-4 lobe offsets and sizes, drawn as one shape, lit by the puff's centre. The
+  emitter path curves: x = wind x f^1.4 + an eddy sine x f.
+- Puddles: a baked mask of flat blobs on the path tiles only (wider than tall). They are drawn dark, with the sky
+  reflection only on their far-edge rows.
+- Mist: the fog overlay with a region (the water's distance field blurred out over the bank), alpha capped at 0.42.
+- Frost: rime pixels on the ground texture's own stroke pixels (a lookup of their two colours), the top pixel of each,
+  about half of them, each its own brightness; none within 2 px of a sprite's edge.
+- Leaves: each leaf is drawn from a parametric shape (length 5-7, its width foreshortened by cos(the turn-over angle),
+  rotated by the spin), five ramps. Pre-render 8 rotations x 4 turn-overs x 5 ramps x 3 lengths as an atlas.
+
+MY COLD READ (every plate at 1x, before sending)
+- time_dawn: a cool pink morning, long shadows west, a thin mist drifting off the pond onto its banks. The pond reads
+  as water.
+- time_day: unchanged; clear, the sky and clouds in the pond.
+- time_golden: warm and low, long shadows east. The pond is warm at its far edge and deep blue near, with glints:
+  water.
+- time_dusk: unchanged; the strongest hour.
+- time_night: the window, the gate lantern and your lantern. The grass under the lantern is a dim warm olive (not
+  green-yellow), the pool falls off softly over the path, and the crowns read under the moon. The moon is in the pond.
+- time_3am: horror. A sick, drained night with the lamps out and an empty post with its cut ropes. In the pond a black
+  shape stands on the bank, its upside-down face burning: the only warm thing you can see.
+- weather_drizzle: fine streaks visible in the still; rings on the pond.
+- weather_rain: heavy slanting rain, two depths, crowns and rings; dark puddles on the path with lit far edges.
+- weather_storm and light_lightning_strip: frame 7 is a white-hot moment with the pond the brightest thing and the bolt
+  in it; then the dark and the second flash.
+- weather_fog: banks with clear ground between, heaviest over the pond and the field.
+- weather_wind (GIF): the gust crosses; real leaves tumble east; the smoke leans over in lumps.
+- weather_frost: green grass sparkling with sparse rime, a silvered roof, a thin ice rim. It reads as frost, not snow.
+- story_fog_hollow: the face reads, the dark bank rolls over it and takes it, and when it clears it is nearer. Still
+  the best piece.
+- weather_harvest_night: the ring of hook lanterns round the lit field, the Hollow held in the middle; the grass under
+  them dim olive.
+- S0_rim_times: six hours over the far valley; varied houses, furrowed fields, banked haze; a faint valley with dying
+  lights at 3 a.m.
+- fx_leaves, fx_motes, light_god_rays: the leaves are leaf-shaped and tumbling; the shafts read at 1x with dust in them.
+- fx_fireflies, fx_chimney_smoke, fx_pond_mist, fx_embers_stove, fx_water, fx_tools, fx_hollow_glow: read at 1x.
+- fx_footsteps: dust off the heel dry; mud flecks and fading prints wet, in a drizzle, with no slab.
+- fx_breath: a puff in front of the mouth, clear of the face, then gone.
+- Weakest now: at 3 a.m. the player is very dark (his lantern is out, by design). The golden pond's warm cloud patches
+  are broad. The frost's rime may still be a little dense in the far grass.

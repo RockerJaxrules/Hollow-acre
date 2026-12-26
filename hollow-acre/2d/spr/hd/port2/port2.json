@@ -1,0 +1,13 @@
+{
+ "v": 1,
+ "cw": 176,
+ "ch": 224,
+ "vars": [
+  "day",
+  "night",
+  "wet"
+ ],
+ "crop_y": 2,
+ "ids": {},
+ "note": "chat portraits v2 (P2): DORMANT, no character listed until the owner approves the art (tools/art2x/PORT2.md); behind ?hd=1 only"
+}

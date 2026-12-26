@@ -1,0 +1,174 @@
+{
+"t": "Harvest Night",
+"card": ["Twelve", "Harvest Night", "ch12_tea"],
+"start": {"flag": ["ch12"], "mark": "ch12"},
+"when": {"dawn": {"done": "ch12_hollow"}, "dawn2": {"done": "ch12_hollow"}, "ring": {"past": ["ch12_ring", 3], "not": {"past": ["ch12_names", 1]}}, "ring2": {"past": ["ch12_names", 1], "not": {"done": "ch12_hollow"}}, "five": {"not": {"past": ["ch12_ring", 3]}, "h": [17, 26]}, "five2": {"not": {"past": ["ch12_ring", 3]}, "h": [17, 26]}, "last": {"not": {"past": ["ch12_ring", 3]}}, "last2": {"not": {"past": ["ch12_ring", 3]}}},
+"dog": {"is": "tuck"},
+"idle": "It’s the 31st. Whatever you like, till five.",
+"hours": {
+ "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
+ "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18, "store"]],
+ "agnes": [[8, 18, "home"]], "dunn": [[9, 15, "hall"]], "cora": [[8, 16, "school"]], "hale": [[9, 12, "church"], [13.5, 16.5, "church"]],
+ "tess": [[6, 23, "home"]], "hob": [[6, 23, "home"]], "lyle": [[9, 18, "home"]], "quinn": [[8, 20, "home"]], "ada": [[9, 18, "home"]],
+ "pip": [[15, 18, "store"], [18, 24, "home"], [0, 7, "home"]], "tobias": [[17.8, 24, "home"], [0, 7, "home"]], "bram": [[17.8, 24, "home"], [0, 7, "home"]], "finn": [[17.8, 24, "home"], [0, 7, "home"]], "vera": [[17.8, 24, "home"], [0, 7, "home"]]
+},
+"items": {"elias_hat": ["Grandpa’s hat", "it_mail", "You haven’t put it on. You just thought he’d want it."], "the_notebook": ["Everett’s notebook", "t_books", "In brown paper. He’s put his address in the front. Thomas Arkle’s in the back pocket, with a hanky."]},
+"odd": {"voice12": "It says it the way they said it. Then they come, and it hasn’t got it any more."},
+"quests": [
+{"id": "ch12_day", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "I did the hens. They don’t know what day it is. I found it restful.",
+ "steps": [
+  {"do": "use", "at": ["farm_yard", "barn"], "h": [5, 17.6], "label": "See to the animals", "sfx": "plant", "g": "Feed the animals.", "tell": ["They’re all looking at the door, and then you come in, and they all look at the bucket.", "Nobody’s told them what day it is."]},
+  {"do": "use", "at": ["square", "stage"], "h": [7, 17.8], "need": {"P:": 3}, "take": {"P:": 3}, "skip": {"h": [17.8, 26]}, "label": "Put them on the long table", "sfx": "plant", "short": {"g": "Three things you’ve grown, for the long table. You have {n}."}, "g": "Bring three things you’ve grown to the long table, for the morning.", "tell": ["Ida moves them half an inch. She says they look very nice there."], "fx": {"heart": {"ida": 100}}}]},
+
+{"id": "ch12_things", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "I didn’t put it on. I just thought he’d want it.",
+ "steps": [
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "skip": {"flag": "shone11"}, "label": "Shine it", "sfx": "scrape", "g": "Give Grandpa’s lantern a shine, at your table.", "tell": ["It’s got a dent in it the shape of a knee. You do round that twice. It comes up lovely."], "fx": {"flag": ["shone11"]}},
+  {"do": "use", "at": {"is": "wall"}, "n": 3, "label": ["The lantern", "The scarf", "The hat"], "sfx": "scrape", "g": "Take his lantern, a scarf and his hat. They’re on the hooks at home.", "tell": ["Three hooks. Your hand’s always stopped at the last one. It doesn’t now."], "fx": {"give": {"I:elias_hat": 1}}}]},
+
+{"id": "ch12_notebook", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "He’s never lent it to anybody. He’d put his address in the front.",
+ "steps": [
+  {"do": "talk", "who": "pip", "h": [7, 17.6], "g": "Get the names from Everett. He’s at the store till five.", "play": "ch12_the_first_page", "fx": {"give": {"I:the_notebook": 1}, "heart": {"pip": 100}}}]},
+
+{"id": "ch12_see_in", "mine": "Twenty, and Ida, and Wes on the door with a rolling pin. You could see it from space.",
+ "steps": [
+  {"do": "use", "at": ["coyle_store", "door"], "h": [16.8, 18.5], "skip": {"h": [18.5, 26]}, "n": 4, "label": ["Count them in", "That’s eleven", "That’s sixteen", "That’s twenty"], "sfx": "scrape", "g": "Five o’clock, at the store. See everybody in."},
+  {"do": "use", "at": ["coyle_store", "light"], "h": [16.8, 18.5], "skip": {"h": [18.5, 26]}, "label": "Hang the lamp up", "sfx": "plant", "g": "Hang the last lamp in the store window.", "tell": ["It’s as bright as a shop in a city. There’s twenty heads in there, and a great many buns."]},
+  {"do": "use", "at": ["coyle_store", "door"], "h": [16.8, 18.5], "skip": {"h": [18.5, 26]}, "label": "Hear the bolts go", "g": "See the door shut.", "play": "ch12_the_door"}]},
+
+{"id": "ch12_ring", "night": 1, "gate": {"done": "ch12_see_in"}, "mine": "Nobody had anything to say. Then everybody did, very quietly, about their feet.",
+ "steps": [
+  {"do": "until", "is": {"h": [18.5, 26]}, "idle": 1, "fx": {"call": "dusk_save"}},
+  {"do": "use", "at": ["farm_lane", "in"], "h": [18.5, 26], "hold": 19.4, "skip": {"item": {"I:elias_hat": 1}}, "label": "Take what she’s holding", "g": "Go up to the Acre. Caitlyn’s at your gate, with something over her arm.", "tell": ["It’s a scarf, and his hat. She’d thought you might not like to."], "fx": {"give": {"I:elias_hat": 1}}},
+  {"do": "use", "at": ["farm_lane", "in"], "h": [18.5, 26], "hold": 19.4, "skip": {"item": {"I:the_notebook": 1}}, "label": "Take the notebook", "g": "Go up to the Acre. Caitlyn’s got Everett’s notebook for you.", "tell": ["It’s wrapped in brown paper. There’s instructions with it. They’re numbered."], "fx": {"give": {"I:the_notebook": 1}}},
+  {"do": "talk", "who": "hollis", "at": ["the_acre", "stile"], "h": [18.5, 26], "hold": 19.4, "g": "Go up to the Acre. Hollis is on the gate.", "before": [{"not": {"done": ["ch3_gift_button", "ch3_gift_knife", "ch3_gift_whistle", "ch4_gift_marble", "ch4_gift_glasses", "ch5_gift_pencil", "ch6_gift_float", "ch6_gift_corer", "ch7_gift_bob", "ch7_gift_bell", "ch8_gift_ribbon"]}}, [["", "There’s a biscuit tin on the gatepost. It’s what was left on your step, and never got home. There’s a thing or two in it you never saw come."], ["", "It goes round the ring, from hand to hand. It comes back empty. They’ve each known theirs."]]], "play": "ch12_the_gap"},
+  {"do": "use", "at": [["the_acre", "post", -4.4, 3.9], ["the_acre", "post", -1.6, 5], ["the_acre", "post", 2.4, 4.6], ["the_acre", "post", 5, 2.2], ["the_acre", "post", 5, -1.1], ["the_acre", "post", 1.8, -4.4]], "n": 6, "h": [18.5, 26], "hold": 19.4, "label": "Light it for them", "sfx": "plant", "g": "Light the lamps that aren’t lit. {n} of 6. Somebody’s standing at each."},
+  {"do": "use", "at": ["the_acre", "post", -1.2, -4.4], "h": [18.5, 26], "hold": 19.6, "label": "Light the last one", "g": "There’s one left. Light it.", "play": "ch12_36_ring", "fx": {"mark": "ring12"}}]},
+
+{"id": "ch12_walk_in", "night": 1, "gate": {"done": "ch12_ring"}, "until": {"not": {"any": [{"flag": "keeper"}, {"flag": "burning"}, {"flag": "train12"}]}}, "wait": {"agnes": "end_agnes_gap"}, "mine": "It’s not as tall as I’d thought. I’d always been sitting down.",
+ "steps": [
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 20, "label": "Walk up to it", "g": "Walk up to it. You’ve got the lantern.", "play": "ch12_before_you"},
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 20, "label": "Read the names", "sfx": "page", "g": "Read the names.", "tell": ["You open the notebook. It’s his best writing. He’s ruled it."], "fx": {"flag": ["read12"]}}]},
+
+{"id": "ch12_big_can", "until": {"not": {"past": ["ch12_names", 0]}}, "wait": {"pip": "end_big_can"}, "mine": "LAMPS ONLY, it says. It’s Everett’s writing.",
+ "steps": [
+  {"do": "use", "opt": 1, "at": ["farm_yard", "barn", 1.6, 0.6], "h": [7, 20], "label": "Pick up the big can", "sfx": "thud", "g": "There’s a big can behind the barn door. It isn’t the one for lamps.", "tell": ["It takes both hands. It’s full. There’s a label on it, in crayon. LAMPS ONLY."], "fx": {"flag": ["bigcan"]}},
+  {"do": "talk", "who": "hollis", "opt": 1, "h": [18.5, 26], "g": "Hollis is on the gate.", "before": [{}, "end_hollis_can"], "play": [["?", [["Here.", [["hollis", "n", "“Thanks.” He puts it down on the far side of the truck. He’s quite careful how he breathes. “Go on up.”"]]], ["I’ll hang on to it.", [["!", "flag", "can12"], ["hollis", "c", "“They’re in there.” He doesn’t stop you. He’s not somebody who stops people. “My granddad’s in there.”"]]]]]]}]},
+
+{"id": "ch12_train", "until": {"not": {"past": ["ch12_names", 0]}}, "wait": {"dunn": "end_down_as_here"}, "mine": "He’d put his headlights on, so I could see where I was going.",
+ "steps": [
+  {"do": "until", "is": {"h": [18.5, 26]}, "idle": 1},
+  {"do": "talk", "who": "dunn", "opt": 1, "h": [18.5, 26], "if": {"not": {"past": ["ch12_walk_in", 0]}}, "skip": {"near": [["marrow_halt", "platform"], 24]}, "g": "Dunn’s car’s across the end of the lane.", "play": "end_dunn_lane"},
+  {"do": "use", "opt": 1, "at": ["marrow_halt", "platform"], "h": [18.5, 26], "need": {"I:rook_ticket": 1}, "label": "Read the timetable", "g": "There’s one line lit, on the timetable.", "tell": ["There’s one line lit. It’s your name. Under it, where it says where to, it says Out."], "play": "end_rook_gate"},
+  {"do": "until", "is": {"flag": "train12"}, "idle": 1}]},
+
+{"id": "end_taken", "until": {"not": {"past": ["ch12_names", 0]}}, "mine": "There’s a page here, and there’s no light to read it by.",
+ "steps": [
+  {"do": "use", "opt": 1, "at": ["the_acre", "post", 8.6, 1.2], "h": [18.5, 26], "if": {"past": ["ch12_ring", 5]}, "label": "Hang up your lantern", "g": "There’s a hook, on the edge of the corn.", "play": "end_no_light"},
+  {"do": "use", "opt": 1, "at": ["the_acre", "post", 9.8, 1.2], "h": [18.5, 26], "label": "Go in without a light", "g": "Go back for your lantern.", "tell": ["It’s dark in there. One row. It’s behind you, burning straight up."], "play": "end_no_light/2"},
+  {"do": "use", "opt": 1, "at": ["the_acre", "post", 10.9, 1.2], "h": [18.5, 26], "label": "Another row", "g": "Go back for your lantern.", "tell": ["Two rows. It’s the size of a coin."], "play": "end_no_light/3"},
+  {"do": "use", "opt": 1, "at": ["the_acre", "post", 12, 1.2], "h": [18.5, 26], "label": "And another", "g": "Go back for your lantern.", "tell": ["Three. It’s a pinhole. You could still go back to it."]},
+  {"do": "use", "opt": 1, "at": ["the_acre", "post", 13, 1.2], "h": [18.5, 26], "label": "Go on", "fade": 1, "g": "Go back for your lantern.", "play": "end_taken_scene", "fx": {"hour": 18.7, "to": ["farmhouse", "step"]}}]},
+
+{"id": "ch12_other_way", "first": 1, "gate": {"any": [{"flag": "keeper"}, {"flag": "burning"}, {"flag": "train12"}]}, "mine": "",
+ "steps": [
+  {"do": "until", "is": {}, "idle": 1, "fx": {"chapter": 13, "card": 1}}]},
+
+{"id": "ch12_names", "night": 1, "gate": {"flag": "read12"}, "mine": "Eleven of them asked what time it was.",
+ "steps": [
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 21, "label": "Hold the lantern up", "g": "Hold the lantern up, to the corn. June and Hollis have the first.", "play": "ch12_37_first"},
+  {"do": "use", "at": ["the_acre", "post", -3.7, 3.9], "h": [18.5, 26], "hold": 21, "label": "Hold the lantern up", "g": "Hold the lantern up. Abel’s next. He can’t get the last note.", "play": "ch12_37_abel"},
+  {"do": "use", "at": ["the_acre", "post", -2.2, 4.7], "h": [18.5, 26], "hold": 21, "label": "Hold the lantern up", "g": "Hold the lantern up. Otto’s got a name as big as his hand.", "play": "ch12_37_otto"},
+  {"do": "use", "at": ["the_acre", "post", 1.2, 4.9], "h": [18.5, 26], "hold": 21, "label": "Fill it", "g": "There’s a lamp leaning. It’s Nell’s. Fill it.", "sfx": "plant"},
+  {"do": "use", "at": ["the_acre", "post", -0.5, 5.0], "h": [18.5, 26], "hold": 22, "label": "Hold the lantern up", "g": "Hold the lantern up. Dunn’s got it on a form.", "play": "ch12_37_dunn"},
+  {"do": "use", "at": ["the_acre", "post", 1.2, 4.9], "h": [18.5, 26], "hold": 22, "label": "Hold the lantern up", "g": "Hold the lantern up. Nell’s measuring something that isn’t there.", "play": "ch12_37_nell"},
+  {"do": "use", "at": ["the_acre", "post", 2.9, 4.4], "h": [18.5, 26], "hold": 22, "label": "Hold the lantern up", "g": "Hold the lantern up. Nan hasn’t said anything yet.", "play": "ch12_37_nan"},
+  {"do": "use", "at": ["the_acre", "post", 5.2, 1.8], "h": [18.5, 26], "hold": 22, "label": "Fill it", "g": "There’s a lamp leaning. It’s Maud’s. Fill it.", "sfx": "plant"},
+  {"do": "use", "at": ["the_acre", "post", 4.2, 3.3], "h": [18.5, 26], "hold": 22, "label": "Hold the lantern up", "g": "Hold the lantern up. Orla’s got a joke ready.", "play": "ch12_37_orla"},
+  {"do": "use", "at": ["the_acre", "post", 5.2, 1.8], "h": [18.5, 26], "hold": 22, "label": "Hold the lantern up", "g": "Hold the lantern up. Maud’s got something on a string.", "play": "ch12_37_maud"},
+  {"do": "use", "at": ["the_acre", "post", 5.5, 0.0], "h": [18.5, 26], "hold": 22, "label": "Hold the lantern up", "g": "Hold the lantern up. Ezra’s brought the cow.", "play": "ch12_37_ezra"},
+  {"do": "use", "at": ["the_acre", "post", 5.1, -1.8], "h": [18.5, 26], "hold": 23, "label": "Hold the lantern up", "g": "Hold the lantern up. It’s Cora’s turn. She’s got chalk on her coat.", "play": "ch12_37_cora"},
+  {"do": "use", "at": ["the_acre", "post", 3.9, -3.3], "h": [18.5, 26], "hold": 23, "label": "Hold the lantern up", "g": "That’s the town’s own. Now the bedsheet. Corwin’s got the first of those.", "play": "ch12_37_strangers"},
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 24, "n": 6, "label": ["“Sally!”", "“Jack!”", "“Not Bill!”", "Three at once", "Ten of them", "That’s the whole sheet"], "g": "Hold the lantern up, and keep it up. {n} of 6. Everybody’s shouting.", "play": "ch12_37_strangers/2"},
+  {"do": "use", "at": [["the_acre", "post", -1.6, 5], ["the_acre", "post", 5, -1.1]], "n": 2, "h": [18.5, 26], "hold": 24, "label": "Fill it", "sfx": "plant", "g": "Two lamps leaning, a long way apart. Fill them both. {n} of 2."},
+  {"do": "use", "at": ["the_acre", "post", -1.1, -4.3], "h": [18.5, 26], "hold": 25, "label": "Hold the lantern up", "g": "The first twelve. It’s the oldest page. Pastor Hale hasn’t got a paper.", "play": "ch12_37_twelve"},
+  {"do": "use", "at": ["the_acre", "post", -4.7, -1.2], "h": [18.5, 26], "hold": 25, "label": "Hold the lantern up", "g": "There’s one name left on the first page. Miss Agnes would like to wait, it says.", "play": "ch12_37_ruth", "fx": {"mark": "names12", "heart": {"agnes": 200}}}]},
+
+{"id": "ch12_elias", "night": 1, "gate": {"done": "ch12_names"}, "mine": "He was at the back. He was making sure there was nobody behind him.",
+ "steps": [
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 25.4, "label": "Say the last one", "g": "There’s one to come home. It’s on a page by itself.", "play": "ch12_37_elias"},
+  {"do": "use", "at": ["the_acre", "post", 9.8, 1.2], "h": [18.5, 26], "hold": 25.4, "need": {"I:elias_hat": 1}, "take": {"I:elias_hat": 1}, "one": 1, "label": "Go in", "fade": 1, "g": "Go in and get him. You’ve got his hat.", "play": "ch12_37_elias/2"}]},
+
+{"id": "ch12_hollow", "night": 1, "gate": {"done": "ch12_elias"}, "mine": "You don’t have to write this one down.",
+ "steps": [
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 25.8, "label": "Walk up to it", "g": "Walk up to it. Hold the lantern so it can see who’s talking.", "play": "ch12_last_voice"},
+  {"do": "use", "at": ["the_acre", "stand"], "h": [18.5, 26], "hold": 25.8, "label": "“Hollow is my name.”", "g": "Ask for it back.", "play": "ch12_38_hollow", "fx": {"mark": "dawn12", "flag": ["home12"], "sleep": ["coyle_store", "step"], "hour": 6.3, "to": ["coyle_store", "step"]}}]},
+
+{"id": "ch12_main_street", "gate": {"done": "ch12_hollow"}, "mine": "It took him an hour. He did every one. He didn’t look anything up.",
+ "steps": [
+  {"do": "use", "at": ["coyle_store", "step"], "label": "Wait for the bolts", "g": "It’s getting light. Go down to the store, and see the door open.", "play": "ch12_37_dawn"},
+  {"do": "use", "at": {"row": ["square", "table", 6]}, "n": 6, "label": "Hand out the coats", "sfx": "plant", "g": "Hand out the coats, in the square. {n} of 6 tables."},
+  {"do": "use", "at": ["square", "stage"], "n": 6, "label": ["Milk, and three", "Black", "Just the one", "Is there tea", "And him", "And yours"], "sfx": "plant", "g": "Pour the coffee. {n} of 6.", "tell": ["Some of them hold it for a long time before they drink any. Nobody minds. There’s more."], "fx": {"heart": {"agnes": 100, "hollis": 100, "silas": 100, "june": 100, "gideon": 100, "nell": 100, "otto": 100, "nan": 100, "dunn": 100, "abel": 100, "della": 100, "orla": 100, "corwin": 100, "maud": 100, "cora": 100, "ezra": 100, "hale": 100, "ida": 100, "mae": 100, "pip": 100}}}]},
+
+{"id": "ch12_tea", "night": 1, "gate": {"done": "ch12_main_street"}, "mine": "He looked at what I’d done to the place. He didn’t say. He looked at it twice.",
+ "steps": [
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "label": "Put the kettle on", "g": "Go home. Put the kettle on.", "play": "ch12_tea", "fx": {"card": 1, "chapter": 14}}]}
+],
+"cast": [
+ {"who": "june", "at": ["the_acre", "post", -5.6, 3.2], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "abel", "at": ["the_acre", "post", -4.4, 4.6], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "otto", "at": ["the_acre", "post", -2.6, 5.6], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "nell", "at": ["the_acre", "post", 1.4, 5.9], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "nan", "at": ["the_acre", "post", 3.4, 5.2], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "orla", "at": ["the_acre", "post", 5, 3.9], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "maud", "at": ["the_acre", "post", 6.1, 2.1], "dir": "W", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "ezra", "at": ["the_acre", "post", 6.5, 0], "dir": "W", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "cora", "at": ["the_acre", "post", 6, -2.1], "dir": "W", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "corwin", "at": ["the_acre", "post", 4.7, -3.9], "dir": "S", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "gideon", "at": ["the_acre", "post", 2.8, -5], "dir": "S", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "silas", "at": ["the_acre", "post", 0.8, -5.5], "dir": "S", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "agnes", "at": ["the_acre", "post", -5.7, -1.4], "dir": "E", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "hale", "at": ["the_acre", "post", -1.4, -5.3], "dir": "S", "hold": "lamp", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "mae", "at": ["farm_lane", "in"], "dir": "S", "hold": "notebook", "if": {"step": ["ch12_ring", 1, 2], "h": [18.5, 26]}},
+ {"who": "mae", "at": ["the_acre", "post", -6, 0.4], "dir": "E", "hold": "lamp", "if": {"past": ["ch12_ring", 3], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "hollis", "at": ["the_acre", "stile"], "dir": "W", "hold": "lamp", "if": {"past": ["ch12_ring", 1], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "dunn", "at": ["farm_lane", "road"], "dir": "N", "if": {"past": ["ch12_ring", 1], "not": {"past": ["ch12_walk_in", 0]}, "h": [18.4, 26]}},
+ {"who": "dunn", "at": ["the_acre", "post", -0.6, 6], "dir": "N", "hold": "lamp", "if": {"past": ["ch12_walk_in", 0], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "della", "at": ["farmhouse", "view"], "dir": "S", "hold": "blanket", "if": {"past": ["ch12_ring", 4], "not": {"done": "ch12_hollow"}, "h": [18.4, 26]}},
+ {"who": "wes", "at": ["coyle_store", "step", 1, 0], "dir": "S", "hold": "rolling pin", "if": {"step": ["ch12_see_in", 0, 2], "h": [16.8, 18.5]}},
+ {"who": "mae", "at": ["coyle_store", "step", -1.2, 0.6], "dir": "E", "hold": "lamp", "if": {"step": ["ch12_see_in", 0, 2], "h": [16.8, 18.5]}},
+ {"who": "pip", "at": ["coyle_store", "door"], "dir": "S", "if": {"step": ["ch12_main_street", 0, 2], "h": [5, 18]}},
+ {"who": "mae", "at": ["coyle_store", "step", 1.4, 0.4], "dir": "S", "hold": "coffee pot", "if": {"step": ["ch12_main_street", 0, 2], "h": [5, 18]}},
+ {"who": "agnes", "at": ["square", "table6", 0, 0.9], "dir": "N", "if": {"step": ["ch12_main_street", 0, 2], "h": [5, 18]}},
+ {"who": "ida", "at": ["square", "stage", 1.2, 0.2], "dir": "S", "hold": "ladle", "if": {"step": ["ch12_main_street", 0, 2], "h": [5, 18]}}
+],
+"looks": [
+ {"at": ["school", "step"], "label": "Look at the board", "if": {"not": {"done": "ch12_hollow"}, "h": [5, 18.4]}, "say": "It’s been washed. There’s nothing on it. It’s drying from the top."},
+ {"at": ["the_acre", "stand"], "label": "Look up at it", "if": {"not": {"past": ["ch12_ring", 3]}, "h": [5, 18.4]}, "say": "It’s facing you. Somebody’s untied it. The rope’s coiled on the crossbar, with a bow in it."},
+ {"at": ["the_acre", "post", -1.3, 0.5], "label": "Take up the lamp", "if": {"step": ["ch12_walk_in", 1]}, "play": [["", "There’s a bracket on the post, rubbed bright. It’s the height of your hand. It’d take the lantern."], ["", "Nobody comes home tonight, if you do. Take up the lamp?"], ["?", [["Not yet.", [["", "You leave the bracket be."]]], ["Take up the lamp.", [["!", "flag", "keeper"], ["", "You hold it up. It goes on with the small clink it always makes."]]]]]]},
+ {"at": ["the_acre", "post", 1.3, 0.5], "label": "Put a light to it", "if": {"step": ["ch12_walk_in", 1], "flag": "can12"}, "play": [["", "You put the can down. It’s dry as paper, all of it, as far as the trees."], ["", "They’re in there. Put a light to it?"], ["?", [["Put it down.", [["", "You put the cap back on."]]], ["Put a light to it.", [["!", "flag", "burning"], ["", "You take the cap off."]]]]]]},
+ {"at": ["marrow_halt", "platform"], "label": "Get on", "if": {"step": ["ch12_train", 3], "h": [18.5, 26]}, "play": [["", "One way. Everybody’s waiting on the hill. Get on?"], ["?", [["Go back.", [["rook", "n", "“Ah.” He puts it in his waistcoat, and gives it back. “Then I don’t think I’ll be wanted much longer. Mind the step.”"]]], ["Get on.", [["!", "flag", "train12"], ["rook", "w", "“This way. You’ve the place to yourself.”"]]]]]]},
+ {"at": ["the_acre", "post", 8.6, 1.2], "label": "Your lantern", "if": {"step": ["end_taken", 1, 4]}, "say": "It’s on the hook, burning straight up. You take it down. It’s warm."}
+],
+"beats": [
+ {"if": {"h": [17, 18.4], "room": "cabin", "not": {"past": ["ch12_ring", 3]}}, "say": ["His lantern’s on the table. You could just light it. You’re good at it. He did it for thirty years, and nobody ever had to know."]},
+ {"if": {"past": ["ch12_names", 3], "not": {"past": ["ch12_names", 6]}, "near": [["the_acre", "post"], 9]}, "say": ["“Eleven letters,” it says, in somebody’s voice. And then you notice it hasn’t got that one any more."]},
+ {"if": {"past": ["ch12_names", 9], "not": {"past": ["ch12_names", 13]}, "near": [["the_acre", "post"], 9]}, "say": ["There’s straw on the ground, by the post. Its coat’s hanging off it. There’s a shoulder where there wasn’t."]},
+ {"if": {"past": ["ch12_names", 14], "not": {"done": "ch12_names"}, "near": [["the_acre", "post"], 9]}, "say": ["Its head’s tipped forward. Its candle’s low. There’s dew on it, like on anything that’s been left out."]}
+],
+"told": {
+ "ch12_the_door": {"#2": "The door shuts. Two bolts, and a third that’s new. There’s light all round the edge of it, like an oven."},
+ "ch12_36_ring": {"1": "The last lamp, and a match. It catches.", "2": "One lamp. The next, and the next. There’s a gray post beside a yellow one, and a face by each. The ring closes. Behind it there’s the porches, and the river, and a string of them on the bridge.", "3": "Everybody’s looking at you, and the lantern, and the gap."},
+ "ch12_before_you": {"#3": "You’ve got the notebook, in its brown paper, under your arm."},
+ "ch12_37_first": {"1": "1. Amos Pruitt. (AY-mus.) He carried the west round. June has this one, and Hollis.", "3": "A long way in, one stalk gets moved aside. Then the next. It’s somebody walking, not fast, with a bit of a roll.", "4": "There’s a pair of boots in the light, and a blue coat, a button short. It’s a man of fifty, with straw in his hair, blinking.", "5": "June’s got a cap in her hands. She can’t make her arm go. Then it goes. He puts it on."},
+ "ch12_37_cora": {"#1": "The corn at the edge moves, quite low down. Della’s there with a blanket before the boy’s in the light."},
+ "ch12_37_strangers": {"1": "Hollis and Gideon hold the sheet up, with a lamp behind it. The letters are as big as your hand. Everybody can read it. That’s what they’re for.", "3": "A long thin man comes out of the corn, with a whip in his belt, and he’s furious."},
+ "ch12_37_twelve": {"2": "It’s a woman in gray, with her boots buttoned. She walks up to him. She slaps him. She looks at him a bit longer, and she straightens his collar.", "3": "It’s a man his exact size. They look at each other. He holds out a hand, and it’s not a handshake. He wants to see the hammer.", "5": "She looks at the post. She looks at the coat. She touches the cuff, where it’s mended."},
+ "ch12_37_ruth": {"1": "Agnes has let go of Moss’s hand. She’s walked out of the ring, into the middle, by herself, with her lamp. It’s got a blue bow on.", "3": "The last row gets moved aside, low down.", "5": "The bow comes off the lamp. Agnes knows how. She hasn’t forgotten."},
+ "ch12_37_elias": {"1": "Caitlyn’s gone white. The candle in it’s a bead.", "3": "The rows are straight, and wide enough for one. Thirty paces. There’s hooks both sides, and nobody under them now. Then there’s a post, and somebody sitting at the foot of it, counting on his fingers.", "4": "He’s thin, and he’s bareheaded, and he’s looking at you as if you were something in a shop window.", "5": "There’s a noise in the row, coming fast. It’s Tuck. He’s never crossed that line in his life. He hits him in the chest.", "6": "You give him his hat. He sets it straight with one finger."},
+ "ch12_last_voice": {"#1": "The corn’s just corn. Everybody’s come in from the ring. They’re standing behind you, all of them, a hundred and eleven more than there were."},
+ "ch12_38_hollow": {"1": "You, and it. You’re the same height. You hold his lantern up between you, so it can see who’s talking.", "2": "The candle goes on burning, for as long as it takes to think about something. It goes out. A thread of smoke comes up through one crooked eye.", "3": "The pumpkin softens. It leans in on itself, on the bad side first, the way they do on a step in November. It’s only a pumpkin. It caves in.", "4": "The straw goes. It comes out of the cuffs, and the collar, and the buttonholes, all at once, up, over everybody’s heads. The coat hangs on a stick.", "5": "The corn lies down. It starts at the post and goes outward, in one long wind, all the way to the trees. Behind it every lamp in the valley flares up.", "6": "It’s dark. There’s stars. There are a great many. There’s a cricket."},
+ "ch12_37_dawn": {"1": "A bolt. Another bolt. The new one. It’s Wes, with a rolling pin. He puts it down.", "2": "At the end of the long table, with the sun behind them, are the ones nobody was waiting for. They’ve stopped. They don’t like to come any further.", "5": "There’s a small girl beside Agnes, with her hair tied. She’s looking at Everett. She gets down off the bench."},
+ "ch12_tea": {"1": "The door opens. He wipes his feet. He looks at the lamps in the windows, and the shelves, and the curtains, and all of it.", "2": "He goes to the stove. He kicks it, on the left. It lights. He’s delighted.", "3": "The kettle’s on. Tuck’s under the table, on both your feet. Down in the lane somebody laughs, and somebody answers."},
+ "end_taken_scene": {"1": "The pinhole goes.", "2": "Something close by moves politely to one side.", "6": "There’s a sheet on the corkboard, dead straight. MISSING. {name} HOLLOW. It isn’t a very good likeness. Somebody took trouble over it.", "7": "And after a while, footsteps, on a road.", "8": "A stalk gets moved aside.", "9": []}
+}
+}

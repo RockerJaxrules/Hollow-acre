@@ -1,0 +1,236 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      20,
+      37
+     ],
+     "rows": [
+      "..oooo.",
+      ".oUUUTo",
+      "oUUTTTo",
+      "oTTTRRo",
+      "oUUUUTo",
+      "oooooo."
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "...oooooo...........",
+    "...oUUUTTTqqno......",
+    "...oUUTTTTUqnnmmo...",
+    "...oUTTTTTTTnmmRo...",
+    "...oUTTTTTTTRQRo....",
+    "...oUTTTTTTRRRQo....",
+    "....oUTTTTRRRQo.....",
+    ".ooooUTTTTRRRQo.....",
+    "oqnmmqqqqqnnnmo.....",
+    "ommnnnnnnnnnmmlo....",
+    ".oomTTURTTTRQQQo....",
+    "..omUURTTTTUQRQo....",
+    "..olURRTTTTUQQRQo...",
+    "..oUUUUTTTTTUQRQo...",
+    ".oUURRTTTTTTUQQRQo..",
+    ".oUTTRTTTTTTTTQQRo..",
+    "oQUUUUUUUTTTTTRRQo..",
+    "oQQQQQQQQQQQQQQQo...",
+    ".ooooooooooooooo...."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      13,
+      37
+     ],
+     "rows": [
+      "..ooo.",
+      ".oUUTo",
+      "oUUTTo",
+      "oUTTTo",
+      "oUUUTo",
+      "ooooo."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo..",
+      ".TRRRQo.",
+      ".RRRRQo.",
+      ".oRRRQQo",
+      "..oTTTRo",
+      "...ooooo"
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    "...oooooo.......oooooo..",
+    "...oUUUqqqooooonnmRRQo..",
+    "...oUUUqqqqqnnnnmmRRQo..",
+    "...oUUUTTRRRRRRQQQRRQo..",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUTTTTTRRRQo.....",
+    ".......oUUTTTTRRQo......",
+    ".......oUqqTTTnnQo......",
+    ".......oqqnmlmnnmo......",
+    "......onnnmmlmmmmlo.....",
+    "......oTTURnQmQQQo......",
+    ".....oUUUTnRTTmQRQo.....",
+    ".....oUURnRTTTUmQRo.....",
+    "....oUUUUTTTTTTUQRQo....",
+    "....oUURRTTTTTTUQQRo....",
+    "...oUTTRTTTTTTTTTQQRo...",
+    "...oQUUUUUUUTTTTTRRQo...",
+    "...oQQQQQQQQQQQQQQQo....",
+    "....ooooooooooooooo....."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      12,
+      37
+     ],
+     "rows": [
+      "...oooo",
+      "..oUUUU",
+      ".oUUUTo",
+      "oUUTTo.",
+      "oUUUTo.",
+      "ooooo.."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".RRRQo",
+      "TRRRQo",
+      "oRRRQo",
+      "oTTTRo",
+      "oooooo"
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    "....oooooo.....oooooo...",
+    "...oUUqqqo.....onnnRQo..",
+    "...oUUqqqno...onnnmRQo..",
+    ".....oUqqnnooonnnmRo....",
+    ".....oUUTRRTTTQQQRRo....",
+    "......oUUTTTTTRRRQo.....",
+    ".......oUUTTTTRRQo......",
+    ".......oUTTTTRRRQo......",
+    ".......oqqqqqnnnmo......",
+    "......onnnnnnnmmmlo.....",
+    ".......oTTURRRTQQQo.....",
+    "......oUUURTTTTUQRQo....",
+    "......oUURRTTTTUQQRo....",
+    ".....oUUUUTTTTTTUQRQo...",
+    ".....oUURRTTTTTTUQQRo...",
+    "....oUTTRTTTTTTTTTQQRo..",
+    "....oQUUUUUUUTTTTTRRQo..",
+    "....oQQQQQQQQQQQQQQQo...",
+    ".....ooooooooooooooo...."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".oooo..",
+      "oUUUTo.",
+      "oUUTTRo",
+      "oTTTRRo",
+      ".oUUUTo",
+      ".oooooo"
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    ".............oooooo.....",
+    "........oqqUTTTRRQo.....",
+    ".....oqqqnnUTTTRRQo.....",
+    ".....oqqnUUTTTTRRQo.....",
+    "......oUUTRTTTTRRQo.....",
+    "......oUUUTTTTRRRQo.....",
+    ".......oUUTTTTTRRQo.....",
+    ".......oUTTTTTTRRQo.....",
+    ".......oqqqqnnnnmmooo...",
+    "......onnnnnnnmmmmmqno..",
+    "......oTTURTTTRQQQnmmo..",
+    "......oUUURTTTTUQRmoo...",
+    ".....oUURRTTTTUQQRlo....",
+    ".....oUUUUTTTTTUQRQo....",
+    "....oUURRTTTTTTUQQRQo...",
+    "....oUTTRTTTTTTTTQQRo...",
+    "....oQUUUUUUUTTTTTRRQo..",
+    ".....oQQQQQQQQQQQQQQQo..",
+    "......ooooooooooooooo..."
+   ]
+  }
+ },
+ "item": "dress",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "dress"
+ ],
+ "palette": {
+  "Q": "#463f5e",
+  "R": "#536c93",
+  "T": "#6593b4",
+  "U": "#89b6c4",
+  "l": "#5e5670",
+  "m": "#9890a6",
+  "n": "#cbc0b4",
+  "o": "#2e1a01",
+  "q": "#ede4d0"
+ },
+ "round": 4,
+ "sheet": "pl_top_dress",
+ "slot": "top",
+ "z": 40
+}

@@ -1,0 +1,113 @@
+-- 1. tiling seams
+PASS tex2_grass (384 px) wraps: step across the seam / inside = 0.88 across, 1.57 down
+PASS tex2_dirt (384 px) wraps: step across the seam / inside = 0.59 across, 1.05 down
+PASS tex2_path (384 px) wraps: step across the seam / inside = 0.00 across, 0.00 down
+PASS tex2_forest (384 px) wraps: step across the seam / inside = 0.58 across, 0.62 down
+PASS tex2_water (384 px) wraps: step across the seam / inside = 0.00 across, 0.00 down
+PASS tilled squares join their neighbours: 72 edges and joins, worst score 1.00 (1 = the furrows run on exactly)
+PASS ground zones and every distinct mark are placed by world position (zone_field, decals): no tile-sized repeat
+-- 2-5. sprites: palette, outline, speckle, solid pixels
+PASS cabin_s0 (the shack): 45 colours (cap 48)
+PASS cabin_s0 (the shack): outline 100% outline/deep step, edge lum 95th pct 19, pure black 0
+PASS cabin_s0 (the shack): lone pixels 10 (0.01% of 77784 px)
+PASS cabin_s0 (the shack): alpha values [0, 255]
+PASS cabin_s0_n (lit windows): 43 colours (cap 48)
+PASS cabin_s0_n (lit windows): outline 100% outline/deep step, edge lum 95th pct 19, pure black 0
+PASS cabin_s0_n (lit windows): lone pixels 6 (0.01% of 77784 px)
+PASS cabin_s0_n (lit windows): alpha values [0, 255]
+PASS oak_russet: 12 colours (cap 40)
+PASS oak_russet: outline 100% outline/deep step, edge lum 95th pct 31, pure black 0
+PASS oak_russet: lone pixels 25 (0.06% of 41135 px)
+PASS oak_russet: alpha values [0, 255]
+PASS oak_green: 12 colours (cap 40)
+PASS oak_green: outline 100% outline/deep step, edge lum 95th pct 35, pure black 0
+PASS oak_green: lone pixels 8 (0.02% of 37249 px)
+PASS oak_green: alpha values [0, 255]
+PASS pine: 11 colours (cap 40)
+PASS pine: outline 100% outline/deep step, edge lum 95th pct 29, pure black 0
+PASS pine: lone pixels 1 (0.01% of 9418 px)
+PASS pine: alpha values [0, 255]
+PASS bush_red: 11 colours (cap 40)
+PASS bush_red: outline 100% outline/deep step, edge lum 95th pct 27, pure black 0
+PASS bush_red: lone pixels 18 (0.30% of 6041 px)
+PASS bush_red: alpha values [0, 255]
+PASS rock_1: 9 colours (cap 40)
+PASS rock_1: outline 100% outline/deep step, edge lum 95th pct 17, pure black 0
+PASS rock_1: lone pixels 5 (0.33% of 1510 px)
+PASS rock_1: alpha values [0, 255]
+PASS ore_copper: 10 colours (cap 40)
+PASS ore_copper: outline 100% outline/deep step, edge lum 95th pct 17, pure black 0
+PASS ore_copper: lone pixels 3 (0.23% of 1307 px)
+PASS ore_copper: alpha values [0, 255]
+PASS fence_h: 8 colours (cap 40)
+PASS fence_h: outline 100% outline/deep step, edge lum 95th pct 10, pure black 0
+PASS fence_h: lone pixels 1 (0.04% of 2635 px)
+PASS fence_h: alpha values [0, 255]
+PASS fence_h broken: 8 colours (cap 40)
+PASS fence_h broken: outline 100% outline/deep step, edge lum 95th pct 10, pure black 0
+PASS fence_h broken: lone pixels 1 (0.04% of 2505 px)
+PASS fence_h broken: alpha values [0, 255]
+PASS turnip_0: 10 colours (cap 40)
+PASS turnip_0: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS turnip_0: lone pixels 6 (3.03% of 198 px)
+PASS turnip_0: alpha values [0, 255]
+PASS turnip_1: 6 colours (cap 40)
+PASS turnip_1: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS turnip_1: lone pixels 5 (1.88% of 266 px)
+PASS turnip_1: alpha values [0, 255]
+PASS turnip_2: 12 colours (cap 40)
+PASS turnip_2: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS turnip_2: lone pixels 5 (0.69% of 722 px)
+PASS turnip_2: alpha values [0, 255]
+PASS turnip_3: 17 colours (cap 40)
+PASS turnip_3: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS turnip_3: lone pixels 14 (0.84% of 1674 px)
+PASS turnip_3: alpha values [0, 255]
+PASS pumpkin_0: 9 colours (cap 40)
+PASS pumpkin_0: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS pumpkin_0: lone pixels 2 (0.85% of 236 px)
+PASS pumpkin_0: alpha values [0, 255]
+PASS pumpkin_1: 6 colours (cap 40)
+PASS pumpkin_1: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS pumpkin_1: lone pixels 1 (0.26% of 379 px)
+PASS pumpkin_1: alpha values [0, 255]
+PASS pumpkin_2: 20 colours (cap 40)
+PASS pumpkin_2: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS pumpkin_2: lone pixels 1 (0.13% of 749 px)
+PASS pumpkin_2: alpha values [0, 255]
+PASS pumpkin_3: 16 colours (cap 40)
+PASS pumpkin_3: outline 100% outline/deep step, edge lum 95th pct 39, pure black 0
+PASS pumpkin_3: lone pixels 1 (0.07% of 1444 px)
+PASS pumpkin_3: alpha values [0, 255]
+PASS toadstools: 9 colours (cap 40)
+PASS toadstools: outline 100% outline/deep step, edge lum 95th pct 23, pure black 0
+PASS toadstools: lone pixels 2 (1.03% of 194 px)
+PASS toadstools: alpha values [0, 255]
+PASS tuft (ground decal): 5 colours, its foot or lower rim dark (100%), no outline ring by design
+PASS flowers (ground decal): 8 colours, its foot or lower rim dark (100%), no outline ring by design
+PASS reeds (ground decal): 8 colours, its foot or lower rim dark (100%), no outline ring by design
+PASS lily (ground decal): 3 colours, its foot or lower rim dark (52%), no outline ring by design
+PASS ramps: 44 ramps of 6, near-duplicate steps: []
+-- 2b. the whole scene: colours
+-- 1b. grass clumps are not a grid (round 2 critic: one stamp in brick rows; under the moon, cobblestones)
+PASS all clumps (1255): nearest-neighbour spread 0.64 (packed under .2, random .55), six-fold order 0.34 (hex .8, random .37), lattice peak 1.5 (bricks 7, random 1.7)
+PASS drift cores (1078): nearest-neighbour spread 0.51 (packed under .2, random .55), six-fold order 0.34 (hex .8, random .37), lattice peak 1.6 (bricks 7, random 1.7)
+-- 7. trees: every one its own, knotholes rare, no rows (owner, Dec 6)
+PASS 91 trees, 811 same-species pairs within a screen: none the same composite (same seed 0; the most alike silhouettes overlap 89% set on their anchors, no pair at 90%; look-alike pairs 0)
+PASS olive: 6 knotholes in 37 trees (at most one in six)
+PASS russet: 1 knotholes in 12 trees (at most one in six)
+PASS pine: 0 knotholes in 43 trees (at most one in six)
+PASS knotholes: nearest two 606 px apart (over 600), 7 different spots on the trunk
+PASS tree placement: six-fold order 0.35, lattice peak 3.6 (random trees in the same bands 4.3), nearest neighbours at the same height (a row) 1% (at most 20%)
+PASS clump shapes used: 4 ({3: 485, 1: 506, 2: 60, 0: 204})
+PASS ground (all layers, edges, 32 tilled squares, unlit): 45 colours
+     ground palette grass: 6 tones
+     ground palette dirt: 6 tones
+     ground palette path: 6 tones
+     ground palette forest: 6 tones
+     ground palette water: 6 tones
+-- 6. contrast against the player
+PASS NEW: ground by the player lum 93 (spread 15.1 over the screen round him), his outline lum 14 (outline 78 under the ground), his body lum 96 (range 14-177)
+PASS TODAY: ground by the player lum 96 (spread 11.5 over the screen round him), his outline lum 16 (outline 80 under the ground), his body lum 86 (range 7-188)
+
+0 FAIL

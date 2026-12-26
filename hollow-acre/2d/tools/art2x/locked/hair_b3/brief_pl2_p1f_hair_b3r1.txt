@@ -1,0 +1,61 @@
+Judge brief, PLAYER SHEET v2, P1f hair: BATCH 3, round 1, the long and tied styles:
+long, long curls, half up, ponytail, pigtails, braids, bun, space buns.
+Batches 1 and 2 are locked. Judge against STANDARD.md 7 and LESSONS (the P1f rows). Not in the game yet: the layers show
+only with ?hd=1.
+
+START HERE: b3_1x.png (all eight, idle S W N E, both bodies, at the game's 1x, shown at 2x), then b3_idle_3x.png and
+b3_axe_3x.png (the idle, and the axe's wind-up and hit, at 1.5x the art). tools_<style>.png: every held key pose of every
+tool (the rod's power, cast and wait, the hoe's wind-up and hit, the can's pour, the pick's wind-up and hit, the club's
+wind-up and hit), S W N E, both bodies. hair_<style>.png: the usual sheet (S W N E rows; idle, walk, run, the axe's
+wind-up and hit, sit; both bodies; the five dyes; the checks). silhouettes.png: every style's 1x silhouette, all 26.
+
+DRAWN WITH BATCH 2's RULES
+Two to five big clumps creased 2 px wide, their own light capped a step under the one crescent shine. Each back is its
+own cut. Each dye's dark step stays in its own hue. Crown features sit off the middle line on the wearer's side, the
+same side in every facing (the top knot's lesson). Lengths under the chin are judged by BELOW_CHIN (no near miss needed
+it). Tool heads over the hair facing N are judged by the nub rule.
+
+ONE RULE SHAPES THE BATCH: THE WEARER'S RIGHT SIDE
+Front on, the can, the rod and the club are all raised on the wearer's right (the screen's left). A curtain, tail or
+braid hanging there lay along them in every draft, so that side is tucked behind the ear and the shoulder (the lob's
+lesson). Even a stub beside the neck lay along the club, so nothing of it shows front on. From behind, the tucked
+length hangs down the back, toward the spine, clear of the hafts and the rod's butt.
+
+THE STYLES
+- Long: a middle part, to the waist. Front on, the left curtain falls in front of the shoulder and flares. From behind
+  the hem flares on the wearer's left and stays narrow on the right, where the club hangs and the rod's butt passes.
+- Long curls: curly's crown, ringlets in big round clumps down to the chest. Front on they fall over the left shoulder;
+  from behind they cascade down the back with an uneven hem.
+- Half up: the top half drawn back off the face to a knot on the back of the crown. Side on the knot stands out; from
+  behind, two long strokes run from the temples to it. The loose half hangs behind the shoulders, to the shoulder
+  blades, showing beside the neck on the wearer's left front on.
+- Ponytail: pulled back smooth to a tie on the back of the head (no crown feature). The tail is full at the nape and
+  tapers; front on it is hidden.
+- Pigtails: the left is tied high at the side of the head, a bump in the outline, and brought over the front of the
+  shoulder. The right hangs down the back. Side on facing W, the left is a short, full bunch tied high at the back.
+- Braids: from under the ears, with chevron stitches, a step lighter on alternate sections, and a tie at each end. The
+  left goes over the front of the shoulder, outside the hands; across the chest, the axe's and hoe's heads held there
+  at their wind-ups touched it wherever it lay. The right goes down the back toward the spine, with the nape hair
+  gathered into it.
+- Bun: a big round side bun on the back of the head on the wearer's left, at temple height. A high bun read as the top
+  knot side on. Front on it peeks beside the head on the screen's right; side on, facing W it is the whole bun and
+  facing E it peeks from behind. Loose wisps at the temples.
+- Space buns: a middle part and two round buns on the crown's sides, low and wide enough that the raised tools pass
+  between them, front on and from behind.
+
+CHECKS (check.txt)
+- Every check passes for all eight styles, both bodies: drift 0 px, fit, in-frame, and tool-meets-hair in 172 tool
+  frames with stacking.
+- Reported, not failed: transitional nubs, a 4-5 row peek of the axe head over the hair facing N (long at axe N1, long
+  curls at axe N3). Neither is a held frame.
+- Silhouettes: all eight are 0.85 or under against every style in every facing.
+- Tight pairs facing S: long-long curls 0.61, lob-long 0.69, half up-ponytail 0.71, top knot-bun 0.46,
+  pigtails-braids 0.68, pigtails-space buns 0.45 (want 0.75 or less).
+- The one silhouette FAIL is batch 1's crop-side part from behind (0.86), the known locked pair.
+
+HONEST LIMITS
+- Front on, the pigtails and braids show one length each: the other is tucked behind the shoulder because of the tools.
+  Pigtails are told from braids by the high tie, the fuller tail and the bump at the side of the head.
+- Facing W the pigtail is a short bunch, and the braid ends over the chest: the club held behind the back at the
+  strike's wind-up passes just under both.
+- From behind, the long hem is asymmetric (narrow on the wearer's right).

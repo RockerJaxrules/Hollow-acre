@@ -1,0 +1,279 @@
+{
+ "tool": "axe",
+ "facing": "N",
+ "round": 5,
+ "frames": [
+  {
+   "origin": [
+    36,
+    11
+   ],
+   "back": [
+    ".......oo..",
+    "......oleo.",
+    "..oo.omlleo",
+    ".ohMommmleo",
+    "ollllmmmmeo",
+    "ommmmmmmmeo",
+    "obssbmmmmeo",
+    ".ohMobbmmeo",
+    ".ohMoobbmeo",
+    ".ohMoobbbeo",
+    ".ohMo.obbeo",
+    ".ohMo..oeo.",
+    ".ohMo...o..",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......"
+   ],
+   "front": null,
+   "tip": [
+    45,
+    17
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    35,
+    6
+   ],
+   "back": [
+    ".......oo..",
+    "......oleo.",
+    "..oo.omlleo",
+    ".ohMommmleo",
+    "ollllmmmmeo",
+    "ommmmmmmmeo",
+    "obssbmmmmeo",
+    ".ohMobbmmeo",
+    ".ohMoobbmeo",
+    ".ohMoobbbeo",
+    ".ohMo.obbeo",
+    ".ohMo..oeo.",
+    ".ohMo...o..",
+    ".ohMo......",
+    ".ohMo......",
+    "..ohMo.....",
+    "..ohMo.....",
+    "..ohMo.....",
+    "...ohMo....",
+    "...ohMo....",
+    "...ohMo....",
+    "...ohMo...."
+   ],
+   "front": null,
+   "tip": [
+    44,
+    12
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    37,
+    0
+   ],
+   "back": [
+    ".......oo..",
+    "......oleo.",
+    "..oo.omlleo",
+    ".ohMommmleo",
+    "ollllmmmmeo",
+    "ommmmmmmmeo",
+    "obssbmmmmeo",
+    ".ohMobbmmeo",
+    ".ohMoobbmeo",
+    ".ohMoobbbeo",
+    ".ohMo.obbeo",
+    ".ohMo..oeo.",
+    ".ohMo...o..",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......",
+    ".ohMo......"
+   ],
+   "front": null,
+   "tip": [
+    46,
+    6
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    32,
+    0
+   ],
+   "back": [
+    "......oo.....",
+    ".....oleo....",
+    ".....olleo...",
+    ".....ommleo..",
+    "..ooommmleo..",
+    ".ohMlmmmmmeo.",
+    ".ollmmmmmmeo.",
+    ".ommmmmmmmmeo",
+    ".obssbobbmmeo",
+    "..oohMoobbbeo",
+    "...ohMo.oobeo",
+    "...oohMo..oo.",
+    "....ohMo.....",
+    "....ohMo.....",
+    ".....ohMo....",
+    ".....ohMo...."
+   ],
+   "front": null,
+   "tip": [
+    42,
+    5
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    25,
+    2
+   ],
+   "back": [
+    "....ooo.......",
+    "...olleo......",
+    "...olmmeo.....",
+    "...ommmmeo....",
+    ".oooommmmeo...",
+    ".ohllmmmmmeo..",
+    "ollllmmmbbeo..",
+    "ommmssbbbbeo..",
+    ".obbshMobbeo..",
+    "..oooohMoeo...",
+    "......ohMoo...",
+    ".......ohMo...",
+    "........ohMo..",
+    ".........ohMo.",
+    "..........ohMo"
+   ],
+   "front": null,
+   "tip": [
+    35,
+    7
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    34,
+    19
+   ],
+   "back": [
+    "...........zzf",
+    "...........uuf",
+    "..............",
+    "..............",
+    ".....oo.......",
+    "....olloooo...",
+    "...olmmllllooo",
+    "...olmmmmmmleo",
+    "....ossmmmmmeo",
+    "....ohMommmeo.",
+    "....ohMommbeo.",
+    "...ohMommbeozz",
+    "...ohMombeozzz",
+    "..ohMozffffff.",
+    "..ohMo.zffffz.",
+    "..ohMo........",
+    ".ohMo.........",
+    ".ohMo.........",
+    "ohMo.......fzz",
+    "ohMo.......fuu",
+    "ohMo.........."
+   ],
+   "front": null,
+   "tip": [
+    44,
+    30
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    34,
+    14
+   ],
+   "back": [
+    "..........zzf.",
+    "..........uuf.",
+    "..............",
+    "..............",
+    ".....fzz......",
+    ".....fuu......",
+    "..............",
+    "..............",
+    "..............",
+    ".....oo.......",
+    "....olloooo...",
+    "...olmmllllooo",
+    "...olmmmmmmleo",
+    "....ossmmmmmeo",
+    "....ohMommmeo.",
+    "....ohMommbeo.",
+    "...ohMommbeozz",
+    "...ohMombeozzz",
+    "..ohMozffffff.",
+    "..ohMo.zffffz.",
+    "..ohMo........",
+    ".ohMo.........",
+    ".ohMo.........",
+    "ohMo..........",
+    "ohMo..........",
+    "ohMo..........",
+    "..............",
+    "...........zzf",
+    "...........uuf"
+   ],
+   "front": null,
+   "tip": [
+    44,
+    30
+   ],
+   "smear": null
+  },
+  {
+   "origin": [
+    36,
+    16
+   ],
+   "back": [
+    "...oo.......",
+    "..olloooo...",
+    ".olmmllllooo",
+    ".olmmmmmmleo",
+    "..ossmmmmmeo",
+    "..ohMommmeo.",
+    "..ohMommbeo.",
+    ".ohMommbeo..",
+    ".ohMombeo...",
+    ".ohMobeo....",
+    ".ohMoeo.....",
+    ".ohMoo......",
+    ".ohMo.......",
+    "ohMo........",
+    "ohMo........"
+   ],
+   "front": null,
+   "tip": [
+    44,
+    23
+   ],
+   "smear": null
+  }
+ ]
+}

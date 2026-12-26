@@ -1,0 +1,382 @@
+{
+ "_about": "Sun Haven material steps, eyedropped by ramps.py calibrate from the reference library: aggregates only (medians and percentiles over many pieces; no single piece's colour, no pixels). Per material: r_* value ratios (shadow, deep: their L* over the base L*; light, highlight: the share of the way from the base to white), c_* chroma over the base chroma, t_* hue turn in degrees (Sun Haven's own; ours replaces it), and the bases' spread (L* percentiles 10/25/50/75/90, median C*, chroma-weighted mean hue).",
+ "classes": {
+  "skin": {
+   "n": 219,
+   "steps": {
+    "r_deep": 0.463,
+    "r_shadow": 0.875,
+    "r_light": 0.25,
+    "r_highlight": 0.585,
+    "c_deep": 0.83,
+    "c_shadow": 1.132,
+    "c_light": 0.928,
+    "c_highlight": 0.886,
+    "t_deep": -18.151,
+    "t_shadow": -9.66,
+    "t_light": 15.09,
+    "t_highlight": 22.24
+   },
+   "base": {
+    "L": [
+     42.8,
+     54.8,
+     69.6,
+     85.5,
+     85.9
+    ],
+    "C_median": 27.322,
+    "h_mean": 56.5
+   },
+   "n_steps_median": 8.0
+  },
+  "hair": {
+   "n": 569,
+   "steps": {
+    "r_deep": 0.473,
+    "r_shadow": 0.788,
+    "r_light": 0.161,
+    "r_highlight": 0.636,
+    "c_deep": 0.689,
+    "c_shadow": 0.827,
+    "c_light": 1.084,
+    "c_highlight": 1.063,
+    "t_deep": -1.965,
+    "t_shadow": -0.183,
+    "t_light": 0.7,
+    "t_highlight": 5.208
+   },
+   "base": {
+    "L": [
+     18.3,
+     25.3,
+     39.3,
+     59.6,
+     78.2
+    ],
+    "C_median": 31.09,
+    "h_mean": 10.4
+   },
+   "n_steps_median": 7.0
+  },
+  "cloth": {
+   "n": 732,
+   "steps": {
+    "r_deep": 0.473,
+    "r_shadow": 0.776,
+    "r_light": 0.162,
+    "r_highlight": 0.637,
+    "c_deep": 0.695,
+    "c_shadow": 0.864,
+    "c_light": 1.073,
+    "c_highlight": 1.094,
+    "t_deep": -5.092,
+    "t_shadow": 0.165,
+    "t_light": 0.963,
+    "t_highlight": 6.206
+   },
+   "base": {
+    "L": [
+     19.8,
+     27.0,
+     39.1,
+     60.9,
+     78.2
+    ],
+    "C_median": 24.614,
+    "h_mean": 27.5
+   },
+   "n_steps_median": 5.0
+  },
+  "wood": {
+   "n": 172,
+   "steps": {
+    "r_deep": 0.513,
+    "r_shadow": 0.761,
+    "r_light": 0.199,
+    "r_highlight": 0.614,
+    "c_deep": 0.591,
+    "c_shadow": 0.837,
+    "c_light": 1.119,
+    "c_highlight": 1.181,
+    "t_deep": -18.487,
+    "t_shadow": -11.008,
+    "t_light": 8.089,
+    "t_highlight": 24.323
+   },
+   "base": {
+    "L": [
+     29.4,
+     34.2,
+     38.0,
+     47.3,
+     56.8
+    ],
+    "C_median": 32.973,
+    "h_mean": 56.5
+   },
+   "n_steps_median": 5.0
+  },
+  "stone": {
+   "n": 23,
+   "steps": {
+    "r_deep": 0.598,
+    "r_shadow": 0.803,
+    "r_light": 0.188,
+    "r_highlight": 0.502,
+    "c_deep": 1.304,
+    "c_shadow": 1.001,
+    "c_light": 0.813,
+    "c_highlight": 0.85,
+    "t_deep": -11.953,
+    "t_shadow": -1.445,
+    "t_light": -19.408,
+    "t_highlight": 37.448
+   },
+   "base": {
+    "L": [
+     21.8,
+     32.3,
+     39.3,
+     64.3,
+     88.1
+    ],
+    "C_median": 10.723,
+    "h_mean": 138.2
+   },
+   "n_steps_median": 4.0
+  },
+  "metal_iron": {
+   "n": 13,
+   "steps": {
+    "r_deep": 0.423,
+    "r_shadow": 0.79,
+    "r_light": 0.187,
+    "r_highlight": 0.5,
+    "c_deep": 1.555,
+    "c_shadow": 1.739,
+    "c_light": 1.206,
+    "c_highlight": 0.535,
+    "t_deep": null,
+    "t_shadow": 21.644,
+    "t_light": 39.862,
+    "t_highlight": -60.319
+   },
+   "base": {
+    "L": [
+     21.5,
+     35.6,
+     43.6,
+     53.0,
+     56.5
+    ],
+    "C_median": 7.374,
+    "h_mean": 260.0
+   },
+   "n_steps_median": 4.0
+  },
+  "metal_copper": {
+   "n": 12,
+   "steps": {
+    "r_deep": 0.383,
+    "r_shadow": 0.835,
+    "r_light": 0.171,
+    "r_highlight": 0.728,
+    "c_deep": 0.303,
+    "c_shadow": 0.779,
+    "c_light": 1.01,
+    "c_highlight": 1.189,
+    "t_deep": 25.14,
+    "t_shadow": -1.125,
+    "t_light": 9.073,
+    "t_highlight": 15.606
+   },
+   "base": {
+    "L": [
+     29.1,
+     29.1,
+     40.5,
+     43.5,
+     50.9
+    ],
+    "C_median": 34.481,
+    "h_mean": 49.6
+   },
+   "n_steps_median": 6.0
+  },
+  "metal_gold": {
+   "n": 32,
+   "steps": {
+    "r_deep": 0.349,
+    "r_shadow": 0.806,
+    "r_light": 0.668,
+    "r_highlight": 0.776,
+    "c_deep": 0.483,
+    "c_shadow": 0.83,
+    "c_light": 0.866,
+    "c_highlight": 1.044,
+    "t_deep": -34.677,
+    "t_shadow": -14.32,
+    "t_light": 9.155,
+    "t_highlight": 17.162
+   },
+   "base": {
+    "L": [
+     57.6,
+     68.8,
+     71.4,
+     76.6,
+     94.5
+    ],
+    "C_median": 67.461,
+    "h_mean": 83.8
+   },
+   "n_steps_median": 5.0
+  },
+  "metal_rust": {
+   "n": 1,
+   "steps": {
+    "r_deep": null,
+    "r_shadow": null,
+    "r_light": 0.074,
+    "r_highlight": 0.486,
+    "c_deep": null,
+    "c_shadow": null,
+    "c_light": 0.716,
+    "c_highlight": 0.779,
+    "t_deep": null,
+    "t_shadow": null,
+    "t_light": 7.558,
+    "t_highlight": 49.091
+   },
+   "base": {
+    "L": [
+     19.4,
+     19.4,
+     19.4,
+     19.4,
+     19.4
+    ],
+    "C_median": 19.923,
+    "h_mean": 35.3
+   },
+   "n_steps_median": 9.0
+  },
+  "leaves": {
+   "n": 266,
+   "steps": {
+    "r_deep": 0.46,
+    "r_shadow": 0.727,
+    "r_light": 0.27,
+    "r_highlight": 0.562,
+    "c_deep": 0.469,
+    "c_shadow": 0.678,
+    "c_light": 1.445,
+    "c_highlight": 2.062,
+    "t_deep": 6.306,
+    "t_shadow": 5.451,
+    "t_light": -8.455,
+    "t_highlight": -18.538
+   },
+   "base": {
+    "L": [
+     24.0,
+     29.0,
+     41.7,
+     54.4,
+     64.7
+    ],
+    "C_median": 32.71,
+    "h_mean": 132.9
+   },
+   "n_steps_median": 3.0
+  },
+  "soil": {
+   "n": 174,
+   "steps": {
+    "r_deep": 0.508,
+    "r_shadow": 0.761,
+    "r_light": 0.199,
+    "r_highlight": 0.609,
+    "c_deep": 0.591,
+    "c_shadow": 0.85,
+    "c_light": 1.117,
+    "c_highlight": 1.193,
+    "t_deep": -18.145,
+    "t_shadow": -11.276,
+    "t_light": 8.089,
+    "t_highlight": 24.248
+   },
+   "base": {
+    "L": [
+     29.4,
+     34.2,
+     38.0,
+     47.3,
+     56.4
+    ],
+    "C_median": 32.824,
+    "h_mean": 56.6
+   },
+   "n_steps_median": 5.0
+  },
+  "water": {
+   "n": 37,
+   "steps": {
+    "r_deep": 0.646,
+    "r_shadow": 0.771,
+    "r_light": 0.389,
+    "r_highlight": 0.789,
+    "c_deep": 0.986,
+    "c_shadow": 1.031,
+    "c_light": 0.891,
+    "c_highlight": 0.654,
+    "t_deep": 32.63,
+    "t_shadow": 15.303,
+    "t_light": -7.185,
+    "t_highlight": -21.484
+   },
+   "base": {
+    "L": [
+     38.3,
+     52.5,
+     63.5,
+     72.3,
+     79.2
+    ],
+    "C_median": 29.332,
+    "h_mean": 251.2
+   },
+   "n_steps_median": 3.0
+  },
+  "glass": {
+   "n": 29,
+   "steps": {
+    "r_deep": 0.221,
+    "r_shadow": 0.78,
+    "r_light": 0.782,
+    "r_highlight": 0.685,
+    "c_deep": 3.068,
+    "c_shadow": 1.104,
+    "c_light": 0.0,
+    "c_highlight": null,
+    "t_deep": -25.42,
+    "t_shadow": 4.115,
+    "t_light": -4.115,
+    "t_highlight": null
+   },
+   "base": {
+    "L": [
+     81.0,
+     85.9,
+     85.9,
+     89.1,
+     93.3
+    ],
+    "C_median": 1.751,
+    "h_mean": 91.3
+   },
+   "n_steps_median": 5.0
+  }
+ }
+}

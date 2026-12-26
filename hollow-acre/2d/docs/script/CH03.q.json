@@ -1,0 +1,37 @@
+{
+"t": "The Lamp in the Window",
+"card": ["Three", "The Lamp in the Window", "ch3_16_hat"],
+"when": {"lit": {"is": "litporch"}},
+"hours": {"hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]], "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18.5, "store"]], "pip": [[15, 18, "store"]], "agnes": [[9, 16, "home"]]},
+"quests": [
+{"id": "ch3_every_night", "first": 1, "mine": "Six people, and a field. What did he do up there every night?", "steps": [{"do": "until", "is": {"any": [{"flag": "lastline"}, {"begun": ["ch3_keeping"]}]}, "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "g": "The order book’s open on the table. You left it shut."}]},
+{"id": "ch3_keeping", "mine": "The lamp. The share. The stones, if my legs are good. She didn’t say what for.", "steps": [{"do": "talk", "who": "agnes", "at": ["agnes_house", "porch"], "h": [10, 18], "g": "Ask Agnes what Grandpa did every night.", "play": "ch3_14_keeping", "fx": {"call": "lantern3", "flag": ["taught3"], "give": {"I:lamp_oil": 1}, "say": "Your lantern’s full, and there’s a can of oil besides."}}], "knock": {"day": 10, "h": [8, 12], "who": "june", "at": ["farm_lane", "gate"], "play": "ch3_june_card"}},
+{"id": "ch3_first_keeping", "night": 1, "gate": {"done": "ch3_keeping"}, "mine": "The stone was warm. There’s a candle in its head, and somebody’s been burning it.", "later": {"agnes": "ch3_agnes_after"}, "steps": [{"do": "until", "is": {"any": [{"is": "lamplit"}, {"is": "kept1"}]}, "at": {"is": "lamp3"}, "h": [15.5, 26], "g": "Fill the window lamp and light it."}, {"do": "until", "is": {"any": [{"is": "haspick"}, {"is": "laid"}, {"is": "kept1"}]}, "at": {"is": "pick3"}, "g": "Pick something for the stone. Anything you grew or gathered: a turnip, an egg."}, {"do": "until", "is": {"any": [{"is": "laid"}, {"is": "kept1"}]}, "at": {"is": "stone3"}, "g": "Leave the first of today’s crop on the flat stone."}, {"do": "until", "is": {"is": "kept1"}, "at": {"is": "bed3"}, "g": "Go to bed. If you like, walk the eight stones first."}]},
+{"id": "ch3_gift_button", "gate": {"is": "gift"}, "mine": "It wasn’t dropped. It was put.", "steps": [{"do": "until", "is": {"is": "giftgot"}, "at": {"is": "gift3"}, "h": [6, 20.2], "g": "There’s a button on your step. Somebody lost it."}, {"do": "until", "is": {"is": "gifthome"}, "at": ["post", "step"], "h": [9, 17], "g": "Try the button at the post office. The horn’s the same."}]},
+{"id": "ch3_relight", "night": 1, "gate": {"done": "ch3_first_keeping"}, "mine": "They all went out the night he did. Nobody wanted to be the first to light one.", "steps": [{"do": "go", "at": ["coyle_store", "view"], "r": 6, "h": [17, 20.5], "g": "Walk down Main Street after five.", "play": "ch3_dark_porches"}, {"do": "until", "is": {"is": "flame"}, "at": {"is": "porch3"}, "h": [15.5, 21.5], "g": "Carry a flame from your window to a porch in town."}, {"do": "until", "is": {"is": "porches"}, "at": {"is": "porch3"}, "h": [15.5, 21.8], "g": "Three porches lit. {n} of 3."}]},
+{"id": "ch3_the_face", "gate": {"is": "faced"}, "mine": "It was at the glass till the sun came up. I didn’t look away. I don’t think it did either.", "steps": [{"do": "until", "is": {"is": "faced"}, "g": "Don’t look away."}]},
+{"id": "ch3_notebook", "gate": {"done": "ch3_the_face"}, "mine": "He’s twelve. He’d already drawn it.", "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "skip": {"is": "pages"}, "g": "Tell Everett about the window.", "play": "ch3_pages", "then": "pages3"}, {"do": "until", "is": {"is": "pagesread"}, "g": "Read the three pages. They’re in the Keeper’s book: touch the small lamp."}]},
+{"id": "ch3_hat", "t": "Every night", "night": 1, "gate": {"done": "ch3_first_keeping"}, "mine": "E.H., in ink, inside the band. It was still warm.", "steps": [{"do": "until", "is": {"is": "gate3"}, "if": {"is": "chores"}, "at": {"is": "chore3"}, "g": "The lamp by dusk. The first thing you pick, on the flat stone. {n} of 3 nights."}, {"do": "go", "at": {"is": "bed3"}, "r": 4, "wake": true, "g": "There’s something on the table.", "play": "ch3_16_hat", "fx": {"call": "hat3", "card": 1}}]},
+{"id": "ch3_lamp_bench", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Help Agnes move something heavy."}]},
+{"id": "ch3_groceries", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Somebody’s at the door."}]},
+{"id": "ch3_photo", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Caitlyn’s dusting round something."}]},
+{"id": "ch3_corn_edge", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Tuck wants you to come and see something."}]},
+{"id": "ch3_coat_hook", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Hang the coat on the empty hook by the door."}]},
+{"id": "ch3_iris", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Five wool for Iris, over the post office."}]},
+{"id": "ch3_nell_kitchen", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Forty planks and thirty stone to Nell’s yard."}]},
+{"id": "ch3_maud", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Ask Maud for stone, at the quarry."}]},
+{"id": "ch3_car_2", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Drive west. Stop at the first white line."}]},
+{"id": "ch3_sprinkler", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Make a sprinkler at the farm bench and set it in the field."}]},
+{"id": "ch3_gift_knife", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "There’s a pocket knife on the step. N.L."}]},
+{"id": "ch3_gift_whistle", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "There’s a tin whistle on the step. It’s full of flour."}]},
+{"id": "ch3_strange", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "Tell Everett about something odd."}]},
+{"id": "ch3_weigh_in", "gate": {"flag": "soon"}, "steps": [{"do": "until", "is": {"flag": "soon"}, "g": "The Weigh-in. Bring your heaviest pumpkin to the scale by half past two."}]}
+],
+"cast": [
+{"who": "agnes", "at": ["agnes_house", "porch"], "dir": "S", "if": {"step": ["ch3_keeping", 0], "h": [9.8, 18]}},
+{"who": "mae", "at": ["coyle_store", "step", 1.4, 0.5], "dir": "S", "if": {"step": ["ch3_relight", 0], "h": [16.8, 20.6]}}
+],
+"looks": [
+{"at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Read the last line", "if": {"step": ["ch3_every_night", 0]}, "play": [["!", "flag", "lastline"], ["", "The field: its share. Every night."], ["", "You turn back a page. It’s there too. You turn back another. Every page has it."]]}
+]
+}

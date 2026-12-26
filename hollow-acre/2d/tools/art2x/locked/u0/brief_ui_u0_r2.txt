@@ -1,0 +1,91 @@
+U0 round 2: the UI style sample, with the critic's fixes. Round 1 scored 6 and NEW clearly beat TODAY. A lean folder (36
+files, 4.5 MB): every screen at desktop 1280x720 and phone 390x844 css px. Phone screens with a scrolling list also
+come as <page>_full.png, the list let out to its full length.
+- old_vs_new_*.png: r1 beside r2 for the bench, the map, the phone HUD and phone settings.
+- today_vs_new_*.png: the HUD and the bag against TODAY, captured from the built game.
+- palette.txt: which PNGs kept full colour (see 8 below).
+Code is in ui/: u0_kit.py, u0_pages.py, u0_shots.js, u0_check.py and u0_pack.py. check.txt: 0 FAIL, 11 PASS.
+
+BLOCKING
+1. THE BENCH. Every card's state now comes from its have/need, never set by hand.
+   - The Chest needs 20 boards and you have 12, so it shows the OPEN dot.
+   - Its make buttons are greyed. The main one says "Need 8 boards"; By hand is greyed too.
+   - Turnips, Pumpkins and Rod (enough of everything) show the green dot. Sickle and Big can (no iron) show the open
+     dot. Club, Corn and Machete are locked, with where each comes from.
+   - New check: every card's dot and every make button against its have/need (18 cards).
+2. EVERYTHING REACHABLE ON THE PHONE.
+   - The check now asks of every surveyed item, desktop AND phone: is it on the screen, or in a scrolling list whose
+     "more below" cue is on screen? 149 items on 18 screens.
+   - The map's legend must all be marked on the map.
+   - settings_p: the rows are one scrolling list down to Save reminder, then Reset group, Reset all and Done, with the
+     cue showing. settings_p_day_full.png shows all of it.
+   - journal_p: one scrolling page holds the open promise's steps, your note, the Reward, Show on the map and Pin to
+     the HUD (stacked), then the rest of the book.
+   - map_p: the legend sits under the map.
+   - The bench and shop lists on the phone scroll the same way.
+
+WORTH FIXING
+1. The ACTIVE tab or option is now the LIT button: light wood, dark text. It stands out in greyscale. This applies to
+   every tab, segment, filter and bookmark.
+2. Frames and buttons:
+   - Every frame has a 2 px lit top edge and a 2 px dark bottom. Its left side is lit and its right a step darker.
+   - The boards read at 1x: each has its own lit edge and dark seam, with dashed grain.
+   - The iron brackets are warm, with lit edges and a nail.
+   - Buttons have a 2 px lit top and a 3 px dark bottom, so they stand up.
+   - Wear differs per panel: scuffs of raw wood, cracks, knots, rusted nails and a scorch, placed by each panel's own
+     seed (9 per panel, 2 per HUD chip). It is still quiet at 1x; see my cold read.
+3. The journal's stains differ on every page (their own seed: a cup ring, foxing spots, a water bloom) and are placed
+   only where there is no text.
+4. The map:
+   - It is drawn WITHOUT its baked labels (Everett's map re-rendered).
+   - The places and buildings are real text at 20 px on plates, placed so none overlap or is cut by the frame.
+   - The legend's marks are ON the map: you (your face, at 48 px on the desktop and 24 on the phone), your goal at
+     Coyle's, the shops, two lit porches and a pin. Markers are nudged clear of each other and of the labels.
+5. The toolbar agrees everywhere:
+   - desktop: 12 slots in the hotbar, and 12 in the bag's top row ("keys 1 to 0, - and =");
+   - phone: 6 in the hotbar, and 6 in the bag's top row.
+   - Checked, per size.
+6. Icons have ONE style: a darkest outline and a lit rim inside it on the top and left, so a dark icon still reads on
+   a dark panel.
+   - The metal is warm iron, not grey: gear, trash, search, sound, full screen, display and the nail.
+   - The unlit lamp is dull brass with a cold wick, and the nail is a step brighter.
+   - Small labels use their own 16 px set at 1x: eye, drop, bolt, heart, coin, tick, search, hourglass, arrow.
+7. The shop: Buy is greyed and reads "Short" when the price is over your coins (the Big can, 150 against 126).
+   Checked against the coins for all 18 Buy buttons.
+8. The night shots: the pack checks each palette PNG against the full-colour render. Where a saturated pixel would move
+   more than a step, the PNG is saved in full colour instead. That applies to both night HUDs, so the purple turnips no
+   longer go grey-green (palette.txt).
+9. The phone HUD is slimmed to two rows: 118 px, 14% of the screen (r1: about 30%).
+   - Row 1: your face with the fear bar under it (an eye label), Day 4 and the time, coins, and the Keeper folded into
+     one chip (the lamp, the bounds 3/8, a "+" to open the rest on a tap).
+   - Row 2: the order book's goal, and energy and health, each meter with its tiny icon.
+   - The desktop meters are labelled too: an eye on fear, a drop on oil, a bolt, a heart.
+10. Notes:
+   - The chest's line now counts what it holds ("7 of 24 slots · 5 kinds"), checked against its contents.
+   - Tabs FILTER: the bench and the shop open on "All" with that tab lit. Every list carries its filter, and the check
+     tests that a filtered list shows only its kind and that the lit tab is its filter.
+
+CHECKS (check.txt, measured from the DOM in css px)
+- Touch targets: 407 on screen, all 44x44+ on the phone and 32+ on the desktop; none overlap.
+- Text: all at 20/30/40 px; every text on a plate; contrast 4.5:1 or more (the lowest is 4.97).
+- No text runs out of its button or card; nothing is hidden outside a scrolling list.
+- Every character is a Hollow Pixel glyph.
+- NEW: every image at its own size (or exactly half on the phone, 1:1 device px).
+- NEW: states follow their data (the 18 recipe cards' dots, the make buttons, the 18 Buy buttons, the hotbar against
+  the bag's top row on each size, the chest's kinds, filtered lists against their lit tab).
+- NEW: everything reachable on every screen and size.
+
+MY COLD READ (every screen at 1x)
+- Bench: the Chest's card reads as "not yet" (open dot, grey "Need 8 boards"). The green-dot cards are the ones you
+  can make.
+- Map: the labels read at a glance; you are your face over the farmhouse; the goal, shops, porches and pin are where
+  the legend says.
+- Tabs: the lit tab is the first thing your eye lands on in every row.
+- Phone HUD: two slim rows; the world below is clear.
+- Phone settings, journal and bench: each list ends in a visible "more below"; the _full captures show everything is
+  there.
+- Night HUD: the turnips are purple again.
+- Frames: the lit top edges and the seams make the panels read as boards at 1x, and the tabs stand up.
+- Weakest:
+  - The per-panel wear is still subtle at 1x (small scuffs and cracks). It could be bolder without hurting the text.
+  - On the phone map the legend takes room from the map.

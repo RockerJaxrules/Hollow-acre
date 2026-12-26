@@ -1,0 +1,95 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    18,
+    45
+   ],
+   "rows": [
+    "..ooooooooooo...",
+    ".oNNNNNNNMMMHo..",
+    ".oGGGGGGGGGGGo..",
+    ".oNMMMMMMHHHGo..",
+    ".oNMoMMMMHHHGo..",
+    "..oMoMMMMHHGo...",
+    "..oMoMMMMHHGo...",
+    ".oNNoNNNNNMHo...",
+    ".oooooooooooo..."
+   ]
+  },
+  "N": {
+   "origin": [
+    17,
+    45
+   ],
+   "rows": [
+    "..ooooooooooo..",
+    ".oNNNNNMMMMMHo.",
+    ".oGGGGGGGGGGGo.",
+    ".oNMMMMoMMHHGo.",
+    ".oNMMMHoMHHHGo.",
+    ".oNMMHGoMMHHGo.",
+    ".oNMMHGoMMHHGo.",
+    ".oNNNMMoNNNMHo.",
+    ".ooooooooooooo."
+   ]
+  },
+  "S": {
+   "origin": [
+    17,
+    45
+   ],
+   "rows": [
+    "..ooooooooooo..",
+    ".oNNNNNMMMMMHo.",
+    ".oGGGGGGGGGGGo.",
+    ".oNMMMMoMMHHGo.",
+    ".oNMMMHoMMHHGo.",
+    ".oNMMHGoMMHHGo.",
+    ".oNMMHGoMMHHGo.",
+    ".oNNNMMoNNNMHo.",
+    ".ooooooooooooo."
+   ]
+  },
+  "W": {
+   "origin": [
+    16,
+    45
+   ],
+   "rows": [
+    "..ooooooooooo....",
+    ".oNNNNNNNMMMHo...",
+    ".oGGGGGGGGGGGo...",
+    ".oNNMMMMMMHHGo...",
+    ".oNNMMMMMHoHGo...",
+    ".oNMMMMMHHoHo....",
+    ".oNMMMMMHHoHo....",
+    ".oNNNNNMMHoNMo...",
+    ".ooooooooooooo..."
+   ]
+  }
+ },
+ "item": "shorts",
+ "keys": {
+  "G": 1,
+  "H": 2,
+  "M": 3,
+  "N": 4
+ },
+ "look": [
+  "shorts",
+  "blouse",
+  "boots"
+ ],
+ "palette": {
+  "G": "#1f2236",
+  "H": "#2c3756",
+  "M": "#3b4a6c",
+  "N": "#5d7195",
+  "o": "#2e1a01"
+ },
+ "round": 2,
+ "sheet": "pl_bottom_shorts",
+ "slot": "bottom",
+ "z": 30
+}

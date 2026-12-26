@@ -1,0 +1,12 @@
+{
+ "piece": "yard_block_r4",
+ "round": 4,
+ "scores": "the chopping block: 7 / 7",
+ "drawn_by": "yard4_f.py",
+ "files": {
+  "block": [
+   56,
+   50
+  ]
+ }
+}

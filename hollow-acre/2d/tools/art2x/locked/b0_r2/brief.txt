@@ -1,0 +1,76 @@
+B0, round 2. The critic's r1 list, fixed in its order. Each r1 image is shown beside its r2 version in
+old_vs_new_<building>_day.png and old_vs_new_<building>_night.png. The other sheets are as in r1: B0_day and B0_night,
+each building day, night, lifted night and TODAY vs NEW, and details_3x. check.txt: 0 FAIL, 47 PASS (the checks are
+tightened; see the end).
+
+BLOCKING
+1. The hut, redrawn in the same 3/4 view as the others.
+   - The deck is seen from above: planks running across it, each its own tone, each lit on its top lip, one plank gone.
+     It is 46 px deep, so the hut stands on its back half and the front half stays open. Its front beam shows the plank
+     ends.
+   - The hut stands on its own crooked poles, 4-5 px thick, each with a bend. The middle pole leans, and one brace has
+     snapped. There is slime at the waterline, the wet wood is dark below it, and there are ripples at each foot. A back
+     row of poles stands further back in the deck's shadow, for depth.
+   - The roof is a steep front gable, like today's hut's. Its left plane is lit and its right plane is two steps darker,
+     with the laps running along the rakes and a tin patch.
+   - The bank is a low lit lip at ground level: a strip along the top and a rounded spit on the left. It no longer climbs
+     the frame as a ridge.
+   - The punt is tied at the foot of the ladder, and reeds grow in clumps along the bank.
+2. Crows and headstones, each its own.
+   - Four crows sit on the church's right rake, spaced unevenly and all turned the same way, as the story has them. Each
+     has its own size, tail and beak, in four poses: hunched, looking up, preening, wings half open.
+   - Four headstones, set unevenly: a round-topped stone, a cross, a square slab that leans with a chipped corner, and a
+     low marker. Each has its own size, stone, lichen and moss.
+3. No checkerboard dither anywhere. Lace is now a few solid shapes: a pale panel, a scalloped hem, and two or three small
+   blocks of its pattern a step darker. A new check counts any 3x3 checkerboard inside a material: none, on all six.
+
+WORTH FIXING
+1. Roofs, all five.
+   - The visible planes are at least a full value step apart.
+   - Each roof's lit upper-left block is bigger and a full step lighter, with a brightest corner. The check now asks for at
+     least 8 levels of brightness over the rest of the roof (the measured values are in check.txt): store 71 against 51,
+     farmhouse 64 against 54.
+   - Weathered shingles are only along the eaves, hips and ridge, and the middles of the planes stay quiet.
+2. One light at night.
+   - The store's right display is dark (the lamps are all in the left window). Its door glass and porch light are dim.
+   - Agnes's door glass and porch bulb are dim, and her right window is a low glow.
+   - Only the focal light blooms. The check now counts every source (windows, door glass, porch lamps) and asks the focal
+     to be at least 1.5x every other.
+   - Window halos stay on the walls and the ground: they are masked off roofs and eaves.
+3. Church.
+   - The slate courses run along the eave line seen here (the front rake), with joints only near the edges. They no longer
+     stripe like a railing.
+   - The stained glass is a few big panes per window: a coloured border, three or four tall panes, a roundel in the arch,
+     and the leading between them. Each window has its own arrangement.
+   - The spire leans 20 px over its height, with its cross askew.
+4. Store.
+   - The brick walls' middles are quiet: the brick-to-brick variation gathers at the edges and in a few patches.
+   - The peeled paint is now runs of grey boards: the paint has come off along the board seams, the ends are ragged and
+     roughly in line, the boards' own lips run through, and the paint's edge is lit. It no longer reads as cinder block.
+   - The sign reads COYLE'S GENERAL STORE, set word by word, with the apostrophe drawn as its own mark.
+5. Props. Each prop drawn on a building has its own dark outline: crates, pumpkins, apples, the bench, the chalkboard, the
+   chair, the lamp, the basket and broom, the swing, the cat, the eel traps, the turves, the lantern and the charm.
+   - The eel traps are dark wicker cones with their weave.
+   - The peat is dark turves, each its own size, laid criss-cross in a loose heap.
+   - The porch chair is a rocking chair: a lit seat, a curved top rail on turned posts, thin spindles, arms, curved
+     rockers, and the blanket over one arm.
+   - The day lamp is a hurricane lamp (a foot, the font, the collar, a glass chimney with a bulb and a neck). At night the
+     lamp is a dark shape against its own light.
+   - The shed's rust is a band along the eave and, under some nails, a rust bead and a thin 1 px stain down the trough.
+6. Agnes.
+   - A ginger cat sits in profile on the gable window's sill, ears up and tail round its paws.
+   - Her swing hangs clear of the rail on four chains: a slatted seat and back with arms, a little askew, the deck
+     showing under it.
+7. Smoke is solid round puffs: each a disc in three greys, lit on its upper left, growing, drifting and thinning as it
+   rises. There is no blur.
+8. Farmhouse night. The lamp's halo stays on the wall, under the eave. The light through the left curtain is a soft low
+   glow with no star.
+
+MY COLD READ (before sending)
+- Hut: it now reads as a hut on stilts at a glance, in the same view as the town, the deck the brightest wood on the
+  plate. Beside today's warm log hut, ours is greyer and colder. That suits the Fen, but it is less inviting.
+- Farmhouse: still the strongest. The chair reads as his rocking chair, and the lamp reads as a lamp by day.
+- Store: the sign reads, the walls are calmer, and the peel reads as wood. It is still the busiest facade.
+- Church: the courses, the windows and the lean read. The crows are small against the dark slate.
+- Agnes: the cat and the swing read at 1x. The lace is now cloth, not noise.
+- Night: one light per building, each the obvious focal.

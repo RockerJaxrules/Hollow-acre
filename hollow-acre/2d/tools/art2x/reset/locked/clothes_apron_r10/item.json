@@ -1,0 +1,130 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    16,
+    38
+   ],
+   "rows": [
+    "...........ut.....",
+    "............ut....",
+    "............uuto..",
+    ".............tto..",
+    ".............tto..",
+    ".............tto..",
+    "............utto..",
+    "..........stttso..",
+    "..........utttso..",
+    "...........uttso..",
+    ".....us....utttso.",
+    ".....us..uutsttso.",
+    ".....us..uttsttso.",
+    ".....us..utssttso.",
+    ".....uo.utsstttso.",
+    ".....u..utsttttso.",
+    ".....o..outttsso..",
+    ".........oooooo..."
+   ]
+  },
+  "N": {
+   "origin": [
+    17,
+    38
+   ],
+   "rows": [
+    "....sssssss....",
+    "...............",
+    "...............",
+    "...............",
+    "...............",
+    "...oo.....oo...",
+    "...oto...oso...",
+    "..ootsotossoo..",
+    "...osoosooro...",
+    "...oo.tssroo...",
+    ".....ts.sr.....",
+    "....ts...sr....",
+    "....us...ts....",
+    "...ut....oo....",
+    "...ut..........",
+    "...oo.........."
+   ]
+  },
+  "S": {
+   "origin": [
+    17,
+    38
+   ],
+   "rows": [
+    "...u.....s.....",
+    "...ut....ts....",
+    "...utuuuuuts...",
+    "..osutttttssso.",
+    "..osutttttssso.",
+    "..osttttttssso.",
+    ".oosttttttssso.",
+    "ouuuuuttttttsso",
+    "ottttssssssssro",
+    ".outtttttttsso.",
+    ".ouustttttttso.",
+    ".outssttttttso.",
+    ".otusssttttsso.",
+    ".ottussstttsso.",
+    ".ouuuuuuuuutto.",
+    ".otttttttttsso.",
+    ".ossssssssssso.",
+    "..ooooooooooo.."
+   ]
+  },
+  "W": {
+   "origin": [
+    16,
+    38
+   ],
+   "rows": [
+    ".....ts...........",
+    "....ts............",
+    "..otss............",
+    "..ott.............",
+    "..ott.............",
+    "..ott.............",
+    "..otts............",
+    "..outttu..........",
+    "..outtts..........",
+    ".ooutts...........",
+    "outtts....uu......",
+    "outtutss..uu......",
+    "outtutts..uu......",
+    "outtuuts..uu......",
+    "outttuuts.ou......",
+    "outtttuts..u......",
+    ".ouutttso..o......",
+    "..oooooo.........."
+   ]
+  }
+ },
+ "item": "apron",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "look": [
+  "apron",
+  "longtee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "o": "#2e1a01",
+  "r": "#3a2018",
+  "s": "#5e3424",
+  "t": "#844c30",
+  "u": "#b07448"
+ },
+ "round": 10,
+ "sheet": "pl_outer_apron",
+ "slot": "outer",
+ "z": 50
+}

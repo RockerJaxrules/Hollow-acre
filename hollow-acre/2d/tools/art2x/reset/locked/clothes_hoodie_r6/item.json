@@ -1,0 +1,266 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      17,
+      39
+     ],
+     "rows": [
+      "...oUUUTTo",
+      "...oUUTTRo",
+      "..oUUTTRo.",
+      ".oUUTTRo..",
+      "oUUTTRo...",
+      ".oRQRo....",
+      ".oQRQo...."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    36
+   ],
+   "rows": [
+    "......UUqq..........",
+    ".oUUUUTTqqoTTTTooo..",
+    "oUUUTTTRQUTTRRo.....",
+    "oUUTTTRQUUTTTTTRo...",
+    "oUTTTRQUUTTTTTTRRno.",
+    ".oTTTRQUUTTTTTTRRno.",
+    "..oTRRQUUTTTTTTRRqo.",
+    "...oQQUUTTTTTTRRRQo.",
+    "....oUUTTTTTTTRQQQQo",
+    "....oUUTTTTTTRRQTTRo",
+    "....oUUTTTTTTRRQTRRo",
+    "....oTRRRRRRRRQQRRQo",
+    "....oTRTRTRTRTRTRQo.",
+    "....oRQRQRQRQRQRQQo.",
+    "....ooooooooooooooo."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      12,
+      37
+     ],
+     "rows": [
+      "...ooo.",
+      "..oUUTo",
+      ".oUUUTo",
+      ".oUUTTo",
+      ".oUUTRo",
+      "..oUTRo",
+      ".oUTRo.",
+      ".oUTRo.",
+      ".oTTRo.",
+      ".oTRRo.",
+      ".oRQRo.",
+      ".oQRQo."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oTTTRQo..",
+      ".oTTRRQo.",
+      ".oTTRRQo.",
+      "..oTTRRQo",
+      "...oTRRQo",
+      "...oTRRQo",
+      "....oRQRo",
+      "....oQRQo"
+     ]
+    },
+    {
+     "origin": [
+      18,
+      37
+     ],
+     "rows": [
+      "oUUUUUTTTTTTRRo.",
+      "oUUUTTTTTTTRRRQo",
+      ".oUTTTTTTTTRRQo.",
+      "..oTTTTTTTRRQo..",
+      "...oTTTTTRRQo...",
+      "....oRRRRRQo....",
+      ".....oooooo....."
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      19,
+      35
+     ],
+     "rows": [
+      "ooqqqqnnno...",
+      "oUUUUUUTTTTTo"
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "...oooooooooooooo..",
+    "..oUUUUTTTTTTRRRRo.",
+    ".oUUUUUTTTTTRRRRQo.",
+    "..oUUUUTTTTTRRRRQo.",
+    "...oUUTTTTTTRRRRQo.",
+    "...oTTTTUUUTTRRRQo.",
+    "...oTTTUUUUUTRRRQo.",
+    "...oTTTUUUUTTRRRQo.",
+    "...oTTTTUUTTTRRRQo.",
+    "...oTTTTTTTTTRRRQo.",
+    "...oRRRRRRRRRRQQQo.",
+    "...oTRTRTRTRTRTRQo.",
+    "...oRQRQRQRQRQRQQo.",
+    "...ooooooooooooooo."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      10,
+      37
+     ],
+     "rows": [
+      ".....oooo",
+      "....oUUUT",
+      "...oUUUTT",
+      "..oUUTTRo",
+      "..oUTTRo.",
+      ".oUTTRo..",
+      "oUTTRo...",
+      ".oRQRo...",
+      ".oQRQo..."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".TRRQo.",
+      "TTRRQQo",
+      "oTTRQQo",
+      "oTTRQo.",
+      "oTRQo..",
+      ".oTRQo.",
+      ".oTRQo.",
+      ".oTRQo.",
+      ".oTRRo.",
+      "...oRQo",
+      "...oQRo"
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    36
+   ],
+   "rows": [
+    ".....oT.......T....",
+    "...ooUqo.....oqo...",
+    "..oUUTqo.....oqTRo.",
+    ".oUUUTTqo...oqTRRo.",
+    "..oUUTTTqo.oqTRRQo.",
+    "...oUUTTTqoqTRRRQo.",
+    "...oUTTTTnTnTRRRQo.",
+    "...oTTTTTqTqTRRRQo.",
+    "...oTTQQQQQQQQQRQo.",
+    "...oTTQUUTTTTRQRQo.",
+    "...oTTQTTTTTRRQRQo.",
+    "...oRRQRRRRRRRQQQo.",
+    "...oTRTRTRTRTRTRQo.",
+    "...oRQRQRQRQRQRQQo.",
+    "...ooooooooooooooo."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      39
+     ],
+     "rows": [
+      "oUUTTRo...",
+      "oUTTTRo...",
+      ".oUTTRRo..",
+      "..oUTTRo..",
+      "...oUTTRo.",
+      "....oRQRo.",
+      "....oQRQo."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    38
+   ],
+   "rows": [
+    "......oUUUTTRQTTTRRQo.",
+    ".....oqUUTTTTTTRRRRRQo",
+    "...onUUUTTTTTTTRRRRRQo",
+    "...onUUTTTTTTTRRRQRRQo",
+    "...oqUUTTTTTTTRRRQRQo.",
+    "...oUUTTTTTTTRRRRQRo..",
+    "..oQQQQTTTTTTTRRRQo...",
+    "..oTTRQTTTTTTRRRRQo...",
+    "..oTRRQTTTTTTRRRRQo...",
+    "..oRRRQRRRRRRRRQQQo...",
+    "...oTRTRTRTRTRTRQo....",
+    "...oRQRQRQRQRQRQQo....",
+    "...ooooooooooooooo...."
+   ]
+  }
+ },
+ "item": "hoodie",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "hoodie",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#3a3442",
+  "R": "#5e5a66",
+  "T": "#85807f",
+  "U": "#aba595",
+  "l": "#3e1f22",
+  "m": "#6e3428",
+  "n": "#9a5034",
+  "o": "#2e1a01",
+  "q": "#c07a4e"
+ },
+ "round": 6,
+ "sheet": "pl_top_hoodie",
+ "slot": "top",
+ "z": 40
+}

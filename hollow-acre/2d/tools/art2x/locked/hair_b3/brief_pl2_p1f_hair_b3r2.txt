@@ -1,0 +1,65 @@
+Judge brief, PLAYER SHEET v2, P1f hair: BATCH 3, round 2, the six styles round 1 left open:
+long curls, half up, ponytail, pigtails, braids, bun (and the long cut's back, lock polish).
+Long and space buns are locked (shown in b3r2_1x for context). Judge against STANDARD.md 7 (with its new per-clip note)
+and LESSONS (the P1f rows). Not in the game yet: the layers show only with ?hd=1.
+
+START HERE: b3r2_1x.png (all eight, idle S W N E, both bodies, at the game's 1x, shown at 2x). Then oldnew_<style>.png
+(round 1 above, round 2 below, on the frames your round-1 points named), swap_pigtails.png and swap_braids.png (where the
+per-clip shape changes), b3r2_idle_3x.png and b3r2_axe_3x.png (1.5x the art), tools_<style>.png (every held pose of every
+tool, S W N E, both bodies), dyes.png (black, blonde, ginger, grey, plum), silhouettes.png (all 26 styles at 1x),
+spot_spacebuns_club.png (one of your two spot checks).
+
+THE OWNER'S RULING THIS ROUND: A PER-CLIP SHAPE FOR PIGTAILS AND BRAIDS
+A raised arm pushes the hair on its side back. Where nothing is raised on the wearer's right (idle, walk, run, reach, hurt,
+sit, spellcast, and the two-handed axe, pick and hoe) BOTH lengths hang in front of the shoulders. In the right-hand tool
+clips (the can, the rod, the club) the right one hangs behind the shoulder; front on its root still shows (the pigtail's
+knob and tie, the braid's tied start under the ear). The shape changes only on a clip's first frame, where the whole pose
+changes; within a clip the hair is one block (drift 0 px, checked over every frame of every clip).
+
+WHAT CHANGED, BY YOUR ROUND-1 POINTS
+- Pigtails: tied high on both sides (a knob and a dark tie each side, at the same height), each a soft bunch springing out
+  from its tie, swelling and flaring into ragged tips, to the chest in every facing. From behind both knobs show and the
+  bunches fall beside the head to the shoulders; in the can, rod and club clips the right one crosses the back of the head
+  to the spine.
+- Braids: a centre part, two thin plaits from under the ears (lobes from each side in turn, a herringbone of creases), each
+  ended by a dark tie and a small tuft. In the right-hand clips the right braid's tied start peeks out under the ear.
+- Half up: front on the left lengths hang in front of the shoulder from under the drawn-back top (a dark line where the top
+  lies over them, long strokes sweeping up and back), and the knot, now on the wearer's left on the crown's shoulder, peeks
+  past the crown. From behind the top is combed across to the knot; the raised heads pass clear of it.
+- Ponytail: no line down the crown's middle from behind; the hair converges on the tie from the sides. The tail is two
+  smooth locks tapering to a point with a slow S. Side on it is as long as from behind, so the club at the wind-up
+  crosses it instead of meeting its tip.
+- Bun: low at temple height on the wearer's left (over the left ear from behind, behind the ear facing W). Facing E the pale
+  disc is gone: it was bare skull showing where the hair had been cut away under the bun.
+- Long curls: from behind a low crown (the raised axe and pick heads show 12+ rows, not a nub) over three big ringlets
+  fanning out to the wearer's left: six shapes in all. Each ringlet is a spring (lobes on alternate sides, twists slanting
+  across), lit so it reads on black.
+- Every length its own segment: bunch (pigtails), smooth tapering locks (ponytail), plait (braids), spring (ringlets).
+- Long and half-up backs: four or five big lengthwise clumps, each lit on its top left and ending darker at its own length
+  (no band across). Long's front and side views are unchanged.
+- Blonde, measured: round 1's long back had 58% of its pixels in the three darkest steps and a blonde mean of hue 41,
+  saturation 0.28, light 0.46 (khaki). Round 2: 37%, and 44, 0.36, 0.56. The half up: 37%, and 43, 0.35, 0.55.
+- The two spots you asked about: the ponytail's tip at the club wind-up W and E now crosses the club. The left space bun
+  beside the raised club facing S passes the tool check, 2 px clear (tools sheets).
+
+CHECKS (check.txt): all seven (the six and long's back) pass for both bodies: drift 0 px, fit 0-1 px, in-frame, and
+tool-meets-hair in all 172 tool frames with stacking. Pigtails and braids also pass drift over every frame of every clip
+(the can, pick and strike included) and the clip-shape check (the two shapes differ by 164-317 px front on). Reported, not
+failed: a 5-row peek of the axe head over the hair facing N in the transitional frame before the wind-up (long curls and
+long, axe N1), and two near misses under the chin let pass by BELOW_CHIN (one frame each, not held: long curls m pick S1
+2 px, pigtails m strike S5 1 px). Silhouettes: all six are under 0.85 against every style in every facing; the tight pairs front on are long
+and long curls 0.58, lob and long 0.69, half up and ponytail 0.48, top knot and bun 0.45, pigtails and braids 0.31,
+pigtails and space buns 0.31. The nearest b3 pairs anywhere are lob and half up, long and half up (0.84, side on). The one
+silhouette FAIL is batch 1's locked crop and side part from behind (0.86), as in round 1.
+
+HONEST LIMITS
+- The right pigtail's knob front on stays inside the rod's 2 px line, so it stands out of the head's outline by about
+  3 px at 2x (1-2 px at 1x).
+- Lengths: the pigtails reach y 85 front on, side on and from behind, but 91 down the back facing E in the right-hand
+  clips (the club held behind the back at the strike's lead crosses it there). The half up reaches 94 front on, 93 from
+  behind, 96 side on.
+- In the can, rod and club clips the right pigtail and braid are mostly hidden front on: only the root shows.
+- From behind, the long curls' ringlets fan to the wearer's left only: the wearer's right stays close to the head, where the
+  rod's hand and the club pass.
+- The space bun beside the raised club front on passes, but only about 2 px from the club's tip: it reads tight at 1x.
+  Space buns are locked; I can open it in the polish pass if you want.

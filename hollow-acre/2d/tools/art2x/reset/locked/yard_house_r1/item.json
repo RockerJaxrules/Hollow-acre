@@ -1,0 +1,28 @@
+{
+ "piece": "yard_house_r1",
+ "round": 1,
+ "scores": "the house: day 7.5 / 7, night 7 / 7; the hidden houses 7 and 7.5",
+ "drawn_by": "yard_f.py",
+ "files": {
+  "back": [
+   244,
+   222
+  ],
+  "front": [
+   244,
+   222
+  ],
+  "wing": [
+   244,
+   222
+  ],
+  "whole": [
+   244,
+   222
+  ],
+  "lamp": [
+   244,
+   222
+  ]
+ }
+}

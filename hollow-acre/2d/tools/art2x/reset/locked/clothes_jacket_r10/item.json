@@ -1,0 +1,226 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....ooooo.",
+      ".....ouuuto",
+      "....ouuutto",
+      "...ouuuttso",
+      "..ouuttso..",
+      ".ouuttso...",
+      "outttso....",
+      "oututuo....",
+      "oututuo....",
+      ".oooo......"
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "...ooooooo........",
+    "..ouuuuttttttuo...",
+    ".ouuuttttttttsuuo.",
+    ".outtttttttttsuuo.",
+    ".outtttttttttsuuo.",
+    ".outtttttttssuuo..",
+    ".outtttttttssuuo..",
+    ".otustttusttsuuo..",
+    "..ousttusttsuuo...",
+    "..ouuuuuuuuttto...",
+    "..otttttttsssso...",
+    "..ooooooooooooo..."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....ooo.",
+      "...ouuto",
+      "..ouuuto",
+      "..ouuuto",
+      "..ouutto",
+      "...outto",
+      "..outso.",
+      "..outso.",
+      "..outso.",
+      "..otsso.",
+      ".outuo..",
+      ".outuo.."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "outttso..",
+      ".outttso.",
+      ".otttsso.",
+      "..otttsso",
+      "...ottsso",
+      "...otssso",
+      "...oututo",
+      "...oututo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooo.......oooo.",
+    ".ouuuutttttttttso.",
+    ".ouuuuuutttttttso.",
+    ".ouuuuutttttttsso.",
+    ".ouuuutttttttssso.",
+    ".ouuttttttsstssso.",
+    ".outttttsssttssso.",
+    ".otustttsstustsso.",
+    "..ousttusttustso..",
+    "...ouuuuuuuuttto..",
+    "...otttttttsssso..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      9,
+      37
+     ],
+     "rows": [
+      "......oooo",
+      ".....ouuut",
+      "....ouuutt",
+      "...ouuttso",
+      "..ouuttso.",
+      ".ouuttso..",
+      "outttso...",
+      "oututuo...",
+      "oututuo...",
+      ".ooo......"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".ttsso..",
+      "tttssso.",
+      "otttsso.",
+      "ottsso..",
+      "otssro..",
+      ".otsso..",
+      ".otsso..",
+      ".otsso..",
+      ".otssro.",
+      ".oututo.",
+      ".oututo."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "......ouuuuuto......",
+    "..ouuttttttttttsso..",
+    ".ouuutttturttttssso.",
+    ".ouuttttturttttssso.",
+    ".outttttturtttsssso.",
+    ".ossttttturtttsssso.",
+    ".ossttttturttttssso.",
+    ".ottusttturtttussso.",
+    "..otusttturustusso..",
+    "...ouuuuuuuuuutto...",
+    "...otttttttttssso...",
+    "...oooooooooooooo..."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".ooooo.....",
+      "ouuuto.....",
+      "ouuttso....",
+      "ouutttso...",
+      ".ouuttsso..",
+      "..ouuttso..",
+      "...outttso.",
+      "....oututuo",
+      "....oututuo",
+      ".........o."
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "........ooooooo...",
+    "...outtttttsssso..",
+    ".ouuuttttttttssso.",
+    ".ouuuttttttttttso.",
+    ".ouuuttttttttttso.",
+    "..ouuuuttttttttso.",
+    "..ouuuuttttttttso.",
+    "..ouuuttustttusto.",
+    "...ouuuttusttuso..",
+    "...otttuuuuuuuuo..",
+    "...ouuuuttttttto..",
+    "...ooooooooooooo.."
+   ]
+  }
+ },
+ "item": "jacket",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "look": [
+  "jacket",
+  "tee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "o": "#2e1a01",
+  "r": "#262a1a",
+  "s": "#3e4426",
+  "t": "#5e6838",
+  "u": "#aab26c"
+ },
+ "round": 10,
+ "sheet": "pl_outer_jacket",
+ "slot": "outer",
+ "z": 50
+}

@@ -1,0 +1,1080 @@
+{
+ "note": "the valley's new plants (tools/art2x/reset/plants.py install): size, foot and touch of each picture; touch = the px that stand on the ground, [[x0, x1, y], ...]",
+ "pieces": {
+  "maple_gold_a": {
+   "old": [
+    "maple_gold",
+    "maple_gold_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     71,
+     76,
+     191
+    ],
+    [
+     77,
+     78,
+     190
+    ],
+    [
+     79,
+     81,
+     189
+    ],
+    [
+     82,
+     83,
+     188
+    ],
+    [
+     87,
+     88,
+     188
+    ],
+    [
+     89,
+     90,
+     189
+    ],
+    [
+     91,
+     94,
+     190
+    ],
+    [
+     95,
+     97,
+     191
+    ],
+    [
+     98,
+     98,
+     190
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_gold_a.png",
+    "maple_gold_a_w.png",
+    "maple_gold_a_moon.png",
+    "maple_gold_a_shadow.png",
+    "maple_gold_a_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_gold_b": {
+   "old": [
+    "maple_gold",
+    "maple_gold_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     78,
+     78,
+     189
+    ],
+    [
+     79,
+     79,
+     190
+    ],
+    [
+     80,
+     81,
+     191
+    ],
+    [
+     82,
+     87,
+     192
+    ],
+    [
+     88,
+     89,
+     191
+    ],
+    [
+     90,
+     90,
+     189
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_gold_b.png",
+    "maple_gold_b_w.png",
+    "maple_gold_b_moon.png",
+    "maple_gold_b_shadow.png",
+    "maple_gold_b_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_gold_c": {
+   "old": [
+    "maple_gold",
+    "maple_gold_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     79,
+     79,
+     189
+    ],
+    [
+     80,
+     81,
+     190
+    ],
+    [
+     82,
+     83,
+     191
+    ],
+    [
+     84,
+     89,
+     192
+    ],
+    [
+     90,
+     90,
+     191
+    ],
+    [
+     91,
+     91,
+     190
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_gold_c.png",
+    "maple_gold_c_w.png",
+    "maple_gold_c_moon.png",
+    "maple_gold_c_shadow.png",
+    "maple_gold_c_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_green_a": {
+   "old": [
+    "maple_green",
+    "maple_green_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     71,
+     76,
+     191
+    ],
+    [
+     77,
+     78,
+     190
+    ],
+    [
+     79,
+     81,
+     189
+    ],
+    [
+     82,
+     83,
+     188
+    ],
+    [
+     87,
+     88,
+     188
+    ],
+    [
+     89,
+     90,
+     189
+    ],
+    [
+     91,
+     94,
+     190
+    ],
+    [
+     95,
+     97,
+     191
+    ],
+    [
+     98,
+     98,
+     190
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_green_a.png",
+    "maple_green_a_w.png",
+    "maple_green_a_moon.png",
+    "maple_green_a_shadow.png",
+    "maple_green_a_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_green_b": {
+   "old": [
+    "maple_green",
+    "maple_green_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     78,
+     78,
+     189
+    ],
+    [
+     79,
+     79,
+     190
+    ],
+    [
+     80,
+     81,
+     191
+    ],
+    [
+     82,
+     87,
+     192
+    ],
+    [
+     88,
+     89,
+     191
+    ],
+    [
+     90,
+     90,
+     189
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_green_b.png",
+    "maple_green_b_w.png",
+    "maple_green_b_moon.png",
+    "maple_green_b_shadow.png",
+    "maple_green_b_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_green_c": {
+   "old": [
+    "maple_green",
+    "maple_green_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     79,
+     79,
+     189
+    ],
+    [
+     80,
+     81,
+     190
+    ],
+    [
+     82,
+     83,
+     191
+    ],
+    [
+     84,
+     89,
+     192
+    ],
+    [
+     90,
+     90,
+     191
+    ],
+    [
+     91,
+     91,
+     190
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_green_c.png",
+    "maple_green_c_w.png",
+    "maple_green_c_moon.png",
+    "maple_green_c_shadow.png",
+    "maple_green_c_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_red_a": {
+   "old": [
+    "maple_red",
+    "maple_red_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     71,
+     76,
+     191
+    ],
+    [
+     77,
+     78,
+     190
+    ],
+    [
+     79,
+     81,
+     189
+    ],
+    [
+     82,
+     83,
+     188
+    ],
+    [
+     87,
+     88,
+     188
+    ],
+    [
+     89,
+     90,
+     189
+    ],
+    [
+     91,
+     94,
+     190
+    ],
+    [
+     95,
+     97,
+     191
+    ],
+    [
+     98,
+     98,
+     190
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_red_a.png",
+    "maple_red_a_w.png",
+    "maple_red_a_moon.png",
+    "maple_red_a_shadow.png",
+    "maple_red_a_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_red_b": {
+   "old": [
+    "maple_red",
+    "maple_red_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     78,
+     78,
+     189
+    ],
+    [
+     79,
+     79,
+     190
+    ],
+    [
+     80,
+     81,
+     191
+    ],
+    [
+     82,
+     87,
+     192
+    ],
+    [
+     88,
+     89,
+     191
+    ],
+    [
+     90,
+     90,
+     189
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_red_b.png",
+    "maple_red_b_w.png",
+    "maple_red_b_moon.png",
+    "maple_red_b_shadow.png",
+    "maple_red_b_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "maple_red_c": {
+   "old": [
+    "maple_red",
+    "maple_red_b"
+   ],
+   "size": [
+    168,
+    196
+   ],
+   "foot": [
+    84,
+    188
+   ],
+   "touch": [
+    [
+     79,
+     79,
+     189
+    ],
+    [
+     80,
+     81,
+     190
+    ],
+    [
+     82,
+     83,
+     191
+    ],
+    [
+     84,
+     89,
+     192
+    ],
+    [
+     90,
+     90,
+     191
+    ],
+    [
+     91,
+     91,
+     190
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "maple_red_c.png",
+    "maple_red_c_w.png",
+    "maple_red_c_moon.png",
+    "maple_red_c_shadow.png",
+    "maple_red_c_leaves.png"
+   ],
+   "stump": "stump_maple",
+   "log": "log_maple"
+  },
+  "oak_green_a": {
+   "old": [
+    "oak_green"
+   ],
+   "size": [
+    184,
+    176
+   ],
+   "foot": [
+    92,
+    168
+   ],
+   "touch": [
+    [
+     74,
+     74,
+     170
+    ],
+    [
+     75,
+     81,
+     171
+    ],
+    [
+     82,
+     85,
+     170
+    ],
+    [
+     86,
+     88,
+     169
+    ],
+    [
+     89,
+     91,
+     168
+    ],
+    [
+     96,
+     98,
+     168
+    ],
+    [
+     99,
+     102,
+     169
+    ],
+    [
+     103,
+     106,
+     170
+    ],
+    [
+     107,
+     111,
+     171
+    ],
+    [
+     112,
+     112,
+     170
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "oak_green_a.png",
+    "oak_green_a_w.png",
+    "oak_green_a_moon.png",
+    "oak_green_a_shadow.png",
+    "oak_green_a_leaves.png"
+   ],
+   "stump": "stump_oak",
+   "log": "log_oak"
+  },
+  "oak_green_b": {
+   "old": [
+    "oak_green"
+   ],
+   "size": [
+    184,
+    176
+   ],
+   "foot": [
+    92,
+    168
+   ],
+   "touch": [
+    [
+     86,
+     86,
+     169
+    ],
+    [
+     87,
+     87,
+     170
+    ],
+    [
+     88,
+     90,
+     171
+    ],
+    [
+     91,
+     99,
+     172
+    ],
+    [
+     100,
+     101,
+     171
+    ],
+    [
+     102,
+     102,
+     170
+    ],
+    [
+     103,
+     103,
+     169
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "oak_green_b.png",
+    "oak_green_b_w.png",
+    "oak_green_b_moon.png",
+    "oak_green_b_shadow.png",
+    "oak_green_b_leaves.png"
+   ],
+   "stump": "stump_oak",
+   "log": "log_oak"
+  },
+  "oak_green_c": {
+   "old": [
+    "oak_green"
+   ],
+   "size": [
+    184,
+    176
+   ],
+   "foot": [
+    92,
+    168
+   ],
+   "touch": [
+    [
+     87,
+     87,
+     169
+    ],
+    [
+     88,
+     89,
+     170
+    ],
+    [
+     90,
+     92,
+     171
+    ],
+    [
+     93,
+     100,
+     172
+    ],
+    [
+     101,
+     102,
+     171
+    ],
+    [
+     103,
+     103,
+     170
+    ],
+    [
+     104,
+     104,
+     169
+    ]
+   ],
+   "ground": {
+    "size": [
+     190,
+     70
+    ],
+    "foot": [
+     81,
+     24
+    ]
+   },
+   "layers": [
+    "oak_green_c.png",
+    "oak_green_c_w.png",
+    "oak_green_c_moon.png",
+    "oak_green_c_shadow.png",
+    "oak_green_c_leaves.png"
+   ],
+   "stump": "stump_oak",
+   "log": "log_oak"
+  },
+  "stump_maple": {
+   "size": [
+    64,
+    40
+   ],
+   "foot": [
+    32,
+    34
+   ],
+   "touch": [
+    [
+     18,
+     18,
+     37
+    ],
+    [
+     19,
+     22,
+     38
+    ],
+    [
+     23,
+     25,
+     37
+    ],
+    [
+     26,
+     27,
+     36
+    ],
+    [
+     28,
+     29,
+     35
+    ],
+    [
+     32,
+     33,
+     35
+    ],
+    [
+     34,
+     35,
+     36
+    ],
+    [
+     36,
+     38,
+     37
+    ],
+    [
+     39,
+     42,
+     38
+    ],
+    [
+     43,
+     43,
+     37
+    ],
+    [
+     44,
+     44,
+     36
+    ]
+   ]
+  },
+  "log_maple": {
+   "size": [
+    110,
+    38
+   ],
+   "foot": [
+    52,
+    32
+   ],
+   "touch": [
+    [
+     10,
+     10,
+     30
+    ],
+    [
+     11,
+     11,
+     32
+    ],
+    [
+     12,
+     13,
+     33
+    ],
+    [
+     14,
+     52,
+     32
+    ],
+    [
+     53,
+     90,
+     31
+    ],
+    [
+     91,
+     92,
+     30
+    ]
+   ]
+  },
+  "stump_oak": {
+   "size": [
+    64,
+    40
+   ],
+   "foot": [
+    32,
+    34
+   ],
+   "touch": [
+    [
+     12,
+     12,
+     37
+    ],
+    [
+     13,
+     17,
+     38
+    ],
+    [
+     18,
+     22,
+     37
+    ],
+    [
+     23,
+     25,
+     36
+    ],
+    [
+     26,
+     28,
+     35
+    ],
+    [
+     33,
+     35,
+     35
+    ],
+    [
+     36,
+     37,
+     36
+    ],
+    [
+     38,
+     41,
+     37
+    ],
+    [
+     42,
+     48,
+     38
+    ],
+    [
+     49,
+     49,
+     37
+    ],
+    [
+     50,
+     50,
+     36
+    ]
+   ]
+  },
+  "log_oak": {
+   "size": [
+    118,
+    44
+   ],
+   "foot": [
+    56,
+    38
+   ],
+   "touch": [
+    [
+     9,
+     9,
+     36
+    ],
+    [
+     10,
+     10,
+     37
+    ],
+    [
+     11,
+     11,
+     38
+    ],
+    [
+     12,
+     13,
+     39
+    ],
+    [
+     14,
+     44,
+     38
+    ],
+    [
+     45,
+     76,
+     37
+    ],
+    [
+     77,
+     98,
+     36
+    ]
+   ]
+  }
+ }
+}

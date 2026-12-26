@@ -1,0 +1,16 @@
+crop round 4 with the lock polish (the back square at both corners, the top a step lighter, long band strokes), both bodies:
+PASS hair-drift crop m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit crop m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame crop m: no frame cuts it at its sides
+PASS hair-drift-can-fail crop m: a planted 1 px shift on walk S2 measures 64 px (want 1+)
+PASS tool-meets-hair crop m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift crop f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit crop f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame crop f: no frame cuts it at its sides
+PASS hair-drift-can-fail crop f: a planted 1 px shift on walk S2 measures 62 px (want 1+)
+PASS tool-meets-hair crop f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-silhouettes-S crop-short: facing S IoU at most 0.69 (want 0.75 or less)
+PASS hair-silhouettes-S crop-sidepart: facing S IoU at most 0.71 (want 0.75 or less)
+PASS hair-silhouettes-S short-sidepart: facing S IoU at most 0.70 (want 0.75 or less)
+NOTE hair-silhouettes crop-sidepart facing N: IoU 0.863 (m), 0.851 (f), over 0.85; squaring the back's corners alone does not bring it under, so it is left as is (the coordinator's call); every other crop pair is at 0.85 or under

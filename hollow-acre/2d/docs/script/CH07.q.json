@@ -1,0 +1,160 @@
+{
+"t": "Old Marrow",
+"card": ["Seven", "Old Marrow", "ch7_down"],
+"start": {"flag": ["ch7"], "mark": "ch7"},
+"when": {"after": {"done": "ch7_down"}, "home": {"done": "ch5_welcome"}, "stuck": {"not": {"done": "ch5_welcome"}}},
+"dog": {"is": "tuck"},
+"idle": "There’s a hill up there that isn’t doing anything.",
+"hours": {
+ "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
+ "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18, "store"]],
+ "agnes": [[8, 18, "home"]], "dunn": [[9, 15, "hall"]], "cora": [[8, 16, "school"]], "hale": [[9, 12, "church"], [13.5, 16.5, "church"]],
+ "tess": [[6, 23, "home"]], "hob": [[6, 23, "home"]], "lyle": [[9, 18, "home"]], "quinn": [[8, 20, "home"]], "ada": [[9, 18, "home"]],
+ "pip": [[15, 18, "store"], [18, 24, "home"], [0, 7, "home"]], "tobias": [[17.8, 24, "home"], [0, 7, "home"]], "bram": [[17.8, 24, "home"], [0, 7, "home"]], "finn": [[17.8, 24, "home"], [0, 7, "home"]], "vera": [[17.8, 24, "home"], [0, 7, "home"]]
+},
+"items": {
+ "wedge": ["Iron wedge", "nails3", "Gideon’s. Don’t hurry it."],
+ "slate": ["Slate", "stone", "It comes apart like a book, if you’re polite."],
+ "cut_stone": ["Cut stone", "stone", "Square on five sides. Maud says nobody looks at the sixth."],
+ "elias_stick": ["Grandpa’s stick", "leg3", "He’d stood it in a corner, the way you’d leave it by a door."],
+ "maud_pick": ["Maud’s pick", "iron", "Her gran’s. The shaft’s black from hands. It rings when there’s something there."],
+ "josiah_seed": ["A sealed jar", "jam", "For lanterns, it says. It’s full of pumpkin seed."],
+ "covenant_rubbing": ["The rubbing", "it_mail", "What is given by name, it keeps. What is called by name, in its sight and in the light, it must give back."],
+ "page_7": ["Everett’s page seven", "it_mail", "Grey, edge to edge. A small arrow: in here somewhere. Fog is its friend."]
+},
+"odd": {
+ "laid7": "The big stone on the falls stair didn’t fall. Every rock in it was the right way up.",
+ "biscuit7": "Behind the falls, in pencil: Not as bad as it looks. It is. Had a biscuit.",
+ "wheel7": "From the lookout, count the roads that leave the valley. None.",
+ "shape7": "There’s a clean tall shape on Josiah Hollow’s wall. Something stood there to dry.",
+ "step7": "It took a step back. It’s never done that."
+},
+"quests": [
+{"id": "ch7_page", "mine": "Thirty ton. She said it’s not a lot. She said it’s only heavy.",
+ "knock": {"since": ["ch7", 2], "h": [7, 11], "who": "maud", "at": ["farm_lane", "gate"], "step": 0, "play": "ch7_maud_gate"},
+ "steps": [{"do": "talk", "who": "maud", "at": ["quarry", "step"], "h": [7, 17], "g": "Ask Maud, at the quarry, about the old stone.", "play": "ch7_maud_page", "fx": {"mark": "stone7"}}]},
+
+{"id": "ch7_rockfall", "gate": {"done": "ch7_page"}, "mine": "Forty years of digging, and he said it’s the first hole that ever went up.",
+ "wait": {"mae": "ch7_off"},
+ "steps": [
+  {"do": "talk", "who": "gideon", "h": [7, 17.5], "need": {"I:iron_bar": 3}, "take": {"I:iron_bar": 3}, "has": {"I:iron_bar": 3}, "short": {"g": "Three iron bars. The quarry has the iron. A forge from Grandpa’s workbench melts it. You have {n}.", "at": ["quarry", "iron"]}, "g": "Three iron bars to Gideon, for six wedges.", "play": [["gideon", "n", "“Maud’s?” He’s got the first one in the fire. “Tell her they’re not for hurrying.”"]], "fx": {"give": {"I:wedge": 6}}},
+  {"do": "talk", "who": "maud", "at": ["falls_stair", "stand"], "h": [7, 16], "g": "Take the wedges to Maud. She’s at the foot of the falls stair.", "play": "ch7_wedges"},
+  {"do": "use", "at": [["falls_stair", "rock", -1.5, 1.6], ["falls_stair", "rock", 0, 1.8], ["falls_stair", "rock", 1.5, 1.6]], "n": 6, "h": [6, 17.5], "take": {"I:wedge": 6}, "label": "One tap", "anim": "axe", "sfx": "thud", "g": "Down the row, one tap each. {n} of 6.", "play": "ch7_wedges/2", "fx": {"odd": "laid7", "heart": {"maud": 50}, "mark": "split7"}},
+  {"do": "until", "is": {"after": 1}, "idle": 1},
+  {"do": "use", "at": ["falls_stair", "rock", 0, 1.8], "n": 4, "h": [7, 17], "need": {"I:wood": 8}, "take": {"I:wood": 8}, "has": {"I:wood": 8}, "label": ["Stand a prop", "And the next", "And the next", "The last two"], "sfx": "thud", "short": {"g": "Eight wood, for props. Any tree will do. You have {n}."}, "g": "Eight wood, for props, to the falls stair. Prop it before you dig it.", "play": "ch7_props", "fx": {"heart": {"maud": 50}}},
+  {"do": "until", "is": {"after": 1}, "idle": 1},
+  {"do": "talk", "who": "silas", "at": ["falls_stair", "view"], "h": [7, 16], "g": "Dig out the stair. Silas has come up to the falls with his shovel.", "play": "ch7_silas_digs"},
+  {"do": "use", "at": ["falls_stair", "rock", 0, 1.8], "n": 6, "h": [6, 17.8], "label": "Dig", "anim": "hoe", "sfx": "till", "g": "Clear the stair with Maud and Silas. {n} of 6.", "tell": ["The last of it goes over the side, and you hear it go, for quite a long time.", "There are steps, going up into the spray. Nobody’s stood on them for two years. Before that, it was only him."], "fx": {"open": {"stair": 1}, "give": {"I:stone": 20, "I:coal": 6, "I:slate": 6}, "heart": {"maud": 100, "silas": 100}, "mark": "stair7", "say": "20 stone, 6 coal, and slate by the armful."}}]},
+
+{"id": "ch7_hut", "night": 1, "gate": {"past": ["ch7_rockfall", 3]}, "mine": "The same stone, paid for twice. Once to cut it. Once to bury it.",
+ "steps": [{"do": "use", "at": ["quarry", "step"], "h": [16.4, 20], "label": "Go in and peel the potatoes", "g": "Supper’s at Maud’s hut, by the quarry, from half past four. She’s got a second bunk.", "play": "ch7_potatoes", "fx": {"flag": ["hut"], "mark": "hut", "heart": {"maud": 50}, "sleep": ["quarry", "step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "The second bunk’s yours now, any night. Mind Gerald."}}]},
+
+{"id": "ch7_behind", "gate": {"done": "ch7_rockfall"}, "mine": "Not as bad as it looks, he’s put. It’s exactly as bad as it looks.",
+ "steps": [{"do": "use", "at": ["falls_stair", "rock", 0, -1.2], "n": 4, "h": [6, 18], "label": ["Go in behind the water", "Mind here", "And here", "Out the other side"], "sfx": "splash", "g": "The top ten steps are gone. There are pencil marks, going in behind the falls.", "tell": ["E.H., going up. Mind here. And here. Nice view, if you like water.", "E.H., coming down. Stair’s gone. Not as bad as it looks. It is. Had a biscuit.", "In the last bend there’s his stick, stood in a corner, the way you’d leave it by a door. And three candle ends."], "fx": {"give": {"I:elias_stick": 1, "I:candle": 3}, "odd": "biscuit7", "mark": "behind7"}}]},
+
+{"id": "ch7_lookout", "gate": {"after": ["ch7_behind", 1]}, "mine": "The roads don’t go anywhere. They go round.",
+ "steps": [
+  {"do": "use", "at": ["old_marrow", "lookout"], "h": [6, 14], "label": "Take the last step", "g": "Climb the falls stair with Maud, by day, while it’s clear.", "play": "ch7_25_plateau", "fx": {"odd": "wheel7", "mark": "top7"}},
+  {"do": "talk", "who": "maud", "at": ["old_marrow", "lookout", 1.5, 0.8], "h": [6, 17], "g": "Maud’s got something for you, at the lookout.", "play": "ch7_pick", "fx": {"give": {"I:maud_pick": 1}, "heart": {"maud": 100}}}]},
+
+{"id": "ch7_nine_houses", "gate": {"done": "ch7_lookout"}, "mine": "He builds a fire crossways. I’d know it anywhere. He’d laid all nine.",
+ "steps": [
+  {"do": "use", "at": ["old_marrow", "stone", -19.56, 2.4], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 1 of 9. The name’s on the step.", "tell": ["The name’s cut in the doorstep. Fenn.", "A stone jar of flour, on the floor. It’s black all the way through, and it’s dry.", "There’s a fire laid in the hearth, ready, with a twist of newspaper under it. It’s two years old. It’s never been lit."]},
+  {"do": "use", "at": ["old_marrow", "stone", -9.3, 10.1], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 2 of 9. The name’s on the step.", "tell": ["A slate, face up. No lessons till the evenings are lighter.", "The fire’s laid here, too. It’s laid crossways. You’d know it anywhere."]},
+  {"do": "use", "at": ["old_marrow", "stone", 4.2, 11.5], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 3 of 9. The name’s on the step.", "tell": ["The door bar’s still in its brackets. It’s iron. There are two more under it, and the last one’s a plough."]},
+  {"do": "use", "at": ["old_marrow", "stone", 15.8, 7.4], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 4 of 9. The name’s on the step.", "tell": ["Eight flat stones in a row behind the house. The first winter’s. He’d cut a ninth, and never needed it."]},
+  {"do": "use", "at": ["old_marrow", "stone", 19.9, -1.9], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 5 of 9. The name’s on the step.", "tell": ["Notches on a post, by the byre. Cows, 14. Then 11, then 9, then 2."]},
+  {"do": "use", "at": ["old_marrow", "stone", 14.2, -10.3], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 6 of 9. The name’s on the step.", "tell": ["A boat, in frame, ribs and a keel. It’s eight hundred feet above any water. He’d wanted to leave."]},
+  {"do": "use", "at": ["old_marrow", "stone", 2.3, -13.7], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 7 of 9. The name’s on the step.", "tell": ["A chisel, driven into a crack in the hearth, up to the head. He’d not wanted to use it again."]},
+  {"do": "use", "at": ["old_marrow", "stone", -9.8, -12.7], "h": [6, 17], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 8 of 9. The name’s on the step.", "tell": ["A plank, planed smooth, with a list on it in tidy writing. HOLLOW. HALE. THORNE. PIKE. BELL. CRANE. BRANNOCK. VANCE. FENN. Voted, all hands. Hollow to begin."]},
+  {"do": "use", "at": ["old_marrow", "hearth", 0.8, 0.9], "h": [6, 17.4], "label": "Look in", "sfx": "page", "g": "Look at the nine houses. 9 of 9. The biggest hearth’s Josiah Hollow’s.", "tell": ["Two sets of letters in the hearthstone. J.H. and M.H. The second one’s been worn almost flat, the way a step is, by one hand, over years.", "On the sooty wall by the fire, where you’d stand something to dry, there’s a clean tall patch. At the foot of it, two small round marks, burnt into the floor.", "On a shelf there’s a jar with a waxed lid, and a label in brown ink. For lanterns."], "fx": {"give": {"I:josiah_seed": 1}, "odd": "shape7", "mark": "nine7"}}]},
+
+{"id": "ch7_fog", "gate": {"done": "ch7_nine_houses"}, "mine": "It can stand still for a hundred years. It only needs you not to see it once.",
+ "steps": [
+  {"do": "use", "at": ["old_marrow", "hearth", 1.8, 1.8], "h": [6, 18], "label": "Look out of the door", "g": "Forty crows, all talking, and then none. Look out of Josiah’s door.", "play": "ch7_crows"},
+  {"do": "use", "at": [["old_marrow", "stone", -19.56, 2.4], ["old_marrow", "stone", -9.3, 10.1], ["old_marrow", "stone", 4.2, 11.5], ["old_marrow", "stone", 15.8, 7.4], ["old_marrow", "stone", 19.9, -1.9], ["old_marrow", "stone", 14.2, -10.3], ["old_marrow", "stone", 2.3, -13.7], ["old_marrow", "stone", -9.8, -12.7]], "n": 8, "h": [6, 18.4], "label": "Light his fire", "sfx": "plant", "g": "Light the fires he laid. {n} of 8. A lit one clears the air. Go when it thins."},
+  {"do": "use", "at": ["old_marrow", "hearth", 0.8, 0.9], "h": [6, 18.6], "label": "Light the last one", "sfx": "plant", "g": "Light Josiah Hollow’s hearth, the biggest, last of all.", "tell": ["Three knocks, from the stair. That’s Maud. Then two, dull, from the other side. You don’t answer.", "The light goes up the chimney breast, and along the wall, and fits, exactly, round a clean tall shape.", "Then it reaches the stone. It gets there with nothing to spare."], "fx": {"flag": ["nine"], "mark": "fires7"}}]},
+
+{"id": "ch7_covenant", "gate": {"done": "ch7_fog"}, "mine": "It took a step back. It’s never done that.",
+ "steps": [
+  {"do": "use", "at": ["old_marrow", "stand"], "h": [6, 18.8], "label": "Read the old stone", "g": "Read the old stone, by the light of the fires.", "play": "ch7_26_covenant"},
+  {"do": "use", "at": ["old_marrow", "stand"], "n": 5, "h": [6, 19], "label": "Dig", "anim": "hoe", "sfx": "thud", "g": "The words go on, under the ground. Dig at the foot of the stone. {n} of 5.", "play": "ch7_26_covenant/2", "fx": {"odd": "step7"}},
+  {"do": "use", "at": ["old_marrow", "stand"], "h": [6, 19], "label": "Lay the paper on it, and rub", "sfx": "page", "g": "Make Everett a rubbing of the stone.", "tell": ["Everett’s paper’s been in your bag since Monday, rolled up round a black crayon. There’s a note on it. Rub. Don’t press."], "fx": {"give": {"I:covenant_rubbing": 1}, "mark": "covenant"}}]},
+
+{"id": "ch7_down", "gate": {"done": "ch7_covenant"}, "mine": "Lights were going on, down there. They’d all come out to look.",
+ "later": {"corwin": "ch7_nine_lights", "della": "ch7_nine_lights", "hollis": "ch7_nine_lights", "hale": "ch7_nine_lights", "silas": "ch7_nine_lights", "june": "ch7_nine_lights", "pip": "ch7_map"},
+ "steps": [{"do": "talk", "who": "maud", "at": ["old_marrow", "stand", 1.5, 0.5], "h": [6, 19.5], "g": "Read it to Maud. She’s come running.", "play": "ch7_down", "fx": {"flag": ["covenant"], "heart": {"maud": 100}, "mark": "down7"}}]},
+
+{"id": "ch7_asked_once", "night": 1, "gate": {"done": "ch7_down"}, "mine": "He knew how to end it, and he didn’t tell a soul.",
+ "steps": [{"do": "talk", "who": "mae", "at": ["farmhouse", "step"], "h": [17.6, 20.5], "g": "Caitlyn’s at your door this evening, with a bag.", "play": "ch7_asked_once", "fx": {"flag": ["askedonce"], "heart": {"mae": 100}, "energy": 1, "say": "It’s most of a loaf."}}]},
+
+{"id": "ch7_slate", "gate": {"done": "ch7_rockfall"}, "mine": "It was still red in the morning. It’s the first time I’ve come down to a warm kitchen.",
+ "steps": [
+  {"do": "talk", "who": "maud", "at": ["quarry", "step"], "h": [7, 17], "g": "Maud’s been thinking about your chimney. She’s at the quarry.", "play": [["maud", "n", "“That fireplace of yours. That’s bricks.” She’s been thinking about it for days. “I’ll do you slate. It keeps.”"], ["maud", "n", "“Twelve slates, six cut. You split, I’ll look.”"]]},
+  {"do": "use", "at": [["quarry", "knock1"], ["quarry", "knock2"], ["quarry", "knock3"]], "n": 6, "h": [6, 18], "each": {"I:slate": 2}, "skip": {"item": {"I:slate": 12}}, "label": "Split a slate", "anim": "axe", "sfx": "thud", "g": "Split twelve slates off the quarry wall. {n} of 6."},
+  {"do": "use", "at": ["quarry", "step", 1.6, 0.8], "n": 3, "h": [7, 17.5], "each": {"I:cut_stone": 2}, "skip": {"item": {"I:cut_stone": 6}}, "label": "Square a stone", "anim": "axe", "sfx": "thud", "g": "Square six stones at Maud’s bench. {n} of 3."},
+  {"do": "until", "is": {"after": 1}, "idle": 1},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "n": 4, "h": [7, 18], "need": {"I:slate": 12, "I:cut_stone": 6}, "take": {"I:slate": 12, "I:cut_stone": 6}, "label": ["Take up the bricks", "Lay a slate", "Lay the next", "Lay the last"], "sfx": "thud", "g": "Lay the hearth with Maud, at home. {n} of 4.", "play": "ch7_hearth", "fx": {"call": "hearth", "flag": ["hearth"], "heart": {"maud": 100}, "say": "A fire that stays in. If the lamp ever goes, that won’t."}}]},
+
+{"id": "ch7_lanterns", "gate": {"done": "ch7_nine_houses"}, "mine": "They’ve all got the same rib that’s a bit flat. Like a cheek.",
+ "steps": [
+  {"do": "use", "at": ["farm_yard", "patch2"], "h": [6, 18.6], "label": "Plant Josiah’s seed", "anim": "hoe", "sfx": "plant", "take": {"I:josiah_seed": 1}, "g": "Plant Josiah’s seed, in your own field.", "tell": ["They go in like any other seed. Tuck lies down in the row."]},
+  {"do": "until", "is": {"after": 1}, "idle": 1},
+  {"do": "use", "at": ["farm_yard", "patch2"], "n": 3, "h": [6, 18.6], "label": "Pick one", "sfx": "plant", "g": "Josiah’s pumpkins have come up. In one night. {n} of 3.", "tell": ["They’re very good pumpkins. Ida won’t cook them, and Ezra’s cow won’t look at them.", "Caitlyn sells them to a man from Wickham for twice the price, and doesn’t say what they’re for."], "fx": {"coins": 90, "say": "90 coins, for three pumpkins."}}]},
+
+{"id": "ch7_gift_bob", "gate": {"gift": ["gift_bob", "left"]}, "mine": "It wasn’t moving at all. It must have been there a while.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_bob", "taken"]}, "at": {"is": "gift3"}, "g": "There’s something hanging over your bed, dead straight."},
+  {"do": "talk", "who": "maud", "at": ["quarry", "step"], "h": [7, 17], "skip": {"gift": ["gift_bob", "home"]}, "g": "A plumb line. Maud’s a mason. Ask her.", "play": "ch7_bob", "fx": {"flag": ["n_saul"], "heart": {"maud": 100}}}]},
+
+{"id": "ch7_gift_bell", "gate": {"gift": ["gift_bell", "left"]}, "mine": "Tuck had it on at breakfast. He was extremely proud.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_bell", "taken"]}, "at": {"is": "gift3"}, "g": "Something’s ringing, and it’s coming in to breakfast."},
+  {"do": "talk", "who": "ezra", "h": [7, 17], "skip": {"gift": ["gift_bell", "home"]}, "g": "A cowbell. Ezra will know the note.", "play": "ch7_cowbell", "fx": {"flag": ["n_marian"], "heart": {"ezra": 100}}}]},
+
+{"id": "ch7_page_seven", "gate": {"done": "ch7_down"}, "mine": "He read it four times. Then he asked for a clean sheet.",
+ "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "g": "Give Everett his rubbing. He’s home from school at three.", "play": "ch7_page_seven", "fx": {"give": {"I:page_7": 1}, "heart": {"pip": 100}, "mark": "seven", "card": 1}}]}
+],
+"cast": [
+ {"who": "maud", "at": ["old_marrow", "lookout", 1.5, 0.8], "dir": "W", "hold": "pick", "if": {"any": [{"step": ["ch7_lookout", 0, 1]}, {"step": ["ch7_nine_houses", 0, 8]}, {"step": ["ch7_fog", 0, 2]}, {"step": ["ch7_covenant", 0, 2]}], "h": [6, 19.5]}},
+ {"who": "maud", "at": ["old_marrow", "stand", 1.5, 0.5], "dir": "W", "if": {"step": ["ch7_down", 0], "h": [6, 19.6]}},
+ {"who": "maud", "at": ["falls_stair", "stand"], "dir": "N", "if": {"any": [{"step": ["ch7_rockfall", 1, 2]}, {"step": ["ch7_rockfall", 4]}, {"step": ["ch7_rockfall", 6, 7]}], "h": [6.8, 16.2]}},
+ {"who": "maud", "at": ["quarry", "step"], "dir": "S", "if": {"h": [11, 17.2]}},
+ {"who": "maud", "at": ["quarry", "step"], "dir": "S", "if": {"not": {"step": ["ch7_page", 0]}, "h": [6.8, 11]}},
+ {"who": "maud", "at": ["quarry", "step"], "dir": "S", "if": {"step": ["ch7_page", 0], "not": {"since": ["ch7", 2]}, "h": [6.8, 11]}},
+ {"who": "silas", "at": ["falls_stair", "view"], "dir": "N", "hold": "spade", "if": {"step": ["ch7_rockfall", 6, 7], "h": [6.8, 17.8]}}
+],
+"looks": [
+ {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "call": "board"},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": ["farm_yard", "patch2", 0, 0.9], "label": "Look at the row", "if": {"step": ["ch7_lanterns", 1]}, "say": "They’re up. They’re a hand high, and it’s the same day."},
+ {"at": ["old_marrow", "lookout", -1.6, 0.4], "label": "Look for home", "if": {"done": "ch7_lookout", "h": [16.5, 24]}, "say": "In the middle of it all, very small, there’s one yellow grain. You could cover it with a fingernail."}
+],
+"jobs": {
+ "maud": {"say": "Gerald’s missing.", "pay": 5, "if": {"done": "ch7_hut"}, "steps": [{"do": "use", "at": ["quarry", "step", -1.2, 0.4], "h": [7, 18], "label": "Look behind the kettle", "g": "Find Gerald. He’s a rock. Start with the kettle, at Maud’s hut.", "tell": ["He’s behind the kettle. He’s a bit warm. He doesn’t seem to have minded."]}, {"do": "talk", "who": "maud", "h": [7, 17], "g": "Tell Maud where Gerald was."}]},
+ "cora": {"say": "A bell, for the playground. For foggy mornings.", "pay": 30, "steps": [{"do": "talk", "who": "cora", "need": {"I:copper_bar": 1}, "take": {"I:copper_bar": 1}, "g": "A copper bar to Cora. Gideon’s doing her a bell."}]},
+ "nell": {"say": "Slates. I’ll need sixty. Sixty.", "pay": 48, "if": {"done": "ch7_slate"}, "steps": [{"do": "use", "at": [["quarry", "knock1"], ["quarry", "knock2"], ["quarry", "knock3"]], "n": 6, "h": [6, 18], "each": {"I:slate": 2}, "label": "Split a slate", "anim": "axe", "sfx": "thud", "g": "A dozen of Nell’s sixty slates, from the quarry. {n} of 6."}, {"do": "talk", "who": "nell", "h": [7, 17], "need": {"I:slate": 12}, "take": {"I:slate": 12}, "g": "Twelve slates to Nell."}]},
+ "dunn": {"say": "Fog lamps. For a car that isn’t going anywhere.", "pay": 60, "steps": [{"do": "talk", "who": "dunn", "h": [9, 15], "need": {"I:lamp_oil": 2, "I:copper_bar": 1}, "take": {"I:lamp_oil": 2, "I:copper_bar": 1}, "g": "Two lamp oil and a copper bar to Sheriff Dunn, for fog lamps."}]},
+ "abel": {"say": "Walk the mill path with me while it’s thick. I like to hear feet.", "pay": 20, "steps": [{"do": "use", "at": ["mill", "step"], "h": [7, 17], "label": "Walk with Abel", "fade": 1, "g": "Walk the mill path with Abel, by day.", "tell": ["He doesn’t say much. Now and then he stops, and you stop, and he nods. “Four,” he says. “That’s right. That’s two each.”"]}]},
+ "orla": {"say": "Whoever keeps moving my ladder. I know it’s the fog. Stop it.", "pay": 15, "steps": [{"do": "use", "at": ["orchard", "gate"], "h": [7, 18], "label": "Pick the ladder up", "sfx": "scrape", "g": "Orla’s ladder’s by the orchard gate. It should be by the scale."}, {"do": "use", "at": ["orchard", "scale"], "h": [7, 18], "label": "Put it back", "sfx": "thud", "g": "Put the ladder back by the apple scale.", "tell": ["It’s dry. Everything else in the orchard’s wet."]}]},
+ "iris": {"say": "Reflective thread. Is there such a thing? Vera says there is.", "pay": 55, "steps": [{"do": "talk", "who": "vera", "h": [8, 17.5], "g": "Ask Vera, in Wickham, about thread that shines.", "play": [["vera", "l", "“There IS! It’s in a magazine! People wear it on BICYCLES!” She’s got a reel of silver wire. “This is the next best.”"]]}, {"do": "talk", "who": "iris", "h": [8, 17], "g": "Take Iris what Vera gave you.", "play": [["iris", "w", "“That’s fuse wire,” says Iris. She holds it up to the lamp. “It’ll do. It’ll do beautifully.”"]]}]},
+ "hollis": {"say": "Whistle, tin, any. For Wes, for walking home.", "pay": 18, "steps": [{"do": "talk", "who": "hollis", "need": {"I:copper": 2}, "take": {"I:copper": 2}, "h": [7, 18], "g": "Two copper ore to Hollis. He’ll beat it into a whistle.", "play": [["hollis", "n", "“Two short means it’s him,” he says. “Three short means it’s him, and he wants his tea.”"]]}]}
+},
+"beats": [
+ {"if": {"step": ["ch7_rockfall", 1, 7], "near": [["falls_stair", "stand"], 6]}, "say": ["Two knocks, dull, from inside the hill. Maud puts her hand flat on the rock till it’s finished."]},
+ {"if": {"done": "ch7_hut", "h": [6, 9], "near": [["quarry", "step"], 5]}, "say": ["“You talk in your sleep,” says Maud. “It’s mostly turnips.”"]},
+ {"if": {"done": "ch7_lookout", "not": {"done": "ch7_nine_houses"}, "near": [["old_marrow", "view"], 9]}, "say": ["Forty crows in the burnt trees, all talking at once. It’s a lovely day."]},
+ {"if": {"flag": "nine", "not": {"done": "ch7_page_seven"}, "h": [6, 19], "near": [["square", "view"], 10]}, "say": ["Nine threads of smoke, going straight up off the plateau. Half the street’s stopped to look."]},
+ {"if": {"flag": "hearth", "room": "cabin", "h": [6, 8]}, "say": ["There’s a red eye in the ash. The room’s warm. You’ve never come down to that before."]}
+],
+"told": {
+ "ch7_maud_page": {"#1": "She walks you to the falls. There’s a stair beside them, cut in the face, going up into spray. A third of the way up it stops, and there’s a hill there instead."},
+ "ch7_potatoes": {"#2": "October 1871. One stone, cut one face, words as given. Paid. And under it, in a different ink. Same stone. Set deep, to the line shown. Paid."},
+ "ch7_25_plateau": {"1": "The last step. Maud’s stopped, with one foot up.", "3": "The whole valley. The town, the river, the lake with one bright dot of steeple, the corn, gold, going over in the wind.", "4": "Then you see the roads. They come out from every place there is, and not one goes over the hills. They bend. They’re a wheel.", "5": "In the middle of the wheel there’s a bare round hill, with a post on it, thin as a pin.", "6": "All the way round the rim there’s a bright thread, joined up. On the far side, a scrap of white smoke is going along it."},
+ "ch7_crows": {"1": "A blue day in the doorway. Crows.", "3": "In the doorway there’s the oak. Then there’s half the oak. Then the doorway’s white."},
+ "ch7_26_covenant": {"1": "The stone goes up, and up, with firelight on it. Behind it it’s white, and in the white there’s a yellow smudge, quite still."},
+ "ch7_down": {"3": "You go down past the lookout. Dusk’s coming up the valley. There are people out in every street, in the last of the light, and they’re all looking up here."},
+ "ch7_page_seven": {"1": "He unrolls it on the counter, and puts a tin on each corner. Black crayon, and white letters coming up out of it.", "4": "The page is grey, edge to edge, shaded very evenly. In the bottom corner there’s a small arrow, pointing into the middle. In here somewhere. Fog is its friend."},
+ "ch7_asked_once": {"1": "The bag’s on the table, next to the rubbing. She’s still got her coat on.", "3": "The clock says half past. She’s never been here at half past. She looks at the window."}
+}
+}

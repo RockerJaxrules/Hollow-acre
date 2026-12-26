@@ -1,0 +1,84 @@
+PASS hair-drift beard_full m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_full m: at most 2 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_full m: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_full m: a planted 1 px shift on walk S2 measures 187 px (want 1+)
+PASS beard-mouth beard_full m: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_full m: the layer moved 2-4 px up or down on idle S0 covers 5 px of the mouth (want 1+)
+PASS beard-cells beard_full m: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_full m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS hair-drift beard_full f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_full f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_full f: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_full f: a planted 1 px shift on walk S2 measures 148 px (want 1+)
+PASS beard-mouth beard_full f: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_full f: the layer moved 2-4 px up or down on idle S0 covers 8 px of the mouth (want 1+)
+PASS beard-cells beard_full f: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_full f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS soft-contact-can-fail: drawn cases read reported, fail, fail, fail, soft, opaque (want a shade kissed in a transitional frame reported, in a held frame fail, an opaque beard kissed in a transitional frame fail, a shade's speck fail; the shade soft, one opaque px opaque)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift beard_goatee m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_goatee m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_goatee m: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_goatee m: a planted 1 px shift on walk S2 measures 31 px (want 1+)
+PASS beard-mouth beard_goatee m: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_goatee m: the layer moved 2-4 px up or down on idle S0 covers 5 px of the mouth (want 1+)
+PASS beard-cells beard_goatee m: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_goatee m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS hair-drift beard_goatee f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_goatee f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_goatee f: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_goatee f: a planted 1 px shift on walk S2 measures 25 px (want 1+)
+PASS beard-mouth beard_goatee f: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_goatee f: the layer moved 2-4 px up or down on idle S0 covers 3 px of the mouth (want 1+)
+PASS beard-cells beard_goatee f: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_goatee f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS soft-contact-can-fail: drawn cases read reported, fail, fail, fail, soft, opaque (want a shade kissed in a transitional frame reported, in a held frame fail, an opaque beard kissed in a transitional frame fail, a shade's speck fail; the shade soft, one opaque px opaque)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift beard_moustache m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_moustache m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_moustache m: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_moustache m: a planted 1 px shift on walk S2 measures 12 px (want 1+)
+PASS beard-mouth beard_moustache m: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_moustache m: the layer moved 2-4 px up or down on idle S0 covers 5 px of the mouth (want 1+)
+PASS beard-cells beard_moustache m: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_moustache m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS hair-drift beard_moustache f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_moustache f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_moustache f: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_moustache f: a planted 1 px shift on walk S2 measures 12 px (want 1+)
+PASS beard-mouth beard_moustache f: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_moustache f: the layer moved 2-4 px up or down on idle S0 covers 8 px of the mouth (want 1+)
+PASS beard-cells beard_moustache f: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_moustache f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS soft-contact-can-fail: drawn cases read reported, fail, fail, fail, soft, opaque (want a shade kissed in a transitional frame reported, in a held frame fail, an opaque beard kissed in a transitional frame fail, a shade's speck fail; the shade soft, one opaque px opaque)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift beard_stubble m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_stubble m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_stubble m: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_stubble m: a planted 1 px shift on walk S2 measures 110 px (want 1+)
+PASS beard-mouth beard_stubble m: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_stubble m: the layer moved 2-4 px up or down on idle S0 covers 5 px of the mouth (want 1+)
+PASS beard-cells beard_stubble m: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_stubble m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less
+PASS hair-drift beard_stubble f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit beard_stubble f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame beard_stubble f: no frame cuts it at its sides
+PASS hair-drift-can-fail beard_stubble f: a planted 1 px shift on walk S2 measures 93 px (want 1+)
+PASS beard-mouth beard_stubble f: 0 px of the mouth covered (every frame of every clip, S W E: the plain mouth, her lower lip, the hurt's grimace and O, where the face puts them; want 0)
+PASS beard-mouth-can-fail beard_stubble f: the layer moved 2-4 px up or down on idle S0 covers 8 px of the mouth (want 1+)
+PASS beard-cells beard_stubble f: every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)
+PASS tool-meets-hair beard_stubble f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less; reported, not failed (a see-through shade touched by a tool in a transitional frame): axe S3 kiss 2 px, pick S3 kiss 2 px
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS soft-contact-can-fail: drawn cases read reported, fail, fail, fail, soft, opaque (want a shade kissed in a transitional frame reported, in a held frame fail, an opaque beard kissed in a transitional frame fail, a shade's speck fail; the shade soft, one opaque px opaque)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
