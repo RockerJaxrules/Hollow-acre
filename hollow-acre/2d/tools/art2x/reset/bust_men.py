@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""bust_men.py: the shared brush box of the MEN's talk-box busts (bust_otto.py, bust_silas.py ...: one file a man).
+
+It grew out of bust_lit.py (volumes lit from the upper left) after two rounds of critics said of the lit forms "what a
+rule made". So here a volume is only the ground, and everything one looks at is typed on it as a stroke with a shape:
+
+  form    an outline (or a tube along a line) in a material; its round ground tone comes from its own cushion
+  fold    ONE crease of cloth: a sharp edge along a typed line, dark on one side and falling away softly, a lit lip on
+          the other; it tapers to nothing at both ends. Two steps deep, broad: never a thin hard glint
+  plane   a typed patch one step (or part of one) lighter or darker, for the planes of a face
+  lock    ONE lock of hair or beard: a tapering ribbon with its own light side, dark side and one typed light
+  rib     the ribs of knitted wool: creases side by side that follow the round of what is under them
+  ink     a typed line one pixel wide in chosen tones; px: typed pixels, row by row
+  cast    a form's shadow on what is behind it
+
+Tones are kept as fractions and set to the ramp's steps at the very end, so a soft edge becomes one thin step between
+two broad ones. Wool may be set in a checker where two steps meet (dith). The line: one pixel of dark brown round the
+figure and wherever one form lies over another, with no doubled corner. Every outline, ramp and pixel is ours.
+"""
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from bust_sketch import spline, curve, oval, limb  # noqa: E402,F401
+import bust_lit as L  # noqa: E402
+
+CW, CH = 128, 200
+GROUND = '#3e3c46'
+LINE = '#2a1a10'
+MOODS = ('neutral', 'warm', 'laughing', 'worried', 'afraid', 'cold')
+MOON = 0.75
+LX, LY, LZ = L.LIGHT
+rgb = L.rgb
+
+
+def along(pts, X, Y):
+    """for every point: its distance to a typed line, how far along it lies (0..1), and on which side (+1: to the
+    right of the way the line runs, as seen on the screen)"""
+    best = np.full(X.shape, 1e9)
+    t_, sd = np.zeros(X.shape), np.ones(X.shape)
+    seg = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]
+    tot, acc = sum(seg) or 1.0, 0.0
+    for (ax, ay), (bx, by), l in zip(pts, pts[1:], seg):
+        if l < 1e-9:
+            continue
+        vx, vy = (bx - ax) / l, (by - ay) / l
+        s = np.clip((X - ax) * vx + (Y - ay) * vy, 0, l)
+        px, py = X - (ax + s * vx), Y - (ay + s * vy)
+        d = np.hypot(px, py)
+        n = d < best
+        best = np.where(n, d, best)
+        t_ = np.where(n, (acc + s) / tot, t_)
+        sd = np.where(n, np.where(vx * py - vy * px >= 0, 1.0, -1.0), sd)
+        acc += l
+    return best, t_, sd
+
+
+def tube(pts, w, n=10, cap=True):
+    """the outline of a band along a curve: w = half widths, spread evenly over its length (0 at an end: a point)"""
+    P = curve(pts, n)
+    seg = np.r_[0, np.cumsum([math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:])])]
+    ts = seg / (seg[-1] or 1)
+    ws = np.interp(ts, np.linspace(0, 1, len(w)), w) if len(w) < 3 else smooth(ts, w)
+    left, right = [], []
+    for i, (x, y) in enumerate(P):
+        a, b = P[max(i - 1, 0)], P[min(i + 1, len(P) - 1)]
+        l = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        nx, ny = -(b[1] - a[1]) / l, (b[0] - a[0]) / l
+        left.append((x + nx * ws[i], y + ny * ws[i]))
+        right.append((x - nx * ws[i], y - ny * ws[i]))
+
+    def end(p, q, r):                       # a round cap from side to side past the end p (q: the point before it)
+        if r < 0.6 or not cap:
+            return []
+        a = math.atan2(p[1] - q[1], p[0] - q[0])
+        return [(p[0] + r * math.cos(a + math.pi / 2 - math.pi * k / 8), p[1] + r * math.sin(a + math.pi / 2 - math.pi * k / 8)) for k in range(1, 8)]
+    return left + end(P[-1], P[-2], ws[-1]) + right[::-1] + end(P[0], P[1], ws[0])
+
+
+def smooth(ts, w):
+    """typed values spread evenly over 0..1, joined by a smooth curve that never leaves their range"""
+    w = np.asarray(w, float)
+    x = ts * (len(w) - 1)
+    i = np.clip(x.astype(int), 0, len(w) - 2)
+    f = x - i
+    f = f * f * (3 - 2 * f) * 0.5 + f * 0.5
+    return w[i] * (1 - f) + w[i + 1] * f
+
+
+def bell(t, a, b):
+    """0 at both ends of 0..1, 1 between a and 1 - b, soft"""
+    f = np.clip(np.minimum(t / max(a, 1e-6), (1 - t) / max(b, 1e-6)), 0, 1)
+    return f * f * (3 - 2 * f)
+
+
+class Fig:
+    def __init__(self, ramps, mid, inner=None, gain=None, dith=None, line=LINE):
+        """mid: the step a surface that faces us squarely takes; gain: how many steps it runs through as it turns"""
+        self.ramps, self.mid, self.gain, self.dith = ramps, mid, gain or {}, dith or {}
+        self.inner, self.line = inner or {}, line
+        self.mats = list(ramps)
+        self.own = -np.ones((CH, CW), int)
+        self.mat = -np.ones((CH, CW), int)
+        self.val = np.zeros((CH, CW))
+        self.forms, self.masks, self.ks = [], {}, []
+        self.over, self.on = np.zeros((CH, CW, 3), np.uint8), np.zeros((CH, CW), bool)
+        ys, xs = np.mgrid[0:CH, 0:CW]
+        self.X, self.Y = xs + 0.5, ys + 0.5
+        self.extra = np.zeros((CH, CW), np.int8)            # typed ink: 1 + index in self.inks
+        self.inks = []
+        self.flat = []                                       # the same shapes for the sketch
+        self.at = (0.0, 0.0)                                 # where what is typed next is moved to (a head set lower on its neck)
+        self.open = np.zeros((CH, CW), bool)                 # here one form runs into the next: no line between them
+
+    def _o(self, pts):
+        dx, dy = self.at
+        return [(x + dx, y + dy) for x, y in pts]
+
+    # ---- masks
+    def cover(self, polys, soft=0.0):
+        im = Image.new('1', (CW * 4, CH * 4), 0)
+        d = ImageDraw.Draw(im)
+        for p in polys:
+            d.polygon([(x * 4, y * 4) for x, y in p], fill=1)
+        a = np.array(im, float)
+        if soft:
+            a = ndimage.gaussian_filter(a, soft * 4)
+        return a.reshape(CH, 4, CW, 4).mean((1, 3))
+
+    def where(self, names):
+        if names is None:
+            return self.own >= 0
+        names = [names] if isinstance(names, str) else names
+        ok = [i for i, f in enumerate(self.forms) if any(f['name'] == n or f['name'].startswith(n + '.') for n in names)]
+        return np.isin(self.own, ok)
+
+    # ---- forms
+    def _put(self, name, m, mat, tone, group, cast, cast_on, lower, inner):
+        for dx, dy, d in cast:
+            sm = L.shift(m, dx, dy) & ~m & (self.own >= 0)
+            if cast_on is not None:
+                sm &= self.where(cast_on)
+            self.val[sm] -= d
+        i = len(self.forms)
+        self.forms.append(dict(name=name, mat=mat, group=group or name, inner=inner))
+        self.own[m], self.mat[m], self.val[m] = i, self.mats.index(mat), (tone - lower)[m]
+        self.extra[m] = 0
+        self.on[m] = False
+        self.masks[name] = m
+
+    def form(self, name, polys, mat, k=1.0, group=None, cast=(), cast_on=None, lower=0.0, clip=None, inner=None, bumps=(), gain=None, body=None):
+        """body: other outlines whose round this form takes (a pocket on a coat)"""
+        polys = [polys] if isinstance(polys[0][0], (int, float)) else polys
+        polys, body = [self._o(p) for p in polys], [self._o(p) for p in body] if body else None
+        m = self.cover(polys) >= 0.5
+        if clip:
+            m &= self.where(clip)
+        mss = L.mask_of(body or polys, CW, CH, 2)
+        h = k * L.inflate(mss, 2)
+        if bumps:
+            ys, xs = np.mgrid[0:CH * 2, 0:CW * 2]
+            for b in bumps:
+                h = h + b((xs + 0.5) / 2, (ys + 0.5) / 2)
+        h = ndimage.gaussian_filter(h, 1.0)
+        gy, gx = np.gradient(h)
+        gx, gy = gx * 2, gy * 2
+        v = (-gx * LX - gy * LY + LZ) / np.sqrt(gx * gx + gy * gy + 1)
+        v = np.where(mss, v, np.nan).reshape(CH, 2, CW, 2)
+        with np.errstate(all='ignore'):
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')
+                v = np.nanmean(v, (1, 3))
+        bad = np.isnan(v)
+        if (bad & m).any():
+            v = v[tuple(ndimage.distance_transform_edt(bad, return_distances=False, return_indices=True))]
+        tone = self.mid[mat] + (gain or self.gain.get(mat, 4.0)) * (np.nan_to_num(v) - LZ)
+        self._put(name, m, mat, tone, group, cast, cast_on, lower, inner)
+        self.flat.append((polys, mat))
+        return m
+
+    def lock(self, name, pts, w, mat, light=(0.35, 0.16, 1.2), group=None, cast=((1, 1, 1.4),), cast_on=None, lower=0.0, inner=None, root=0.0, tip=0.0, gain=None, clip=None):
+        """one lock. light: (where along it its one light lies, half its length, how strong), typed for each lock;
+        root, tip: how much darker it is where it comes out and at its point"""
+        pts = self._o(pts)
+        poly = tube(pts, w)
+        m = self.cover([poly]) >= 0.5
+        if clip:
+            m &= self.where(clip)
+        P = curve(pts)
+        d, t, sd = along(P, self.X, self.Y)
+        ww = np.maximum(smooth(t, w) if len(w) > 2 else np.interp(t, (0, 1), w), 0.8)
+        u = np.clip(d / ww, 0, 1) * sd
+        gx, gy = np.gradient(np.array(P), axis=0).T
+        n = np.hypot(gx, gy) + 1e-9
+        idx = np.clip((t * (len(P) - 1)).round().astype(int), 0, len(P) - 1)
+        nx, ny = -(gy / n)[idx], (gx / n)[idx]                # the way to its right side
+        v = 0.92 * u * (nx * LX + ny * LY) + np.sqrt(1 - 0.85 * u * u) * LZ
+        tone = self.mid[mat] + (gain or self.gain.get(mat, 4.0)) * (v - LZ)
+        tone -= root * np.clip(1 - t / 0.3, 0, 1) + tip * np.clip((t - 0.7) / 0.3, 0, 1)
+        if light:
+            lit = -np.sign(nx * LX + ny * LY) * u              # < 0: its side toward the light
+            c, h, a = light
+            tone += a * np.clip(1 - ((t - c - 0.05 * lit) / h) ** 2, 0, 1) * np.clip(1 - ((lit + 0.32) / 0.55) ** 2, 0, 1)
+        self._put(name, m, mat, tone, group, cast, cast_on, lower, inner)
+        self.flat.append(([poly], mat))
+        return m
+
+    def melt(self, poly):
+        """no line between two forms inside this outline (a shoulder runs into the chest)"""
+        self.open |= self.cover([self._o(poly)]) >= 0.5
+
+    # ---- strokes on what is there
+    def fold(self, on, pts, w=5.0, d=1.8, lip=0.7, lw=None, side=1, ends=(0.3, 0.4)):
+        P = curve(self._o(pts))
+        dist, t, sd = along(P, self.X, self.Y)
+        e = bell(t, *ends)
+        u = dist * sd * side
+        ww, l2 = w * (0.3 + 0.7 * e), (lw or w * 0.7) * (0.3 + 0.7 * e)
+        end = np.clip(1 - np.where((t <= 0) | (t >= 1), dist, 0) / 1.5, 0, 1)
+        dark = np.where(u >= 0, np.clip(1 - u / ww, 0, 1) ** 0.8, 0)
+        lit = np.where(u < 0, np.clip(1 + u / l2, 0, 1), 0)
+        self.val += np.where(self.where(on), (lip * lit - d * dark) * e * end, 0)
+
+    def plane(self, on, poly, d, soft=0.6):
+        self.val += np.where(self.where(on), d * self.cover([spline(self._o(poly))], soft), 0)
+
+    def glow(self, on, c, rx, ry, d, rot=0.0):
+        a = math.radians(rot)
+        dx, dy = self.X - c[0] - self.at[0], self.Y - c[1] - self.at[1]
+        q = ((dx * math.cos(a) + dy * math.sin(a)) / rx) ** 2 + ((-dx * math.sin(a) + dy * math.cos(a)) / ry) ** 2
+        self.val += np.where(self.where(on), d * np.clip(1 - q, 0, 1), 0)
+
+    def dye(self, on, poly, mat, soft=0.0):
+        """the same tones in another material (a ruddy cheek)"""
+        m = self.where(on) & (self.cover([spline(self._o(poly))], soft) >= 0.5)
+        self.mat[m] = self.mats.index(mat)
+
+    def ink(self, pts, cols=LINE, on=None, straight=False):
+        """a typed line, one pixel wide, no doubled corner. cols: one colour, or several spread along it"""
+        pts = self._o(pts)
+        P = pts if straight else curve(pts, 14)
+        cells = []
+        for (ax, ay), (bx, by) in zip(P, P[1:]):
+            k = max(2, int(3 * max(abs(bx - ax), abs(by - ay))) + 1)
+            for j in range(k):
+                c = (int(math.floor(ax + (bx - ax) * j / k)), int(math.floor(ay + (by - ay) * j / k)))
+                if not cells or cells[-1] != c:
+                    cells.append(c)
+        i = 1
+        while i < len(cells) - 1:
+            a, b, c = cells[i - 1], cells[i], cells[i + 1]
+            if abs(a[0] - c[0]) == 1 and abs(a[1] - c[1]) == 1 and (b[0] in (a[0], c[0]) and b[1] in (a[1], c[1])):
+                del cells[i]
+            else:
+                i += 1
+        cols = [cols] if isinstance(cols, str) else cols
+        ok = self.where(on)
+        for j, (x, y) in enumerate(cells):
+            if 0 <= x < CW and 0 <= y < CH and ok[y, x]:
+                self.over[y, x] = rgb(cols[min(len(cols) - 1, j * len(cols) // len(cells))])
+                self.on[y, x] = True
+
+    def px(self, text, pal, on=None, dx=0, dy=0):
+        """typed pixels: 'y x0 letters' or 'y0-y1 x0 letters'; '-' leaves what is there, '~' takes typed ink away"""
+        ok, dx, dy = self.where(on), dx + int(self.at[0]), dy + int(self.at[1])
+        for ln in text.strip('\n').split('\n'):
+            ln = ln.split('|')[0].strip()
+            if not ln:
+                continue
+            ys, x0, row = ln.split()
+            y0, y1 = (int(v) for v in ys.split('-')) if '-' in ys else (int(ys), int(ys))
+            for y in range(y0 + dy, y1 + dy + 1):
+                for i, ch in enumerate(row):
+                    x = int(x0) + dx + i
+                    if ch == '-' or not (0 <= x < CW and 0 <= y < CH) or not ok[y, x]:
+                        continue
+                    if ch == '~':
+                        self.on[y, x] = False
+                    else:
+                        self.over[y, x] = rgb(pal[ch])
+                        self.on[y, x] = True
+
+    # ---- the picture
+    def steps(self):
+        chk = ((self.X + self.Y).astype(int) % 2) - 0.5
+        n = np.array([len(self.ramps[m]) for m in self.mats])[self.mat]
+        di = np.array([self.dith.get(m, 0.0) for m in self.mats])[self.mat]
+        st = np.clip(np.floor(self.val + 0.5 + di * chk), 0, n - 1).astype(int)
+        for _ in range(2):                                   # no loose pixel where nothing is woven
+            same = np.zeros(st.shape, int)
+            nb = []
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                s2, m2 = np.roll(st, (dy, dx), (0, 1)), np.roll(self.mat, (dy, dx), (0, 1))
+                ok = m2 == self.mat
+                same += ok & (s2 == st)
+                nb.append(np.where(ok, s2, -1))
+            nb = np.sort(np.stack(nb), 0)
+            lone = (same == 0) & (di == 0) & (nb[2] >= 0)
+            st = np.where(lone, nb[2], st)
+        return st
+
+    def lines(self):
+        own = self.own
+        grp = {g: i for i, g in enumerate({f['group'] for f in self.forms})}
+        g = np.append(np.array([grp[f['group']] for f in self.forms]), -1)[own]
+        p = np.pad(own, 1, constant_values=-9)
+        pg = np.pad(g, 1, constant_values=-9)
+        outer, inner = np.zeros(own.shape, bool), np.zeros(own.shape, bool)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            nb = p[1 + dy:CH + 1 + dy, 1 + dx:CW + 1 + dx]
+            ng = pg[1 + dy:CH + 1 + dy, 1 + dx:CW + 1 + dx]
+            outer |= (own >= 0) & (nb == -1)
+            inner |= (own >= 0) & (nb >= 0) & (own > nb) & (g != ng)
+        inner &= ~outer & ~self.open
+        ln = outer | inner
+
+        def at(y, x):
+            return 0 <= y < CH and 0 <= x < CW and ln[y, x]
+        for y, x in zip(*np.nonzero(ln)):                    # a doubled corner goes back to its form
+            for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                iy, ix = y - dy, x - dx
+                if at(y, x + dx) and at(y + dy, x) and 0 <= iy < CH and 0 <= ix < CW and own[iy, ix] == own[y, x] and not ln[iy, ix] \
+                        and own[y, ix] == own[y, x] and own[iy, x] == own[y, x] and not ln[y, ix] and not ln[iy, x]:
+                    ln[y, x] = False
+                    break
+        return outer & ln, inner & ln
+
+    def render(self):
+        im = np.zeros((CH, CW, 4), np.uint8)
+        st = self.steps()
+        for i, m in enumerate(self.mats):
+            pal = np.array([rgb(c) + (255,) for c in self.ramps[m]], np.uint8)
+            q = (self.mat == i) & (self.own >= 0)
+            im[q] = pal[st[q]]
+        outer, inner = self.lines()
+        for i, f in enumerate(self.forms):
+            im[inner & (self.own == i)] = rgb(f['inner'] or self.inner.get(f['mat'], self.line)) + (255,)
+        im[outer] = rgb(self.line) + (255,)
+        on = self.on & ~outer & (self.own >= 0)
+        im[on, :3], im[on, 3] = self.over[on], 255
+        return im
+
+    def sketch(self, k=4):
+        """the drawing: the same shapes flat, one line round each, the features as typed"""
+        im = Image.new('RGB', (CW * k, CH * k), GROUND)
+        d = ImageDraw.Draw(im)
+        for polys, mat in self.flat:
+            for p in polys:
+                q = [(x * k, y * k) for x, y in p]
+                d.polygon(q, fill=self.ramps[mat][int(round(self.mid[mat]))])
+                d.line(q + q[:1], fill=self.line, width=3, joint='curve')
+        a = np.array(im)
+        big = np.kron(self.on, np.ones((k, k), bool))
+        a[big] = np.kron(self.over, np.ones((k, k, 1), np.uint8))[big]
+        return Image.fromarray(a)
+
+
+def arm_down(f, name, S, side, mat, r=(11, 10.6, 7.8), skin='skin', cuff=True, out=0.0, lower=0.0):
+    """an arm hanging at his side (the mourning clothes): shoulder, elbow, wrist, the hand cut by the frame below the wrist.
+    side: -1 his near arm (the picture's left), +1 the far one"""
+    x, y = S
+    ex, ey = x + side * (8 + out), y + 46
+    f.form(name + '.up', tube([S, (x + side * 4.6, y + 16), (x + side * (7 + out), y + 32), (ex, ey)], (r[0], r[0] * 1.02, r[1], r[1])), mat, group=name, lower=lower)
+    f.form(name + '.low', tube([(ex, ey - 4), (ex + side * 0.6, ey + 13), (ex - side * 2, 189)], (r[1], r[1] * 0.93, r[2])), mat, group=name, lower=lower)
+    f.fold(name, [(x - side * 6, y + 10), (x - side * 1, y + 18), (x + side * 7, y + 22)], w=6, d=1.5, lip=0.7, side=side, ends=(0.1, 0.7))
+    f.fold(name, [(ex - side * 11, ey - 2), (ex - side * 3, ey + 4), (ex + side * 6, ey + 4)], w=6, d=1.7, lip=0.8, side=side, ends=(0.1, 0.6))
+    f.fold(name, [(ex - side * 10, ey + 10), (ex - side * 3, ey + 15), (ex + side * 6, ey + 14)], w=5, d=1.3, lip=0.6, side=side, ends=(0.1, 0.6))
+    hx = ex - side * 2.4
+    f.form(name + '.hand', spline([(hx - 6, 192), (hx + 6, 192), (hx + 8, 199), (hx + 7, 212), (hx - 7, 212), (hx - 8, 199)]), skin, k=0.8, group=name + 'h', lower=lower)
+    f.ink([(hx - side * 2, 195), (hx - side * 4.4, 202)], f.ramps[skin][1], on=name + '.hand')
+    if cuff:
+        f.form(name + '.cuff', tube([(hx + side * 0.6, 185), (hx, 193)], (r[2] + 0.8, r[2] + 0.5), cap=False), mat, group=name + 'c', cast=((0, 1, 1.0),), cast_on=name + '.hand', lower=lower)
+
+
+BRIEF = '''Portraits for the talk box of a 2D pixel-art farming game with a horror story. A portrait stands, unframed, on the talk box while the
+person speaks; one art pixel is 2 to 4 screen pixels. The game is dark at night and its people are drawn to be good to look at.
+
+This one: %s
+The name on the talk box is %s.
+
+In the folder: piece_k and piece_x, two portraits of him, and other pieces of other people; every one at 1x and 3x on the same
+ground. piece_k also at night, in grey, its face at 6x, and in the talk box on frames of the game (box_*: ignore the scenery).
+
+Look cold, one piece at a time, first at 1x, then at 3x. For every piece: a score out of 10 for LOOK (would you like to meet him; is he a
+person) and one for CRAFT (drawing, light, cloth, hands, line). Then the three things that hurt each piece most, with x and y in
+the art's own pixels and what you would do there. Say BLOCKING for anything that must not ship: a deformed limb or face, a thing
+nobody holds, a face that is ugly by accident, clothing or skin that looks like wet leather, plastic or a sore. Last: which pieces
+would you put in the same game.
+'''
+
+
+# ---- sheets ----------------------------------------------------------------------------------------------------------------
+def on_ground(a, g=GROUND):
+    im = Image.new('RGBA', (a.shape[1], a.shape[0]), g)
+    im.alpha_composite(Image.fromarray(a))
+    return im.convert('RGB')
+
+
+def row(ims, gap=8, g=GROUND):
+    H = max(i.height for i in ims)
+    sh = Image.new('RGB', (sum(i.width for i in ims) + gap * (len(ims) + 1), H + 2 * gap), g)
+    x = gap
+    for i in ims:
+        sh.paste(i, (x, gap + H - i.height))
+        x += i.width + gap
+    return sh
+
+
+def ref(path):
+    r = Image.open(path).convert('RGBA')
+    return np.array(r.crop(r.getbbox()))
+
+
+def up(a, k):
+    im = a if isinstance(a, Image.Image) else on_ground(a)
+    return im.resize((im.width * k, im.height * k), Image.NEAREST)
+
+
+def moon(a, lift=()):
+    """a bust at night: three quarters of the game's moon grade, as the first artist's; lift: colours kept a little up"""
+    import bust as B
+    n = B.night(a).astype(float)
+    out = a.astype(float) + (n - a.astype(float)) * MOON
+    for c in lift:
+        out[np.all(a[..., :3] == np.array(rgb(c)), -1), :3] += (14.0, 15.0, 24.0)
+    out[..., 3] = a[..., 3]
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
+def six(build, **kw):
+    return np.concatenate([build(face=m, **kw).render() for m in MOODS], 1)
+
+
+def install(pid, build, mourning=True):
+    """spr/v3/portraits/<id>.png and _night, _mourning (768 x 200: neutral, warm, laughing, worried, afraid, cold)"""
+    out = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'portraits')
+    os.makedirs(out, exist_ok=True)
+    day = six(build)
+    done = {'': day, '_night': moon(day)}
+    if mourning:
+        done['_mourning'] = six(build, wear='mourning')
+    for k, a in done.items():
+        assert a.shape == (CH, CW * 6, 4), a.shape
+        Image.fromarray(a).save(os.path.join(out, pid + k + '.png'), optimize=True)
+    print('installed', pid, sorted(done))
+
+
+def judge(out, a, pid, name, line, brief, head):
+    """the critics' folder, read cold: piece_k is this bust, piece_x today's portrait; no labels, no names"""
+    import bust as B
+    import bust_f as BF
+    os.makedirs(out, exist_ok=True)
+    dark = '#10121e'
+    x0, y0, x1, y1 = head
+    today = B.today(pid, 'neutral')
+    for k in (1, 3):
+        row([up(a, k)]).save(os.path.join(out, 'piece_k_%dx.png' % k))
+        row([up(today, k)]).save(os.path.join(out, 'piece_x_%dx.png' % k))
+    row([on_ground(moon(a), dark).resize((CW * 3, CH * 3), Image.NEAREST)], g=dark).save(os.path.join(out, 'piece_k_night_3x.png'))
+    row([up(a[y0:y1, x0:x1], 6)]).save(os.path.join(out, 'piece_k_face_6x.png'))
+    row([up(B.grey(a), 3)]).save(os.path.join(out, 'piece_k_grey_3x.png'))
+    src = os.path.join(os.path.dirname(os.path.abspath(out)), B.STILLS)
+    for n, (still, v) in sorted(B.stills(src).items()):
+        dpr = v.get('dpr', 1)
+        args = ([q * dpr for q in v['box']], v['su'] * dpr, name, line)
+        kw = dict(fs=v.get('fs', 18), ns=v.get('ns', 15), pad=tuple(v.get('pad', (14, 12))))
+        day = B.lit(a, tuple(v['light'])) if v.get('light') else a
+        B.chat_box(still, *args, day, BF.CHAT_SCALE[n] * dpr, **kw).save(os.path.join(out, 'piece_k_box_%s_day.png' % n))
+        fr = Image.fromarray(B.night(np.array(still.convert('RGBA'))))
+        B.chat_box(fr, *args, moon(a), BF.CHAT_SCALE[n] * dpr, **kw).save(os.path.join(out, 'piece_k_box_%s_night.png' % n))
+    open(os.path.join(out, 'brief.txt'), 'w').write(brief.strip() + '\n')
+    print('wrote', out, len(os.listdir(out)), 'files')
