@@ -399,7 +399,8 @@ Everyone keeps a weekly life (STORY_PLAN 6.5's routines carry over where they fi
 
 Kept, each with a weekly life and one small arc of their own (written in the next phase): Tobias Coyle (9; Caitlyn's
 brother; sings the tall-man rhyme and never finishes it; never in danger), Wes Dunn (17; wants to ride the No. 9), Abel
-and Della Fenn, Orla Quill and Bram (12), Corwin Lusk, Hob Harlow, Vera Ashby (16), Finn Pike (9), Iris Vale, Moss and
+and Della Fenn, Orla Quill and Bram (12), Corwin Lusk (he looks about
+fifty, and has since before the lake: `PEOPLE_LOOKS.md` §5), Hob Harlow, Vera Ashby (16), Finn Pike (9), Iris Vale, Moss and
 Ada Kerrigan, and the No. 9's crew and passengers as in the train plan (Bastien, Emmanuel, Hal, Lottie; Horace, Odile,
 Ruby, Gedge, Hargis, Stroud).
 
@@ -407,6 +408,8 @@ Ruby, Gedge, Hargis, Stroud).
 the Hollow is near (a fair tell, and company on the farm). Rule: Tuck is never hurt.
 
 ### 6.3 How old the women and girls are
+
+How everybody who still has to be drawn looks: `PEOPLE_LOOKS.md`.
 
 For whoever draws them. **Said** means a line in the script gives it or adds up to it; **open** means nothing does, and
 this is a plain age for the job. One sum fixes several: nobody has been drawn since Ruth, thirty years ago, so anyone who
