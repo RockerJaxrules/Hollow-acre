@@ -616,7 +616,7 @@ function val3Quarry(){if(typeof QROCKS==='undefined')return;QROCKS.length=0;cons
   for(const m of mine)add(...m);
   // and the loose rocks on the floor break like any other, nearest first
   const F=PLACE_MARKS.quarry.floor;OBJ.filter(o=>/^rock_[01]$/.test(o.spr)&&!o.v3ore&&!o.room&&!o.hide&&Math.hypot(o.x-F[0]-6,o.z-F[1])<22&&t3Dist(o.x,o.z)==='quarry'&&!t3Stop(o.x,o.z)).sort((a,b)=>a.x-b.x||a.z-b.z).slice(0,24).forEach(o=>add(o,'stone',circles.find(c=>Math.hypot(c.x-o.x,c.z-o.z)<.25)||null));
-  v3Marks('quarry',{iron:val3To(65.2,-144.8),copper:val3To(66.2,-143.6),coal:val3To(44.9,-148.4)});CGRID.dirty=true;}
+  v3Marks('quarry',{iron:[65.2,-144.8],copper:[66.2,-143.6],coal:[46,-148]});CGRID.dirty=true;}
 // ---- Old Marrow: nine footings on the ash, a hearthstone, the stone with words on it, the lookout
 function val3Marrow(){const C=[18,-243.4];
   [[-13,-7],[-6.4,-10.6],[2.6,-11.4],[11.4,-8.6],[15.6,-1.6],[12.6,6.2],[4,9.6],[-6,8.4],[-13.6,2]].forEach(([dx,dz],i)=>{const x=C[0]+dx*1.35,z=C[1]+dz*1.2;put('rg_chimney',x-1.4,z-1.1);addRect(x-2.1,z-1.6,x-.7,z-1.1);val3Obj('stonewall',x-2.4,z+1.5,{noCol:1});addSeg(x-2.4,z+1.4,x-.4,z+1.4,.2);val3Obj('stonewall_b',x+.6,z+.4,{noCol:1});addSeg(x+.6,z+.3,x+2.6,z+.3,.2);if(i%3===0)val3Box('wheel',x+1.6,z-1.2);if(i%3===1)val3Obj('rock_1',x+1.2,z+1.2,{kind:'deco2'});if(i%4===2)obj('tgrass',x+.4,z+1.4,{kind:'anim',grass:1,fps:1.4,ph:i});});
@@ -836,7 +836,7 @@ function val3Boot(){if(VAL3.built)return;const t0=performance.now();VAL3.trees=[
   for(const R of Object.values(ROOMS))if(R.out&&R.out.x<600){const p=val3To(R.out.x,R.out.z);if(p)R.out={x:p[0],z:p[1]};}
   for(const k of Object.keys(PL)){const p=V3PL[k]||(k.startsWith('f2_')?[PL[k][0]+101.5,PL[k][1]+39.2,PL[k][2]]:null)||(q=>q&&[q[0],q[1],PL[k][2]])(val3To(PL[k][0],PL[k][1]))||V3PL.square;PL[k]=p.slice();}
   val3Fest();val3Quarry();
-  for(const id of ['coyle_store','agnes_house']){const d=PLACE_MARKS[id].door,near=(x,z)=>Math.abs(x-d[0])<.3&&Math.abs(z-20.95)<.5;for(const R of Object.values(ROOMS))if(R.out&&near(R.out.x,R.out.z))R.out={x:d[0],z:d[1]+.25};for(const H of [HOMES,INDOOR])for(const h of Object.values(H))if(h.door&&near(...h.door))h.door=[d[0],d[1]];
+  for(const id of ['coyle_store','agnes_house']){const d=PLACE_MARKS[id].door,near=(x,z)=>Math.abs(x-d[0])<.3&&Math.abs(z-20.95)<.6;for(const R of Object.values(ROOMS))if(R.out&&near(R.out.x,R.out.z))R.out={x:d[0],z:d[1]+.25};for(const H of [HOMES,INDOOR])for(const h of Object.values(H))if(h.door&&near(...h.door))h.door=[d[0],d[1]];
     for(const it of interact)if(!it.v3&&it.x<600&&near(it.x,it.z)&&!Object.getOwnPropertyDescriptor(it,'x').get){it.z=d[1]-.1;it.r=Math.max(it.r,1.6);}}   // these two doors are up on the boards, and within reach from the steps
   Object.assign(PL.church,{0:PLACE_MARKS.church.step[0],1:PLACE_MARKS.church.step[1]});ROOMS.cabin.out={x:0,z:-9.95};if(HOMES.farm)HOMES.farm.door=[0,-9.95];if(PL.farmporch)PL.farmporch=[.7,-9.96,.2];
   for(const h of HOUSES)if(h.lit&&h.x<600)h.v3w=1;
