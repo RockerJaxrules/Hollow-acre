@@ -8,7 +8,6 @@ A swing: SWING[tool][facing] = eight dicts
   dy     how far the body comes down over bent knees
   lean   three steps of the body, px along x: shoulders (tee rows 0-4), waist (5-6), hem (7-); the arms go with the shoulders
   head   (dx, dy) of the head beside the body's own dy
-  off    facing S and N the other arm: 'mid' his own at rest on the screen's left, 'right' the same on the right, None both arms in `near`
   near, far   the arms' poses in ARM_T[facing] (far may be None: hidden behind him)
   at     where the tool's grid lies, its top left corner, and `of`, the frame of hers whose drawing of the tool it is
 """
@@ -158,7 +157,7 @@ ARM_T['E']['lift'] = (22, 38, """
 .oTTRo.......
 oTTRo........
 ooooo.oooo...
-o2222o4332oo.
+o2222o4332o..
 .o4433333221o
 ..oo22332211o
 ....oooooooo.
@@ -424,7 +423,7 @@ ARM_T['W']['lift'] = (15, 38, """
 .......oTTRo.
 ........oTTRo
 ...oooo.ooooo
-.oo4332o2222o
+..o4332o2222o
 o4433333221o.
 o33222211oo..
 .oooooooo....
@@ -512,15 +511,6 @@ o43322o......
 o33221o......
 .o221o.......
 ..ooo........
-""")
-ARM_T['W']['cast'] = (9, 36, """
-.ooo...............
-o332ooo.....oooooo.
-o444322oooooUUTTRRo
-o4443333322oUTTTRRo
-o3333322221oTTTRRRo
-oooooooo222oTTRRQo.
-........ooooooooo..
 """)
 FAR_T['W']['ready'] = (7, 39, """
 ..........oooo.
@@ -955,131 +945,11 @@ FIST = {'hoeready': (9, 7, 18, 13), 'hoelow': (9, 6, 18, 12), 'hoeup': (5, 5, 18
 
 # a tool's own cell (w, h), its frame in the middle of the width; and what the game is told of a row (her can's: where the water ends
 # from the rose, and which frames pour)
-CELL = {t: (64, 64) for t in ('can', 'hoe', 'axe', 'pick', 'rod')}
+CELL = {'can': (64, 64), 'hoe': (64, 64)}
 STAGING = {'can': {'stream': {'14': [-2, None], '12': [7, 10]}, 'water': {r: [None, None, None, 'first', 'full', 'full', 'last', None] for r in ('14', '12')}}}
 
-SWING = {'can': {}, 'hoe': {}, 'axe': {}, 'pick': {}, 'rod': {}}
+SWING = {'can': {}, 'hoe': {}}
 _d = lambda legs, dy, lean, head, near, far, at, of, off='mid': dict(legs=legs, dy=dy, lean=lean, head=head, near=near, far=far, at=at, of=of, off=off)
-# the axe and the pick facing S: one arm swings, the screen's left; carried upright, raised, coming down before him, the hit
-ARM_T['S']['axcarry'] = (6, 38, """
-.oooo.......
-o4332o......
-o4322o.oUUTo
-o3321o.oUTTo
-.oo32ooUTTRo
-.o443ooooooo
-.o44333o332o
-..o44333322o
-...oo433221o
-.....oooooo.
-""")
-ARM_T['S']['axhigh'] = (4, 22, """
-..oooo........
-.o4332o.......
-.o4322o.......
-.o3321o.......
-.oo332o.......
-..o432o.......
-..o432o.......
-..o4332o......
-.o44332o......
-.o44332o......
-.o43332o......
-.o43332o......
-.o43332oo.....
-.o4333oUUo....
-.o4333oUUUo...
-.oo333oUUUToo.
-..oo32oUUTTTTo
-...ooooUTTTTTo
-......oUTTTTTo
-......ooTTTTRo
-.......ooTTRRo
-........oTRRRo
-........oooooo
-""")
-ARM_T['S']['axfront'] = (11, 42, """
-.ooooo.
-o44332o
-o43322o
-o33221o
-.ooooo.
-""")
-ARM_T['S']['axhit'] = (12, 40, """
-.oUUTo.
-.oUTTo.
-.oTTRo.
-.ooooo.
-.o2222o
-.o4332o
-o44332o
-o43322o
-o33221o
-.ooooo.
-""")
-
-# the same two facing N, on the screen's right
-ARM_T['N']['axcarry'] = (30, 38, """
-.......oooo.
-......o3332o
-oTRQo.o3332o
-oTRQo.o3332o
-oTRRQoo32oo.
-ooooooo332o.
-o332o33322o.
-o43333322o..
-o433322oo...
-.oooooo.....
-""")
-ARM_T['N']['axhigh'] = (30, 22, """
-........oooo..
-.......o3332o.
-.......o3332o.
-.......o3332o.
-.......o332oo.
-.......o332o..
-.......o332o..
-......o3332o..
-......o33322o.
-......o33322o.
-......o33322o.
-......o33322o.
-.....oo33322o.
-....oRQo3332o.
-...oTRQo3332o.
-.ooTRRQo332oo.
-oTTRRRQo32oo..
-oTTRRRQoooo...
-oTTRRRQo......
-oTRRRQoo......
-oTRRQoo.......
-oTRRQo........
-oooooo........
-""")
-
-# the rod: thrown out before him (E), held in the hand on the screen's right (S); raised and carried as the axe's facing N
-ARM_T['E']['cast'] = (22, 36, """
-...............ooo.
-.oooooo.....ooo332o
-oUUTTRRooooo444322o
-oUTTTRRo4443333322o
-oTTTRRRo3333322221o
-.oTTRRQo222oooooooo
-..ooooooooo........
-""")
-ARM_T['S']['rodhold'] = (30, 40, """
-oTRQo.....
-oTRRQo....
-.oTRRQo...
-.ooooooo..
-..o43322o.
-..oo4322o.
-...o3221o.
-....oooo..
-""")
-ARM_T['S']['rodhigh'] = ARM_T['N']['axhigh']
-ARM_T['S']['rodcarry'] = ARM_T['N']['axcarry']
-
 SWING['can']['E'] = [
     _d('stance', 0, (0, 0, 0), (0, 0), 'canhang', None, (27, 47), 0),
     _d('stance', 0, (0, 0, 0), (0, 0), 'canlift', None, (29, 46), 1),
@@ -1161,127 +1031,6 @@ SWING['hoe']['N'] = [
     _d('bend1', 1, (0, 0, 0), (0, 0), 'hoeup', None, (36, 44), 7, 'bent'),
 ]
 
-SWING['axe']['E'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'ready', 'ready', (36, 49), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', 'lift', (33, 44), 0),
-    _d('bend2', 2, (-2, -1, -1), (-1, 0), 'wind', None, (13, 3), 2),
-    _d('bend3', 3, (-2, -1, -1), (-2, 0), 'top', None, (11, 4), 3),
-    _d('stance', 0, (-1, 0, 0), (0, 0), 'fall', 'fall', (43, 43), 5),
-    _d('bend3', 3, (2, 1, 0), (2, 0), 'bite', 'bite', (39, 50), 5),
-    _d('bend2', 2, (1, 0, 0), (1, 0), 'bite', 'bite', (38, 49), 6),
-    _d('bend1', 1, (1, 0, 0), (0, 0), 'ready', 'ready', (37, 50), 0),
-]
-SWING['pick']['E'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'ready', 'ready', (36, 48), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', 'lift', (33, 43), 0),
-    _d('bend2', 2, (-2, -1, -1), (-1, 0), 'wind', None, (10, 3), 2),
-    _d('bend3', 3, (-2, -1, -1), (-2, 0), 'top', None, (0, 17), 3),
-    _d('stance', 0, (-1, 0, 0), (0, 0), 'fall', 'fall', (43, 40), 5),
-    _d('bend3', 3, (2, 1, 0), (2, 0), 'bite', 'bite', (38, 48), 5),
-    _d('bend2', 2, (1, 0, 0), (1, 0), 'bite', 'bite', (37, 47), 6),
-    _d('bend1', 1, (1, 0, 0), (0, 0), 'ready', 'ready', (37, 49), 0),
-]
-SWING['axe']['W'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'ready', 'ready', (0, 49), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', 'lift', (3, 44), 0),
-    _d('bend2', 2, (2, 1, 1), (1, 0), 'wind', None, (19, 3), 2),
-    _d('bend3', 3, (2, 1, 1), (2, 0), 'top', None, (21, 4), 3),
-    _d('stance', 0, (1, 0, 0), (0, 0), 'fall', 'fall', (-3, 43), 5),
-    _d('bend3', 3, (-2, -1, 0), (-2, 0), 'bite', 'bite', (1, 50), 5),
-    _d('bend2', 2, (-1, 0, 0), (-1, 0), 'bite', 'bite', (2, 49), 6),
-    _d('bend1', 1, (-1, 0, 0), (0, 0), 'ready', 'ready', (-1, 50), 0),
-]
-SWING['pick']['W'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'ready', 'ready', (0, 48), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', 'lift', (3, 43), 0),
-    _d('bend2', 2, (2, 1, 1), (1, 0), 'wind', None, (23, 3), 2),
-    _d('bend3', 3, (2, 1, 1), (2, 0), 'top', None, (40, 16), 3),
-    _d('stance', 0, (1, 0, 0), (0, 0), 'fall', 'fall', (-4, 40), 5),
-    _d('bend3', 3, (-2, -1, 0), (-2, 0), 'bite', 'bite', (1, 48), 5),
-    _d('bend2', 2, (-1, 0, 0), (-1, 0), 'bite', 'bite', (2, 47), 6),
-    _d('bend1', 1, (-1, 0, 0), (0, 0), 'ready', 'ready', (-1, 49), 0),
-]
-SWING['axe']['S'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (-2, 20), 0, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (-2, 19), 1, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (-3, 4), 2, 'right'),
-    _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (-3, 3), 2, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axfront', None, (10, 46), 4, 'right'),
-    _d('bend2', 2, (0, 0, 0), (0, 1), 'axhit', None, (9, 45), 5, 'right'),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'axhit', None, (9, 44), 6, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'hoeready', None, (8, 37), 7, None),
-]
-SWING['pick']['S'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (-2, 17), 0, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (-2, 16), 1, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (-3, 1), 2, 'right'),
-    _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (-3, 0), 2, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axfront', None, (4, 46), 4, 'right'),
-    _d('bend2', 2, (0, 0, 0), (0, 1), 'axhit', None, (5, 47), 5, 'right'),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'axhit', None, (2, 46), 6, 'right'),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'hoeready', None, (9, 39), 7, None),
-]
-SWING['axe']['N'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 18), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 17), 1),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (37, 10), 2),
-    _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (37, 9), 2),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (37, 27), 7),
-    _d('bend2', 2, (0, 0, 0), (0, 1), 'canout', None, (36, 26), 5),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 20), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (37, 27), 7),
-]
-SWING['pick']['N'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (32, 20), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (32, 19), 1),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (32, 10), 2),
-    _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (32, 9), 2),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 26), 7),
-    _d('bend2', 2, (0, 0, 0), (0, 1), 'canout', None, (36, 21), 5),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 12), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 26), 7),
-]
-SWING['rod']['E'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (29, 24), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (31, 20), 1),
-    _d('stance', 0, (-1, -1, -1), (-1, 0), 'wind', None, (16, 1), 2),
-    _d('stance', 0, (-1, -1, -1), (-1, 0), 'top', None, (11, 3), 3),
-    _d('stance', 0, (1, 0, 0), (1, 0), 'cast', None, (38, 14), 4),
-    _d('stance', 0, (1, 0, 0), (0, 0), 'lift', None, (30, 24), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (27, 28), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (29, 24), 7),
-]
-SWING['rod']['W'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (2, 24), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (3, 20), 1),
-    _d('stance', 0, (1, 1, 1), (1, 0), 'wind', None, (20, 2), 2),
-    _d('stance', 0, (1, 1, 1), (1, 0), 'top', None, (20, 3), 3),
-    _d('stance', 0, (-1, 0, 0), (-1, 0), 'cast', None, (3, 14), 4),
-    _d('stance', 0, (-1, 0, 0), (0, 0), 'lift', None, (3, 24), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (0, 28), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (2, 24), 7),
-]
-SWING['rod']['S'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (32, 25), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (33, 23), 1),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhigh', None, (38, 1), 2),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhigh', None, (39, 8), 3),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodcarry', None, (35, 25), 4),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'rodhold', None, (34, 50), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (38, 42), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (32, 25), 7),
-]
-SWING['rod']['N'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (32, 26), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (34, 24), 1),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (38, 1), 2),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (39, 8), 3),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (37, 19), 4),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'canlow', None, (34, 36), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (37, 41), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (32, 26), 7),
-]
-
 
 # ================= the frames put together =================
 def tool_frame(tool, f, k, hair=None):
@@ -1300,10 +1049,7 @@ def tool_frame(tool, f, k, hair=None):
     for name, g, bands in (('body', body, ((0, 5, a), (5, 7, b), (7, 9, c))), ('tee', HM.ITEMS['tee'][f], ((0, 5, a), (5, 7, b), (7, None, c)))):
         seq += [H.cut(name, g, n, dy, r0, r1) for r0, r1, n in bands]
     if f in 'SN':       # the other arm: his own at rest (him_w.ARM_S), on the screen's left
-        if s['off'] == 'right':     # (the near arm is the screen's left one: his other hangs on the right)
-            x, rows = H.HW.ARM_S['L']['mid']
-            seq += [('darm', C.part(rows), x + a, 40 + dy)]
-        elif s['off'] in H.HW.ARM_S['R']:
+        if s['off'] in H.HW.ARM_S['R']:
             x, rows = H.HW.ARM_S['R'][s['off']]
             seq += [('darm', C.part(rows), x + a, 40 + dy)]
         elif s['off']:
@@ -1326,13 +1072,11 @@ def tool_entry(tool, f, k):
         for j, r in enumerate(rows):
             for i, c in enumerate(r):
                 if c != '.':
-                    mine = name == 'darm' and (box is None or box[0] <= i < box[2] and box[1] <= j < box[3])
+                    mine = name == 'darm' and (f != 'S' or tool != 'hoe' or box[0] <= i < box[2] and box[1] <= j < box[3])
                     (own.add if mine else own.discard)((x0 + i, y0 + j))
     X, Y = s['at']
     rows = lambda g: (C.part(g) if isinstance(g, str) else list(g)) if g else None
-    if f in 'EW' and e.get('back') and not e.get('front'):      # (side on it is in his near hand: before his head, not behind it as hers)
-        e = dict(e, front=e['back'], back=None)
-    front, sm = rows(e.get('front')), e.get('smear') if s['of'] == k else None
+    front, sm = rows(e.get('front')), e.get('smear')
     if front:
         front = [''.join('.' if (X + i, Y + j) in own else c for i, c in enumerate(r)) for j, r in enumerate(front)]
     dx, dy = X - e['origin'][0], Y - e['origin'][1]

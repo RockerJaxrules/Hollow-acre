@@ -162,10 +162,14 @@ def frame_specs(b):
     # P1 B3a: her thrust and slash rows (sample.frames_b3a). Slash E and slash W passed under the same-round rule (rounds 1
     # and 2 each within 0.5 of the best hidden piece, and both beat today's) and are locked at round 2
     # (locked/slash_E_r2, slash_W_r2), then again at round 3 with its polish adopted (locked/slash_E_r3, slash_W_r3); the
-    # rest are new: no truth yet (the thrust is parked at round 3, its working version, until B4 judges it with its tools)
+    # rest are new: no truth yet (the thrust is parked at round 3, its working version, until B4 judges it with its tools).
+    # Slash S and slash N (the act rows facing the camera and away) are STAND-INS at round 1: two blind critics put them
+    # over today's in both facings (judge/act_SN_r1: S 5.5 and 6 against 3 and 3, N 4.5 and 5 against 2 and 2), so they
+    # are installed from locked/slash_S_r1 and slash_N_r1 (the round's frames after one pass on the critics' notes) and
+    # the slash row is the reset art in all four facings; they have not passed the same-round rule
     for name in SM.frames_b3a(b):
         clip, f, k = name.split('_')
-        locked = clip == 'slash' and f in 'EW'
+        locked = clip == 'slash'
         out.append((name, [(B3A_ROW[clip][f], int(k))], lock_png(f, name) if b == 'f' and locked else None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
@@ -791,7 +795,8 @@ def tool_staging(T, tool):
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 3"""
+    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 3, slash S
+    and N (stand-ins) at round 1"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
         return os.path.join(L, 'her_r21_idle_N.png')
@@ -802,7 +807,7 @@ def lock_png(f, name):
     if name.startswith('run'):
         return os.path.join(L, 'run_%s_r7' % f, 'f_%s.png' % name)
     if name.startswith('slash'):
-        return os.path.join(L, 'slash_%s_r3' % f, 'f_%s.png' % name)
+        return os.path.join(L, 'slash_%s_r%d' % (f, 3 if f in 'EW' else 1), 'f_%s.png' % name)
     return os.path.join(L, {'E': 'walk_E_r7', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r7'}[f], 'f_%s.png' % name)
 
 
@@ -813,15 +818,17 @@ def locks(b):
     names = ['idle_' + f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'SE'] + \
         ['idle_%s_3' % f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'NW'] + \
         ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEWN'] + \
-        ['slash_%s_%d' % (f, k) for k in range(6) for f in 'EW']
+        ['slash_%s_%d' % (f, k) for k in range(6) for f in 'EW'] + \
+        ['slash_%s_%d' % (f, k) for k in range(6) for f in 'SN']
     return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
 
 
 # ---- the install (spr/sh, P1_ROLLOUT §4.2 and §4.5). INSTALL: the game gets only the frames that passed, and every one of
-# them is a lock (locks() names them all: her idles at rest and the blink, the walk, the run, slash E and W). A clip row
+# them is a lock (locks() names them all: her idles at rest and the blink, the walk, the run, slash E and W, and the
+# stand-ins slash S and N). A clip row
 # takes the reset art only when every frame of it is installed (src/sh1.js, the complete-row rule), so the idle's breath
 # (frames 1-2, not passed) is installed as her locked frame 0 held, an exact copy of it in every layer: a still idle with
-# the blink, the passed frame held and no new art under the bar. The thrust, slash S and N, the hurt and the sit stay out
+# the blink, the passed frame held and no new art under the bar. The thrust, the hurt and the sit stay out
 # (their rows are today's, whole), and so does all of his
 HOLD = {'idle_' + f: [(IDLE_ROW[f], 1), (IDLE_ROW[f], 2)] for f in 'SWNE'}
 ROW_CLIP = {r: (c, f) for c, R in (('walk', WALK_ROW), ('run', RUN_ROW), ('idle', IDLE_ROW), *B3A_ROW.items())

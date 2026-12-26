@@ -4834,6 +4834,293 @@ SIT_S = [
     dict(_SIT_S, arms=[('lap', 'over', 1)], hair='br'),
     dict(_SIT_S, arms=[('lap', 'over')], face='blink'),
 ]
+
+# ==== P1 the ACT rows facing S and N, round 1 (rows 18 and 16, the slash clip: sowing, picking up, laying down;
+# main.js plays its six frames evenly over the action). Two blind critics, judge/act_SN_r1: S 5.5 and 6, N 4.5 and 5,
+# today's 3 and 3, 2 and 2; then one pass on their notes (the lean, the arm at one length out from under the hair, the
+# apron's half step, the fingers a px shorter, the heels closed). Stand-ins behind ?sh=1. The parked round 5 tables are
+# kept as SLASH_S_R5 and SLASH_N_R5 with their parts. Every pixel hand-typed.
+# The same hand works in both facings: her LEFT (the screen's right facing S, the screen's left facing N), a CLOSED FIST
+# on 1 and 2 (the game draws the seed handful at it) that OPENS on 3; src/sh1.js SH_ACT holds the fist's box per frame.
+# 0 and 5 the rest; 1 the knees give 3 px, the fist swings a little out, the other hand comes to the thigh (S) or stays
+# on her hip (N); 2 the stoop: her hips sink 5 px behind her knees and she LEANS over them toward the hand, the arm
+# reaching down to the ground beside her boot; 3 the same, the hand open; 4 up, the hand loose.
+# The working arm is the standing arm's own length in every frame: 13 rows from the shoulder to the fingertips (the
+# sleeve 6, the cuff 1, the forearm 4, the hand 2; at the rest her hair hides its first two). Its skin is a step lighter
+# than the rest's shaded arm (3 2, not 2 1), so it does not sink into the soil.
+# Her apron is its own part in every frame (only its letters), over clothes that are whole under it, as the garments'
+# install needs (garment_motion.whole_of).
+SLASH_S_R5, SLASH_N_R5 = SLASH_S, SLASH_N
+# ---- facing S
+B3A_ARMS_S['actS_sow1'] = (28, 37, """
+..ooo.....
+.oRRQo....
+.oTRQo....
+.oTRQQo...
+..oTRQo...
+..oTRQo...
+..oTRQQo..
+...oTTQo..
+...o32o...
+...o32o...
+...o322o..
+...o32o...
+...o3321o.
+...o3221o.
+....oooo..
+""")
+B3A_ARMS_S['actS_sow4'] = (28, 37, """
+..ooo.....
+.oRRQo....
+.oTRQo....
+.oTRQQo...
+..oTRQo...
+..oTRQo...
+..oTRQQo..
+...oTTQo..
+...o32o...
+...o32o...
+...o322o..
+...o32o...
+...o332o..
+....o21o..
+.....oo...
+""")
+# 2 the reach: the upper arm forward and a little out to the elbow, the forearm down and in to the fist by the ground
+# in front of her, beside her boot; 3 the throw: the same arm, the hand open, its fingers spread over the ground. Both
+# are drawn over her hair ('top'), so the shoulder shows under the bob's lobe
+B3A_ARMS_S['actS_sow2'] = (29, 37, """
+..ooo....
+.oRRQo...
+.oTRQQo..
+..oTRQo..
+..oTRQQo.
+...oTRQo.
+...oTTQo.
+...oQQo..
+..o332o..
+..o32o...
+.o332o...
+.o32o....
+o3321o...
+o3221o...
+.oooo....
+""")
+B3A_ARMS_S['actS_sow3'] = (29, 37, """
+..ooo....
+.oRRQo...
+.oTRQQo..
+..oTRQo..
+..oTRQQo.
+...oTRQo.
+...oTTQo.
+...oQQo..
+..o332o..
+..o32o...
+.o332o...
+.o32ooo..
+o333221o.
+.o1o1o1o.
+""")
+# her right arm: 1 and 4 down to the hand at the front of her thigh; 2 and 3 the elbow out, the hand on her knee
+B3A_ARMS_S['actS_brace1'] = (13, 37, """
+....ooo...
+...oUUTo..
+..oUUTo...
+..oUTTo...
+.oUUTo....
+.oUUUo....
+.oQRRo....
+..o33o....
+..o332o...
+...o3321o.
+...o3221o.
+....oooo..
+""")
+B3A_ARMS_S['actS_brace'] = (12, 37, """
+.....ooo..
+....oUUTo.
+...oUUTo..
+..oUUTo...
+.oUUTo....
+.oUUUoo...
+.oQR332o..
+..oo3321o.
+....oooo..
+""")
+# the stoop's knees, drawn OVER her lower body (they come forward of her hips): two rounded forms, a light on each top
+# left, her lap between them, whole under the apron
+B3A_APRON_S['actS_knees'] = (16, 46, """
+..ooooooooooooo..
+.oNNMMHHGHHNNNMo.
+oNNNMMHHGHHNNMMHo
+oNNMMHHoooHNMMHHo
+oNMMHHo...oMMHHGo
+.oMHHoo...oMHHGo.
+""")
+# her apron over them: its band between the tops of her knees and its tail falling between them
+B3A_APRON_S['actS_tail'] = (21, 47, """
+outstuo
+.otuto.
+.otuto.
+.ouuuo.
+..ooo..
+""")
+# the half step between the standing apron and the knees (1 and 4): the apron two rows shorter and narrowing, her
+# thighs (the legs' own) beginning to show at its lower corners
+B3A_APRON_S['actS_half'] = (17, 46, """
+ooooooooooooro.
+otssssstrssrrro
+outusttusttssro
+outustttusttsro
+..outtusttsro..
+...otuuuuso....
+...oooooooo....
+""")
+# under the knees her shins and her boots, planted where the stance's are
+B3A_LEGS_S['actS_shins'] = (17, """
+.oMMHHo.oMHHGo.
+.oMMHHo.oMHHGo.
+oYZYYXo.oXYXXWo
+oZZYYXo.oXYXXWo
+ooooooooooooooo
+""")
+# her eyes down on her hand: the whole iris low under the lash line (the eye's top row white: only its two middle
+# pixels are typed, the row's ends are the head's own), her small smile kept
+B3A_FACE_S['sow'] = (20, 28, """
+ww.....ww
+""")
+# the lean: her shoulders, bust and waist 3 px further down than her hips sink and 2 px toward the working hand, over
+# her knees; her head a px more
+_ACT_LEAN_S = [(0, 9, 2, -3), (9, 12, 0)]
+_ACT_KNEES = ['actS_knees', 'actS_tail']
+SLASH_S = [
+    dict(rest=True),
+    dict(legs='squat3', dy=3, apron=['actS_half'], arms=[('actS_brace1', 'over'), ('actS_sow1', 'over')], hair='up'),
+    dict(legs='actS_shins', dy=5, torso=_ACT_LEAN_S, apron=_ACT_KNEES,
+         arms=[('actS_brace', 'over'), ('actS_sow2', 'top', 1)], hair='up2', head=(0, 1), face='sow'),
+    dict(legs='actS_shins', dy=5, torso=_ACT_LEAN_S, apron=_ACT_KNEES,
+         arms=[('actS_brace', 'over'), ('actS_sow3', 'top', 1)], hair='up', head=(0, 1), face='sow'),
+    dict(legs='squat3', dy=3, apron=['actS_half'], arms=[('actS_brace1', 'over'), ('actS_sow4', 'over')], hair='lag'),
+    dict(rest=True, hair='lag'),
+]
+# ---- facing N: the working arm on the lit side
+B3A_ARMS_N['actN_sow1'] = (11, 37, """
+.....ooo..
+....oUUTo.
+....oUTTo.
+...oUUTTo.
+...oUTTo..
+...oUTTo..
+..oUUTTo..
+..oQRRo...
+...o32o...
+...o32o...
+..o332o...
+..oo32o...
+.o3332o...
+.o3321o...
+..oooo....
+""")
+B3A_ARMS_N['actN_sow4'] = (11, 37, """
+.....ooo..
+....oUUTo.
+....oUTTo.
+...oUUTTo.
+...oUTTo..
+...oUTTo..
+..oUUTTo..
+..oQRRo...
+...o32o...
+...o32o...
+..o332o...
+...o32o...
+..o332o...
+..o21o....
+...oo.....
+""")
+# 2 and 3: the arm down close along her side, the elbow a px out, the forearm forward to the fist (3: the open hand)
+# by the ground beside her left boot (the sleeve's inner outline doubled for two rows, so no pixel of the hair's lobe
+# is left alone between her arm and her waist)
+B3A_ARMS_N['actN_sow2'] = (11, 37, """
+.....ooo..
+....oUUTo.
+...oUUTTo.
+...oUTTo..
+..oUUTTo..
+..oUTToo..
+..oUTToo..
+..oQRRo...
+...o32o...
+...o32o...
+....o32o..
+....o32o..
+...o3332o.
+...o3321o.
+....oooo..
+""")
+B3A_ARMS_N['actN_sow3'] = (11, 37, """
+.....ooo..
+....oUUTo.
+...oUUTTo.
+...oUTTo..
+..oUUTTo..
+..oUTToo..
+..oUTToo..
+..oQRRo...
+...o32o...
+...o32o...
+....o32o..
+...oo32o..
+..o33332o.
+..o1o1o1o.
+""")
+# her right arm as the rest has it, the elbow out and the hand on her hip (typed from the rest's own pixels)
+B3A_ARMS_N['actN_hip'] = (29, 37, """
+.oooo....
+.oRRQo...
+.oTRQQo..
+.oRRQQo..
+..oRRQQo.
+..oRRQQo.
+...oRQQTo
+....oTTTo
+...ooRQQo
+.o12222o.
+o1222oo..
+o11oo....
+.oo......
+""")
+# 2 and 3: her back, rounded, in front of her bowed head (drawn 'top', over the hair's lower edge and the nape): her
+# head is 4 px lower than her shoulders carry it, behind their line
+B3A_ARMS_N['actN_back'] = (18, 37, """
+...ooooooo...
+.ooUUTTTTRoo.
+oUUUTTTTRRRRo
+QUTTTTRRRRRQQ
+""")
+# the stoop from behind: her seat, a dark line between its halves, rounded under; a row of her calves; her boots' heels
+B3A_LEGS_N['actN_stoop'] = (18, """
+oNNMMMoMHHHGo
+oNMMMMoMHHHGo
+oMMMMHoHHHGGo
+.oMMHHoHHGGo.
+.oMHHoooHHGo.
+.oYYYXoXXXWo.
+.oXYYXoXXWWo.
+.ooooooooooo.
+""")
+_ACT_LEAN_N = [(0, 6, 0, -1), (6, 10, 0), (10, 12, 0)]     # her shoulders a px lower than her hips sink
+SLASH_N = [
+    dict(rest=True),
+    dict(legs='squat3', dy=3, arms=[('actN_hip', 'over'), ('actN_sow1', 'over')], hair='up'),
+    dict(legs='actN_stoop', dy=5, torso=_ACT_LEAN_N,
+         arms=[('actN_hip', 'over'), ('actN_back', 'top'), ('actN_sow2', 'top', 1)], hair='up', head=(0, 4)),
+    dict(legs='actN_stoop', dy=5, torso=_ACT_LEAN_N,
+         arms=[('actN_hip', 'over'), ('actN_back', 'top'), ('actN_sow3', 'top', 1)], hair='lag', head=(0, 4)),
+    dict(legs='squat3', dy=3, arms=[('actN_hip', 'over'), ('actN_sow4', 'over')], hair='lag'),
+    dict(rest=True, hair='lag'),
+]
 # from behind (N): the trousers' seat on the chair (lit top left, its seam), its underside, the heels under it in frame
 # 0's columns; the apron's band and tie as standing (moved with the hips); both arms hanging at her sides to the hands
 # resting on the seat's edge beside her hips (her idle N's free arm, shared, and its shaded twin), well under the waist

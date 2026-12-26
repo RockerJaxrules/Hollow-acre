@@ -5,8 +5,8 @@
      body, composed by the game's own composer (wdComposeRows, in the page), gives every installed cell its locked frame with 0 px
      different, on the walking sheet and on all five tool sheets. The cells and their locks come from reset/sheet.py's own lock
      table (`sheet.py installed`): her idle at rest and the blink (N: frame 3 = frame 0) in all four facings, with frames 1-2 her
-     frame 0 held (the breath hasn't passed), walk col 0 (= idle), walk N W S E 1-8, run N W S E 1-8, slash E and W 0-5;
-   - THE CELL COUNTS: the plan draws exactly those cells (idle 4, walk 9 and run 8 a facing, slash E and W 6, nothing else), and the
+     frame 0 held (the breath hasn't passed), walk col 0 (= idle), walk N W S E 1-8, run N W S E 1-8, slash N W S E 0-5 (S and N: the stand-ins of locked/slash_S_r1 and slash_N_r1);
+   - THE CELL COUNTS: the plan draws exactly those cells (idle 4, walk 9, run 8 and slash 6 a facing, nothing else), and the
      index lists them on each of her six walking sheets and nothing on her 30 tool sheets;
    - THE COMPLETE-ROW RULE (src/sh1.js shNeed): a row (a clip in one facing) is the reset art only when every frame the game plays in
      it is installed; no row of any of the six sheets mixes the two styles (each played frame of a reset row differs from today's,
@@ -153,7 +153,7 @@ const truth=(row,col)=>{const c=CELLS.find(c=>c[1]===row&&c[2]===col);return c&&
 // today's clip table (spr/lpc/farmer.json): row -> [clip, facing]; and the cells her install should hold, a clip and facing at a time
 const CLIPS=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','spr','lpc','farmer.json'),'utf8')).clips,ROWOF={};
 for(const [c,F] of Object.entries(CLIPS))for(const [f,[r]] of Object.entries(F))ROWOF[r]=c+' '+f;
-const WANT={};for(const r in ROWOF)WANT[ROWOF[r]]=0;for(const f of 'NWSE'){WANT['idle '+f]=4;WANT['walk '+f]=9;WANT['run '+f]=8;}WANT['slash E']=WANT['slash W']=6;
+const WANT={};for(const r in ROWOF)WANT[ROWOF[r]]=0;for(const f of 'NWSE'){WANT['idle '+f]=4;WANT['walk '+f]=9;WANT['run '+f]=8;WANT['slash '+f]=6;}
 async function page(b,q){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
   await ctx.addInitScript(()=>{window.WebSocket=function(){return {readyState:0,send(){},close(){},addEventListener(){},removeEventListener(){}};};});
   const pg=await ctx.newPage();const errs=[],reqs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));pg.on('request',r=>{const u=r.url();if(/spr\/sh\/|sh1/.test(u))reqs.push(u.replace(/^.*?:\d+\//,''));});
@@ -248,8 +248,8 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     const same=JSON.stringify(Object.keys(WANT).map(k=>[k,got[k],inst[k],WANT[k]]).filter(([,a,b,c])=>a!==c||b!==c));
     console.log('  cells per clip and facing: '+Object.entries(got).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')+'; every other clip 0');
     const rowsOK=KINDS.every(k=>JSON.stringify(TROWS['_'+k].slice().sort())===(SNK.includes(k)?'[12,13,14,15]':'[13,15]'));
-    ok(`CELL COUNTS: her plan draws ${Object.values(got).reduce((a,b)=>a+b,0)} cells on the walking sheet, the install's ${INST.length} (idle 4, walk 9, run 8 a facing; slash E and W 6; thrust, slash S and N, hurt, spellcast and sit 0); on the tools' own rows only her per-frame tools' E and W, and S and N of ${SNT} (${KINDS.join(', ')}: 8 a row, ${TCELLS.length} in sheet.py's tool install)`,
-      same==='[]'&&INST.length===96&&JSON.stringify(r.tools)===JSON.stringify(Object.fromEntries(['_hoe','_can','_pick','_axe','_rod'].map(t=>[t,TCELLS.filter(c=>c.t===t).length])))&&TCELLS.length===16*(KINDS.length+SNK.length)&&rowsOK,{mismatch:same,tools:r.tools,rows:TROWS});
+    ok(`CELL COUNTS: her plan draws ${Object.values(got).reduce((a,b)=>a+b,0)} cells on the walking sheet, the install's ${INST.length} (idle 4, walk 9, run 8, slash 6 a facing; thrust, hurt, spellcast and sit 0); on the tools' own rows only her per-frame tools' E and W, and S and N of ${SNT} (${KINDS.join(', ')}: 8 a row, ${TCELLS.length} in sheet.py's tool install)`,
+      same==='[]'&&INST.length===108&&JSON.stringify(r.tools)===JSON.stringify(Object.fromEntries(['_hoe','_can','_pick','_axe','_rod'].map(t=>[t,TCELLS.filter(c=>c.t===t).length])))&&TCELLS.length===16*(KINDS.length+SNK.length)&&rowsOK,{mismatch:same,tools:r.tools,rows:TROWS});
     const wm=JSON.stringify(Object.fromEntries(Object.entries(im).map(([k,v])=>[k,v]).sort((a,b)=>a[0]-b[0])));
     const LAYS=['pl_base','pl_bottom_trousers','pl_hair_bob','pl_outer_apron','pl_shoes_ridingboots','pl_top_blouse'],TJ=k=>JSON.stringify(Object.fromEntries(TROWS['_'+k].slice().sort((a,b)=>a-b).map(r=>[r,255])));
     const AXE=KINDS.flatMap(k=>LAYS.map(n=>`${n}_${k}_f ${TJ(k)}`)).sort().join();
@@ -270,9 +270,9 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
           if(!(need>>col&1)){if(d)o.unplayed++;continue;}n++;if(SH.pl&&shCov(SH.pl,t,row,col))cov++;if(d)diff++;}
         if(cov===n&&diff===n)o.newRows.push(row);else if(cov===0&&diff===0)o.todayRows.push(row);else o.mixed.push([row,cov,diff,n]);}}return res;})`;
   r=await A.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
-  {const NEW=[0,1,2,3,4,5,6,7,8,9,10,11,17,19];
+  {const NEW=[0,1,2,3,4,5,6,7,8,9,10,11,16,17,18,19];
     const good=Object.entries(r).every(([k,o])=>{const N=[...NEW,...(TROWS[k]||[])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&o.mixed.length===0&&o.unplayed===0&&o.todayRows.length===29-N.length;});
-    ok('NO MIXED ROW: on all six sheets every row is her reset art in every played frame (walk, run, idle N W S E; slash E, W; the thrust E and W on the sheets of her per-frame tools) or today\'s in every frame (the thrust elsewhere and their S and N, slash S and N, hurt, spellcast, sit); the run\'s unplayed col 0 is today\'s',
+    ok('NO MIXED ROW: on all six sheets every row is her reset art in every played frame (walk, run, idle, slash N W S E; the thrust E and W on the sheets of her per-frame tools) or today\'s in every frame (the thrust elsewhere and their S and N, hurt, spellcast, sit); the run\'s unplayed col 0 is today\'s',
       good,Object.fromEntries(Object.entries(r).map(([k,o])=>[k,{newRows:o.newRows.map(x=>ROWOF[x]).join(','),today:o.todayRows.length,mixed:o.mixed,unplayed:o.unplayed}])));}
   // an incomplete row is today's, whole: (a) one frame taken from one layer's index (the hair's walk S frame 5); (b) the idle's breath taken
   // out of the base's index (idle S as rest and blink only): never new rest, today's breath, new blink. Then the index put back
@@ -282,10 +282,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   {const a=await A.ev(CUT('pl_hair_bob_f',2,511&~(1<<5))),b2=await A.ev(CUT('pl_base_f',10,1|8));
     const back=await A.ev(`${ROWS}(S.look.w,['']).walk`);
     ok('complete-row rule: the hair\'s index without walk S frame 5 makes walk S today\'s, whole (all 9 frames, its anchors too), and only it: idle S stays new',
-      !a.newRows.includes(2)&&a.newRows.includes(10)&&a.newRows.length===13&&a.mixed.length===0&&a.cov.length===0&&a.anc,a);
+      !a.newRows.includes(2)&&a.newRows.includes(10)&&a.newRows.length===15&&a.mixed.length===0&&a.cov.length===0&&a.anc,a);
     ok('complete-row rule: the base\'s index with idle S as rest and blink only makes idle S today\'s, whole (never new rest, today\'s breath, new blink); walk S, which shares its col 0, stays new',
-      !b2.newRows.includes(10)&&b2.newRows.includes(2)&&b2.newRows.length===13&&b2.mixed.length===0&&b2.cov.length===0&&b2.anc,b2);
-    ok('complete-row rule: with the index put back her rows are new again',back.newRows.length===14&&back.mixed.length===0,{newRows:back.newRows});}
+      !b2.newRows.includes(10)&&b2.newRows.includes(2)&&b2.newRows.length===15&&b2.mixed.length===0&&b2.cov.length===0&&b2.anc,b2);
+    ok('complete-row rule: with the index put back her rows are new again',back.newRows.length===16&&back.mixed.length===0,{newRows:back.newRows});}
   }   // (part a)
   if(part('e')){
   // the whole-look fallback
@@ -317,10 +317,19 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('shforce: no page errors',F.errs.length===0,F.errs);await F.ctx.close();}
   // the anchors, the HUD face, the sprite's fear face
   await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');})()`);await A.ev('__sh.ready(true)');await W(1200);
-  r=await A.ev(`(()=>{const B=SH.body.f.anc,J=JSON.stringify,mine=[[10,0],[10,1],[3,4],[6,2],[5,8],[9,3],[17,2],[19,5]],today=[[18,2],[16,1],[27,1],[20,0],[14,3]];
+  r=await A.ev(`(()=>{const B=SH.body.f.anc,J=JSON.stringify,mine=[[10,0],[10,1],[3,4],[6,2],[5,8],[9,3],[17,2],[19,5],[18,2],[16,1]],today=[[27,1],[20,0],[14,3]];
       return {mine:mine.map(([r,c])=>[r,c,J(wdAnchor('',r,c))===J(B[r][c])]),held:J(B[10][1])===J(B[10][0])&&J(B[10][2])===J(B[10][0]),today:today.map(([r,c])=>[r,c,J(wdAnchor('',r,c))===J(SH.base.wdAnchor('',r,c))&&!(B[r]&&B[r][c])])};})()`);
-  ok('anchors: a reset frame\'s are body_f\'s (idle, the held breath as frame 0\'s, walk, run, slash E and W), every other frame\'s today\'s (slash S and N, sit, hurt, the thrust)',
+  ok('anchors: a reset frame\'s are body_f\'s (idle, the held breath as frame 0\'s, walk, run, slash N W S E), every other frame\'s today\'s (sit, hurt, the thrust)',
     r.mine.every(x=>x[2])&&r.held&&r.today.every(x=>x[2]),r);
+  // the act rows' hand (sh1.js SH_ACT): where the row is her own drawing and its table is typed (facing S and N), the seed handful's point is
+  // her own fist, its box lying on her hand in the locked frame; facing E and W (no table) the game keeps today's points
+  r=await A.ev(`(()=>{const d0=P.dir,o={};for(const d of 'NSEW'){P.dir=d;o[d]=[0,1,2,3,4,5].map(f=>SH.actBox(f));}P.dir=d0;return {o,act:SH.act.f};})()`);
+  {const J=JSON.stringify,skin=new Set(['252,196,156','222,126,110','133,56,58','254,220,167']),bad=[];
+    for(const [row,d] of [[16,'N'],[18,'S']])for(let f=0;f<6;f++){const b=r.act[row][f],L=CELLS.find(c=>c[1]===row&&c[2]===f);let n=0;
+      if(L){const px=L[3].d;for(let y=b[1];y<=b[3];y++)for(let x=b[0];x<=b[2];x++){const i=(y*48+x)*4;if(px[i+3]&&skin.has(px[i]+','+px[i+1]+','+px[i+2]))n++;}}
+      if(!L||n<3||J(r.o[d][f])!==J(b))bad.push([d,f,n,r.o[d][f]]);}
+    ok('THE ACT HAND: facing S and N the seed\'s hand point is her own fist in all six frames (SH.act: each box on 3 or more skin pixels of its locked frame); facing E and W, no table typed, today\'s points',
+      bad.length===0&&r.o.E.every(x=>x===null)&&r.o.W.every(x=>x===null),{bad,E:r.o.E,W:r.o.W});}
   r=await A.ev(`(()=>{const A=wdAnchor('',10,0);FEAR.faceKey=null;FEAR.faces.clear();fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'t');const g=FEAR.cv.getContext('2d'),d=g.getImageData(0,0,19,16).data;
     const c=document.createElement('canvas');c.width=19;c.height=16;c.getContext('2d').drawImage(IMG[SPR.farmer.src],A[0]-9,10*64+A[1]-6,19,16,0,0,19,16);const e=c.getContext('2d').getImageData(0,0,19,16).data;let same=0,n=0;
     for(let i=0;i<d.length;i+=4){if(!e[i+3])continue;n++;if(d[i]===e[i]&&d[i+1]===e[i+1]&&d[i+2]===e[i+2])same++;}return {A,same,n};})()`);

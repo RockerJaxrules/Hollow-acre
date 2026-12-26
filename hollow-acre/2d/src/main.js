@@ -8,19 +8,20 @@ function actLean(){return [0,0];}   /* judge r4: sliding the whole body toward t
 function handAt(X,Y,f,which){const m=SPR.farmer;const H=m&&m.hands&&m.hands[P.dir];const h=H&&H[Math.min(H.length-1,f|0)];
   if(!h)return [X+P.fx*6,Y-10];const q=h[which];return [Math.round(X-m.ax)+q[0],Math.round(Y-m.ay)+q[1]+1];}
 const SEEDC=['#e6d296','#fff4c8','#c4a866'],SOILC=['#4a3220','#6e4e30','#8c6c46'];
+let HAND_OWN=false;   /* true while the hand point is the figure's own drawn fist (sh1.js, the reset body's act rows): the handful sits in it in every facing, so facing away it is not pinned beside the shoulder */
 function seedPx(x,y){ctx2.fillStyle='#24160a';ctx2.fillRect(x-1,y,1,2);ctx2.fillRect(x,y+2,2,1);ctx2.fillStyle=SEEDC[0];ctx2.fillRect(x,y,2,2);ctx2.fillStyle=SEEDC[1];ctx2.fillRect(x,y,1,1);}
 function handful(hx,hy){ctx2.fillStyle='#24160a';ctx2.fillRect(hx-2,hy-2,5,4);ctx2.fillRect(hx-1,hy-3,3,6);
   for(let j=0;j<3;j++)for(let i=0;i<3;i++){ctx2.fillStyle=SEEDC[(i+j)%3===0?1:(i*2+j)%3===1?0:2];ctx2.fillRect(hx-1+i,hy-2+j,1,1);}}
 // planting: a 3x3 handful in the lead hand while he kneels; the seeds leave the hand on the 3rd frame, arc over the 4th,
 // land in the square on the 5th with a puff of soil and stay (the crop appears after they land)
 function plantFx(X,Y,f,front){const a=P.anim;if(!(a&&a.clip==='plant'&&a.tgt)||window.NO_TOOL_DRAW)return;if(a._h===undefined)a._h=!!a.tgt.crop;if(a._h)return;
-  const k=a.t/a.dur,N=P.dir==='N';const [hx0,hy0]=handAt(X,Y,f,1);const hx=N?X+13:hx0,hy=N?hy0-9:hy0;   /* facing away (motion judge r2): the pinch beside the head at shoulder height, 4-6 px out from the hair, never on the crown */
+  const k=a.t/a.dur,N=P.dir==='N';const [hx0,hy0]=handAt(X,Y,f,1);const pin=N&&!HAND_OWN,hx=pin?X+13:hx0,hy=pin?hy0-9:hy0;   /* facing away (motion judge r2): the pinch beside the head at shoulder height, 4-6 px out from the hair, never on the crown */
   if(front&&k>=.1&&k<.42)handful(hx,hy);
   const tx=sx(a.tgt.x),ty=sz(a.tgt.z)+3;
   for(let i=0;i<3;i++){const k0=.42+i*.03,u=(k-k0)/.27;if(u<0)continue;const px=tx+(i-1)*4,py=ty+(i===1?-2:1);
     if(u<1){const lift=N?0:9;const x=Math.round(hx+(px-hx)*u),y=Math.round(hy+(py-hy)*u-lift*Math.sin(Math.PI*u));
       if(!N&&front){const gy=Math.round(Y+2+(py-Y-2)*u);if(gy-y>2){ctx2.fillStyle='rgba(16,10,4,.35)';ctx2.fillRect(x,gy,2,1);}}   /* a speck of shadow on the ground under the throw */
-      if(front===(!N||x>X+9))seedPx(x,y);continue;}   /* facing away they drop from beside his shoulder and pass behind him */
+      if(front===(!N||(HAND_OWN?Math.abs(x-X)>9:x>X+9)))seedPx(x,y);continue;}   /* facing away they drop from beside his shoulder and pass behind him */
     if(front!==!N)continue;seedPx(px,py);
     const w=(k-k0-.27)/.12;if(w>=0&&w<1)for(let d=0;d<4;d++){const ang=[-2.6,-2.0,-1.1,-.5][d],r=1+w*3;ctx2.globalAlpha=1-w;ctx2.fillStyle=SOILC[d%3];ctx2.fillRect(Math.round(px+Math.cos(ang)*r),Math.round(py+1+Math.sin(ang)*r*.7),d%2?2:1,1);}
     ctx2.globalAlpha=1;}}

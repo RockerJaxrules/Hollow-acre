@@ -380,4 +380,19 @@ if(SH.on&&typeof WD!=='undefined'){
   if(typeof lanternDraw==='function'){const _ld=lanternDraw;lanternDraw=function(g){return shHip(h=>{const r=_ld.apply(this,arguments);if(!h||g!==ctx2||!lanternShown())return r;
     const X=sx(P.x)+h.LN[0],Y=sz(P.z)-h.up+h.LN[1],x0=Math.round(X-h.m.ax),y0=Math.round(Y-h.m.ay),q=h.q,b=h.b;
     g.save();g.beginPath();if(h.hid)g.rect(x0,y0,48,64);else g.rect(x0+b[0],y0+b[1],b[2]-b[0]+1,b[3]-b[1]+1);g.clip();try{drawSpr(q[0],X,Y,q[1],q[2],q[3]);}finally{g.restore();}return r;});};}
+  // ---- the act rows (16-19, the slash clip: sowing, picking up, laying down). The game draws the seed handful at the lead hand's point
+  // (main.js plantFx through handAt: farmer.json's hands, measured on today's art, and facing away a pin beside the shoulder). On a
+  // row that is her own drawing the handful sits IN HER FIST. SH_ACT: the working hand's box in each of the row's six frames,
+  // [x0,y0,x1,y1] in the 48x64 frame, measured from her locked frames (reset/locked/slash_N_r1 and slash_S_r1: her left hand, a
+  // closed fist on 1 and 2, open on 3). No table for a body or a row (her E and W, his): today's points and today's pin
+  const SH_ACT={f:{16:[[14,48,16,50],[13,52,16,53],[15,56,18,57],[14,55,18,57],[14,52,16,53],[14,48,16,50]],
+    18:[[32,48,34,50],[32,52,35,53],[32,58,35,59],[32,57,37,59],[32,52,34,53],[32,48,34,50]]}};
+  SH.act=SH_ACT;
+  const shActBox=f=>{const m=SPR.farmer,C=m&&m.clips&&m.clips.slash,v=C&&C[P.dir];if(!v)return null;
+    const pl=S.look&&shPlan(S.look.w),T=pl&&SH_ACT[pl.bd],b=T&&T[v[0]]&&T[v[0]][f|0],I=SH.inst[''];return b&&I&&IMG[m.src]===I.c&&shCov(pl,'',v[0],f|0)?b:null;};
+  SH.actBox=shActBox;
+  let shActOn=null;      // the box while plantFx runs on such a frame: handAt gives the fist then, and main.js drops its pin (HAND_OWN)
+  if(typeof handAt==='function'){const _ha=handAt;handAt=function(X,Y,f,which){const b=which===1&&shActOn;if(!b)return _ha.apply(this,arguments);
+    const m=SPR.farmer;return [Math.round(X-m.ax)+((b[0]+b[2]+(P.dir==='S'?1:0))>>1),Math.round(Y-m.ay)+b[3]];};}
+  if(typeof plantFx==='function'&&typeof HAND_OWN!=='undefined'){const _pf=plantFx;plantFx=function(X,Y,f){shActOn=shActBox(f);HAND_OWN=!!shActOn;try{return _pf.apply(this,arguments);}finally{shActOn=null;HAND_OWN=false;}};}
 }
