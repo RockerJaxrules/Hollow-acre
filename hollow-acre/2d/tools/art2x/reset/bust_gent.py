@@ -5,7 +5,7 @@
                                  from shining ({'jacket': (0.8, 0.4)}: past 0.8 steps over its middle only two fifths of the light are left)
   sleeve(f, name, S, E, W, ...)  A. D. one outline from shoulder to cuff: sloped shoulder, a corner at the elbow, tapering; wedge folds from the
                                  armpit and the crease of the elbow. No second round form at the elbow, so no disc of light on it
-  hand(f, pose, side, at, deg)   the hands of the passed sheet (bust_arms.HANDS), a man's size, at any wrist; 'bar': closed over a bar that lies across
+  hand(f, pose, side, at, deg)   the hands of the passed arm sheet, kept here in a man's size, at any wrist; 'bar': closed over a bar that lies across
   hang(f, ...)                   both arms down in the black clothes, the hands below the frame
   f.slope, f.sway, f.lean        C. his stance: one shoulder lower, the chest beside the hips, the head to one side; all he wears goes along
   features(f, H, mood, ...)      E. eyes that smile (the lower lid goes up, the upper stays), mouths typed in sets of their own (H['mouths'])
@@ -18,14 +18,15 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bust_arms as A  # noqa: E402
 import bust_face as F  # noqa: E402
+from bust_face import both  # noqa: E402
 from bust_lady import Lady  # noqa: E402
 from bust_men import CH, CW, curve, oval, rgb, spline, tube  # noqa: E402,F401
 
 
 class Man(Lady):
     matt = {}
+    cloth = 'soft'                                            # how his sleeves fall: soft, stiff, slack, thin, knit (each man his own)
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
         self.cuffs = {}
@@ -120,36 +121,59 @@ def limb(S, E, W, side, r):
     K, C = E + q / math.hypot(*q) * r[2] * min(1.16, math.hypot(*q)), E - q * r[2] * 0.95
     o = np.array((side, 0.0))
     r0, r1, r2, r3, r4 = r
+    t = max(l2 * 0.36, float((C - E) @ u2) + 2.5)               # at a sharp bend the inner line starts behind the crease, or the outline crosses itself
+    t3 = max(l2 * 0.68, t + 2.0)
     pts = [S - o * r0 * 0.95 + (0, -r0 * 0.40), S - o * r0 * 0.2 + (0, -r0 * 0.76), S + o * r0 * 0.56 + (0, -r0 * 0.54), S + o * r0 * 0.96 + (0, r0 * 0.12),
            S + u1 * l1 * 0.46 + n1 * r1, S + u1 * l1 * 0.8 + n1 * r2, E - u1 * r2 * 0.25 + n1 * r2, K, E + u2 * r2 * 0.3 + n2 * r2, E + u2 * l2 * 0.3 + n2 * r3 * 1.03, E + u2 * l2 * 0.68 + n2 * (r3 + r4) / 2, W + n2 * r4, W + n2 * r4,
-           W - n2 * r4, W - n2 * r4, E + u2 * l2 * 0.68 - n2 * (r3 + r4) / 2, E + u2 * l2 * 0.36 - n2 * r3, C, C, S + u1 * l1 * 0.6 - n1 * r1 * 0.96, S + u1 * l1 * 0.26 - n1 * r0 * 0.9]
+           W - n2 * r4, W - n2 * r4, E + u2 * t3 - n2 * (r3 + r4) / 2, E + u2 * t - n2 * r3, C, C, S + u1 * l1 * 0.6 - n1 * r1 * 0.96, S + u1 * l1 * 0.26 - n1 * r0 * 0.9]
     if n1[0] * side < 0:                                      # it bends the other way: the outer line is the inner one
         raise ValueError('the elbow points inward')
     return [tuple(p) for p in pts], dict(S=S, E=E, W=W, K=K, C=C, u1=u1, u2=u2, n1=n1, n2=n2, l1=l1, l2=l2, r=r, A=S + u1 * l1 * 0.3 - n1 * r0 * 0.85)
 
 
-def sleeve(f, name, S, E, W, side, mat, r=(10.6, 9.6, 9.0, 8.2, 6.6), on=None, lower=0.0, k=0.7, folds=1.0, cuff=None, group=None, body=None):
+def sleeve(f, name, S, E, W, side, mat, r=(10.6, 9.6, 9.0, 8.2, 6.6), on=None, lower=0.0, k=0.7, folds=1.0, cuff=None, group=None, body=None, kind=None):
     """one arm in cloth. folds: how deep; cuff: (length, mat) a band at the wrist"""
     q, m = limb(S, E, W, side, r)
     s = -side
     f.form(name, spline(q), mat, k=k, lower=lower, group=group or name, cast=((s, 1, 1.0), (s, 3, 0.7)) if on else (), cast_on=on, body=body)
     S, E, W, K, C, A_, u1, u2, n1, n2, l1, l2 = (m[x] for x in ('S', 'E', 'W', 'K', 'C', 'A', 'u1', 'u2', 'n1', 'n2', 'l1', 'l2'))
-    e = r[2]
-    d = folds
-    f.creases(name, [
-        ([C, C + (K - C) * 0.34 + u2 * 1.2, C + (K - C) * 0.74], (2.4, 1.7, 0), 1.5 * d),                                  # from the crease to the corner
-        ([C - u1 * 3, C - u1 * 7 + n1 * e * 0.7, C - u1 * 9 + n1 * e * 1.35], (1.9, 1.5, 0), 1.3 * d),                       # up over the upper arm
-        ([C + u2 * 4, C + u2 * 8.4 + n2 * e * 0.55, C + u2 * 12 + n2 * e * 1.05], (1.7, 1.3, 0), 1.2 * d),                    # down the forearm
-        ([C - u1 * 6 + n1 * 1, C - u1 * 11 + n1 * e * 0.7, C - u1 * 14 + n1 * e * 1.2], (0, 1.5, 0), -0.7 * d),
-        ([C + (K - C) * 0.12 + u2 * 3.4, C + (K - C) * 0.5 + u2 * 4.4, C + (K - C) * 0.82 + u2 * 3], (0, 1.4, 0), -0.7 * d),
-        ([A_, A_ + n1 * r[0] * 0.5 + u1 * 3, A_ + n1 * r[0] * 1.05 + u1 * 10], (2.3, 1.7, 0), 1.3 * d),                       # out of the armpit
-        ([A_ + u1 * 7, A_ + n1 * r[0] * 0.5 + u1 * 12, A_ + n1 * r[0] * 0.9 + u1 * 18], (1.5, 1.1, 0), 0.9 * d),
-        ([W - u2 * 5 - n2 * r[4], W - u2 * 7 - n2 * 1, W - u2 * 10 + n2 * r[4] * 0.6], (1.4, 1.0, 0), 0.9 * d)])
+    e, d, r0 = r[2], folds, r[0]
+    crease = ([C, C + (K - C) * 0.34 + u2 * 1.2, C + (K - C) * 0.74], (2.4, 1.7, 0), 1.5 * d)
+    rows = {
+        # jacket cloth: three folds out of the elbow's crease, two out of the armpit
+        'soft': [crease, ([C - u1 * 3, C - u1 * 7 + n1 * e * 0.7, C - u1 * 9 + n1 * e * 1.35], (1.9, 1.5, 0), 1.3 * d), ([C + u2 * 4, C + u2 * 8.4 + n2 * e * 0.55, C + u2 * 12 + n2 * e * 1.05], (1.7, 1.3, 0), 1.2 * d),
+                 ([C - u1 * 6 + n1, C - u1 * 11 + n1 * e * 0.7, C - u1 * 14 + n1 * e * 1.2], (0, 1.5, 0), -0.7 * d), ([C + (K - C) * 0.12 + u2 * 3.4, C + (K - C) * 0.5 + u2 * 4.4, C + (K - C) * 0.82 + u2 * 3], (0, 1.4, 0), -0.7 * d),
+                 ([A_, A_ + n1 * r0 * 0.5 + u1 * 3, A_ + n1 * r0 * 1.05 + u1 * 10], (2.3, 1.7, 0), 1.3 * d), ([A_ + u1 * 7, A_ + n1 * r0 * 0.5 + u1 * 12, A_ + n1 * r0 * 0.9 + u1 * 18], (1.5, 1.1, 0), 0.9 * d)],
+        # heavy cloth: one long fold from the armpit down to the elbow, one flat break at the crease
+        'stiff': [([C, C + (K - C) * 0.3 - u1 * 1.4, C + (K - C) * 0.6 - u1 * 2.6], (2.0, 1.5, 0), 1.2 * d), ([A_, A_ + n1 * r0 * 0.34 + u1 * l1 * 0.2, C - u1 * 9 + n1 * e * 0.9], (1.7, 1.5, 0), 1.0 * d),
+                  ([E + u2 * l2 * 0.34 - n2 * e * 0.7, E + u2 * l2 * 0.56 - n2 * e * 0.1, E + u2 * l2 * 0.84 + n2 * 1.4], (1.6, 1.3, 0), 0.9 * d), ([S + u1 * l1 * 0.3 + n1 * r0 * 0.5, S + u1 * l1 * 0.5 + n1 * r0 * 0.55, S + u1 * l1 * 0.74 + n1 * r0 * 0.6], (0, 1.5, 0), -0.6 * d)],
+        # a loose work shirt: it sags over the elbow and gathers above the cuff
+        'slack': [([C, C + (K - C) * 0.4, C + (K - C) * 0.7 - u1], (1.8, 1.4, 0), 1.1 * d), ([S + u1 * l1 * 0.6 + n1 * r[1], S + u1 * l1 * 0.68 + n1 * 2, S + u1 * l1 * 0.66 - n1 * r[1] * 0.4], (1.9, 1.5, 0), 1.2 * d),
+                  ([S + u1 * l1 * 0.8 + n1 * r[1], S + u1 * l1 * 0.88 + n1 * 3, S + u1 * l1 * 0.86 - n1 * 2], (1.6, 1.3, 0), 1.1 * d), ([W - u2 * 9 + n2 * r[4] * 1.1, W - u2 * 11, W - u2 * 14 - n2 * r[4] * 0.5], (1.8, 1.4, 0), 1.1 * d),
+                  ([W - u2 * 15 - n2 * r[3], W - u2 * 16 - n2 * 1, W - u2 * 19 + n2 * r[3] * 0.5], (1.5, 1.2, 0), 0.9 * d), ([S + u1 * l1 * 0.71 + n1 * r[1] * 0.8, S + u1 * l1 * 0.76 + n1 * 3, S + u1 * l1 * 0.76], (0, 1.2, 0), -0.7 * d)],
+        # a thin arm in a wide sleeve: the elbow's bone pushes the cloth out, a long straight pull on either side of it
+        'thin': [([C, C + (K - C) * 0.5, C + (K - C) * 0.9], (1.5, 1.1, 0), 1.3 * d), ([K - u1 * 4, K - u1 * 12 - n1 * 3, K - u1 * 22 - n1 * 6], (0.6, 1.4, 0), 1.1 * d), ([K + u2 * 5 - n2 * 1.6, K + u2 * 12 - n2 * 4, K + u2 * 19 - n2 * 6], (0.5, 1.3, 0), 1.0 * d),
+                 ([A_, A_ + n1 * r0 * 0.6 + u1 * 6, A_ + n1 * r0 * 1.1 + u1 * 15], (1.8, 1.3, 0), 1.1 * d), ([K - n1 * 2.6 - u1 * 6, K - n1 * 2.4, K - n1 * 2.4 + u2 * 6], (0, 1.4, 0), -0.8 * d)],
+        # thick wool: two round rolls, nothing sharp
+        'knit': [([C, C + (K - C) * 0.36, C + (K - C) * 0.66], (3.0, 2.2, 0), 1.0 * d), ([C - u1 * 8, C - u1 * 11 + n1 * e * 0.7, C - u1 * 10 + n1 * e * 1.3], (2.0, 2.0, 0), 0.8 * d), ([A_, A_ + n1 * r0 * 0.5 + u1 * 4, A_ + n1 * r0 * 0.9 + u1 * 9], (2.4, 1.8, 0), 0.9 * d),
+                 ([C - u1 * 5 + n1 * 2, C - u1 * 6 + n1 * e * 0.8, C - u1 * 4 + n1 * e * 1.3], (0, 1.8, 0), -0.6 * d)]}[kind or f.cloth]
+    f.creases(name, rows + ([([W - u2 * 5 - n2 * r[4], W - u2 * 7 - n2, W - u2 * 10 + n2 * r[4] * 0.6], (1.4, 1.0, 0), 0.9 * d)] if cuff and (kind or f.cloth) in ('soft', 'thin') else []))
     if cuff:
         ln, cm = cuff
         f.form(name + '.cuff', tube([tuple(W - u2 * ln), tuple(W + u2 * 0.8)], (r[4] + 1.0, r[4] + 0.7), cap=False), cm, k=0.7, lower=lower - 0.1, cast=((round(u2[0]), round(u2[1]), 1.2),), cast_on=(on or []) + [name])
         f.cuffs[name + '.cuff'] = f.val.copy()
     return m
+
+
+def pocket(f, sleeve_, welt, mat, on, torso):
+    """his hand is in his pocket: the coat closes over the sleeve below a typed slanting welt"""
+    (x0, y0), (x1, y1) = welt[0], welt[-1]
+    q = list(welt) + [(x1 + 3, y1 + 4), (x1 + 2, 210), (x1 + 2, 210), (x0 - 6, 210), (x0 - 6, 210), (x0 - 3, y0 + 3)]
+    n = sleeve_ + '.pk'
+    f.form(n, spline(q), mat, k=0.5, body=[spline(torso)], clip=[sleeve_] + list(on), group='torso', cast=((0, -1, 1.5), (0, -2, 0.7)), cast_on=[sleeve_])
+    r = f.ramps[mat]
+    f.ink([(x, y + 0.6) for x, y in welt], r[0], on=[n, sleeve_])
+    f.ink([(x, y + 3.2) for x, y in welt], r[3], on=n)
 
 
 def recuff(f, name, lower=0.0, mat=None):
@@ -165,11 +189,42 @@ def hang(f, SL, SR, mat, r=(10.6, 9.6, 9.0, 8.4, 7.2), out=7.0, on=None, folds=1
         sleeve(f, n, S, (S[0] + sd * out, S[1] + 45), (S[0] + sd * (out - 6), S[1] + 92), sd, mat, r, on=on, lower=low, folds=folds, k=k)
 
 
+def wide(pts, k, dy=0.0):
+    """typed for one skull, fitted to another: k times as broad about the middle line"""
+    return [(64 + (x - 64) * k, y + dy) for x, y in pts]
+
+
 # ---- hands -----------------------------------------------------------------------------------------------------------------------
 # 'bar': the fingers come over a bar that lies across, the back of the hand on top; typed for the arm on the left, its wrist at (0, 0), pointing right
 BAR = dict(back=[(-2, -4.6), (4, -8), (11, -9.6), (17.4, -8.4), (20.6, -4), (20.4, 1), (12, 2.4), (4, 3), (-2, 4)],
            fingers=[([(4.4, -1), (5, 4), (5.6, 8)], (2.4, 2.5, 2.0)), ([(9, -1.8), (9.6, 4.4), (9.8, 9.8)], (2.5, 2.6, 2.1)), ([(13.8, -2), (14.4, 4.2), (14.4, 9.8)], (2.5, 2.6, 2.1)), ([(18.4, -1.6), (19, 3.4), (18.8, 8.2)], (2.4, 2.4, 1.9))],
            knuckles=[(5, -3), (9.6, -3.8), (14.2, -4), (18.4, -3.2)])
+
+
+# the hands, typed from the wrist at (0, 0), pointing right, the thumb above: a rounded back, four fingers (line, half widths), knuckles, thumb
+PALMS = {
+    'hold': dict(back=[(-3.0, -0.6), (-0.4, -5.0), (6.6, -7.0), (12.6, -5.6), (15.0, -1.0), (12.4, 4.6), (6.0, 7.0), (-0.6, 5.0)],
+        fingers=[([(11.6, -4.4), (19.0, -6.2), (25.0, -5.2)], (2.3, 2.3, 1.6)), ([(12.4, -1.0), (20.0, -2.2), (27.0, -0.6)], (2.4, 2.3, 1.6)), ([(11.4, 2.6), (18.4, 2.0), (24.0, 3.8)], (2.3, 2.2, 1.5)), ([(8.8, 5.2), (14.4, 5.8), (18.6, 7.6)], (2.0, 1.9, 1.3))],
+        lines=[], knuckles=[(12.4, -4.2), (13.0, -0.6), (11.4, 3.2)],
+        thumb=([(1.6, -2.0), (6.4, -6.2), (12.0, -9.4)], (3.2, 2.6, 1.8))),
+    'curl': dict(back=[(-2.8, -1.2), (0.6, -5.0), (7.9, -5.5), (13.5, -2.9), (14.9, 2.1), (11.2, 7.1), (4.4, 8.1), (-1.6, 4.8)],
+        fingers=[([(12.3, -2.1), (16.9, -2.5), (20.0, -0.9)], (2.4, 2.4, 2.0)), ([(12.5, 1.6), (17.6, 1.9), (20.7, 3.8)], (2.4, 2.4, 2.0)), ([(10.8, 5.2), (15.5, 6.0), (18.1, 7.9)], (2.4, 2.4, 2.0)), ([(7.6, 7.5), (11.3, 9.2), (13.6, 11.3)], (2.4, 2.4, 2.0))],
+        lines=[], knuckles=[(13.0, -1.5), (12.8, 2.1), (10.5, 5.5)],
+        thumb=([(2.0, -1.6), (7.5, -4.7), (13.7, -6.7)], (3.2, 2.6, 1.8))),
+    'hug': dict(back=[(-2.4, -1.9), (1.8, -4.7), (9.0, -3.4), (13.8, 0.5), (13.9, 5.7), (9.1, 9.6), (2.3, 8.9), (-2.7, 4.2)],
+        fingers=[([(12.4, 1.1), (19.8, 2.8), (24.7, 6.3)], (2.3, 2.3, 1.6)), ([(11.6, 4.5), (18.9, 6.8), (24.5, 11.3)], (2.4, 2.3, 1.6)), ([(9.1, 7.3), (15.7, 9.9), (19.9, 13.9)], (2.3, 2.2, 1.5)), ([(5.6, 8.5), (10.4, 11.5), (13.4, 15.0)], (2.0, 1.9, 1.3))],
+        lines=[], knuckles=[(13.0, 1.7), (11.9, 5.2), (8.8, 7.9)],
+        thumb=([(2.3, -1.1), (8.5, -2.8), (14.9, -3.2)], (3.2, 2.6, 1.8))),
+    'low': dict(back=[(-3.0, -0.6), (-0.4, -5.0), (6.6, -7.0), (12.6, -5.6), (15.0, -1.0), (12.4, 4.6), (6.0, 7.0), (-0.6, 5.0)],
+        fingers=[([(11.6, -4.4), (19.0, -6.2), (25.0, -5.2)], (2.3, 2.3, 1.6)), ([(12.4, -1.0), (20.0, -2.2), (27.0, -0.6)], (2.4, 2.3, 1.6)), ([(11.4, 2.6), (18.4, 2.0), (24.0, 3.8)], (2.3, 2.2, 1.5)), ([(8.8, 5.2), (14.4, 5.8), (18.6, 7.6)], (2.0, 1.9, 1.3))],
+        lines=[], knuckles=[(12.4, -4.2), (13.0, -0.6), (11.4, 3.2)],
+        thumb=([(1.6, -2.0), (6.4, -6.2), (12.0, -9.4)], (3.2, 2.6, 1.8))),
+    'hip': dict(back=[(1.2, -2.6), (4.2, -8.0), (9.6, -9.8), (15.6, -8.6), (19.0, -5.4), (18.6, 0.0), (15.0, 4.2), (8.6, 4.6), (3.6, 2.4)],
+        fingers=[([(17.0, -6.0), (23.0, -4.2), (28.4, -0.6)], (2.3, 2.3, 1.6)), ([(17.0, -2.8), (23.2, -0.8), (28.2, 3.0)], (2.4, 2.3, 1.6)), ([(15.6, 0.2), (21.4, 2.4), (25.2, 6.0)], (2.3, 2.2, 1.5)), ([(13.0, 2.8), (17.6, 5.0), (20.8, 7.8)], (2.0, 1.9, 1.3))],
+        lines=[[(19.2, -4.0), (23.6, -2.4), (27.6, 1.0)], [(18.6, -0.6), (23.0, 1.0), (26.0, 4.2)]], knuckles=[(16.4, -6.2), (16.6, -2.8), (15.0, 0.6)],
+        thumb=([(8.6, -5.2), (13.6, -9.0), (17.6, -12.4)], (2.9, 2.8, 2.3))),
+    'bar': BAR,
+}
 
 
 def _place(side, at, deg, k):
@@ -179,7 +234,7 @@ def _place(side, at, deg, k):
 
 
 def hand(f, pose, side, at, deg=0.0, k=1.14, name=None, on=None, lower=0.0, skin='skin', cut=None, thumb=True, nails=None):
-    """pose of bust_arms.HANDS or 'bar', 'fist' (round a shaft that stands up); at: his wrist; deg turns it (+: the fingers go down)"""
+    """pose of PALMS: 'hold', 'low', 'curl', 'hug', 'hip', 'bar', 'fist' (round a shaft that stands up); at: his wrist; deg turns it (+: the fingers go down)"""
     n, sd = name or ('handN' if side < 0 else 'handF'), side
     r = f.ramps[skin]
     cut = cut or r[0]
@@ -196,10 +251,8 @@ def hand(f, pose, side, at, deg=0.0, k=1.14, name=None, on=None, lower=0.0, skin
         for q in ((51.4, 127.4), (52.8, 131), (54, 134.8)):
             f.glow(n, T([q])[0], 1.7, 1.5, 0.8)
         return T
-    d = BAR if pose == 'bar' else A.HANDS[pose]
-    wx, wy = (0, 0) if pose == 'bar' else {'hip': (23.4, 180), 'curl': (51.4, 171), 'hug': (51.4, 171.4)}.get(pose, A.WRIST.get(pose))
-    P0 = _place(sd, at, deg, k)
-    P = lambda q: P0([(x - wx, y - wy) for x, y in q])
+    d = PALMS[pose]
+    P = _place(sd, at, deg, k)
     held = bool(d.get('lines'))
     for i, (q, w) in reversed(list(enumerate(d['fingers']))):
         f.form('%s.f%d' % (n, i), tube(P(q), [v * k for v in w]), skin, k=0.8, group=n if held else '%sf%d' % (n, i), inner=cut, lower=lower + 0.12 * i, cast=((0, 1, 0.5 if held else 0.9),) + cst.get('cast', ()), cast_on=['%s.f%d' % (n, j) for j in range(i + 1, 4)] + (on or []))
@@ -356,7 +409,49 @@ SHUT = """-2 ...bbbbb...
            3 ..2222222.."""
 for _v in EYES.values():
     _v['laughing'] = SHUT
-EYES['small'] = EYES['open']
+# 'small': an old man's or a stout man's, half as much white; 'young': a longer lid, a larger iris, no fold under it
+EYES['small'] = {
+    'neutral': """-3 ..2222222..
+                  -2 ..bbbbbbb..
+                  -1 .bqikkkiqb.
+                   0 .bwikkkiwb.
+                   1 ..wjJJJjw..
+                   2 ...11111...""",
+    'warm': """-3 ..2222222..
+               -2 ..bbbbbbb..
+               -1 .bqikkkiqb.
+                0 .bwjkJkjwb.
+                1 ..1111111..
+                2 ..4444444..
+                3 ...22222...""",
+    'laughing': SHUT,
+    'worried': """-3 ....222222.
+                  -2 ...bbbbbbb.
+                  -1 .bbikkkiqb.
+                   0 .bwikkkiwb.
+                   1 ..wjJJJjw..
+                   2 ...11111...""",
+    'afraid': """-4 ..2222222..
+                 -3 ..bbbbbbb..
+                 -2 .bqqqqqqqb.
+                 -1 .bwikkkiwb.
+                  0 .bwikkkiwb.
+                  1 ..wwjJjww..
+                  2 ...11111...""",
+    'cold': """-2 .2222222...
+               -1 .bbbbbbbb..
+                0 ..bikkkibb.
+                1 ..wjJJJjw..
+                2 ...11111...""",
+}
+EYES['young'] = dict(EYES['open'], neutral="""-4 ..2222222..
+                                              -3 ..bbbbbbbb.
+                                              -2 .bbiiiiibbb
+                                              -1 bbqikkkiqbb
+                                               0 .wwikkkiww.
+                                               1 .wwjkkkjww.
+                                               2 ..wjJJJjw..
+                                               3 ...22222...""")
 
 # the mouths, on the middle line, row 0: where the lips meet. m the line, L l the lip and its shade, t teeth, u the dark, g the tongue. No two men laugh
 # with the same one: 'broad' a wide row of teeth, 'round' an open O of a laugh, 'side' one corner higher, 'soft' an old man's, 'child' small
@@ -560,3 +655,35 @@ def stache(f, H, mood, on=()):
 def under(f, H, mood, pal, on='face'):
     """the mouth of a man with a moustache: drawn after beard and moustache"""
     _put(f, MOUTHS[H.get('mouths', 'beard')][mood], 64, int(H['my']), pal, on, mid=True)
+
+
+GREY = ['#26252f', '#3b3a48', '#545362', '#6c6b7b', '#878696', '#a5a4b2']
+
+
+def bare_man(H, ramps, mid, inner, gain, pal, mood='neutral', arms=None, lean=0.0, slope=0.0, sway=0.0, turn=0.0):
+    """head and body before hair and clothes (a plain grey shirt), in his own stance. arms: ((S, E, W, r) near, (S, E, W, r) far)"""
+    f = Man(dict(ramps, plain=GREY), dict(mid, plain=2.6), inner, dict(gain, plain=3.4))
+    f.matt = {'plain': (0.9, 0.5)}
+    f.at, f.slope, f.sway = H.get('at_body', (0, 0)), slope, sway
+    f.form('torso', spline(H['torso']), 'plain', k=0.5)
+    q, b = H.get('arms'), H.get('build', 1.0)
+    if not arms:
+        S = [q[0][0][0][0], q[1][0][0][0]] if q else [(26.6, 113.6), (100.6, 110.4)]
+        arms = [((x, y), (x + d * 8 * b, y + 45 * b), (x + d * 3 * b, y + 88), [v * b for v in (10.6, 9.6, 9, 8.2, 7)]) for (x, y), d in zip(S, (-1, 1))]
+    if arms:
+        for n, sd, a in (('armF', 1, arms[1]), ('armN', -1, arms[0])):
+            sleeve(f, n, a[0], a[1], a[2], sd, 'plain', a[3], on=['torso'], lower=0.4 if sd > 0 else 0)
+    f.melt([(12, 94), (46, 94), (38, 108), (28, 114), (12, 114)])
+    f.melt([(84, 94), (116, 94), (116, 112), (100, 114), (90, 108)])
+    f.at, f.slope, f.lean = H.get('at_head', (0, 0)), 0.0, lean
+    x, y = f.at
+    f.form('neck', spline(both(H.get('neck', [(64, 78), (54.6, 78), (54, 94), (58, 102), (64, 105)]))), 'skin', k=0.45, lower=1.0)
+    F.bare(f, H, mood, True, ['neck', 'torso'])
+    s = H.get('stache')
+    f.turn = turn
+    features(f, dict(H, stache=None, mouths=H.get('mouths0', 'round') if s else H.get('mouths', 'round')), mood, pal, ramps['skin'])
+    f.at = (x + turn, y)
+    F.nose(f, H, ramps['skin'])
+    F.brows(f, H, mood)
+    f.at, f.lean = (0, 0), 0.0
+    return f

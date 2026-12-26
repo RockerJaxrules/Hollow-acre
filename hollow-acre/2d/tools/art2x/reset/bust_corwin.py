@@ -2,8 +2,8 @@
 """bust_corwin.py: Corwin Lusk's talk-box bust, the pedlar who comes on the first of the month with two cans of lamp oil.
 
 The same man as his walking figure (spr/v3/people/corwin.png): a soft canary cap with a brown peak, long ash hair on his shoulders,
-dark brows, blue eyes, a slate jacket over a butter yellow shirt, and the red oil can, his fist through its handle; the other hand is on
-his hip. A pedlar's things on him: a strap with a tin cup and a bell, candles in his pocket, a jay's feather. He is cheerful: the corners of
+dark brows, blue eyes, a slate jacket over a butter yellow shirt, and the red oil can, his fist through its handle; the other hand lies
+on the can's edge. A pedlar's things on him: a strap with a tin cup and a bell, candles in his pocket, a jay's feather. He is cheerful: the corners of
 his mouth are up even when he says nothing. In the black clothes: bareheaded, one of his small lamps burning in his hand.
 
   python3 bust_corwin.py sketch <out> [refs] | look <out> [k x0 y0 x1 y1 face wear] | measures | judge <folder> | install
@@ -49,18 +49,21 @@ PAL = {'b': '#2a1c1c', 'k': '#101622', 'i': '#1f4a7c', 'j': '#3f86c4', 'J': '#8f
        '0': '#6b3f34', '1': '#a5695a', '2': '#cd9379', '3': '#e5b596', '4': '#f4cfb0', '5': '#fde6cb', 'm': '#5e2a28', 'l': '#c07f6c', 'L': '#cf8672',
        't': '#fbf4e6', 'u': '#3e1518', 'g': '#a8524c'}
 
+STANCE = dict(lean=4.5, turn=1.0)
 LEAN = 4.5                                                                   # he puts his head to one side when he greets
 SN, SF = (26.6, 113.6), (100.6, 110.4)                                       # the shoulder over the hip he stands on hangs lower
 TORSO = [(64, 88), (52, 89), (41, 95.6), (31, 101), (21, 108), (18.6, 119), (23, 133), (28, 148), (31.6, 162), (31, 176), (29, 208), (29, 208), (99, 208), (99, 208), (97.4, 176), (97.6, 162), (100, 146),
          (105.6, 130), (109, 116), (106.6, 105), (97, 98.6), (86, 93.6), (76, 88)]
-FACE = [(64, 31), (53, 32), (46.6, 38), (45.4, 48), (46, 58.6), (48, 68), (52, 77), (58.4, 84.4), (64, 86)]
+FACE = [(64, 31), (53, 32), (46.2, 38), (44.8, 48), (45, 59), (45.8, 68), (48.4, 76.4), (54.6, 84), (60, 86.4), (64, 86.8)]
 H = dict(face=FACE, skull=[(64, 20), (54, 21), (46.4, 26), (43, 35), (42.8, 46), (45, 56), (51, 62), (64, 63)],
          ear=[(47, 50), (43.6, 47.6), (40.6, 49.4), (40, 53.6), (41.4, 59), (44, 62), (47, 61)],
-         ey=55, ex=48, chin=86, lid='open', my=76, mouths='pedlar', k=0.36, gain=2.5,
+         ey=55, ex=48, chin=86, lid='open', my=76, mouths='pedlar', torso=TORSO, k=0.36, gain=2.5,
          flush=[(47, 60), (53, 60.4), (55, 64), (52, 67.4), (47.6, 66)],
          nose=dict(top=50, base=68, bridge=2.2, wing=4.8, ball=3.6, tip=1.0),
-         brow=dict(pts=[(59.8, 47.2), (53, 45.8), (46, 49.2)], w=(1.0, 1.8, 0.4), mat='brow', light=(0.4, 0.3, 0.5), far=(0.4, 0.3, 0.3)), play=0.7,
-         marks=[([(46.6, 53.4), (45.2, 52)], (2,), None), ([(46.8, 56.4), (45.4, 57.6)], (2,), None), ([(57.4, 69.4), (54.8, 72), (54, 74.6)], (2,), None), ([(55.6, 38.4), (64, 37.6)], (2,), None)])
+         brow=dict(pts=[(59.8, 47.2), (53, 45.8), (46, 49.2)], w=(1.4, 2.5, 0.5), mat='brow', light=(0.4, 0.3, 0.5), far=(0.4, 0.3, 0.3)), play=0.7,
+         hollow=[(46, 65), (51, 67.4), (53.4, 73), (52, 79), (47.4, 74)],
+         marks=[([(46.8, 52.6), (45.2, 51.2)], (1,), None), ([(46.6, 55), (44.8, 55.4)], (1,), None), ([(47, 57.4), (45.4, 58.8)], (1,), None), ([(50, 60.6), (53.4, 61.6), (57, 60.6)], (2,), None),
+                ([(58, 68.4), (54.6, 71.4), (53.4, 75.4), (53.8, 78)], (2, 1, 1, 2), None), ([(61.6, 83.4), (64, 83)], (2,), None), ([(55.6, 37.4), (64, 36.6)], (2,), None), ([(54.6, 40.6), (64, 40)], (2,), None)])
 FRONT = [(47, 91), (47, 91), (38, 97), (30, 102), (24, 114), (27, 136), (30.6, 160), (29.6, 208), (29.6, 208), (53, 208), (53, 208), (53.6, 176), (54.6, 152), (53.4, 130), (50.4, 111)]
 FRONTF = [(81, 89), (81, 89), (90, 94.6), (98, 99.6), (105, 111), (102, 134), (98, 160), (98.6, 208), (98.6, 208), (76, 208), (76, 208), (75, 176), (74, 152), (75, 130), (78, 110)]
 
@@ -117,9 +120,11 @@ def wares(f):
     f.form('cup', spline([(59.6, 131.6), (59.6, 131.6), (66, 132.8), (72.4, 131.6), (72.4, 131.6), (71.2, 143.4), (71.2, 143.4), (66, 145), (60.8, 143.4), (60.8, 143.4)]), 'steel', k=0.7, cast=((1, 1, 1.4), (2, 3, 0.8)), cast_on=on)
     f.form('cupin', oval((66, 131.8), 6.2, 1.8), 'steel', k=0.3, lower=1.6)
     f.form('ear', tube([(60, 134), (56.4, 135), (56.6, 139.6), (60.4, 141)], (1.1, 1.1, 1.1, 1.1)), 'steel', k=0.9, cast=((1, 1, 1.0),), cast_on=on)
+    f.at = (6, -9)
     f.form('ring', oval((46.4, 153.6), 2.2, 2.2), 'brass', k=0.9, cast=((1, 1, 1.0),), cast_on=on)
     f.form('bell', spline([(44.6, 155.6), (48.4, 155.6), (50.4, 159), (51.2, 163.6), (53.4, 166.4), (53.4, 166.4), (46.4, 167.8), (39.4, 166.4), (39.4, 166.4), (41.6, 163.6), (42.4, 159)]), 'brass', k=0.8, cast=((1, 1, 1.4), (2, 3, 0.8)), cast_on=on)
     f.ink([(41.4, 164.6), (46.4, 165.8), (51.6, 164.4)], f.ramps['brass'][1], on='bell')
+    f.at = (0, 0)
 
 
 def can(f):
@@ -152,11 +157,10 @@ def arms(f, mourn):
     on = ['torso', 'frN', 'frF', 'shirt', 'strap', 'cup', 'pocket']
     if mourn:
         G.sleeve(f, 'armF', SF, (108.4, 156), (103, 204), 1, 'jacket', (10.4, 9.6, 9, 8.4, 7.4), on=on, lower=0.45, k=0.6)
-        G.sleeve(f, 'armN', SN, (16.6, 155), (55, 158.4), -1, 'jacket', (10.6, 9.8, 9.4, 8.4, 6.8), on=on, k=0.6, cuff=(6, 'jacket'))
+        G.sleeve(f, 'armN', SN, (15.6, 151), (55, 149.4), -1, 'jacket', (10.6, 9.8, 9.4, 8.4, 6.8), on=on, k=0.6, cuff=(6, 'jacket'))
     else:
         G.sleeve(f, 'armF', SF, (112.6, 153), (90, 151.4), 1, 'jacket', (10.4, 9.6, 9.2, 8.4, 6.8), on=on, lower=0.45, cuff=(6, 'jacket'))
-        G.hand(f, 'hip', -1, (27.6, 178.4), 0, 1.14, on=on, cut=SK0)
-        G.sleeve(f, 'armN', SN, (11, 147), (25.4, 176), -1, 'jacket', (10.6, 9.8, 9.2, 8.2, 6.6), on=on, cuff=(6, 'jacket'))
+        G.sleeve(f, 'armN', SN, (11.4, 152), (38, 169), -1, 'jacket', (10.6, 9.8, 9.2, 8.2, 6.6), on=on + ['bell'], cuff=(6, 'jacket'))
     f.melt([(12, 96), (47, 96), (41, 106), (30, 112), (12, 112)])
     f.melt([(82, 92), (116, 92), (116, 108), (98, 110), (86, 104)])
 
@@ -166,13 +170,13 @@ def lantern(f):
     on = ['torso', 'frN', 'frF', 'shirt', 'armN', 'armN.cuff', 'armF'] + ['sb%d' % y for y in (117, 133, 149)]
     b, w = f.ramps['brass'], f.ramps['wax']
     f.form('bail', tube([(60, 175), (59.6, 165), (64, 160.6), (76, 160.6), (80.4, 165), (80, 175)], (1.4,) * 6), 'brass', k=0.9, lower=0.5, cast=((1, 1, 1.0),), cast_on=on)
-    f.form('glass', spline([(59, 178), (59, 178), (81, 178), (81, 178), (82.4, 206), (82.4, 206), (57.6, 206), (57.6, 206)]), 'fire', k=0.1, cast=((2, 1, 1.4), (3, 3, 0.8)), cast_on=on)
+    f.form('glass', spline([(59, 178), (59, 178), (81, 178), (81, 178), (82.4, 214), (82.4, 214), (57.6, 214), (57.6, 214)]), 'fire', k=0.1, cast=((2, 1, 1.4), (3, 3, 0.8)), cast_on=on)
     f.glow('glass', (70, 190), 12, 15, 1.6)
     f.form('flame', spline([(70.4, 181.6), (73.6, 187), (74.4, 191.6), (72, 195), (68, 195), (65.8, 191.6), (67.4, 187)]), 'fire', k=0.1, lower=-2.0, inner=f.ramps['fire'][3], group='glass')
     f.plane('flame', [(70, 187), (72, 191), (70, 194), (68, 191)], 1.4, 0.3)
-    f.form('wick', tube([(70, 194), (70, 206)], (1.8, 2.2)), 'brass', k=0.8, lower=0.6)
+    f.form('wick', tube([(70, 194), (70, 214)], (1.8, 2.2)), 'brass', k=0.8, lower=0.6)
     for x in (60, 79.8):
-        f.form('post%d' % x, tube([(x, 176), (x + (0.6 if x > 70 else -0.6), 206)], (1.5, 1.5)), 'brass', k=0.8, lower=0.2 if x < 70 else 0.6)
+        f.form('post%d' % x, tube([(x, 176), (x + (0.6 if x > 70 else -0.6), 214)], (1.5, 1.5)), 'brass', k=0.8, lower=0.2 if x < 70 else 0.6)
     f.form('roof', spline([(66, 169.6), (66, 169.6), (74, 169.6), (74, 169.6), (77, 173), (84, 177), (84, 180), (70, 181), (56, 180), (56, 177), (63, 173)]), 'brass', k=0.6, cast=((0, 1, 1.0),), cast_on=on + ['glass', 'bail'])
     f.ink([(57, 178.4), (70, 179.6), (83, 178.4)], b[1], on='roof')
     G.hand(f, 'bar', -1, (57, 158.6), 0, 1.12, on=on + ['bail', 'roof'], cut=SK0)
@@ -248,13 +252,17 @@ def build(face='neutral', wear='day'):
         wares(f)
     arms(f, mourn)
     if mourn:
+        f.at = (0, -9)
         lantern(f)
+        f.at = (0, 0)
     else:
         f.at = (-9.6, -8)
         can(f)
         f.at = (0, 0)
         G.hand(f, 'bar', 1, (92, 151.4), 0, 1.12, on=['torso', 'frF', 'frN', 'shirt', 'strap', 'bell', 'hdl', 'top', 'armF', 'armF.cuff'], cut=SK0, lower=0.1)
         G.recuff(f, 'armF', 0.35)
+        G.hand(f, 'curl', -1, (38.6, 169.4), -4, 1.14, on=['torso', 'frN', 'shirt', 'strap', 'tin', 'top'], cut=SK0)      # it lies on the can's edge
+        G.recuff(f, 'armN')
     f.lean = LEAN
     head(f, face, mourn)
     if not mourn:
