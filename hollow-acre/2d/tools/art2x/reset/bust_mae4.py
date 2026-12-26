@@ -36,7 +36,7 @@ X0, Y0, Z = S.VIEW_A
 HAIR = ['#5a3a20', '#a27434', '#cfa458', '#ecd084', '#f9e7ae', '#fffbe6']
 PINK = ['#6b2550', '#a4467c', '#bd5890', '#d46aa0', '#ee95bd', '#fdcbdc']      # her walking figure's own pink
 RAMPS = {
-    'skin': ['#a85a4a', '#d58d70', '#e9ae8e', '#f6c9a6', '#fde0bc', '#fff1dc'],
+    'skin': ['#8c4a3e', '#d58d70', '#e9ae8e', '#f6c9a6', '#fde0bc', '#fff1dc'],      # its deepest a step deeper: her skin has darks
     'hair': HAIR,
     'pink': PINK,
     'melt': [mix(a, b, 0.66) for a, b in zip(HAIR, PINK)],
@@ -44,17 +44,22 @@ RAMPS = {
     'top': ['#121018', '#1b1924', '#2a2835', '#3b3949', '#4a4860', '#66647c'],
     'jeans': ['#2c4470', '#44649a', '#5a7fb0', '#7598c6', '#93b6da'],
     'belt': ['#4a3020', '#7d5836', '#8f6038', '#b08050'],
+    'dress': ['#0d0c11', '#15141a', '#1f1d25', '#2a2831', '#393743', '#565a6c'],      # her mourning black
 }
-INNER = {'skin': '#a85a4a', 'hair': '#8a6026', 'pink': '#8a2c66', 'melt': '#8a4646', 'melt1': '#8a5236', 'top': '#121018',
+INNER = {'dress': '#08070b', 'skin': '#7a3c32', 'hair': '#5a3a20', 'pink': '#8a2c66', 'melt': '#8a4646', 'melt1': '#8a5236', 'top': '#121018',
          'jeans': '#2c4470', 'belt': '#4a3020'}
 FAMILY = {'pink': 'hair', 'melt': 'hair', 'melt1': 'hair'}
 FADE = 14.0                             # the pink fades in over the last 14 px of every lock
 KEY = '#ff00ff'
+# her mourning dress, in the pose's px: everything of her body below this line (a high round neck at her collarbones)
+DRESS = [(-5.0, 80.0), (50.0, 88.0), (53.5, 91.4), (57.0, 93.6), (61.0, 96.4), (65.6, 97.4), (70.6, 96.0), (74.6, 93.0),
+         (78.0, 89.2), (81.0, 86.0), (130.0, 78.0), (130.0, 205.0), (-5.0, 205.0)]
+WRIST = 194                             # the cell's row where her near sleeve ends
 # each ribbon's wave of light: its length, and how far from the root its first crest lies (the cell's px along its flow
 # line). The four ribbons of the crown have their crests at one height: the ring of light round her head
-WAVES = {'NA': [(60.0, 15.0), (64.0, 19.0)], 'FA': [(64.0, 17.0), (60.0, 13.0)],
-         'NB': [(50.0, 42.0), (52.0, 32.0)], 'N2': [(70.0, 22.0)], 'NC': [(58.0, 38.0)],
-         'FB': [(56.0, 36.0), (56.0, 46.0)], 'FC': [(60.0, 42.0)]}
+# LOCKS, NOT STRIPES: each big lock is ONE form with its own light side, middle, dark side and dark edge, and a dark gap
+# to the next (the sketch types two flow lines for four of them; one is used)
+ONE = {'FB': 1, 'FA': 0, 'NB': 0, 'NA': 1}
 
 
 def T(pts):
@@ -62,7 +67,7 @@ def T(pts):
     return [((x - X0) * Z, (y - Y0) * Z) for x, y in pts]
 
 
-def build(features=True):
+def build(features=True, wear='top'):
     P = S.Place(S.PIVOT, S.HEAD_AT, -8.0, S.HEAD_A)
     hs = S.HEAD_A * Z                   # one of the head's own px in the cell
 
@@ -78,9 +83,9 @@ def build(features=True):
     def lock(name, cast=(), cast_on=None, lower=0):
         k = S.LOCKS[name]
         hang = k.get('hang', 'fall')
-        sc.locks(name, [H(S.spline(k['pts']), hang)], [H(S.curve(sp), hang) for sp in k['spines']],
-                 pink=[FADE] * len(k['spines']) if k.get('tips') else None, cast=cast, cast_on=cast_on, lower=lower,
-                 waves=WAVES.get(name))
+        spines = [k['spines'][ONE[name]]] if name in ONE else k['spines']
+        sc.locks(name, [H(S.spline(k['pts']), hang)], [H(S.curve(sp), hang) for sp in spines],
+                 pink=[FADE] * len(spines) if k.get('tips') else None, cast=cast, cast_on=cast_on, lower=lower, k=1.5)
 
     # ---- behind her
     sc.add('back', [H(S.spline(S.HAIR_BACK), 'fall')], 'hair', k=0.5, thr=[-0.3, 0.1, 0.5], lower=2, cap=1)
@@ -112,16 +117,34 @@ def build(features=True):
                                                ([(52.0, 138.0), (50.6, 147.0), (49.6, 157.0)], 1.4),
                                                ([(63.0, 140.0), (64.6, 150.0), (65.0, 160.0)], 1.2),
                                                ([(79.0, 138.0), (80.6, 147.0), (81.0, 156.0)], 1.3))]
-    tm = sc.add('top', [T(S.spline(t['top']))], 'top', on='body', bumps=folds, group='top', clip='body',
-                thr=[-0.12, 0.34, 0.74, 0.90, 0.97])
+    if wear == 'mourning':
+        # THE CLOTHES ARE A LAYER: the same body, pose, face and hair in her mourning dress (what her walking figure
+        # wears at the funeral): black, a high round neck at her collarbones, long sleeves to the wrist
+        folds += [ridge(T(q), 2.4, 1.6) for q in ([(8.0, 136.0), (14.0, 141.0), (22.0, 139.0)],
+                                                  [(99.0, 136.0), (105.0, 141.0), (110.0, 138.0)],
+                                                  [(22.0, 114.0), (27.0, 120.0), (30.0, 128.0)])]
+        tm = sc.add('top', [T(DRESS)], 'dress', on='body', bumps=folds, group='top', clip='body',
+                    thr=[-0.12, 0.34, 0.74, 0.90, 0.97])
+    else:
+        tm = sc.add('top', [T(S.spline(t['top']))], 'top', on='body', bumps=folds, group='top', clip='body',
+                    thr=[-0.12, 0.34, 0.74, 0.90, 0.97])
     from scipy import ndimage
     sc.shade(ndimage.binary_dilation(tm, iterations=1) & ~tm, 1, on=['body'])
     sc.add('near', [near], 'skin', on='body', group='body', cast=[(1, 1, 3), (1, 2, 2), (2, 3, 1)], cast_on=['top', 'jeans', 'belt'])
+    if wear == 'mourning':
+        # her near sleeve, to the wrist: the heel of her hand below it stays skin
+        m1, mss = L.mask_of([near], CW, CH, 1), L.mask_of([near], CW, CH, L.SS)
+        m1[WRIST:], mss[WRIST * L.SS:] = False, False
+        sc.add('sleeve', None, 'dress', on='body', group='sleeve', masks=(m1, mss), bumps=folds,
+               thr=[-0.12, 0.34, 0.74, 0.90, 0.97])
     # the darks inside the forms: her armpits, the crease of her near elbow
     pm = lambda q: L.mask_of([T(q)], CW, CH, 1)
     sc.shade(pm([(37.6, 110.0), (41.6, 113.0), (42.0, 122.0), (39.6, 126.0), (37.6, 118.0)]), 2, on=['body', 'top', 'near'])
     sc.shade(pm([(92.6, 106.0), (96.4, 109.0), (95.0, 118.0), (92.0, 120.0), (91.6, 112.0)]), 2, on=['body', 'top'])
     sc.shade(pm([(16.4, 139.4), (20.6, 140.4), (21.2, 142.8), (17.0, 143.6)]), 2, on=['near', 'body'])
+    # the inside of both arms: a strip along the inner edge of each upper arm
+    for a in (an, af):
+        sc.shade(pm(inner_strip(a, 2.6)), 2, on=['near', 'body'])
     # ---- her face
     fb = [ridge([hp((43.6, 46.0)), hp((44.2, 50.0)), hp((44.9, 53.6))], 2.2 * hs, 1.3 * hs, ends=0.12),      # the bridge
           mound(hp((45.0, 54.0)), 2.6 * hs, 2.2 * hs, 1.7 * hs, rot=-8),                                   # the ball
@@ -139,17 +162,27 @@ def build(features=True):
     sc.shade(one(S.spline([(42.6, 64.8), (45.0, 65.5), (47.6, 64.7), (45.1, 66.3)])), 1, on=['face'])
     # ---- in front of her shoulder, then over her forehead
     lock('F2', cast=[(1, 1, 2), (2, 2, 1)], cast_on=['body', 'top'])
-    lock('N2', cast=[(1, 1, 3), (2, 2, 2), (3, 3, 1)], cast_on=['body', 'top', 'face'])
-    lock('NB', cast=[(1, 1, 3), (2, 2, 2), (3, 4, 1)], cast_on=['body', 'top', 'near', 'face', 'N2', 'NC'])
+    lock('NB', cast=[(1, 1, 3), (2, 2, 2), (3, 4, 1)], cast_on=['body', 'top', 'near', 'face', 'NC'])
+    lock('N2', cast=[(1, 1, 3), (2, 2, 2), (3, 3, 1)], cast_on=['body', 'top', 'face', 'NB', 'NC', 'near'])
     # three or four deep darks between the locks and under her jaw
     hm = lambda q: L.mask_of([H(q, 'fall')], CW, CH, 1)
     sc.shade(hm(S.spline([(24.0, 62.0), (30.0, 64.0), (33.0, 72.0), (32.0, 82.0), (28.0, 84.0), (25.0, 74.0)])), 2, on=['back', 'N2', 'NB'])
     sc.shade(hm(S.spline([(58.0, 60.0), (62.0, 58.0), (65.0, 70.0), (66.0, 82.0), (62.0, 84.0), (60.0, 72.0)])), 2, on=['back', 'FB', 'FC'])
     sc.shade(hm(S.spline([(13.0, 44.0), (17.0, 47.0), (16.0, 57.0), (12.6, 60.0), (11.0, 52.0)])), 1, on=['NB', 'NC'])
-    sc.shade(hm(S.spline([(33.0, 67.0), (41.0, 71.4), (45.0, 74.4), (40.0, 77.0), (34.0, 74.0), (30.6, 70.0)])), 1, on=['body'])
+    # her skin's darks, one step deeper than before: under her jaw, under her hair at her neck on both sides
+    sc.shade(hm(S.spline([(36.0, 68.0), (42.5, 72.6), (46.0, 74.6), (50.0, 73.0), (54.0, 68.6), (56.0, 70.0), (52.0, 76.6),
+                          (46.0, 79.0), (40.0, 77.0), (35.0, 72.0)])), 2, on=['body'])
+    sc.shade(hm(S.spline([(30.5, 66.0), (34.0, 70.0), (36.0, 80.0), (35.0, 90.0), (32.6, 92.0), (32.0, 80.0), (30.6, 72.0)])), 2, on=['body'])
+    sc.shade(hm(S.spline([(56.6, 66.0), (58.6, 64.0), (60.0, 76.0), (59.6, 88.0), (57.6, 90.0), (57.4, 78.0)])), 2, on=['body'])
     lock('FA', cast=[(0, 2, 1), (-1, 1, 1)], cast_on=['face', 'FB', 'FC'])
     lock('NA', cast=[(1, 2, 1)], cast_on=['face', 'NB'])
     sc.clean()
+    # THE OUTLINE WHERE SKIN MEETS THE GROUND, stepped by hand: along both arms every stair is one or two rows long
+    # and the runs grow and shrink evenly; the two stairs that did not (the top of the near shoulder, the far upper arm)
+    # get a pixel each
+    for x, y, nm in ((34, 120, 'near'), (118, 119, 'body')):
+        i = sc.ids(nm)[0]
+        sc.owner[y, x], sc.mat[y, x], sc.step[y, x] = i, sc.mats.index('skin'), 3
     if features:
         flat(sc, P)
     return sc
@@ -385,12 +418,13 @@ ARMS_HAND = """
 170 112 1
 171 113 1
 """
+DRESS_LET = dict(zip('PQRSo', RAMPS['dress'][:4] + [L.LINE]))
 # a few strands loose over her shoulders: each a line of light hair with its dark under it
 STRANDS = [[(43.0, 124.0), (40.0, 129.0), (38.0, 135.0), (38.6, 141.0)], [(46.0, 131.0), (44.0, 137.0), (44.6, 143.0)],
            [(100.0, 103.0), (103.0, 108.0), (105.0, 114.0), (104.4, 120.0)]]
 
 
-def poke(sc, text, only=None):
+def poke(sc, text, only=None, pal=None):
     """only: a family of materials (a light typed for hair never lands on skin or cloth)"""
     fam = [sc.family.get(m, m) for m in sc.mats]
     for ln in text.strip('\n').split('\n'):
@@ -403,8 +437,22 @@ def poke(sc, text, only=None):
         for y in range(y0, y1 + 1):
             for i, ch in enumerate(row):
                 if ch != '-' and (only is None or (sc.mat[y, x0 + i] >= 0 and fam[sc.mat[y, x0 + i]] == only)):
-                    sc.over[y, x0 + i] = L.rgb(LET[ch])
+                    sc.over[y, x0 + i] = L.rgb((pal or LET)[ch])
                     sc.over_on[y, x0 + i] = True
+
+
+def inner_strip(a, w):
+    """a strip of width w along the inside of an upper arm (the side toward her body), in the pose's px"""
+    (sx, sy), (ex, ey) = a['S'], a['E']
+    La = math.hypot(ex - sx, ey - sy)
+    ax, ay = (ex - sx) / La, (ey - sy) / La
+    ox, oy = ay * a['out'], -ax * a['out']                     # the arm's outside
+    r0, r1, r2 = a['r'][:3]
+    ts = (0.14, 0.3, 0.5, 0.7, 0.86)
+    rs = [r0 * 0.94, (r0 + r1) / 2, r1 * 0.98, (r1 + r2) / 2, r2]
+    edge = [(sx + ax * t * La - ox * r, sy + ay * t * La - oy * r) for t, r in zip(ts, rs)]
+    inner = [(sx + ax * t * La - ox * (r - w), sy + ay * t * La - oy * (r - w)) for t, r in zip(ts, rs)]
+    return edge + inner[::-1]
 
 
 def flat(sc, P):
@@ -418,6 +466,7 @@ def flat(sc, P):
         sc.paint(m, HAIR[3])
     poke(sc, LIGHTS, only='hair')
     poke(sc, TOP_HAND, only='top')
+    poke(sc, TOP_HAND, only='dress', pal=DRESS_LET)          # the same folds, in her dress's own tones
     poke(sc, ARMS_HAND, only='skin')
     before = sc.over_on.copy()
     poke(sc, GLASSES)
@@ -426,9 +475,9 @@ def flat(sc, P):
     poke(sc, FACE_HAND)
 
 
-def sheet(out, refs=()):
+def sheet(out, refs=(), wear='top'):
     os.makedirs(out, exist_ok=True)
-    sc = build()
+    sc = build(wear=wear)
     im = sc.render()
     im.save(os.path.join(out, 'lit_1x.png'))
     im.resize((CW * 4, CH * 4), Image.NEAREST).save(os.path.join(out, 'lit_4x.png'))
@@ -452,9 +501,9 @@ def sheet(out, refs=()):
     print('wrote', out, names)
 
 
-def rgba():
+def rgba(wear='top'):
     """the bust as the game gets it: the ground clear"""
-    sc = build()
+    sc = build(wear=wear)
     a = np.array(sc.render().convert('RGBA'))
     a[(sc.owner < 0) & ~sc.over_on, 3] = 0
     return a
@@ -475,26 +524,28 @@ def moon(a):
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
-def judge(out):
+def judge(out, a=None, pid='mae', name=None, line=None, head=(26, 28, 110, 128)):
     """the critic's folder, made to be read cold: no labels, no names; today's portrait goes in unnamed (piece_x). The
     talk box on the game's own frames (kept beside the folder): by day under half of that scene's light, and at night
     on the same frame under the moon grade"""
     import bust as B
     import bust_f as BF
     os.makedirs(out, exist_ok=True)
-    a = rgba()
+    a = rgba() if a is None else a
+    name, line = name or BF.NAME[pid], line or BF.CHAT_LINE['neutral']
     save = lambda im, n: im.save(os.path.join(out, n))
     dark = (16, 18, 30, 255)
     for k in (1, 3):
         save(B.row([B.up(a, k, B.SHEET)], ['']), 'bust_%dx.png' % k)
         save(B.row([B.up(moon(a), k, dark)], [''], ground=dark), 'bust_night_%dx.png' % k)
-        save(B.row([B.up(B.today('mae', 'neutral'), k, B.SHEET)], ['']), 'piece_x_%dx.png' % k)
-    save(B.row([B.up(a[28:128, 26:110], 6, B.SHEET)], ['']), 'face_6x.png')
+        save(B.row([B.up(B.today(pid, 'neutral'), k, B.SHEET)], ['']), 'piece_x_%dx.png' % k)
+    x0, y0, x1, y1 = head
+    save(B.row([B.up(a[y0:y1, x0:x1], 6, B.SHEET)], ['']), 'face_6x.png')
     save(B.row([B.up(B.grey(a), 3, B.SHEET)], ['']), 'bust_grey_3x.png')
     src = os.path.join(os.path.dirname(os.path.abspath(out)), B.STILLS)
     for n, (still, v) in sorted(B.stills(src).items()):
         dpr = v.get('dpr', 1)
-        args = ([q * dpr for q in v['box']], v['su'] * dpr, BF.NAME['mae'], BF.CHAT_LINE['neutral'])
+        args = ([q * dpr for q in v['box']], v['su'] * dpr, name, line)
         kw = dict(fs=v.get('fs', 18), ns=v.get('ns', 15), pad=tuple(v.get('pad', (14, 12))))
         day = B.lit(a, tuple(v['light'])) if v.get('light') else a
         save(B.chat_box(still, *args, day, BF.CHAT_SCALE[n] * dpr, **kw), 'chat_%s_day.png' % n)

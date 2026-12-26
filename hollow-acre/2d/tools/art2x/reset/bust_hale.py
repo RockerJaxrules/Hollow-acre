@@ -21,6 +21,7 @@ TWO RULES FROM THE START (LESSONS, the top of the portraits' block):
                                                                    # reference busts at one scale when paths are given
   python3 bust_hale.py measures
 """
+import math
 import os
 import sys
 
@@ -123,7 +124,7 @@ CROSS_Q = [[(59.7, 168.6), (62.5, 168.2), (64.8, 187.2), (62.0, 187.6)], [(56.2,
 # the folds of his coat: where the cloth is pulled (ridges for the light stage, thin lines in the sketch)
 FOLDS = [([(22.0, 114.0), (36.0, 124.0), (50.0, 140.0)], 4.6, 2.6), ([(30.0, 146.0), (44.0, 152.0), (60.0, 150.0)], 4.2, 2.4),
          ([(104.0, 112.0), (92.0, 124.0), (82.0, 138.0)], 4.4, 2.4), ([(8.0, 168.0), (16.0, 174.0), (28.0, 170.0)], 3.6, 2.4),
-         ([(108.0, 164.0), (117.0, 170.0), (127.0, 166.0)], 3.4, 2.0), ([(18.0, 152.0), (24.0, 146.0), (30.0, 138.0)], 3.0, 1.8)]
+         ([(106.0, 162.0), (116.0, 170.0), (128.0, 165.0)], 4.6, 3.2), ([(18.0, 152.0), (24.0, 146.0), (30.0, 138.0)], 3.0, 1.8)]
 
 
 def B(pts, sx=BODY_X):
@@ -267,6 +268,9 @@ def lit(flat=True):
     front = [ridge(B([(x - 1.6, y) for x, y in curve(FRONT)]), 2.0, 0.8, ends=0.05)]
     add('torso', k=0.62, bumps=folds(FOLDS) + front, thr=[-0.22, 0.26, 0.64, 0.77, 0.87])
     add('shirt', k=0.2, lower=1)
+    # his far sleeve is no slab: its inside, toward his body, is darker (its one big fold at the elbow is in FOLDS)
+    sc.shade(L.mask_of([B([(97.0, 132.0), (101.6, 134.0), (106.6, 176.0), (104.6, 205.0), (99.6, 205.0), (102.0, 176.0)])], CW, CH, 1),
+             2, on=['torso'])
     bm = add('band', k=0.14, cast=[(1, 2, 1)], cast_on=['torso'])
     from scipy import ndimage
     sc.shade(ndimage.binary_dilation(bm, iterations=2) & ~bm, 1, on=['neck'])
@@ -303,6 +307,13 @@ def lit(flat=True):
     sc.shade(one(spline([(70.4, 56.2), (73.6, 57.2), (76.8, 56.0), (73.6, 58.0)])), 1, on=['face'])
     add('hairT', k=1.0, cast=[(1, 1, 1)], cast_on=['face', 'ear'])
     add('brim', k=0.35, cast=[(0, 2, 2), (1, 4, 2), (2, 7, 1)], cast_on=['face', 'ear', 'hairT', 'hairB', 'hairF'])
+    # more light on the brim's front edge: a line along it, brightest toward the light
+    (bx, by), brx, bry = BRIM
+    for t0, t1, st in ((95, 165, 5), (20, 95, 4)):
+        arc = P([(bx + (brx - 0.6) * math.cos(math.radians(t)), by + (bry - 1.5) * math.sin(math.radians(t))) for t in range(t0, t1 + 1, 3)])
+        m = Image.new('1', (CW, CH), 0)
+        ImageDraw.Draw(m).line(arc, fill=1, width=1)
+        sc.step[np.array(m, dtype=bool) & (sc.owner == sc.ids('brim')[0])] = st
     add('crown', k=0.75, cast=[(1, 1, 1)], cast_on=['brim'],
         bumps=[ridge([hp((50.0, 10.6)), hp((61.0, 9.0)), hp((73.0, 10.6))], 3.4 * hs, -1.1 * hs, ends=0.3)])       # a soft dent
     # the band's sharp top edge and its seam
@@ -470,6 +481,21 @@ def poke(sc, text, only=None):
                     sc.over_on[y, x0 + i] = True
 
 
+def rgba():
+    """his bust as the game gets it: the ground clear"""
+    sc = lit()
+    a = np.array(sc.render().convert('RGBA'))
+    a[(sc.owner < 0) & ~sc.over_on, 3] = 0
+    return a
+
+
+def judge(out):
+    """the critic's folder (bust_mae4.judge: read cold, no labels, today's portrait unnamed among the pieces)"""
+    import bust_mae4 as M
+    M.judge(out, rgba(), 'hale', 'Pastor Hale', '\u201cCome and stand with us. He kept a place for you, and so did we.\u201d',
+            head=(24, 2, 104, 102))
+
+
 def measures():
     """his numbers, read off what is typed (cell px; the head's own at its size, the body's drawn in)"""
     xs = [p[0] for p in spline(FACE) if 50.0 <= p[1] <= 54.0]
@@ -531,6 +557,8 @@ if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'measures'
     if cmd == 'sheet':
         sheet(sys.argv[2], sys.argv[3:])
+    elif cmd == 'judge':
+        judge(sys.argv[2])
     else:
         for name, v in measures().items():
             print('%-42s %s' % (name, v))

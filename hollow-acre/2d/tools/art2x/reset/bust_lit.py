@@ -195,7 +195,7 @@ class Scene:
         if spine is not None:
             spec, depth, u = self._flow(spine, mss, wave or (56.0, 30.0))
             s1 = self._down(spec, mss, m1)
-            st = np.where(v1 < HAIR_THR[0], 1, np.where(v1 < HAIR_THR[1], 2, 3))
+            st = np.where(v1 < HAIR_THR[0], 1, np.where(v1 < HAIR_THR[1], 2, np.where(v1 < HAIR_THR[2], 3, 4)))
             st = np.where((s1 > HAIR_SPEC[0]) & (v1 > HAIR_THR[0]), np.maximum(st, 4), st)
             st = np.where((s1 > HAIR_SPEC[1]) & (v1 > HAIR_THR[1]), 5, st)
             if isinstance(pink, (int, float)):
@@ -457,7 +457,7 @@ THR = {
     'jeans': [-0.05, 0.35, 0.74, 0.93],
     'belt': [0.1, 0.5, 0.88],
 }
-HAIR_THR = (0.28, 0.62)                 # a lock's own shade side, its mid tone, its lit tone
+HAIR_THR = (0.20, 0.52, 0.80)      # across a lock: its dark edge, its dark side, its middle, its light side #                # a lock's own shade side, its mid tone, its lit tone
 HAIR_SPEC = (0.34, 0.90)                # the band across it, and the band's hot middle
 HAIR_POWER = 18.0                       # how short a band is against the wave's length
 HAIR_SMILE = 3.0                        # how far (px) a band's ends lie above its middle
