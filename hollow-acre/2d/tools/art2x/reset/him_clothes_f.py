@@ -5,15 +5,15 @@ the letters' steps, as clothes_f.ITEM_SLOT). him_clothes.py composes, checks and
 """
 ITEMS, ITEM_FRONT = {}, {}
 
-# THE SHIRT: a work shirt in brick red, open at the neck between two collar points, a lit placket with its buttons, the sleeves rolled
-# to the elbow (a dark line and a lit band), a shirt tail that hangs a row longer in the middle; from behind the collar's band, a
+# THE SHIRT: a work shirt in brick red: a collar with two points close round his neck, a lit placket with its buttons, the sleeves rolled
+# to the elbow (a dark line and a lit band), the forearms bare, a shirt tail that hangs a row longer in the middle; from behind the collar's band, a
 # yoke seam and a pleat.
 _SHIRT_S = (14, 37, """
-.oooooo.......oooooo.
-oUTTQUU.......UTQRRQo
-oUTTTQUU.....UTQTRRQo
-.oUTTTQUo...oTQTRRQo.
-.oUTTTTTUoooTTTRRRQo.
+.ooooooUo...oUoooooo.
+oUTTTQUUUo.oUUTQRRRQo
+oUTTTTQUUUoUUTQTRRRQo
+.oUTTTTQUQQQTQTTRRQo.
+.oUTTTTTQTQTQTTRRRQo.
 ..oUTTTTTUQTTTRRRQo..
 ...oTTTTTUQTTRRRQo...
 ...oTTTTTUUTTRRRQo...
@@ -24,10 +24,10 @@ oUTTTQUU.....UTQTRRQo
 """)
 _SHIRT_E = (19, 37, """
 .ooooooooooo.
-oUUTTTTTTUUo.
-oUUTTTTTTUQRo
-oUTTTTTTTQRRo
-oUTTTTTTTRRQo
+oUUUTTTTTUUo.
+oQQQTTTTTUUQo
+oUTTTTTTTQUQo
+oUTTTTTTTRQRo
 oUTTTTTTRRRQo
 oUTTTTTTRRRQo
 .oTTTTTRRRRQo
@@ -52,10 +52,10 @@ oUUTTQUUUUUUUUUQTRRQo
 """)
 _SHIRT_W = (18, 37, """
 .ooooooooooo.
-.oUUTTTTTRRo.
-oUQUTTTTTRRRo
-oUUQTTTTTRRQo
-oUTTTTTTTRRQo
+.oUUTTTTTUTo.
+oQUUTTTTTQQQo
+oQUQTTTTTRRQo
+oUQTTTTTTRRQo
 oUTTTTTTRRRQo
 oUTTTTTTRRRQo
 oUTTTTTRRRQo.
@@ -67,7 +67,6 @@ oTTTTTRRRRQo.
 _SHIRT_FRONT_S0 = (13, 40, """
 oUUTo
 oUTTo
-oTTRo
 oRRQo
 oUUTo
 oTTRo
@@ -76,55 +75,48 @@ ooooo
 _SHIRT_FRONT_S1 = (31, 40, """
 oTRQo.
 oTRQo.
-oRRQo.
-oRQQQo
+oRQQo.
 oUTTRo
 oTRRQo
 oooooo
 """)
 _SHIRT_FRONT_E0 = (23, 38, """
-oUUTo.
-oUTTo.
-oTTRo.
-oTTRo.
-oRRQo.
-oUUTo.
-oTTRRo
-oooooo
+oUUTo
+oUTTo
+oRRQo
+oUUTo
+oTTRo
+ooooo
 """)
 _SHIRT_FRONT_N0 = (12, 40, """
 .oUUTo
 .oUTTo
-.oTTRo
-oRRRQo
+.oRRQo
 oUUUTo
 oTTTRo
 oooooo
 """)
-_SHIRT_FRONT_N1 = (30, 40, """
-.oTRQo
-.oTRQo
-.oRRQo
-.oRQQo
-.oUTTo
-.oTRRo
-oooooo
+_SHIRT_FRONT_N1 = (31, 40, """
+oTRQo
+oTRQo
+oRQQo
+oUTTo
+oTRRo
+ooooo
 """)
-_SHIRT_FRONT_W0 = (21, 38, """
-.oUUTo
-.oUTTo
-.oTTRo
-.oTTRo
-.oRRQo
-.oUUTo
-oTTRRo
-oooooo
+_SHIRT_FRONT_W0 = (22, 38, """
+oUUTo
+oUTTo
+oRRQo
+oUUTo
+oTTRo
+ooooo
 """)
 ITEMS['shirt'] = {'S': _SHIRT_S, 'E': _SHIRT_E, 'N': _SHIRT_N, 'W': _SHIRT_W}
 ITEM_FRONT['shirt'] = {'S': [_SHIRT_FRONT_S0, _SHIRT_FRONT_S1], 'E': [_SHIRT_FRONT_E0], 'N': [_SHIRT_FRONT_N0, _SHIRT_FRONT_N1], 'W': [_SHIRT_FRONT_W0]}
 
-# THE JEANS (the maker's work trousers): dark blue denim on his trousers' own legs, slanted front pockets, a fly, turned-up cuffs over
-# the boots; from behind two patch pockets, the right leg a step darker.
+# THE JEANS (the maker's work trousers): dark blue denim on his trousers' own legs, slanted front pockets, a fly, a turn-up of two rows with
+# its shadow on the boots; from behind two patch pockets, the right leg a step darker.
 _WORKTROUSERS_S = (17, 46, """
 oHHHHHHHHHHHHHo.
 oNGMMMMGMMMGHGo.
@@ -134,22 +126,22 @@ oNNMMMHoNMMMHGo.
 oNNMMMHoNMMHHGo.
 oNMMMMHoNMMHHGo.
 oNMMMHHoMMMHHGo.
-oNMMMHo.oMMMHHGo
 oNNNNNo.oNNNNNMo
-oMMMMHo.oMMMMHGo
+oNNNNMo.oNNNMMHo
+oGGGGGo.oGGGGGGo
 """)
 _WORKTROUSERS_E = (18, 46, """
 ..oHHHHHHHHHo
 ..oNMMMMGMHHo
-..oNHHMMMGMHo
-..oHHMMMMMHHo
+..oNMMMMGMHHo
+..oNNMMMMMHHo
 ..oNNMMMMHHo.
-..oGNMMMMHHo.
+..oNNMMMMHHo.
 .oGHoNNMMHHo.
 .oGHooNMMHHo.
-.oGHo.oNMMHHo
-oNMHo.oNNNNMo
-oHHGo..oMMMHo
+.oNMo.oNNNNMo
+oNMHo.oNNNNHo
+oGGGo..oGGGGo
 """)
 _WORKTROUSERS_N = (16, 46, """
 .oHHHHHHHHHHHHHo
@@ -160,22 +152,22 @@ _WORKTROUSERS_N = (16, 46, """
 .oNMMMMHoMMMHHGo
 .oNMMMHHoMMHHHGo
 .oNMMMMHoMMMHHGo
-oNMMMMHo.oMMHHGo
 oNNNNNMo.oMMMMHo
-oMMMMHHo.oHHHHGo
+oNNNNMMo.oMMMHHo
+oGGGGGGo.oGGGGGo
 """)
 _WORKTROUSERS_W = (19, 46, """
 oHHHHHHHHHo..
-oNMMGMMMHGo..
-oNMGMMMGGGo..
-oNNMMMMMGGo..
+oNNMGMMMHHo..
+oNNMGMMMHHo..
+oNNMMMMMHHo..
 .oNNMMMMHHo..
-.oNNMMMHHGo..
+.oNNMMMMHHo..
 .oNNMMHHoHGo.
-.oNMMMHooHGo.
-oNNMMHo.oHGo.
-oNNNNMo.oMMHo
-oMMMHo..oHHGo
+.oNNMMHooHGo.
+oNNNNMo.oMHo.
+oNNNMHo.oMMHo
+oGGGGo..oGGGo
 """)
 ITEMS['worktrousers'] = {'S': _WORKTROUSERS_S, 'E': _WORKTROUSERS_E, 'N': _WORKTROUSERS_N, 'W': _WORKTROUSERS_W}
 
@@ -203,14 +195,14 @@ outttso.outttsro
 ossssro.ossssrro
 """)
 _OVERALLS_E = (18, 38, """
-..........nl..
-..........nl..
-..nl......nl..
-..nl......ll..
-..nl.....ruuso
-..nl.....rutso
+...nl.....nl..
+...nl.....nl..
+...nl.....nl..
+...nl.....nl..
+...nl....rutso
+...nl....rutso
 ...nl...ruttso
-...ruuuuutttso
+...nltttttttso
 ..ouuuuuuttso.
 ..outtttrtsso.
 ..outtttrtsso.
@@ -233,11 +225,11 @@ _OVERALLS_N = (16, 38, """
 ......rnnlr.....
 ....ruuuuttsr...
 .ouuuuuuttttssso
-.outttttttttssso
-.ourrrrtrtrrrrso
-.ourttrtotrttrso
-.outttttottttsso
-.outtttsottttsso
+.outttttrttttsso
+.outuuutrttttsso
+.outssstotssstso
+.outssstotssstso
+.outtsttottsttso
 .outttssotttssro
 .outtttsottttsro
 outtttso.ottssro
@@ -245,14 +237,14 @@ outtttso.ottssro
 osssssro.osssrro
 """)
 _OVERALLS_W = (18, 38, """
-..nl..........
-..nl..........
-..nl.....nn...
-..ll.....nn...
-ouutr....nn...
-ouutr....nn...
-ouuttr...nn...
-ouuutttttsr...
+..nl.....nl...
+..nl.....nl...
+..nl.....nl...
+..nl.....nl...
+outtr....nl...
+outtr....nl...
+outttr...nl...
+outttttttnl...
 .ouuuuuttsso..
 .ouutrtttsso..
 .ouutrtttsso..
@@ -272,8 +264,8 @@ ITEMS['overalls'] = {'S': _OVERALLS_S, 'E': _OVERALLS_E, 'N': _OVERALLS_N, 'W': 
 _JACKET_S = (14, 37, """
 .oooooo.......oooooo.
 ouuuqqn.......nnmssro
-ouuuqqnn.....nnmmssro
-.ouutqnnr...rnmmtsro.
+ouuuqqn.......nmmssro
+.ouutqr.......rmtsro.
 .ouuttnr.....rmttsro.
 ..outttr.....rttsro..
 ..outtur.....ruttro..
@@ -297,17 +289,18 @@ outttttttsssuo
 ossssssssrrrro
 .oooooooooooo.
 """)
-_JACKET_N = (14, 37, """
-.oooooo.......oooooo.
-ouuuqqqqqqqqnnnmmssro
-ouuutnnnnnnnmmmmtssro
-.ouutsssssssssssssro.
+_JACKET_N = (14, 36, """
+.......ooooooo.......
+.oooooqqqqqnnnmooooo.
+ouutqqqqqqqnnnnmmtsro
+ouuutsnnnnnnmmmsttsro
+.ouuttsssssssssttsro.
 .ouuuuttttttttssssro.
-..ouuutttttttssssro..
-..ouutttttttsssssro..
-..ouuttttttttsssrro..
-..outtttttttssssrro..
-..outttttttsssssrro..
+..ouuttttsttttsssro..
+..ouuttttsttttsssro..
+..ouuttttsttttssrro..
+..outttttstttsssrro..
+..outttttttttsssrro..
 ..ossssssssssrrrrro..
 ...ooooooooooooooo...
 """)
@@ -335,15 +328,17 @@ oqnnnmo
 onnmmlo
 ooooooo
 """)
-_JACKET_FRONT_S1 = (30, 40, """
-.ottso..
-.ottsro.
-.ottsro.
-.ottssro
-.ottssro
-.onnmmlo
-onmmllo.
-ooooooo.
+_JACKET_FRONT_S1 = (29, 40, """
+..ottso.
+..ottsro
+..ottsro
+..ottsro
+..ottsro
+..otssro
+..otsro.
+.onnmo..
+onmlo...
+oooo....
 """)
 _JACKET_FRONT_E0 = (22, 38, """
 ouuuto..
