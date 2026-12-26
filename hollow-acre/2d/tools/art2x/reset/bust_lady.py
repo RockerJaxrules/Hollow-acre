@@ -36,6 +36,7 @@ class Lady(Fig):
     keep = None
     lean = 0.0                                                                # the head leans as a whole, in degrees about the neck (+: crown to the right)
     PIVOT = (64.0, 84.0)
+    build = None                                                              # her own build: (x, y) -> (x, y) as typed, for the body and all she wears and holds
 
     def _lean(self, p):
         a = np.radians(self.lean)
@@ -43,10 +44,11 @@ class Lady(Fig):
         return (self.PIVOT[0] + x * np.cos(a) - y * np.sin(a), self.PIVOT[1] + x * np.sin(a) + y * np.cos(a))
 
     def _o(self, pts):
-        pts = super()._o(pts)
+        pts = super()._o([self.build(*p[:2]) for p in pts] if self.build else pts)
         return [self._lean(p) for p in pts] if self.lean else pts
 
     def glow(self, on, c, rx, ry, d, rot=0.0):
+        c = self.build(*c) if self.build else c
         if self.lean:
             x, y = self._lean((c[0] + self.at[0], c[1] + self.at[1]))
             c, rot = (x - self.at[0], y - self.at[1]), rot + self.lean
@@ -75,7 +77,7 @@ class Lady(Fig):
 
     def behind(self, names, neck=((40, 60), (88, 60), (88, 90), (78, 92), (52, 92), (40, 90))):
         """from here on the hair falls behind these forms (not behind the neck)"""
-        self.keep = self.where(names) & ~(self.cover([list(neck)]) >= 0.5)
+        self.keep = self.where(names) & ~(self.cover([[(x + self.at[0], y + self.at[1]) for x, y in neck]]) >= 0.5)
 
 
 def head(f, on=('torso', 'top'), outline=HEAD, cheek=0.4):
@@ -163,7 +165,7 @@ def features(f, look, W):
     a, b = W['EYES'][look]
     for x, q in ((x0, a), (116 - x0, b)):
         c = C()
-        c.grid(x, 49, q, ep)
+        c.grid(x, W.get('row', 49), q, ep)
         put(f, c, (x + 6, 54))
     bp = dict(zip('bc', W['brow']))
     y, rows = W['BROWS'][look][:2]
@@ -183,7 +185,7 @@ def features(f, look, W):
     x, y, rows = W['MOUTH'][look]
     c = C()
     c.grid(x, y, rows, mp)
-    put(f, c, (x + len(rows[0]) / 2 - 0.5, 74), step=1)
+    put(f, c, (x + len(rows[0]) / 2 - 0.5, 74))
 
 
 def leaned(f, a, at, step=0, whole=True):
