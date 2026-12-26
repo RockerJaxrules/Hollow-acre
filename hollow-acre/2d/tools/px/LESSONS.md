@@ -8183,3 +8183,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   that runs to the waistband the overalls. An edge that stops short is a slab.
 - [P1 B5 clothes his b1, night] **Part two cloths at the seam where they touch**: between a top's light and the skin there may be no free tone for a whole garment.
   Pale webbing on the straps did it; the canvas kept its colour.
+- [P4.9 small animals] Type a small animal as a grid of letters, a letter a pixel, not as run lengths: at 20 px you see the drawing while you type it, and most of them stood after one look.
+- [P4.9 small animals] Movement: run the step functions in node with stubs first (a minute for hundreds of runs), then once in the browser. Stopping only at a frame where a foot is down needs a slow speed first, or the animal halts dead.
+- [P4.9 animals, r16 and r17] Judge the frames between, not only the key poses: in every one you must still find the ears, the hind legs, the paws and the tail. What hides a leg (a tail, a belly) moves out of its way.
+- [P4.9 animals, r16] Keep the draft before a redraw and show the critics both. The horse's earlier one won.
