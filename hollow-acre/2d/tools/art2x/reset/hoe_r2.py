@@ -4,6 +4,8 @@
 row 61 where they are; every coordinate below is counted from her 48x64 corner, so x runs -8..55 and y 0..79).
 
     python3 -I hoe_r2.py check              the round's own measures (see check)
+    python3 -I hoe_r2.py port <g> <t>       write the two blocks that carry the round into grids_f.py and tools_f.py
+    python3 -I hoe_r2.py carried            0 px: the shared tables against the frames here
     python3 -I hoe_r2.py strip S|N <png> [scale]
 
 Round 1 (tools_f HOE['S'], HOE['N'] on grids_f THRUST_HOE_S and THRUST_HOE_N) is installed as a stand-in. Two blind critics
@@ -224,7 +226,7 @@ o322o
 .ooo........
 oTTRo.......
 oTTRo.......
-oTRRQo.ooo..
+oTRRQo.oooo.
 .oTRQooo332o
 .oRRQ222322o
 ..oQQ111221o
@@ -256,10 +258,14 @@ oUTTRRo
 }
 # (the rest's hanging right arm is the stand-in's own part, grids_f B3A_ARMS_N['hoen_rh']; the parts above join grids_f's
 # tables in memory only, under names no other table uses)
-if 'hoen_rh' not in G.B3A_ARMS_N or set(ARMS_S) & set(G.B3A_ARMS_S) or set(ARMS_N) & set(G.B3A_ARMS_N):
-    raise SystemExit('hoe_r2: grids_f lacks hoen_rh or already holds one of this round\'s arm names')
-G.B3A_ARMS_S.update(ARMS_S)
-G.B3A_ARMS_N.update(ARMS_N)
+# (once the round is carried into grids_f, hoe_r2.py port, they are there already and must be the same)
+for _mine, _theirs in ((ARMS_S, G.B3A_ARMS_S), (ARMS_N, G.B3A_ARMS_N)):
+    for _n, _v in _mine.items():
+        if _n in _theirs and (_theirs[_n][0], _theirs[_n][1], C.part(_theirs[_n][2])) != (_v[0], _v[1], C.part(_v[2])):
+            raise SystemExit('hoe_r2: grids_f holds another arm part named ' + _n)
+        _theirs.setdefault(_n, _v)
+if 'hoen_rh' not in G.B3A_ARMS_N:
+    raise SystemExit('hoe_r2: grids_f lacks the stand-in\'s hanging arm hoen_rh')
 SG, NG = ('axsgap', 'top'), ('axngap', 'over')
 KEY = {
     # ---- facing S: the rest (the plate on the ground by her right foot), the lift up her right side (1 off the ground, 2
@@ -276,7 +282,7 @@ KEY = {
                    front=part(BAR_S3, -8, 15) + haft(-1, 21, 14, 44, rows=[(21, 35), (38, 44), (47, 49)]) + BUTT(16, 50)
                          + NECK((-1, 21), (0, 21), (0, 22), (1, 22))),
     ('S', 4): dict(body=dict(legs='crouch1', dy=1, arms=[('ready', 'over', -2), SG], hair='up'),
-                   front=SWOOSH_S4 + part(PLATE_F, 1, 34) + haft(11, 37, 19, 43) + NECK((11, 37), (11, 38), (12, 38), (12, 39))),
+                   front=part(PLATE_F, 1, 34) + haft(11, 37, 19, 43) + NECK((11, 37), (11, 38), (12, 38), (12, 39)), smear=(SWOOSH_S4, 'top')),
     ('S', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 5, -1, -1), (5, 12, 0)], arms=[('h2strike', 'over', -1)], hair='up',
                              head=(0, 1)),
                    front=part(PLATE_S, 10, 67) + haft(17, 67, 21, 56) + part(LIP, 9, 75) + part(TF._CLS, 5, 70) + part(TF._CL, 22, 69)),
@@ -304,15 +310,15 @@ KEY = {
                    back=part(BAR_N3, 39, 8) + haft(43, 14, 38, 27) + NECK((43, 14), (44, 14), (43, 15), (44, 15))),
     ('N', 4): dict(body=dict(legs='stance', torso=[(0, 6, -1), (6, 10, -1), (10, 12, 0)],
                              arms=[NG, ('h2nl', 'over'), ('h2nt', 'over', 8)], hair='lag'),
-                   back=SWOOSH_N4 + part(PLATE_F, 37, 29) + haft(41, 34, 37, 38) + NECK((41, 34), (42, 34))),
-    ('N', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)],
+                   back=part(PLATE_F, 37, 29) + haft(41, 34, 37, 38) + NECK((41, 34), (42, 34)), smear=(SWOOSH_N4, 'back')),
+    ('N', 5): dict(body=dict(legs='crouch3', dy=3, torso=[(0, 6, -3, -1), (6, 8, -2), (8, 10, -1), (10, 12, 0)],
                              arms=[('axngap', 'over', 1), ('h2nl', 'over'), ('h2nr5', 'over')], hair='up', head=(0, 1)),
                    back=part(PLATE_F, 33, 36) + haft(38, 41, 34, 47) + part(LIP, 32, 40) + part(TF._CLS, 44, 33) + part(TF._CL, 45, 38)),
-    ('N', 6): dict(body=dict(legs='crouch2', dy=2, torso=[(0, 6, -3, -1), (6, 10, -3), (10, 12, -1)],
+    ('N', 6): dict(body=dict(legs='crouch2', dy=2, torso=[(0, 6, -3, -1), (6, 8, -2), (8, 10, -1), (10, 12, 0)],
                              arms=[('axngap', 'over', 1), ('h2nl', 'over'), ('hoen_rh', 'over')], hair='lag', head=(0, 1)),
                    back=part(PLATE_F, 33, 42) + haft(37, 48, 32, 51) + [(38, 48, 'o'), (38, 49, 'o')] + part(LIP, 32, 46) + part(TF._CLT, 46, 31) + part(TF._CLT_W, 48, 39)),
     ('N', 7): dict(body=dict(legs='crouch1', dy=1, arms=[NG, ('h2nl', 'over'), ('h2nm', 'over'), ('h2nf1', 'over')]),
-                   back=part(PLATE_SM, 39, 47) + haft(41, 47, 34, 39)),
+                   back=part(PLATE_SM, 39, 47) + haft(41, 47, 35, 40)),
 }
 
 
@@ -321,18 +327,22 @@ def frame(f, k):
     """frame k facing f in the hoe's cell: 80 rows x 64 columns RGBA, composed in the game's order (the back part, her
     body, the front part)"""
     sp = KEY[(f, k)]
+    sm, z = sp.get('smear', ([], None))
     out = np.zeros((CH, CW, 4), np.uint8)
+    paint(out, sm if z == 'back' else [])
     paint(out, sp.get('back', []))
     b = C.render(C.compose(sample.b3a_frame('f', f, sp['body'])), C.PAL['f'])
     o = b[..., 3] > 0
     out[:64, EX:EX + 48][o] = b[o]
     paint(out, sp.get('front', []))
+    paint(out, sm if z == 'top' else [])
     return out
 
 
 def tool_px(f, k):
+    """the frame's tool part and its smear (the smear's letters never lie on the part's)"""
     sp = KEY[(f, k)]
-    return sp.get('back', []) + sp.get('front', [])
+    return sp.get('back', []) + sp.get('front', []) + sp.get('smear', ([], None))[0]
 
 
 def grid(f, k):
@@ -416,8 +426,85 @@ def check():
     return len(bad)
 
 
+def _text(px):
+    """a pixel list as a box of letter rows: ((x0, y0), rows) painted as paint() paints (the outline first)"""
+    g = {}
+    for x, y, ch in sorted(px, key=lambda p: 0 if p[2] == 'o' else 1):
+        g[(x, y)] = ch
+    x0, y0 = min(x for x, _ in g), min(y for _, y in g)
+    x1, y1 = max(x for x, _ in g), max(y for _, y in g)
+    return (x0, y0), [''.join(g.get((x, y), '.') for x in range(x0, x1 + 1)) for y in range(y0, y1 + 1)]
+
+
+def entry(f, k):
+    """frame k's tool as tools_f types one: origin, back, front, tip, smear (sheet.tool_entry's data)"""
+    sp = KEY[(f, k)]
+    z = 'back' if sp.get('back') else 'front'
+    origin, rows = _text(sp[z])
+    sm = None
+    if sp.get('smear'):
+        (sx, sy), srows = _text(sp['smear'][0])
+        sm = (sx, sy, srows, sp['smear'][1])
+    return dict(origin=origin, z=z, rows=rows, tip=tip(f, k), smear=sm)
+
+
+def port():
+    """the round as the two blocks that carry it into the shared tables: (grids_f's text, tools_f's text). The body tables
+    and arm parts as typed here; each tool frame as one box of letter rows at its origin, counted from her 48x64 corner"""
+    q = '"' * 3
+    g = ['', '', '# ---- P1 B4 her HOE facing S and N, ROUND 2 (typed in hoe_r2.py, which holds the drawing and its reasons; carried here',
+         '# by `hoe_r2.py port`, 0 px from hoe_r2.frame): facing S passed with both critics after one fix pass; facing N is the',
+         '# first pass after the same verdict, a stand-in. The hoe swings in its own cell of 64x80 (tools_f.CELL)']
+    for name, tab, mine in (('B3A_ARMS_S', G.B3A_ARMS_S, ARMS_S), ('B3A_ARMS_N', G.B3A_ARMS_N, ARMS_N)):
+        for n, (x, y, text) in mine.items():
+            g.append('%s[%r] = (%d, %d, %s\n%s%s)' % (name, n, x, y, q, text.strip('\n'), q))
+    for f in 'SN':
+        g.append('THRUST_HOE_%s_R1, THRUST_HOE_%s = THRUST_HOE_%s, [' % (f, f, f) if False else 'THRUST_HOE_%s = [' % f)
+        for k in range(8):
+            g.append('    %r,' % (KEY[(f, k)]['body'],))
+        g.append(']')
+    t = ['', '', '# ---- P1 B4 her HOE facing S and N, ROUND 2, in the hoe\'s own cell (typed in hoe_r2.py, carried here by `hoe_r2.py port`,',
+         '# 0 px from hoe_r2.frame; round 1, the stand-in, stays above). Each frame is one box of letter rows at its origin, counted',
+         '# from her 48x64 corner (x -8..55, y 0..79); facing S a front part, facing N a back part; 4\'s swoosh is its smear',
+         "CELL['hoe'] = (%d, %d)" % (CW, CH)]
+    for f in 'SN':
+        t.append("HOE[%r] = [" % f)
+        for k in range(8):
+            e = entry(f, k)
+            body = q + '\n' + '\n'.join(e['rows']) + q
+            sm = 'None'
+            if e['smear']:
+                sm = '(%d, %d, %s\n%s%s, %r)' % (e['smear'][0], e['smear'][1], q, '\n'.join(e['smear'][2]), q, e['smear'][3])
+            t.append('    dict(origin=%r, back=%s, front=%s, tip=%r, smear=%s),' % (
+                e['origin'], body if e['z'] == 'back' else 'None', body if e['z'] == 'front' else 'None', e['tip'], sm))
+        t.append(']')
+    return '\n'.join(g) + '\n', '\n'.join(t) + '\n'
+
+
+def carried():
+    """0 px: the shared tables' composition (sample.thrust_tool_rgba) against frame() here, all 16 frames"""
+    n = 0
+    for f in 'SN':
+        for k in range(8):
+            a = sample.thrust_tool_rgba('f', f, k, 'hoe')
+            b = frame(f, k)
+            d = int((a != b).any(axis=2).sum()) if a.shape == b.shape else a.shape[0] * a.shape[1]
+            e = sample.tool_parts('f', 'hoe', f, k)
+            if d or tuple(e['tip']) != tuple(tip(f, k)):
+                print('  %s%d: %d px from the shared tables, tip %s / %s' % (f, k, d, tuple(e['tip']), tip(f, k)))
+                n += 1
+    print('hoe round 2 against the shared tables: %d of 16 frames differ' % n)
+    return n
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'check':
+    if sys.argv[1] == 'port':
+        g, t = port()
+        open(sys.argv[2], 'w').write(g)
+        open(sys.argv[3], 'w').write(t)
+    elif sys.argv[1] == 'carried':
+        sys.exit(1 if carried() else 0)
+    elif sys.argv[1] == 'check':
         sys.exit(1 if check() else 0)
     elif sys.argv[1] == 'strip':
         strip(sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 else 5).save(sys.argv[3])
