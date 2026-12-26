@@ -498,13 +498,13 @@ FEET_SIDE = {'E': {1: """
 .......oo.oZZYYYXo...
 ..........oooooooo...
 """, 2: """
-...oHHoNMMHHo........
-...oHHoNMMHHo........
-...oMMoMMMHHo........
-...oXXWoZYYXoo.......
-....oXWoZYYYXo.......
-.....ooooZYYYXXo.....
-.......oZZYYYXo......
+..oHHHoNMMHHo........
+..oHHHoNMMHHo........
+..oMMMoMMMHHo........
+..oYXXooZYYXoo.......
+..oYXXXoZYYYXo.......
+...oXXXooZYYYXXo.....
+....ooooZZYYYXo......
 .......oooooooo......
 """, 5: """
 ....oNMHo.oHHHGo.....
@@ -516,13 +516,13 @@ FEET_SIDE = {'E': {1: """
 .......oo.oXXXXXWo...
 ..........oooooooo...
 """, 6: """
-...oNMoHHHHGo........
-...oNMoHHHHGo........
-...oMMoMMHHGo........
-...oZYXoXXWoo........
-....oZYoXXXXWo.......
-.....oooXXXXXWo......
-.......oXXXXXWo......
+..oNMHoHHHHGo........
+..oNMHoHHHHGo........
+..oMMHoMMHHGo........
+..oZYXooXXWoo........
+..oZYYXoXXXXWo.......
+...oYYXoXXXXXWo......
+....ooooXXXXXWo......
 .......oooooooo......
 """}, 'W': {1: """
 .....oNMMHo.oHHGo....
@@ -534,13 +534,13 @@ FEET_SIDE = {'E': {1: """
 ...oZZYYYXo.oo.......
 ...oooooooo..........
 """, 2: """
-........oNMMHHoHHo...
-........oNMMHHoHHo...
-........oMMMHHoMMo...
-.......ooZYYXoXXWo...
-.......oZYYYXoXWo....
-.....oZYYYXXoooo.....
-......oZZYYYXo.......
+........oNMMHHoHHHo..
+........oNMMHHoHHHo..
+........oMMMHHoMMMo..
+.......ooZYYXooYXXo..
+.......oZYYYXoYXXXo..
+.....oZYYYXXooXXXo...
+......oZZYYYXoooo....
 ......oooooooo.......
 """, 5: """
 .....oHHHGo.oNMHo....
@@ -552,13 +552,13 @@ FEET_SIDE = {'E': {1: """
 ...oXXXXXWo.oo.......
 ...oooooooo..........
 """, 6: """
-........oHHHHGoMHo...
-........oHHHHGoMHo...
-........oMMHHGoMHo...
-........ooXXWoZYXo...
-.......oXXXXWoYXo....
-......oXXXXXWooo.....
-......oXXXXXWo.......
+........oHHHHGoMMHo..
+........oHHHHGoMMHo..
+........oMMHHGoMMHo..
+........ooXXWooZYXo..
+.......oXXXXWoZYYXo..
+......oXXXXXWoZYXo...
+......oXXXXXWoooo....
 ......oooooooo.......
 """}}
 FEET_AT = {'S': ((62, 60, 58, 57, 56, 56, 57, 60), (56, 56, 57, 60, 62, 60, 58, 57)), 'N': ((62, 60, 58, 57, 56, 58, 60, 62), (56, 58, 60, 62, 62, 60, 58, 57))}
@@ -2740,6 +2740,201 @@ WALK['della'] = {'shoe': (3, None), 'arm': 'long', 'skirt': 17, 'calm': 'SNW', '
 _BAG = NW['della']['N'][1][2]
 HOLD['della'] = {'S': ('R', -5, 0, _BAG), 'N': ('L', -6, 0, _BAG), 'W': ('near', -6, 0, _BAG)}
 
+# ---- NAN ------------------------------------------------------------------------------------------------------------
+NW['nan'] = {
+    'N': [(16, 37, """
+oooooqnnnnmoooooo
+oqqnnnnnnnnnnnmmo
+oqnnnnnnnnnnnnnmo
+.oqnnqmnqmnqmnmo.
+.oqnnnnnnnnnnnmo.
+.oqnqmnqmnqmnmmo.
+..oqnnnnnnnnnmo..
+..oqnqmnqmnqmmo..
+..oqnnnnnnnnnmo..
+..oqmqmqmqmqmmo..
+.oqmqmqmqmqmqmmo.
+.olllllllllllllo.
+.oNNMMMMMMMMMMHo.
+.oNMMMMHoNMMMMHo.
+.oNMMMHo.oNMMMHo.
+.oNMMMHo.oNMMMHo.
+.oNMMMHo.oNMMMHo.
+.oNMMMHo.oNMMMHo.
+oZZZYYXo.oZZZYYXo
+oXXXXXXo.oXXXXXXo
+.oZYYXo...oZYYXo.
+.oZYYXo...oZYYXo.
+oZYYYXo...oZYYYXo
+oZYYYXo...oZYYYXo
+ooooooo...ooooooo
+"""), (9, 37, """
+.................cef
+................cedc
+...............cfec
+..............cedc
+.............cfec
+............cedc
+...........cfec
+..........cedc
+...oooooocec
+..oedeedeo.c
+.oefcoocdeo
+.ofco..ocdo
+.oeco..ocdo
+.ofco..ocdo
+.oeco..ocdo
+.oedcoocdeo
+..oddeeddo.
+...oooooo..
+"""), 'SL_EASY', 'SR_EASY', 'HEAD', (9, 23, """
+...ACDDDCCCCCCBBBBCCCCDDDCCBA
+..ADEEEDDCCCBBBBBBCCCDDDCCCBA
+..AEFFEEDDDCCDBBDCCDDDEEEDDCA
+..AEFEEEDDCCDDBBDDCCDDDEEDDCA
+..AEFEEDDDCCDDCBDDCCDDDEEDDCA
+..AEEEEDDCCDDCBBCDDCCDDDEEDCA
+..AEEEDDDCCDDCBBCDDCCDDDEEDCA
+..AEEEDDCCDDCCB.BCCDDCCDDEEDCA
+..AEEDDDCCDDCB...BCDDCCDDDDDCA
+...ADDDCCDDCCA....ACCDDCCDDDCA
+....ADDDCCDDCA......ACDDCCDDCA
+.....ACDDCDDCA.......ACDDCDCA
+......ACDDDDCA........ACDDCA
+.......AEFDCDA..........ACCA
+........AFEDBDA
+........AFDBEDA
+........ADBFEDA
+........ABFEDCA
+........AFFEDBA
+........AFEDCDA
+........AFEDBDA
+........AFDBEDA
+........ADBFEDA
+........ABFEDCA
+........AFFEDBA
+.........AEFEA
+.........xyyyx
+.........AEFDA
+.........AEEDA
+..........AEA
+...........A
+"""), (5, 10, """
+...........rrrrrrrrrrrrrr
+.........rruuuuttttttttssrr
+........ruuuuttttttttttttsssr
+.......ruuuutttttttttttttssssr
+.......ruuuttttttttttttttssssr
+.......ruuttttttttttttttsssssr
+.......ruutttttttttttttssssssr
+.......reeeeddeeeeeddeeeedddcr
+...rrrrssssssssssssssssssssssrrrr
+.rruuuuuutttttttttttttttttttssssssrr
+ruuuuutttttttttttttttttttttttssssssssr
+rsstttttttttttttttttttttsssssssssssssr
+.rrrsssssssssssssssssssssssssssssssrrr
+....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+""")],
+    'W': [(17, 37, """
+..ooqnnnmooo....
+..oqnmmmnnnmo...
+.oqnnnnnnnnnmo..
+.oqmnqmnqmnnmo..
+oqnnnnnnnnnnmo..
+oqmnqmnqmnqmmo..
+oqnnnnnnnnnnmo..
+.oqmnqmnqmnqmo..
+.oqnnnnnnnnnmo..
+.oqmqmqmqmqmmo..
+oqmqmqmqmqmqmo..
+.olllllllllllo..
+.oNMMMMMMMMHHo..
+.oNMMMMMHMHHHo..
+..oNMMMMHoHHGo..
+...oNMMMHoHHGo..
+...oNMMMHoHHGo..
+...oNMMMHoHHGo..
+..oZZYYXXoXXXWo.
+..oXXXXXXoWWWWo.
+...oZYYXooXXWo..
+...oZYYXooXXWo..
+..oZZYYXooXXWo..
+.oZZYYYXoXXXWo..
+.ooooooooooooo..
+"""), (18, 39, """
+.cfec
+..cedc
+...cfec
+....cedc
+.....cfec
+......cedc
+.......cfec
+........oooooo..
+.......oedeedeo.
+......oefcoocdeo
+......ofco..ocdo
+......oeco..ocdo
+......ofco..ocdo
+......oeco..ocdo
+......oedcoocdeo
+.......oddeeddo.
+........oooooo..
+"""), (28, 32, """
+.ADEDCA
+AFCDDDA
+AFBEDCA
+AFEBEDA
+AFEDBDA
+AEEDCBA
+ABFEDDA
+AFCDDDA
+AFBEDCA
+AFEBEDA
+AFEDBDA
+AEEDCBA
+ABFEDDA
+AFCDDDA
+AFBEDCA
+.AEFEA
+.xyyyx
+.ADFEA
+.AEEDA
+..AEA
+...A
+"""), 'W_EASY', 'HEAD', 'AGE', (9, 23, """
+......BBBBBCCDDDCCBBCCCDDECA
+........BBBBCCDDDCCBBCCDDECA
+..........BCDDEEEDDCCDDDEEDA
+...........BCDDEEEDDCCDDEEDA
+...........BCCDDEEDDCCDDDEDA
+............BCDDDEEDDCCDDEDA
+............BCDDDEEDDCCDDCA
+............BCDDDEEDCCDDDCA
+............BCDDDDDCCDDCCA
+............BCDDDDCCDDCCA
+............BCDDDCCDDCAA
+.............ACDDDCAAAA
+..............AAAA
+"""), (7, 10, """
+............rrrrrrrrrrrrr
+..........rruuuutttttttssrr
+.........ruuuuttttttttttsssr
+........ruuuutttttttttttssssr
+........ruuuttttttttttttssssr
+........ruutttttttttttttssssr
+........ruuttttttttttttsssssr
+........reeeeddeeeeeddeeeddcr
+......rrrsssssssssssssssssssrrrr
+...rruuuuuttttttttttttttttttssssr
+.rruuuutttttttttttttttttttttsssssr
+ruuuttttttttttttttttttttttsssssssr
+rrrsssssssssssssssssssssssssssrrr
+...rrrrrrrrrrrrrrrrrrrrrrrrrrr
+""")]}
+WALK['nan'] = {'shoe': (6, 'Z'), 'arm': 'long',
+    'S': ['body:14', 'hip', 'L', 'R', 'head', 'head', 'hair:12', 'head'], 'N': ['body:14', 'hip', 'L', 'R', 'head', 'hair:12', 'head'],
+    'E': ['tail:8', 'body:14', 'hip', 'near', 'head', 'head', 'hair:14', 'head'], 'W': ['body:14', 'hip', 'tail:8', 'near', 'head', 'head', 'head', 'head']}
+
 BLACK['mae'] = {'pal': dict(_TOP, **_LEGS, **_SHOES, **_METAL, l='#24212b', m='#403c4a', n='#595463', q='#9c97a8',
     **{'5': '#4a2a3c', '6': '#7d4a65', '7': '#a56d88', '8': '#c290a6', '9': '#dbb8c6'}), 'S': {7: 'SR_EASY'}}
 BLACK['june'] = {'pal': dict(_COAL, I='#17151a', O='#5a5763', **_LEGS, **_SHOES, **dict(_METAL, k='#292631'), Q='#4a4654', R='#6b6778', T='#8d8999', U='#b4b0be', x='#1f1d26', y='#4a4654', f='#c2bdc8'),
@@ -2757,3 +2952,5 @@ BLACK['cora'] = {'pal': dict(_COAL, **_TOP, **_LEGS, **_SHOES, **_METAL, f='#8a8
     'S': {2: None, 3: 'SR_EASY'}, 'N': {0: 'SL_EASY'}, 'E': {1: None}, 'W': {1: None, 2: 'W_EASY'}}
 BLACK['maud'] = {'pal': dict(_COAL, **_TOP, **_LEGS, **_SHOES, **_METAL, x='#17151c', y='#403c4a', v='#6b6778', **{'5': '#403c4a'})}
 BLACK['della'] = {'pal': dict(_COAL, **_TOP, **_LEGS, **_SHOES, **_METAL), 'S': {2: None}, 'N': {1: None}, 'E': {0: None, 1: None}, 'W': {1: None}}
+BLACK['nan'] = {'pal': dict(_COAL, **_TOP, **_LEGS, **_SHOES, r='#121015', s='#211f29', t='#403c4a', u='#6b6778', c='#17151c', d='#292631', e='#403c4a', x='#17151c', y='#403c4a'),
+    'S': {1: None}, 'N': {1: None}, 'E': {2: None}, 'W': {1: None}}

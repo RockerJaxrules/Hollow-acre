@@ -16,18 +16,30 @@ from creatures_judge import grid
 
 F = 'SENW'
 KEY = {'1': 'nell.today mae.new june.today nell.new mae.today june.new'.split(), '2': 'mae.new mae.today'.split(),
-       '3': 'june.new nell.today mae.today nell.new june.today mae.new'.split()}
+       '3': 'june.new nell.today mae.today nell.new june.today mae.new'.split(),
+       '4': 'nell.new june.today iris.new mae.today tess.new june.new nell.today mae.new'.split(),
+       '5': 'agnes.today cora.new ida.new maud.today orla.new della.today ida.today agnes.new cora.today della.new orla.today maud.new'.split()}
 ABOUT = {'1': '''  - a woman of 25 who has come from the city: long blonde hair going pink at the ends, black glasses, a tank top and jeans
   - a woman of 26 who carries the mail: quick, chatty, on her feet all day
   - a woman of 39, the carpenter: cheerful, blunt, fit. Her shirt is open at the collar on purpose, as a work shirt is'''}
 ABOUT['2'] = ABOUT['1'].split('\n')[0]
 ABOUT['3'] = ABOUT['1']
+ABOUT['4'] = ABOUT['1'] + '''
+  - a woman of 38 who keeps the clothes shop: warm, a little vain, dressed to be looked at, a cloth flower on her wrist
+  - a woman of 52 who has run the inn for thirty years: a good-looking woman who knows it, a lantern in her hand'''
+ABOUT['5'] = '''  - a woman of 45 who cuts stone: strong, brown from the sun, at ease; stone dust on her jacket
+  - a woman of 50 who plays the hymns in church: gentle and careful
+  - a woman of 51, the schoolteacher: exact, dry, straight-backed; her slate
+  - a woman of 58 who keeps the orchard: a warm face that has been in all weathers
+  - a woman of 62, the midwife: calm, she has seen everything; her bag
+  - a woman of 74, small and stooped, sharp and kind'''
 GROUND = {'E': 3, 'W': 3, 'S': 2, 'N': 2}                # px of ground a frame, as the game steps the player's own walk
 ONE = '''PEOPLE OF A TOWN. World sprites for a farming game with a horror story, one art pixel per game unit, every pixel typed by hand, seen at 1x
 on a 640 x 360 screen (shown enlarged on the player's display). Each frame is 48 x 64 px. The light is top left in every facing. The
 player herself is on scale_1x and scale_4x, at the left end of every row: the town has to look at home beside her.
 
 %(n)d drawings, lettered A to %(last)s, by different hands or at different times. Two of them may be the same person.
+%(halves)s
 
 BLOCKING, before anything else, for each letter and each facing: is she good to look at? Is anything deformed: the face, the eyes, the
 mouth, the jaw, the neck, the shoulders, an arm, a hand, a leg? Say it plainly and name the px. Nobody here may look ugly by accident.
@@ -102,7 +114,7 @@ def main(out, which, commit):
     put(rows + [[J.night(a) for a in r] for r in rows], list(F) * 2, letters, 'two/funeral')
     for name, text in (('brief.txt', ONE), ('two/brief_two.txt', TWO)):
         with open(j(name), 'w') as fh:
-            fh.write(text % {'n': len(key), 'last': letters[-1], 'about': ABOUT[which]})
+            fh.write(text % {'halves': 'Take them in two halves, the first letters and then the rest, so that each gets the same care.\n' if len(key) > 6 else '', 'n': len(key), 'last': letters[-1], 'about': ABOUT[which]})
     print(' '.join(sorted(os.listdir(out))), '| two:', ' '.join(sorted(os.listdir(j('two')))))
 
 
