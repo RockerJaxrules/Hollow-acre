@@ -384,7 +384,8 @@ o3333o..
 ..ooo...
 """)}}
 # ---- the feet under a skirt facing S and N, where the hem hides the rest: the foot that stands and the one that follows; they stand where the
-# player's feet stand in each step (bottom row), never higher than two rows under the hem
+# player's feet stand in each step (bottom row); the standing one goes 2 px a frame with the ground, never higher than two
+# rows under the hem: hidden, she would hop on one leg
 FEET = {'S': ("""
 .oNMHo.
 .oNMHo.
@@ -531,7 +532,7 @@ STEPS = {'E': ((('flat', 25, 59), ('toe', 16, 58)), (('flat', 23, 59), ('lift', 
                (('toe', 16, 58), ('flat', 25, 59)), (('lift', 15, 58), ('flat', 23, 59)), (('lift', 24, 58), ('flat', 20, 59)), (('lift', 26, 58), ('toe', 19, 58))),
          'W': ((('flat', 17, 59), ('toe', 26, 58)), (('flat', 19, 59), ('lift', 27, 58)), (('flat', 22, 59), ('lift', 18, 58)), (('toe', 23, 58), ('lift', 16, 58)),
                (('toe', 26, 58), ('flat', 17, 59)), (('lift', 27, 58), ('flat', 19, 59)), (('lift', 18, 58), ('flat', 22, 59)), (('lift', 16, 58), ('toe', 23, 58)))}
-FEET_AT = {'S': ((62, 60, 58, 57, 56, 56, 57, 60), (56, 56, 57, 60, 62, 60, 58, 57)), 'N': ((62, 60, 58, 57, 56, 58, 60, 62), (56, 58, 60, 62, 62, 60, 58, 57))}
+FEET_AT = {'S': ((62, 60, 58, 56, 55, 56, 59, 61), (55, 56, 59, 61, 62, 60, 58, 56)), 'N': ((62, 60, 58, 56, 56, 58, 60, 62), (56, 58, 60, 62, 62, 60, 58, 56))}
 FEET_BACK = {'S': ((4, 5, 6), (0, 1, 2)), 'N': ((1, 2, 3), (5, 6, 7))}
 
 # ---- one arm set for all of them, on the player's lengths: the arm that holds, half raised, raised, given, and up with a lamp hanging from the
