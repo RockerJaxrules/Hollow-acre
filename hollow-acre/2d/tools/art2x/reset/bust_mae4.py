@@ -34,7 +34,7 @@ from bust_lit import mound, ridge, mix  # noqa: E402
 CW, CH = 128, 200
 X0, Y0, Z = S.VIEW_A
 HAIR = ['#5a3a20', '#a27434', '#cfa458', '#ecd084', '#f9e7ae', '#fffbe6']
-PINK = ['#6b2550', '#a4467c', '#bd5890', '#d46aa0', '#ee95bd', '#fdcbdc']      # her walking figure's own pink
+PINK = ['#96467a', '#b55b8c', '#d578a4', '#ea8fb4', '#f4b0ca', '#fbd0de']      # her walking figure's own ends (spr/v3/people/mae.png): most of it #ea8fb4
 RAMPS = {
     'skin': ['#8c4a3e', '#d58d70', '#e9ae8e', '#f6c9a6', '#fde0bc', '#fff1dc'],      # its deepest a step deeper: her skin has darks
     'hair': HAIR,
@@ -46,7 +46,7 @@ RAMPS = {
     'belt': ['#4a3020', '#7d5836', '#8f6038', '#b08050'],
     'dress': ['#0d0c11', '#15141a', '#1f1d25', '#2a2831', '#393743', '#565a6c'],      # her mourning black
 }
-INNER = {'dress': '#08070b', 'skin': '#7a3c32', 'hair': '#5a3a20', 'pink': '#8a2c66', 'melt': '#8a4646', 'melt1': '#8a5236', 'top': '#121018',
+INNER = {'dress': '#08070b', 'skin': '#7a3c32', 'hair': '#8a6026', 'pink': '#96467a', 'melt': '#94565e', 'melt1': '#8e5c3e', 'top': '#121018',
          'jeans': '#2c4470', 'belt': '#4a3020'}
 FAMILY = {'pink': 'hair', 'melt': 'hair', 'melt1': 'hair'}
 FADE = 14.0                             # the pink fades in over the last 14 px of every lock
@@ -285,13 +285,17 @@ FACES = {
 78 78 ~~~~
 """,
     'laughing': _BROWS + _EYES + _MOUTH + """
-68 52 nnnnn                | brows up; her eyes shut in two arcs; her mouth open on her teeth
-67 56 nnnnnnnnnnn
-66 58 nnnnnnnnn
-65 75 nnnn
-64 77 nnnnnnnn
-63 79 nnnnn
-65 85 nN
+67 52 nnnnn                | brows well up; her eyes shut in two arcs; her cheeks push up to the lenses' lower rims
+66 56 nnnnnnnnnnn
+65 58 nnnnnnnnn
+64 75 nnnn
+63 77 nnnnnnnn
+62 79 nnnnn
+64 85 nN
+82 55 qqqqqqqqqq
+83 54 4444444444444
+79 78 qqqqqq
+80 77 44444444
 76 56 llllllll
 77 54 ll
 77 64 ll
@@ -376,13 +380,12 @@ FACES = {
 75 76 WWikkijWw
 76 76 wWjikijw
 77 78 cccc
-89 71 ppppp
-88 76 pppp
-90 70 p
-89 80 p
-88 72 fff
-87 76 fff
-90 73 xxx
+89 71 pppp                 | a straight mouth
+88 75 ppppp
+88 72 ff
+87 75 ffff
+90 73 xx
+89 76 xx
 """,
 }
 MOODS = ('neutral', 'warm', 'laughing', 'worried', 'afraid', 'cold')
@@ -443,7 +446,8 @@ LIGHTS = """
 # the bust that runs into the far side, the shade down the far side, three folds (from each armpit, and from the near
 # waist; a fourth in the far side's shade), and one clean line down its near edge. An ordinary top on a natural figure
 TOP_HAND = """
-146-199 38 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+110-199 38 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+118-145 100 QQQQQQQ             | the far side above the bust too
 146-153 99 QQQQQQQ            | the far side turns away
 154-161 97 QQQQQQQ
 162-168 95 QQQQQQ
@@ -513,21 +517,17 @@ TOP_HAND = """
 182 90 SS
 181 88 SS
 180 86 SS
-146-153 42 o                  | her top's near edge: one clean line
-154-157 43 o
-158-160 44 o
-161-163 45 o
-164-167 46 o
-168-171 47 o
-172-174 48 o
-175-184 49 o
-185-187 48 o
-188-189 47 o
-190-191 46 o
-192-193 45 o
-194-195 44 o
-196-197 43 o
-198-199 44 o
+"""
+# Her neck: two clean planes (the lit near side, the far side in shade) under the shadow of her jaw
+NECK_HAND = """
+95-108 66 3333333333333333
+102-108 74 222222222
+101 72 22222222222
+100 66 1122111111111111
+99 66 1111111111111111
+95-98 66 0111111111111111
+96-97 73 00000000
+98 76 0000000
 """
 # Her elbows, typed: the bone's light with a small shade under it outside, the crease inside
 ARMS_HAND = """
@@ -595,6 +595,22 @@ def flat(sc, P, face='neutral', strands=True):
     poke(sc, TOP_HAND, only='top')
     poke(sc, TOP_HAND, only='dress', pal=DRESS_LET)          # the same folds, in her dress's own tones
     poke(sc, ARMS_HAND, only='skin')
+    poke(sc, NECK_HAND, only='skin')
+    # her top's near edge: ONE clean dark line, black against the black top. The sliver of her own side that the cloth
+    # left free (one pixel here and there: a beaded brown line) is not drawn at all
+    cloth = [sc.mats.index(m) for m in ('top', 'dress')]
+    skin = sc.mats.index('skin')
+    for y in range(146, CH):
+        xs = np.nonzero(np.isin(sc.mat[y], cloth) & (sc.owner[y] >= 0))[0]
+        if not len(xs):
+            continue
+        x = int(xs.min())
+        k = x - 1
+        while k >= 0 and sc.owner[y, k] >= 0 and sc.mat[y, k] == skin:
+            k -= 1
+        if x - 1 - k <= 3:
+            sc.owner[y, k + 1:x], sc.over_on[y, k + 1:x] = -1, False
+        sc.over[y, x], sc.over_on[y, x] = L.rgb(L.LINE), True
     before = sc.over_on.copy()
     poke(sc, GLASSES)
     gon = sc.over_on & ~before

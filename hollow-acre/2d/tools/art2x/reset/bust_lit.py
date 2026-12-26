@@ -406,8 +406,7 @@ class Scene:
                 a = np.array([fam[i] == 'hair' for i in own[ys, xs]])
                 b = np.array([fam[i] == 'hair' for i in nb[ys, xs]])
                 both_hair[ys, xs] = a & b
-                if dx == -1 or dy == -1:
-                    front &= ~both_hair
+                front &= ~both_hair                 # no line between two locks: their gap is a shadow
                 inner |= front
         inner &= ~outer
         line = outer | inner
