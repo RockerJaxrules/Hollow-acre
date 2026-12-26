@@ -48,7 +48,7 @@
  "feed": "Ezra's feed shop: 6.5 and 6.5, didn't pass (decision 79)",
  "feed_*": "the same, at night or shut",
  "sh/pl/*_hoe_*": {"why": "her hoe facing away: ahead of the old one, not passed (decision 92); facing us and the side swings passed", "h": 64, "rows": "0"},
- "creatures/tuck": "Tuck: redrawn in every pose, with the critics now (round 14)",
+ "creatures/tuck": "Tuck: redrawn after round 14, not judged again yet",
  "creatures/tuck_night": "the same, after dark",
  "sh/pl/*_can_*": {"why": "her watering can facing away and facing us, the pour, pixel round 3: beat the old one with both critics in two rounds, not passed; the side pours passed", "h": 64, "rows": "0,2"},
  "portraits/mae*": {"why": "Caitlyn's new portrait, six faces, by day and by night: beat the old one with both critics in round three, not passed"},

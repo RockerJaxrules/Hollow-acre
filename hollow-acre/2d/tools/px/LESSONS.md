@@ -8162,3 +8162,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures, deer] An animal that leaves is removed by where it is on the screen, not by a timer or a fade. Give it a state for leaving, and take it out only when it is out of the picture.
 - [P4.9 creatures, deer] Turning needs a drawing: side, front, other side. A flip in one frame reads as a jump even when the feet are right.
 - [P4.9 creatures, deer] wildlife.js swallows errors in its update, so a broken step looks like an animal that stands still. Test the step function by itself.
+- [P4.9 creatures, r14] Loose bits under an animal's raised tail read as droppings, whatever they are. Let soil fly from the hole in front, with the tail down.
+- [P4.9 creatures, r14] A lifted paw seen from the front needs a wrist: the forearm ends, a dark crease, then the pale paw hanging. A shorter leg with the same foot is a stump.
+- [P4.9 creatures, r14] A tail drawn down the middle of a rump reads as a seam. Swing it past the edge of the body, so that the outline shows it.
+- [P4.9 creatures, r14] Raised hair in near black reads as a scab or stitches. Use the coat's second dark in one mass with a rough edge.

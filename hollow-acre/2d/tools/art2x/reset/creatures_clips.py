@@ -356,9 +356,9 @@ LOOK, LOOK2 = eat(('head_E', 0, 2), wag='tailmid_E'), eat(('head_E', 0, 1))     
 
 
 def dig(i):
-    """rump up, nose down in the hole: one forepaw out and the other raked back, and the soil goes out behind him"""
+    """rump up, nose down in the hole: one forepaw out and the other raked back, and the crumbs fly up out of the hole in front of him"""
     a = i % 2
-    return [('pile%d_E' % (1 + (i > 2)), 0, 0), ('hole_E', 0, 0), ('digfar_E', 0, 0), ('digback%d_E' % (a + 1), 0, 0), ('digbody_E', 0, 0), ('digfore%d_E' % (a + 1), 0, 0), ('dighead_E', 0, 0), ('clods%d_E' % (2 - a), 0, 0)]
+    return [('pile%d_E' % (1 + (i > 2)), 0, 0), ('hole_E', -2, 0), ('digfar_E', -2, 0), ('digback%d_E' % (2 - a), -2, 0), ('digbody_E', -2, 0), ('digfore%d_E' % (a + 1), -2, 0), ('dighead_E', -4, -4 + a), ('clods%d_E' % (a + 1), 0, 0)]
 
 
 def leaf(parts):
@@ -388,7 +388,7 @@ def back_E(i):
 
 
 TUCK = {
-    'stand': {'S': [(tuck_S(), 900), (tuck_S(-1), 900)], 'E': [(tuck_E(), 900), (tuck_E(h=-1), 900)], 'N': [(tuck_N(), 900), (tuck_N(h=-1), 900)]},
+    'stand': {'S': [(tuck_S(), 900), (tuck_S(-1), 900)], 'E': [(tuck_E(), 900), (tuck_E(h=-1), 900)], 'N': [(tuck_N('tail_N'), 900), (tuck_N('tail_N', -1), 900)]},
     'tail': {'E': [(tuck_E(t), ms) for t, ms in (('tail_E', 160), ('tailmid_E', 130), ('tailup_E', 160), ('tailmid_E', 130))],
              'N': [(tuck_N(t), ms) for t, ms in (('tail_N', 150), ('tailmid_N', 110), ('tailleft_N', 150), ('tailmid_N', 110))]},
     'walk': {'E': [(walk_E(i), 120) for i in range(8)], 'S': [(walk_S(i), 120) for i in range(8)], 'N': [(walk_N(i), 120) for i in range(8)]},
