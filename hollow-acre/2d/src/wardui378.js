@@ -62,8 +62,8 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
 .wdRt{grid-area:r;display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
 .wdFoot{grid-area:f;display:flex;gap:8px}.wdFoot #cGo{flex:1;font:20px var(--font-display);min-height:46px}.wdFoot #wdCancel{flex:none}
 .wdLf #cKick{margin:0;text-align:center}
-.wdTop{display:flex;flex-direction:column;align-items:center;gap:8px}.wdSide{display:flex;flex-direction:column;gap:6px;width:100%}
-#creator#creator .wdr #cPrev{width:192px!important;height:256px!important;padding:6px 26px!important;box-sizing:content-box;image-rendering:pixelated;background:linear-gradient(#3a2414 0 76%,#2a1608 76%)!important;box-shadow:0 0 0 2px #140a04,inset 0 0 0 2px #8a5426,inset 0 0 0 4px #2c1a0e!important;border-radius:0!important;touch-action:pan-y;grid-row:auto!important;cursor:grab}
+.wdTop{order:1;display:flex;flex-direction:column;align-items:center;gap:8px}.wdSide{display:flex;flex-direction:column;gap:6px;width:100%}
+#creator#creator .wdr #cPrev{width:144px!important;height:192px!important;padding:6px 50px!important;box-sizing:content-box;image-rendering:pixelated;background:linear-gradient(#3a2414 0 76%,#2a1608 76%)!important;box-shadow:0 0 0 2px #140a04,inset 0 0 0 2px #8a5426,inset 0 0 0 4px #2c1a0e!important;border-radius:0!important;touch-action:pan-y;grid-row:auto!important;cursor:grab}
 .wdTurn{display:flex;gap:6px;justify-content:center}.wdTurn button{min-width:44px}#creator #cAnim{min-width:76px!important;width:auto!important}
 .wdLf #cName{font:15px var(--font-body);width:100%;box-sizing:border-box;padding:7px 9px;background:#2a1a0e;color:#f4e6c8;border:0;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 3px #b8521c}
 .wdActs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wdS{display:none}
@@ -117,7 +117,7 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
   #creator.wd8{justify-content:flex-start!important}
   .wdr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"l" "r" "f";width:100%;flex:1 1 auto;max-height:none;padding:10px;gap:8px}
   .wdLf{overflow:visible;gap:6px}.wdLf #cKick{font-size:14px}
-  .wdTop{flex-direction:row;align-items:flex-start;gap:8px}.wdSide{flex:1;min-width:0}
+  .wdTop{order:0;flex-direction:row;align-items:flex-start;gap:8px}.wdSide{flex:1;min-width:0}
   #creator#creator .wdr #cPrev{width:96px!important;height:128px!important;padding:4px 8px!important}
   #creator .wdr #cTabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:none}
   #creator .wdr #cTabs button{flex:0 0 auto;min-height:44px!important}
@@ -131,7 +131,7 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
   #creator.wd8{padding-top:max(50px,calc(env(safe-area-inset-top,0px) + 46px))!important}
   #creator.wd8{justify-content:flex-start!important}
   .wdr{grid-template-columns:252px minmax(0,1fr);flex:1 1 auto;max-height:none;padding:10px;gap:6px 10px}
-  .wdTop{flex-direction:row;align-items:flex-start}.wdSide{flex:1;min-width:0}.wdLf #cKick{display:none}.wdLf{gap:6px}
+  .wdTop{order:0;flex-direction:row;align-items:flex-start}.wdSide{flex:1;min-width:0}.wdLf #cKick{display:none}.wdLf{gap:6px}
   #creator#creator .wdr #cPrev{width:96px!important;height:128px!important;padding:2px 4px!important}
   .wdTurn button{min-width:34px;padding:4px!important}#creator #cAnim{min-width:52px!important;flex:1}.wdS{display:inline}.wdLg{display:none}
   .wdLf #cName{padding:5px 8px;font-size:13px}
