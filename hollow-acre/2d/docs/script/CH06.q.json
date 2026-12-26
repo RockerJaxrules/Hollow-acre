@@ -14,10 +14,10 @@
 },
 "items": {
  "boat_line": ["Hundred foot of line", "rope", "Spliced twice. She’s been over every inch of it with her thumb."],
- "lake_sand": ["Lake sand", "stone", "From where the water’s just been. It’s still cold."],
+ "lake_sand": ["Lake sand", "stone", "From where the water’s just been. It’s still cold.", "bag"],
  "ash_jar": ["Jar of ash", "jam", "From your own stove."],
  "lamp_glass": ["Lamp glass", "lamp", "Gideon’s. There isn’t a bubble in it."],
- "reed": ["Reeds", "fiber", "Cut where Finn pointed. He pointed a lot."],
+ "reed": ["Reeds", "fiber", "Cut where Finn pointed. He pointed a lot.", "bag"],
  "grandpa_reel": ["Grandpa’s reel", "bait", "It’s been in Otto’s drawer, oiled, for four years."],
  "sluice_handle": ["Sluice handle", "iron", "Left lets it out. Right’s for good."],
  "sealed_tin": ["Sealed tin", "in_trapchest", "Soldered shut. It’s tied with a very neat knot. It isn’t yours, and it isn’t Nan’s."],

@@ -16,9 +16,9 @@
  "wickham_box": ["Caitlyn’s box for Wickham", "in_trapchest", "Three weeks of ginger. A great many wicks. It’s heavier than it looks."],
  "caitlyn_note": ["Caitlyn’s note", "it_mail", "Good for one bed and no nonsense. C. Coyle."],
  "bridge_spikes": ["Bridge spikes", "nails3", "Gideon’s. Each one’s as long as your hand."],
- "windfall": ["Windfall apples", "basket", "Orla’s. Bruised on one side. They don’t mind."],
+ "windfall": ["Windfall apples", "basket", "Orla’s. Bruised on one side. They don’t mind.", "bag"],
  "cider_crock": ["Cider crock", "compost", "It has a lid. Leave the lid alone."],
- "cider": ["Bottle of cider", "gem", "You didn’t lift the lid."],
+ "cider": ["Bottle of cider", "gem", "You didn’t lift the lid.", "bag"],
  "ward_paper": ["Ward paper", "mcloth3", "A roll of wallpaper, knots all over it. Vera says it keeps things out. Everett’s looking into it."],
  "greyfield_key": ["Greyfield’s key", "gf3_key", "It was tied to the handle of a bag nobody had opened for sixty years."],
  "cough_drops": ["Cough drops", "gem", "Dr Ashby’s. They taste of coal and cherries."],
@@ -46,8 +46,8 @@
  "wait": {"nell": "ch5_beam_wait"},
  "steps": [
   {"do": "use", "at": [["farmhouse", "back", -8, -6], ["farmhouse", "back", -11, -3.5]], "n": 2, "h": [6, 19], "label": "Fell the pine", "anim": "axe", "sfx": "thud", "g": "Two tall pines, whole, for the beams. They’re behind the house, with chalk on. {n} of 2."},
-  {"do": "talk", "who": "nell", "at": ["nell_yard", "step"], "h": [7, 17], "need": {"I:plank": 30}, "take": {"I:plank": 30}, "has": {"I:plank": 30}, "g": "Thirty planks to Nell.", "play": "ch5_beam_done", "fx": {"heart": {"nell": 50}}},
-  {"do": "talk", "who": "gideon", "h": [7, 17.5], "need": {"I:iron_bar": 4}, "take": {"I:iron_bar": 4}, "g": "Four iron bars to Gideon, for spikes.", "play": "ch5_spikes", "fx": {"give": {"I:bridge_spikes": 12}, "heart": {"gideon": 50}}},
+  {"do": "talk", "who": "nell", "at": ["nell_yard", "step"], "h": [7, 17], "need": {"I:plank": 30}, "take": {"I:plank": 30}, "has": {"I:plank": 30}, "short": {"g": "Thirty planks for Nell. Chop some trees, and saw them at Grandpa’s workbench. You have {n}.", "at": {"is": "bench"}}, "g": "Thirty planks to Nell.", "play": "ch5_beam_done", "fx": {"heart": {"nell": 50}}},
+  {"do": "talk", "who": "gideon", "h": [7, 17.5], "need": {"I:iron_bar": 4}, "take": {"I:iron_bar": 4}, "short": {"g": "Four iron bars. The quarry has the iron. A forge from Grandpa’s workbench melts it. You have {n}.", "at": ["quarry", "iron"]}, "g": "Four iron bars to Gideon, for spikes.", "play": "ch5_spikes", "fx": {"give": {"I:bridge_spikes": 12}, "heart": {"gideon": 50}}},
   {"do": "talk", "who": "hollis", "h": [7, 18], "g": "Ask Hollis to bring the tow truck to the river.", "play": "ch5_truck", "fx": {"heart": {"hollis": 50}}}]},
 
 {"id": "ch5_bridge", "gate": {"after": ["ch5_beam", 1]}, "mine": "They’ve lit the lamps over there. It’s broad daylight.",
@@ -122,7 +122,7 @@
 
 {"id": "ch5_boardwalk", "gate": {"done": "ch5_polite_door"}, "mine": "Two round holes, side by side. Then two more. Like somebody on stilts.",
  "steps": [
-  {"do": "talk", "who": "moss", "at": ["fen", "start"], "h": [8, 14.5], "before": [{"not": {"past": ["ch5_rabbits", 1]}}, "ch5_moss"], "need": {"I:plank": 8}, "take": {"I:plank": 8}, "g": "Eight planks to Moss, at the Fen, north of Wickham.", "play": "ch5_boardwalk_1"},
+  {"do": "talk", "who": "moss", "at": ["fen", "start"], "h": [8, 14.5], "before": [{"not": {"past": ["ch5_rabbits", 1]}}, "ch5_moss"], "need": {"I:plank": 8}, "take": {"I:plank": 8}, "short": {"g": "Eight planks for Moss. Saw them at Grandpa’s workbench. You have {n}.", "at": {"is": "bench"}}, "g": "Eight planks to Moss, at the Fen, north of Wickham.", "play": "ch5_boardwalk_1"},
   {"do": "use", "at": ["fen", "start", 0, -1.2], "n": 4, "h": [6, 17], "label": ["Lay two planks", "Two more", "Two more", "The last two"], "anim": "axe", "sfx": "thud", "g": "Mend the boardwalk with Moss. {n} of 4.", "tell": ["He walks out along it to the end, and back, and he only stops the once."], "fx": {"heart": {"moss": 50}, "mark": "boards5"}}]},
 
 {"id": "ch5_greyfield", "gate": {"done": "ch5_boardwalk"}, "mine": "It isn’t a house. It’s a waiting room.",
@@ -130,18 +130,18 @@
   {"do": "talk", "who": "moss", "at": ["greyfield", "gate"], "h": [8, 15], "if": {"h": [6, 15]}, "g": "Moss is at Greyfield’s gate. Go in before three.", "play": "ch5_gate", "fx": {"give": {"I:cedar_wedge": 1}, "open": {"greyfield": 1}}},
   {"do": "use", "at": ["greyfield", "door"], "h": [6, 17], "take": {"I:cedar_wedge": 1}, "label": "Wedge it open", "sfx": "thud", "g": "Wedge the front door.", "tell": ["You push it in with your boot. On the inside of the door there’s a clean brass plate, where the handle would be. There aren’t any holes. There never was one."]},
   {"do": "use", "at": {"r": "rg_dorm", "x": 7, "z": 0.9}, "label": "Look at the hooks", "sfx": "page", "g": "Look round Greyfield Rest.", "tell": ["Coat hooks, seventy-two of them, numbered. Hook 44’s worn shiny. The others aren’t.", "HANDS WANTED, it says, in a frame. A house and an acre with every post. Passage paid. Bring one bag. Adults only."], "fx": {"odd": "hook44"}},
-  {"do": "use", "at": {"r": "rg_dorm", "x": 11.4, "z": 4.2}, "label": "Look at the bed", "sfx": "page", "g": "Look round Greyfield Rest.", "tell": ["Twelve beds, made, corners tucked. Under the ninth, a pair of a man’s boots, polished and laced, side by side.", "On the windowsill somebody’s scratched the days, in fives. They got to thirty-eight."]},
-  {"do": "use", "at": {"r": "rg_dorm", "x": 4.2, "z": 5.6}, "label": "Look at the table", "sfx": "page", "g": "Look round Greyfield Rest.", "tell": ["A long table, laid for twelve. One chair’s pulled out. On a slate: Cake on the night.", "A round clock, stopped at two. A painted board: NEXT TRAIN: TONIGHT."]},
-  {"do": "use", "at": {"r": "rg_dorm", "x": 9.4, "z": 5.2}, "label": "Open the drawer", "sfx": "scrape", "g": "Find the Company’s book. There’s a ticket window, with a drawer.", "play": "ch5_22_register", "fx": {"give": {"I:company_register": 1, "I:n9_ticket": 1}, "mark": "register", "hour": 16.92}}]},
+  {"do": "use", "at": {"r": "rg_dorm", "x": 10.4, "z": 7.6}, "label": "Look at the bed", "sfx": "page", "g": "Look round Greyfield Rest.", "tell": ["Twelve beds, made, corners tucked. Under the ninth, a pair of a man’s boots, polished and laced, side by side.", "On the bedpost somebody’s scratched the days, in fives. They got to thirty-eight."]},
+  {"do": "use", "at": {"r": "rg_dorm", "x": 5.8, "z": 5.5}, "label": "Look at the table", "sfx": "page", "g": "Look round Greyfield Rest.", "tell": ["A long table, laid for twelve. One chair’s pulled out. On a slate: Cake on the night.", "A round clock, stopped at two. A painted board: NEXT TRAIN: TONIGHT."]},
+  {"do": "use", "at": {"r": "rg_dorm", "x": 10.4, "z": 0.9}, "label": "Open the drawer", "sfx": "scrape", "g": "Find the Company’s book. There’s a ticket window, with a drawer.", "play": "ch5_22_register", "fx": {"give": {"I:company_register": 1, "I:n9_ticket": 1}, "mark": "register", "hour": 16.92}}]},
 
 {"id": "ch5_cellar", "night": 1, "gate": {"done": "ch5_greyfield"}, "mine": "It wasn’t the hour. He was ringing anyway.",
  "later": {"tess": "ch5_morning_after"},
  "steps": [
   {"do": "use", "at": {"r": "rg_dorm", "x": 7, "z": 7.6}, "label": "Try the front door", "sfx": "thud", "g": "It’s five to five. Go home.", "tell": ["The door’s shut. The wedge is on the hall table, standing on its end.", "Behind you, in the next room, a man reads out a number, and waits."]},
   {"do": "use", "at": {"r": "rg_dorm", "x": 7, "z": 6.8}, "label": "Read the ticket", "sfx": "page", "g": "Not by the front. Read the ticket again.", "tell": ["Cellar, behind the linen. Eleven steps, mind the ninth. It can’t hear over the chapel: walk while it rings.", "Up the hill the chapel begins to ring. It isn’t the hour."]},
-  {"do": "use", "at": {"r": "rg_dorm", "x": 1.2, "z": 5}, "n": 3, "label": ["Move the sheets", "Down, while it rings", "Over the ninth"], "sfx": "bell", "g": "Walk while it rings. There’s a draught behind the linen shelf.", "tell": ["Eleven steps. You don’t tread on the ninth. The bell stops, and so do you."]},
-  {"do": "use", "at": {"r": "rg_dorm", "x": 2.6, "z": 5}, "n": 3, "label": ["Light the first lamp", "Walk. It’s ringing. Light the second", "Walk. It’s ringing. Light the third"], "sfx": "bell", "g": "Light the lamps in the passage. {n} of 3.", "tell": ["There’s an old lamp in a hollow in the wall. Then another. Whoever dug this wanted somebody to get out of it.", "“Over here! I can’t see you! Give me your hand!” It’s Tess. It’s very like Tess. It’s behind you.", "You walk while it rings, and you stand by the lamp when it doesn’t."]},
-  {"do": "use", "at": {"r": "rg_dorm", "x": 4.2, "z": 5}, "label": "Out, while it rings", "sfx": "bell", "g": "Get out to the boardwalk.", "play": "ch5_lanterns", "fade": 1, "fx": {"flag": ["cellar"], "mark": "cellar", "heart": {"quinn": 50, "tess": 50, "moss": 50}, "sleep": ["wickham", "inn_step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "They walk you all the way. Nobody puts their lamp down till you’re at a door."}}]},
+  {"do": "use", "at": {"r": "rg_dorm", "x": 1.4, "z": 0.8}, "n": 3, "label": ["Move the sheets", "Down, while it rings", "Over the ninth"], "sfx": "bell", "g": "Walk while it rings. There’s a draught behind the linen shelf.", "tell": ["Eleven steps. You don’t tread on the ninth. The bell stops, and so do you."]},
+  {"do": "use", "at": {"r": "rg_dorm", "x": 1.4, "z": 0.8}, "n": 3, "label": ["Light the first lamp", "Walk. It’s ringing. Light the second", "Walk. It’s ringing. Light the third"], "sfx": "bell", "g": "Light the lamps in the passage. {n} of 3.", "tell": ["There’s an old lamp in a hollow in the wall. Then another. Whoever dug this wanted somebody to get out of it.", "“Over here! I can’t see you! Give me your hand!” It’s Tess. It’s very like Tess. It’s behind you.", "You walk while it rings, and you stand by the lamp when it doesn’t."]},
+  {"do": "use", "at": {"r": "rg_dorm", "x": 1.4, "z": 0.8}, "label": "Out, while it rings", "sfx": "bell", "g": "Get out to the boardwalk.", "play": "ch5_lanterns", "fade": 1, "fx": {"flag": ["cellar"], "mark": "cellar", "heart": {"quinn": 50, "tess": 50, "moss": 50}, "sleep": ["wickham", "inn_step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "They walk you all the way. Nobody puts their lamp down till you’re at a door."}}]},
 
 {"id": "ch5_shoe", "gate": {"done": "ch5_cellar"}, "mine": "Three of them walked out. One of them’s been making me tea.",
  "steps": [

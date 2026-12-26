@@ -2,6 +2,7 @@
 "t": "The No. 9",
 "card": ["Nine", "The No. 9", "ch9_31_ring"],
 "start": {"flag": ["ch9"], "mark": "ch9", "trip": 0.5, "to": {"r": "n9n_third", "x": 12.65, "z": 1.9}},
+"cars": [["n9n_u4", "the mail"], ["n9n_u3", "the baggage car"], ["n9n_u115", "Boxcar 4409"], ["n9n_dining", "the dining car"], ["n9n_sleeper", "the sleeper"], ["n9n_third", "Third"], ["n9n_lounge", "the lounge"], ["n9n_obs", "the observation car"]],
 "when": {"d1": {"trip": [1, 1.4]}, "d2": {"trip": [2, 2.4]}, "d3": {"trip": [3, 3.4]}, "d4": {"trip": [4, 4.4]}, "d5": {"trip": [5, 5.4]}, "d6": {"trip": [6, 6.4]}},
 "idle": "The next stop’s tomorrow.",
 "items": {
