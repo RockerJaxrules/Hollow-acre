@@ -965,3 +965,4 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   136. THE CHARACTER MAKER OFFERS ONLY WHAT IS DRAWN NEW for the chosen body. What isn't drawn yet stays visible, greyed out, with the words "Not drawn yet",
        and comes alive by itself when its sheet is in. So nobody turns into the old figure by picking a shirt. A saved look with an undrawn piece falls back to the
        starting piece in the same colour and keeps its own choice for later.
+  137. TALL BOOTS (wellies, riding boots) are worn over the trousers, the trouser leg tucked in, for him and for her; every other shoe stays under the hem.
