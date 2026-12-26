@@ -812,7 +812,8 @@ ITEM_LOCKS.update({'clothes_longcoat_r1': 'longcoat', 'clothes_lowcut_r1': 'lowc
 STAND_IN_LOCKS |= {'clothes_lowcut_r1', 'clothes_lowcut_cl_r1'}
 # batch b4: the jeans PASSED (6 and 6, level with the best hidden trousers) and are locked after their fix pass; the long skirt (7 and
 # 6 against 6 and 7) and the mini skirt (5 and 5, ahead of today's) went in after one fix pass, the mini skirt to be judged again
-ITEM_LOCKS.update({'clothes_worktrousers_r1': 'worktrousers', 'clothes_longskirt_r1': 'longskirt', 'clothes_miniskirt_r1': 'miniskirt'})
+ITEM_LOCKS.update({'clothes_worktrousers_r1': 'worktrousers', 'clothes_longskirt_r1': 'longskirt', 'clothes_pleated_r1': 'pleated', 'clothes_wellies_r1': 'wellies',
+                   'clothes_miniskirt_r1': 'miniskirt'})
 STAND_IN_LOCKS |= {'clothes_longskirt_r1', 'clothes_miniskirt_r1'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
@@ -832,7 +833,8 @@ LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse
              'puffer': ['puffer', 'tee', 'trousers', 'boots'], 'shawl': ['shawl', 'longtee', 'trousers', 'boots'],
              'longcoat': ['longcoat', 'tee', 'trousers', 'boots'], 'lowcut': ['lowcut', 'trousers', 'boots'],
              'lowcut_cl': ['lowcut_cl', 'trousers', 'boots'], 'worktrousers': ['worktrousers', 'tee', 'boots'],
-             'longskirt': ['longskirt', 'tee', 'boots'], 'miniskirt': ['miniskirt', 'tee', 'boots']}
+             'longskirt': ['longskirt', 'tee', 'boots'], 'pleated': ['pleated', 'tee', 'boots'], 'wellies': ['wellies', 'shorts', 'tee'],
+                  'miniskirt': ['miniskirt', 'tee', 'boots']}
 
 
 def game_id(iid):

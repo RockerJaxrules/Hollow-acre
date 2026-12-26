@@ -7944,9 +7944,10 @@ _PLEAT_S = (15, 46, """
 ..oNMMHNMGNMGMHGo..
 .oNMMGNMMGMMHGHHGo.
 .oNMMGNMMGNMHGMHGo.
-oNNMMGNMMGNMHGMHHGo
+oNNMMoNMMoNMHGMHHGo
 oNNNMoNNMoNMHoMHHGo
-.oooo.ooo.ooo.oooo.
+.oooooNMHoooo.oooo.
+......ooo..........
 """)
 _PLEAT_N = (15, 46, """
 ...oNNNNNNNNNNNo...
@@ -7956,9 +7957,10 @@ _PLEAT_N = (15, 46, """
 ..oNNMGNMHMMGHHGo..
 .oNNMGNMMGMMHGHHGo.
 .oNNMGNMMGMMHGHHGo.
-oNNMMGNMMGMMHGHHGGo
+oNNMMoNMMoMMHGHHGGo
 oNNNMoNNMoMMHoHHHGo
-.oooo.ooo.ooo.oooo.
+.oooooNMHoooo.oooo.
+......ooo..........
 """)
 _PLEAT_E = (15, 46, """
 ...oNNNNNNNNNNNo...
@@ -7968,9 +7970,10 @@ _PLEAT_E = (15, 46, """
 .oNMMHNMHMMMGMHGo..
 .oNMMGNMGNMMGMHGo..
 oNNMGNMMGNMHGMHHGo.
-oNNMGNMMGNMHGMHHGo.
+oNNMoNMMoNMHGMHHGo.
 oNNMoNNMoNNMHoMHHGo
-.ooo.ooo.oooo.oooo.
+.ooooNMHooooo.oooo.
+.....ooo...........
 """)
 _PLEAT_W = (15, 46, """
 ...oNNNNNNNNNNNo...
@@ -7980,9 +7983,10 @@ _PLEAT_W = (15, 46, """
 ..oNNMHNMMHMMGMHGo.
 ..oNNMGNMMGMMGMHGo.
 .oNNMMGNMMGNMHGMHGo
-.oNNMMGNMMGNMHGMHGo
+.oNNMMGNMMoNMHGMHGo
 oNNNMoNNMMoNMHoMHGo
-.oooo.oooo.ooo.ooo.
+.oooooNMMHoooo.ooo.
+......oooo.........
 """)
 ITEMS['pleated'] = {'S': _PLEAT_S, 'E': _PLEAT_E, 'N': _PLEAT_N, 'W': _PLEAT_W}
 ITEM_SLOT['pleated'] = ('bottom', 'pl_bottom_pleated', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
@@ -7994,20 +7998,22 @@ _SSHORTS_S = (18, 45, """
 oNNNNNGNNNNMo
 oHHHHHHHHHHHo
 oNGMMMGMMMGHo
-oNMMMMoMMMHHo
+oNMMMMGMMMHHo
+oNMMMHoMMMHGo
 oNMMMHoMMMHGo
 .oNNNNoNNNMo.
-..oooo.oooo..
+..ooo...ooo..
 """)
 _SSHORTS_N = (18, 45, """
 .ooooooooooo.
 oNNNNNNNNNNMo
 oHHHHHHHHHHHo
 oNNNNMGMNNNMo
-oNHHHMoMHHHMo
+oNHHHMGMHHHMo
 oNHHHMoMHHHHo
+oNMMMMoMMMMHo
 .oNNNNoNNNMo.
-..oooo.oooo..
+..ooo...ooo..
 """)
 _SSHORTS_E = (19, 45, """
 .ooooooooooo.
@@ -8016,7 +8022,8 @@ oHHHHHHHHHHHo
 oNMMMHMMMMHGo
 oNMMMHMMMHHGo
 .oNMMHMMMHGo.
-.oNNNoNNNNMo.
+.oNMMHHHHGGo.
+.oHHHoNNNNNo.
 ..ooo.ooooo..
 """)
 _SSHORTS_W = (17, 45, """
@@ -8026,7 +8033,8 @@ oHHHHHHHHHHHo
 oNNMMMMHMMHGo
 oNNMMMMHMMHGo
 oNNMMMMHMHGo.
-oNNNNNNoNNMo.
+oNMHHHHHMHGo.
+oNNNNNNoHHHo.
 .oooooo.ooo..
 """)
 ITEMS['shortshorts'] = {'S': _SSHORTS_S, 'E': _SSHORTS_E, 'N': _SSHORTS_N, 'W': _SSHORTS_W}
@@ -8046,8 +8054,8 @@ _SHOE_S = (16, 58, """
 """)
 _SHOE_E = (18, 58, """
 ..X......Y.....
-.oXXWXo.oYWZo..
-.oWXXYXoooYeZo.
+.oXXWXo.oYWYo..
+.oWXXYXoooYYYo.
 .ooooooo.ooooo.
 """)
 _SHOE_N = (18, 59, """
@@ -8057,47 +8065,47 @@ _SHOE_N = (18, 59, """
 """)
 _SHOE_W = (16, 58, """
 .....X......X..
-..oZWXo.oYWXXo.
-.oZeYoooYYXXWo.
+..oYWXo.oYWXXo.
+.oYYYoooYYXXWo.
 .ooooo.ooooooo.
 """)
 ITEMS['shoes'] = {'S': _SHOE_S, 'E': _SHOE_E, 'N': _SHOE_N, 'W': _SHOE_W}
 ITEM_SLOT['shoes'] = ('shoes', 'pl_shoes_shoes', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4, 'e': 5})})
 ITEM_PAL['shoes'] = {'W': '#2a1524', 'X': '#4e2a2a', 'Y': '#7c4630', 'Z': '#b0744a', 'e': '#dcae7c'}
 # ---- THE SNEAKERS, round 1 (batch b6). Red canvas, laced in the second colour, on a pale rubber sole and toe cap.
-_SNEAK_S = (17, 58, """
-.oZYXo...oYnXo.
-oZnnYXo.oqqnnmo
-oqqqnno..ooooo.
+_SNEAK_S = (17, 57, """
+........oZqXo..
+.oZYqXo.oZYqXo.
+oZYqYXo.oqqnnmo
+oqqnnmo.oooooo.
 ooooooo........
 """)
 _SNEAK_E = (19, 58, """
-oYXo...oZYoo..
-oYYXo..oZnnYo.
+oYXo...oqYoo..
+oYYXo..oZqYYo.
 onnnmoooqqqqno
 ooooooo.ooooo.
 """)
 _SNEAK_N = (19, 58, """
-oYYXo.oYXXo
-oZnYXoYnXXo
+oZYXo.oYXXo
+oZYYXoYYXXo
 oqqnnonnmmo
 ooooooooooo
 """)
 _SNEAK_W = (16, 58, """
-..oZYXo..ooYXo
-.oZnnYo.oYYXXo
+..oZqXo..ooYXo
+.oZYqXo.oYYXXo
 oqqqnooonnnmmo
 .ooooo.ooooooo
 """)
 ITEMS['sneakers'] = {'S': _SNEAK_S, 'E': _SNEAK_E, 'N': _SNEAK_N, 'W': _SNEAK_W}
 ITEM_SLOT['sneakers'] = ('shoes', 'pl_shoes_sneakers', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4}), 'shoes2': ('shoes2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
-ITEM_PAL['sneakers'] = {'W': '#3a1424', 'X': '#6a2434', 'Y': '#a03c40', 'Z': '#cc6a58', 'l': '#6a6070', 'm': '#989088', 'n': '#c4b8a4', 'q': '#e6dcc6'}
+ITEM_PAL['sneakers'] = {'W': '#3a1424', 'X': '#6a2434', 'Y': '#a03c40', 'Z': '#cc6a58', 'l': '#5a6070', 'm': '#8c929c', 'n': '#b8bec4', 'q': '#e4e8e8'}
 # ---- THE WELLIES, round 1 (batch b6). Green rubber boots to mid-calf, their mouths open round her shins, one streak of sheen
 # (the second colour) down the lit side of the near boot.
-_WELL_S = (14, 52, """
+_WELL_S = (14, 53, """
 ...............oo...
-...o..........WWWo..
-..oWW...WooZZZZZZYo.
+...oW...WooZZZZZYo..
 ..oZqZZYYXooZZYXWo..
 ...oZqZYXooZZYXWWo..
 ...oZqYYXooZYYXWWoo.
@@ -8106,20 +8114,18 @@ _WELL_S = (14, 52, """
 ..oYYYYXXWo.ooooooo.
 ...ooooooo..........
 """)
-_WELL_E = (15, 53, """
-...o...........o...
-..oWW..WoW....WWo..
+_WELL_E = (15, 54, """
+...oW..WoW....Wo...
 ..oZZZZYoZZZZZZYo..
 ...oZYXWooZqZYXo...
-...oYXXWooZqYXo....
-...oYYXWoooZqYXoo..
+...oYXXWooZqYXXo...
+...oYYXWooZqYYXoo..
 ...oYZZYXWooYYZqYo.
 ...oXXXXXWWooYYYXWo
 ....ooooooo..ooooo.
 """)
-_WELL_N = (16, 53, """
-..o...........o..
-.oWW.........WWo.
+_WELL_N = (16, 54, """
+..oW.........Wo..
 .oZZZZZYoZZZZZYo.
 ..oZqZYXoZZYXWo..
 ..oZqYYXoYZYXWo..
@@ -8128,13 +8134,12 @@ _WELL_N = (16, 53, """
 .oYYYXXWoYYXXWWo.
 ..oooooo.oooooo..
 """)
-_WELL_W = (15, 53, """
-...o...........o...
-..oWW....WoW..WWo..
+_WELL_W = (15, 54, """
+...oW....WoW..Wo...
 ..oZZZZZZYoZZZZYo..
 ...oZqZYXooZYXWo...
-....oZqYXooYXXWo...
-..ooZqYXoooYYXWo...
+...oZqYYXooYXXWo...
+..ooZqYYXooYYXWo...
 .oZqZYXooYZYYXWo...
 oYYYYXooYYXXXWWo...
 .ooooo..ooooooo....
@@ -8152,9 +8157,9 @@ ITEM_PAL['wellies'] = {'W': '#10202c', 'X': '#1e3c3c', 'Y': '#33604a', 'Z': '#64
 _CROP_S = (15, 37, """
 ..ooooo.....oooo.
 .oUUUUU.....UTRRo
-oUUUUTUUUUUUTTRRo
-.oUUUTTTTTTTTTRRo
-..oUUTTTTRTTTRRQo
+oUUUUTU33332UTTRo
+.oUUUTTU332UTTRRo
+..oUUTTTUUUTTTRQo
 ...oUUUUUUTTTTRo.
 ....ooooooooooo..
 .....322222221...
@@ -8163,17 +8168,17 @@ oUUUUTUUUUUUTTRRo
 ....43333333222..
 """)
 _CROP_E = (19, 37, """
-ooooooo........
-oUUUUTToooooooo
-oUUUTTTUUUUTTo.
-oUUTTTTTTTTRRo.
-oUUTTTTTTTRRQo.
-oUUUUUUTTTTRo..
-.ooooooooooo...
-..222222221....
-..433333322....
-.43333333322...
-.43333333322...
+ooooooo.......
+oUUUUTToooooo.
+oUUUTTTUUUUTTo
+oUUTTTTTTTTRRo
+oUUTTTTTTTRRQo
+oUUUUUUTTTTRo.
+.ooooooooooo..
+..222222221...
+..322222221...
+.33222222211..
+.33322222211..
 """)
 _CROP_N = (16, 37, """
 .oooo.......oooo
@@ -8197,9 +8202,9 @@ oUUTTTTTTTRRQo
 .oUUUUUUTTTTRo
 ..ooooooooooo.
 ...322222221..
-...433333322..
-..43333333322.
-..43333333322.
+...332222221..
+..33322222221.
+..33322222221.
 """)
 _CROP_FRONT_E0 = (19, 37, """
 ..ooooo.
@@ -8211,13 +8216,16 @@ _CROP_FRONT_N0 = (13, 37, """
 ..ooo..
 .oUUTo.
 oUUUTTo
-ooooooo
+oUUTTRo
+oTTRRRo
+.ooooo.
 """)
 _CROP_FRONT_N1 = (30, 37, """
 .oooo..
 oTRRQo.
 oTRRRQo
-ooooooo
+oRRRRQo
+.oooooo
 """)
 _CROP_FRONT_S0 = (12, 37, """
 ...oooo

@@ -1,0 +1,101 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    15,
+    54
+   ],
+   "rows": [
+    "...oW..WoW....Wo...",
+    "..oZZZZYoZZZZZZYo..",
+    "...oZYXWooZqZYXo...",
+    "...oYXXWooZqYXXo...",
+    "...oYYXWooZqYYXoo..",
+    "...oYZZYXWooYYZqYo.",
+    "...oXXXXXWWooYYYXWo",
+    "....ooooooo..ooooo."
+   ]
+  },
+  "N": {
+   "origin": [
+    16,
+    54
+   ],
+   "rows": [
+    "..oW.........Wo..",
+    ".oZZZZZYoZZZZZYo.",
+    "..oZqZYXoZZYXWo..",
+    "..oZqYYXoYZYXWo..",
+    "..oZYYXWoYYXXWo..",
+    ".oZZYYXWoZYYXXWo.",
+    ".oYYYXXWoYYXXWWo.",
+    "..oooooo.oooooo.."
+   ]
+  },
+  "S": {
+   "origin": [
+    14,
+    53
+   ],
+   "rows": [
+    "...............oo...",
+    "...oW...WooZZZZZYo..",
+    "..oZqZZYYXooZZYXWo..",
+    "...oZqZYXooZZYXWWo..",
+    "...oZqYYXooZYYXWWoo.",
+    "...oYYYXWoooZYYYXWWo",
+    "..oZqZYYXWooYYYXXWWo",
+    "..oYYYYXXWo.ooooooo.",
+    "...ooooooo.........."
+   ]
+  },
+  "W": {
+   "origin": [
+    15,
+    54
+   ],
+   "rows": [
+    "...oW....WoW..Wo...",
+    "..oZZZZZZYoZZZZYo..",
+    "...oZqZYXooZYXWo...",
+    "...oZqYYXooYXXWo...",
+    "..ooZqYYXooYYXWo...",
+    ".oZqZYXooYZYYXWo...",
+    "oYYYYXooYYXXXWWo...",
+    ".ooooo..ooooooo...."
+   ]
+  }
+ },
+ "item": "wellies",
+ "keys": {
+  "W": 1,
+  "X": 2,
+  "Y": 3,
+  "Z": 4
+ },
+ "keys2": {
+  "shoes2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "wellies",
+  "shorts",
+  "tee"
+ ],
+ "palette": {
+  "W": "#10202c",
+  "X": "#1e3c3c",
+  "Y": "#33604a",
+  "Z": "#64905a",
+  "o": "#2e1a01",
+  "q": "#c4d8a4"
+ },
+ "round": 1,
+ "sheet": "pl_shoes_wellies",
+ "slot": "shoes",
+ "z": 20
+}
