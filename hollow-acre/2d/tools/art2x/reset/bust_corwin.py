@@ -163,7 +163,7 @@ def cap(f):
     f.fold('cap', [(65.6, 9), (73.6, 18), (76, 36)], w=4.6, d=1.2, lip=0.8, side=1, ends=(0.15, 0.03))
     f.form('band', spline(both([(64, 31.6), (52, 31), (39.4, 27.6), (39.4, 27.6), (40.4, 33), (40.4, 33), (52, 36.6), (64, 37.2)])), 'peak', k=0.5, body=[spline(CAP)], cast=((0, 1, 1.2),), cast_on='peak')
     f.form('tag', spline([(57.6, 17), (64, 15.6), (70.4, 17), (71, 23), (69.4, 28), (64, 29.4), (58.6, 28), (57, 23)]), 'paper', k=0.3, cast=((1, 1, 1.2),), cast_on='cap')
-    f.px('19 63 rr\n20 63 rr\n21 62 rrrr\n22 61 rrrrrr\n23 61 rrrrrr\n24 61 rrrrrr\n25 62 rrrr', PAL, on='tag')
+    f.px('23 63 rr\n24 63 rr\n25 62 rrrr\n26 61 rrrrrr\n27 61 rrrrrr\n28 62 rrrr', PAL, on='tag')
 
 
 def build(face='neutral', wear='day'):
@@ -177,8 +177,9 @@ def build(face='neutral', wear='day'):
         can(f)
     head(f, face, mourn)
     if not mourn:
-        f.at = (0, F.ride(face))
+        f.at, f.sq = (0, -4 + F.ride(face)), (45, 0.86)            # pressed lower, the peak clear of his brows
         cap(f)
+        f.at, f.sq = (0, 0), None
     return f
 
 
