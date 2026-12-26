@@ -45,9 +45,12 @@ def today_frame(hid, f, hair='bob'):
     crop = lambda nm: np.array(Image.open(os.path.join(TODAY, nm + '.png')).convert('RGBA').crop((0, r * 64, 48, r * 64 + 64)))
     base, hat = crop('pl_base'), crop('pl_hat_' + hid)
     out = Image.fromarray(base)
+    cut = (hat[..., :3] == (255, 0, 255)).all(-1) & (hat[..., 3] > 0)      # today's newer hats mark the hair they cut in #ff00ff
+    hat[cut] = 0
     if hair == 'bob':
         hr = crop('pl_hair_bob')
-        for x in range(48):
+        hr[cut] = 0
+        for x in range(48 if not cut.any() else 0):
             ys = np.nonzero(hat[:, x, 3])[0]
             if len(ys):
                 hr[:ys[0] + 2, x] = 0
