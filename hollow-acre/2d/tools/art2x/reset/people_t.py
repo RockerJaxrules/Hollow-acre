@@ -390,7 +390,7 @@ SLEEVES = {'finn': str.maketrans('4321', 'qnml')}           # short sleeves by d
 APART = str.maketrans('lmn', 'mnq')                           # in mourning the arms a step off the coat, or arms, body and legs are one black block
 LIFTED = ('wes', 'bram', 'finn', 'corwin', 'quinn')
 # a thing typed for one facing and set for another: who, name, facing -> (from, dx, dy); from T: the front's turned round
-SET = {('hob', 'POT', 'E'): ('S', 14, 0), ('hob', 'POT', 'W'): ('S', -14, 0), ('corwin', 'TOOL', 'E'): ('S', -1, -2), ('corwin', 'TOOL', 'W'): ('N', 11, -3), ('lyle', 'TOOL', 'E'): ('S', 10, 0), ('lyle', 'TOOL', 'W'): ('S', 5, 0),
+SET = {('hob', 'POT', 'E'): ('S', 14, 0), ('hob', 'POT', 'W'): ('S', -14, 0), ('corwin', 'TOOL', 'E'): ('S', -1, 0), ('corwin', 'TOOL', 'W'): ('N', 10, 0), ('lyle', 'TOOL', 'E'): ('S', 10, 0), ('lyle', 'TOOL', 'W'): ('S', 5, 0),
        ('gideon', 'TOOL', 'E'): ('S', 0, -1),
        ('abel', 'SACK', 'E'): ('S', -26, 0), ('abel', 'SACK', 'W'): ('S', 0, 0), 
        ('otto', 'CREEL', 'E'): ('S', 0, 0), ('otto', 'CREEL', 'W'): ('S', -1, 0),
@@ -592,7 +592,9 @@ def posed(who, f, pose, L, down=lambda p: p):
             if f != 'W':
                 L = [q for k, q in enumerate(L) if k != i[-1 if f == 'N' else 0]]
         else:
-            L = [q for q in L if q[0] != ARM_OF[f] and (who, f, q[0]) != ('hale', 'E', 'BOOK')]      # (his book is down at his far side)
+            L = [q for q in L if q[0] != ARM_OF[f]]
+            if (who, f) == ('hale', 'E'):                    # his book stays in his other hand, a little lower, on the far side of him
+                L = [('BOOK', shifted(p, 0, 3)) for n, p in L if n == 'BOOK'] + [q for q in L if q[0] != 'BOOK']
         at = 0 if f == 'W' or (f, pose) == ('N', 'hold') and L0[0][0] == 'ARM_L' else len(L) if f == 'E' and pose in ('lift', 'raise', 'lamp') else [n for n, _ in L].index('HEAD')
     L = L[:at] + arms + L[at:]
     lean = NOD.get(pose, 0) * (1 if f == 'E' else -1 if f == 'W' else 0)
@@ -755,13 +757,13 @@ GAIT = {'gideon': {'reach': 4, 'swings': 1, 'heavy': 1, 'grip': 18, 'fps': 8, 'b
         'abel': {'reach': 5, 'both': 'EW', 'fps': 9, 'bob': (0, 1, 1, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (-1, -1, -1, 0, 1, 1, 1, 0), 'back': (6, 9)},   # waddles
         'otto': {'reach': 3, 'both': 'E', 'fps': 9, 'bob': (0, 1, 0, -1), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (-1, -1, 0, 0, 1, 1, 0, 0), 'back': (5, 8)},   # rolls
         'ezra': {'reach': 3, 'fps': 8, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 8)},              # bow-legged, careful of the hen
-        'wes': {'reach': 2, 'fps': 8, 'bob': (1, 0, -1, 0), 'swings': 1, 'small': 1, 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},   # slouches along, the spanner swinging
+        'wes': {'reach': 3, 'far': 1, 'fps': 8, 'bob': (1, 0, -1, 0), 'swings': 1, 'small': 1, 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},   # slouches along, the spanner swinging
         'tobias': {'reach': 2, 'low': 56, 'knee': 2, 'fps': 11, 'small': 1, 'bob': (0, 1, 0, -1), 'roll': (0, 1, 1, 0, 0, -1, -1, 0), 'back': (4, 6)},                       # bounces
-        'bram': {'reach': 3, 'pass': -2, 'fps': 10, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (4, 6)},                     # light on his toes
+        'bram': {'reach': 3, 'pass': -2, 'small': 1, 'fps': 10, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (4, 6)},                     # light on his toes
         'corwin': {'reach': 3, 'fps': 7, 'bob': (1, 0, -1, 0), 'small': 1, 'lean': 1, 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},      # drifts along, flares flapping
-        'finn': {'reach': 2, 'low': 56, 'knee': 2, 'fps': 11, 'short': 1, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
+        'finn': {'reach': 2, 'knee': 1, 'pass': -2, 'fps': 11, 'short': 1, 'bob': (0, 1, 0, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
         'lyle': {'reach': 3, 'low': 56, 'knee': 1, 'fps': 8, 'right': 1, 'swings': 1, 'steady': 'W', 'tuck': 1, 'hem': 4, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0,) * 8, 'back': (6, 9)},                                # upright, on his rounds
-        'quinn': {'reach': 4, 'low': 56, 'knee': 1, 'far': 1, 'pass': -2, 'fps': 8, 'tuck': 1, 'hem': 5, 'bob': (0, 1, 0, 0), 'small': 1, 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                    # small steps under a long coat
+        'quinn': {'reach': 4, 'knee': 1, 'far': 1, 'pass': -2, 'fps': 8, 'hem': 4, 'bob': (0, 1, 0, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                    # small steps under a long coat
         'hob': {'reach': 3, 'fps': 8, 'wide': 1.3, 'both': 'EW', 'bob': (0, 1, 0, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},   # both hands on the pot, not a drop spilt
         'moss': {'reach': 4, 'low': 56, 'knee': 1, 'fps': 9, 'both': 'E', 'hem': 3, 'bob': (0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                      # long quiet strides
         'dunn': {'reach': 7, 'trail': 1, 'far': 1, 'fps': 8, 'bob': (0, 1, 1, 0), 'nod': (1, 1, 1, 1), 'lean': 1, 'small': 1, 'roll': (0,) * 8, 'back': (6, 8)}}             # trudges
@@ -771,7 +773,7 @@ WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEA
          'lyle': {f: 'BODY TOOL ARM HEAD' if f in 'EW' else 'BODY ARM_L TOOL ARM_R HEAD' for f in 'SENW'},
          'quinn': {f: 'BODY ARM HEAD' if f in 'EW' else ('TORSO' if f == 'S' else 'BODY') + ' ARM_L ARM_R HEAD' for f in 'SENW'},
          'wes': {'S': 'BODY ARM_L TOOL ARM_R HEAD', 'N': 'BODY ARM_L TOOL ARM_R HEAD', 'E': 'TOOL BODY ARM HEAD', 'W': 'BODY TOOL ARM HEAD'}}      # his hand out of his pocket
-HIP = {'gideon': 49, 'abel': 52, 'otto': 52, 'dunn': 52, 'ezra': 47, 'wes': 47, 'tobias': 54, 'bram': 49, 'corwin': 50, 'finn': 55, 'lyle': 54, 'quinn': 54, 'hob': 53, 'moss': 52}      # the last row of the body that goes on over the legs
+HIP = {'gideon': 49, 'abel': 52, 'otto': 52, 'dunn': 52, 'ezra': 47, 'wes': 47, 'tobias': 54, 'bram': 49, 'corwin': 50, 'finn': 54, 'lyle': 54, 'quinn': 52, 'hob': 53, 'moss': 52}      # the last row of the body that goes on over the legs
 DIM = str.maketrans('NZq', 'MYn')
 
 
@@ -1165,7 +1167,7 @@ def check(who, sheets=True):
                 if heel[0] - heel[1] != s * round(GROUND * GAIT[w].get('wide', 1)):
                     fail(w, f, 'the planted foot slides', back)
         print('%-7s %s; line, weight / lit side: %s; %d frames a second' % (w, ', '.join(size), ' '.join(firm), GAIT[w]['fps'] if w in GAIT else W.FPS[w]))
-        if sheets and w in IN_GAME:
+        if sheets and (w in IN_GAME or w in RENAME):         # (Hale, Hollis, Silas: people_m_w.py reads only their first twelve rows, not the poses)
             for black, tail in ((False, ''), (True, '_black')):
                 q = os.path.join(OUT, w + tail + '.png')
                 if not os.path.exists(q) or not np.array_equal(np.array(Image.open(q).convert('RGBA')), np.array(sheet(w, black))):
