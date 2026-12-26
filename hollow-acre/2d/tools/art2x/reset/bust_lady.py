@@ -78,10 +78,10 @@ class Lady(Fig):
         self.keep = self.where(names) & ~(self.cover([list(neck)]) >= 0.5)
 
 
-def head(f, on=('torso', 'top'), outline=HEAD):
+def head(f, on=('torso', 'top'), outline=HEAD, cheek=0.4):
     f.form('face', spline(outline), 'skin', k=0.25, cast=((0, 2, 0.8), (0, 4, 0.6)), cast_on=list(on))
     f.glow('face', (58, 45), 12, 11, 0.3)                                      # the forehead, soft
-    f.glow('face', (52.6, 69), 6.5, 5.5, 0.4)
+    f.glow('face', (52.6, 69), 6.5, 5.5, cheek)
     f.plane('face', [(80, 40), (87, 40), (87, 70), (77, 80), (67, 84.4), (72, 78), (77.6, 70), (80, 58)], -1.0, 1.0)
     f.plane('face', [(44, 58), (46.6, 66), (53, 76), (60, 82), (56, 83), (44, 72)], -0.6, 0.8)
 
@@ -178,6 +178,21 @@ def features(f, look, W):
             src[y] = np.roll(out[y], int(np.round(-(y - f.PIVOT[1]) * k)), 0)
     on = (src[..., 3] > 0) & f.where('face')
     f.over[on], f.on[on] = src[on][:, :3], True
+
+
+def brow_over(f, look, W, on):
+    """the near brow once more where a fringe lies over it: it is seen through the strands"""
+    c = C()
+    y, rows = W['BROWS'][look][:2]
+    dx = W['BROWS'][look][2] if len(W['BROWS'][look]) > 2 else 0
+    c.grid(W.get('x', 47) + dx, y, rows, dict(zip('bc', W['brow'])))
+    k = np.tan(np.radians(f.lean))
+    m = f.where(on)
+    for y, x in zip(*np.nonzero(c.a[..., 3])):
+        y2 = y + int(np.round((x - f.PIVOT[0]) * k))
+        x2 = x + int(np.round(-(y2 - f.PIVOT[1]) * k))
+        if m[y2, x2]:
+            f.over[y2, x2], f.on[y2, x2] = c.a[y, x, :3], True
 
 
 def rot(pts, deg, c=(64, 30)):

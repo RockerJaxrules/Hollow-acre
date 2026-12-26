@@ -127,8 +127,9 @@ def _f(*q):
 
 HANDS = {
     'hip': dict(back=[(28.6, 174.4), (31.6, 169), (37, 167.2), (43, 168.4), (46.4, 171.6), (46, 177), (42.4, 181.2), (36, 181.6), (31, 179.4)],
-                fingers=_f((44.4, 170.4), (50.4, 172), (55.6, 175.8), (44.8, 173.8), (51.4, 175.8), (56.6, 179.4), (43.4, 177.2), (49.2, 179.2), (53.6, 182.8), (40.4, 180), (45, 182.4), (48.6, 185.4)),
-                knuckles=[(43.8, 170.6), (44.2, 174.2), (42.6, 177.8)], thumb=None),
+                fingers=_f((44.4, 171), (50.4, 172.8), (55.8, 176.4), (44.4, 174.2), (50.6, 176.2), (55.6, 180), (43, 177.2), (48.8, 179.4), (52.6, 183), (40.4, 179.8), (45, 182), (48.2, 184.8)),
+                lines=[[(46.6, 173), (51, 174.6), (55, 178)], [(46, 176.4), (50.4, 178), (53.4, 181.2)]], knuckles=[(43.8, 170.8), (44, 174.2), (42.4, 177.6)],
+                thumb=([(36, 171.8), (41, 168), (45, 164.6)], (2.9, 2.8, 2.3))),
     'hang': dict(back=[(29.6, 183), (36.6, 181.6), (39.6, 186), (39.8, 192), (38, 195.6), (30.6, 195.4), (27.8, 190)],
                  fingers=_f((37.8, 193), (38.4, 200), (37, 205.6), (34.6, 194), (34.8, 202), (34.4, 208.2), (31.6, 193.6), (31.4, 200.6), (31.8, 206.2), (29.4, 192), (28.8, 197.4), (29.4, 201.6)),
                  knuckles=[(30.4, 193.6), (34.2, 194.6), (38, 194)], thumb=([(37.6, 185), (39.8, 190), (40.4, 195.6)], (2.5, 2.3, 1.6))),
@@ -143,7 +144,7 @@ HANDS = {
 
 def _moved(d, dx, dy):
     T = lambda q: [(x + dx, y + dy) for x, y in q]
-    return dict(back=T(d['back']), fingers=[(T(q), w) for q, w in d['fingers']], knuckles=T(d['knuckles']), thumb=d['thumb'] and (T(d['thumb'][0]), d['thumb'][1]))
+    return dict(lines=[T(q) for q in d.get('lines', [])], back=T(d['back']), fingers=[(T(q), w) for q, w in d['fingers']], knuckles=T(d['knuckles']), thumb=d['thumb'] and (T(d['thumb'][0]), d['thumb'][1]))
 
 
 def _turned(d, deg, a, b, lift=None):
@@ -176,15 +177,17 @@ def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=Tr
     P = lambda q: turn(q, side, at)
     c = dict(cast=((0, 1, 1.3), (1, 2, 0.7)), cast_on=on) if on else {}
     for i, (q, w) in reversed(list(enumerate(d['fingers']))):                             # the little one first, each next one over it
-        f.form('%s.f%d' % (n, i), tube(P(q), w), mat, k=0.8, group='%sf%d' % (n, i), inner=CUT, lower=lower + 0.12 * i, cast=((0, 1, 0.9),) + c.get('cast', ()), cast_on=['%s.f%d' % (n, k) for k in range(i + 1, 4)] + list(on or []))
+        f.form('%s.f%d' % (n, i), tube(P(q), w), mat, k=0.8, group=n if d.get('lines') else '%sf%d' % (n, i), inner=CUT, lower=lower + 0.12 * i, cast=((0, 1, 0.5 if d.get('lines') else 0.9),) + c.get('cast', ()), cast_on=['%s.f%d' % (n, k) for k in range(i + 1, 4)] + list(on or []))
     f.form(n, spline(P(d['back'])), mat, k=0.6, group=n, lower=lower, **c)
+    for q in d.get('lines', []):                                                          # fingers held together: one shape, two dividing lines
+        f.ink(P(q), CUT, on=[n] + ['%s.f%d' % (n, k) for k in range(4)])
     for q, w in d['fingers']:                                                             # no line where a finger grows out of the back
         (x, y), (u, v) = P(q)[0], P(q)[1]
         x, y = x + (u - x) * 0.12, y + (v - y) * 0.12
         f.melt([(x - 2.2, y - 2.2), (x + 2.2, y - 2.2), (x + 2.2, y + 2.2), (x - 2.2, y + 2.2)])
     for q in d['knuckles']:
         f.glow(n, P([q])[0], 1.8, 1.6, 0.9)
-    if pose in ('hug', 'curl'):
+    if pose in ('hug', 'curl', 'hip'):
         p, w = d['thumb']
         f.form(n + '.t', tube(P(p), w), mat, k=0.9, group=n + 't', inner=CUT, lower=lower, cast=((0, 1, 1.0), (1, 1, 0.8)), cast_on=(on or []) + [n])
         x, y = P(p)[0]
@@ -280,8 +283,8 @@ def rolled(f, pose, side, at, mat, t=0.7, d=2.0, on=None, lower=0.0, name=None):
     f.keep = new if old is None else new | old
     sleeve(f, pose, side, at, mat, d=d, name=n, on=on, lower=lower)
     f.keep = old
-    q = turn([(c[0] - 1.9 * u, c[1] - 1.9 * v), (c[0] + 1.9 * u, c[1] + 1.9 * v)], side, at)
-    f.form('turnup' + side, tube(q, (7.7, 7.9), cap=False), mat, k=0.8, lower=lower - 0.3, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['arm' + side])
+    q = turn([(c[0] - 2.8 * u, c[1] - 2.8 * v), (c[0] + 2.4 * u, c[1] + 2.4 * v)], side, at)
+    f.form('turnup' + side, tube(q, (7.9, 8.2), cap=False), mat, k=0.9, lower=lower - 0.3, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['arm' + side])
     return n
 
 

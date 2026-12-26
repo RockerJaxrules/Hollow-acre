@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NELL's bust (id nell, 39), the third round, on the brush box (bust_men.Fig), the women's head and body (bust_lady.py) and the arm
+"""NELL's bust (id nell, 39), the fourth round, on the brush box (bust_men.Fig), the women's head and body (bust_lady.py) and the arm
 sheet (bust_arms.py), after her walking figure: a carpenter with ginger-blonde hair, a ponytail from the crown that falls behind her
 shoulder, a red headband, green eyes, a green checked work shirt open over a low vest top, its sleeves rolled, a tool belt, her saw
 over one shoulder and the other hand on her hip. At a funeral her shirt is black and buttoned, a white flower in her hand.
@@ -126,15 +126,17 @@ H0, U, N = np.array([63.0, 134.0]), np.array([-0.6, -0.8]), np.array([0.8, -0.6]
 def saw(f):
     on = ['fL', 'fR', 'vest', 'torso', 'colL', 'armL', 'sleeveL', 'turnupL', 'belt']
     P = lambda s, d: tuple(H0 + U * s + N * d)
-    w = lambda s: 7.4 - 4.4 * (s - 12) / 70
-    teeth = [[P(s, w(s) - 1), P(s + 4.4, w(s) - 1), P(s + 3.4, w(s) + 2.4)] for s in np.arange(14, 76, 4.4)]
-    f.form('blade', [spline([q for p in (P(81, 3.0), P(83, -2.6), P(10, -7), P(10, 7.4)) for q in (p, p)])] + teeth, 'steel', k=0.12, lower=0.3, cast=((1, 1, 1.4), (2, 3, 0.8)), cast_on=on)
-    f.plane('blade', [P(8, -8), P(84, -4), P(84, -0.6), P(8, -2)], -0.9, 0.4)
-    f.plane('blade', [P(34, 8), P(46, 8), P(52, -8), P(40, -8)], 1.0, 0.4)
-    f.plane('blade', [P(50, 8), P(53, 8), P(59, -8), P(56, -8)], 0.8, 0.3)
-    f.form('grip', spline([P(14, 7), P(13, -7), P(4, -9), P(-7, -7.6), P(-10, -1), P(-8, 6), P(2, 8.6)]), 'wood', k=0.8, cast=((1, 1, 1.4), (2, 2, 0.8)), cast_on=on + ['blade'])
-    f.form('rivet', oval(P(10.4, 3), 1.5, 1.5), 'gold', k=0.8, cast=())
-    f.form('rivet2', oval(P(10, -3.4), 1.5, 1.5), 'gold', k=0.8, cast=())
+    w = lambda s: 10.2 - 4.4 * (s - 12) / 70
+    teeth = [[P(s, w(s) - 1), P(s + 3.6, w(s) - 1), P(s + 2.6, w(s) + 1.9)] for s in np.arange(17, 78, 3.6)]
+    f.form('blade', [spline([q for p in (P(82, 5.6), P(82, -5.4), P(12, -9.4), P(12, 10.2)) for q in (p, p)])] + teeth, 'steel', k=0.1, lower=0.3, cast=((1, 1, 1.4), (2, 3, 0.8)), cast_on=on)
+    f.plane('blade', [P(8, -11), P(84, -7), P(84, -3.4), P(8, -5)], -0.9, 0.4)
+    f.plane('blade', [P(34, 11), P(46, 11), P(52, -11), P(40, -11)], 1.0, 0.4)
+    f.plane('blade', [P(50, 11), P(53, 11), P(59, -11), P(56, -11)], 0.8, 0.3)
+    # a carpenter's handle: a broad wooden loop, her fingers go through it
+    f.form('grip', spline([P(17, 11), P(16, 0), P(16, -9.6), P(6, -11), P(-6, -9), P(-14, -9.6), P(-18.6, -4), P(-18, 6), P(-12.6, 15), P(-3, 17.4), P(7, 15.4)]), 'wood', k=0.7, cast=((1, 1, 1.4), (2, 2, 0.8)), cast_on=on + ['blade'])
+    f.form('hole', spline([P(3, 10), P(-4, 12.4), P(-10.6, 10), P(-13, 3), P(-9, -3), P(2, 0)]), 'vest', k=0.2, lower=1.6, cast=())
+    f.form('rivet', oval(P(12, 5), 1.5, 1.5), 'gold', k=0.8, cast=())
+    f.form('rivet2', oval(P(12, -5.4), 1.5, 1.5), 'gold', k=0.8, cast=())
 
 
 def flower(f):
@@ -215,41 +217,41 @@ def hair(f, wear):
     f.form('hLine', spline([(45, 56), (42.4, 42), (47, 33), (56, 27.6), (66, 26), (77, 28.6), (85, 36), (87.6, 46), (87, 58), (84.4, 54), (83, 45), (77, 37), (69, 34), (59, 35.6), (50.6, 43)]), 'hair', k=0.4, lower=0.9, cast=((0, 1, 1.1), (0, 2, 0.6)), cast_on='face')
     f.mass('hFar', [(66, 27), (77, 28), (85.4, 35), (87.8, 43), (86.6, 50), (83.6, 57), (83.6, 57), (83.8, 50), (82.6, 45), (78, 38), (71, 34)], lower=0.4, on=on)
     f.wedge('hFar', [(74, 32), (81, 37.6), (85, 47)], (0.8, 1.3, 0), 1.3)
-    f.mass('hNear', [(60, 26), (49, 28), (41, 37), (36.4, 48), (35, 60), (36.6, 72), (41, 82), (48.6, 90), (48.6, 90), (47.8, 80), (45.8, 70), (45, 60), (47, 50), (53, 40)], on=on)
+    f.mass('hNear', [(60, 26), (49, 28), (42, 37), (38.4, 48), (37.4, 60), (38.8, 71), (42.4, 80), (47.8, 88), (47.8, 88), (47.4, 79), (45.6, 70), (44.6, 60), (46, 50), (53, 40)], lower=0.35, on=on)
     f.wedge('hNear', [(47.4, 87), (43.4, 77), (41.6, 65), (43.4, 52)], (1.2, 2.0, 1.4, 0), 1.6)
-    f.wedge('hNear', [(41.4, 38), (38, 48), (37.6, 59)], (0, 2.0, 0), -1.2)
-    f.wedge('hNear', [(38.6, 66), (40, 74), (43.6, 81)], (0, 1.3, 0), -0.8)
-    f.mass('hSweep', [(78, 28), (66, 26.4), (55, 29), (47, 37), (43.2, 47), (42.8, 57), (46.4, 67), (46.4, 67), (47.6, 57.6), (52, 49), (59.6, 42.4), (68.6, 37.4), (77, 34)], lower=-0.1, on=on + ['hNear'])
-    f.wedge('hSweep', [(76, 32.4), (65, 36), (55.6, 43), (49, 53)], (0.6, 1.5, 1.4, 0), 1.3)
+    f.wedge('hNear', [(42.4, 39), (40, 48), (39.6, 58)], (0, 1.6, 0), -1.3)
+    f.wedge('hNear', [(40.6, 66), (42, 73), (45, 80)], (0, 0.9, 0), -0.6)
+    f.mass('hSweep', [(78, 28), (66, 26.4), (55, 29), (47, 37), (42.4, 47), (41.6, 56), (43.4, 64), (43.4, 64), (45, 55), (49.4, 46.6), (58, 40.4), (68, 36.4), (77, 33.6)], lower=-0.1, on=on + ['hNear'])
+    f.wedge('hSweep', [(76, 32), (65, 34.6), (55, 40.4), (47.4, 50)], (0.6, 1.5, 1.4, 0), 1.3)
     f.wedge('hSweep', [(65, 28.8), (55, 33), (48.6, 41.6)], (0, 2.7, 0), -1.7)
-    f.wedge('hSweep', [(45.6, 48), (45, 55), (45.8, 61)], (0, 1.2, 0), -0.9)
+    f.wedge('hSweep', [(44.6, 47), (43.6, 53), (43.6, 59)], (0, 0.9, 0), -0.8)
     f.ink([(49, 33.6), (43.6, 43), (42, 54), (43.6, 61)], RAMPS['hair'][1], on=['hNear', 'hSweep'])
     f.form('band', tube([(41.4, 38), (47, 29.6), (56, 24.4), (66, 22.8), (76, 24.8), (84, 30.6), (88.4, 39)], (2.4, 2.8, 3, 3, 3, 2.8, 2.4)), m, k=0.8, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['hLine', 'hNear', 'hSweep', 'hFar'])
     f.glow('band', (53, 26), 7, 3, 0.9, rot=-28)
 
 
 NEAR = {
-    'neutral': ['.............', '....tttttt...', '..tsssssssst.', '...LLLLLLLL..', '.LLLLLLLLLLL.', 'LLLwddddddLL.', 'L.WdHHdddeWl.', '..WdHeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
-    'warm': ['.............', '....tttttt...', '..tsssssssst.', '...LLLLLLLL..', '.LLLLLLLLLLL.', 'LLLwddddddLL.', 'L.WdHHdddeWl.', '..wdefffeeww.', '...lldfgdll..', '....mmmmm....', '...ssssss....'],
+    'neutral': ['....tttttt...', '..tsssssssst.', '...LLLLLLLL..', 'L.LLLLLLLLLL.', 'LLLwddddddLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
+    'warm': ['....tttttt...', '..tsssssssst.', '...LLLLLLLL..', 'L.LLLLLLLLLL.', 'LLLwddddddLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..wdeffffeww.', '...lldggdll..', '.....mmmm....', '...ssssss....'],
     'laughing': ['.............', '.............', '....tttttt...', '....LLLLLL...', '..LLLLLLLLL..', '.LLL.....LLL.', 'LL.........L.', '.............', '.............', '.............', '.............'],
     'worried': ['........ttt..', '.....ttssst..', '.......LLLLL.', '....LLLLLLLL.', '.LLLLLddddLL.', 'LLWdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '...lllmmmll..'],
     'afraid': ['....tttttt...', '...LLLLLLLL..', '.LLLLLLLLLLL.', 'LLWWdddddWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
     'cold': ['.............', '.............', '..tttttttttt.', '.SSSSSSSSSSS.', '.LLLLLLLLLLL.', 'LLLwddddddLLL', '..WdHHdddeWl.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
 }
 FACE = dict(
-    iris=('#1e3a18', '#477a30', '#86b852', '#cbe690'), brow=('#8c5220', '#b57a38'), eye=dict(S='#d89a78', s='#c08068', t='#deaa88', m='#b46a54'), blush=('#eeb08a', '#eaa180'), cheek=67,
+    iris=('#1e3a18', '#477a30', '#86b852', '#cbe690'), brow=('#8c5220', '#b57a38'), eye=dict(S='#d89a78', s='#c08068', t='#deaa88', m='#b46a54'), blush=None,
     mouth=dict(o='#8c362e', r='#c25c4c', p='#de8872', h='#f6bca4'),
     nose=[(63, 63, '5'), (63, 64, '5'), (63, 65, '6'), (63, 66, '5'), (65, 64, '3'), (65, 65, '3'), (65, 66, '2'), (66, 67, '2'), (62, 69, '2'), (63, 70, '1'), (64, 70, '2'), (65, 70, '1'), (66, 69, '2'), (61, 68, '3')],
-    lines=[(55, 71, '3'), (54, 72, '3'), (53, 74, '3'), (73, 71, '3'), (74, 72, '3'), (75, 74, '3')],
+    lines=[(55, 70, '4'), (54, 71, '3'), (54, 72, '3'), (74, 71, '3'), (75, 72, '3'), (75, 73, '3'), (57, 60, '4'), (56, 61, '3'), (55, 61, '3'), (54, 61, '4'), (72, 60, '3'), (73, 61, '3'), (74, 61, '3'), (75, 61, '3')],
     EYES={k: eyes(v) for k, v in NEAR.items()},
     BROWS={'neutral': (44, ['...bbbbbbbb.', '.bbbbbbbbbb.', '.bbb....ccc.']), 'warm': (43, ['....bbbbbb..', '.bbbbbbbbbb.', '.bbb....ccc.']), 'laughing': (43, ['...bbbbbb...', '.bbbbbbbbbb.', '.bbb....ccc.']),
-           'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........'], 1), 'cold': (45, ['.bbb........', '.bbbbbbbb...', '....bbbbbbbb', '........bbbb'])},
-    MOUTH={'neutral': (57, 72, ['...............', 'o...rrr.rrr....', '.oorrrrrrrrroo.', '...oooooooooo..', '....pphhppp....', '.....pppp......', '......sss......']),
-           'warm': (56, 71, ['o...............o', 'oo...rrr.rrr...oo', '.oorrrrrrrrrrroo.', '..orZZZZZZZZZro..', '...rrooooooorr...', '....pppphhppp....', '......pppp.......', '.......sss.......']),
+           'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........'], 1), 'cold': (46, ['.bbb........', '..bbbbbb....', '.....bbbbbb.', '........bbb.'])},
+    MOUTH={'neutral': (57, 72, ['...............', '.o..rrr.rrr....', '.oorrrrrrrrroo.', '...oooooooooo..', '....pphhppp....', '.....pppp......', '......sss......']),
+           'warm': (56, 71, ['.................', '.....rrr.rrr.....', '.oorrrrrrrrrrroo.', '..orZZZZZZZZZro..', '...rrooooooorr...', '....pppphhppp....', '......pppp.......', '.......sss.......']),
            'laughing': (56, 71, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rooooooor....', '......pphpp......', '.......sss.......']),
            'worried': (58, 73, ['....rrrrr....', '..rrooooorr..', '.oo.......oo.', '....pphpp....', '.....ppp.....', '.....sss.....']),
            'afraid': (59, 72, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']),
-           'cold': (58, 73, ['....rrrrr....', '.rrrrrrrrrrr.', 'oooooooooooo.', '....pphpp....', '.....sss.....'])})
+           'cold': (59, 74, ['...rrrrr...', '.ooooooooo.', '...pphpp...', '....sss....'])})
 LEAN = 4.5                                                                     # the head leans away from the saw
 LINE_ = '\u201cHold this end. No, the other end.\u201d'      # a plain line for the critics' talk box
 
@@ -270,13 +272,14 @@ def build(look='neutral', wear='day'):
             tools(f)
     arms(f, wear)
     f.at, f.lean = (0, 0), LEAN
-    W.head(f, on=['torso', 'vest', 'colL', 'colR'])
+    W.head(f, on=['torso', 'vest', 'colL', 'colR'], cheek=0.1)
     f.form('ear', spline([(84, 51), (87, 49.6), (89, 52), (88.4, 57), (86.4, 62), (84, 62.6)]), 'skin', k=0.6, lower=0.6, cast=())
     f.fold('ear', [(87.4, 52), (86, 55), (86.4, 59)], w=1.6, d=1.4, lip=0.3, ends=(0.1, 0.2))
     W.features(f, look, FACE)
     if not bare:
         f.form('stud', oval((86, 63.4), 1.3, 1.3), 'gold', k=0.8, cast=())
         hair(f, wear)
+        W.brow_over(f, look, FACE, ['hSweep', 'hNear', 'hLine'])
     return f
 
 
