@@ -947,3 +947,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       keg, press) stay, as promises, without fuel and grease upkeep; blades and coats stay as tools and clothes, without fighting numbers. What goes is taken out
       behind the switch only, so anything the owner misses can come back.
   126. ONE QUESTION, "what has the story reached", replaces the old flag for whether the Hollow is bound, before chapter 12 is played.
+  127. PORTRAITS begin bare: a head and a body even on their own axis, both eyes on one level and of one size, shoulders, arms and waist in human measure, looked at BEFORE hair and
+      clothes go on (from the owner's words on Caitlyn: "not symmetrical not human"). A wrong base is not polished, it is drawn again.
+  128. AGE shows, kindly: the townswomen over thirty-five are drawn at their age (a fold, a fuller jaw, grey that can be seen) and still good to look at; three builds and three profiles, not
+      one figure with new hair.
+  129. THE STEP of the townspeople toward us and away is 2 px a frame, and the picture of the step follows the distance walked; the player keeps her own rate.
+  130. A TAP with a tool or seeds in hand on a square of field belongs to the square, not to a person who stands before it; people step aside from the square the player comes to.
+  131. THE TEST LINE: everything drawn for the player lands together, one build and one test, not one test for each piece.
