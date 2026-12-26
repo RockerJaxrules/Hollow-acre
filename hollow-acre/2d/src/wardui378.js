@@ -112,6 +112,7 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
 .wdTW.cr::after,.wdTW.cl::before{opacity:1}
 .wdPW::after{content:'';position:absolute;left:0;right:8px;bottom:0;height:28px;pointer-events:none;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z' fill='%23f0c070'/%3E%3C/svg%3E") center bottom 4px/14px 8px no-repeat,linear-gradient(rgba(44,26,14,0),#2c1a0e 75%)}.wdPW.cb::after{opacity:1}
 /* phones held upright: one column, the figure beside its buttons, Drive pinned at the foot */
+@media (min-width:900px) and (max-height:800px){.wdLf{gap:6px}.wdTop{gap:5px}#creator#creator .wdr #cPrev{padding:1px 50px!important}}
 @media (max-width:640px){
   #creator.wd8{padding-left:6px!important;padding-right:6px!important}
   #creator.wd8{justify-content:flex-start!important}
@@ -130,8 +131,10 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
 @media (max-height:520px) and (min-width:641px){
   #creator.wd8{padding-top:max(50px,calc(env(safe-area-inset-top,0px) + 46px))!important}
   #creator.wd8{justify-content:flex-start!important}
-  .wdr{grid-template-columns:252px minmax(0,1fr);flex:1 1 auto;max-height:none;padding:10px;gap:6px 10px}
-  .wdTop{order:0;flex-direction:row;align-items:flex-start}.wdSide{flex:1;min-width:0}.wdLf #cKick{display:none}.wdLf{gap:6px}
+  .wdr{grid-template-columns:292px minmax(0,1fr);flex:1 1 auto;max-height:none;padding:10px;gap:6px 10px}
+  /* sideways the name, You are, Body and the turn arrows stand beside the figure, all in view; the rest is under them */
+  .wdLf{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:5px 8px}.wdLf #cKick{display:none}.wdTop,.wdSide{display:contents}
+  .wdLf>*,.wdSide>*{grid-column:1/-1}.wdPv{grid-area:1/1/5/2}.wdLf #cName{grid-area:1/2}.wdLf>.wdId{grid-area:2/2}.wdSide>.wdTurn{grid-area:3/2}
   #creator#creator .wdr #cPrev{width:96px!important;height:128px!important;padding:2px 4px!important}
   .wdTurn button{min-width:34px;padding:4px!important}#creator #cAnim{min-width:52px!important;flex:1}.wdS{display:inline}.wdLg{display:none}
   .wdLf #cName{padding:5px 8px;font-size:13px}
