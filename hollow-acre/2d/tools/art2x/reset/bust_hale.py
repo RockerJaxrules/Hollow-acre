@@ -531,17 +531,9 @@ FACE_HAND = """
 66 68 d
 67 67 d
 68 68 dDDD
-70 64 d                    | the two folds from his nose to his mouth
-71 63 d
-72 63 d
-73 62 2
-74 62 2
-75 61 2
-70 75 d
-71 76 d
-72 76 d
-73 77 d
-74 77 d
+70 64 d                    | one short crease beside the nostril; nothing round his mouth
+71 63 2
+72 62 2
 76 62 m                    | his mouth: thin lips, closed, level, a gentle lift at both ends
 77 62 mm
 78 64 mmmmmmm
@@ -549,13 +541,16 @@ FACE_HAND = """
 76 75 mm
 79 65 uuuuuuu
 78 72 uu
-80 66 vvvv
+81 66 222222               | a soft shade under the lower lip, then his chin by itself
+82 67 2222
+84 65 4444
+85 65 444
 """
 
 
 _BROWS = "45-49 45 ~~~~~~~~~~~~~~~~~~\n45-48 68 ~~~~~~~~~~~~\n"
 _EYES = "52-57 48 ~~~~~~~~~~~~~\n51-56 69 ~~~~~~~~~\n"
-_MOUTH = "75-81 62 ~~~~~~~~~~~~~~~~\n"
+_MOUTH = "75-80 61 ~~~~~~~~~~~~~~~~~\n"
 FACES = {
     'warm': _EYES + _MOUTH + """
 52 51 dddddddd             | his lower lids pushed up; both corners of his mouth lifted
@@ -572,7 +567,6 @@ FACES = {
 54 70 wjJJjw
 55 70 ddddddd
 57 71 2222
-74 61 d
 75 61 m
 76 62 mm
 77 63 mmm
@@ -581,7 +575,6 @@ FACES = {
 76 75 mm
 75 77 m
 79 66 uuuuuuu
-80 67 vvvvv
 """,
     'laughing': _BROWS + _EYES + _MOUTH + """
 47 47 gggggggggggggg       | brows up, his eyes shut in two arcs, his mouth open on his teeth
@@ -597,7 +590,6 @@ FACES = {
 53 70 bb---bb
 54 69 b-------b
 56 71 22222
-74 61 d
 75 61 mm
 76 62 mmmmmmmmmmmmmmm
 77 63 mWWWWWWWWWWWm
@@ -636,9 +628,7 @@ FACES = {
 77 64 mmmmmmmmmm
 78 62 mm
 78 73 mmm
-79 62 d
 78 65 uuuuuuu
-80 66 2222222
 """,
     'afraid': _BROWS + _EYES + _MOUTH + """
 47 47 ggg                  | his brows high, his eyes wide, the iris free of both lids; his mouth a little open
@@ -687,7 +677,6 @@ FACES = {
 56 70 dddddd
 77 63 mmmmmmmmmmmmm
 78 65 uuuuuuu
-80 66 2222222
 """,
 }
 MOODS = ('neutral', 'warm', 'laughing', 'worried', 'afraid', 'cold')
