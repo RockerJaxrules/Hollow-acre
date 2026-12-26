@@ -65,6 +65,7 @@
  "sh/pl/*_can_*": {"why": "her watering can facing away and facing us, the pour, pixel round 3: beat the old one with both critics in two rounds, not passed; the side pours passed", "h": 64, "rows": "0,2"},
  "sh/pl/pl_*_f": {"why": "her act pose (sowing, picking up, setting down) facing away and facing us: beat the old one with two blind critics, not passed; to the sides passed", "h": 64, "rows": "16,18"},
  "portraits/mae*": "Caitlyn's new portrait, round eleven: her pose drawn anew after two critics, they have not seen this one yet",
+ "plants/twig_*": {"why": "four fallen twigs in the field, first drawing (tools/art2x/field/twigs.py): no critic has seen them"},
  "plants/birch_*": {"why": "reworked after two critics; the coordinator has not looked yet"},
  "plants/apple_gold_*": {"why": "reworked after two critics; the coordinator has not looked yet"},
  "plants/willow_*": {"why": "reworked after two critics; the coordinator has not looked yet"},
