@@ -14,8 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bust_men as M  # noqa: E402
 import bust_face as F  # noqa: E402
+import bust_gent as G  # noqa: E402
 from bust_face import both, mir  # noqa: E402
-from bust_men import Fig, tube, spline, oval  # noqa: E402
+from bust_men import tube, spline, oval  # noqa: E402
 
 PID, NAME = 'lyle', 'Dr Ashby'
 SAYS = '\u201cGood morning. I\u2019m so very sorry. I\u2019m with a patient.\u201d'
@@ -30,27 +31,29 @@ RAMPS = {
     'bag': ['#26121a', '#432026', '#643333', '#874d42', '#ab6f5a', '#d39d82'],
     'brass': ['#4a2f16', '#8a5f22', '#c4933a', '#ecc75e', '#fff0b0'],
 }
-MID = {'skin': 3.6, 'flush': 3.6, 'hair': 3.0, 'coat': 3.6, 'vest': 2.6, 'linen': 3.0, 'wine': 2.7, 'bag': 2.6, 'brass': 2.6}
+MID = {'skin': 3.6, 'flush': 3.6, 'hair': 3.0, 'coat': 3.0, 'vest': 2.6, 'linen': 3.0, 'wine': 2.7, 'bag': 2.6, 'brass': 2.6}
 GAIN = {'skin': 3.0, 'flush': 3.0, 'hair': 4.4, 'coat': 4.0, 'vest': 4.2, 'linen': 3.4, 'wine': 4.4, 'bag': 4.2, 'brass': 4.4}
+MATT = {'coat': (0.8, 0.5), 'vest': (1.2, 0.6), 'hair': (1.6, 0.6)}
 INNER = {'skin': '#512c25', 'coat': '#4b4a5a', 'linen': '#6d6a76', 'hair': '#3c3a43'}
 _B = ['#0f0e13', '#1a1920', '#28272f', '#393843', '#50505d', '#717283']
-BLACK = {'coat': ['#15141b', '#23222b', '#33333d', '#474752', '#5f606d', '#7f808f'], 'vest': _B, 'wine': _B}
+BLACK = {'coat': ['#101016', '#1b1b23', '#292933', '#373742', '#484854', '#5d5d6a'], 'vest': _B, 'wine': _B}
 SK0 = '#75463a'
 PAL = {'b': '#3a2520', 'k': '#101622', 'i': '#24466a', 'j': '#4a83ae', 'J': '#93c0de', 'w': '#e0ddd6', 'W': '#ffffff', 'q': '#aeabaa',
        '0': '#66392f', '1': '#a06a53', '2': '#c78e70', '3': '#e2b18e', '4': '#f3cda6', '5': '#fee6c6', 'm': '#54241f', 'l': '#a8604f', 'L': '#cb826b',
        't': '#efe7d8', 'u': '#3a1716', 'g': '#8a4540', 'G': '#8a5f22', 'H': '#c4933a', 'I': '#ecc75e'}
 
 TORSO = both([(64, 90), (50, 90), (40, 95.4), (30, 100.4), (20, 107), (16.6, 118), (20.6, 132), (25.6, 148), (26.6, 168), (25, 208), (25, 208)])
-H = dict(face=[(64, 34), (53, 34.8), (46, 39), (45, 50), (45, 61), (46.6, 72), (51.6, 81), (58.6, 87.4), (64, 88.4)],
-         skull=[(64, 25), (55.8, 25.8), (48.6, 29.6), (44.2, 36.4), (42.8, 45.6), (44.4, 55.6), (51, 62), (64, 64)],
-         ear=[(46.2, 50), (42.6, 48.4), (39.4, 50.4), (38.6, 54.8), (40, 60.6), (42.8, 64), (46.2, 63)],
+STANCE = dict(lean=-4.4, slope=-1.8, sway=1.0, turn=-1.0)
+H = dict(face=[(64, 32), (54, 33), (47.6, 38), (46.4, 49), (46.8, 60), (48.4, 70), (52, 80), (57.6, 87.4), (64, 89.6)],
+         skull=[(64, 22.6), (55.4, 23.6), (48.4, 28), (44.8, 35.4), (44, 45), (45.4, 55), (51, 62), (64, 64)],
+         ear=[(47.4, 50), (44, 48.4), (41, 50.4), (40.2, 54.8), (41.4, 60.6), (44, 64), (47.4, 63)],
          ey=57, ex=48, chin=88, lid='open', my=79, mw=6.4, smile=0.3,
-         nose=dict(top=51, base=71, bridge=2.5, wing=5.6, ball=4.2, tip=1.0, red=True),
-         brow=dict(pts=[(60.2, 47.8), (54.4, 45.8), (46.8, 48.8)], w=(1.4, 2.1, 0.4), mat='hair', light=(0.4, 0.3, 0.6), far=(0.4, 0.3, 0.3), lower=0.8),
+         nose=dict(top=50, base=71, bridge=2.1, wing=4.8, ball=3.5, tip=1.6, bump=0.3),
+         brow=dict(pts=[(59.6, 48.4), (54, 45.6), (46.8, 48)], w=(1.1, 1.8, 0.4), mat='hair', light=(0.4, 0.3, 0.6), far=(0.4, 0.3, 0.3), lower=0.8),
          stache=dict(pts=[(65.6, 72.6), (57.8, 73.6), (49.6, 78.6)], w=(2.2, 3.7, 0.4), mat='hair', light=(0.45, 0.2, 1.0), far=(0.35, 0.2, 0.5)),
          flush=[(46, 65), (52, 64.4), (57, 67), (55, 72), (47, 71.6)],
-         marks=[([(56, 39.6), (64, 38.6), (64, 38.6)], (2, 2), None), ([(58, 73), (54.6, 76.4), (53.6, 80.6)], (2, 1, 2), None)],
-         torso=TORSO, neck=[(64, 80), (54.4, 80), (53.6, 95), (58, 102), (64, 104)],
+         marks=[([(55, 38.6), (64, 37.6)], (2,), None), ([(54, 41.8), (64, 41)], (2,), None), ([(48, 55), (46.6, 54)], (1,), None), ([(48, 59), (46.6, 60.4)], (1,), None), ([(57.6, 72), (54.8, 75.4)], (1,), None), ([(51, 63), (54.6, 64.4), (58, 63.4)], (2,), None)],
+         mouths0='side', build=0.96, torso=TORSO, neck=[(64, 80), (54.4, 80), (53.6, 95), (58, 102), (64, 104)],
          arms=[[([(24.6, 115), (17.4, 130), (12, 146), (11.6, 159)], (11, 11.2, 10.8, 10.4)), ([(11.6, 159), (19, 166.6), (30, 169), (41, 167.6)], (10.4, 10.2, 9, 7.6))],
                [([(103.4, 115), (109.8, 130), (114, 146), (114, 160)], (10.8, 11, 10.8, 10.4)), ([(114, 160), (108, 156), (100, 147), (92.6, 137)], (10.4, 10.4, 9, 7.4))]],
          hands=[[(41, 160), (52, 157), (62, 161), (62, 174), (52, 179), (41, 171)], [(92, 137), (88, 122), (76, 112), (68, 118), (76, 134), (86, 142)]])
@@ -70,12 +73,11 @@ def body(f, mourn):
     if not mourn:                                            # the watch chain hangs from a button to the pocket
         f.ink([(64, 166), (67.4, 171.4), (71.4, 171.4), (74, 164.6)], [RAMPS['brass'][3], RAMPS['brass'][1], RAMPS['brass'][3], RAMPS['brass'][2], RAMPS['brass'][3], RAMPS['brass'][1], RAMPS['brass'][3]], on='vest')
         f.form('pock', tube([(69.6, 163), (79, 162.4)], (1.6, 1.6), cap=False), 'vest', k=0.6, lower=0.3, clip='vest', cast=((0, 1, 1.2),), cast_on='vest')
-    f.fold('vest', [(48, 172), (56, 176), (64, 175)], w=5, d=1.2, lip=0.7, ends=(0.05, 0.5))
+    f.creases('vest', [([(48, 150), (54, 155), (62, 155)], (1.9, 1.4, 0), 1.0), ([(80, 172), (74, 176), (68, 175)], (1.8, 1.3, 0), 0.9)])
     for n, q, low, s in (('N', lambda p: p, 0, 1), ('F', mir, 0.8, -1)):
         f.form('ct' + n, spline(q([(47, 93), (47, 93), (38, 97), (30, 102), (23, 113), (24, 140), (24, 208), (24, 208), (49.6, 208), (49.6, 208), (51.6, 176), (52.6, 146), (52.6, 146), (47.6, 124)])), 'coat', k=0.5, lower=low, body=[spline(TORSO)], clip=['torso', 'vest', 'front', 'neck', 'trs'], group='torso', cast=((1, 1, 1.4), (1, 2, 0.9)), cast_on=['vest', 'front', 'trs', 'pock'])
         f.ink(q([(52.6, 147), (51.6, 176), (49.6, 199)]), c[0], on='ct' + n)
-        f.fold('ct' + n, q([(25, 131), (32, 137), (43, 138)]), w=6, d=1.5, lip=0.7, side=s, ends=(0.05, 0.7))
-        f.fold('ct' + n, q([(28, 176), (37, 184), (40, 202)]), w=7, d=1.4, lip=0.7, side=-s, ends=(0.1, 0.1))
+        f.creases('ct' + n, [(q([(24, 126), (32, 134), (43, 136)]), (2.6, 1.8, 0), 1.2), (q([(26, 192), (36, 182), (47, 180)]), (2.4, 1.6, 0), 1.0), (q([(52, 154), (44, 160), (34, 160)]), (1.8, 1.4, 0), 0.9)])
         f.form('lap' + n, spline(q([(49.6, 89), (49.6, 89), (42, 93.6), (37.6, 101), (39.6, 110), (39.6, 110), (43.6, 110.6), (43.6, 110.6), (40.6, 117), (46, 131), (53, 147), (53, 147), (54, 128), (51, 110), (47.4, 100)])), 'coat', k=0.5, lower=low * 0.8, cast=((1, 1, 1.5), (1, 2, 0.9)), cast_on=['torso', 'vest', 'front', 'neck', 'ctN', 'ctF'])
         f.ink(q([(43.6, 110.8), (48, 108)]), c[1], on='lap' + n)
         f.form('sc' + n, spline(q([(52, 88), (52, 88), (49.6, 93.6), (54.6, 103.4), (54.6, 103.4), (63.6, 100.4), (63.6, 100.4)])), 'linen', k=0.5, lower=low * 0.5, cast=((0, 1, 1.4), (0, 2, 0.6)), cast_on=['front', 'neck', 'lapN', 'lapF', 'vest'])
@@ -84,18 +86,21 @@ def body(f, mourn):
     f.form('knot', oval((64, 104.4), 2.8, 3), 'wine', k=1.0, group='kn', cast=((1, 1, 1.0),), cast_on=['bowN', 'bowF'])
 
 
+SN, SF = (24.6, 115), (103.4, 115)
+ON = ['torso', 'ctN', 'ctF', 'vest', 'lapN', 'lapF', 'vb140', 'vb153', 'vb166', 'pock']
+
+
 def arms(f, mourn):
-    on = ['torso', 'ctN', 'ctF', 'vest', 'lapN', 'lapF']
-    if mourn:
-        M.arm_down(f, 'armF', (103.4, 115), 1, 'coat', (10.8, 10.4, 7.8), lower=0.6)
-        M.arm_down(f, 'armN', (24.6, 115), -1, 'coat', (11, 10.6, 8))
+    if mourn:                                                # a white handkerchief in his breast pocket is all that is not black
+        G.sleeve(f, 'armF', SF, (111, 160), (105, 207), 1, 'coat', (10.6, 9.8, 9.2, 8.4, 7.4), on=ON, lower=0.45, k=0.6)
+        G.sleeve(f, 'armN', SN, (11, 157), (35, 184), -1, 'coat', (10.8, 10, 9.6, 8.8, 7.4), on=ON, k=0.6)
+        G.pocket(f, 'armN', [(25, 180), (37, 177), (49, 171)], 'coat', ['ctN', 'torso'], TORSO)
+        f.form('hank', spline([(84, 131.4), (87, 126.6), (89.4, 129.4), (92, 125.4), (95, 131), (95, 131), (84, 132.4)]), 'linen', k=0.5, lower=0.5, cast=((0, 1, 1.0),), cast_on='ctF')
+        f.ink([(83, 132.4), (89.6, 132.8), (96, 131.4)], f.ramps['coat'][0], on='ctF')
     else:
-        f.form('armF.up', tube(*H['arms'][1][0]), 'coat', group='armF', lower=0.7, cast=((-1, 1, 1.0),), cast_on=on)
-        f.form('armN.up', tube(*H['arms'][0][0]), 'coat', group='armN', cast=((2, 1, 1.0),), cast_on=on)
-        for n, q, s in (('armF', mir, 1), ('armN', lambda p: p, -1)):
-            f.fold(n, q([(29, 125), (22, 131), (10, 134)]), w=6, d=1.4, lip=0.6, side=s, ends=(0.1, 0.7))
-    f.melt([(12, 96), (47, 96), (41, 121), (12, 121)])
-    f.melt([(81, 96), (116, 96), (116, 121), (87, 121)])
+        G.sleeve(f, 'armF', SF, (112.4, 153.4), (92.6, 145), 1, 'coat', (10.8, 10, 9.6, 8.8, 7.2), on=ON, lower=0.6, cuff=(6, 'coat'))
+    f.melt([(12, 96), (47, 96), (40, 110), (30, 116), (12, 116)])
+    f.melt([(81, 96), (116, 96), (116, 114), (98, 116), (88, 110)])
 
 
 def bag(f):
@@ -110,65 +115,80 @@ def bag(f):
     f.form('lock', spline([(35.6, 184), (35.6, 184), (44.6, 184), (44.6, 184), (44, 191.6), (40, 193.4), (36.2, 191.6)]), 'brass', k=0.5, cast=((1, 1, 1.4),), cast_on=['bag', 'jaw'])
     f.px('187 39 kk\n188 39 kk\n189 39 kk', {'k': r[0]}, on='lock')
     f.at = (0, 0)
-    f.form('armN.low', tube(*H['arms'][0][1]), 'coat', group='armN', cast=((1, 1, 1.4), (0, 3, 0.8)), cast_on=on + ['hdl', 'jaw'])
-    f.fold('armN', [(23.6, 152), (16, 155), (2, 152)], w=6, d=1.6, lip=0.7, side=-1, ends=(0.05, 0.6))
-    f.fold('armN', [(24, 154), (16, 161), (4, 164)], w=6, d=1.5, lip=0.7, side=-1, ends=(0.05, 0.6))
-    f.form('cuffN', tube([(35.6, 168.6), (42.4, 167.4)], (8, 7.6), cap=False), 'coat', cast=((1, 1, 1.4),), cast_on=on + ['hdl'])
-    M.paw(f, 'fist', 'grip', (42, 170.4), 0, (0.98, 1.0), on=on + ['hdl', 'jaw'], sk0=SK0)
+    G.sleeve(f, 'armN', SN, (11.6, 154), (37, 171.4), -1, 'coat', (11, 10.2, 9.8, 8.8, 7.2), on=ON + ['hdl', 'jaw'], cuff=(6, 'coat'))
+    f.melt([(12, 96), (47, 96), (40, 110), (30, 116), (12, 116)])
+    G.hand(f, 'bar', -1, (37, 171.6), 0, 1.1, on=ON + ['hdl', 'jaw', 'bag'], cut=SK0)
+    G.recuff(f, 'armN')
 
 
-def far_hand(f):
-    """his far hand on the lapel: four fingers behind its edge, the thumb in front"""
-    on = ['torso', 'ctF', 'vest', 'lapF', 'pock', 'vb140', 'vb153']
-    f.form('armF.low', tube(*H['arms'][1][1]), 'coat', group='armF', lower=0.3, cast=((-1, 1, 1.4), (-1, 4, 0.9)), cast_on=on)
-    f.fold('armF', [(103, 154), (110, 158), (122, 154)], w=6, d=1.6, lip=0.7, ends=(0.05, 0.6))
-    f.fold('armF', [(103, 151), (108, 146), (119, 143)], w=6, d=1.4, lip=0.6, side=-1, ends=(0.05, 0.6))
-    f.form('cuffF', tube([(97, 143), (91.6, 136)], (7.8, 7.4), cap=False), 'coat', lower=0.2, cast=((-1, 1, 1.4),), cast_on=on)
-    M.paw(f, 'fhd', 'curl', (92, 136.6), 222, (1.05, 0.98), flip=True, on=on, sk0=SK0, lower=0.1)
+def watch(f):
+    """he looks at his watch before he looks at you: it lies open in his far hand, its chain goes to a button"""
+    b, w = RAMPS['brass'], RAMPS['linen']
+    f.ink([(64, 153), (66, 157.6), (70, 156.4), (71.6, 151)], [b[3], b[1]] * 6, on=['vest'])
+    put = G.hand(f, 'hold', 1, (94, 144.6), 3, 1.1, on=ON, cut=SK0, lower=0.2)
+    f.form('case', oval((72, 138.6), 7.6, 7.6), 'brass', k=0.5, cast=((1, 1, 1.3), (2, 2, 0.7)), cast_on=ON + ['handF'] + ['handF.f%d' % i for i in range(4)])
+    f.form('stem', oval((72, 130.4), 2, 1.6), 'brass', k=0.9)
+    f.form('dial', oval((72, 138.6), 5.4, 5.4), 'linen', k=0.15, inner=b[1])
+    f.ink([(72, 134.6), (72, 138.6), (75, 140)], '#3a2520', on='dial', straight=True)
+    put(ON + ['case', 'dial', 'handF'])
+    G.recuff(f, 'armF', 0.5)
 
 
-# grey hair brushed back off a high forehead, a parting on his right; fuller over the ears
-LOCKS = [('b1', [(82, 40), (87.4, 47), (86.6, 57)], (3, 4.2, 0), (0.35, 0.16, 0.5)), ('b2', [(46, 40), (40.6, 47), (41.2, 57.6)], (3, 4.2, 0), (0.4, 0.2, 1.0)),
-         ('l1', [(53, 35.6), (47, 31), (41.4, 37), (41, 48)], (2, 4.4, 4.6, 0), (0.5, 0.2, 1.2)), ('l6', [(56, 27), (70, 25), (82, 31), (87.2, 47)], (3, 5.4, 5.4, 0), (0.35, 0.13, 0.7)),
-         ('l5', [(55, 29.6), (68, 27.4), (78.4, 32.6), (83.6, 44)], (3, 5, 4.6, 0), (0.4, 0.13, 0.9)), ('l4', [(54, 32.4), (65, 30.6), (75, 34), (80.6, 41.6)], (2.8, 4.4, 4, 0), (0.42, 0.14, 1.1)),
-         ('l3', [(53, 34.8), (62, 33.4), (70, 35.6), (75, 39.4)], (2.4, 3.6, 3.2, 0), (0.42, 0.16, 1.2))]
+# grey hair brushed back off a high forehead from a parting on his right: two masses, two wedges in each, no comb lines
+HFAR = [(52.4, 32), (52, 26.4), (58, 21.4), (68, 19.4), (79, 22), (86.6, 29.6), (89, 40), (88, 51), (84.6, 60), (84.6, 60), (82.8, 52), (81.6, 47.4), (81.6, 47.4), (80.4, 40), (76.6, 41.4), (76.6, 41.4), (74.6, 34.6), (69.6, 36.4), (69.6, 36.4),
+        (67, 31), (60.6, 33.6), (60.6, 33.6), (57.6, 29.4)]
+HNEAR = [(56, 32.4), (54, 25), (47, 26), (41.4, 32.6), (39, 42.6), (40, 53), (44, 61), (44, 61), (45.6, 52), (47, 44), (50, 37.4)]
 
 
 def glasses(f):
     """gold spectacles, wider than high; the light runs along the top of the rim"""
     ex, ey, rows = 47, H['ey'], []
     for y, r in ((-4, '.HIIIIIIIIIH.'), (-3, 'H...........H'), (-2, 'I...........H'), (-1, 'I...........H'), (0, 'H...........G'), (1, 'H...........G'), (2, 'H...........G'), (3, 'G...........G'), (4, '.GG.......GG.'), (5, '...GGGGGGG...')):
-        rows += ['%d %d %s' % (ey + y, ex, r.replace('.', '-')), '%d %d %s' % (ey + y, 127 - ex - 12, r[::-1].replace('.', '-'))]
-    rows += ['%d 60 HIIIIIIH' % (ey - 2), '%d 45 HH' % (ey - 2), '%d 81 HG' % (ey - 2)]
-    f.px('\n'.join(rows), PAL, on=['face', 'nose', 'earN', 'earF'])
+        rows.append((ey + y, r.replace('.', '-')))
+    on = ['face', 'nose', 'earN', 'earF']                    # each glass goes with its eye in one piece
+    f.px('\n'.join('%d %d %s' % (y, ex, r) for y, r in rows), PAL, on=on, c=(ex + 6.5, ey))
+    f.px('\n'.join('%d %d %s' % (y, 127 - ex - 12, r[::-1]) for y, r in rows), PAL, on=on, c=(127 - ex - 5.5, ey))
+    f.px('%d 60 HIIIIIIH' % (ey - 2), PAL, on=on, c=(64, ey - 2))
+    f.px('%d 45 HH' % (ey - 2), PAL, on=on, c=(47, ey))
+    f.px('%d 81 HG' % (ey - 2), PAL, on=on, c=(81, ey))
 
 
 def head(f, face, mourn):
-    f.form('mass', spline(both([(64, 22.6), (55, 23.2), (47, 27), (42, 35), (40.6, 46), (43, 56), (52, 59), (64, 59)])), 'hair', k=0.6, lower=0.6, group='mass')
-    F.bare(f, H, face, skull=False, cast_on=['neck', 'scN', 'scF', 'bowN', 'bowF', 'knot', 'mass', 'front'])
-    F.eyes(f, H, face, PAL)
-    F.marks(f, H, face, RAMPS['skin'])
-    F.mouth(f, H, face, PAL)
-    F.stache(f, H, face)
+    F.bare(f, H, face, skull=True, cast_on=['neck', 'scN', 'scF', 'bowN', 'bowF', 'knot', 'front'])
+    f.turn = STANCE['turn']
+    G.features(f, H, face, PAL, RAMPS['skin'])
+    f.at = (f.turn, 0)
+    G.under(f, H, face, PAL)
+    G.stache(f, H, face)
     F.nose(f, H, RAMPS['skin'], ['mN', 'mF'])
     F.brows(f, H, face)
     glasses(f)
-    for n, p, w, li in LOCKS:
-        f.lock(n, p, w, 'hair', light=li, root=0.4, tip=0.2, lower=0.4 if n in ('b1', 'l6') else 0, cast=((0, 1, 1.0), (1, 2, 0.5)), cast_on=['face', 'mass', 'earN', 'earF'] + [q[0] for q in LOCKS])
+    f.at = (0, 0)
+    on = ['face', 'skull', 'earN', 'earF']
+    f.mass('hFar', HFAR, lower=0.3, on=on)
+    f.mass('hNear', HNEAR, on=on)
+    f.creases('hFar', [([(76.4, 40), (76.8, 31), (70, 23.4)], (1.5, 1.6, 0), 1.2), ([(69.4, 35), (68.6, 28.6), (62, 23)], (1.4, 1.4, 0), 1.1), ([(60.6, 32.4), (59.6, 28), (56, 25)], (1.0, 1.0, 0), 0.9), ([(82, 46), (84, 37), (79.6, 28)], (1.2, 1.5, 0), 1.1),
+                       ([(73, 34), (72, 28), (66, 23)], (0, 1.7, 0), -1.0), ([(80.6, 39), (81, 32), (76, 25.6)], (0, 1.7, 0), -0.9)])
+    f.creases('hNear', [([(53, 29), (47, 34), (43.6, 45)], (0.7, 1.6, 0), 1.2), ([(50, 27.6), (44.6, 32), (41.6, 41)], (0, 1.9, 0), -1.1)])
 
 
 def build(face='neutral', wear='day'):
     if wear == 'bare':
-        return F.bare_man(H, RAMPS, MID, INNER, GAIN, PAL, face)
+        return G.bare_man(H, RAMPS, MID, INNER, GAIN, PAL, face, **STANCE)
     mourn = wear == 'mourning'
-    f = Fig(dict(RAMPS, **(BLACK if mourn else {})), MID, INNER, GAIN)
+    f = G.Man(dict(RAMPS, **(BLACK if mourn else {})), MID, INNER, GAIN)
+    f.cloth = 'soft' if mourn else 'stiff'
+    f.matt = dict(MATT, **({'coat': (0.5, 0.4)} if mourn else {}))
+    f.slope, f.sway = STANCE['slope'], STANCE['sway']
     body(f, mourn)
     arms(f, mourn)
     if not mourn:
-        f.at = (12, 2)
+        f.at = (6, 2)
         bag(f)
-        far_hand(f)
+        watch(f)
+    f.slope, f.lean = 0.0, STANCE['lean']
     head(f, face, mourn)
+    f.lean = 0.0
     return f
 
 
