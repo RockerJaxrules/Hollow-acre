@@ -17,9 +17,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 import bust_lady as W  # noqa: E402
-from bust_kit import both, judge, moon  # noqa: E402
+from bust_kit import both, judge  # noqa: E402
 from bust_lady import Lady, eyes  # noqa: E402
-from bust_men import MOODS, oval, spline, tube  # noqa: E402
+from bust_men import oval, spline, tube  # noqa: E402
 
 RAMPS = {
     'skin': ['#7a4434', '#a95e4c', '#d08a72', '#e2a688', '#f1c3a4', '#fbdcc0', '#fff0de'],
@@ -35,7 +35,7 @@ RAMPS = {
 MID = {'skin': 4.0, 'hair': 3.7, 'plum': 2.5, 'teal': 2.8, 'black': 2.4, 'slate': 2.7, 'linen': 3.4, 'gold': 2.0, 'gray': 2.8}
 GAIN = {'skin': 3.4, 'hair': 4.2, 'plum': 3.8, 'teal': 3.8, 'black': 3.8, 'slate': 3.6, 'linen': 3.0, 'gold': 3.0, 'gray': 3.4}
 INNER = {'skin': '#7a4434', 'hair': '#5e5a70', 'plum': '#22143a', 'teal': '#17323c', 'black': '#08070b', 'slate': '#1a1920', 'linen': '#8a8a9e'}
-LEAN = -3.0                                                                    # the head leans a little to the one she listens to
+LEAN = 0                                                                       # the head is held straight: both eyes on one row
 SL, SR = (34.4, 109.0), (94.0, 107.6)                                          # rounder, lower shoulders than the young women's
 HEAD = both([(64, 27), (52, 30), (46, 41), (44.4, 53), (44.8, 63), (46.6, 70.6), (50, 76.6), (55.6, 80.4), (59.6, 82.2), (64, 82.8)])
 TRUNK = [(57, 80), (56.4, 90), (50.6, 95.4), (42, 98.6), (34.6, 102.6), (30.4, 108.6), (33, 118), (37, 127), (38.6, 137), (38.8, 147), (37.6, 157), (35, 168), (32.8, 180), (31.6, 193), (31, 208), (31, 208),
@@ -99,10 +99,12 @@ def shawl(f, m, day):
 
 
 def kerchief(f):
-    on = ['dress', 'shL', 'shR', 'shLe', 'shRe', 'sleeveL', 'sleeveR']
-    f.form('cloth', spline([(63, 128), (68, 122), (73, 125.6), (79, 120.6), (82, 128), (87.4, 132), (84, 140), (86, 150), (80, 156), (76, 148), (70, 141), (64, 137)]), 'linen', k=0.6, cast=((1, 1, 1.3), (1, 2, 0.6)), cast_on=on)
-    for q in ([(69, 137), (72, 130), (73, 125)], [(74, 139), (80, 132), (86, 132)], [(75, 142), (80, 146), (81, 154)]):
-        f.fold('cloth', q, w=4, d=1.6, lip=0.8, ends=(0.05, 0.4))
+    """a folded handkerchief that hangs soft from her thumb: broad quiet folds, one rounded corner lower than the other"""
+    on = ['dress', 'shL', 'shR', 'shLe', 'shRe', 'sleeveL', 'sleeveR', 'handR'] + ['%s.t%d' % (n, i) for n in ('shL', 'shR') for i in range(9)]
+    f.form('cloth.b', spline([(66, 131), (74, 127.6), (84, 128.6), (89.6, 133), (90.4, 142), (88.6, 151), (82, 153), (77, 145), (70, 139)]), 'linen', k=0.5, lower=1.1, cast=((1, 1, 1.3), (1, 2, 0.6)), cast_on=on)
+    f.form('cloth', spline([(63.4, 131), (69, 127.4), (77, 129), (82.6, 133.6), (84.4, 142), (83, 152), (79.6, 160), (72.6, 158.4), (68.4, 150), (64.4, 140)]), 'linen', k=0.5, group='cloth', cast=((1, 1, 1.2),), cast_on=on + ['cloth.b'])
+    for q, d in (([(69, 134), (73, 144), (75, 158)], 1.3), ([(72, 132.6), (79, 140), (81.6, 152)], 1.1)):
+        f.fold('cloth', q, w=5, d=d, lip=0.7, ends=(0.15, 0.1))
 
 
 def cuff(f, s, at, pose, m, on, lower=0.0):
@@ -256,11 +258,11 @@ def bust(look='neutral', wear='day'):
 
 
 def faces(wear='day'):
-    return np.concatenate([bust(m, wear) for m in MOODS], axis=1)
+    return W.six(bust, wear)
 
 
 def night(a):
-    return moon(a, .75, [(RAMPS['black'][k], (8, 9, 15)) for k in (2, 3, 4)] + [(RAMPS['plum'][k], (9, 9, 17)) for k in (1, 2, 3)])
+    return W.night(a, [(RAMPS['black'][k], (8, 9, 15)) for k in (2, 3, 4)] + [(RAMPS['plum'][k], (9, 9, 17)) for k in (1, 2, 3)], RAMPS['skin'])
 
 
 if __name__ == '__main__':
