@@ -3,7 +3,7 @@
 
     python3 -I women.py check [id ...]
     python3 -I women.py install <dir> <id> ...      <id>.png and <id>_black.png
-    python3 -I women.py table [id ...]              her poses for src/people3.js
+    python3 -I women.py table [id ...]              her line for src/people3.js
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -340,10 +340,33 @@ def grip(who, f, pose, hang=False):
     return [mid, b - 60 if (pose, f) == ('give', 'S') else (b + d) // 2 - 60] + last
 
 
+PACE = {'agnes': 'fps:8,ns:16,v:.7', **{w: 'fps:10,ns:16,v:1.12' for w in ('orla', 'della', 'tess', 'cora', 'maud', 'nan')}}     # a slow metre a second: at the
+# game's 1.7 the feet would need 27 frames a second up and down the screen, and it gives 18
+
+
+def resting(who, f):
+    """the hand that holds things in the standing frame, px from her feet: her right one, from the side the near one"""
+    P = parts(who, f)
+    if who in NW.FREE and f in NW.FREE[who]:                    # folded hands are typed into the body: its skin below the breast
+        P = [('hold', 0, 0, [([r if j > 7 else '.' for j, r in enumerate(rows)], x, y)]) for role, _, _, got in P if role == 'body' for rows, x, y in got]
+    for want in ({'S': 'L', 'N': 'R'}.get(f, 'near'), 'hold'):
+        H = [hand(*L) for role, _, _, got in P if role == want for L in got if any(set(r) & set('4321') for r in L[0])]
+        if H:
+            return [round(sum(h[0] for h in H) / len(H)) - 24, max(h[1] for h in H) - 60]
+    return [0, -10]
+
+
 def table(who):
-    """her poses for her line in src/people3.js (pe3Use): their first rows, the places of her hand S N E W"""
+    """her line in src/people3.js (pe3Row): height, pace, where the night finds her eyes, the bob, her hand, and her poses (pe3Use)"""
     js = lambda names, hang: ','.join('%s:%s' % (p, str([grip(who, f, p, hang) for f in 'SNEW']).replace(' ', '')) for p in names)
-    return 'use:{row:8,row2:12,%s,hang:{%s}}' % (js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True))
+    tall = 62 - int(np.where((chars(who, 'S') != '.').any(1))[0].min())
+    dx, dy = next((p[1:] for p in typed(who, 'E') if p[0] == 'HEAD' and p != 'HEAD'), (0, 0))
+    eye = [-31 + dy - 2 * (who == 'mae'), -5 - dx, 5 + dx, -4, 3]
+    bob = [[0] + [int(b) for b in GS.BOB], [0] + [int(b) for b in GS.SWAY_S]]
+    text = "  %s:pe3Row('%s',{h:%d,%s,eye:%s,bob:{walk:%s},hand:{%s}%s,\n    use:{row:8,row2:12,%s,hang:{%s}}})," % (
+        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.12'), eye, bob, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
+        js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True))
+    return text.replace(', ', ',')
 
 
 def frame(who, name, k, look='day'):
@@ -395,7 +418,7 @@ if __name__ == '__main__':
         sys.exit(bool(bad))
     if a[0] == 'table':
         for w in a[1:] or G.WOMEN:
-            print(w, table(w))
+            print(table(w))
     if a[0] == 'install':
         os.makedirs(a[1], exist_ok=True)
         for w in a[2:]:
