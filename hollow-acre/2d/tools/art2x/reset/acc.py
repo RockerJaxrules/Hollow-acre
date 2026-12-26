@@ -8,6 +8,12 @@ folder (P1 B8).
                                              scratchpad
     python3 -I acc.py view <outdir> [ids]    working views (1x, 4x, grey, night, heads 8x) of the given items, worn
                                              over her bob and over her bald head
+    python3 -I acc.py sheets <outdir> [ids]  the items' layer sheets and their JSON, for spr/sh/pl (the install behind
+                                             ?sh=1): each item's own part and its under-hair part, on the walking sheet
+                                             and the five tool sheets, in every cell her installed body draws
+    python3 -I acc.py frames [-v]            every installed frame wearing each item: no fill open to the outside
+    python3 -I acc.py truth <file> [ids]     a hash of every installed frame of her body wearing each item, as the
+                                             game's layers must compose it (the install's test compares the page's)
 
 How an item is worn here (src/wardrobe378.js wdLayers; P1_ROLLOUT §1.2, §3.0):
   - the layers by depth: her base and clothes (the bald head, hair_f.BALD, under everything of the head), the item's
@@ -30,8 +36,9 @@ The checks:
     STANDARD §4); a ring's hole (acc_f.HOLES) is not the outside; no gap in any other item; no doubled outline (item
     outline pixels lying right against an outline of the head that shows along 2 px or more, with one of the two
     inside the silhouette; one outline ending on another is a join); her idle frame 0 worn with the item passes
-    core.lint. An item that lies on her hair's own volume (acc_f.ON_HAIR: the eyepatch's strap, the bow) is drawn for
-    her bob: over the bald head it is reported, not gated (-v prints it);
+    core.lint. An item that lies ON the head (acc_f.ATOP: the eyepatch's strap) is drawn only where the layers under
+    it have a pixel inside their outline, so it ends at the head's edge on any head; one that stands on her hair's own
+    volume (acc_f.ON_HAIR: the bow) is drawn for her bob: over the bald head it is reported, not gated (-v prints it);
   - her eyes and mouth (acc_f.EYES): 'clear' items cover none of her eye or mouth pixels; 'through' (the round
     glasses) covers none of her whites, irises or glints (how many lid and lash pixels it lies on is printed);
     'hidden' (the shades) covers every eye pixel the facing shows, lids too; 'patch' (the eyepatch) covers every
@@ -83,12 +90,23 @@ def drawn(aid, f, under=False):
     return f in t.get(aid, {})
 
 
-def key_chars(aid, f, under=False):
-    """the item's key for facing f (rest) in frame space: its own part, or its under-hair part"""
-    t = AF.ACC_U if under else AF.ACC
-    if f not in t.get(aid, {}):
+def key_of(aid, key, under=False):
+    """the drawing an item wears on a head key: the key's own where it is drawn (what hangs trails: acc_f), a swing's
+    thrown head (_up, _up2) the trailing one, else the facing's rest drawing (her face holds still under every key)"""
+    t = (AF.ACC_U if under else AF.ACC).get(aid, {})
+    f = key.split('_')[0]
+    for k in (key, f + '_lag' if '_up' in key else key, f):
+        if k in t:
+            return k
+    return None
+
+
+def key_chars(aid, key, under=False):
+    """the item's drawing for a head key (a facing: its rest key) in frame space: its own part, or its under-hair part"""
+    k = key_of(aid, key, under)
+    if k is None:
         return np.full((C.FH, C.FW), '.', dtype='<U1')
-    x0, y0, rows = t[aid][f]
+    x0, y0, rows = (AF.ACC_U if under else AF.ACC)[aid][k]
     return C.compose([(C.part(rows), x0, y0)])
 
 
@@ -120,8 +138,20 @@ def worn(aid, hair, f):
     if aid:
         k = key_chars(aid, f)
         m = k != '.'
+        if aid in AF.ATOP:
+            m &= inside(ch != '.')
         ch[m], who[m] = k[m], 'acc'
     return ch, who
+
+
+def inside(m):
+    """the pixels of a drawn mask that lie inside its outline: drawn, with all four neighbours drawn (an item that lies ON
+    the head, acc_f.ATOP, is drawn only there: src/sh1.js shCompose)"""
+    o = m.copy()
+    o[1:] &= m[:-1]; o[:-1] &= m[1:]; o[:, 1:] &= m[:, :-1]; o[:, :-1] &= m[:, 1:]
+    o[0] = o[-1] = False
+    o[:, 0] = o[:, -1] = False
+    return o
 
 
 def rgba(chars, aid=None):
@@ -261,10 +291,11 @@ def check_eyes(aid, f):
     return bad, note
 
 
-def doubled_at(ch, who):
-    """item outline pixels lying right against an outline of the head or body that shows, along a run of 2 px or more
-    (two dark rows side by side), with one of the two inside the silhouette (hair.doubled). One outline ending on
-    another (a strap meeting the head's edge, a ring's corner on the jaw's line) is a join, not a doubled line"""
+def doubled_at(ch, who, minrun=2):
+    """item outline pixels lying right against an outline of the head or body that shows, along a run of minrun px or
+    more (two dark rows side by side), with one of the two inside the silhouette (hair.doubled). One outline ending on
+    another (a strap meeting the head's edge, a ring's corner on the jaw's line) is a join, not a doubled line; a
+    strap that lies ON the head (acc_f.ATOP) is typed two px a row, so its end on the head's edge is a join of two"""
     m = item_mask(who)
     pairs = set()
     for y, x in zip(*np.nonzero(m & (ch == 'o'))):
@@ -275,8 +306,14 @@ def doubled_at(ch, who):
                 pairs.add((int(x), int(y), dx, dy))
     out = []
     for x, y, dx, dy in sorted(pairs):
-        # the run goes across the pair's direction: the next pixel along it has the same pair
-        if (x + dy, y + dx, dx, dy) in pairs or (x - dy, y - dx, dx, dy) in pairs:
+        # the run goes across the pair's direction: how many pixels along it have the same pair
+        n = 1
+        for sgn in (1, -1):
+            k = 1
+            while (x + sgn * k * dy, y + sgn * k * dx, dx, dy) in pairs:
+                n += 1
+                k += 1
+        if n >= minrun:
             out.append((x, y, x + dx, y + dy))
     return out
 
@@ -330,6 +367,10 @@ def check_key(aid, f):
         if hs and aid not in AF.HOLES:
             found += 1
             say(aid, hair, aid, f, hair, 'gaps (empty pixels inside the item)', hs[:8])
+        if aid in AF.HOLES:
+            # a ring's own hole, from its key (both parts): still its hole where the hair hides half the ring
+            kk = np.where(key_chars(aid, f) != '.', key_chars(aid, f), key_chars(aid, f, True))
+            hs = [p for p in holes(kk, kk != '.') if ch[p[1], p[0]] == '.']
         filled = ch.copy()
         for x, y in hs:
             filled[y, x] = 'o'
@@ -337,7 +378,7 @@ def check_key(aid, f):
         if pr:
             found += 1
             say(aid, hair, aid, f, hair, 'idle frame 0: fill open to the outside', [(x, y, str(c)) for _, x, y, c in pr][:10])
-        dbl = doubled_at(ch, who)
+        dbl = doubled_at(ch, who, 3 if aid in AF.ATOP else 2)
         if dbl:
             found += 1
             say(aid, hair, aid, f, hair, 'doubled outline', dbl[:8])
@@ -551,6 +592,213 @@ def check():
     return bad
 
 
+# ---- the sheets (the install behind ?sh=1, P1_ROLLOUT §4): each item's own part and its under-hair part as layer sheets
+# in today's layout, one cell per installed frame of her body (sheet.py's own installed cells: the walking sheet's and
+# the five tool sheets'), the item's key drawing placed by the head table as her bob is
+def shift(a, dx, dy):
+    o = np.full(a.shape, '.', dtype=a.dtype)
+    Hh, Ww = a.shape
+    for y, x in zip(*np.nonzero(a != '.')):
+        if 0 <= y + dy < Hh and 0 <= x + dx < Ww:
+            o[y + dy, x + dx] = a[y, x]
+    return o
+
+
+def installed_cells():
+    """{tool group: [(frame name, its cells, head key, dx, dy, FRONT)]} for every cell her installed body draws ('' the
+    walking sheet). FRONT: the pixels of the frame's parts pasted after her head part (an arm or a hand raised in
+    front of her head): an item's pixel there is left out, as her hair's is"""
+    import sheet as SH
+    lay, table, keys, letters = SH.build(B)
+    lay2, let2 = SH.install_only(B, lay, letters)
+    T = SH.tool_lock_frames(B)
+    tlay, tlet = SH.tool_install(B, keys, table, T)
+    frames = SM.frames(B)
+    hk = SH.head_key_parts(B)
+
+    def front(name, parts, key):
+        head = C.part(hk[key]['head'][0])
+        i = [k for k, l in enumerate(parts) if C.part(l[0]) == head]
+        assert len(i) == 1, (name, key, i)
+        ch, own = SH.compose_owned(parts)
+        hx0, hy0 = parts[i[0]][1], parts[i[0]][2]
+        m = np.zeros(own.shape, bool)
+        for k in range(i[0] + 1, len(parts)):
+            rows, x0, y0 = parts[k]
+            rows = C.part(rows)
+            inside = x0 >= hx0 and y0 >= hy0 and x0 + len(rows[0]) <= hx0 + len(head[0]) and y0 + len(rows) <= hy0 + len(head)
+            if inside and set(''.join(rows)) <= FACE_OVER:
+                continue                    # her own face redrawn over her head (the blink's lids): under an item, as her face is
+            m |= own == k
+        return m
+    out = {'': []}
+    for name, (ch, cells) in let2.items():
+        key, dx, dy = table[name]
+        out[''].append((name, cells, key, dx, dy, front(name, frames[name], key)))
+        for c in cells:
+            FRAME_OF[('', c)] = (ch, lay2['hair'][c])
+    for t, F_ in tlet.items():
+        out[t] = []
+        for name, (ch, cells) in F_.items():
+            key, dx, dy = table[name]
+            p = name.split('_')
+            parts = SM.thrust_frame(B, p[2], int(p[3]), p[1]) if len(p) == 4 else frames[name]
+            out[t].append((name, cells, key, dx, dy, front(name, parts, key)))
+            for c in cells:
+                FRAME_OF[(t, c)] = (ch, tlay[t]['hair'][c])
+    return out
+
+
+FRAME_OF = {}       # (tool group, cell) -> (the frame's letters as locked, her hair's layer in that cell), by installed_cells
+
+
+def cell_truth(aid, cells=None):
+    """{(tool group, row, col): rgba}: every installed frame of her body wearing the item, laid as the game's layers lay
+    it: the frame, the item's under-hair part wherever her hair's layer has no pixel, then the item's own part, each
+    without the pixels a part in front of her head covers. What the game's composer must give, pixel for pixel"""
+    cells = cells or installed_cells()
+    out = {}
+    for t, L in cells.items():
+        for name, cs, key, dx, dy, front in L:
+            ku = np.where(front, '.', shift(key_chars(aid, key, True), dx, dy))
+            ko = np.where(front, '.', shift(key_chars(aid, key), dx, dy))
+            for c in cs:
+                ch, hair = FRAME_OF[(t, c)]
+                ch = ch.copy()
+                m = (ku != '.') & (hair == '.')
+                ch[m] = ku[m]
+                m = ko != '.'
+                if aid in AF.ATOP:
+                    m &= inside(ch != '.')
+                ch[m] = ko[m]
+                out[(t, c[0], c[1])] = rgba(ch, aid)
+    return out
+
+
+def fnv(a):
+    """a frame's hash, as the page's (transparent pixels count as 0 0 0 0)"""
+    a = a.copy()
+    a[a[..., 3] == 0] = 0
+    h = 2166136261
+    for v in a.astype(np.uint32).ravel().tolist():
+        h = ((h ^ v) * 16777619) & 0xffffffff
+    return h
+
+
+def truth_json(path, aids=None):
+    """write {item: {'<tool>|<row>|<col>': hash}} of cell_truth, and the plain frames with no item under '-'"""
+    import json
+    cells = installed_cells()
+    out = {'-': {'%s|%d|%d' % (t, c[0], c[1]): fnv(C.render(ch, C.PAL[B])) for (t, c), (ch, hair) in FRAME_OF.items()}}
+    for aid in aids or ids():
+        out[aid] = {'%s|%d|%d' % k: fnv(v) for k, v in cell_truth(aid, cells).items()}
+    json.dump(out, open(path, 'w'))
+    print('wrote', path, {k: len(v) for k, v in out.items()})
+
+
+def keys_json(aid):
+    P = AF.ACC_PAL[aid]
+    k = {}
+    for slot, (look, kind, first, steps) in AF.KEYS[aid].items():
+        k[slot] = {'look': look, 'kind': kind, 'first': first if first.startswith('#') else P[first],
+                   'steps': [[P[ch], st] for ch, st in sorted(steps.items(), key=lambda t: (t[1], t[0]))]}
+    used = {ch for d in AF.KEYS[aid].values() for ch in d[3]}
+    assert set(P) <= used, (aid, 'letters with no key', sorted(set(P) - used))
+    return {'keys': k, 'outline': C.OUTLINE, 'fixed': []}
+
+
+TOOLS = ['', '_hoe', '_can', '_pick', '_axe', '_rod']
+FACE_OVER = set('.,o1234bpwgij')     # a part of skin, eye and lip letters only, inside her head part: a face overlay
+
+
+def sheets(outdir, aids=None):
+    """write each item's layer sheets and their JSON: <SHEET>[_uh][_<tool>]_f.png. Every installed cell is listed as
+    drawn (a facing the item cannot be seen from is drawn, and empty: the loader's complete-row rule goes by the list)"""
+    import json
+    from PIL import Image
+    os.makedirs(outdir, exist_ok=True)
+    cells = installed_cells()
+    names, cut = [], {}
+    for aid in aids or ids():
+        kj = keys_json(aid)
+        for under in (False, True):
+            if under and aid not in AF.ACC_U:
+                continue
+            base = AF.SHEET[aid] + (AF.SHEET_U if under else '')
+            for t in TOOLS:
+                r0, nrows = (12, 4) if t else (0, 29)
+                full = np.zeros((nrows * C.FH, 9 * C.FW, 4), np.uint8)
+                fr = {}
+                for name, cs, key, dx, dy, front in cells.get(t, []):
+                    k = shift(key_chars(aid, key, under), dx, dy)
+                    n = int(((k != '.') & front).sum())
+                    if n:
+                        cut[(aid, name)] = cut.get((aid, name), 0) + n
+                    k = np.where(front, '.', k)
+                    a = rgba(k, aid)
+                    for r, c in cs:
+                        full[(r - r0) * C.FH:(r - r0 + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = a
+                        fr[str(r)] = fr.get(str(r), 0) | 1 << c
+                n = '%s%s_%s' % (base, t, B)
+                Image.fromarray(full, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
+                js = dict(kj, frames=fr)
+                if t:
+                    js['rows'] = [12, 16]
+                json.dump(js, open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
+                names.append(n)
+    print('wrote %d sheets to %s; cells: %s' % (len(names), outdir, ', '.join(
+        '%s %d' % (t or 'walk', sum(len(c[1]) for c in cells.get(t, []))) for t in TOOLS)))
+    by = {}
+    for (aid, name), n in cut.items():
+        by.setdefault(aid, []).append('%s %d' % (name, n))
+    for aid, L in by.items():
+        print('%s: pixels left out under a part in front of her head: %s' % (aid, ', '.join(sorted(L))))
+    return names
+
+
+def overlay(outdir):
+    """lay the head items' sheets into a folder sheet.py has just written her sheets to (called from sheet.py's write(),
+    after the garments' and the hair's): a sheet and an under-hair sheet for each item, each with its tool sheets. Her own
+    sheets are not touched. Refused while an item fails its own checks"""
+    bad = sum(check_item(aid) for aid in ids())
+    if bad:
+        raise SystemExit('head items: %d faults in their own checks, nothing laid' % bad)
+    return sheets(outdir)
+
+
+def check_frames(verbose=False):
+    """every installed frame of her body wearing each item: no fill pixel open to the outside that the bare frame does not
+    have (core.lint), but in a ring's own hole and where a part in front of her head cuts the item"""
+    cells = installed_cells()
+    bad = 0
+    for aid in ids():
+        n, L = 0, []
+        for t, rows in cells.items():
+            for name, cs, key, dx, dy, front in rows:
+                ch, hair = FRAME_OF[(t, cs[0])]
+                ku = np.where(front, '.', shift(key_chars(aid, key, True), dx, dy))
+                ko = np.where(front, '.', shift(key_chars(aid, key), dx, dy))
+                w, m = ch.copy(), (ku != '.') & (hair == '.')
+                w[m] = ku[m]
+                m2 = ko != '.'
+                if aid in AF.ATOP:
+                    m2 &= inside(w != '.')
+                w[m2] = ko[m2]
+                if aid in AF.HOLES:
+                    for x, y in holes(w, (ku != '.') | (ko != '.')):
+                        w[y, x] = 'o'
+                old = {p[1:3] for p in C.lint(ch)}
+                new = [p for p in C.lint(w) if p[0] == 'edge' and p[1:3] not in old and (ku[p[2], p[1]] != '.' or ko[p[2], p[1]] != '.')]
+                n += 1
+                if new:
+                    L.append((name, [(x, y, str(c)) for _, x, y, c in new][:6]))
+        print('%s: worn on %d installed frames: %s' % (aid, n, 'clean' if not L else '%d with a fill open to the outside' % len(L)))
+        for name, q in L[:None if verbose else 6]:
+            print('   ', name, q)
+        bad += len(L)
+    return bad
+
+
 # ---- views
 def label_sheet(rows, labels, cols, scale, pad=4, tw=64):
     return H.label_sheet(rows, labels, cols, scale, pad=pad, tw=tw)
@@ -586,3 +834,9 @@ if __name__ == '__main__':
     elif cmd == 'judge':
         import acc_judge
         acc_judge.main(sys.argv[2])
+    elif cmd == 'sheets':
+        sheets(sys.argv[2], sys.argv[3].split(',') if len(sys.argv) > 3 else None)
+    elif cmd == 'frames':
+        sys.exit(1 if check_frames('-v' in sys.argv) else 0)
+    elif cmd == 'truth':
+        truth_json(sys.argv[2], sys.argv[3].split(',') if len(sys.argv) > 3 else None)

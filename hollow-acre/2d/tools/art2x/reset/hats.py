@@ -528,7 +528,8 @@ def measures():
 # both beat today's); a fresh render matched judge/her_hats_r3's cowboy rows (her bob and her bald head) 0 px. Locked
 # at round 3 (hat_cowboy_r3), on her bob.
 LOCKED = os.path.join(HERE, 'locked')
-HAT_LOCKS = {'hat_straw_r2': 'straw', 'hat_cowboy_r3': 'cowboy'}       # lock folder -> the drawing (hats_f.HAT id)
+HAT_LOCKS = {'hat_straw_r2': 'straw', 'hat_cowboy_r3': 'cowboy',
+             **{'hat_%s_r5' % h: h for h in ('beanie', 'beret', 'bucket', 'cap', 'fedora', 'hardhat', 'minerhat', 'top', 'trucker', 'witch')}}       # lock folder -> the drawing (hats_f.HAT id)
 KEYS = {'I': 1, 'L': 2, 'O': 3, 'P': 4, 'S': 5}
 KEYS2 = {'a': 1, 'd': 2, 'f': 3, 'h': 4}
 
