@@ -268,6 +268,7 @@ import him_w as HW
 import him_r as HR
 import him_t as HT
 import him_a as HA
+import him_s as HS
 
 # the sheet layer a part's pixels belong to; a dressed part ('legs', 'darm': trousers and boots, a sleeve and its arm, in
 # one typed grid) goes by its letters, an outline pixel of it with the nearest fill pixel of the same part
@@ -370,6 +371,9 @@ def frames(hair=HAIR):
             out['run_%s_%d' % (f, k + 1)] = run(f, k, hair)
         for k in range(6):
             out['act_%s_%d' % (f, k)] = HA.act_frame(f, k, hair)
+        for clip in HS.POSE:
+            for k in range(len(HS.POSE[clip].get(f, ()))):
+                out['%s_%s_%d' % (clip, f, k)] = HS.pose_frame(clip, f, k, hair)
     return out
 
 
@@ -495,6 +499,7 @@ RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
 ACT_ROW = {'N': 16, 'W': 17, 'S': 18, 'E': 19}       # (the game's slash clip, six frames: sowing, picking up, setting down; him_a.py)
 TOOL_ROW = {'N': 12, 'W': 13, 'S': 14, 'E': 15}
+POSE_ROW = {'push': TOOL_ROW, 'hurt': {'S': 20}, 'head': {'N': 21, 'W': 22, 'S': 23, 'E': 24}, 'sit': {'N': 25, 'W': 26, 'S': 27, 'E': 28}}   # (him_s.py)
 IN_SHEETS = ('hoe', 'can', 'axe', 'pick', 'rod')          # the tools of him_t.py whose rows `write` puts into the game's sheets (the others stay today's, whole rows)
 TOOLS = ('_hoe', '_can', '_pick', '_axe', '_rod')
 CLOTH = lambda first, steps, look: {look: {'look': look, 'kind': 'cloth', 'first': HM.PAL[first], 'steps': [[HM.PAL[c], n] for c, n in steps]}}
@@ -519,6 +524,7 @@ def cells():
         out += [(RUN_ROW[f], k, 'run_%s_%d' % (f, k)) for k in range(1, 9) if 'run_%s_%d' % (f, k) in fr]
         out += [(IDLE_ROW[f], k, 'idle_' + f + ('_%d' % k if k else '')) for k in range(4)]
         out += [(ACT_ROW[f], k, 'act_%s_%d' % (f, k)) for k in range(6)]
+        out += [(POSE_ROW[c][f], k, '%s_%s_%d' % (c, f, k)) for c in HS.POSE if f in HS.POSE[c] for k in range(len(HS.POSE[c][f]))]
     return sorted(out), fr
 
 
