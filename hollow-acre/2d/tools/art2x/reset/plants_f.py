@@ -35,6 +35,7 @@ WOOD = ['#4e3427', '#7c573b', '#a67d55', '#c9a173', '#e2c697']                 #
 SHADE = (38, 26, 44)                   # the ground shadow's colour (the yard's oak_shade) and its strengths: where the roots stand, full, soft
 SH_CORE, SH_A, SH_SOFT = 118, 84, 44
 EDGE = (104, 128, 178)                 # the moon's light (the yard's put(edge=...)): white-blue, its strength as alpha
+RIME = (196, 216, 250)                 # on bare dead wood: colder and brighter, a rime of light
 BARK = W.BARK                          # the yard's bark: plum-black, dark, base, light, the pale of a broken plate
 BARKG = ['#2d2229', '#46383a', '#66554f', '#857267', '#a89584']                 # a maple's: greyer, smoother
 
@@ -54,10 +55,15 @@ def curve(pts, n=9):
     return q
 
 
+LAST = {}                              # the last wood asked for (season.py makes it again, bare)
+
+
 def timber(w, h, tubes, bark, seed, cleft=1.0, sink=(), sun=(.88, .55)):
     """the bole, its roots and its limbs as one piece: every tube a rounded ridge, the highest one showing; where one grows out of another
     the ridges run together; lit from the upper left in four tones; the bark's clefts run along each tube and on into the next. sink: how
     much lower a tube lies (a limb behind the bole). -> Cv"""
+    LAST.clear()
+    LAST.update(tubes=tubes, bark=bark, seed=seed, cleft=cleft, sink=sink)
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
     Zt = np.full((h, w), -9.)
     NX, NY, S, A, R, I = (np.zeros((h, w)) for _ in range(6))
@@ -112,15 +118,97 @@ def timber(w, h, tubes, bark, seed, cleft=1.0, sink=(), sun=(.88, .55)):
     return c
 
 
+# how a tree holds on to the ground: nine feet, typed; each root (where it goes under, x in half widths of the bole, y in px; its half width at the
+# bole, in the bole's own). One long runner, two only, a post that goes straight in, a fan to one side: no claw of even toes
+FEET = [[(-2.9, 1, .44), (1.4, 3, .38), (.4, 5, .30)],
+        [(-1.4, 2, .46), (2.2, -1, .40), (3.3, 2, .26)],
+        [(1.5, 4, .46), (-1.5, 0, .36)],
+        [(-2.1, 2, .44), (-1.3, -2, .28), (.8, 5, .36), (2.1, 0, .38), (3.0, -2, .24)],
+        [(-1.2, 1, .40), (2.8, 2, .46)],
+        [(-1.9, 3, .42), (-3.1, 0, .26), (1.2, 4, .44)],
+        [(-1.2, 3, .34), (1.3, 1, .34)],
+        [(2.0, 3, .48), (.1, 5, .34), (-1.7, 0, .42), (-2.7, -1, .24)],
+        [(-2.4, -1, .40), (-1.0, 4, .40), (1.7, 1, .34)]]
+FOOT_NO = [0]
+
+
+def footing(name):
+    """which foot the next tree gets: the three of a kind never the same one, neighbours in the list neither"""
+    k = sum(ord(c) * (i * 2 + 1) for i, c in enumerate(name[:-1]))
+    FOOT_NO[0] = (k * 4 + 'abc'.index(name[-1]) * 7) % 18
+
+
 def roots(fx, fy, w, plan):
-    """the root flare: plan = [(where it ends, x, y from the foot; its half width at the bole)], each a tube from inside the bole's foot
-    running out over the ground and into it"""
+    """the root flare: each root a ridge down the bole's foot, out over the ground and into it. The foot is one of FEET, half of them turned
+    over; plan: a stump's or a log's own typed one [(x, y, half width)], used when no foot is chosen"""
+    n = FOOT_NO[0]
+    if n is not None:
+        q, s = FEET[n % 9], -1 if n >= 9 else 1
+        plan = [(x * w * s * (1 if w > 7 else 1.12), y * min(1.25, w / 7.), r * w) for (x, y, r) in q]
     out = []
     for (ex, ey, r) in plan:
-        sx = np.clip(ex * .28, -w * .55, w * .55)
-        out.append([(fx + sx, fy - 11 - abs(ex) * .25, r * .8), (fx + sx + (ex - sx) * .35, fy - 4 + ey * .3, r), (fx + sx + (ex - sx) * .75, fy + ey * .75, r * .72),
-                    (fx + ex, fy + ey, .9)])
+        sx = np.clip(ex * .34, -w * .62, w * .62)
+        up = 9 + abs(ex) * .42
+        out.append([(fx + sx * .8, fy - up, r * .55), (fx + sx + (ex - sx) * .22, fy - up * .42 + ey * .2, r * .95), (fx + sx + (ex - sx) * .60, fy - 1.5 + ey * .62, r * .78),
+                    (fx + ex * .92, fy + ey, r * .42), (fx + ex * 1.04, fy + ey + 1.5, .6)])
     return out
+
+
+GRASS = ['#4d5633', '#5b6338', '#6f763b', '#80843f', '#92924a']                   # the ground's own grass (spr/v3/clumps.png), its shaded blades first
+TUFTS = ['..1..\n0.1..\n01.2.\n.0121\n.0110', '.2...\n.1..1\n.1.10\n10110', '...3.\n1..2.\n1.12.\n.101.', '.1.\n.10\n110', '1..\n1.2\n010', '....2.\n.2..1.\n.1.10.\n0.110.\n01011.', '2.\n10\n10']
+
+
+def grounded(c, foot_y, bark, seed, tufts=True, deep=.34):
+    """what stands in the ground, not on it: the lowest px of every root and of the bole's foot go under, by a third of their thickness, along a
+    ragged line; no outline there; the bark darkens toward it; grass stands up in front, here thick, there none. -> the grass, its own Cv"""
+    m = c.m.copy()
+    h, w = m.shape
+    rng = np.random.default_rng(seed + 4711)
+    g = Cv(w, h)
+    cols = []
+    ns = ndi.gaussian_filter1d(rng.normal(size=w), 1.0)
+    for x in range(w):
+        y = np.nonzero(m[:, x])[0]
+        if not len(y) or y.max() < foot_y - 9:
+            continue
+        b, t = y.max(), 0
+        while b - t >= 0 and m[b - t, x] and t < 14:
+            t += 1
+        cols.append((x, b, t))
+    if not cols:
+        return g
+    cut = {x: b - 1 - int(round(min(4.5, deep * t) + ns[x] * 1.3)) for (x, b, t) in cols}
+    dark = {tuple(Y.rgb(bark[q + 1])): Y.rgb(bark[q]) for q in range(len(bark) - 1)}
+    ink = Y.rgb(OUT)
+    for x, b, t in cols:
+        k = min(cut[x], b)
+        c.a[k + 1:b + 1, x] = 0
+        for q in range(0, 1 + int(rng.integers(1, 3))):
+            if k - q >= 0 and c.a[k - q, x, 3]:
+                p = tuple(int(v) for v in c.a[k - q, x, :3])
+                if p in dark:
+                    c.a[k - q, x, :3] = dark[p]
+        near = c.a[max(0, foot_y - 7):, x]                                          # down here the outline is the bark's own dark, not ink
+        near[(near[:, 3] > 0) & (near[:, :3] == ink).all(-1), :3] = Y.rgb(bark[0])
+    lab, n = ndi.label(c.m, np.ones((3, 3)))
+    if n > 1:
+        c.a[lab != 1 + int(np.argmax(ndi.sum(c.m, lab, range(1, n + 1))))] = 0
+    if tufts:
+        xs = [x for x, b, t in cols if c.m[:, x].any()]
+        x, x1 = min(xs) - 2, max(xs)
+        while x <= x1 + 1:
+            q = min(max(int(x) + 2, min(xs)), x1)
+            y = cut.get(q)
+            if y is not None:
+                for j, row in enumerate(reversed(TUFTS[int(rng.integers(0, len(TUFTS)))].split('\n'))):
+                    for i, ch in enumerate(row):
+                        if ch != '.':
+                            g.px(int(x) + i, y + 2 - j, GRASS[int(ch)])
+            x += rng.choice((3, 4, 4, 5, 9, 12))
+        lab, n = ndi.label(c.m | g.m, np.ones((3, 3)))                               # a tuft that stands clear of the wood is the field's, not the tree's
+        yy, xx = np.nonzero(c.m)
+        g.a[lab != lab[yy[0], xx[0]]] = 0
+    return g
 
 
 def at_height(bole, up, fy):
@@ -223,7 +311,7 @@ def crown(w, h, lobes, ramp, rng, rad=(12, 10), gap=15.0, mix=(.75, .35), gaps=(
 
 
 def leafing(w, h, m, own, l, U, V, P, ramp, rng, hole=None, und=None, lb=None, turn=None, gap=15.0, gain=3.0, mid=2.9, step=3.6, near=1.3, inner=.03,
-            size=('mid', 'big'), tip=(-1.0, 1.4), one=True, droop=.25, way=None, least=40):
+            size=('mid', 'big'), tip=(-1.0, 1.4), one=True, droop=.25, way=None, least=40, quiet=.45):
     """the leaves of any masses: m where they are, own whose each px is, l the light on it, U, V where in its mass it lies, P the masses'
     middles; way = (dx, dy) fields, the way the needles run (else they fan out from each clump's middle). -> crown()'s dict"""
     hole = np.zeros((h, w), bool) if hole is None else hole
@@ -261,6 +349,8 @@ def leafing(w, h, m, own, l, U, V, P, ramp, rng, hole=None, und=None, lb=None, t
     soft = ndi.gaussian_filter(m.astype(float), 2.0)
     gy, gx = np.gradient(soft)
     L = []
+    calm = np.append(np.random.default_rng(len(P) * 3 + h).random(len(P)) < (quiet if gap > 11 else 0), False)     # clumps left plain: one tone runs into the next, no leaf between
+    rimd = ndi.distance_transform_edt(m)
     for j, y in enumerate(np.arange(0, h, step * .8)):
         for x in np.arange((j % 2) * step / 2, w, step):
             X, Y_ = int(round(x + rng.uniform(-.45, .45) * step)), int(round(y + rng.uniform(-.45, .45) * step))
@@ -268,6 +358,8 @@ def leafing(w, h, m, own, l, U, V, P, ramp, rng, hole=None, und=None, lb=None, t
                 continue
             ins = dist[Y_, X] > near
             q = own[Y_, X]
+            if calm[q] and rimd[Y_, X] > 4 and rng.random() < .75:
+                continue
             lone = strew[q] > 0 and rng.random() < strew[q] * .55                     # a single turned leaf among the green
             if ins and not lone and rng.random() > (inner if not turned[q] else .30):
                 continue
@@ -399,42 +491,31 @@ def shaded(wood, cr, bark, reach=12, seed=0):
 
 
 # ================================================================ wind, moon
-def lean(cr, phase, amp=3):
-    """how far each clump goes to the right in a gust. phase 1: the crown's top leans amp px, its middle less, its hem not yet; phase 2: the hem
-    follows, the top is already on its way back. Whole clumps, so that a clump keeps its leaves and its outline. -> px (h, w)"""
-    m, P = cr['m'], cr['P']
-    ys = np.nonzero(m)[0]
-    y0, y1 = ys.min(), ys.max()
-    f = np.clip(1 - (P[:, 1] - y0) / max(1, y1 - y0) * 1.12, 0, 1)                    # 1 the top, 0 the hem
-    s = np.round(amp * f ** .85) if phase == 1 else np.round(amp * (.68 - .30 * f))
-    return np.append(s, 0).astype(int)[cr['own']] * m
-
-
-def carried(a, sh, fill=None):
-    """a picture (h, w, 4) with each px carried sh px to the right, the px of the clump in front last; fill: what shows where a clump has left its neighbour"""
-    b = np.zeros_like(a) if fill is None else fill.copy()
-    for s in range(0, int(sh.max()) + 1):
-        k = (sh == s) & (a[..., 3] > 0)
-        k[:, a.shape[1] - s:] = False
-        y, x = np.nonzero(k)
-        b[y, x + s] = a[y, x]
+def bent(a, foot_y, phase, amp=5, seed=0, power=1.5, tips=0.0):
+    """a picture (h, w, 4) in a gust: it leans from its foot like a rod, amp px at its top; phase 2 is half way there and half way back, the lower
+    parts already gone, the top trailing. Each px of the new picture is fetched from the old one, so nothing can open and no seam shows; where
+    one px of lean ends and the next begins runs in a slow wave, so clumps go one after the other. The side away from the wind dips a px, the side toward it
+    lifts. tips: what the outermost px, left and right, go further"""
+    h, w = a.shape[:2]
+    m = a[..., 3] > 0
+    yy, xx = np.nonzero(m)
+    top, x0, x1 = yy.min(), xx.min(), xx.max()
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    t = np.clip((foot_y - ys) / max(1, foot_y - top), 0, 1.05)
+    u = np.clip((xs - (x0 + x1) / 2) / max(1, (x1 - x0) / 2), -1, 1)
+    d = amp * (t ** power if phase == 1 else .62 * t ** (power * .72) - .10 * t ** 4)
+    wave = np.sin(ys * .16 + xs * .05 + seed) + .7 * np.sin(xs * .11 - ys * .07 + seed * 1.7)
+    d = d + (.34 * wave + tips * np.abs(u) ** 2) * np.clip(t * 3 - .5, 0, 1)
+    dx = np.maximum(0, np.round(d)).astype(int)
+    dy = np.round(u * (amp / 4.) * t * (.9 if phase == 1 else .45)).astype(int)
+    Y_, X_ = np.arange(h)[:, None] - dy, np.arange(w)[None, :] - dx
+    ok = (Y_ >= 0) & (Y_ < h) & (X_ >= 0)
+    b = np.zeros_like(a)
+    b[ok] = a[np.clip(Y_, 0, h - 1), np.clip(X_, 0, w - 1)][ok]
     return b
 
 
-def swayed(cr, phase, amp=3):
-    """the crown in a gust. -> (its leaves, how far each px went)"""
-    leaf, sh = cr['leaf'], lean(cr, phase, amp)
-    m = cr['m']
-    dark = np.zeros_like(leaf.a)                                                     # between two clumps that have parted: the shade there
-    dark[m] = Y.rgb(cr['cool'][1]) + (255,)
-    n = Cv(leaf.w, leaf.h)
-    n.a = carried(leaf.a, sh)
-    gap = ~n.m & m & ndi.binary_closing(np.pad(n.m, 4), np.ones((1, 5)))[4:-4, 4:-4] & ~cr['hole']
-    n.a[gap] = dark[gap]
-    return n, sh
-
-
-def moonlit(img, cr=None, wood=None, seed=0):
+def moonlit(img, cr=None, wood=None, seed=0, bare=False, bole=.62, grass=None):
     """what the moon adds at night (screened over the dark, times .27 far from a lamp): over the leaves that face it a faint light by their
     tone, so that a crown stands off the ground whatever its colour; along the upper left of each mass a line, whole from end to end; down
     the left of the bole a thinner one"""
@@ -470,9 +551,19 @@ def moonlit(img, cr=None, wood=None, seed=0):
         e = k & ~p[1:-1, :-2]
         v = (img[..., :3] / 255.) @ np.array([.3, .59, .11])
         al = np.where(k & (al == 0), np.clip(.06 + .42 * v, .10, .30), al)          # the lit upper sides of the limbs a step above the rest
-        al = np.where(e, .62, al)
+        al = np.where(e, bole, al)
+        if bare:                                                                   # dead wood has no crown to stand off the dark: a cold line along everything that faces the moon
+            q = k & (~p[:-2, 1:-1] | ~p[1:-1, :-2] | ~p[:-2, :-2])
+            thick = ndi.binary_dilation(ndi.binary_erosion(k, np.ones((3, 3)), iterations=1), iterations=2) & k
+            al = np.where(k & ~q, np.clip(.10 + .42 * v, .14, .34), al)
+            al = np.where(q & thick, .95, al)
+            al = np.where(q & ~thick, .74, al)
+    if grass is not None:
+        al[grass] = 0
     o = np.zeros((h, w, 4), np.uint8)
     o[..., :3] = EDGE
+    if bare:
+        o[al >= .6, :3] = RIME
     o[..., 3] = np.round(255 * np.clip(al, 0, 1) * m)
     return o
 
@@ -516,8 +607,9 @@ def shadow(m, wood, foot, size, sfoot, seed, flat=.30, over=(14, 5), open_=.40):
     u, v = (xx - (x0 + x1) / 2) / ((x1 - x0) / 2 + 1), (yy - (y0 + y1) / 2) / ((y1 - y0) / 2 + 1)      # its ends round off, never a straight side
     k &= np.abs(u) ** 2.2 + np.abs(v) ** 2.0 + .34 * n < 1.02
     d = ndi.distance_transform_edt(k)
-    k &= ~((n * 1.0 > open_) & (d < 9)) & ~(n > open_ + .42)
-    k = ndi.binary_opening(k, iterations=1)
+    k &= ~((n * 1.0 > open_) & (d < 9))
+    k = ndi.binary_closing(ndi.binary_opening(k, iterations=1), iterations=3)
+    k = ndi.binary_fill_holes(k)                                                   # one piece: no slit, no window in it
     rng = np.random.default_rng(seed + 7)
     ey, ex = np.nonzero(k & ~ndi.binary_erosion(k))
     for i in rng.permutation(len(ey))[:len(ey) // 5]:
@@ -541,17 +633,21 @@ def shadow(m, wood, foot, size, sfoot, seed, flat=.30, over=(14, 5), open_=.40):
 
 
 def contact(m, foot, size, sfoot, reach=5):
-    """the dark close under what stands on the ground: a band along its lowest px, a little wider to the right. -> alpha"""
+    """the dark close under what stands on the ground: it follows the lowest px, wider to the right, its lower edge uneven, thin where a root runs out. -> alpha"""
     w, h = size
     a = np.zeros((h, w), np.uint8)
-    for (x0, x1, y) in touch(m):
+    runs = touch(m)
+    xa, xb = min(r[0] for r in runs), max(r[1] for r in runs)
+    for (x0, x1, y) in runs:
         for x in range(x0, x1 + 1):
             X, Y_ = x - foot[0] + sfoot[0], y - foot[1] + sfoot[1]
-            for r, dx, v in ((2, reach + 2, SH_SOFT), (1, reach, SH_A), (1, 2, SH_CORE)):
-                for q in range(-1 if r == 1 else -2, dx + 1):
-                    for j in range(-2, r + 1):
-                        if 0 <= Y_ + j < h and 0 <= X + q < w:
-                            a[Y_ + j, X + q] = max(a[Y_ + j, X + q], v)
+            e = min(x - xa, xb - x) / max(1., (xb - xa) / 2.)                         # 0 at the last root's tip, 1 in the middle
+            z = .5 + .5 * np.sin(x * .9) * np.sin(x * .37 + 1)
+            for down, dx, v in ((int(round(.4 + 1.4 * e + z)), reach + 1, SH_SOFT), (int(round(1.2 * e + .6 * z)), 2 + int(reach * e), SH_A), (int(round(.9 * e)), 1, SH_CORE)):
+                for q in range(0, dx + 1):
+                    for r in range(-2, down + 1 - (q > dx * .6)):
+                        if 0 <= Y_ + r < h and 0 <= X + q < w:
+                            a[Y_ + r, X + q] = max(a[Y_ + r, X + q], v)
     return a
 
 
@@ -570,7 +666,7 @@ def fallen(ramp, size, sfoot, seed, n=14, spread=(50, 15), at=(12, 5)):
         else:
             a, r = rng.uniform(0, 6.283), rng.uniform(.15, 1) ** .6
             x, y = int(round(fx + at[0] + np.cos(a) * spread[0] * r)), int(round(fy + at[1] + np.sin(a) * spread[1] * r))
-        if any(abs(x - p) < 4 and abs(y - q) < 3 for p, q in got) or abs(x - fx) < 15 and -8 < y - fy < 5 or not (4 < x < size[0] - 5 and 3 < y < size[1] - 4):
+        if any(abs(x - p) < 4 and abs(y - q) < 3 or abs(x - p) < 5 and abs(y - q) < 14 and rng.random() < .85 for p, q in got) or abs(x - fx) < 15 and -8 < y - fy < 5 or not (4 < x < size[0] - 5 and 3 < y < size[1] - 4):
             continue
         got.append((x, y))
         k = int(rng.choice((2, 3, 4, 4, 5)))
@@ -584,7 +680,7 @@ def fallen(ramp, size, sfoot, seed, n=14, spread=(50, 15), at=(12, 5)):
 # mass = [(x, y, half width, half height)] from there; limbs = [(height it leaves the bole, x, y of its end from the crown's middle, half
 # width, bow)]; twigs = [(limb, how far along it, dx, dy)]; roots = [(x, y, half width)]; gaps = [(x, y, half length, half height,
 # slant)] each on a limb's way; turn = [(x, y, how far)] the clumps gone over first, on the green ones.
-SHSIZE, SHFOOT = (236, 74), (96, 28)
+SHSIZE, SHFOOT = (320, 92), (130, 36)
 TREES = {
     # ---- the gold maple: an egg with its point up; a broad one with a saddle in its top; a tall flame leaning right
     'maple_gold_a': dict(size=(176, 200), c=(2, 100), bole=[(0, 2, 7.6), (-1, 16, 6.6), (2, 34, 6.2), (3, 52, 5.0), (0, 78, 3.6), (4, 118, 1.6)],
@@ -622,7 +718,7 @@ TREES = {
     'maple_red_b': dict(size=(152, 212), c=(-4, 110), bole=[(0, 2, 6.8), (2, 18, 5.8), (2, 40, 5.2), (-3, 62, 4.4), (-4, 92, 3.0), (-9, 144, 1.4)],
         mass=[(-6, -54, 20, 18), (-22, -34, 24, 20), (12, -34, 24, 20), (-34, -10, 25, 22), (16, -8, 28, 23), (-34, 18, 22, 16), (6, 14, 26, 14), (34, 10, 18, 17), (-16, 24, 16, 11)],
         limbs=[(46, -36, 0, 3.8, .55), (40, 28, 6, 3.8, .55), (74, -24, -28, 2.4, .5), (82, 16, -28, 2.2, .5), (36, -30, 22, 2.0, .3)], twigs=[(0, .52, -10, -3), (1, .5, 3, -13)],
-        roots=[(-15, 1, 3.4), (12, -1, 3.0), (5, 5, 2.8), (-6, 5, 2.8)], gaps=[(7, 4, 7.5, 5, -56), (-22, 19, 8.5, 4.6, 52), (-2, -20, 4, 4, 80)]),
+        roots=[(-15, 1, 3.4), (12, -1, 3.0), (5, 5, 2.8), (-6, 5, 2.8)], gaps=[(9, 6, 5.0, 3.4, -56), (-22, 19, 8.5, 4.6, 52)]),
     'maple_red_c': dict(size=(176, 190), c=(0, 92), bole=[(0, 2, 8.4), (-1, 12, 7.6), (-5, 24, 6.0), (-16, 44, 4.6), (-24, 70, 3.4), (-30, 112, 1.4)],
         mass=[(-34, -8, 25, 20), (-48, 10, 20, 15), (-24, 14, 21, 14), (-36, -26, 16, 12), (24, -44, 22, 18), (38, -26, 24, 19), (16, -22, 22, 19), (50, -4, 20, 16), (30, 4, 25, 17), (4, 14, 20, 13), (46, 22, 15, 11)],
         limbs=[(16, 30, -34, 5.4, .75), (44, -48, 10, 2.6, .4), (30, 4, 12, 2.0, .5)], twigs=[(0, .64, 14, -6), (0, .78, -7, -8), (1, .6, -2, -10), (0, .34, 37, -34, 3.2)],
@@ -646,6 +742,7 @@ TREES = {
 }
 
 
+CAP = {}
 STYLE = {}                             # what a kind has of its own: bark, the size of its clumps, what is laid on its bole, its fruit
 
 
@@ -658,6 +755,7 @@ def broadleaf(kind, seed):
     fx, fy = w // 2, h - (16 if d.get('wide') else 12)
     sd = sum(ord(ch) * (i + 3) for i, ch in enumerate(name)) % 9973
     rng = np.random.default_rng(sd)
+    footing(name)
     wide = d.get('wide')
     bark = st.get('bark', BARK if wide else BARKG)
     cx, cy = fx + d['c'][0], fy - d['c'][1]
@@ -678,37 +776,62 @@ def broadleaf(kind, seed):
     ramp = RAMP[kind]
     cr = crown(w, h, lobes, ramp, rng, gaps=gaps, turn=turn, seed=sd, **(st.get('crown') or (dict(rad=(13, 10), gap=16.0) if wide else {})))
     fruit = st['fruit'](cr, sd) if 'fruit' in st else None
-    out = finish(kind, wd, cr, bark, (fx, fy + (4 if wide else 2)), sd, fruit=fruit, **(st.get('ground') or (dict(open_=.85) if wide else {})))
+    out = finish(kind, wd, cr, bark, (fx, fy + (4 if wide else 2)), sd, fruit=fruit, amp=5 if h > 150 else 4, **(st.get('ground') or (dict(open_=.85) if wide else {})))
     return out
 
 
-def finish(kind, wd, cr, bark, foot, sd, fall=None, n=14, fruit=None, **sh):
+def finish(kind, wd, cr, bark, foot, sd, fall=None, n=14, fruit=None, amp=5, power=1.5, bole=.62, **sh):
     ramp = RAMP[kind]
+    CAP.clear()                                                                    # (the winter's picture is made from the same wood and the same crown: season.py)
+    CAP.update(wd=wd.a.copy(), cr=cr, bark=bark, foot=foot, sd=sd, fruit=fruit)
     W.ring_out(wd)
+    gr = grounded(wd, foot[1] - 2, bark, sd)
     shaded(wd, cr, bark, seed=sd)
     bk = behind(cr, seed=sd)
-
-    def put(leaf, sh=None):
-        a, on = Cv(wd.w, wd.h), Cv(wd.w, wd.h)
-        a.over(bk)
-        a.over(wd)
-        a.over(outlined(leaf, ramp))
-        if fruit is not None:
-            on.a = fruit['on'].a if sh is None else carried(fruit['on'].a, sh)
-            a.over(on)
-        X4.keep_one(a)
-        return a.a
-    img = put(cr['leaf'])
-    wm = wd.m & ~cr['m']
+    a = Cv(wd.w, wd.h)
+    for q in (bk, wd, outlined(cr['leaf'], ramp)) + ((fruit['on'],) if fruit is not None else ()):
+        a.over(q)
+    X4.keep_one(a)
+    thin = wd.m & ~a.m & (np.mgrid[0:wd.h, 0:wd.w][0] > foot[1] - 16)                   # a root's thin end is no leaf in the air
+    a.a[thin] = wd.a[thin]
+    low = gr.m & ~cr['m']
+    gr.a[~low] = 0
+    a.over(gr)
+    img = a.a
+    moon = moonlit(img, cr, wd.m & ~gr.m, sd, bole=bole, grass=gr.m)
     fall = fall or AUTUMN.get(kind, ramp)
     foot = list(foot)
-    out = dict(img=img, wind=put(*swayed(cr, 1)), wind2=put(*swayed(cr, 2)), moon=moonlit(img, cr, wd.m, sd),
-               foot=foot, touch=touch(wd.m), shadow=shadow(cr['m'], wd.m, foot, SHSIZE, SHFOOT, sd, **sh), leaves=fallen(fall, SHSIZE, SHFOOT, sd, n=n), ground_foot=list(SHFOOT))
+    leaves = fallen(fall, SHSIZE, SHFOOT, sd, n=n)
     if fruit is not None:
         g = Cv(*SHSIZE)
-        g.a = out['leaves']
+        g.a = leaves
         fruit['under'](g, SHFOOT)
-    return out
+        leaves = g.a
+    out = dict(img=img, moon=moon, foot=foot, touch=touch(wd.m), **trimmed(shadow(cr['m'], wd.m, foot, SHSIZE, SHFOOT, sd, **sh), leaves, SHFOOT))
+    return blown(out, amp, sd, power)
+
+
+def blown(d, amp, sd, power=1.5, tips=0.0):
+    """a piece's two wind pictures, and the moonlight on each"""
+    xx, w = np.nonzero(d['img'][..., 3])[1], d['img'].shape[1]
+    n = int(max(0, xx.max() + amp * 1.3 + tips + 3 - w, 3 - xx.min()))
+    if n:                                                                          # room to lean
+        d['img'], d['moon'] = [np.pad(d[k], ((0, 0), (n, n), (0, 0))) for k in ('img', 'moon')]
+        d['foot'], d['touch'] = [d['foot'][0] + n, d['foot'][1]], [[a + n, b + n, y] for a, b, y in d['touch']]
+    fy = d['foot'][1]
+    for q, l in ((1, 'wind'), (2, 'wind2')):
+        d[l], d[l + '_moon'] = bent(d['img'], fy, q, amp, sd, power, tips), None
+        al, me = d['moon'][..., 3], d['img'][..., 3:]                              # the moon layer goes along with its px: bent with the picture's own outline
+        rgb, a = bent(np.dstack([d['moon'][..., :3], me]), fy, q, amp, sd, power, tips), bent(np.dstack([al, al, al, me]), fy, q, amp, sd, power, tips)
+        d[l + '_moon'] = np.dstack([rgb[..., :3], np.where(a[..., 3] > 0, a[..., 0], 0)]).astype(np.uint8)
+    return d
+
+
+def trimmed(sh, lv, foot):
+    """the ground's two layers cut down to what is on them, the foot kept inside. -> shadow, leaves, ground_foot"""
+    y, x = np.nonzero((sh[..., 3] > 0) | (lv[..., 3] > 0))
+    x0, x1, y0, y1 = max(0, min(x.min(), foot[0]) - 2), min(sh.shape[1], max(x.max(), foot[0]) + 3), max(0, min(y.min(), foot[1]) - 2), min(sh.shape[0], max(y.max(), foot[1]) + 3)
+    return dict(shadow=sh[y0:y1, x0:x1].copy(), leaves=lv[y0:y1, x0:x1].copy(), ground_foot=[int(foot[0] - x0), int(foot[1] - y0)])
 
 
 def rngless(P, sd):
@@ -723,7 +846,7 @@ LOGS = {   # the bole each kind of wood leaves: stump = (half width, roots); log
                   limbs=[[(82, 11, 3.6), (90, 20, 3.0), (93, 27, 2.6)], [(48, 14, 2.6), (45, 21, 2.0)], [(103, 6, 2.8), (116, 1.5, 2.0)]]),
     'oak': dict(bark=BARK, r=12.0, roots=[(-24, 0, 5.4), (23, 0, 5.2), (-13, 7, 4.4), (10, 8, 4.2), (31, -3, 2.8)],
                 log=[(18, 13, 12.2), (40, 12, 11.0), (64, 13.5, 10.4), (90, 11, 9.6), (112, 9, 7.4)],
-                limbs=[[(84, 18, 5.2), (94, 29, 4.4), (104, 35, 3.6)], [(56, 21, 3.6), (52, 30, 2.8)], [(104, 9, 5.0), (122, 5, 3.2)]]),
+                limbs=[[(84, 18, 5.2), (94, 29, 4.4), (104, 35, 3.6)], [(56, 21, 3.6), (52, 30, 2.8)], [(96, 14, 3.4), (104, 23, 2.4)]]),
 }
 
 
@@ -749,27 +872,74 @@ def _cap(c, cx, cy, rx, ry, bark, seed, mask=None):
         c.px(int(round(hx + np.cos(a) * rx * t * .9)), int(round(hy + np.sin(a) * ry * t * .9)), WOOD[1])
 
 
+STUMPS = {   # each wood's own: foot = which of FEET; up = how high it was cut; tip = how much higher its left side stands (the saw came in slanting); more = what else is on it
+    'maple': dict(foot=5, up=12, tip=2, more='hinge'), 'oak': dict(foot=3, up=15, tip=0, more='moss'), 'conifer': dict(foot=1, up=10, tip=0, more='sap'), 'birch': dict(foot=6, up=15, tip=-2, more='peel'),
+    'apple': dict(foot=13, up=9, tip=2, more='shoots'), 'dead': dict(foot=16, up=13, tip=-3, more='rot'), 'deadsmall': dict(foot=10, up=9, tip=1, more='rot'), 'willow': dict(foot=7, up=13, tip=0, more='shoots')}
+
+
 def stump(wood):
-    """what is left when the tree is felled: the foot of its own bole with the same roots, the sawn top pale with rings. -> dict(img, moon,
-    foot, touch, shadow, shadow_foot)"""
-    d = LOGS[wood]
+    """what is left when the tree is felled: the foot of its own bole, its roots in the grass, the sawn top pale with rings; one cut level, one
+    slanting with the splinters of its hinge, one mossy, one hollow with rot, one already shooting again. -> dict(img, moon, foot, touch, shadow, shadow_foot)"""
+    d, k = LOGS[wood], STUMPS[wood]
     r = d['r']
     slim = r < 9
-    w, h = (76, 46) if slim else (100, 58)
+    w, h = (84, 54) if slim else (112, 66)
     fx, fy = w // 2, h - (13 if slim else 17)
-    up = 12 if slim else 14
-    c = timber(w, h, [[(fx, fy - 1, r), (fx, fy - up * .5, r * .97), (fx + .5, fy - up - 8, r * .9)]] + roots(fx, fy, r, d['roots']), d['bark'], 7, sink=[0] + [1.2] * 5)
-    top = fy - up
+    up, tip, more = k['up'], k['tip'], k['more']
+    was, FOOT_NO[0] = FOOT_NO[0], k['foot']
+    rts = roots(fx, fy, r, None)
+    FOOT_NO[0] = was
+    c = timber(w, h, [[(fx, fy - 1, r), (fx, fy - up * .5, r * .97), (fx + .5, fy - up - 9, r * .9)]] + rts, d['bark'], 7 + len(wood), sink=[0] + [1.2] * 5)
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    top = fy - up + tip * (xs - fx) / r                                              # the cut's middle line, slanting
     ry = max(3.2, r * .42)
     c.a[(ys < top) & (((xs - fx) / (r * .95)) ** 2 + ((ys - top) / ry) ** 2 > 1)] = 0
     if 'marks' in d:
-        d['marks'](c, [(fx, fy, r), (fx, fy - up, r)], [], (fx, fy), 5)
-    _cap(c, fx, top, r * .96, ry, d.get('rim', d['bark']), 3)
+        d['marks'](c, [(fx, fy, r), (fx, fy - up, r)], [], (fx, fy + 6), 5)
+    if more == 'moss':
+        n = ndi.gaussian_filter(np.random.default_rng(6).normal(size=(h, w)), 2.2)
+        up_ = c.m & (n / n.std() > .1 + .10 * (fy - 4 - ys)) & (xs > fx - r * .2) & (ys > top + 3)
+        for q in range(3):
+            c.on(up_ & (np.clip((n / n.std()) * 1.2 + (ys < fy - 5) - .1 * (xs - fx), 0, 2).astype(int) == q), ('#2f3d2c', '#4a5c34', '#69793f')[q])
+    o = Cv(w, h)                                                                     # the sawn face is drawn level and then tipped, column by column
+    _cap(o, fx, fy - up, r * .96, ry, d.get('rim', d['bark']), 3)
+    if more == 'rot':
+        e = np.hypot((xs - fx - r * .12) / (r * .55), (ys - fy + up) / (ry * .58)) + .16 * np.sin(np.arctan2(ys - fy + up, xs - fx) * 5)
+        o.on(e < 1.15, WOOD[0])
+        o.on(e < .95, '#17131b')
+        o.on((e < .95) & (e > .5) & (ys < fy - up) & (xs < fx), '#2d2126')
+    for x in range(w):
+        q = int(round(tip * (x - fx) / r))
+        col = np.roll(o.a[:, x], q, 0)
+        on = col[:, 3] > 0
+        c.a[on, x] = col[on]
+    if more == 'hinge':                                                              # the wood the saw never reached: it tore, and stands up in splinters
+        for i, ln in enumerate((2, 5, 3, 7, 4, 6, 2, 3)):
+            X = int(fx - 1 + i)
+            y0 = int(round(fy - up + tip * (X - fx) / r - ry * .15))
+            for q in range(ln):
+                c.px(X, y0 - q, WOOD[1 if i % 3 == 2 else 4 if q == ln - 1 else 3 if i % 2 else 2])
+    if more == 'peel':                                                               # a curl of white bark coming away on its right
+        for q, (x0, x1) in enumerate(((0, 2), (0, 3), (1, 4), (2, 4), (2, 5), (3, 5))):
+            for x in range(x0, x1):
+                c.px(int(fx + r - 1 + x), fy - up + 4 + q, BARKW[4 if x == x0 else 3 if x < x1 - 1 else 1])
     W.ring_out(c)
+    gr = grounded(c, fy, d['bark'], 90 + len(wood) * 7 + up)
+    wd = c.m.copy()
+    if more == 'shoots':                                                             # it isn't dead: thin rods from its edge, a few leaves on them
+        lv = RAMP['willow' if wood == 'willow' else 'apple_green']
+        for (x, dx, ln) in ((-r * .8, -4, 13), (-r * .5, -1, 17), (r * .9, 3, 10)):
+            for q in range(ln):
+                X, Y_ = int(round(fx + x + dx * (q / ln) ** 1.5)), int(round(fy - up + 2 + tip * x / r - q))
+                c.px(X, Y_, '#5d4038' if q < ln * .7 else '#7a5a40')
+                if q > 4 and q % 4 == 1:
+                    s = 1 if q % 8 == 1 else -1
+                    for (i, j, t) in ((1, 0, 3), (2, -1, 5), (2, 0, 3), (3, -1, 4)):
+                        c.px(X + s * i, Y_ + j, lv[t])
+    c.over(gr)
     fy += 2 if slim else 4
-    sh, sf = under_wood(c.m, (fx, fy))
-    return dict(img=c.a, moon=moonlit(c.a, None, c.m), foot=[fx, fy], touch=touch(c.m), shadow=sh, shadow_foot=sf)
+    sh, sf = under_wood(wd, (fx, fy))
+    return dict(img=c.a, moon=moonlit(c.a, None, c.m & ~gr.m, grass=gr.m), foot=[fx, fy], touch=touch(wd), shadow=sh, shadow_foot=sf)
 
 
 def felled(wood):
@@ -815,8 +985,11 @@ def felled(wood):
         c.a[lab != 1 + int(np.argmax(ndi.sum(c.m, lab, range(1, n + 1))))] = 0
     W.ring_out(c)
     foot = (w // 2, gy)
-    sh, sf = under_wood(c.m, foot, lying=True)
-    return dict(img=c.a, moon=moonlit(c.a, None, c.m), foot=list(foot), touch=touch(c.m), shadow=sh, shadow_foot=sf)
+    gr = grounded(c, gy + 2, d['bark'], 31 + len(wood) * 5, deep=.10)
+    wd = c.m.copy()
+    c.over(gr)
+    sh, sf = under_wood(wd, foot, lying=True)
+    return dict(img=c.a, moon=moonlit(c.a, None, c.m & ~gr.m, grass=gr.m), foot=list(foot), touch=touch(wd), shadow=sh, shadow_foot=sf)
 
 
 def under_wood(m, foot, lying=False):
@@ -893,6 +1066,7 @@ def spruce(kind, seed):
     fx, fy = w // 2, h - 12
     sd = 40 + seed * 7
     rng = np.random.default_rng(sd)
+    footing(kind + '_' + 'abc'[seed - 1])
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
     tall = d['whorls'][0][0] + 9
     ax = lambda up: fx + d['bend'] * (np.clip(up / tall, 0, 1) ** 5) + 1.2 * np.sin(up * .03 + seed)
@@ -924,9 +1098,10 @@ def spruce(kind, seed):
         for s, r, o in ((1, R * rng.uniform(.42, .66), off[2]), (-1, L * rng.uniform(.46, .70), off[3])):
             lay(bough(ys, xs, x0 + s * 1.5, y0 + 1.5 + o, s * r, r * rng.uniform(.5, .8) + 2, w0 * .95, rng),
                 lambda t, v: .56 - 1.0 * v - .34 * (1 - t) ** 2 - s * .28 + g, s, .9, (x0 + s * r * .6, y0 + r * .4))
-        if L > 9:
-            lay(bough(ys, xs, x0 + rng.uniform(-.16, .12) * (L + R), y0 + 1 + off[4], (L + R) * rng.uniform(.11, .19) + 2, (L + R) * rng.uniform(.13, .20) + 2, w0 * .8, rng, True),
-                lambda t, v: .52 - .95 * v - .15 * t + g, 0, 1.0, (x0, y0 + 4))
+        k = len(P) // 7                                                              # what comes toward us: here one broad fan, there two small ones apart, on some tiers none
+        for (mx, br, dp) in (((-.20, .15, .22), (.17, .10, .12)), ((.10, .19, .15),), (), ((-.08, .11, .24),), ((.22, .13, .18), (-.13, .08, .10)), ((-.24, .17, .14),))[(k * 5 + seed) % 6] if L > 9 else ():
+            lay(bough(ys, xs, x0 + mx * (L + R), y0 + 1 + rng.uniform(-1, 1) * sway, (L + R) * br * rng.uniform(.8, 1.2) + 2, (L + R) * dp * rng.uniform(.8, 1.2) + 2, w0 * rng.uniform(.6, .95), rng, True),
+                lambda t, v: .52 - .95 * v - .15 * t - mx * .5 + g, mx * 2, 1.0, (x0 + mx * (L + R), y0 + 4))
     lead = (np.abs(xs - ax(tall)) < 1.2 + .8 * np.sin(ys * 1.3) ** 2) & (ys >= fy - tall - 2) & (ys < fy - tall + 14)
     lay((lead, np.zeros((h, w)), np.zeros((h, w))), lambda t, v: np.full((h, w), .25), 0, -1, (ax(tall), fy - tall))
     m = own >= 0
@@ -934,7 +1109,7 @@ def spruce(kind, seed):
     cr = leafing(w, h, m, own, l, U * np.sign(xs - fx), V, np.array(P), RAMP[kind], rng, gain=3.0, mid=2.95, step=3.1, near=1.1, inner=.02,
                  size=('dash', 'mid'), tip=(-.8, .8), droop=.3, way=(wx, wy), least=12)
     cr['lb'] = np.where(m, .3, 0)
-    return finish(kind, wd, cr, BARKS, (fx, fy + 2), sd, fall=NEEDLES, n=11, flat=.19, over=(12, 3), open_=.75)
+    return finish(kind, wd, cr, BARKS, (fx, fy + 2), sd, fall=NEEDLES, n=11, flat=.19, over=(12, 3), open_=.75, amp=5 if seed < 3 else 4, power=1.9)
 
 
 KINDS['spruce'] = spruce
@@ -966,6 +1141,7 @@ def pine(kind, seed):
     fx, fy = w // 2, h - 12
     sd = 170 + seed * 11
     rng = np.random.default_rng(sd)
+    footing(kind + '_' + 'abc'[seed - 1])
     cx, cy = fx + d['c'][0], fy - d['c'][1]
     bl = [(fx + x, fy - max(up, 5), r) for (x, up, r) in d['bole']]
     limbs = [limb_from(bl, fy, up, (cx + x, cy + y), r, bow) for (up, x, y, r, bow) in d['limbs']]
@@ -983,7 +1159,7 @@ def pine(kind, seed):
     cr = crown(w, h, [(cx + x, cy + y, rx, ry) for (x, y, rx, ry) in d['mass']], RAMP[kind], rng, rad=(8.5, 5.6), gap=8.5, mix=(.55, .60), seed=sd, under=6.0, wob=.16, gain=3.0,
                mid=2.7, step=3.1, near=1.2, size=('dash', 'mid'), tip=(-.6, 1.6), one=False, fill=False, droop=-.45, sag=.55)
     shaded(wd, cr, BARKR, reach=9, seed=sd + 1)
-    return finish(kind, wd, cr, BARK, (fx, fy + 2), sd, fall=NEEDLES, n=12, flat=.26, over=(16, 4), open_=.45)
+    return finish(kind, wd, cr, BARK, (fx, fy + 2), sd, fall=NEEDLES, n=12, flat=.26, over=(16, 4), open_=.6, power=1.7, bole=.85)
 
 
 KINDS['pine'] = pine
@@ -1020,6 +1196,19 @@ def birch_marks(wd, bole, limbs, foot, sd):
                         wd.px(a + q, yy + 1, soft)
             side = -side
         y -= rng.uniform(3.2, 8.5)
+    for l in limbs:                                                                # a second stem is as white as the first and marked like it
+        q = curve(l)
+        if l[1][2] > 3:
+            y = l[1][1] - 6.0
+            while y > q[:, 1].min() + 4:
+                i = int(np.argmin(np.abs(q[:, 1] - y)))
+                x, r = q[i, 0], q[i, 2]
+                ln = max(2, int(r * rng.uniform(.6, 1.4)))
+                a = int(round(x + rng.uniform(-r, r - ln * .6)))
+                for t in range(ln):
+                    if m0[int(y), min(w - 1, a + t)]:
+                        wd.px(a + t, int(y), ink)
+                y -= rng.uniform(4, 9)
     for l in limbs:                                                                # the chevron where a limb leaves
         x, yy, r = l[1]
         for q in range(-3, 4):
@@ -1039,7 +1228,7 @@ def birch_marks(wd, bole, limbs, foot, sd):
 
 
 STYLE['birch_gold'] = STYLE['birch_green'] = dict(
-    bark=BARKW, cleft=0.0, twig=1.2, marks=birch_marks, ground=dict(flat=.24, open_=.22, n=18),
+    bark=BARKW, cleft=0.0, twig=1.2, marks=birch_marks, ground=dict(flat=.24, open_=.5, n=16),
     crown=dict(rad=(8.0, 7.2), gap=9.5, mix=(.60, .55), under=9.0, wob=.16, step=3.1, near=1.2, size=('dash', 'mid'), tip=(-.8, 1.8), droop=.65, one=False, fill=False, sag=.30, mid=3.0))
 _BI = {   # its masses hang: narrow and longer than wide, sky between them
     'a': dict(size=(136, 220), c=(1, 134), bole=[(0, 0, 5.0), (1, 24, 4.4), (-2, 60, 4.0), (1, 96, 3.3), (3, 132, 2.4), (-1, 184, 1.0)],
@@ -1049,7 +1238,7 @@ _BI = {   # its masses hang: narrow and longer than wide, sky between them
     'b': dict(size=(150, 206), c=(4, 122), bole=[(0, 0, 5.4), (-2, 18, 4.4), (-8, 48, 3.8), (-12, 86, 3.0), (-9, 122, 2.0), (-14, 160, 1.0)],
               mass=[(-19, -34, 14, 13), (-32, -16, 14, 15), (-8, -16, 14, 14), (-40, 6, 13, 15), (-18, 6, 14, 13), (20, -40, 13, 14), (32, -22, 15, 15), (12, -20, 12, 13), (42, 2, 13, 16), (18, 2, 14, 14), (46, 24, 9, 12), (28, 24, 12, 11), (-36, 28, 9, 11), (2, 22, 11, 9)],
               limbs=[(14, 24, -34, 4.0, .85), (74, -36, 6, 2.0, .7), (92, -4, -10, 1.8, .7), (104, -28, -14, 1.6, .7)], twigs=[(0, .70, 14, -10), (1, .6, -6, 6)],
-              roots=[(-14, 1, 2.8), (14, 0, 3.0), (3, 6, 2.6), (-5, 5, 2.2)], gaps=[(4, -6, 9, 4.4, 84), (-26, 14, 5, 3.0, -55)]),
+              roots=[(-14, 1, 2.8), (14, 0, 3.0), (3, 6, 2.6), (-5, 5, 2.2)], gaps=[(-26, 14, 5, 3.0, -55)]),
     'c': dict(size=(124, 186), c=(5, 112), bole=[(0, 0, 4.4), (2, 20, 3.8), (7, 50, 3.4), (8, 84, 2.8), (3, 116, 1.8), (6, 152, 1.0)],
               mass=[(3, -38, 12, 13), (-9, -24, 14, 13), (14, -20, 13, 14), (-22, -4, 14, 14), (2, -4, 14, 13), (25, 0, 13, 15), (-28, 16, 10, 13), (-8, 16, 13, 12), (14, 20, 13, 13), (31, 24, 9, 12), (-18, 32, 9, 9), (-17, 24, 11, 10)],
               limbs=[(70, -24, 8, 2.0, .75), (78, 26, 10, 2.0, .75), (92, -16, -12, 1.6, .75), (98, 16, -12, 1.6, .75)], twigs=[(0, .6, -7, 5), (1, .62, 7, 5)],
@@ -1130,15 +1319,15 @@ _AP = {   # low, wide and crooked, pruned open once and let go since
     'a': dict(size=(152, 140), c=(-2, 78), bole=[(0, 0, 6.8), (2, 12, 5.8), (-2, 26, 5.6), (-10, 40, 4.0), (-18, 58, 2.6), (-20, 80, 1.4)],
               mass=[(-4, -28, 24, 16), (-28, -14, 20, 17), (22, -18, 21, 17), (-40, 6, 17, 14), (2, -2, 26, 18), (38, 2, 18, 16), (-22, 18, 19, 11), (22, 18, 20, 11), (48, 16, 10, 8)],
               limbs=[(26, 30, 0, 4.0, .4), (34, -38, 6, 2.6, .35), (42, 6, -20, 2.4, .7), (24, 24, 20, 2.2, .15)], twigs=[(0, .55, 2, -12), (0, .75, 9, -3), (1, .6, -4, -9)],
-              roots=[(-16, 0, 3.4), (14, 1, 3.4), (-4, 6, 2.8), (7, 5, 2.6)], gaps=[(15, 11, 10, 4.6, -28), (-26, -6, 4.0, 3.2, 40)]),
+              roots=[(-16, 0, 3.4), (14, 1, 3.4), (-4, 6, 2.8), (7, 5, 2.6)], gaps=[(-26, -6, 4.0, 3.2, 40)]),
     'b': dict(size=(160, 132), c=(8, 72), bole=[(0, 0, 7.2), (-4, 10, 6.4), (-3, 22, 5.8), (6, 36, 4.4), (16, 52, 3.0), (20, 72, 1.4)],
               mass=[(8, -26, 22, 15), (30, -14, 20, 16), (-16, -16, 22, 16), (-38, -4, 18, 14), (44, 4, 16, 14), (6, 0, 24, 16), (-28, 14, 18, 10), (30, 16, 18, 11), (-52, 10, 11, 9)],
               limbs=[(20, -42, 2, 4.4, .3), (34, 38, 6, 2.8, .4), (30, -12, -14, 3.0, .7), (40, 10, -22, 2.0, .6)], twigs=[(0, .5, -2, -12), (0, .7, -9, -5), (1, .6, 5, -9)],
-              roots=[(-17, 1, 3.6), (16, 0, 3.4), (3, 6, 3.0), (-7, 5, 2.6)], gaps=[(-24, 4, 11, 4.8, 22), (17, -21, 4.2, 2.8, 50)]),
+              roots=[(-17, 1, 3.6), (16, 0, 3.4), (3, 6, 3.0), (-7, 5, 2.6)], gaps=[(17, -21, 4.2, 2.8, 50)]),
     'c': dict(size=(136, 158), c=(0, 88), bole=[(0, 0, 6.0), (1, 14, 5.2), (5, 30, 4.8), (2, 48, 3.8), (-4, 68, 2.6), (0, 98, 1.2)],
               mass=[(0, -32, 19, 15), (-18, -18, 20, 16), (19, -14, 19, 17), (-28, 4, 18, 15), (4, 2, 22, 17), (31, 6, 16, 15), (-14, 20, 18, 11), (18, 20, 18, 11), (-36, 18, 10, 8)],
               limbs=[(34, -26, 4, 3.0, .5), (38, 28, 4, 3.2, .5), (54, 14, -18, 2.0, .6), (30, -14, 20, 2.0, .3)], twigs=[(0, .55, 3, -11), (1, .55, -3, -12)],
-              roots=[(-13, 0, 3.0), (15, 1, 3.2), (2, 5, 2.6)], gaps=[(-14, 12, 9, 4.4, 48), (12, -10, 5, 3.6, -60), (24, 14, 3.6, 2.8, -20)]),
+              roots=[(-13, 0, 3.0), (15, 1, 3.2), (2, 5, 2.6)], gaps=[(12, -10, 5, 3.6, -60)]),
 }
 for _v in 'abc':
     TREES['apple_green_' + _v] = _AP[_v]
@@ -1183,7 +1372,7 @@ DEADS.update({   # small ones, dead before they were grown: thin, crooked, one l
 })
 
 
-def _twigs(c, line, rng, ln, depth, out):
+def _twigs(c, line, rng, ln, depth, out, taken=None):
     """bare twigs off a limb's outer half, turn about, each forking once or twice, crooked, all of them reaching up and out"""
     q = curve(line)
     n = len(q)
@@ -1193,11 +1382,30 @@ def _twigs(c, line, rng, ln, depth, out):
         x, y, r = q[i]
         a = np.arctan2(-(q[i + 1, 1] - y), q[i + 1, 0] - x) + side * rng.uniform(.5, .95)
         side = -side
-        out.append(_twig(x, y, a, ln * rng.uniform(.6, 1.1) * (1.15 - .4 * t), rng, depth, out))
+        _grow(x, y, a, ln * rng.uniform(.6, 1.1) * (1.15 - .4 * t), rng, depth, out, taken)
     x, y, _ = q[-1]
     a = np.arctan2(-(q[-1, 1] - q[-4, 1]), q[-1, 0] - q[-4, 0])
     for da in (-.4, .3):
-        out.append(_twig(x, y, a + da, ln * .7, rng, depth, out))
+        _grow(x, y, a + da, ln * .7, rng, depth, out, taken)
+
+
+def _grow(x, y, a, ln, rng, depth, out, taken):
+    """a twig with its forks, tried until none of them runs into another one: no loops, no knots"""
+    for _ in range(14):
+        new = []
+        new.append(_twig(x, y, a + rng.uniform(-.3, .3), ln, rng, depth, new))
+        px = set()
+        for q, p in enumerate(new):
+            for i, (e, f) in enumerate(zip(p, p[1:])):
+                for t in np.linspace(0, 1, 6):
+                    X, Y_ = e[0] + (f[0] - e[0]) * t, e[1] + (f[1] - e[1]) * t
+                    if np.hypot(X - x, Y_ - y) > 4 and not (i == 0 and t < .6):
+                        px.add((int(X) // 2, int(Y_) // 2))
+        near = sum((X + i, Y_ + j) in taken for X, Y_ in px for i in (-1, 0, 1) for j in (-1, 0, 1))
+        if near <= 1:
+            out += new
+            taken |= px
+            return
 
 
 def _twig(x, y, a, ln, rng, depth, out):
@@ -1217,10 +1425,11 @@ def deadoak(kind, seed):
     twigs, some snapped with the pale wood showing; a hollow with a worn lip, and the scar the lightning left running down to the root. ->
     dict of its layers"""
     small = kind in ('deadtree', 'snag')
-    d = DEADS[{'deadtree': 'small_', 'snag': 'snag_'}.get(kind, '') + 'abc'[seed - 1]]
+    d = DEADS[{'deadtree': 'small_', 'snag': 'snag_', 'hollowtree': 'hollow_'}.get(kind, '') + 'abc'[seed - 1]]
     w, h = d['size']
     fx, fy = w // 2, h - (12 if small else 16)
     sd = 300 + seed * 17 + 100 * small
+    footing(kind + '_' + 'abc'[seed - 1])
     rng = np.random.default_rng(sd)
     T = lambda L: [(fx + x, fy - up, r) for (x, up, r) in L]
     bl, limbs = T(d['bole']), [T(q) for q in d['limbs']]
@@ -1266,20 +1475,15 @@ def deadoak(kind, seed):
     wd.on((g < 1.42) & (g >= 1) & wd.m & ((xs - hx) / hw + (ys - hy) / hh * .9 > .5), DEAD[4])
     wd.on((g < 1) & wd.m, '#17131b')
     wd.on((g < 1) & (g > .6) & wd.m & (ys < hy) & (xs < hx), '#231d28')
-    sx, s1, s0 = d['scar']                                                          # the scar: bare wood in one thin crooked run, its edges dark
-    k = np.clip((s1 - (fy - ys)) / (s1 - s0), 0, 1)
-    c = curve(bl)
-    mid = np.interp(fy - ys, (fy - c[:, 1]), c[:, 0])
-    sc = np.abs(xs - (mid + sx * (.5 + .5 * k)) - 1.6 * np.sin(ys * .21) - .8 * np.sin(ys * .7))
-    on = wd.m & (fy - ys < s1) & (fy - ys > s0) & (g > 1.5)
-    wd.on(on & (sc < 2.2), DEAD[1])
-    wd.on(on & (sc < 1.3), WOOD[2])
-    wd.on(on & (sc < 1.3) & (np.sin(ys * .9) > .55), WOOD[3])
+    peel(wd, bl, fy, d['scar'], g > 1.5, sd)
+    if 'more' in d:
+        for q in d['more']:
+            SNAGMORE[q[0]](wd, fx, fy, *q[1:])
     _keep(wd)
-    out = []
+    out, taken = [], set()
     for q, l in enumerate(limbs + ([] if d.get('top') else [bl])):
         if q not in d['snap']:
-            _twigs(wd, l, rng, *d.get('twig', (25, 2)), out)
+            _twigs(wd, l, rng, *d.get('twig', (25, 2)), out, taken)
     fine = Cv(w, h)
     for p in out:
         for i, (a, b) in enumerate(zip(p, p[1:])):
@@ -1290,31 +1494,54 @@ def deadoak(kind, seed):
                     fine.px(X, Y_, DEAD[0] if i or t > .5 else DEAD[1])
                     if i == 0:
                         fine.px(X + 1, Y_, DEAD[0])
-    solid = wd.m.copy()
+    for (X, Y_) in zip(*np.nonzero(wd.m)[::-1]):
+        fine.a[Y_, X] = 0
     W.ring_out(wd)
-
-    def put(dx):
-        """the wind takes only the twigs: those on the windward side first"""
-        a = Cv(w, h)
-        f = fine.a.copy()
-        if dx:
-            side = xs < fx if dx == 1 else xs >= fx
-            f = np.where((side & ~solid)[..., None], np.roll(fine.a, 1, 1), fine.a)
-        t = Cv(w, h)
-        t.a = f
-        a.over(t)
-        a.over(wd)
-        return a.a
-    img = put(0)
-    lab, n = ndi.label(img[..., 3] > 0, np.ones((3, 3)))
+    a = Cv(w, h)
+    a.over(fine)
+    a.over(wd)
+    lab, n = ndi.label(a.m, np.ones((3, 3)))
     if n > 1:
-        big = lab == 1 + int(np.argmax(ndi.sum(lab > 0, lab, range(1, n + 1))))
-        fine.a[~big] = 0
-        img = put(0)
+        a.a[lab != 1 + int(np.argmax(ndi.sum(lab > 0, lab, range(1, n + 1))))] = 0
+    wd.a[~a.m] = 0
+    gr = grounded(wd, fy, DEAD, sd)
+    a.a[max(0, fy - 9):] = np.where(wd.m[max(0, fy - 9):, :, None], wd.a[max(0, fy - 9):], 0)
+    a.over(gr)
+    img = a.a
     foot = (fx, fy + (2 if small else 4))
     sh = bare_shadow(img[..., 3] > 0, wd.m, foot)
-    return dict(img=img, wind=put(1), wind2=put(2), moon=moonlit(img, None, img[..., 3] > 0), foot=list(foot), touch=touch(wd.m), shadow=sh,
-                leaves=fallen(RAMP[kind], SHSIZE, SHFOOT, sd, n=8), ground_foot=list(SHFOOT))
+    dm = moonlit(img, None, (img[..., 3] > 0) & ~gr.m, bare=True, grass=gr.m)
+    out = dict(img=img, moon=dm, foot=list(foot), touch=touch(wd.m), **trimmed(sh, fallen(RAMP[kind], SHSIZE, SHFOOT, sd, n=8), SHFOOT))
+    return blown(out, 3 if small else 4, sd, 2.4, tips=1.0)
+
+
+def peel(c, bole, fy, scar, ok, sd):
+    """where the bark has come away: a torn patch, wide here, a thread there, broken off and going on a little to the side; the wood under it pale and
+    dry, its left lip light, its right one dark, a crack or two down it"""
+    sx, s1, s0 = scar
+    h, w = c.m.shape
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    up = fy - ys
+    q = curve(bole)
+    mid = np.interp(up[:, 0], fy - q[:, 1], q[:, 0])[:, None]
+    rad = np.interp(up[:, 0], fy - q[:, 1], q[:, 2])[:, None]
+    rng = np.random.default_rng(sd + 77)
+    n1, n2, n3 = [ndi.gaussian_filter1d(rng.normal(size=h), s)[:, None] * s ** .5 * 1.9 for s in (7, 3, 1.2)]
+    k = np.clip((s1 - up) / max(1, s1 - s0), 0, 1)
+    at = mid + np.clip(sx / 6., -1, 1) * rad * .35 + n1 * 2.4
+    wide = rad * .30 * (.7 + n2 * .9) * np.sin(np.pi * np.clip(k * .92 + .06, 0, 1)) ** .5 + n3 * .5
+    d = xs - at
+    on = c.m & ok & (up < s1) & (up > s0) & (np.abs(d) < wide) & (wide > .7)
+    lip = c.m & ok & ~on & (np.roll(on, 1, 1))
+    pale = [M(WOOD[1], DEAD[2], .55), M(WOOD[2], DEAD[3], .55), M(WOOD[3], DEAD[4], .60)]
+    c.on(on, pale[1])
+    c.on(on & (d < -wide * .3), pale[2])
+    c.on(on & (d > wide * .45), pale[0])
+    c.on(on & (np.abs(d - n2 * 1.4) < .5) & (n1 > -.4) & (np.sin(up * .37 + sd) > -.3), DEAD[1])
+    c.on(lip, DEAD[0])
+
+
+SNAGMORE = {}
 
 
 def own_of(wd, limbs):
@@ -1353,6 +1580,55 @@ def bare_shadow(m, wood, foot, flat=.24, lean=.34):
     return s
 
 
+def _shelf(c, fx, fy, x, up, side, size):
+    """a bracket of fungus out of the bark, seen from the side: its back sloping out and down, banded, its pale rim along the lower edge, its shade under it"""
+    X, Y_ = fx + x, fy - up
+    for j, b in enumerate((size * .30, size * .55, size * .78, size * .94, size, size * .80)):
+        b = int(round(b))
+        for q in range(-1, b):
+            c.px(X + side * q, Y_ + j, '#d9c8a8' if j == 4 else '#7a5f50' if j == 5 else '#b58a60' if q >= b - 1 else ('#6f4a3a', '#8a5f44', '#6f4a3a', '#9a6b4a')[j])
+    for q in range(size - 2):
+        for j in (6, 7):
+            if c.m[Y_ + j, X + side * q - side * 4]:
+                c.px(X + side * q - side * 4, Y_ + j, DEAD[0])
+
+
+def _pecked(c, fx, fy, x, up, r):
+    """a woodpecker's hole: longer than wide, its lower lip light"""
+    for j in range(-r - 1, r + 2):
+        b = int(round((r * .62) * np.sqrt(max(0, 1 - (j / (r + 1.)) ** 2)) + .3))
+        for q in range(-b, b + 1):
+            c.px(fx + x + q, fy - up + j, '#17131b' if not (q == -b and j < 0) else '#2d2126')
+        if j > 0:
+            c.px(fx + x + b + 1, fy - up + j, DEAD[4])
+    for q in range(-1, 2):
+        c.px(fx + x + q, fy - up + r + 2, DEAD[4] if q < 1 else DEAD[3])
+
+
+def _plate(c, fx, fy, rows, x, up):
+    """a plate of the old dark bark still hanging on: rows of (left, right) from its top down"""
+    for j, (a, b) in enumerate(rows):
+        for q in range(a, b + 1):
+            if c.m[fy - up + j, fx + x + q]:
+                c.px(fx + x + q, fy - up + j, '#6b5a50' if q == a or j == 0 else '#3a2f30' if q >= b - 1 or j == len(rows) - 1 else '#4f423f' if (q * 2 + j) % 7 else '#3a2f30')
+
+
+def _burnt(c, fx, fy, x, up, ln, wd):
+    """down the inside of the split: charred black, a wedge that narrows to a crack and wanders off; its lips scorched brown, one pale splinter left in it"""
+    off = 0.0
+    for j in range(ln):
+        f = j / ln
+        off += (.0, .3, .0, -.2, .5, .0, -.4, .0, .3, -.3)[(j // 2) % 10] * .7
+        b0, b1 = -wd * (1 - f) ** 1.6 + off, wd * .8 * (1 - f) ** 1.3 + off + .4
+        for q in range(int(round(b0)) - 1, int(round(b1)) + 2):
+            if c.m[fy - up + j, fx + x + q]:
+                lip = q < b0 or q > b1
+                c.px(fx + x + q, fy - up + j, ('#4a3430' if q < b0 else DEAD[3]) if lip else '#17131b')
+        if .15 < f < .5 and b1 - b0 > 3:
+            c.px(fx + x + int(round(off + 1)), fy - up + j, '#8a6f5c' if f < .4 else '#5d4038')
+
+
+SNAGMORE.update(shelf=_shelf, hole=_pecked, plate=_plate, burnt=_burnt)
 KINDS['deadoak'] = KINDS['deadtree'] = deadoak
 
 
@@ -1363,12 +1639,15 @@ for _v, _f, _s, _y in (('a', 'maple_red_b', 41, .94), ('b', 'maple_gold_a', 42, 
     TREES['maple_orange_' + _v] = turned_over(TREES[_f], _s, sy=_y)
 for _v, _f, _s, _y in (('a', 'oak_green_b', 51, 1.05), ('b', 'oak_green_c', 52, 1.10), ('c', 'oak_green_a', 53, .95)):
     TREES['oak_russet_' + _v] = turned_over(TREES[_f], _s, sy=_y)
+TREES['maple_orange_b']['limbs'] = TREES['maple_orange_b']['limbs'] + [(38, -44, 24, 2.8, .45)]
+_o = TREES['oak_russet_b']                                                        # three great limbs, not a hand of five
+_o['limbs'], _o['gaps'] = [(a, b, e, r + .8, q) for (a, b, e, r, q) in _o['limbs'] if abs(r - 3.4) > .1 and abs(r - 4.2) > .1], _o['gaps'][2:]
 KINDS['maple_orange'] = KINDS['oak_russet'] = broadleaf
 
 LOGS['conifer'] = dict(bark=BARKS, r=5.8, roots=[(-14, 0, 3.2), (13, 0, 3.2), (4, 6, 2.8), (-7, 5, 2.4)],
                        log=[(12, 8, 6.6), (36, 7, 6.0), (62, 7.5, 5.4), (90, 6, 4.6), (118, 5, 3.6)],
                        limbs=[[(56, 11, 1.8), (62, 19, 1.4)], [(74, 11, 1.6), (72, 18, 1.2)], [(96, 8, 1.6), (104, 15, 1.2)]])
-LOGS['birch'] = dict(bark=BARKW, rim=['#2f2a33', '#5b535c', '#8b8892', '#bcb8b8', '#dad5cc'], r=5.2, roots=[(-11, 0, 2.6), (11, 1, 2.8), (2, 5, 2.2)], marks=birch_marks,
+LOGS['birch'] = dict(bark=BARKW, rim=['#2f2a33', '#5b535c', '#8b8892', '#bcb8b8', '#dad5cc'], r=5.2, roots=[(-11, 0, 2.6)], marks=birch_marks,
                      log=[(12, 7.5, 6.0), (38, 6.5, 5.4), (64, 7.5, 5.0), (92, 6, 4.2), (116, 6.5, 3.2)],
                      limbs=[[(80, 9, 2.4), (90, 17, 2.0), (92, 23, 1.6)], [(50, 11, 1.8), (46, 17, 1.4)]])
 LOGS['apple'] = dict(bark=STYLE['apple_green']['bark'], r=6.6, roots=[(-16, 0, 3.4), (14, 1, 3.4), (-4, 6, 2.8), (7, 5, 2.6)],
@@ -1393,20 +1672,20 @@ RAMP.update({
 })
 AUTUMN['bush_green'] = RAMP['bush_gold']
 AUTUMN['elder'] = RAMP['bush_gold']
-BSIZE, BFOOT = (124, 44), (48, 18)                                                 # a bush's ground canvas: shadow, fallen leaves
+BSIZE, BFOOT = (190, 60), (80, 24)                                                 # a bush's ground canvas: shadow, fallen leaves
 BERRY = {'elder': ['#17131f', '#2b2238', '#4b3f5e'], 'holly': ['#5c1b26', '#a82c2f', '#e8806a']}
 
 # size; mass = (x, y over the ground, rx, ry); stem = the tips the stems run to (x, up, half width); gaps; turn
 BUSHES = {
     'bush_green_a': dict(size=(76, 60), mass=[(-13, 17, 15, 13), (6, 25, 17, 15), (19, 13, 12, 10), (-2, 11, 16, 9)], stem=[(-10, 18, 1.5), (3, 24, 1.8), (13, 15, 1.4)], gaps=[(9, 8, 4, 2.4, -20)], turn=[(20, 16, 9)]),
     'bush_green_b': dict(size=(90, 50), mass=[(-19, 12, 13, 11), (-3, 18, 15, 13), (16, 15, 15, 12), (28, 8, 8, 7)], stem=[(-15, 12, 1.4), (-2, 17, 1.7), (12, 16, 1.6), (22, 9, 1.2)], gaps=[(-9, 7, 3.4, 2.2, 15)], turn=[(-19, 15, 8)]),
-    'bush_green_c': dict(size=(64, 68), mass=[(-7, 17, 13, 14), (5, 33, 13, 14), (11, 15, 11, 12), (-7, 28, 9, 9)], stem=[(-6, 18, 1.5), (3, 32, 1.8), (9, 14, 1.4)], gaps=[(2, 9, 3, 3.4, 10), (-9, 23, 2.8, 2, -30)], turn=[(5, 40, 8)]),
+    'bush_green_c': dict(size=(64, 68), mass=[(-7, 17, 13, 14), (5, 33, 13, 14), (11, 15, 11, 12), (-7, 28, 9, 9)], stem=[(-6, 18, 1.5), (3, 32, 1.8), (9, 14, 1.4)], gaps=[], turn=[(5, 40, 8)]),
     'bush_gold_a': dict(size=(80, 56), mass=[(-17, 16, 14, 13), (1, 14, 15, 10), (15, 23, 15, 14), (24, 11, 9, 8)], stem=[(-13, 16, 1.5), (0, 14, 1.4), (11, 22, 1.8), (19, 11, 1.2)], gaps=[(-3, 7, 4, 2.2, 10)]),
-    'bush_gold_b': dict(size=(66, 64), mass=[(-9, 24, 13, 13), (7, 33, 11, 11), (9, 17, 14, 13), (-13, 11, 9, 8)], stem=[(-7, 23, 1.7), (5, 32, 1.6), (9, 15, 1.4)], gaps=[(-2, 11, 3.4, 3, -25), (0, 28, 2.6, 2, 20)]),
+    'bush_gold_b': dict(size=(66, 64), mass=[(-9, 24, 13, 13), (7, 33, 11, 11), (9, 17, 14, 13), (-13, 11, 9, 8)], stem=[(-7, 23, 1.7), (5, 32, 1.6), (9, 15, 1.4)], gaps=[]),
     'bush_gold_c': dict(size=(88, 46), mass=[(-25, 9, 10, 8), (-10, 16, 14, 12), (9, 14, 14, 10), (25, 12, 12, 10)], stem=[(-19, 9, 1.2), (-8, 15, 1.7), (8, 13, 1.5), (20, 11, 1.4)], gaps=[(17, 6, 3.4, 2, -10)]),
     'bush_red_a': dict(size=(72, 62), mass=[(-10, 26, 14, 13), (9, 19, 15, 13), (-14, 13, 12, 10), (19, 10, 8, 8)], stem=[(-8, 25, 1.7), (7, 18, 1.6), (-12, 12, 1.3), (15, 9, 1.1)], gaps=[(-1, 9, 3.4, 2.6, 20)]),
     'bush_red_b': dict(size=(84, 52), mass=[(-22, 13, 12, 11), (-4, 14, 12, 9), (12, 21, 15, 13), (27, 9, 8, 7)], stem=[(-16, 13, 1.5), (-3, 13, 1.3), (9, 20, 1.8), (21, 9, 1.1)], gaps=[(4, 7, 3.8, 2.2, -15)]),
-    'bush_red_c': dict(size=(66, 70), mass=[(3, 36, 12, 13), (-8, 21, 12, 13), (10, 19, 12, 13), (0, 11, 14, 8)], stem=[(2, 35, 1.7), (-6, 20, 1.5), (9, 18, 1.5)], gaps=[(1, 21, 2.6, 3.2, 25)]),
+    'bush_red_c': dict(size=(66, 70), mass=[(3, 36, 12, 13), (-8, 21, 12, 13), (10, 19, 12, 13), (0, 11, 14, 8)], stem=[(2, 35, 1.7), (-6, 20, 1.5), (9, 18, 1.5)], gaps=[]),
     'elder_a': dict(size=(88, 74), mass=[(-22, 28, 13, 9), (-5, 40, 14, 10), (14, 34, 14, 10), (28, 21, 10, 8), (-12, 17, 10, 7), (9, 18, 10, 7)], stem=[(-21, 29, 2.0), (-4, 40, 2.3), (13, 34, 2.1), (27, 21, 1.6)], gaps=[], turn=[(28, 22, 8)]),
     'elder_b': dict(size=(94, 64), mass=[(-29, 18, 11, 8), (-15, 32, 14, 10), (5, 34, 13, 9), (22, 25, 13, 9), (33, 13, 8, 6), (-3, 17, 11, 7)], stem=[(-28, 18, 1.6), (-14, 32, 2.2), (5, 34, 2.1), (22, 25, 1.9)], gaps=[], turn=[(-28, 20, 8)]),
     'elder_c': dict(size=(76, 80), mass=[(-16, 31, 12, 9), (2, 48, 13, 10), (17, 38, 12, 9), (20, 21, 9, 7), (-6, 18, 11, 7)], stem=[(-15, 31, 1.9), (1, 48, 2.4), (16, 38, 2.0), (19, 21, 1.5)], gaps=[], turn=[(2, 54, 8)]),
@@ -1415,17 +1694,17 @@ BUSHES = {
     'sumac_c': dict(size=(74, 88), mass=[(-16, 46, 13, 6.5), (9, 60, 14, 7), (20, 38, 11, 5.5), (-7, 28, 10, 5)], stem=[(-15, 45, 1.8), (8, 59, 2.1), (19, 37, 1.5), (-7, 28, 1.2)], gaps=[]),
     'holly_a': dict(size=(62, 80), mass=[(0, 50, 9, 13), (-6, 34, 13, 12), (8, 31, 13, 12), (-9, 17, 14, 11), (9, 15, 14, 11)], stem=[(0, 40, 2.4), (-7, 18, 1.4), (8, 18, 1.4)], gaps=[(1, 10, 3, 2.4, 0)]),
     'holly_b': dict(size=(74, 62), mass=[(-12, 27, 13, 13), (7, 32, 12, 12), (17, 17, 12, 11), (-16, 13, 13, 9), (2, 14, 15, 10)], stem=[(-10, 26, 1.8), (6, 30, 1.9), (15, 16, 1.4)], gaps=[(8, 8, 3.4, 2.4, -20)]),
-    'holly_c': dict(size=(60, 70), mass=[(5, 41, 10, 12), (-5, 28, 12, 12), (10, 22, 12, 12), (-3, 13, 15, 10)], stem=[(4, 36, 2.1), (-5, 24, 1.5), (9, 18, 1.4)], gaps=[(-1, 21, 2.4, 2.8, 20)]),
-    'juniper_a': dict(size=(98, 48), mass=[(-29, 10, 13, 8), (-11, 18, 15, 11), (9, 15, 15, 10), (28, 12, 14, 9)], stem=[(-20, 9, 1.4), (-6, 14, 1.8), (18, 10, 1.4)], gaps=[]),
-    'juniper_b': dict(size=(88, 56), mass=[(-22, 14, 14, 10), (-6, 25, 12, 13), (12, 16, 15, 11), (28, 8, 10, 6)], stem=[(-14, 12, 1.4), (-4, 18, 1.8), (10, 12, 1.5)], gaps=[]),
-    'juniper_c': dict(size=(106, 42), mass=[(-36, 8, 10, 6), (-18, 13, 14, 9), (3, 11, 14, 8), (22, 15, 13, 10), (37, 8, 9, 6)], stem=[(-22, 8, 1.4), (4, 10, 1.6), (18, 11, 1.4)], gaps=[]),
+    'holly_c': dict(size=(60, 70), mass=[(5, 41, 10, 12), (-5, 28, 12, 12), (10, 22, 12, 12), (-3, 13, 15, 10)], stem=[(4, 36, 2.1), (-5, 24, 1.5), (9, 18, 1.4)], gaps=[]),
+    'juniper_a': dict(size=(98, 48), mass=[(-29, 10, 13, 8), (-11, 18, 15, 11), (9, 15, 15, 10), (28, 9, 14, 9), (-38, 5, 8, 5), (39, 5, 7, 5)], stem=[(-20, 9, 1.4), (-6, 14, 1.8), (18, 10, 1.4)], gaps=[]),
+    'juniper_b': dict(size=(88, 56), mass=[(-22, 14, 14, 10), (-6, 25, 12, 13), (12, 16, 15, 11), (28, 6, 11, 6), (-31, 7, 9, 6)], stem=[(-14, 12, 1.4), (-4, 18, 1.8), (10, 12, 1.5)], gaps=[]),
+    'juniper_c': dict(size=(106, 42), mass=[(-36, 5, 10, 6), (-18, 12, 14, 9), (3, 10, 14, 8), (22, 14, 13, 10), (37, 5, 9, 6)], stem=[(-22, 8, 1.4), (4, 10, 1.6), (18, 11, 1.4)], gaps=[]),
 }
 BSTYLE = {
     'bush': dict(crown=dict(rad=(9, 7.5), gap=10.5, under=8, step=3.4, size=('mid', 'mid', 'big'), tip=(-.8, 1.6)), bark=BARKG),
     'elder': dict(crown=dict(rad=(8.5, 6.5), gap=9.5, under=5, step=3.6, size=('mid', 'big'), tip=(-.6, 2.0), droop=.5, fill=False), bark=BARKG),
     'sumac': dict(crown=dict(rad=(9, 5), gap=9.5, under=4, step=3.2, size=('mid', 'big', 'big'), tip=(0, 2.8), droop=1.0, fill=False), bark=BARKG),
     'holly': dict(crown=dict(rad=(8, 7), gap=9.5, under=8, step=3.2, size=('mid', 'mid'), tip=(-.6, 1.6), gain=3.5), bark=BARKG),
-    'juniper': dict(crown=dict(rad=(9, 7), gap=9.5, under=6, step=2.8, size=('dash', 'mid'), tip=(-.4, 2.4), wob=.16, droop=-.2), bark=BARKG),
+    'juniper': dict(sunk=True, crown=dict(rad=(9, 7), gap=9.5, under=6, step=2.8, size=('dash', 'mid'), tip=(-.4, 2.4), wob=.16, droop=-.2), bark=BARKG),
 }
 
 
@@ -1438,7 +1717,7 @@ def bush(kind, seed):
     sd = sum(ord(ch) * (i + 3) for i, ch in enumerate(name)) % 9973
     rng = np.random.default_rng(sd)
     n = len(d['stem'])
-    low = 3 if kind.startswith('bush') or kind == 'holly' else 0                     # their hem lies in the grass
+    low = 3 if kind.startswith(('bush', 'hedge')) or kind in ('holly', 'juniper') else 0                     # their hem lies in the grass
     tubes = []
     for i, (x, up, r) in enumerate(sorted(d['stem'])):                               # the stems leave the ground a hand apart, each bowing outward on its way up
         x0 = (i - (n - 1) / 2) * (5.6 if n < 4 else 4.6)
@@ -1453,27 +1732,25 @@ def bush(kind, seed):
     for q in ('own', 'tone'):
         cr[q][ys > hem] = -1
     cr['m'] = cr['leaf'].m
+    CAP.clear()
+    CAP.update(wd=wd.a.copy(), cr=cr, bark=st['bark'], foot=(fx, fy), sd=sd, fruit=None)
     W.ring_out(wd)
     shaded(wd, cr, st['bark'], reach=6, seed=sd)
     bk = behind(cr, seed=sd)
     on = berries(kind, cr, sd) if kind in BERRY else cones(cr, [(fx + x, fy - y - ry * .7) for (x, y, rx, ry) in d['mass'] if rx > 10], sd) if kind == 'sumac' else None
 
-    def put(leaf, sh=None):
-        a, o2 = Cv(w, h), Cv(w, h)
-        if on is not None:
-            o2.a = on.a if sh is None else carried(on.a, sh)
-        for q in (bk, wd, outlined(leaf, RAMP[kind]), o2):
-            a.over(q)
-        X4.keep_one(a)
-        return a.a
-    img = put(cr['leaf'])
-    x = cr['P'][:, 0]
+    a = Cv(w, h)
+    for q in (bk, wd, outlined(cr['leaf'], RAMP[kind])) + ((on,) if on is not None else ()):
+        a.over(q)
+    X4.keep_one(a)
+    img = a.a
     foot = [fx, fy]
     ground = cr['m'] | wd.m
     fall = RAMP[kind] if kind not in ('holly', 'juniper') else None
-    return dict(img=img, wind=put(*swayed(cr, 1, 2)), wind2=put(*swayed(cr, 2, 2)), moon=moonlit(img, cr, wd.m, sd), foot=foot, touch=touch(wd.m),
-                shadow=shadow(cr['m'], wd.m, foot, BSIZE, BFOOT, sd, flat=.34, over=(8, 3), open_=.8), ground_foot=list(BFOOT),
-                leaves=fallen(AUTUMN.get(kind, fall), BSIZE, BFOOT, sd, n=5, spread=(30, 8), at=(6, 4)) if fall else np.zeros((BSIZE[1], BSIZE[0], 4), np.uint8))
+    lv = fallen(AUTUMN.get(kind, fall), BSIZE, BFOOT, sd, n=5, spread=(30, 8), at=(6, 4)) if fall else np.zeros((BSIZE[1], BSIZE[0], 4), np.uint8)
+    d = dict(img=img, moon=moonlit(img, cr, wd.m, sd), foot=foot, touch=touch(wd.m),
+             **trimmed(shadow(cr['m'], wd.m, foot, BSIZE, BFOOT, sd, flat=.34, over=((8, 3) if kind != 'juniper' else (4, 1)), open_=.8), lv, BFOOT))
+    return blown(d, 2 if kind.startswith('hedge') else 3, sd, 1.1, tips=0 if kind.startswith('hedge') else .8)
 
 
 def _up_and_out(w, h, fx, fy):
@@ -1484,7 +1761,8 @@ def _up_and_out(w, h, fx, fy):
 
 
 def berries(kind, cr, sd):
-    """an elder's flat clusters of black berries hanging on red stalks, a holly's red ones close among the leaves"""
+    """an elder's flat clusters of black berries hanging on red stalks, a holly's red ones close among the leaves: here a heavy bunch, there two or
+    three, long stretches with none"""
     rng = np.random.default_rng(sd + 5)
     c, m, (k, b, l) = Cv(cr['leaf'].w, cr['leaf'].h), cr['m'], BERRY[kind]
     ok = ndi.binary_erosion(m, iterations=3) & ~ndi.binary_dilation(cr['hole'], iterations=2)
@@ -1492,32 +1770,37 @@ def berries(kind, cr, sd):
         ok &= (cr['V'] > .15) & (cr['V'] < .75) & (cr['tone'] >= 1)
     ys, xs = np.nonzero(ok)
     got = []
+    bunch = (('..r..r.', '.r.rr..', 'lb.lb.b', 'bkbbkbk', '.kbkbk.', '..kkk..'), ('.r.', 'lbb', 'bkk'), ('..r..', '.r.r.', 'lb.lb', 'bkbbk', '.kkk.'), ('r..', 'lb.', 'bkb', '.kk')) if kind == 'elder' else (
+        ('.lb.', 'lbbk', 'bbkb', '.klb', '..bk'), ('lb', 'bk'), ('b.', '.l'), ('lb.', 'bkb', '.bk'), ('l',), ('.lb', 'lbk', '.k.'))      # typed, of unequal size
+    want = (5 if kind == 'elder' else 9)
     for i in rng.permutation(len(ys)):
-        if len(got) >= (6 if kind == 'elder' else 12):
+        if len(got) >= want:
             break
         y, x = ys[i], xs[i]
-        if all((y - p) ** 2 + (x - q) ** 2 > (170 if kind == 'elder' else 72) for p, q in got):
-            got.append((y, x))
-            if kind == 'elder':
-                for j, row in enumerate(('..r..', '.r.r.', 'lb.lb', 'bkbbk', '.kkk.')):          # typed: a flat cluster under its red stalks, lit from the left
-                    for q, ch in enumerate(row):
-                        if ch != '.':
-                            c.px(x + q - 2, y + j, {'r': '#8a3a44', 'l': l, 'b': b, 'k': k}[ch])
-            else:
-                for (j, q, v) in (((0, 0, l), (0, 1, b), (1, 0, b), (1, 1, k)) if rng.random() < .5 else ((0, 0, b), (0, 1, k), (1, -1, l), (1, 0, b), (2, -1, k), (2, 0, k))):
-                    c.px(x + q, y + j, v)
+        n = len(got) % len(bunch)
+        far = (15, 9, 13, 10)[n] if kind == 'elder' else (17, 6, 5, 11, 4, 12)[n]
+        if all((y - p) ** 2 + (x - q) ** 2 > max(far, f) ** 2 for p, q, f in got):
+            got.append((y, x, far))
+            for j, row in enumerate(bunch[n]):
+                for q, ch in enumerate(row[::1 if rng.random() < 2 else -1]):
+                    if ch != '.':
+                        c.px(x + q - len(row) // 2, y + j, {'r': '#8a3a44', 'l': l, 'b': b, 'k': k}[ch])
     return c
 
 
 def cones(cr, at, sd):
-    """a sumac's velvet cones standing in the middle of its heads of leaves"""
+    """a sumac's velvet cones standing in its heads of leaves: a big one, a small one, a pair; some heads have none, no two at the same height"""
     c = Cv(cr['leaf'].w, cr['leaf'].h)
-    for (x, y) in at:
-        x, y = int(round(x)), int(round(y))
-        for j, (a, b) in enumerate(((0, 0), (-1, 0), (-1, 1), (-2, 1), (-2, 1), (-2, 1), (-1, 1), (-1, 0))):
-            for q in range(a, b + 1):
-                c.px(x + q, y - 5 + j, '#d0604a' if q == a and j < 5 else '#9a3038' if (q + j) % 3 else '#6b2030')
-    W.ring_out(c)
+    shape = (((0, 0), (-1, 0), (-1, 1), (-2, 1), (-2, 1), (-2, 1), (-1, 1), (-1, 0)), ((0, 0), (0, 0), (-1, 0), (-1, 0), (-1, 0)), ((0, 0), (-1, 0), (-1, 1), (-2, 1), (-2, 1), (-1, 1)))
+    for n, (x, y) in enumerate(at):
+        for (s, dx, dy) in (((0, -3, -2), (1, 4, 2)), ((2, 3, 1),), ((1, -5, 1),), ((2, 1, -1), (1, -4, 3)))[(n + sd) % 4]:
+            X, Y_ = int(round(x)) + dx, int(round(y)) + dy
+            o = Cv(c.w, c.h)
+            for j, (a, b) in enumerate(shape[s]):
+                for q in range(a, b + 1):
+                    o.px(X + q, Y_ - 5 + j, '#d0604a' if q == a and j < 5 else '#9a3038' if (q + j) % 3 else '#6b2030')
+            W.ring_out(o)
+            c.over(o)
     return c
 
 
@@ -1537,22 +1820,22 @@ RAMP.update({
     'rock': ['#2b2733', '#433e4b', '#5d5863', '#79747b', '#959093', '#b1aca8', '#cdc8bd'],
     'outcrop': ['#2b2733', '#433e4b', '#5d5863', '#79747b', '#959093', '#b1aca8', '#cdc8bd'],
 })
-LSIZE, LFOOT = (72, 28), (28, 12)
+LSIZE, LFOOT = (110, 40), (44, 16)
 MOSS = ['#2f3d2c', '#4a5c34', '#69793f', '#8b954e']
 
 
-def _low(kind, draw, w, h, foot, seed, ring=None, flat=.34, sh=1.0, still=False, ground=(LSIZE, LFOOT), throw=.42, glow=.26):
+def _low(kind, draw, w, h, foot, seed, ring=None, flat=.34, sh=1.0, still=False, ground=(LSIZE, LFOOT), throw=.42, glow=.30, amp=3, soft=False):
     """the layers of a small thing: draw(lean) -> its picture with that much wind; its shadow is its own shape laid down to the right"""
     def full(lean):
         c = draw(lean)
         if ring:
-            W.ring_out(c) if ring == 'out' else _ring(c, ring)
+            W.ring_out(c) if ring == 'out' else _ring(c, ring, soft)
         return c
     c = full(0)
     _drop(c, foot[1])                                                              # no stray px in the air: what doesn't reach the ground goes
     m = c.m
     img = c.a
-    w1, w2 = (img, img) if still else (_drop(full(1), foot[1]).a, _drop(full(2), foot[1]).a)
+    w1, w2 = (img, img) if still else (_drop(full(1), foot[1]).a, _drop(full(2), foot[1]).a)       # drawn anew, bent: every blade by its own height
     (sw, sh_), (gx, gy) = ground
     s = np.zeros((sh_, sw, 4), np.uint8)
     s[..., :3] = SHADE
@@ -1572,13 +1855,24 @@ def _low(kind, draw, w, h, foot, seed, ring=None, flat=.34, sh=1.0, still=False,
     edge = k & ~ndi.binary_erosion(k)
     s[edge, 3] = int(SH_SOFT * sh)
     s[..., 3] = np.maximum(s[..., 3], contact(m, foot, (sw, sh_), (gx, gy), reach=2))
-    p = np.pad(m, 1)
-    lum = (img[..., :3] / 255.) @ np.array([.3, .59, .11])
-    al = np.where(m, np.clip(.03 + glow * lum, 0, .3), 0)
-    al = np.where(m & (~p[:-2, 1:-1] | ~p[1:-1, :-2]) & (lum > .2), .55, al)
-    mo = np.zeros((h, w, 4), np.uint8)
-    mo[..., :3], mo[..., 3] = EDGE, np.round(255 * al)
-    return dict(img=img, wind=w1, wind2=w2, moon=mo, foot=list(foot), touch=touch(m), shadow=s, leaves=np.zeros((sh_, sw, 4), np.uint8), ground_foot=[gx, gy])
+    def lit(a):
+        k = a[..., 3] > 0
+        p = np.pad(k, 1)
+        lum = (a[..., :3] / 255.) @ np.array([.3, .59, .11])
+        al = np.where(k, np.clip(.05 + glow * lum, 0, .34), 0)
+        al = np.where(k & (~p[:-2, 1:-1] | ~p[1:-1, :-2]) & (lum > .2), .62, al)
+        mo = np.zeros((h, w, 4), np.uint8)
+        mo[..., :3], mo[..., 3] = EDGE, np.round(255 * al)
+        return mo
+    d = dict(img=img, wind=w1, wind2=w2, moon=lit(img), foot=list(foot), touch=touch(m), **trimmed(s, np.zeros((sh_, sw, 4), np.uint8), (gx, gy)))
+    if not still:
+        d.update(wind_moon=lit(w1), wind2_moon=lit(w2))
+    return d
+
+
+def gust(lean, i, amp=3.0):
+    """how far a blade's tip goes: in the full gust all of them, one a little more than the next; half way each at its own moment"""
+    return (0, amp * (.85, 1.1, .95, 1.2, .8)[i % 5], amp * (.35, .7, .5, .2, .6)[i % 5])[lean]
 
 
 def _drop(c, fy):
@@ -1589,9 +1883,10 @@ def _drop(c, fy):
     return c
 
 
-def _ring(c, col):
+def _ring(c, col, soft=False):
+    """the outline; soft: only on the side away from the light, for thin leaves"""
     p = np.pad(c.m, 1)
-    r = (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~c.m
+    r = (p[:-2, 1:-1] | p[1:-1, :-2] | (p[2:, 1:-1] | p[1:-1, 2:]) & (not soft)) & ~c.m
     c.on(r, col)
 
 
@@ -1613,56 +1908,110 @@ def blade(c, pts, ramp, t0, t1, wide=0.0, lean=0.0):
             c.px(X + 1, Y_, ramp[max(0, k - 1)])
 
 
-# a fern: its fronds, back ones first: (dx, dy of the tip, how far it rises before it bends over, tone)
+# a fern: its fronds, back ones first: (dx, dy of the tip, how far it rises on its way, half width of the frond, tone)
 FERNS = {
-    'a': [(-10, -18, 5, 2), (9, -19, 5, 2), (-23, -9, 9, 2.4), (22, -10, 9, 2.4), (-18, 0, 8, 3.2), (17, 0, 8, 3.0), (-1, -14, 6, 3.4)],
-    'b': [(4, -21, 3, 2.2), (-15, -16, 6, 2), (16, -15, 6, 2.2), (-24, -5, 9, 2.8), (22, -4, 9, 2.8), (-9, 1, 9, 3.4), (9, 0, 9, 3.4)],
-    'c': [(-6, -20, 4, 2.2), (13, -16, 6, 2.2), (-21, -11, 8, 2.6), (24, -5, 9, 2.8), (-15, 1, 9, 3.4), (7, 1, 9, 3.4)],
+    'a': [(-4, -24, 1, 3.6, 1.4), (12, -21, 4, 3.6, 1.6), (-17, -17, 6, 3.8, 1.8), (24, -12, 9, 3.8, 2.0), (-27, -6, 11, 4.0, 2.2), (28, 0, 11, 4.0, 2.5), (-19, 4, 9, 4.0, 2.8), (4, -13, 4, 3.4, 2.6), (13, 5, 7, 4.0, 2.9)],
+    'b': [(5, -26, 1, 3.6, 1.5), (-11, -21, 4, 3.6, 1.6), (18, -17, 6, 3.8, 1.8), (-25, -11, 9, 3.8, 2.0), (27, -5, 11, 4.0, 2.3), (-27, 1, 11, 4.0, 2.5), (20, 5, 8, 4.0, 2.8), (-9, 5, 7, 4.0, 2.9)],
+    'c': [(-14, -20, 4, 3.6, 1.5), (3, -25, 1, 3.6, 1.6), (20, -17, 7, 3.8, 1.9), (-26, -8, 10, 3.8, 2.1), (28, -4, 11, 4.0, 2.3), (-21, 3, 10, 4.0, 2.7), (-3, -14, 3, 3.4, 2.5), (17, 5, 8, 4.0, 2.9)],
 }
+# last year's: every frond down, flat out over the grass in a heap, one on the other; (dx, dy of the tip, how high the heap lifts it, half width, tone);
+# then the bare ribs that still stand: (x, height, lean, 1 = its tip rolled up dry)
+FALLEN = {
+    'a': dict(fronds=[(-17, -10, 1, 3.4, .9), (15, -11, 1, 3.4, 1.2), (28, -4, 3, 3.6, 1.7), (-28, -3, 3, 3.6, 1.4), (22, 4, 3, 3.6, 2.4), (-20, 4, 3, 3.8, 2.7), (3, 6, 2, 3.6, 2.2)], stalks=[(1, 17, 3, 1), (-4, 8, -3, 0)]),
+    'b': dict(fronds=[(4, -12, 1, 3.4, .9), (-23, -8, 2, 3.4, 1.3), (24, -7, 2, 3.4, 1.6), (-27, 2, 3, 3.6, 2.3), (29, 2, 3, 3.8, 2.0), (-8, 6, 2, 3.6, 2.7), (13, 6, 2, 3.4, 2.3)], stalks=[(-3, 21, -5, 1)]),
+    'c': dict(fronds=[(-9, -12, 1, 3.4, 1.0), (21, -9, 2, 3.4, 1.2), (-27, -5, 3, 3.4, 1.8), (30, 0, 3, 3.6, 1.5), (-22, 4, 3, 3.8, 2.6), (8, 6, 2, 3.6, 2.9)], stalks=[(3, 13, 6, 0), (0, 18, 1, 0)]),
+}
+
+
+def frond(c, q, wd, ramp, tone, torn=0.0, seed=0, bare=.14):
+    """one frond along the points q: a rib with its leaflets two and two, longest a third of the way out, each a px thick, slanting toward the tip, the
+    dark of the frond showing between them; the upper ones in the light. torn: how many leaflets are gone; bare: how much of its foot is only stalk"""
+    rng = np.random.default_rng(seed + 5)
+    d = np.append(0, np.hypot(np.diff(q[:, 0]), np.diff(q[:, 1])).cumsum())
+    tot = d[-1]
+    o, web = Cv(c.w, c.h), Cv(c.w, c.h)
+    s, n = tot * bare, 0
+    while s < tot - .5:
+        i = int(np.searchsorted(d, s))
+        x, y = q[i, 0], q[i, 1]
+        a, b = q[max(0, i - 2), :2], q[min(len(q) - 1, i + 2), :2]
+        t = (b - a) / (np.hypot(*(b - a)) + 1e-6)
+        f = (s / tot - bare) / (1 - bare)
+        L = (wd + .8) * min(1, .30 + f * 2.6) * (1 - f) ** .62 + .6
+        steep = abs(t[1])                                                            # a frond that points at us or away is seen narrower
+        for sd in (-1, 1):
+            if rng.random() < torn:
+                continue
+            nx, ny = -t[1] * sd, t[0] * sd
+            up = ny < 0 or (abs(ny) < .25 and nx < 0)
+            for e in np.arange(.7, L * (rng.uniform(.6, 1.05) if torn else 1), .5):
+                X, Y_ = x + (nx + t[0] * .62) * e, y + (ny * .82 + t[1] * .62) * e + (.10 * e * e / max(1, L) if not up else 0)
+                k = tone + (1.3 if up else -.1) + (.7 if e > L * .45 and up else 0) + .5 * f - (.6 if e < 1.4 else 0)
+                o.px(int(round(X)), int(round(Y_)), ramp[int(np.clip(round(k), 1, 6))])
+                if e < L - 1.3:
+                    for (g, h) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        web.px(int(round(X)) + g, int(round(Y_)) + h, ramp[max(0, int(tone - 1.4))])
+        s += 2.35
+        n += 1
+    for i, (x, y, _) in enumerate(q):
+        o.px(int(round(x)), int(round(y)), ramp[int(np.clip(round(tone + (.2 if d[i] < tot * .25 else .9)), 1, 6))])
+    web.over(o)
+    return web
 
 
 def fern(kind, seed):
     v, ramp = 'abc'[seed - 1], RAMP[kind]
-    w, h, fx, fy = 72, 44, 36, 38
-    flip = -1 if kind == 'fern_green' else 1                                       # the green one's fronds are the brown one's the other way round, and longer
+    w, h, fx, fy = 78, 52, 38, 40
+    P_ = lambda pts: curve([(x, y, 1) for x, y in pts], 16)
 
-    def draw(lean):
+    def green(lean):
         out = Cv(w, h)
-        for i, (dx, dy, rise, tone) in enumerate(FERNS[v]):
-            c = Cv(w, h)
-            dx = dx * flip * (1.08 if flip < 0 else 1)
-            dy, rise = (dy * 1.22 + (1 if dy > -4 else 0), rise + 1.5) if flip < 0 else (dy, rise)          # and stand up more
-            wx = (0, 1.1, -.0)[lean] if (i % 2 == 0) else (0, 0, 1.1)[lean]
-            tip = (fx + dx + wx, fy - 2 + dy)
-            q = curve([(fx + dx * .05, fy - 1, 1), (fx + dx * .38, fy - 2 + dy * .62 - rise * .7, 1), (fx + dx * .75, fy - 2 + dy * .95 - rise * .45, 1), (tip[0], tip[1], 1)], 16)
-            ln = np.hypot(np.diff(q[:, 0]), np.diff(q[:, 1])).cumsum()
-            tot, s, side = ln[-1], 3.0, 1
-            while s < tot - .6:                                                    # the leaflets, two and two, longest a third of the way along
-                j = int(np.searchsorted(ln, s))
-                x, y = q[j, 0], q[j, 1]
-                tx, ty = q[min(j + 2, len(q) - 1), :2] - q[max(j - 2, 0), :2]
-                n = np.hypot(tx, ty) + 1e-6
-                tx, ty = tx / n, ty / n
-                f = s / tot
-                L = 5.0 * (1 - f) ** .7 * min(1, .25 + f * 2.4) + .8
-                for sd in (-1, 1):
-                    nx, ny = -ty * sd, tx * sd
-                    lit = ny < 0                                                   # the leaflets on the upper side catch the light
-                    for e in np.arange(.6, L, .7):
-                        k = int(np.clip(tone + (1.2 if lit else -.6) + (.7 if e > L * .5 and lit else 0), 0, 6))
-                        c.px(int(round(x + nx * e + tx * e * .55)), int(round(y + ny * e * .85 + ty * e * .55)), ramp[k])
-                s += 2.7
-            for (x, y, _) in q:
-                c.px(int(round(x)), int(round(y)), ramp[int(np.clip(tone + .4, 0, 6))])
-            _ring(c, ramp[0] if i > 3 else ramp[1])
-            out.over(c)
+        ys, xs = np.mgrid[0:h, 0:w].astype(float)                                    # down in its middle it is dark
+        out.on(np.hypot((xs - fx) / 9., (ys - fy + 5) / 6.) + .15 * np.sin(xs * 1.9) < 1, ramp[0])
+        for i, (dx, dy, rise, wd, tone) in enumerate(FERNS[v]):
+            le = gust(lean, i, 2.6) if dy < 0 else gust(lean, i, 1.2)
+            x1, y1 = fx + dx + le, fy - 2 + dy
+            q = P_([(fx + dx * .06, fy - 1), (fx + dx * .36 + le * .2, fy - 2 + dy * .55 - rise * .75), (fx + dx * .74 + le * .6, fy - 2 + dy * .92 - rise * .55), (x1, y1 + (1 if dy > 0 else 0))])
+            o = frond(out, q, wd, ramp, tone, seed=i)
+            _ring(o, ramp[0], True)
+            out.over(o)
+        for (x, up, s) in ((-1, 8, 1), (2, 6, -1)):                                 # two young ones in the middle, still rolled up
+            blade(out, [(fx + x, fy - 2), (fx + x, fy - 2 - up * .6), (fx + x + s, fy - 2 - up)], ramp, 3, 5)
+            for (a, b) in ((1, 0), (2, 1), (1, 2)):
+                out.px(fx + x + s * (a + 1), fy - 2 - up + b, ramp[5 if b == 0 else 3])
         return out
-    return _low(kind, draw, w, h, (fx, fy), seed, ring=ramp[0], sh=.9)
+
+    def dead(lean):
+        out = Cv(w, h)
+        d = FALLEN[v]
+        ys, xs = np.mgrid[0:h, 0:w].astype(float)                                    # the heap's own dark, so that nothing stands on legs
+        th = np.arctan2(ys - fy + 2, xs - fx)
+        e = np.hypot((xs - fx) / 17., (ys - fy + 2) / 5.6) + .12 * np.sin(th * 5 + seed) + .08 * np.sin(th * 11)
+        out.on(e < 1, ramp[0])
+        out.on((e < .9) & (np.sin(xs * .9 + ys * 1.7 + seed) > .35), ramp[1])
+        for i, (dx, dy, rise, wd, tone) in enumerate(d['fronds']):
+            le = gust(lean, i, 1.2)
+            q = P_([(fx + dx * .06, fy - 2 + dy * .1), (fx + dx * .36, fy - 2 + dy * .45 - rise), (fx + dx * .72 + le * .4, fy - 1 + dy * .85 - rise * .5), (fx + dx + le, fy + dy + (1 if dy > 0 else 0))])
+            o = frond(out, q, wd + .3, ramp, tone, torn=.22, seed=seed * 10 + i, bare=.10)
+            _ring(o, ramp[0], True)
+            out.over(o)
+        for i, (x, up, dx, curl) in enumerate(d['stalks']):
+            le = gust(lean, i, 2.4)
+            blade(out, [(fx + x, fy), (fx + x + dx * .3, fy - up * .55), (fx + x + dx, fy - up)], ramp, 1.4, 4.2, .6, le)
+            X, Y_ = int(round(fx + x + dx + le)), int(fy - up)
+            if curl:                                                                  # its tip rolled up dry
+                for (a, b, k) in ((1, -1, 5), (2, -1, 5), (3, 0, 4), (3, 1, 3), (2, 2, 3), (1, 1, 2), (4, 1, 2)):
+                    out.px(X + curl * a, Y_ + b, ramp[k])
+            else:                                                                      # its tip snapped off, hanging
+                for b in range(5):
+                    out.px(X + 1 + (b > 2), Y_ + b, ramp[4 - b // 2])
+        return out
+    return _low(kind, green if kind == 'fern_green' else dead, w, h, (fx, fy + 1), seed, ring=ramp[0], soft=True, sh=.9, glow=.40)
 
 
 REEDS = {   # the stems: (x at the root, dx at the tip, height, 1 = with a brown head)
     'a': [(-9, -4, 30, 0), (-6, -2, 42, 1), (-3, -5, 34, 0), (-1, 1, 47, 1), (2, 3, 36, 0), (4, 2, 41, 1), (7, 6, 33, 0), (9, 5, 26, 0), (-11, -8, 20, 0), (0, -2, 24, 0)],
-    'b': [(-12, -6, 27, 0), (-8, -3, 38, 1), (-5, 1, 31, 0), (-2, -3, 44, 1), (3, 2, 29, 0), (6, 4, 36, 1), (9, 7, 30, 0), (13, 7, 33, 1), (15, 10, 20, 0)],
+    'b': [(-12, -6, 27, 0), (-8, -3, 38, 1), (-5, 1, 31, 0), (-2, -3, 44, 1), (1, 1, 34, 0), (4, 5, 27, 0), (7, 4, 37, 1), (10, 9, 28, 0), (-14, -9, 18, 0)],
     'c': [(-6, -7, 25, 0), (-4, -1, 45, 1), (0, 1, 37, 0), (2, 5, 40, 1), (5, 8, 28, 0), (-8, -9, 17, 0), (7, 3, 32, 0)],
 }
 
@@ -1675,7 +2024,7 @@ def reeds(kind, seed):
         c = Cv(w, h)
         for i, (x, dx, up, head) in enumerate(sorted(REEDS['abc'[seed - 1]], key=lambda q: -q[2])):
             y = fy - (i * 7 % 3)
-            le = (0, 1.4, 0)[lean] if x < 0 else (0, 0, 1.4)[lean]
+            le = gust(lean, i, 3.4)
             t = 2.0 + (i % 3) * .5
             if head:
                 blade(c, [(fx + x, y), (fx + x + dx * .3, y - up * .5), (fx + x + dx, y - up)], ramp, t - 1, t + 1, 0, le)
@@ -1686,15 +2035,16 @@ def reeds(kind, seed):
                             c.px(X - 1 + q, T0 + j, col)
             else:                                                                 # a long leaf: up, then over, its tip hanging
                 blade(c, [(fx + x, y), (fx + x + dx * .25, y - up * .55), (fx + x + dx * .9, y - up), (fx + x + dx * 1.9, y - up * .82)], ramp, t - .8, t + 2.4, 1.0, le)
-        c.on(ndi.binary_closing(np.pad(c.m, 3), np.ones((1, 4)))[3:-3, 3:-3] & ~c.m, ramp[0])       # the dark between the stems
+        ys = np.mgrid[0:h, 0:w][0]
+        c.on(ndi.binary_closing(np.pad(c.m, 3), np.ones((1, 3)))[3:-3, 3:-3] & ~c.m & (ys > fy - 10 + 3 * np.sin(np.mgrid[0:h, 0:w][1] * 1.3)), ramp[0])       # the dark between the stems, only down at their feet
         return c
-    return _low(kind, draw, w, h, (fx, fy - 1), seed, ring=ramp[0], sh=.8)
+    return _low(kind, draw, w, h, (fx, fy - 1), seed, ring=ramp[1], soft=True, sh=.8, glow=.42)
 
 
 def grass_tuft(kind, seed):
     """a stand of long grass: blades from one root, the outer ones bent over; the gold one with its seed heads"""
     ramp, rng = RAMP[kind], np.random.default_rng(700 + seed * 13 + len(kind))
-    w, h, fx, fy = 48, 40, 24, 35
+    w, h, fx, fy = 58, 42, 28, 35
     n = 26 if kind == 'tgrass' else 22
     B = []
     for i in range(n):
@@ -1708,7 +2058,7 @@ def grass_tuft(kind, seed):
         c = Cv(w, h)
         for i, (x, dx, up, t, seedy) in enumerate(B):
             y = fy - int(round(3.2 * (x / (9, 11, 7)[seed - 1]) ** 2)) - (i * 5 % 3) + (1 if abs(x) < 4 else 0)
-            le = (0, 1.3, 0)[lean] if x < 0 else (0, 0, 1.3)[lean]
+            le = gust(lean, i, 3.2)
             blade(c, [(fx + x, y), (fx + x + dx * .25, y - up * .55), (fx + x + dx, y - up)], ramp, .6 + t, 3.4 + t, .8 if i % 3 == 0 else 0, le)
             if kind == 'tgold' and seedy:
                 X, Y_ = int(round(fx + x + dx + le)), int(round(y - up))
@@ -1719,9 +2069,9 @@ def grass_tuft(kind, seed):
 
 
 WEEDS = {   # typed plants: a: a dock gone to seed, b: a thistle with its down, c: a low rosette with two dead stalks
-    'a': dict(stalks=[(-1, -4, 22, 1), (2, 5, 26, 1), (0, 1, 17, 1)], leaves=[(-13, -5, 3), (12, -4, 3), (-9, -10, 4), (10, -11, 4), (-6, -2, 4), (6, -1, 4)]),
-    'b': dict(stalks=[(-1, -6, 19, 2), (0, 0, 27, 2), (1, 7, 21, 2)], leaves=[(-11, -8, 3), (11, -9, 3), (-12, -2, 4), (12, -1, 4), (0, -6, 4)]),
-    'c': dict(stalks=[(-2, -7, 17, 1), (2, 4, 21, 2)], leaves=[(-15, -4, 3), (15, -3, 3), (-11, -9, 3), (10, -9, 3), (-8, 0, 4), (8, 1, 4), (0, -5, 5)]),
+    'a': dict(stalks=[(-1, -4, 22, 1), (2, 5, 26, 1), (0, 1, 17, 1)], leaves=[(-14, -3, 3), (9, -9, 3), (-7, -11, 4), (14, -2, 3), (4, 1, 4)]),
+    'b': dict(stalks=[(-1, -6, 19, 2), (0, 0, 27, 2), (1, 7, 21, 2)], leaves=[(-9, -10, 3), (13, -5, 3), (-13, 0, 4), (6, 0, 4)]),
+    'c': dict(stalks=[(-2, -7, 17, 1), (2, 4, 21, 2)], leaves=[(-16, -2, 3), (12, -8, 3), (-8, -9, 3), (16, 0, 4), (-9, 1, 4), (5, 1, 5)]),
 }
 
 
@@ -1732,14 +2082,14 @@ def weeds(kind, seed):
     def draw(lean):
         c = Cv(w, h)
         for i, (x, dx, up, head) in enumerate(d['stalks']):
-            le = (0, 1.2, 0)[lean] if i % 2 == 0 else (0, 0, 1.2)[lean]
+            le = gust(lean, i, 3.0)
             pts = [(fx + x, fy - 1), (fx + x + dx * .35, fy - up * .5), (fx + x + dx, fy - up)]
             blade(c, pts, ramp, 1.2, 3.4, .5, le)
-            if head == 1:                                                         # rust-brown seed up the last half of the stalk
-                for j in range(2, int(up * .6)):
+            if head == 1:                                                         # dull brown seed up the last half of the stalk, in loose whorls
+                for j in [t for t in range(0, int(up * .62)) if t % 4 != 3]:
                     f = 1 - j / up
                     X = int(round(fx + x + dx * f ** 1.4 + le * f * f))
-                    for q, col in ((-1, '#a8623c'), (0, '#7d4030'), (1, '#5b2c29')):
+                    for q, col in ((-1, '#9a7a4a'), (0, '#7b5c3c'), (1, '#5c4433')):
                         if (j * 3 + q * 2 + i) % 5 or q == 0:
                             c.px(X + q, fy - up + j - 1, col)
             else:                                                                 # the thistle's head: a green cup, white down
@@ -1758,15 +2108,15 @@ def weeds(kind, seed):
                     o.px(int(round(x)), int(round(y)) + e, ramp[int(np.clip(t + (1 if e < 0 else -1 if e > 0 else 0), 0, 6))])
                 if i % 7 == 1 and .15 < f < .85:
                     o.px(int(round(x)), int(round(y - b - 1)), ramp[int(np.clip(t + 1, 0, 6))])
-            _ring(o, ramp[1])
+            _ring(o, ramp[1], True)
             c.over(o)
         return c
-    return _low(kind, draw, w, h, (fx, fy), seed, ring=ramp[1], sh=.9)
+    return _low(kind, draw, w, h, (fx, fy), seed, ring=ramp[1], soft=True, sh=.9, glow=.40)
 
 
 MUSH = {'a': [(-6, 0, 9, 5, 4), (4, 1, 13, 7, 5), (11, 3, 6, 3.4, 2.6)], 'b': [(0, 1, 15, 8, 5.4), (-9, 3, 7, 4.2, 3), (9, 3, 5, 3.2, 2.4)], 'c': [(-8, 1, 11, 5.6, 4), (2, 3, 7, 4.4, 3.2), (8, 0, 10, 5, 4), (-2, -2, 13, 5.6, 4.2)]}
 
-MUSH_B = {'a': [(-7, 1, 6, 7, 3), (4, 0, 8, 8.4, 3.4), (12, 3, 4, 4.4, 2)], 'b': [(-10, 2, 5, 5, 2.4), (-2, -1, 10, 7.6, 3.2), (8, 2, 6, 6.8, 2.8)], 'c': [(-3, 1, 5, 9, 3.4), (9, 2, 7, 5, 2.4), (6, -3, 11, 5.4, 2.8), (-12, 3, 3, 3.4, 1.8)]}   # flat caps on short stalks
+MUSH_B = {'a': [(-7, 1, 6, 7, 3), (4, 0, 8, 8.4, 3.4), (12, 3, 4, 4.4, 2)], 'b': [(-10, 2, 5, 5, 2.4), (-2, -1, 10, 7.6, 3.2), (8, 2, 6, 6.8, 2.8)], 'c': [(-4, 1, 6, 8.4, 3.4), (10, 1, 9, 5.4, 2.6), (5, 4, 3, 3.6, 2.0), (-14, 3, 3, 3.0, 1.8)]}   # flat caps on short stalks
 
 
 def mushroom(kind, seed):
@@ -1782,7 +2132,7 @@ def mushroom(kind, seed):
             for j in range(int(up)):
                 for q in range(-sw, sw + 1):
                     b = q + (1 if j == 0 and q == 0 else 0)
-                    o.px(fx + x + q, fy + y - j, '#efe4cc' if b < 0 else '#d6c5a8' if b < sw else '#a08c7c')
+                    o.px(fx + x + q, fy + y - j, '#cdbb9c' if b < 0 else '#ad977c' if b < sw else '#7a675c')
             ty = fy + y - up
             for j in range(-int(ch) - 1, 3):
                 for q in range(-int(r) - 1, int(r) + 2):
@@ -1800,7 +2150,16 @@ def mushroom(kind, seed):
             W.ring_out(o)
             c.over(o)
         return c
-    return _low(kind, draw, w, h, (fx, fy + 2), seed, still=True)
+    d = _low(kind, draw, w, h, (fx, fy + 2), seed, still=True)
+    a, mo = d['img'], d['moon']
+    v = (a[..., :3] / 255.) @ np.array([.3, .59, .11])
+    warm = (a[..., 0].astype(int) - a[..., 2] > 40) & (a[..., 3] > 0)                   # the caps: a dark red goes black in the night by itself
+    rest = (a[..., 3] > 0) & ~warm
+    p = np.pad(a[..., 3] > 0, 1)
+    top = warm & ~p[:-2, 1:-1] | (rest & (v < .3) & ~p[:-2, 1:-1])
+    mo[top, :3] = RIME
+    mo[..., 3] = np.where(top, 235, np.where(warm, np.clip(215 - v * 120, 100, 200), np.where(rest & (v > .5), 0, 20))) * (a[..., 3] > 0)
+    return d
 
 
 # ---------------------------------------------------------------- rocks: solids cut by planes, seen from the game's slant, lit from the upper left
@@ -1837,7 +2196,7 @@ STONES = {   # the blocks of each, the back ones first: (x, y of its foot, half 
     'rock_a': dict(size=(44, 34), blocks=[(-2, 0, 12, 8, 14, .8, 44), (10, 2, 5, 4, 5, .3, 7)], moss=.3),
     'rock_b': dict(size=(48, 32), blocks=[(-5, 0, 11, 8, 11, 1.1, 12), (10, 2, 6, 5, 6, .2, 5)], moss=.0),
     'rock_c': dict(size=(44, 38), blocks=[(3, -1, 11, 8, 17, .7, 21), (-9, 2, 6, 5, 7, .4, 9)], moss=.45),
-    'outcrop_a': dict(size=(130, 90), blocks=[(-8, -5, 27, 17, 48, .35, 31), (25, -1, 20, 14, 29, .9, 14), (-34, 1, 14, 11, 21, .1, 8), (6, 6, 9, 7, 9, .6, 17)], moss=.35),
+    'outcrop_a': dict(size=(130, 90), blocks=[(-8, -5, 27, 17, 48, .35, 31), (25, -1, 20, 14, 29, 1.25, 63), (-34, 1, 14, 11, 21, .1, 8), (6, 6, 9, 7, 9, .6, 17)], moss=.35),
     'outcrop_b': dict(size=(140, 76), blocks=[(14, -6, 31, 18, 34, 1.3, 23), (-24, -2, 24, 15, 26, .5, 41), (42, 3, 12, 9, 13, .2, 6), (-46, 4, 9, 7, 9, .9, 19), (-4, 6, 8, 6, 7, .1, 27)], moss=.5),
     'outcrop_c': dict(size=(108, 96), blocks=[(10, -5, 21, 15, 58, .6, 52), (-16, -2, 20, 14, 38, 1.0, 37), (31, 2, 12, 9, 18, .4, 11), (-2, 6, 8, 6, 8, .2, 33)], moss=.25),
 }
@@ -1884,6 +2243,8 @@ def stone(kind, seed):
                         o.px(int(X) + 1, int(Y_), ramp[min(6, k[Y_, X] + 1)])
                 Y_ += 1
                 X += dr * int(rng.random() < .45)
+        if ORE.get(kind):
+            veined(kind, o, hit, face, k, l, fx + x, fy + y, sd, grain)
         if d['moss']:                                                              # moss on what looks up, thickest on the side away from the sun
             up = hit & (nn[..., 2] > .55) & (grain + .35 * (xs - fx - x) / rx > .55 - d['moss'] * 1.1)
             up = ndi.binary_opening(up)
@@ -1895,7 +2256,7 @@ def stone(kind, seed):
             c.on(near_ & (c.a[..., :3] == np.array(Y.rgb(ramp[q]))).all(-1), ramp[max(0, q - 2)])
         c.over(o)
     X4.keep_one(c)
-    G = ((w + 56, 48), (w // 2, 26)) if big else (LSIZE, LFOOT)
+    G = ((w + 90, 60), (w // 2 + 10, 30)) if big else (LSIZE, LFOOT)
     a = c.a
     return _low(kind, lambda lean: _asis(a), w, h, (fx, fy + max(b[1] for b in d['blocks']) - 1), seed, still=True, flat=.30, ground=G, throw=.62, glow=.07)
 
@@ -1917,17 +2278,15 @@ RAMP.update({
     'willow': ['#26302f', '#374637', '#50603c', '#717c43', '#949a51', '#b4b567', '#d2cd8a'],
 })
 CORN = {   # the leaves: (height up the stalk, reach, how far it falls, tone); tassel; cob = (height, side)
-    'a': dict(up=60, lean=2, leaves=[(10, -13, 4, 1.6), (17, 14, 6, 2.0), (25, -16, 5, 2.6), (32, 15, 7, 2.8), (40, -14, 5, 3.4), (47, 12, 4, 3.4)], cob=[(30, 1)]),
-    'b': dict(up=66, lean=-3, leaves=[(9, 12, 5, 1.6), (18, -15, 7, 2.2), (27, 15, 6, 2.4), (36, -16, 6, 3.0), (44, 13, 6, 3.2), (52, -11, 3, 3.6)], cob=[(34, -1), (25, 1)]),
-    'c': dict(up=53, lean=4, leaves=[(8, 13, 4, 1.8), (15, -14, 8, 2.0), (23, 16, 8, 2.6), (30, -15, 4, 3.0), (38, 14, 5, 3.4)], cob=[(24, -1)]),
+    'a': dict(up=60, lean=2, leaves=[(9, -10, 9, 1.6), (17, 17, 11, 2.0), (26, -17, 2, 2.6), (33, 11, 13, 2.8), (41, -12, 9, 3.4), (47, 14, -1, 3.4)], cob=[(30, 1)]),
+    'b': dict(up=66, lean=-3, leaves=[(8, 9, 7, 1.6), (18, -18, 8, 2.2), (27, 18, 0, 2.4), (36, -10, 15, 3.0), (44, 16, 9, 3.2), (52, -13, -3, 3.6)], cob=[(34, -1), (25, 1)]),
+    'c': dict(up=53, lean=4, leaves=[(8, 15, 6, 1.8), (15, -9, 13, 2.0), (23, 10, 16, 2.6), (31, -19, 6, 3.0), (39, 13, 1, 3.4)], cob=[(24, -1)]),
 }
-STUB = {'a': [(-3, 22, 7, 5), (4, 13, 0, 0)], 'b': [(0, 27, -9, 6), (6, 9, 0, 0)], 'c': [(-4, 11, 0, 0), (2, 18, 8, 7), (7, 8, 0, 0)]}
-
-
 def _leaf(c, x, y, dx, fall, ramp, t, le=0.0, wide=1.6):
     """a long corn leaf: up out of the stalk, over, its tip hanging; its rib light, its underside dark"""
     o = Cv(c.w, c.h)
-    q = curve([(x, y, 1), (x + dx * .45, y - 7, 1), (x + dx * .85, y - 5 + fall * .4, 1), (x + dx * 1.05 + le, y + fall, 1)], 12)
+    up = 7 if fall > 4 else 9                                                       # a leaf that hardly falls stands up stiff, one that falls far breaks over close to the stalk
+    q = curve([(x, y, 1), (x + dx * .42 + le * .2, y - up, 1), (x + dx * (.85 if fall < 10 else .74) + le * .6, y - (5 if fall > 4 else 9) + fall * .4, 1), (x + dx * (1.05 if fall < 10 else .84) + le, y + fall, 1)], 14)
     n = len(q) - 1
     for i, (a, b, _) in enumerate(q):
         f = i / n
@@ -1935,7 +2294,7 @@ def _leaf(c, x, y, dx, fall, ramp, t, le=0.0, wide=1.6):
         for e in range(-int(round(r * .5)), int(round(r)) + 1):
             k = t + (1.2 if e < 0 or r < .6 else .4 if e == 0 else -1.0) - (.8 if f < .15 else 0) + (.6 if .3 < f < .7 else 0)
             o.px(int(round(a)), int(round(b)) + e, ramp[int(np.clip(k, 0, 6))])
-    _ring(o, ramp[0])
+    _ring(o, ramp[1], True)
     c.over(o)
 
 
@@ -1945,8 +2304,8 @@ def _stalk(c, pts, ramp, w=2):
     for i, (x, y, _) in enumerate(q):
         node = int(round(pts[0][1] - y)) % 9 == 4
         for e in range(w):
-            o.px(int(round(x)) + e, int(round(y)), ramp[(5 if e == 0 else 3) - (2 if node else 0)])
-    _ring(o, ramp[0])
+            o.px(int(round(x)) + e, int(round(y)), ramp[(5 if e == 0 else 3 if e < w - 1 or w < 3 else 2) - ((2 if w < 3 else 1) if node else 0)])
+    _ring(o, ramp[1], True)
     c.over(o)
 
 
@@ -1957,7 +2316,7 @@ def corn(kind, seed):
 
     def draw(lean):
         c = Cv(w, h)
-        le = lambda i: (0, 1.3, 0)[lean] if i % 2 == 0 else (0, 0, 1.3)[lean]
+        le = lambda i: gust(lean, i, 3.0)
         L = list(enumerate(d['leaves']))
         for i, (up, dx, fall, t) in L[::2]:
             _leaf(c, *at(up), dx, fall, ramp, t - .6, le(i))
@@ -1983,42 +2342,116 @@ def corn(kind, seed):
     return _low(kind, draw, w, h, (fx, fy), seed, sh=.8, glow=.20, flat=.20, throw=.34, ground=((84, 30), (32, 12)))
 
 
+def _limp(c, x, y, ln, side, ramp, t, le=0.0):
+    """a dead leaf hanging from its joint: a finger's breadth out, then straight down along the stalk, limp, one crinkle in it, its tip torn"""
+    o = Cv(c.w, c.h)
+    for j in range(ln):
+        f = j / ln
+        X = x + side * (1 + min(j, 3) * .9 + (1.2 if .45 < f < .7 else 0) - f * 1.2) + le * f
+        b = 2.6 * np.sin(np.pi * min(1, f * .8 + .22)) if j < ln - 2 else .5
+        for q in range(int(np.ceil(b))):
+            X_ = int(round(X)) + side * q
+            o.px(X_, int(round(y + j - (1 if j < 2 else 0))), ramp[int(np.clip(t + (1.2 if (q == 0) == (side > 0) else -.8) - (1.2 if .42 < f < .52 else 0), 0, 6))])
+    _ring(o, ramp[1], True)
+    c.over(o)
+
+
+def _snapped(c, x, y, ramp, w=3, torn=1):
+    """the end of a stalk: cut (torn=0): one slanting stroke of the knife, the pith pale; torn: two splinters of the rind, unequal, a notch between them"""
+    X, Y_ = int(round(x)), int(y)
+    for q in range(w):
+        if not torn:
+            for j in range(w - q):
+                c.px(X + q, Y_ - j, '#f0e4bc' if j == w - q - 1 else '#d8c594')
+        else:
+            up = (5, 0, 2)[q % 3]
+            for j in range(up + 1):
+                c.px(X + q, Y_ - j, '#e6d6a4' if q == 1 else ramp[5 if q == 0 else 3])
+
+
+def _gripped(c, x, y, ramp, w=3):
+    """a corn stalk's prop roots: short stiff feet that go out from its lowest joint into the ground"""
+    for (a, b, k) in ((-1, -2, 4), (-2, -1, 3), (-3, 0, 2), (w, -2, 2), (w + 1, -1, 1), (w + 2, 0, 1), (0, 1, 2), (w - 1, 1, 1)):
+        c.px(int(round(x)) + a, int(y) + b, ramp[k])
+
+
 def cornstub(kind, seed):
-    """what the reaper left: cut stalks, one broken over with its leaves hanging"""
+    """what the picker left standing: a: a stalk snapped at half its height, its top hanging straight down by the fibres, beside a cut stub; b: one leaning
+    stalk, its top torn, a husk still on it; c: three stubs cut on a slant, a whole stalk lying across in front of them"""
     ramp = RAMP[kind]
-    w, h, fx, fy = 44, 44, 22, 38
+    w, h, fx, fy = 66, 56, 31, 43
 
     def draw(lean):
         c = Cv(w, h)
-        for (x, up, dx, fall) in STUB['abc'[seed - 1]]:
-            if dx:
-                _stalk(c, [(fx + x, fy), (fx + x + .5, fy - up * .6), (fx + x + 1, fy - up)], ramp)
-                _stalk(c, [(fx + x + 1, fy - up), (fx + x + dx * .6, fy - up + 1), (fx + x + dx, fy - up + fall)], ramp, 1)
-                _leaf(c, fx + x + 1, fy - up * .5, -dx * 1.1, 6, ramp, 1.8, (0, 1, 0)[lean], 1.3)
-                _leaf(c, fx + x + 1, fy - up * .8, dx * 1.3, 8, ramp, 2.6, (0, 0, 1)[lean], 1.3)
-            else:
-                _stalk(c, [(fx + x, fy + 1), (fx + x, fy - up * .5), (fx + x + .5, fy - up)], ramp)
-                for q in (0, 1):
-                    c.px(int(fx + x + .5) + q, int(fy - up), '#eadcb0')
+        g = lambda i, a=2.4: gust(lean, i, a)
+        L_ = RAMP['corn']                                                           # the leaves are paler and greener than the stalk
+        if seed == 1:
+            _stalk(c, [(fx - 15, fy), (fx - 15, fy - 3), (fx - 14.6, fy - 7)], ramp, 3)
+            _snapped(c, fx - 14.6, fy - 8, ramp, 3, 0)
+            _gripped(c, fx - 15, fy, ramp)
+            _stalk(c, [(fx - 5, fy), (fx - 5.4, fy - 9), (fx - 5, fy - 19)], ramp, 3)
+            _gripped(c, fx - 5, fy, ramp)
+            _limp(c, fx - 6, fy - 12, 11, -1, L_, 2.6, g(1))
+            _stalk(c, [(fx - 3, fy - 20), (fx + 7, fy - 10 + g(0, 1) * .3), (fx + 18, fy + 1)], ramp, 2)     # the broken top: a sharp corner, then its whole length down to the grass
+            for (a, b, k) in ((-5, -20, 5), (-4, -21, 6), (-3, -21, 5), (-5, -22, 4), (-5, -23, 5)):
+                c.px(fx + a, fy + b, ramp[k])
+            _limp(c, fx + 4, fy - 12, 12, -1, L_, 3.4, g(2, 1.4))
+            _limp(c, fx + 11, fy - 5, 6, 1, L_, 2.4, g(3, 1.0))
+            for (a, b) in ((7, -2), (8, 1), (6, 3)):                                   # its tassel in the grass
+                blade(c, [(fx + 18, fy + 1), (fx + 18 + a * .5, fy + 1 + b * .3), (fx + 18 + a, fy + 1 + b)], L_, 3, 5)
+        elif seed == 2:
+            at = lambda f: (fx - 6 + 13 * f + g(0) * f * f, fy - 31 * f)
+            _limp(c, at(.72)[0] + 2, at(.72)[1], 16, 1, L_, 2.4, g(1))
+            _stalk(c, [at(0), at(.5), at(1)], ramp, 3)
+            _gripped(c, fx - 6, fy, ramp)
+            _snapped(c, at(1)[0], at(1)[1] - 1, ramp, 3, 1)
+            _limp(c, at(.42)[0], at(.42)[1], 11, -1, L_, 3.2, g(2))
+            x, y = at(.66)
+            for j, row in enumerate(('..hH.', '.hHHd', '.hHhd', 'hHHhd', 'hHhdd', '.Hhd.', '.hd..')):     # typed: an empty husk, still on it
+                for q, ch in enumerate(row):
+                    if ch != '.':
+                        c.px(int(round(x)) - 4 + q, int(round(y)) - 3 + j, {'h': L_[4], 'H': L_[6], 'd': L_[2]}[ch])
+            _stalk(c, [(fx + 11, fy + 1), (fx + 11, fy - 2), (fx + 11.4, fy - 5)], ramp, 3)
+            _snapped(c, fx + 11.4, fy - 6, ramp, 3, 0)
+            _gripped(c, fx + 11, fy + 1, ramp)
+        else:
+            for (x, up, s, l) in ((-10, 10, .6, 0), (-1, 19, -1.6, 1), (9, 6, .4, 0)):
+                _stalk(c, [(fx + x, fy - 3), (fx + x + s * .5, fy - 3 - up * .5), (fx + x + s, fy - 3 - up)], ramp, 3)
+                _snapped(c, fx + x + s, fy - 4 - up, ramp, 3, l)
+                _gripped(c, fx + x, fy - 3, ramp)
+            _limp(c, fx - 2, fy - 16, 12, -1, L_, 3.0, g(1))
+            _limp(c, fx + 1, fy - 11, 7, 1, L_, 2.2, g(2))
+            o = Cv(w, h)                                                              # the one that lies across
+            q = curve([(fx - 19, fy + 1, 1), (fx - 4, fy - 1, 1), (fx + 8, fy + 1, 1), (fx + 20, fy + 3, 1)], 20)
+            for i, (x, y, _) in enumerate(q):
+                for e in range(3):
+                    o.px(int(round(x)), int(round(y)) + e, ramp[(5, 4, 2)[e] - (2 if int(x) % 11 == 3 else 0)])
+            for (a, b, k) in ((-1, 0, 6), (-2, 1, 6), (-1, 1, 5), (-1, 2, 5), (-2, 2, 4)):
+                o.px(fx - 19 + a, fy + 1 + b, '#eadcb0' if k > 5 else ramp[k])
+            _ring(o, ramp[0], True)
+            c.over(o)
+            for (x0, dx, dy) in ((fx + 1, 9, 5), (fx + 12, 10, 2)):                    # two leaves flat on the ground beside it
+                blade(c, [(x0, fy + 2), (x0 + dx * .5, fy + 2 + dy * .7), (x0 + dx + g(0, 1.2), fy + 2 + dy)], L_, 3, 5, 1.0)
         return c
-    return _low(kind, draw, w, h, (fx, fy), seed, sh=.8, glow=.20)
+    return _low(kind, draw, w, h, (fx, fy + 1), seed, ring=ramp[1], soft=True, sh=.8, glow=.42)
 
 
 def barley(kind, seed):
     ramp, rng = RAMP[kind], np.random.default_rng(910 + seed * 17)
-    w, h, fx, fy = 56, 62, 28, 56
+    w, h, fx, fy = 68, 64, 34, 56
     n = (21, 23, 18)[seed - 1]
     B = []
     for i in range(n):
         u = (i + rng.uniform(.2, .8)) / n * 2 - 1
-        B.append((u * 11, u * 5 + rng.uniform(-1, 2), (43, 37, 47)[seed - 1] * (1 - .25 * u * u) * rng.uniform(.74, 1.04), rng.uniform(0, 1.3)))
+        out = abs(u) > .72 and rng.random() < .75                                    # the outer ones lean right out, some of them down
+        B.append((u * (9 if out else 11) + rng.uniform(-1, 1), u * (15 if out else 5) + rng.uniform(-1, 2), (43, 37, 47)[seed - 1] * (1 - (.45 if out else .22) * u * u) * rng.uniform(.70, 1.06), rng.uniform(0, 1.3)))
     B.sort(key=lambda b: -b[2])
 
     def draw(lean):
         c = Cv(w, h)
         for i, (x, dx, up, t) in enumerate(B):
-            y = fy - int(round(3 * (x / 11) ** 2)) - i % 2
-            le = (0, 1.5, 0)[lean] if x < 0 else (0, 0, 1.5)[lean]
+            y = fy - int(round(4 * (x / 11) ** 2)) + (0, 1, -1, 2, 0, -2, 1)[i % 7]
+            le = gust(lean, i, 3.4)
             tip = (fx + x + dx, y - up)
             blade(c, [(fx + x, y), (fx + x + dx * .3, y - up * .55), tip], ramp, .4 + t, 3.2 + t, .7 if i % 3 == 0 else 0, le)
             s = 1 if dx > -1 else -1                                                # the ear nods over, two rows of grain, its beard past it
@@ -2034,20 +2467,24 @@ def barley(kind, seed):
     return _low(kind, draw, w, h, (fx, fy), seed, sh=.7, glow=.16, flat=.20, throw=.34, ground=((84, 30), (30, 12)))
 
 
-# a willow: a leaning bole, limbs that rise and fall over, and curtains of thin leaves nearly to the ground
+# a willow: its limbs climb and bend over, and from the back of each bend the long shoots spring outward, arch, and fall. falls = (x, height of the crest from
+# the crown's middle; how far its shoots reach left, right; how long they hang; how many), the back ones first
 WILLOWS = {
-    'a': dict(size=(210, 210), c=(2, 108), bole=[(0, 0, 11.5), (-3, 18, 9.2), (-6, 40, 8.0), (-2, 58, 6.8)], limbs=[(42, -46, 18, 4.4, .7), (52, -14, 42, 4.6, .4), (54, 26, 34, 4.8, .5), (46, 54, 8, 4.0, .8)],
-              hang=[(-62, 4, 13, 46), (-40, 24, 17, 52), (-17, 42, 18, 44), (10, 46, 19, 40), (35, 32, 18, 54), (58, 12, 14, 58), (-28, 12, 13, 34), (22, 14, 13, 30)], roots=[(-24, 1, 5.0), (22, 0, 5.0), (-8, 6, 4.2), (10, 6, 4.0)]),
-    'b': dict(size=(214, 194), c=(10, 98), bole=[(0, 0, 11.0), (4, 16, 9.0), (12, 38, 7.8), (12, 52, 6.6)], limbs=[(38, -50, 16, 4.4, .7), (48, -18, 36, 4.4, .4), (48, 22, 38, 4.6, .4), (40, 50, 14, 4.4, .6)],
-              hang=[(-66, 0, 12, 40), (-46, 20, 17, 56), (-22, 36, 18, 46), (6, 42, 18, 34), (32, 34, 18, 46), (54, 16, 15, 50), (-4, 14, 13, 26)], roots=[(-22, 0, 5.0), (24, 1, 5.0), (8, 6, 4.2), (-10, 5, 4.0)]),
-    'c': dict(size=(188, 216), c=(-4, 114), bole=[(0, 0, 10.6), (-2, 20, 8.6), (2, 42, 7.4), (-2, 62, 6.2)], limbs=[(46, -40, 14, 4.2, .6), (56, -16, 40, 4.2, .3), (58, 18, 38, 4.4, .4), (48, 42, 12, 4.0, .7)],
-              hang=[(-52, 6, 13, 58), (-32, 30, 16, 48), (-10, 46, 17, 40), (14, 44, 17, 48), (36, 26, 16, 62), (52, 6, 11, 46), (-20, 14, 12, 36), (20, 12, 12, 28)], roots=[(-21, 0, 4.8), (20, 1, 4.8), (4, 6, 4.0), (-9, 5, 3.6)]),
+    'a': dict(size=(220, 214), c=(0, 112), bole=[(0, 0, 11.5), (-3, 18, 9.2), (-6, 40, 8.0), (-2, 58, 6.8)], limbs=[(42, -40, 30, 4.4, .7), (52, -10, 50, 4.6, .4), (54, 28, 42, 4.8, .5), (46, 50, 18, 4.0, .8)],
+              falls=[(6, 60, -30, 26, 50, 9), (-22, 52, -30, 16, 64, 9), (34, 50, -14, 34, 62, 9), (-42, 34, -30, 12, 86, 8), (10, 46, -22, 24, 44, 8), (56, 28, -8, 28, 92, 8), (-14, 34, -18, 14, 40, 6), (34, 24, -14, 14, 58, 6)]),
+    'b': dict(flip=True, size=(236, 190), c=(18, 96), bole=[(0, 0, 11.0), (5, 16, 9.0), (15, 36, 7.8), (18, 50, 6.6)], limbs=[(34, -44, 20, 4.8, .5), (48, 4, 30, 4.4, .4), (48, 40, 26, 4.6, .4), (40, 62, 2, 4.0, .6)],
+              falls=[(12, 48, -34, 30, 46, 10), (44, 38, -14, 34, 56, 9), (-26, 34, -36, 14, 50, 9), (-52, 20, -26, 8, 78, 6), (18, 34, -20, 22, 34, 7), (66, 14, -6, 24, 74, 7), (46, 18, -12, 10, 44, 5)]),
+    'c': dict(size=(190, 238), c=(-6, 138), bole=[(0, 0, 10.0), (-4, 24, 8.2), (-2, 52, 7.2), (-10, 80, 6.0)], limbs=[(56, 30, -4, 4.2, .7), (70, -24, 30, 4.0, .4), (74, 8, 56, 4.4, .35), (80, 32, 34, 3.4, .5)],
+              falls=[(2, 66, -24, 22, 42, 8), (-20, 50, -26, 14, 72, 8), (26, 46, -10, 26, 104, 8), (-36, 26, -20, 8, 58, 5), (4, 44, -16, 18, 36, 7), (40, 14, -8, 18, 92, 6), (30, 2, -14, 8, 48, 4)]),
 }
 
 
 def willow(kind, seed):
     name = 'abc'[seed - 1]
     d, ramp = WILLOWS[name], RAMP[kind]
+    if d.get('flip'):                                                               # typed leaning right, it leans left
+        d = dict(d, c=(-d['c'][0], d['c'][1]), bole=[(-x, u, r) for x, u, r in d['bole']], limbs=[(u, -x, y, r, b) for u, x, y, r, b in d['limbs']], falls=[(-x, u, -b, -a, n, k) for x, u, a, b, n, k in d['falls']])
+    footing(kind + '_' + name)
     w, h = d['size']
     fx, fy = w // 2, h - 16
     sd = 840 + seed * 19
@@ -2055,35 +2492,44 @@ def willow(kind, seed):
     cx, cy = fx + d['c'][0], fy - d['c'][1]
     bole = [(fx + x, fy - max(up, d['bole'][0][2] * .8), r) for (x, up, r) in d['bole']]
     limbs = [limb_from(bole, fy, up, (cx + ex, cy - ey), r, bow) for (up, ex, ey, r, bow) in d['limbs']]
-    rts = roots(fx, fy, d['bole'][0][2], d['roots'])
+    rts = roots(fx, fy, d['bole'][0][2], ())
     wd = timber(w, h, [bole] + limbs + rts, BARKG, sd, sink=[0] + [1.0] * len(limbs) + [1.2] * len(rts), cleft=1.5)
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
     own, U, V, l, P = np.full((h, w), -1), np.zeros((h, w)), np.zeros((h, w)), np.zeros((h, w)), []
-    order = sorted(range(len(d['hang'])), key=lambda q: -d['hang'][q][1] + d['hang'][q][3] * -.0)
+    wx, wy = np.zeros((h, w)), np.ones((h, w))
     n = 0
-    for q in order:                                                                # each curtain is a few strands wide, every strand with its own length
-        x, y, rx, ln = d['hang'][q]
-        k = max(2, int(round(rx / 4.6)))
-        for i in rng.permutation(k):
-            u = (i + .5) / k * 2 - 1
-            X, top = cx + x + u * rx * .9, cy - y - 9 * np.sqrt(max(0, 1 - u * u)) + 4
-            L_ = (d['c'][1] - 14 + y) * (.36 + .50 * min(1, abs(x) / 62.) ** .8) * rng.uniform(.74, 1.06) * (.80 + ln / 240.)   # the outer ones nearly to the ground
-            sway = rng.uniform(-3, 3) + (x / 60.) * 5
-            v = (ys - top) / L_
-            mid = X + sway * np.clip(v, 0, 1) ** 1.6
-            r = rx / k * 1.22 * np.clip(1.15 - .55 * np.clip(v, 0, 1) ** 2, 0, 2) * np.sqrt(np.clip(np.where(v < .12, (v + .02) / .14, 1), 0, 1)) * (1 + .10 * np.sin(ys * .9 + i * 2 + q))
-            inn = (v > 0) & (v < 1) & (np.abs(xs - mid) < r * np.where(v > .85, (1 - v) / .15 + .1, 1))
-            uu = (xs - mid) / np.maximum(r, .1)
-            own[inn], U[inn], V[inn] = n, uu[inn], (v[inn] * 2 - 1)
-            depth = .30 if y > 25 else 0
-            l[inn] = (.44 - .80 * v - .55 * uu + .34 * np.clip(y / 40., -.3, 1) - .05 - .22 * (x / 60.) + .10 * np.sin(ys * .35 + n))[inn] * .72
-            P.append((X, top + L_ * .4))
+    for f, (x, up, left, right, ln, many) in enumerate(d['falls']):
+        X0, Y0 = cx + x, cy - up
+        us = (np.arange(many) + rng.uniform(.2, .8, many)) / many * 2 - 1
+        for u in us[np.argsort(-np.abs(us) + rng.uniform(-.3, .3, many))]:              # the outer ones behind, those that fall toward us in front
+            reach = -u * left if u < 0 else u * right
+            L_ = min(ln * rng.uniform(.62, 1.12), fy - 13 - Y0)                        # none quite as long as its neighbour, none on the ground
+            hump = rng.uniform(3, 7) * abs(u)
+            q = np.linspace(0, 1, int(L_ * 1.6) + 12)
+            px = X0 + reach * (1 - (1 - np.clip(q * 1.9, 0, 1)) ** 2.2) + 1.6 * np.sin(q * 5 + n) * q + 3.0 * q * np.sign(reach) * abs(u)
+            py = Y0 + 9 * u * u + 9 * u * u * np.clip(q * 2.4, 0, 1) ** 2 - hump * np.sin(np.pi * np.clip(q * 2.6, 0, 1)) + L_ * np.clip(q, 0, 1) ** 1.35
+            r0 = rng.uniform(2.3, 4.2)
+            depth = .20 - .44 * (f >= len(d['falls']) - 3) * (up < 48) * .5
+            for i in range(len(q)):
+                r = r0 * min(1, .45 + q[i] * 4) * (1.0 - .72 * max(0, q[i] - .55) / .45) * (1 + .16 * np.sin(i * .55 + n))
+                a, b = int(np.floor(px[i] - r)), int(np.ceil(px[i] + r))
+                y0, y1 = int(np.floor(py[i] - r * .7)), int(np.ceil(py[i] + r * .7))
+                a, y0 = max(1, a), max(1, y0)
+                X_, Y_ = xs[y0:y1 + 1, a:b + 1], ys[y0:y1 + 1, a:b + 1]
+                inn = ((X_ - px[i]) / r) ** 2 + ((Y_ - py[i]) / (r * .7 + .3)) ** 2 <= 1
+                j = min(len(q) - 1, i + 2)
+                tx, ty = px[j] - px[max(0, j - 4)], py[j] - py[max(0, j - 4)] + .01
+                g = np.hypot(tx, ty)
+                sl = (slice(y0, y1 + 1), slice(a, b + 1))
+                uu = (X_ - px[i]) / r
+                val = (.56 - .92 * q[i] - .42 * uu - .20 * (px[i] - cx) / 60. + depth + .10 * np.sin(py[i] * .35 + n)) * .72
+                for F, v in ((own, np.full(X_.shape, n)), (U, uu), (V, np.full(X_.shape, q[i] * 2 - 1)), (l, val), (wx, np.full(X_.shape, tx / g)), (wy, np.full(X_.shape, ty / g))):
+                    F[sl][inn] = v[inn]
+            P.append((X0 + reach * .8, Y0 + L_ * .4))
             n += 1
     m = own >= 0
-    P = np.array(P)
-    way = (U * .30, np.full((h, w), 1.0))
-    cr = leafing(w, h, m, own, l, U, V, P, ramp, rng, way=way, mid=2.8, gain=2.9, step=3.0, near=1.2, inner=.05, size=('dash', 'mid'), tip=(-.4, 2.2), droop=.8, least=14, one=False)
-    out = finish(kind, wd, cr, BARKG, (fx, fy + 3), sd, n=10)
+    cr = leafing(w, h, m, own, l, U, V, np.array(P), ramp, rng, way=(wx, wy), mid=2.8, gain=2.9, step=3.0, near=1.2, inner=.04, size=('dash', 'mid'), tip=(-.4, 2.0), droop=.7, least=14, one=False)
+    out = finish(kind, wd, cr, BARKG, (fx, fy + 3), sd, n=10, open_=.7)
     X = Cv(w, h)
     for q in ('img', 'wind', 'wind2'):
         X.a = out[q].copy()
@@ -2092,14 +2538,18 @@ def willow(kind, seed):
     return out
 
 
-# a snag: a dead bole standing with its top gone (the great dead oak's own machinery, no limbs left but stubs)
+# snags: three deaths. a: a tall spire, rotted hollow, the woodpeckers' house; b: split to its waist by lightning, the inside charred; c: a stout leaning
+# stub with brackets of fungus, its old bark coming off in plates, its last limb a crooked arm
 DEADS.update({
-    'snag_a': dict(size=(100, 150), bole=[(0, 6, 9.6), (1, 18, 7.8), (-3, 48, 7.0), (0, 80, 6.4), (3, 104, 5.8)], limbs=[[(-2, 62, 3.4), (-15, 74, 2.8), (-19, 84, 2.2)], [(1, 84, 3.0), (13, 90, 2.4), (22, 100, 1.4)]],
-                   snap=[0], top=True, hollow=(-1, 70, 2.8, 4.6), scar=(4, 100, 30), roots=[(-19, 0, 4.4), (17, 1, 4.2), (4, 6, 3.6)], twig=(12, 1)),
-    'snag_b': dict(size=(104, 122), bole=[(0, 6, 10.4), (-1, 16, 8.6), (4, 42, 7.8), (12, 74, 7.0)], limbs=[[(5, 46, 3.6), (19, 54, 3.0), (26, 53, 2.4)], [(8, 60, 2.6), (-6, 70, 2.0), (-13, 82, 1.2)]],
-                   snap=[0], top=True, hollow=(4, 34, 3.2, 5.0), scar=(-3, 70, 16), roots=[(-20, 0, 4.6), (18, 0, 4.4), (-5, 6, 3.8)], twig=(12, 1)),
-    'snag_c': dict(size=(96, 172), bole=[(0, 6, 8.8), (-2, 20, 7.2), (1, 56, 6.4), (-4, 92, 5.6), (-6, 124, 4.8)], limbs=[[(0, 50, 3.0), (12, 58, 2.4), (18, 57, 1.9)], [(-3, 86, 2.8), (-16, 94, 2.2), (-22, 108, 1.3)], [(-5, 104, 2.6), (8, 112, 1.9), (12, 124, 1.1)]],
-                   snap=[0], top=True, hollow=(-1, 40, 2.6, 4.4), scar=(3, 118, 60), roots=[(-17, 1, 4.0), (16, 0, 4.0), (4, 5, 3.4)], twig=(12, 1)),
+    'snag_a': dict(size=(104, 168), bole=[(0, 6, 8.4), (2, 22, 6.6), (0, 54, 5.8), (-4, 90, 5.0), (-5, 122, 4.2)], limbs=[[(1, 44, 2.8), (12, 52, 2.2), (17, 51, 1.8)], [(-3, 98, 2.4), (-15, 105, 1.9), (-20, 118, 1.2)]],
+                   snap=[0], top=True, hollow=(0, 34, 2.8, 5.4), scar=(4, 116, 62), roots=[(-17, 0, 4.0), (16, 1, 4.0)], twig=(12, 1),
+                   more=[('hole', -4, 88, 2), ('hole', -2, 76, 2), ('hole', -5, 103, 1), ('plate', ((-4, 0), (-5, 1), (-5, 2), (-5, 2), (-5, 1), (-5, 2), (-5, 1), (-5, 0), (-4, 0), (-5, -1), (-5, -2)), 1, 28)]),
+    'snag_b': dict(size=(116, 122), bole=[(0, 6, 10.6), (-1, 16, 9.0), (1, 34, 8.0), (1, 40, 5.0)], limbs=[[(-3, 32, 6.0), (-10, 52, 5.2), (-20, 74, 4.4), (-22, 88, 3.4)], [(4, 30, 5.6), (13, 44, 4.8), (22, 56, 4.0)], [(-14, 60, 2.6), (-28, 66, 2.0), (-34, 77, 1.1)]],
+                   snap=[0, 1], hollow=(-30, 200, 1, 1), scar=(-6, 30, 12), roots=[(-20, 0, 4.6), (18, 0, 4.4)], twig=(12, 1), burnt=True,
+                   more=[('burnt', 1, 46, 34, 4.6)]),
+    'snag_c': dict(size=(108, 96), bole=[(0, 6, 11.4), (3, 16, 9.8), (9, 36, 9.0), (17, 58, 8.0)], limbs=[[(6, 32, 4.2), (-10, 42, 3.4), (-16, 54, 2.8), (-28, 56, 1.6)]],
+                   snap=[], top=True, hollow=(12, 40, 3.0, 4.0), scar=(-6, 26, 9), roots=[(-20, 0, 4.6), (18, 0, 4.4)], twig=(12, 1),
+                   more=[('shelf', 13, 29, 1, 11), ('shelf', 11, 18, 1, 8), ('shelf', 22, 50, 1, 8), ('plate', ((-1, 3), (-2, 4), (-2, 5), (-2, 5), (-1, 6), (-1, 5), (0, 5), (0, 4), (0, 5), (1, 4), (1, 2)), 2, 30)]),
 })
 RAMP['snag'] = RAMP['deadoak']
 KINDS.update(corn=corn, cornstub=cornstub, barley=barley, willow=willow, snag=deadoak)
@@ -2260,38 +2710,51 @@ def crop(name, stage, lean=0):
             _ring(c, ramp[0])
     elif name == 'corn':
         g = ['#26352a', '#38512f', '#527339', '#739348', '#98af5c', '#bcc97d', '#dce0aa']
-        stage = min(stage, 2)
+        ripe, stage = stage == 3, min(stage, 2)                                     # the last two stand equally tall: green and shut, then dry below, the cobs open
+        DRY = ['#4a3a2a', '#6d5534', '#927440', '#b4934f', '#ceb066', '#e2ca86', '#f0e0ae']
         up, n = (20, 40, 58)[stage], (4, 6, 7)[stage]
         A = [(i, (.16 + .72 * i / n) * up, (1 if i % 2 else -1) * (9 + (1 - abs(i / n - .45)) * 5)) for i in range(n)]
         for (i, a, dx) in A[::2]:
-            _leaf(c, fx, fy - a, dx, 4 + (i % 3), g, 1.8 + i * .2, le(i), 1.9)
+            _leaf(c, fx, fy - a, dx, 4 + (i % 3) + (6 if ripe and i < 3 else 0), DRY if ripe and i < 3 else g, 1.8 + i * .2, le(i), 1.9)
         _stalk(c, [(fx, fy), (fx + .5, fy - up * .5), (fx, fy - up * .92)], g)
         for (i, a, dx) in A[1::2]:
-            _leaf(c, fx + 1, fy - a, dx, 4 + (i % 3), g, 2.4 + i * .2, le(i), 1.9)
+            _leaf(c, fx + 1, fy - a, dx, 4 + (i % 3) + (6 if ripe and i < 3 else 0), DRY if ripe and i < 3 else g, 2.4 + i * .2, le(i), 1.9)
         if stage == 0:
             _leaf(c, fx, fy - up * .9, 6, -2, g, 4, le(0), 1.6)
         if stage > 0:
             for (dx, u_) in ((-5, 5), (-2, 9), (1, 10), (4, 8), (6, 4))[:5 if stage == 2 else 3]:
-                blade(c, [(fx, fy - up * .9), (fx + dx * .4, fy - up * .9 - u_ * .7), (fx + dx + le(1), fy - up * .9 - u_)], RAMP['corn'], 3, 5.6)
+                blade(c, [(fx, fy - up * .9), (fx + dx * .4, fy - up * .9 - u_ * .7), (fx + dx + le(1), fy - up * .9 - u_)], RAMP['corn'] if ripe else g, 3, 5.6)
         if stage == 2:
             for (a, s) in ((30, 1), (22, -1)):
-                rows = ('..rr..', '..yY..', '.yYYo.', '.YyYo.', 'hyYoo.', 'hYyYoh', 'hhYohd', 'hHhhdd', '.Hhhd.', '.hhdd.', '..hd..')
+                rows = ('.pp...', '.pPp..', '..hh..', '.hHhd.', '.hHhd.', '.hhhd.', '.hhhd.', '..hd..', '..hd..', '..d...', '......') if not ripe else ('..rr..', '..yY..', '.yYYo.', '.YyYo.', 'hyYoo.', 'hYyYoh', 'hhYohd', 'hHhhdd', '.Hhhd.', '.hhdd.', '..hd..')
                 o = Cv(w, h)
-                _typed(o, fx + (2 if s > 0 else -6), fy - a - 10, [r[::s] for r in rows], {'r': '#a85a38', 'y': '#f3d673', 'Y': '#e2b248', 'o': '#b98434', 'h': g[4], 'H': g[6], 'd': g[2]})
+                _typed(o, fx + (2 if s > 0 else -6), fy - a - 10, [r[::s] for r in rows], {'p': '#d9a9a0', 'P': '#f0d3c0', 'r': '#a85a38', 'y': '#f3d673', 'Y': '#e2b248', 'o': '#b98434', 'h': g[4], 'H': g[6], 'd': g[2]})
                 _ring(o, g[0])
                 c.over(o)
     elif name in ('hops', 'grapes'):
         post, tall = CROPW['post'], (0, 30, 56, 58)[stage] if name == 'hops' else (0, 24, 38, 38)[stage]
         o = Cv(w, h)
-        for y in range(tall):
-            for q in range(3 if name == 'grapes' else 2):
-                o.px(fx - 1 + q, fy - y, post[(3, 2, 1)[q] if (y * 7) % 11 else 1])
-        if name == 'grapes' and stage > 1:                                         # the arm the vine lies on
-            for x in range(-15, 16):
+        if name == 'hops':
+            for y in range(tall):
                 for q in range(2):
-                    o.px(fx + x, fy - tall + 3 + q, post[3 - 2 * q])
+                    o.px(fx - 1 + q, fy - y, post[(3, 2, 1)[q] if (y * 7) % 11 else 1])
+        elif stage:                                                                 # two stakes, a wire or two between them: the next plant's begin where these end
+            for (x, up) in ((-16, 0), (15, -1)):
+                for y in range((0, 26, 38, 38)[stage] + up):
+                    for q in range(2):
+                        o.px(fx + x + q, fy - y, post[(3, 1)[q] if (y * 5 + x) % 9 else 1])
         _ring(o, post[0])
         c.over(o)
+        if name == 'grapes' and stage:
+            for up in ((18,), (18, 33), (18, 33))[stage - 1]:
+                for x in range(-14, 15):
+                    c.px(fx + x, fy - up + (1 if abs(x) < 8 else 0), '#8c8a86' if x % 5 else '#c9c6bd')
+            V = ['#33241f', '#523a2c', '#77573d', '#9c7a55']
+            top = (0, 17, 32, 32)[stage]
+            for y in range(top):                                                   # the old vine, wrung round itself
+                x = fx + 1.8 * np.sin(y * .26 + .5) + (-1.5 if y > 12 else 0)
+                for q in range(3 if y < 14 else 2):
+                    c.px(int(round(x)) - 1 + q, fy - y, V[(3, 2, 1)[q] if (y + q) % 5 else 1])
         rng = np.random.default_rng(5 + stage + len(name))
         if name == 'hops':
             for y in range(2, tall - 2):                                           # the bine winds up the pole, sunwise
@@ -2305,24 +2768,21 @@ def crop(name, stage, lean=0):
                 if stage == 3 and i > 0:                                           # typed: the cones, scales one over the other
                     _typed(c, fx + s * r * .55 - 2, fy - a + 2, ('.hh.', 'hlhd', 'lhdh', 'hldd', '.hd.', '..d.'), {'h': '#b9c56a', 'l': '#e0e39c', 'd': '#7c8c40'})
         else:
-            if stage == 1:
-                for i, (a, s, r) in enumerate(((22, 1, 10), (16, -1, 9), (8, -1, 6), (11, 1, 7))):
-                    _broad(c, [(fx, fy - a), (fx + s * r * .6, fy - a - 3), (fx + s * r, fy - a)], 3.4, G, 3 + (i % 2) * .6, i, jag=.35, le=le(i))
-            else:
-                if stage == 3:                                                     # the bunches hang under the arm
-                    for (x, d) in ((-11, 0), (-4, 2), (6, 1), (12, -1)):
-                        o = Cv(w, h)
-                        for j, (a, b) in enumerate(((-2, 2), (-3, 3), (-3, 2), (-2, 2), (-2, 1), (-1, 1), (0, 0))):
-                            for q in range(a, b + 1):
-                                k = (q + j * 2) % 3
-                                o.px(fx + x + q, fy - tall + 7 + d + j, ('#9a78b8', '#6a4488', '#472a63')[k] if q < 1 else ('#6a4488', '#472a63', '#341d4b')[k])
-                        _ring(o, '#26163a')
-                        c.over(o)
-                for i, (x, y, dx) in enumerate(((-13, 0, -5), (-8, -1, 5), (-3, 0, -6), (3, -1, 6), (8, 0, -5), (13, 0, 5), (-6, 3, -4), (5, 3, 5), (0, -3, 4))):
-                    _broad(c, [(fx + x, fy - tall + 2 + y), (fx + x + dx * .6, fy - tall - 2 + y), (fx + x + dx, fy - tall + 1 + y + (i % 2) * 2)], 3.3, G, 2.6 + (i % 3) * .6, i, jag=.35, le=le(i))
-                if stage == 2:
-                    for x in (-10, 7):
-                        _typed(c, fx + x, fy - tall + 6, ('gg.', 'glg', '.g.'), {'g': '#7d9a50', 'l': '#b9cc82'})
+            L = [(-12, 18, -5), (-7, 18, 5), (6, 18, -5), (12, 18, 4), (0, 19, 6)]
+            if stage > 1:                                                          # leaves along both wires, thickest on the upper one, light between them
+                L = [(-14, 17, 5), (-8, 18, -5), (9, 17, 5), (14, 18, -5)] + [(-14, 33, -4), (-9, 33, 5), (-4, 34, -6), (2, 33, 6), (7, 34, -5), (12, 33, 5), (-12, 29, 5), (-1, 29, -5), (9, 29, -4)]
+            bunch = lambda x, up, pal: _typed(c, fx + x - 3, fy - up, ('.akab.', 'kabkab', 'akbaka', '.kabk.', '.akb..', '..ka..', '..b...'), pal)
+            for i, (x, up, dx) in enumerate(L):
+                _broad(c, [(fx + x, fy - up), (fx + x + dx * .6, fy - up - 4), (fx + x + dx, fy - up - 1 + (i % 2) * 2)], 3.2, G, 2.5 + (i % 3) * .6, i, jag=.35, le=le(i))
+            if stage > 1:
+                pal = {'a': '#8f6cb0', 'k': '#5b3a78', 'b': '#3a2354'} if stage == 3 else {'a': '#b9cc82', 'k': '#7d9a50', 'b': '#56713e'}
+                for (x, up) in ((-11, 27), (-3, 28), (6, 27), (12, 26), (-6, 13), (9, 13))[:6 if stage == 3 else 4]:
+                    o = c
+                    c = Cv(w, h)
+                    bunch(x, up, pal)
+                    _ring(c, '#26163a' if stage == 3 else G[0])
+                    o.over(c)
+                    c = o
     return c
 
 
@@ -2334,30 +2794,755 @@ def crop_piece(name, stage):
 
 # loose pumpkins on a step or in a field, orange and white: (half width, half height, ribs, the stalk's lean, a small one beside it)
 GOURD = {'a': (10.4, 8.2, 7, 1, None), 'b': (13.8, 6.8, 9, -1, None), 'c': (8.4, 9.2, 7, 1, (11, 2, 5.4, 4.4))}
-GOURDW = {'a': (9.2, 6.4, 7, -1, None), 'b': (11.4, 8.8, 9, 1, (-12, 2, 5.0, 3.8)), 'c': (7.4, 7.4, 7, -1, None)}
+GOURDW = {'a': (11.6, 6.4, 7, -1, None), 'b': (13.6, 7.4, 8, 1, (-15, 3, 5.6, 3.8)), 'c': (9.4, 6.6, 7, -1, None)}
 RAMP['pumpkin'] = PUMPK[3]
-RAMP['pumpkinwhite'] = ['#4a3f42', '#786a66', '#a5978a', '#c9bca6', '#e2d8c0', '#f2ebd8', '#fbf7ea']
+RAMP['pumpkinwhite'] = ['#43424b', '#686a72', '#8f9190', '#b5b3a4', '#d3cdb6', '#e6dfc8', '#f3eedb']
 
 
-def gourd(kind, seed):
-    rx, ry, ribs, s, small = (GOURD if kind == 'pumpkin' else GOURDW)['abc'[seed - 1]]
-    w, h, fx, fy = 56, 34, 27, 27
+def ribbed(o, x, base, rx, ry, ramp, ribs, tip=0.0, seed=0):
+    """a pumpkin seen from the slant above: the ribs run from the hollow where the stalk sits, down over the front, each its own swelling with a dark groove
+    beside it; the front ones wide, the outer ones narrow; it sits flat, a dent in its top; tip: how far it lolls over (px)"""
+    rng = np.random.default_rng(seed + 17)
+    cy = base - ry + .5
+    hx, hy = x + tip, cy - ry * .62                                                   # the hollow
+    th = np.linspace(-1, 1, ribs + 1) + np.append(np.append(0, rng.uniform(-.07, .07, ribs - 1)), 0)
+    edge = np.sin(th * np.pi / 2)                                                     # where each groove crosses the widest row
+    for j in range(-int(ry) - 2, int(ry) + 2):
+        for q in range(-int(rx) - 2, int(rx) + 3):
+            X, Y_ = x + q, cy + j
+            v = j / ry
+            half = rx * np.sqrt(max(0, 1 - abs(v) ** 2.3)) * (1 + .03 * np.sin(q * .9))
+            if abs(q - tip * max(0, -v)) > half or v > .93:
+                continue
+            f = np.clip((Y_ - hy) / (cy - hy + .01), 0, None)                         # 0 at the hollow, 1 at the widest row, then in again under it
+            wide = np.sin(min(1, f) * np.pi / 2) ** .75 if f <= 1 else 1 - .34 * ((f - 1) / (ry / max(1, cy - hy))) ** 2
+            u = (X - hx - (x - hx) * min(1, f)) / (rx * max(.12, wide))
+            if Y_ < hy - 1:                                                           # behind the hollow: the backs of the far ribs
+                g, e, n = abs(((q - tip) / rx * 2.6 + 9.5) % 1 - .5) * 2, .1, 0
+                k = 3.9 - .8 * (q / rx) - (1.3 if g < .22 else 0)
+            else:
+                n = int(np.clip(np.searchsorted(edge, np.clip(u, -.999, .999)) - 1, 0, ribs - 1))
+                a, b = edge[n], edge[n + 1]
+                e = (np.clip(u, -1, 1) - a) / (b - a)                                # across the rib, 0-1
+                swell = np.sin(np.pi * np.clip(e, 0, 1))
+                k = 2.4 - 1.7 * u - 1.5 * v + .9 * swell + (.8 if e < .45 and u < .5 else 0)
+                if e < .5 / max(1.4, (b - a) * rx) + .02 or e > 1 - .4 / max(1.4, (b - a) * rx):
+                    k -= 1.7
+            o.px(int(round(X)), int(round(Y_)), ramp[int(np.clip(round(k), 0, 6))])
+    for q in range(-2, 3):
+        o.px(int(round(hx)) + q, int(round(hy)), ramp[1])
+    return hx, hy
+
+
+def gourd(kind, seed, size=None):
+    rx, ry, ribs, s, small = size or (GOURD if kind == 'pumpkin' else GOURDW)['abc'[seed - 1]]
+    w, h, fx, fy = 60, 44, 29, 36
     c = Cv(w, h)
-    for (x, y, a, b) in ([(small[0], small[1], small[2], small[3])] if small else []) + [(0, 0, rx, ry)]:
+    for n, (x, y, a, b) in enumerate(([(small[0], small[1], small[2], small[3])] if small else []) + [(0, 0, rx, ry)]):
         o = Cv(w, h)
-        _ball(o, fx + x, fy + y - b + 1, a, b, RAMP[kind], ribs=ribs)
-        top = fy + y - 2 * b
-        _typed(o, fx + x - 2, top - 2, [r[::s] for r in (('..sS', '.sSd', '.sd.', 'sSdd') if a > 6 else ('.sS.', '.sd.', '.sd.'))], {'s': '#7a7444', 'S': '#a59c62', 'd': '#4a432e'})
+        hx, hy = ribbed(o, fx + x, fy + y, a, b, RAMP[kind], ribs if a > 6 else 5, tip=(1.5, -2.0, .6)[seed - 1] * (a > 6), seed=seed + n)
+        W.ring_out(o)
         k = Cv(w, h)
-        k.a = o.a.copy()
+        _typed(k, int(round(hx)) - 2, int(round(hy)) - 4, [r[::s] for r in (('..sS', '.sSd', '.sd.', '.sd.', 'sSdd') if a > 6 else ('.sS.', '.sd.', '.sd.', '.sd.'))], {'s': '#7a7444', 'S': '#a59c62', 'd': '#4a432e'})
         W.ring_out(k)
-        stalk = k.m & ~o.m & (np.mgrid[0:h, 0:w][0] < top + 1)                         # the stalk's own dark edge; the fruit has its already
-        o.a[stalk] = k.a[stalk]
+        o.over(k)
         c.over(o)
     return _low(kind, lambda lean: _asis(c.a), w, h, (fx, fy + (2 if small else 1)), seed, still=True, flat=.30, glow=.07)
 
 
 KINDS.update(pumpkin=gourd, pumpkinwhite=gourd)
+
+
+# ================================================================ what else lies and stands about: hedges, creepers, ores, leaf drifts, stepping stones, carved pumpkins
+RAMP.update({
+    'hedge': ['#1d2a2c', '#293d36', '#39533d', '#4f6c44', '#6a854c', '#8a9e58', '#adb974'],
+    'creeper': ['#341924', '#542129', '#7a2c2c', '#9e4032', '#bb5c3c', '#d07f4e', '#e2a878'],
+    'ore_copper': ['#2b2733', '#403b46', '#58525c', '#726c72', '#8d8786', '#a9a298', '#c5bcae'], 'ore_iron': ['#2b2530', '#433a42', '#5b4f55', '#756769', '#8f807e', '#ab9b94', '#c6b7ac'],
+    'ore_coal': ['#24222c', '#36343f', '#4a4853', '#615f69', '#7b7980', '#979599', '#b4b2b2'],
+})
+AUTUMN['hedge'] = AUTUMN['hedgev'] = ['#33282a', '#4a3a31', '#64503b', '#7d6746', '#968057', '#ae996e', '#c5b48a']            # a stretch that has died
+RAMP['hedgev'] = RAMP['hedge']
+BSTYLE['hedge'] = BSTYLE['hedgev'] = dict(crown=dict(rad=(8.5, 7), gap=10, under=9, step=3.3, size=('mid', 'mid', 'big'), tip=(-.8, 1.4)), bark=BARKG)
+# a hedge nobody has cut for years: a length of it, 67 px from one to the next (the pieces reach over each other); a: bulging; b: thin at the foot, a dog's way through; c: a stretch dead
+BUSHES.update({
+    'hedge_a': dict(size=(92, 56), mass=[(-34, 20, 12, 17), (-18, 24, 14, 17), (0, 21, 14, 16), (17, 26, 14, 17), (34, 20, 12, 17), (-26, 9, 14, 9), (-2, 9, 16, 9), (24, 9, 15, 9)], stem=[(-24, 20, 1.6), (-4, 20, 1.6), (18, 22, 1.8)], gaps=[]),
+    'hedge_b': dict(size=(92, 56), mass=[(-34, 20, 12, 17), (-19, 21, 13, 14), (-3, 27, 14, 14), (15, 26, 13, 14), (34, 20, 12, 17), (-30, 9, 13, 9), (31, 9, 13, 9), (-14, 12, 9, 7)], stem=[(-26, 18, 1.6), (-1, 26, 2.2), (6, 24, 1.8), (13, 25, 2.0)], gaps=[]),
+    'hedge_c': dict(size=(92, 56), mass=[(-34, 20, 12, 17), (-17, 27, 14, 16), (1, 20, 13, 13), (18, 21, 13, 15), (34, 20, 12, 17), (-24, 9, 15, 9), (1, 9, 14, 8), (24, 9, 15, 9)], stem=[(-20, 24, 1.8), (2, 20, 1.6), (18, 18, 1.6)], gaps=[], turn=[(4, 22, 13), (12, 12, 9)]),
+    'hedgev_a': dict(size=(48, 66), mass=[(-1, 39, 13, 13), (-4, 25, 13, 14), (4, 22, 12, 14), (0, 9, 15, 10)], stem=[(-5, 20, 1.6), (5, 22, 1.6)], gaps=[]),
+    'hedgev_b': dict(size=(48, 66), mass=[(2, 41, 12, 12), (-3, 28, 14, 13), (5, 18, 12, 14), (-3, 9, 14, 10)], stem=[(-5, 20, 1.6), (5, 22, 1.6)], gaps=[]),
+    'hedgev_c': dict(size=(48, 66), mass=[(-2, 36, 14, 13), (4, 24, 12, 13), (-4, 17, 12, 13), (1, 8, 15, 9)], stem=[(-5, 20, 1.6), (5, 22, 1.6)], gaps=[], turn=[(6, 30, 9)]),
+})
+
+
+def hedge(kind, seed):
+    d = bush(kind, seed)
+    if kind == 'hedge':                                                              # it hangs on its left end, as the old one did
+        d['foot'] = [d['foot'][0] - 34, d['foot'][1]]
+        gx = d['ground_foot'][0] - 34
+        gh_, gw_ = d['shadow'].shape[:2]
+        yy, xx = np.mgrid[0:gh_, 0:gw_]
+        e = xx - gx - np.round(1.3 * (yy - d['ground_foot'][1]) + 1.6 * np.sin(yy * 1.7)).astype(int)
+        d['shadow'][(e < 0) | (e >= 67)] = 0                 # one length's shade ends where the next one's begins
+        d['ground_foot'] = [gx, d['ground_foot'][1]]
+        d['touch'] = [[d['foot'][0], d['foot'][0] + 66, d['foot'][1]]]
+    return d
+
+
+# ---------------------------------------------------------------- a creeper up a wall: stems = lines of (x, height); masses of leaves where it has got a hold
+CREEP = {
+    'a': dict(stems=[[(-4, 0), (-9, 18), (-6, 40), (-14, 62), (-10, 86)], [(2, 0), (6, 22), (3, 44), (10, 66), (8, 92), (13, 99)], [(3, 44), (-2, 60), (0, 78)]],
+              mass=[(-7, 8, 11, 7), (6, 12, 9, 9), (-9, 27, 9, 8), (4, 33, 9, 8), (-9, 50, 10, 8), (7, 55, 9, 10), (-13, 66, 8, 7), (0, 72, 7, 6), (9, 78, 8, 7), (-10, 84, 6, 5)]),
+    'b': dict(stems=[[(0, 0), (-5, 16), (2, 36), (-3, 58), (6, 78)], [(2, 36), (14, 50), (16, 66)], [(-5, 16), (-16, 30), (-18, 52), (-13, 70)]],
+              mass=[(-3, 9, 13, 8), (-10, 24, 9, 8), (3, 28, 9, 9), (13, 44, 8, 7), (-17, 42, 7, 9), (-1, 48, 9, 8), (15, 60, 6, 6), (2, 66, 7, 7), (-15, 62, 6, 5)]),
+    'c': dict(stems=[[(-8, 0), (-10, 24), (-3, 46), (-8, 70), (-2, 96)], [(6, 0), (12, 16), (9, 36), (17, 54)], [(-3, 46), (8, 62), (10, 84)]],
+              mass=[(-9, 7, 9, 7), (9, 8, 9, 8), (-10, 20, 8, 8), (10, 24, 8, 8), (-6, 40, 9, 8), (14, 44, 7, 7), (5, 58, 8, 6), (-7, 62, 8, 8), (10, 76, 6, 6), (-4, 82, 7, 7)]),
+}
+
+
+def creeper(kind, seed):
+    """a creeper gone red on a wall: bare stems holding on, leaves thick near the ground and in patches higher up, the wall between them"""
+    d, ramp = CREEP['abc'[seed - 1]], RAMP[kind]
+    w, h, fx, fy = 66, 114, 33, 108
+    sd = 1200 + seed * 23
+    rng = np.random.default_rng(sd)
+    tubes = [[(fx + x, fy - up, max(.6, 1.7 - 1.1 * i / (len(l) - 1))) for i, (x, up) in enumerate(l)] for l in d['stems']]
+    for l in list(tubes):                                                            # short side shoots, holding on
+        c = curve(l)
+        for t in (.3, .5, .68, .84):
+            x, y, r = c[int(t * (len(c) - 1))]
+            s = rng.choice((-1, 1))
+            tubes.append([(x, y, .8), (x + s * rng.uniform(3, 5), y - rng.uniform(1, 4), .7), (x + s * rng.uniform(5, 9), y - rng.uniform(5, 9), .6)])
+    wd = timber(w, h, tubes, ['#241b20', '#3f2f2f', '#5b4640', '#776055', '#93796a'], sd, cleft=0)
+    lobes = [(fx + x, fy - y, rx * (1.0 - .0030 * y), ry * (.95 - .0030 * y)) for (x, y, rx, ry) in d['mass']]     # thinner the higher it has got
+    for l in tubes[:len(d['stems'])]:                                                # and leaves all along its stems, here more, there none
+        c = curve(l)
+        for t in np.arange(.06, .97, .085):
+            if rng.random() < .62:
+                x, y, r = c[int(t * (len(c) - 1))]
+                lobes.append((x + rng.uniform(-3.5, 3.5), y, rng.uniform(3.2, 5.6), rng.uniform(3.0, 4.6)))
+    cr = crown(w, h, lobes, ramp, rng, rad=(6.0, 5.2), gap=6.6, mix=(.45, .7), seed=sd, under=1.0, sag=0, wob=.2, step=2.9, near=1.0, size=('mid', 'mid', 'big'), tip=(-.4, 2.6), droop=.8, one=False, fill=False, mid=2.7, gain=2.6)
+    hem = np.mgrid[0:h, 0:w][0] > fy + 1
+    cr['leaf'].a[hem] = 0
+    cr['m'] = cr['leaf'].m
+    a = Cv(w, h)
+    sh = Cv(w, h)                                                                    # its shade on the wall, a px down and right
+    a.over(wd)
+    a.over(outlined(cr['leaf'], ramp))
+    lab, n = ndi.label(a.m, np.ones((3, 3)))
+    if n > 1:
+        a.a[lab != 1 + int(np.argmax(ndi.sum(a.m, lab, range(1, n + 1))))] = 0
+    s = np.zeros((LSIZE[1], LSIZE[0], 4), np.uint8)
+    s[..., :3] = SHADE
+    low = a.m & (np.mgrid[0:h, 0:w][0] > fy - 12)
+    s[..., 3] = contact(low, (fx, fy), LSIZE, LFOOT, reach=2)
+    return dict(img=a.a, wind=a.a, wind2=a.a, moon=moonlit(a.a, cr, wd.m, sd), foot=[fx, fy], touch=touch(a.m), **trimmed(s, np.zeros_like(s), LFOOT))
+
+
+# ---------------------------------------------------------------- ores: the quarry's own rock with what it holds; the bands run across the faces
+ORE = {'ore_copper': (['#3a2a28', '#6a3f2c', '#9c5a34', '#c98246', '#e2a866', '#f0cb98', '#f8e4c4'], ['#35564c', '#50806c', '#7fae93']),
+       'ore_iron': (['#3a1f22', '#5a2b27', '#7d3d2d', '#9d5537', '#b8734b', '#cd956d', '#deb797'], None),
+       'ore_coal': (['#0e0d13', '#15141b', '#1f1e27', '#2e2d38', '#494857', '#74738a', '#a9a8bd'], None)}
+STONES.update({
+    'ore_copper_a': dict(size=(46, 34), blocks=[(-3, 0, 13, 9, 15, .5, 71), (11, 2, 6, 5, 7, .2, 72)], moss=0), 'ore_copper_b': dict(size=(46, 34), blocks=[(4, 0, 12, 9, 13, 1.2, 73), (-10, 2, 6, 5, 9, .9, 74)], moss=0),
+    'ore_copper_c': dict(size=(46, 38), blocks=[(0, 0, 11, 8, 18, .8, 75), (9, 3, 6, 4, 5, .1, 76)], moss=0),
+    'ore_iron_a': dict(size=(48, 36), blocks=[(0, 0, 15, 10, 16, .3, 81), (-11, 3, 6, 4, 6, .5, 82)], moss=0), 'ore_iron_b': dict(size=(48, 36), blocks=[(-5, 0, 11, 9, 18, .9, 83), (8, 1, 9, 7, 11, .4, 84)], moss=0),
+    'ore_iron_c': dict(size=(50, 32), blocks=[(3, 0, 16, 9, 12, 1.4, 85), (-12, 2, 6, 5, 8, .3, 86)], moss=0),
+    'ore_coal_a': dict(size=(46, 34), blocks=[(-2, 0, 13, 9, 13, .7, 91), (10, 2, 7, 5, 8, 1.1, 92)], moss=0), 'ore_coal_b': dict(size=(46, 34), blocks=[(5, -1, 11, 8, 15, .2, 93), (-7, 1, 9, 7, 9, .8, 94)], moss=0),
+    'ore_coal_c': dict(size=(48, 32), blocks=[(-7, 0, 10, 8, 11, 1.0, 95), (7, 0, 11, 8, 13, .5, 96), (0, 4, 5, 4, 4, .2, 97)], moss=0),
+})
+
+
+def veined(kind, o, hit, face, k, l, x, y, sd, grain):
+    """what a block holds. iron: rusty beds right across it, one thick, one thin; coal: a black seam with bright chips; copper: knots of metal with green round them"""
+    ramp, green = ORE[kind]
+    h, w = hit.shape
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    rng = np.random.default_rng(sd)
+    step = (face % 3) * 1.6                                                          # a bed jumps where the face turns
+    t = np.clip(k + (.4 if kind == 'ore_copper' else -.5 if kind == 'ore_iron' else -2.2), 0, 6)
+    if kind == 'ore_copper':
+        m = np.zeros((h, w), bool)
+        yy, xx = np.nonzero(ndi.binary_erosion(hit, iterations=2))
+        got = []
+        for i in rng.permutation(len(yy)):
+            if all(np.hypot(yy[i] - a, xx[i] - b) > 7 for a, b in got):
+                got.append((yy[i], xx[i]))
+                r = rng.uniform(1.1, 2.7)
+                th = np.arctan2(ys - yy[i], xs - xx[i])
+                m |= np.hypot((xs - xx[i]) / 1.25, ys - yy[i]) < r * (1 + .3 * np.sin(3 * th + i))
+            if len(got) >= 4:
+                break
+        ring_ = ndi.binary_dilation(m, iterations=1) & hit & ~m & (grain > -.35)
+        for q in range(3):
+            o.on(ring_ & (np.clip((t - 1) / 1.8, 0, 2).astype(int) == q), green[q])
+        t = t - .8 + 1.3 * m * (np.roll(~m, 1, 0) | np.roll(~m, 1, 1))
+    else:
+        a = rng.uniform(-.35, .35)
+        v = (ys - y) + a * (xs - x) + step + 1.2 * np.sin(xs * .5 + sd) + grain * 1.5
+        m = np.zeros((h, w), bool)
+        for c0, b in (((-4.0, 2.0), (-9.8, .9), (-14, .6)) if kind == 'ore_iron' else ((-5.5, 3.4), (-12.5, 1.0))):
+            m |= np.abs(v - c0) < b
+        m &= hit
+        t = t + (1.0 if kind == 'ore_iron' else .2) * (m & ~np.roll(m, 1, 0)) + (grain > .55) * (2.4 if kind == 'ore_coal' else .8)
+    m &= hit
+    for q in range(7):
+        o.on(m & (np.clip(t, 0, 6).astype(int) == q), ramp[q])
+
+
+# ---------------------------------------------------------------- flat things and single ones under the game's own names
+MIXED = ('maple_gold', 'maple_orange', 'maple_red', 'oak_russet')
+
+
+def drift(n):
+    """leaves blown together: thick in the middle, one over the other, the lower ones dark, single ones round it. n = 0-3, the last the smallest"""
+    w, h = 64, 30
+    fx, fy = 32, 21
+    rng = np.random.default_rng(1500 + n * 7)
+    c = Cv(w, h)
+    rx, ry, many = ((19, 5.5, 62), (23, 4.5, 58), (14, 6, 46), (11, 3.6, 24))[n]
+    turn_ = (.25, -.2, .1, -.3)[n]
+    L = []
+    for i in range(many):
+        r, a = rng.uniform(0, 1) ** .62 * (1.0 if i % 6 else 1.45), rng.uniform(0, 6.283)
+        x, y = np.cos(a) * r * rx, np.sin(a) * r * ry
+        L.append((r, fx + x, fy - 4 + y + x * turn_ * .3))
+    for (r, x, y) in sorted(L, key=lambda q: -q[0] + rng.uniform(-.35, .35)):         # the outer ones first, the heap on top
+        rp = RAMP[MIXED[int(rng.choice(4, p=(.34, .30, .16, .20)))]]
+        k = int(np.clip(2.2 + 2.4 * (1 - r) - .18 * (y - fy + 4) + rng.uniform(-1, 1), 1, 5))
+        for (j, i, b) in X4.LEAFSET['mid' if rng.random() < .7 else 'big', int(rng.integers(0, 8)) * 45]:
+            X, Y_ = int(round(x)) + i, int(round(y)) + j
+            if 1 < X < w - 2 and 1 < Y_ < h - 2:
+                c.px(X, Y_, rp[max(0, k - b)])
+                if c.a[Y_ + 1, X, 3] and r < .8:
+                    c.a[Y_ + 1, X, :3] = np.minimum(c.a[Y_ + 1, X, :3], np.array(Y.rgb(rp[max(0, k - 2)])))
+    return c.a, (fx, fy)
+
+
+def slab(n):
+    """a stepping stone: a flat worn slab let into the ground, a hollow in it where a hundred years of feet went, its near edge a px or two high, grass over its rim"""
+    w, h = 32, 22
+    fx, fy = 16, 11
+    rng = np.random.default_rng(1600 + n)
+    ramp = RAMP['rock']
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    th = np.arctan2((ys - fy) / 6.2, (xs - fx) / 11.)
+    ph = (0.4, 1.7, 3.1)[n]
+    R = 1 + .10 * np.sin(2 * th + ph) + .07 * np.sin(3 * th + ph * 2) + .04 * np.sin(5 * th + ph)
+    u, v = (xs - fx) / (12.6, 11.0, 13.2)[n], (ys - fy) / (5.4, 6.0, 5.0)[n]           # a slab, not a boulder: flat, its corners knocked off
+    e = np.maximum((np.abs(u) ** 3 + np.abs(v) ** 3) ** (1 / 3.) / R, np.abs(u * (.8, -.7, .75)[n] + v * .75) / (1.02, .98, 1.05)[n])
+    c = Cv(w, h)
+    top = e < 1
+    for q in (1, 2):
+        c.on(np.roll(top, q, 0), ramp[1 if q == 1 else 0])
+    g = ndi.gaussian_filter(rng.normal(size=(h, w)), 1.3)
+    g /= g.std()
+    k = 4.3 - .035 * (xs - fx) - .05 * (ys - fy) - .9 * np.exp(-(((xs - fx - 1) / 6.) ** 2 + ((ys - fy) / 3.) ** 2)) + .30 * g
+    for q in range(7):
+        c.on(top & (np.clip(k, 2, 5).astype(int) == q), ramp[q])
+    c.on(top & ~np.roll(top, 1, 0) & (xs < fx + 5), ramp[6])
+    x, y = float(fx + (2, -4, 5)[n]), fy - 5.
+    for _ in range((9, 7, 5)[n]):                                                     # a crack
+        if top[int(y), int(x)]:
+            c.px(int(x), int(y), ramp[1])
+        x, y = x + rng.choice((-1, 0, 1)), y + 1
+    ms = top & (g > .75) & (e > .55)
+    c.on(ms, MOSS[2]), c.on(ms & np.roll(ms, 1, 0), MOSS[1])
+    for i in range(5):
+        a = rng.uniform(.2, 6.1)
+        X, Y_ = fx + np.cos(a) * 11, fy + np.sin(a) * 6.5 + 2
+        for j, row in enumerate(reversed(TUFTS[int(rng.integers(0, len(TUFTS)))].split('\n')[-3:])):
+            for q, ch in enumerate(row):
+                if ch != '.':
+                    c.px(int(X) + q - 2, int(Y_) - j, GRASS[int(ch)])
+    return c.a, (fx, fy)
+
+
+# carved by hand and by nobody who meant well: # = cut out. One eye never like the other, the mouths cut deep and askew
+FACES = {
+    'a': ['##.............##.', '####.........#####', '.#####......######', '...###......#####.', '.............###..', '..................', '...#.....##....##.', '.####.#.####.#####', '##################', '###.####.####.###.', '.#...##...##...#..'],
+    'b': ['.##...............##....', '.#####..........####....', '...#####......####......', '.....###......##........', '........................', '......#########.........', '...######.########......', '..####....####..###.....', '..###......##....###....', '..#...............##....'],
+    'c': ['..##.......##..', '.####.....####.', '#####.....#####', '####.......####', '##...........##', '......###......', '.....#####.....', '....###.###....', '....##...##....', '....#######....', '....#######....', '....##.####....', '.....#.###.....', '......###......', '.......##......'],
+    's': ['##........##', '####....####', '..##....###.', '............', '...######...', '.####.#####.', '###.#..#.###', '#..........#'],        # the small ones, for the field's own pumpkins
+    't': ['.##....##..', '###....###.', '##......##.', '...........', '...####....', '..##.###...', '..#...##...', '..######...', '...####....'],
+}
+CARVED = {'a': (14.6, 11.6, 9, 1, None), 'b': (17.6, 9.8, 11, -1, None), 'c': (11.6, 13.8, 7, 1, None)}           # picked out for carving: bigger than the field's
+
+
+def carve(c, x, y, face, ramp, squeeze=1.0):
+    """cut a face into the pumpkin c, its middle at (x, y): inside it is dark, a candle end low in it that by day is no more than an ember; the cut's
+    lower lip shows the flesh, its right side the thickness of the rind. -> the holes, how far down each px lies in them (0-1)"""
+    rows = FACES[face]
+    wd = len(rows[0])
+    m = np.zeros((c.h, c.w), bool)
+    for j, row in enumerate(rows):
+        for q, ch in enumerate(row):
+            X, Y_ = int(round(x + (q - wd / 2 + .5) * squeeze)), int(round(y + j - len(rows) / 2.))
+            if ch == '#' and c.m[Y_, X]:
+                m[Y_, X] = True
+    yy = np.nonzero(m)[0]
+    f = (np.mgrid[0:c.h, 0:c.w][0] - yy.min()) / max(1, np.ptp(yy))
+    under = np.roll(m, 1, 0) & ~m & c.m
+    side = np.roll(m, 1, 1) & ~m & c.m & ~under
+    c.on(m, '#26101a')
+    c.on(m & (f > .55), '#451a1a')
+    c.on(m & (f > .78), '#7a3018')
+    c.on(m & ~np.roll(m, 1, 0), '#17090d')
+    c.on(under, ramp[5])
+    c.on(side, ramp[1])
+    return m, f
+
+
+def jack(kind, seed, squeeze=1.0, off=0.0):
+    """a carved pumpkin. kind jack: one of CARVED; jackwhite: a pale one; jackfield, jackfieldwhite: the field's own pumpkin of that letter, all at once with a face
+    in it. Its moonlight carries the candle: by night the face is what one sees. -> its layers"""
+    v, white, field = 'abc'[seed - 1], kind.endswith('white'), kind.startswith('jackfield')
+    T = (GOURDW if white else GOURD) if field else CARVED
+    d = gourd('pumpkinwhite' if white else 'pumpkin', seed, None if field else CARVED[v])
+    rx, ry = T[v][:2]
+    c = Cv(d['img'].shape[1], d['img'].shape[0])
+    c.a = d['img'].copy()
+    face = ('t' if v == 'c' else 's') if field else v
+    m, f = carve(c, d['foot'][0] + off + (-1 if field and v == 'b' and not white else 0), d['foot'][1] - 1 - ry * (.86 if field else .84), face, RAMP['pumpkinwhite' if white else 'pumpkin'], squeeze)
+    mo = d['moon'].copy()
+    near, wide = [ndi.binary_dilation(m, iterations=q) & ~m & c.m for q in (1, 3)]
+    mo[wide] = (190, 84, 30, 90)
+    mo[near] = (240, 120, 44, 170)
+    for a, col in ((0, (226, 96, 30)), (.25, (250, 140, 44)), (.5, (255, 184, 74)), (.75, (255, 226, 130))):
+        mo[m & (f >= a)] = col + (255,)
+    return dict(d, img=c.a, wind=c.a, wind2=c.a, moon=mo)
+
+
+RAMP['jack'], RAMP['jackwhite'] = RAMP['pumpkin'], RAMP['pumpkinwhite']
+RAMP['jackfield'], RAMP['jackfieldwhite'] = RAMP['pumpkin'], RAMP['pumpkinwhite']
+
+
+# ---------------------------------------------------------------- the hollow tree by the east road: one of its kind
+PALE = ['#38363d', '#63615f', '#8b8980', '#b0ad9f', '#d2cdbb']                          # dead longer than the others: bleached
+DEADS['hollow_a'] = dict(size=(184, 186), bole=[(0, 7, 14.4), (1, 20, 12.4), (0, 46, 11.4), (3, 72, 10.2), (6, 92, 9.0)],
+                         limbs=[[(-3, 66, 6.0), (-18, 84, 5.0), (-26, 104, 4.0), (-44, 114, 2.8), (-48, 134, 1.4)], [(7, 74, 5.4), (24, 82, 4.4), (38, 78, 3.6), (48, 90, 2.4), (62, 90, 1.2)],
+                                [(2, 84, 4.6), (-4, 106, 3.8), (6, 124, 3.0), (3, 138, 2.6)], [(-22, 94, 2.6), (-36, 88, 2.0), (-46, 94, 1.0)]],
+                         snap=[2], top=True, hollow=(-30, 300, 1, 1), scar=(-6, 88, 66), roots=[(-29, 0, 6.0), (28, 0, 5.8), (-15, 8, 4.6), (16, 8, 4.4)], twig=(16, 2), more=[('door',)])
+RAMP['hollowtree'] = RAMP['deadoak']
+
+
+def _door(c, fx, fy):
+    """the trunk split open like a door that stands ajar: its right side a slab swung outward, thick, its edge lit; dark inside at the top, lower down the wood
+    laid bare and carved, the same few marks over and over"""
+    prof = (0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4)      # half its width, from the top (54 px up) down
+    marks = ('.#.#.#..#.##', '.#.#.#..##.#', '............', '##.#.#.#.#.#', '.#.##..#.##.', '............', '#.#.#.##.#.#', '#.#..#.#.#.#', '............', '.#.#.##..#.#', '.##.#.#.#.#.', '............', '#.#.#.#.##..', '.#.#..#.#.#.')
+    for i, r in enumerate(prof):
+        y, m = fy - 54 + i, int(round(fx - 1 + .9 * np.sin(i * .19)))
+        for x in range(m - r, m + r + 1):
+            if i > 35 + (2, 5, 3, 6, 4, 1, 5, 2)[(x - m) % 8]:                          # it runs out below in points, back into the bark
+                continue
+            deep = i < 19 + (3, 1, 2, 0, 1, 3, 2, 4)[(x - m) % 8]
+            k = marks[(i - 20) % 14][(x - m + 7) % 12] if i >= 23 else '.'
+            c.px(x, y, ('#17131b' if x < m + r - 1 else '#2a2229') if deep else WOOD[0] if k == '#' else WOOD[2] if x > m + 1 else WOOD[1])
+        if i > 38:
+            continue
+        c.px(m - r - 1, y, DEAD[0]), c.px(m - r - 2, y, DEAD[4] if i % 7 else DEAD[3])                                             # the worn left lip
+        for q in range(3 if 4 < i < 38 else 1):                                         # the slab's edge, then its face
+            c.px(m + r + 1 + q, y, (DEAD[4], DEAD[3], DEAD[1])[q])
+        if i < 19:                                                                      # its shade falls into the hole
+            c.px(m + r, y, '#0f0c13')
+
+
+SNAGMORE['door'] = _door
+
+
+def hollowtree(kind, seed):
+    d = deadoak(kind, seed)
+    fx, fy = d['foot']
+    for l in ('img', 'wind', 'wind2'):
+        c = Cv(d[l].shape[1], d[l].shape[0])
+        c.a = d[l].copy()
+        for i in range(5):
+            c.on((c.a[..., :3] == np.array(Y.rgb(DEAD[i]))).all(-1) & c.m, PALE[i])
+        mo = d.get({'img': 'moon', 'wind': 'wind_moon', 'wind2': 'wind2_moon'}[l])
+        for (x, y, n) in ((-9, 1, 5), (-1, 3, 3), (7, 2, 4)):                            # three candle stubs, burnt down unevenly
+            X, Y_ = fx + x, fy + y
+            for j in range(n):
+                c.px(X, Y_ - j, '#f0e4c4'), c.px(X + 1, Y_ - j, '#c8b48c')
+            c.px(X - 1, Y_, '#e0d0ac'), c.px(X + 2, Y_, '#a8946c'), c.px(X, Y_ - n, '#3a2a20')
+            for (u, v, col) in ((0, 1, '#ffd878'), (0, 2, '#ffb040'), (0, 3, '#e8702c')):
+                c.px(X + u, Y_ - n - v + 0, col)
+            if mo is not None:
+                yy, xx = np.mgrid[0:c.h, 0:c.w]
+                r = np.hypot(xx - X, (yy - Y_ + n + 1) * 1.1)
+                g = c.m & (r < 7)
+                mo[g] = np.maximum(mo[g], np.concatenate([np.tile([236, 132, 52], (int(g.sum()), 1)), (150 * (1 - r[g] / 7))[:, None]], 1).astype(np.uint8))
+                for v in (1, 2, 3):
+                    mo[Y_ - n - v, X] = (255, 220, 130, 255)
+        d[l] = c.a
+    return d
+
+
+# ---------------------------------------------------------------- the last of the ores, deep in the mine: clear crystals grown out of a block
+RAMP['ore_gem'] = ['#2b2733', '#403b48', '#575361', '#706d7b', '#8b8996', '#a9a8b2', '#c6c6cc']
+ORE['ore_gem'] = None
+GEMC = ['#173a4c', '#1f6072', '#2f8f98', '#58bdb8', '#9be0d2', '#e2fbf0']
+STONES.update({'ore_gem_a': dict(size=(46, 44), blocks=[(-2, 0, 13, 9, 9, .4, 61), (10, 3, 5, 4, 5, .9, 62)], moss=0), 'ore_gem_b': dict(size=(46, 44), blocks=[(3, 0, 12, 8, 10, 1.1, 63), (-9, 2, 6, 5, 6, .2, 64)], moss=0),
+               'ore_gem_c': dict(size=(46, 44), blocks=[(0, 0, 14, 9, 7, .8, 65)], moss=0)})
+GEMS = {'a': [(-6, 6, -.45, 12, 2.4), (6, 6, .5, 11, 2.2), (0, 7, .05, 20, 3.4), (-3, 3, -.75, 8, 1.8), (4, 2, .25, 9, 2.0)], 'b': [(9, 7, .55, 10, 2.0), (-1, 8, -.35, 17, 3.0), (5, 7, .15, 14, 2.6), (2, 3, -.1, 7, 1.8)],
+        'c': [(-7, 5, -.6, 13, 2.6), (7, 5, .35, 17, 3.0), (0, 5, -.1, 11, 2.4), (3, 2, .7, 9, 1.8), (-3, 2, -.3, 6, 1.6)]}                    # (x, height it grows from, its lean, length, half width)
+
+
+def gem(kind, seed):
+    d = stone(kind, seed)
+    h, w = d['img'].shape[:2]
+    fx, fy = d['foot']
+    c = Cv(w, h)
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    mo = d['moon'].copy()
+    for (x, up, lean, ln, r) in GEMS['abc'[seed - 1]]:
+        ux, uy = np.sin(lean), -np.cos(lean)
+        px_, py_ = xs - fx - x, ys - fy + up
+        t, s = px_ * ux + py_ * uy, -px_ * uy + py_ * ux                               # along it, across it
+        on = (t > -1) & (t < ln) & (np.abs(s) < np.minimum(r, (ln - t) * .75 + .3)) & (ys < fy)
+        o = Cv(w, h)
+        tip = t > ln - r * 1.5
+        k = np.where(s < -r * .3, 4, np.where(s < r * .35, 3, 1)) + tip * (s < r * .35) - (t < ln * .25)
+        for q in range(6):
+            o.on(on & (np.clip(k, 0, 5) == q), GEMC[q])
+        o.on(on & (np.abs(s + r * .3) < .5) & (t > ln * .35), GEMC[5])
+        W.ring_out(o)
+        c.over(o)
+        mo[on & (s < r * .35)] = (110, 220, 220, 120)
+        mo[on & tip & (s < 0)] = (200, 255, 245, 230)
+    a = Cv(w, h)
+    a.a = d['img'].copy()
+    a.over(c)
+    a.on(c.m & (a.a[..., :3] == 0).all(-1), GEMC[0])
+    return dict(d, img=a.a, wind=a.a, wind2=a.a, moon=mo)
+
+
+def thing(name):
+    """one picture under the game's own name. -> dict(img, moon, foot, touch, flat)"""
+    k, _, n = name.rpartition('_')
+    if k in ('leaves', 'stepstone'):
+        a, foot = (drift if k == 'leaves' else slab)(int(n))
+        return dict(img=a, moon=None, foot=list(foot), touch=[], flat=1)
+    d = {'jack': lambda: jack('jack', 1), 'jack_b': lambda: jack('jack', 1), 'jack_b_e': lambda: jack('jack', 1, squeeze=.6, off=6.0)}[name]()
+    return dict(img=d['img'], moon=d['moon'], foot=d['foot'], touch=d['touch'], flat=0)
+
+
+THINGS = ['leaves_%d' % i for i in range(4)] + ['stepstone_%d' % i for i in range(3)] + ['jack_b', 'jack_b_e']
+ONE = {'hollowtree'}                                                                   # kinds of which only one stands
+KINDS.update(hollowtree=hollowtree, ore_gem=gem, hedge=hedge, hedgev=hedge, creeper=creeper, ore_copper=stone, ore_iron=stone, ore_coal=stone, jack=jack, jackwhite=jack, jackfield=jack, jackfieldwhite=jack)
+
+
+# ================================================================ the other seasons (src/seasons.js: after the story the year turns: winter, spring, summer, fall)
+# Spring and summer: the same leaves in other colours, typed ramps; the tool works out which colour becomes which (plants.py seasons). Winter: the leafy ones
+# bare, their own limbs grown out to twigs through the room their crown had; the evergreens under snow; what is stiff and low with a cap of it.
+SNOW = ['#7f8fb0', '#a9b7cf', '#cdd8e6', '#e8eff6', '#fbfdff']
+BARE = ('maple_gold', 'maple_red', 'maple_green', 'maple_orange', 'oak_green', 'oak_russet', 'birch_gold', 'birch_green', 'apple_green', 'apple_gold', 'willow', 'bush_green', 'bush_gold', 'bush_red', 'elder', 'sumac')
+EVER = ('spruce', 'pine', 'holly', 'juniper', 'hedge', 'hedgev')
+_S = {                                                                               # summer, spring
+    'maple_gold': (['#26383a', '#314f3d', '#43693f', '#5b8445', '#7a9d4f', '#9cb762', '#c3d183'], ['#384a35', '#4e673b', '#6c8641', '#8ba34b', '#a9bc5c', '#c5d077', '#dfe3a0']),
+    'maple_orange': (['#24343a', '#2d493f', '#3c6240', '#527c43', '#6f964b', '#91b05c', '#b9ca7c'], ['#43442f', '#605f38', '#81803f', '#a19d4b', '#bcb760', '#d2cc7e', '#e7e1a8']),
+    'maple_red': (['#2b2f38', '#38433c', '#4c5b3d', '#657542', '#838f4c', '#a3a95e', '#c6c580'], ['#4a2f33', '#6d4238', '#94593f', '#b4764a', '#c9965e', '#dab47d', '#eacfa6']),
+    'maple_green': (['#20333a', '#284840', '#365f42', '#4a7845', '#66914c', '#88ab5b', '#b2c67b'], ['#33472f', '#476437', '#63823f', '#819f49', '#a0b858', '#bfcd73', '#dbe19c']),
+    'oak_green': (['#1f2e33', '#294238', '#385839', '#4c6f3c', '#678646', '#879f55', '#aebb74'], ['#3f4531', '#5a6139', '#797f41', '#979b4b', '#b2b45d', '#cacb79', '#e1dfa2']),
+    'oak_russet': (['#222f31', '#2f4435', '#415a37', '#58713c', '#748846', '#94a056', '#b9bc76'], ['#45422f', '#635d38', '#837b41', '#a1974c', '#b9b060', '#d0c87d', '#e5dda6']),
+    'birch_gold': (['#2c3f38', '#3c583f', '#527443', '#6e8f4b', '#90a958', '#b2c26e', '#d5d994'], ['#48563b', '#647643', '#84964d', '#a2b25a', '#bcc86f', '#d4db8d', '#e9ebb5']),
+    'birch_green': (['#293c39', '#37553f', '#4c7043', '#668b4a', '#87a556', '#aabf6b', '#cfd790'], ['#43533a', '#5e7242', '#7e924b', '#9caf57', '#b8c66b', '#d1d989', '#e7eab1']),
+    'apple_green': (['#26373a', '#33503f', '#466a42', '#5f8447', '#7e9d51', '#a0b665', '#c6d087'], ['#4b5a43', '#6d7d58', '#94a077', '#d6b3ad', '#eccbc6', '#f7e2dd', '#fffaf6']),
+    'apple_gold': (['#28363a', '#354e3f', '#496842', '#638247', '#839a51', '#a5b365', '#cacd87'], ['#4d5842', '#707a57', '#979d76', '#dcbcae', '#efd2c8', '#f8e6df', '#fffbf7']),
+    'willow': (['#24352f', '#334a36', '#48633a', '#647c42', '#869650', '#aab068', '#cccb8c'], ['#3f4c31', '#5b6a39', '#7b8a42', '#9aa74e', '#b5be63', '#cfd381', '#e6e5a9']),
+    'bush_green': (['#1d3033', '#274639', '#365e3f', '#4b7743', '#68904c', '#8aa95c', '#b3c47c'], ['#334531', '#48613a', '#648043', '#829d4e', '#a1b65f', '#c0cb7a', '#dce0a3']),
+    'bush_gold': (['#26362f', '#365036', '#4d6b3b', '#698642', '#8b9f4e', '#aeb865', '#d0d18a'], ['#4a4b2e', '#6a6936', '#8c893f', '#aaa64b', '#c3be60', '#d8d37f', '#ebe6a9']),
+    'bush_red': (['#27303a', '#334740', '#456042', '#5d7a47', '#7b9351', '#9dab63', '#c3c785'], ['#48362f', '#695039', '#8c6e44', '#a98c51', '#c0a866', '#d5c285', '#e8daad']),
+    'elder': (['#212f33', '#2e4539', '#405d3c', '#577642', '#748f4c', '#96a85d', '#bcc37e'], ['#36472f', '#4d6338', '#6a8240', '#889f4b', '#a6b85c', '#c4cd78', '#dfe2a1']),
+    'sumac': (['#23343a', '#2d4b41', '#3d6545', '#548049', '#739a53', '#97b466', '#bfce89'], ['#4b3f2f', '#6b5b38', '#8c7b42', '#a89a4d', '#c0b562', '#d5cc80', '#e9e1aa']),
+    'fern_green': (['#1c3230', '#284a3b', '#396542', '#508046', '#6f9a4e', '#93b35e', '#bccd7f'], ['#33482f', '#4a6637', '#68873f', '#89a64a', '#a9bf5d', '#c7d279', '#e1e5a4']),
+    'reeds': (['#243530', '#345036', '#4b6a3a', '#678443', '#889c50', '#acb469', '#cfcd8d'], ['#434a30', '#5f6839', '#7f8744', '#9da352', '#b8ba68', '#d0cf87', '#e6e2af']),
+    'tgrass': (['#29402e', '#395b34', '#4f7639', '#6b9041', '#8ca94f', '#b0c067', '#d3d68c'], ['#3b5230', '#537137', '#72913f', '#92ae4b', '#b1c55e', '#cdd87c', '#e5e9a7']),
+    'tgold': (['#4a4a2c', '#6a6833', '#8b873d', '#a9a24a', '#c3b95f', '#d9cd7e', '#ebdfa8'], ['#40522f', '#5b7037', '#7b8f40', '#9aab4d', '#b7c262', '#d1d580', '#e8e7aa']),
+    'weeds': (['#25362d', '#364e34', '#4d683a', '#6a8344', '#8b9c52', '#aeb46b', '#cfcc90'], ['#37492e', '#4f6637', '#6d8541', '#8da24e', '#acba62', '#c9cf80', '#e3e3aa']),
+    'creeper': (['#1c3034', '#264738', '#36603d', '#4c7a42', '#6a944c', '#8dae5e', '#b6c97f'], ['#47322f', '#5f5136', '#767240', '#92914b', '#aeae5f', '#c8c97d', '#e1e0a7']),
+    'corn': (['#22372f', '#305236', '#456e3c', '#608a45', '#83a451', '#a9bd68', '#cfd68e'], ['#3a4f2f', '#527037', '#719040', '#92ad4c', '#b1c460', '#cdd77e', '#e6e8a9']),
+    'barley': (None, ['#3d5130', '#577038', '#779041', '#97ac4e', '#b5c262', '#d0d580', '#e7e7ab']),
+    'hedge': (['#1a2d2f', '#234338', '#31593d', '#456f42', '#60874a', '#81a058', '#a8ba75'], ['#253a30', '#355439', '#4b7040', '#678c49', '#88a755', '#abc06c', '#cdd691']),
+}
+_S['hedgev'] = _S['hedge']
+OTHER = {'spring': {'fern': 'fern_green'}, 'summer': {'fern': 'fern_green'}, 'winter': {'fern_green': 'fern'}}      # what isn't there in that season, and what stands in its place
+BLOOM = ['#d9bfa9', '#efe0cb', '#fffaf0']
+
+
+def in_season(kind, seed, season):
+    """the piece drawn again with that season's ramp; its fruit in flower in spring"""
+    ramp = _S.get(kind, (None, None))[season == 'spring']
+    if ramp is None:
+        return None
+    keep, kt = RAMP[kind], AUTUMN.get(kind)
+    RAMP[kind] = ramp
+    if kt is not None:
+        AUTUMN[kind] = kt if kind in ('hedge', 'hedgev') else [M(c, ramp[min(6, i + 1)], .5) for i, c in enumerate(ramp)]
+    try:
+        d = tree(kind, seed)
+    finally:
+        RAMP[kind] = keep
+        if kt is not None:
+            AUTUMN[kind] = kt
+    return d
+
+
+def recolour(kind, season):
+    """which colour becomes which in that season: read off the three pieces drawn both ways, px by px. -> [(from, to), ...]"""
+    votes = {}
+    for seed in (1, 2, 3):
+        b = in_season(kind, seed, season)
+        if b is None:
+            return []
+        a = tree(kind, seed)
+        for l in ('img', 'wind'):
+            m = a[l][..., 3] > 0
+            for p, q in zip(map(tuple, a[l][m][:, :3]), map(tuple, b[l][m][:, :3])):
+                votes.setdefault(p, {}).setdefault(q, 0)
+                votes[p][q] += 1
+    out = {p: max(v, key=v.get) for p, v in votes.items()}
+    if season == 'spring' and kind.startswith(('apple', 'elder')):                    # in flower where the fruit was
+        own = {tuple(Y.rgb(c)) for c in BARKG + BARK}
+        for (r, g, b) in [tuple(int(c) for c in p) for p in out]:
+            if r + g + b > 150 and tuple(int(c) for c in out[r, g, b]) == (r, g, b) and (r, g, b) not in own and (kind == 'elder' and b >= g or kind != 'elder' and (r > 1.45 * g or r > 150 and b < .6 * g)):
+                s = r + g + b
+                out[r, g, b] = tuple(Y.rgb(BLOOM[0 if s < 190 else 1 if s < 380 else 2]))
+    return [('#%02x%02x%02x' % tuple(int(c) for c in p), '#%02x%02x%02x' % tuple(int(c) for c in q)) for p, q in sorted(out.items()) if p != q]
+
+
+# ---------------------------------------------------------------- winter
+def colonize(wood, room, sd, gap=7.0, step=3.0, reach=26, kill=5.5, bias=(0, -.18)):
+    """limbs grown out into the room their crown had: each free spot draws the nearest wood toward it, a step at a time; how thick a bough is follows from how
+    many twigs hang on it. -> nodes [x, y], their parents (-1: on the old wood), their half widths"""
+    rng = np.random.default_rng(sd + 5)
+    A = np.array(_poisson(ndi.binary_erosion(room, iterations=2), gap, rng), float)
+    dt = ndi.distance_transform_edt(wood)
+    ridge = wood & (dt >= ndi.maximum_filter(dt, 3) - .01) & ndi.binary_dilation(room, iterations=3)
+    ys, xs = np.nonzero(ridge)
+    N = [(float(x), float(y)) for x, y in zip(xs, ys)][::2]
+    par, n0 = [-1] * len(N), len(N)
+    cap = [float(dt[int(y), int(x)]) for x, y in N]
+    if not N or not len(A):
+        return N, par, cap, n0
+    for _ in range(140):
+        P_ = np.array(N)
+        D = np.hypot(A[:, None, 0] - P_[None, :, 0], A[:, None, 1] - P_[None, :, 1])
+        j = D.argmin(1)
+        d = D[np.arange(len(A)), j]
+        A, j, d = A[d > kill], j[d > kill], d[d > kill]
+        if not len(A):
+            break
+        near = d < reach if (d < reach).any() else d < d.min() + 6
+        grown = 0
+        for i in np.unique(j[near]):
+            v = A[near & (j == i)] - P_[i]
+            u = (v / np.hypot(v[:, 0], v[:, 1])[:, None]).mean(0) + bias + rng.normal(0, .22, 2)
+            u /= np.hypot(*u) + 1e-6
+            q = P_[i] + u * step
+            if np.hypot(P_[:, 0] - q[0], P_[:, 1] - q[1]).min() > step * .45:
+                N.append((float(q[0]), float(q[1])))
+                par.append(int(i))
+                grown += 1
+        if not grown:
+            break
+    r = np.zeros(len(N))
+    s = np.zeros(len(N))
+    for i in range(len(N) - 1, n0 - 1, -1):
+        r[i] = max(.45, s[i] ** (1 / 2.1)) if s[i] else .45
+        s[par[i]] += r[i] ** 2.1
+    return N, par, [cap[i] if i < n0 else r[i] for i in range(len(N))], n0
+
+
+def bank(c, foot, half, high=4, seed=0):
+    """a low drift of snow against the foot of a thing"""
+    ys, xs = np.mgrid[0:c.h, 0:c.w].astype(float)
+    e = (xs - foot[0]) / half
+    top = foot[1] + 1 - high * np.clip(1 - e * e, 0, 1) ** .7 - .8 * np.sin(xs * .6 + seed) * (np.abs(e) < .9)
+    m = (np.abs(e) < 1) & (ys >= top) & (ys <= foot[1] + 2 - 2.0 * e * e)
+    c.a[(ys > foot[1] + 2) & (np.abs(e) < 1.6)] = 0                                 # nothing sticks out below it
+    c.on(m, SNOW[3])
+    c.on(m & (ys < top + 1.2) & (xs < foot[0] + half * .5), SNOW[4])
+    c.on(m & (ys > foot[1] + .2 - 1.5 * e * e) & (xs > foot[0] - half * .4), SNOW[2])
+
+
+def lying(c, thick, seed, more=1):
+    """snow lies along the top of whatever is wide enough to hold it"""
+    m = c.m.copy()
+    ys, xs = np.nonzero(m & ~np.roll(m, 1, 0))
+    top = np.zeros_like(m)
+    top[ys, xs] = True
+    run = ndi.binary_opening(ndi.binary_dilation(top, np.ones((3, 1))), np.ones((1, 3))) & top & ndi.binary_dilation(thick, iterations=1)
+    for (y, x) in zip(*np.nonzero(run)):
+        c.px(x, y, SNOW[3 if (x + seed) % 5 else 2])
+        for q in range(1, more + 1):
+            if y - q > 0 and not m[y - q, x] and run[max(0, y - 1):y + 2, max(0, x - q)].any() and run[max(0, y - 1):y + 2, min(c.w - 1, x + q)].any():
+                c.px(x, y - q, SNOW[4])
+
+
+def bared(kind, seed):
+    """a leafy piece in winter. -> its layers (no wind: there is nothing for it to take hold of)"""
+    d = tree(kind, seed)
+    cp, wood = dict(CAP), dict(LAST)
+    bark, foot, sd = cp['bark'], cp['foot'], cp['sd']
+    h, w = cp['wd'].shape[:2]
+    rng = np.random.default_rng(sd + 9)
+    tubes, limbs = [], []
+    for i, l in enumerate(wood['tubes']):                                            # under the leaves the limbs were laid out straight and blunt: here each has its crooks and runs out thin
+        up = l[0][1] - l[-1][1] > 6
+        if up and (i or kind.split('_')[0] in ('bush', 'elder', 'sumac')):
+            q = curve(l)[::3]
+            t = np.linspace(0, 1, len(q))
+            v = np.array([q[-1, 1] - q[0, 1], q[0, 0] - q[-1, 0]]) / (np.hypot(*(q[-1, :2] - q[0, :2])) + 1e-6)
+            k = (np.sin(t * 7.5 + rng.uniform(0, 6)) + .6 * np.sin(t * 15 + rng.uniform(0, 6))) * np.minimum(t * 4, 1) * min(3.2, .045 * np.hypot(*(q[-1, :2] - q[0, :2])) + .5)
+            l = [(x + v[0] * o, y + v[1] * o, max(.8, r * (1 - .72 * e ** 1.15))) for (x, y, r), o, e in zip(q, k, t)]
+            limbs.append(l)
+        tubes.append(l)
+    wd = timber(w, h, tubes, wood['bark'], wood['seed'], cleft=wood['cleft'], sink=wood['sink'])
+    st = STYLE.get(kind, {})
+    if 'marks' in st:
+        b = curve(tubes[0])
+        clear = lambda p: np.min(np.hypot(b[:, 0] - p[0], b[:, 1] - p[1]) - b[:, 2]) > .6
+        out = [[p for p in l if clear(p)] for l in limbs]
+        st['marks'](wd, tubes[0], [l if len(l) > 2 else limbs[i] for i, l in enumerate(out)], (foot[0], foot[1] - 2), sd)
+    cp['wd'] = wd.a.copy()
+    shrub = kind in ('bush_green', 'bush_gold', 'bush_red', 'elder', 'sumac')
+    room = cp['cr']['m']
+    if shrub:
+        room = room & (np.mgrid[0:h, 0:w][0] < foot[1] - 5)
+    big = kind.startswith(('maple', 'oak'))
+    N, par, r, n0 = colonize(wd.m, room, sd, gap=4.2 if shrub else 5.0, step=2.4 if shrub else 3.0, kill=3.4 if shrub else 4.2, bias=(0, .55) if kind == 'willow' else (0, -.3) if shrub or kind.startswith('birch') else (0, -.12))
+    fine = Cv(w, h)
+    order = sorted(range(n0, len(N)), key=lambda i: r[i])
+    for i in order:
+        (x0, y0), (x1, y1) = N[par[i]], N[i]
+        q = min(r[i], 1.0 if shrub else 3.4)
+        for t in np.linspace(0, 1, int(max(abs(x1 - x0), abs(y1 - y0)) * 1.5) + 2):
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            if q < .78:
+                fine.px(int(round(x)), int(round(y)), bark[1 if q > .5 else 0])
+                continue
+            for Y_ in range(int(y - q), int(y + q) + 2):
+                for X in range(int(x - q), int(x + q) + 2):
+                    e = np.hypot(X - x, Y_ - y)
+                    if e <= q and 0 < X < w - 1 and 0 < Y_ < h - 1:
+                        v = -((X - x) * .8 + (Y_ - y) * .6) / max(q, .8)
+                        if not cp['wd'][Y_, X, 3]:
+                            wd.px(X, Y_, bark[3 if v > .45 else 2 if v > -.2 else 1])
+    twig = fine.m & ~wd.m
+    fine.a[wd.m] = 0
+    W.ring_out(wd)
+    a = Cv(w, h)
+    a.over(fine)
+    a.over(wd)
+    lab, k = ndi.label(a.m, np.ones((3, 3)))
+    if k > 1:
+        a.a[lab != 1 + int(np.argmax(ndi.sum(a.m, lab, range(1, k + 1))))] = 0
+    thick = ndi.binary_opening(wd.m, np.ones((2, 2)))
+    lying(a, thick & a.m, sd)
+    m = a.m.copy()
+    root = np.nonzero(cp['wd'][max(0, foot[1] - 6):foot[1] + 4, :, 3].any(0))[0]
+    bank(a, foot, max(6 if shrub else 12, min(30, (root.max() - root.min()) * .56)), 2.5 if shrub else 4.5, sd)
+    mo = moonlit(a.a, None, m, bare=True)
+    snow = np.isin(a.a[..., 0], [Y.rgb(c)[0] for c in SNOW[2:]]) & (a.a[..., 2] > 225)
+    mo[snow] = (150, 180, 235, 150)
+    sh = bare_shadow(m, cp['wd'][..., 3] > 0, foot)
+    t = trimmed(sh, np.zeros_like(sh), SHFOOT)
+    return dict(img=a.a, moon=mo, foot=list(foot), touch=d['touch'] if d['img'].shape[1] == w else touch(cp['wd'][..., 3] > 0), shadow=t['shadow'], ground_foot=t['ground_foot'])
+
+
+def snowed(kind, seed):
+    """an evergreen in winter: snow on the upper side of every bough, the dark green under it"""
+    tree(kind, seed)
+    cp = dict(CAP)
+    d = tree(kind, seed)
+    tone, own = cp['cr']['tone'], cp['cr']['own']
+    h, w = tone.shape
+    n = (d['img'].shape[1] - w) // 2
+    if n > 0:
+        tone, own = np.pad(tone, ((0, 0), (n, n)), constant_values=-1), np.pad(own, ((0, 0), (n, n)), constant_values=-1)
+    t = ndi.gaussian_filter(np.where(tone >= 0, tone, 0).astype(float), (.7, 1.3)) + .12 * np.sin(np.mgrid[0:h, 0:tone.shape[1]][1] * .9)
+    c = Cv(d['img'].shape[1], h)
+    c.a = d['img'].copy()
+    leaf = (tone >= 0) & c.m
+    edge = leaf & ~np.roll(c.m, 1, 0)
+    q1, q2, q3 = np.quantile(t[leaf], (.58, .74, .90))
+    on = leaf & ((t > q1) | ndi.binary_dilation(edge, np.ones((3, 1))) & (t > np.quantile(t[leaf], .30)))
+    lab, k = ndi.label(on)
+    sz = ndi.sum(on, lab, range(1, k + 1))
+    on &= np.isin(lab, [i + 1 for i in range(k) if sz[i] >= 5])
+    c.on(on, SNOW[2])
+    c.on(on & (t > q2), SNOW[3])
+    c.on(on & (t > q3), SNOW[4])
+    c.on(on & ~np.roll(on, -1, 0), SNOW[1])                                          # each load's under edge in shade
+    f = d['foot']
+    if kind in ('spruce', 'pine'):
+        bank(c, f, 13, 4.5, seed)
+    mo = d['moon'].copy()
+    mo[on & (t > q2)] = (150, 180, 235, 130)
+    return dict(d, img=c.a, moon=mo)
+
+
+STRAW = ['#4a4038', '#6a5c4c', '#8b7b62', '#a8987a', '#c1b294', '#d6caaf', '#e8dfca']
+
+
+def capped(d, kind=None, soft=False):
+    """anything low and stiff: a cap of snow by its flat tops, a little drift at its foot; soft (grass, ferns): bleached to straw, bent under it"""
+    c = Cv(d['img'].shape[1], d['img'].shape[0])
+    c.a = d['img'].copy()
+    if soft:
+        L = c.a[..., :3] @ np.array([.3, .59, .11])
+        q = np.quantile(L[c.m], (.12, .3, .5, .7, .86, .96))
+        k = np.searchsorted(q, L)
+        for i in range(7):
+            c.on(c.m & (k == i), STRAW[i])
+    m = c.m.copy()
+    h, w = m.shape
+    y0 = np.where(m.any(0), m.argmax(0), h)
+    s = np.zeros_like(m)
+    for x in range(1, w - 1):
+        if y0[x] < h:
+            slope = max(abs(int(y0[x]) - int(y0[max(0, x - 2)])), abs(int(y0[x]) - int(y0[min(w - 1, x + 2)])))
+            n = 1 if soft else (4 if slope <= 1 else 3 if slope <= 2 else 2 if slope <= 4 else 0)
+            n = min(n, int(m[:, x].sum() * .4))
+            s[y0[x]:y0[x] + n + (0 if soft else (x * 7 % 5 == 0)), x] = True
+    s &= m
+    c.on(s, SNOW[3])
+    c.on(s & ~np.roll(s, 1, 0), SNOW[4])
+    c.on(s & ~np.roll(s, -1, 0) & np.roll(s, 1, 0), SNOW[1 if not soft else 3])
+    xs = np.nonzero(m[max(0, d['foot'][1] - 5):].any(0))[0]
+    bank(c, [int((xs.min() + xs.max()) // 2), d['foot'][1]], max(4, (xs.max() - xs.min()) * .52), 2.2 if soft else 1.6, w)
+    mo = d['moon'].copy() if d.get('moon') is not None else np.zeros_like(c.a)
+    mo[s] = (150, 180, 235, 150)
+    return dict(d, img=c.a, moon=mo)
+
+
+def dusted(kind, seed):
+    """a dead tree in winter: a line of snow along every limb that is wide enough for it, a drift at its foot"""
+    d = tree(kind, seed)
+    c = Cv(d['img'].shape[1], d['img'].shape[0])
+    c.a = d['img'].copy()
+    m = c.m.copy()
+    lying(c, ndi.binary_opening(m, np.ones((2, 2))), seed)
+    xs = np.nonzero(m[d['foot'][1] - 6:].any(0))[0]
+    bank(c, [int((xs.min() + xs.max()) // 2), d['foot'][1]], max(8, min(30, (xs.max() - xs.min()) * .54)), 4, seed)
+    mo = d['moon'].copy()
+    snow = (c.a[..., 2] > 225) & (c.a != d['img']).any(-1)
+    mo[snow] = (150, 180, 235, 150)
+    return dict(d, img=c.a, moon=mo)
+
+
+WINTERS = lambda: [k for k in KINDS if not k.startswith(('ore_', 'jack')) and k not in OTHER['winter']]      # (the ores also lie in the mine, where no snow falls)
+
+
+def in_winter(kind, seed):
+    if kind in ('deadoak', 'deadtree', 'snag', 'hollowtree'):
+        return dusted(kind, seed)
+    if kind in BARE:
+        return bared(kind, seed)
+    if kind in EVER:
+        return snowed(kind, seed)
+    soft = kind in ('tgrass', 'tgold', 'weeds', 'reeds', 'fern', 'corn', 'cornstub', 'barley', 'creeper')
+    return capped(tree(kind, seed), kind, soft)
 
 
 def tree(kind, seed):

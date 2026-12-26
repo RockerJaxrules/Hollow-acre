@@ -1189,7 +1189,7 @@ function st37Foot(left){return st37Cv(8,6,(P)=>{const o='#0e1014';P(4,1,4,4,o);P
   g.save();if(dir===1){g.translate(8,0);g.scale(-1,1);}else if(dir===2){g.translate(6,0);g.rotate(Math.PI/2);}else if(dir===3){g.translate(0,8);g.rotate(-Math.PI/2);}if(side&&!vert){g.translate(0,6);g.scale(1,-1);}if(side&&vert){g.translate(dir===2?8:0,0);}
   g.drawImage(base,0,0);g.restore();st37Reg('st37_fp'+k+side,c,c.width/2,c.height-1);}})();
 {const _t=toast;toast=function(m){try{if(typeof m==='string'&&/Wet footprints lead toward the corn/.test(m)&&typeof ruth!=='undefined'){for(const o of ST37_FP){const i=OBJ.indexOf(o);if(i>=0)OBJ.splice(i,1);}ST37_FP.length=0;
-      const x0=ruth.x||P.x,z0=ruth.z||P.z;const corn=OBJ.filter(o=>/^corn_/.test(o.spr||'')&&!o.room).sort((a,b)=>Math.hypot(a.x-x0,a.z-z0)-Math.hypot(b.x-x0,b.z-z0))[0];
+      const x0=ruth.x||P.x,z0=ruth.z||P.z;const corn=OBJ.filter(o=>/^corn_/.test(o.p3o||o.spr||'')&&!o.room).sort((a,b)=>Math.hypot(a.x-x0,a.z-z0)-Math.hypot(b.x-x0,b.z-z0))[0];
       const tx=corn?corn.x:FIELD.x0+FIELD.w/2,tz=corn?corn.z:FIELD.z0+FIELD.h/2;const d=Math.hypot(tx-x0,tz-z0)||1,ux=(tx-x0)/d,uz=(tz-z0)/d;const dir=Math.abs(ux)>Math.abs(uz)?(ux<0?'W':'E'):(uz>0?'S':'N');
       const n=Math.min(40,Math.floor((d-.2)/.48));for(let i=0;i<n;i++){const side=i%2,s=side?.14:-.14;ST37_FP.push(obj('st37_fp'+dir+side,x0+ux*(i*.48+.3)-uz*s,z0+uz*(i*.48+.3)+ux*s,{kind:'flat',noCol:true}));}ST37.fpDay=S.day;const r=_t.apply(this,arguments);for(let i=OBJ.length-1;i>=0;i--)if(OBJ[i].spr==='st37_fp')OBJ.splice(i,1);return r;}}catch(e){}return _t.apply(this,arguments);};}
 // the Tithe House shoes, readable at 1x: a child's pale pair from behind, heels to you, toes to the door
