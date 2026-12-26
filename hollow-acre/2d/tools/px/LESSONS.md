@@ -8162,9 +8162,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures, deer] An animal that leaves is removed by where it is on the screen, not by a timer or a fade. Give it a state for leaving, and take it out only when it is out of the picture.
 - [P4.9 creatures, deer] Turning needs a drawing: side, front, other side. A flip in one frame reads as a jump even when the feet are right.
 - [P4.9 creatures, deer] wildlife.js swallows errors in its update, so a broken step looks like an animal that stands still. Test the step function by itself.
+- [P3 town's men, walk] Under a long coat the "foot by the standing ankle" of a passing pose is hidden, and the man walks on one foot like a chess pawn. Shorten the coat and put the passing foot 3 to 4 px behind the standing one.
+- [P3 town's men, walk] A body that is lowest at the passing step looks like it sinks. Lowest when the legs are widest (steps 1 and 5), highest when they pass (3 and 7), a px each way.
+- [P3 town's men, arms] What a man holds out needs its whole arm in every facing: sleeve, forearm, wrist, hand. A hand under a book with nothing behind it is the first thing a critic names.
+- [P3 town's men, faces] Two brown pixels beside nose and mouth are a moustache at 1x. A bored boy is a lid one row lower, a straight four-pixel mouth and nothing else.
+- [P3 town's men, mourning] Shirt, arms and trousers in one black are one block. Give the arms the next step of the same ramp and the trousers another colour (grey).
+- [P3 town's men, turning] A hand turned to the other side with G.turn leaves its light at the elbow. Turn sleeve, cuff and skin each for itself (people_m3_g.turn_arm, people_t.mirror).
+- [P3 town's men, typing] Before replacing a row "+" in a grid, print that row's number again: Ezra's cheeks went in one row too high, through the lower half of his eyes, and at 3x nobody would have seen it.
 - [P4.9 creatures, r14] Loose bits under an animal's raised tail read as droppings, whatever they are. Let soil fly from the hole in front, with the tail down.
 - [P4.9 creatures, r14] A lifted paw seen from the front needs a wrist: the forearm ends, a dark crease, then the pale paw hanging. A shorter leg with the same foot is a stump.
 - [P4.9 creatures, r14] A tail drawn down the middle of a rump reads as a seam. Swing it past the edge of the body, so that the outline shows it.
 - [P4.9 creatures, r14] Raised hair in near black reads as a scab or stitches. Use the coat's second dark in one mass with a rough edge.
 - [P4.9 creatures, r15] A mood has to change the outline. Ears alone read as a flick: raise the head, lay the ears along the neck as one shape, lift a foot.
 - [P4.9 creatures, r15] Start a leg's colour inside the body, without an outline, up to the shoulder. A leg that begins at the belly line is a post under a shelf.
+- [P1 B5 clothes b5-b7, the critics] **On a foot, light is skin**: a tan or cream toe cap under a bare ankle reads as a bare toe at 1x, and the coloured
+  rest as a sock. The upper is one colour to the tip, the pale part is one row of sole, cooler than her skin.
+- [P1 B5 clothes his b1, the owner] **A man's chest side on is one straight line**: a point at chest height is a breast, whatever the cloth. Collar to belt in one
+  column, checked by him.chest_faults on every garment, not only on the body.
+- [P1 B5 clothes his b1, the critics] **A garment is named by its edge**: the collar's two points make the shirt, the rolled cuff with bare forearm the sleeve, the strap
+  that runs to the waistband the overalls. An edge that stops short is a slab.
+- [P1 B5 clothes his b1, night] **Part two cloths at the seam where they touch**: between a top's light and the skin there may be no free tone for a whole garment.
+  Pale webbing on the straps did it; the canvas kept its colour.

@@ -1428,19 +1428,37 @@ SILAS_SIT_ARM_E = R("""
 """)
 
 
+def turn_arm(part, pivot=48):
+    """an arm with its hand turned to the other side: the light stays on the left inside each stretch of sleeve, cuff and skin (turn would leave the
+    hand's light at the elbow where the forearm lies in one row with it)"""
+    kind = lambda c: None if c in 'ol' else SLOT.get(c, c)
+    out = []
+    for r in shift((0, part[1], [('.' * part[0] + r).ljust(48, '.') for r in part[2]]), 0)[2]:
+        r = r.ljust(49, '.')[:49]
+        r = ''.join(r[pivot - x] if 0 <= pivot - x < 49 else '.' for x in range(48))
+        x, new = 0, ''
+        while x < len(r):
+            e = x + 1
+            while r[x] != '.' and kind(r[x]) and e < len(r) and r[e] != '.' and kind(r[e]) == kind(r[x]):
+                e += 1
+            new, x = new + r[x:e][::-1], e
+        out.append(new)
+    return 0, part[1], out
+
+
 def sitting():
-    """Hollis and Silas on a chair, for the wake: who -> facing -> parts. His own head, hat and coat, 3 px lower; his lap, legs and arms typed for
-    the chair. Hollis square, a hand on each knee; Silas bent over, his forearms on his thighs"""
+    """the first three men on a chair: who -> facing -> parts. His own head, hat and coat, 3 px lower; his lap, legs and arms typed for the chair.
+    Hollis square, a hand on each knee; Silas bent over, his forearms on his thighs; Hale upright, both hands on the book in his lap"""
     down = lambda p, dx=0, dy=3: (p[0], p[1] + dy, shift(p, dx)[2])
     upto = lambda p, y: (p[0], p[1], p[2][:y - p[1] + 1])
     out = {}
-    for who, rest, last in (('hollis', men()['hollis'], 47), ('silas', without_spade(), 49)):
+    for who, rest, last in (('hollis', men()['hollis'], 47), ('silas', without_spade(), 49), ('hale', men()['hale'], 47)):
         W, out[who] = who.upper(), {}
         g = globals()
         for f in 'SENW':
             d = dict(rest[f])
             lean = {'E': 2, 'W': -2}.get(f, 0) if who == 'silas' else 0
-            low = 1 if who == 'silas' else -1
+            low = {'silas': 1, 'hollis': -1, 'hale': 0}[who]
             t = (lambda p: ink(turn(p))) if f == 'W' else ink
             side = f in 'EW'
             lap = t(g['%s_LAP_%s' % (W, 'E' if side else f)])
@@ -1449,14 +1467,17 @@ def sitting():
             if side:
                 x, y, rows = g['%s_LAP_E' % W]                    # the far foot, drawn back under the chair, a step darker
                 far = shift((x, 56, [r.translate(str.maketrans('NMHZYXxy', 'MHGYXWvx')) for r in rows[56 - y:]]), -7)
-                L = [('FAR', t(far)), body, ('LAP', lap)] + ([('TAIL', down(d['TAIL']))] if 'TAIL' in d else []) + [('ARM', t(g[W + '_SIT_ARM_E']))]
+                L = [('FAR', t(far)), body, ('LAP', lap)] + ([('TAIL', down(d['TAIL']))] if 'TAIL' in d else []) + [('ARM', ink(turn_arm(g[W + '_SIT_ARM_E']) if f == 'W' else g[W + '_SIT_ARM_E']))]
             else:
-                pair = [('ARM', ink(g[W + '_SIT_ARM'])), ('ARM', ink(turn(g[W + '_SIT_ARM'], 48 if who == 'hollis' else 47)))]
+                pair = [('ARM', ink(g[W + '_SIT_ARM'])), ('ARM', ink(turn_arm(g[W + '_SIT_ARM'], 48 if who == 'hollis' else 47)))]
                 if f == 'N':
                     L = pair + [body, ('LAP', lap)]
                 else:
                     L = [body, ('LAP', lap)] + ([('TAIL', down(d['TAIL']))] if 'TAIL' in d else []) + pair
                     L += [('ARM', ink(SILAS_SIT_HANDS))] if who == 'silas' else []
+            if who == 'hale' and f != 'N':                        # the book stands on his lap, under his hands
+                at = [n for n, _ in L].index('LAP') + 1
+                L[at:at] = [('BOOK', t(g['HALE_SIT_BOOK_%s' % ('E' if side else f)]))]
             done = []
             for n, q in L + heads:
                 done.append((n, seam(q, [r for _, r in done]) if n in ('ARM', 'TAIL') and f != 'N' or n == 'LAP' and side else q))
@@ -1509,4 +1530,86 @@ HALE_ARM_BOOK_N = R("""
 47 10 oonnnnnmm
 48 12 ooonnmm
 49 15 oooo
+""")
+HALE_LAP_S = R("""
+50 15 oqqnnnnnllnnnnmmmo
+51 14 oqqnnnnnnllnnnnnmmmo
+52 14 oqnnnnnnnoonnnnnmmmo
+53 14 oqnnnnnnmoonnnnnmmlo
+54 14 oqnnnnnmmoonnnnmmllo
+55 14 oooooooooooooooooooo
+56 15 oNMMHGo 22 oooo 26 oMMHHGo
+57 16 oMMHHo 26 oMHGGo
+58 16 oMMHHo 26 oHHGGo
+59 15 oZYYXXo 26 oYXXWWo
+60 14 oZYYYXXo 26 oYYXXXWo
+61 14 oooooooo 26 oooooooo
+""")
+HALE_LAP_N = R("""
+50 16 oqqnnnnnlnnnmmmo
+51 15 oqqnnnnnnlnnnnmmmo
+52 15 oqnnnnnnnlnnnnmmlo
+53 15 oqnnnnnnmlnnnmmllo
+54 15 oooooooooooooooooo
+55-58 17 oMMHo 26 oHGGo
+59 16 oZYYXo 26 oYXXWo
+60 15 oZYYXXo 26 oYXXXWo
+61 15 ooooooo 26 ooooooo
+""")
+HALE_LAP_E = R("""
+50 16 oooooo
+51 16 oqqnnnnnnnnnnnnmmoo
+52-53 16 oqnnnnnnnnnnnnnnmmlo
+54 16 olllllllllllnnnnmmlo
+55 16 oooooooooooooooooooo
+56 27 oNMMHHGo
+57-58 28 oMMHHGo
+59 28 oZYYYXoo
+60 28 oZYYYXXXoo
+61 28 oooooooooo
+""")
+HALE_SIT_BOOK_S = R("""
+43 19 oooooooooo
+44 19 o999999sso
+45-46 19 o98tt88sso
+47-48 19 o9tttt8sso
+49-50 19 o98tt88sso
+51 19 o998888sso
+52 19 oooooooooo
+""")
+HALE_SIT_BOOK_E = R("""
+42 28 oooooooooo
+43 28 o999999sso
+44 28 o98tt88sso
+45-46 28 o9tttt8sso
+47-48 28 o98tt88sso
+49 28 o998888sso
+50 28 oooooooooo
+""")
+HALE_SIT_ARM = R("""
+41 13 ooo
+42 12 oqqn
+43 11 oqqno
+44 10 oqqnno
+45 10 oqnnmo
+46-47 10 oqqnnmo
+48 10 oqqnnnoo
+49 11 oqqnnnst443o
+50 11 ooqnnnst4332o
+51 13 ooonst3322o
+52 16 ooo3221o
+53 19 oooo
+""")
+HALE_SIT_ARM_E = R("""
+41 18 oooo
+42 17 oqqnmo
+43 16 oqqnnmo
+44-45 15 oqqnnnmo
+46 15 oqnnnnmo
+47 15 oqnnnnnmoo
+48 16 oqnnnnnnnnmooo
+49 16 ooqqnnnnnnnst443o
+50 18 oooqnnnnnst4332o
+51 21 oooooooo3322o
+52 28 oooooo
 """)

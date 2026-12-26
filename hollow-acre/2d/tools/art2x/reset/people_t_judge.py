@@ -11,6 +11,14 @@ import core as C
 import people_m as P
 import people_t as M
 
+
+def figure(who, f, k=0, clip='idle', black=False):
+    """a frame of a man of mine, or of Everett, who is drawn on the women's rig"""
+    if who == 'pip':
+        import people_w as W
+        return W.rgba(who, f, k, clip, 'black' if black else 'day')
+    return M.rgba(who, f, k, clip, black)
+
 WHAT = {
     'hale': 'PASTOR HALE, past seventy: warm, dry, a little deaf when it suits him (hale)',
     'hollis': 'HOLLIS, fifty-five, who keeps the garage: broad, wry, good with his hands (hollis)',
@@ -28,6 +36,7 @@ WHAT = {
     'lyle': 'DR ASHBY, about sixty, the doctor for two villages: upright, tidy, on his rounds (lyle)',
     'quinn': 'BROTHER QUINN, fifty-four, a lay preacher at a village chapel: quiet, wary, given to prayer (quinn)',
     'hob': 'HOB, who cooks at the inn, about fifty-five: gruff and gentle, feeds everybody (hob)',
+    'pip': 'EVERETT, a boy of twelve, small for his age: clever, careful, forever drawing maps and asking questions (pip)',
     'moss': 'MOSS, a trapper in the woods, about forty: wary, quiet, goes a long way on foot (moss)',
 }
 BY_DAY = {'gideon': 'Gideon a hammer', 'abel': 'Abel a sack of flour', 'otto': 'Otto a creel with a fish in it',
@@ -140,7 +149,7 @@ Mark every BLOCKING point as such, best and weakest facing of each man. Don't so
 def piece(who, new):
     """one figure: standing and four steps, S E N W"""
     if new:
-        return [[M.rgba(who, f, k, 'walk') for k in (0, 1, 3, 5, 7)] for f in 'SENW']
+        return [[figure(who, f, k, 'walk') for k in (0, 1, 3, 5, 7)] for f in 'SENW']
     im = Image.open(os.path.join(P.LPC, who + '.png')).convert('RGBA')
     at = lambda r, k: np.array(im.crop((k * C.FW, r * C.FH, (k + 1) * C.FW, (r + 1) * C.FH)))
     return [[at('NWSE'.index(f), k) for k in (0, 1, 3, 5, 7)] for f in 'SENW']
@@ -153,11 +162,11 @@ def looks(out, who, key):
     for i, c in enumerate(key):
         P.save(P.grid(piece(who['hijklmnopqrstuv'.index(c.lower())], c.islower()), (0, 4, 48, 64), 2, green), p('piece_' + 'abcdefghijklmnopqrstuvwxyz'[i]))
     for w in who:
-        P.save(P.grid([[M.rgba(w, f) for f in 'SENW']], (0, 2, 48, 46), 2, green), p(w + '_head'), (8,))
-        P.save(P.grid([[M.rgba(w, f, k, 'walk') for k in range(9)] for f in 'SENW'], (0, 4, 48, 64), 2, green), p('walk_' + w), (4,))
-    line = [M.rgba(w, 'S') for w in who] + [P.draw('her', 'S')]
+        P.save(P.grid([[figure(w, f) for f in 'SENW']], (0, 2, 48, 46), 2, green), p(w + '_head'), (8,))
+        P.save(P.grid([[figure(w, f, k, 'walk') for k in range(9)] for f in 'SENW'], (0, 4, 48, 64), 2, green), p('walk_' + w), (4,))
+    line = [figure(w, 'S') for w in who] + [P.draw('her', 'S')]
     P.save(P.on_grass(line), p('together'), (1, 3))
     P.save(P.on_grass(line, night=True), p('together_night'), (1, 3))
-    P.save(P.grid([[M.rgba(w, f, 0, 'idle', True) for w in who] for f in 'SENW'], (0, 4, 48, 64), 2, green), p('funeral'))
+    P.save(P.grid([[figure(w, f, 0, 'idle', True) for w in who] for f in 'SENW'], (0, 4, 48, 64), 2, green), p('funeral'))
     with open(p('brief.txt'), 'w') as fh:
         fh.write(LOOKS % {'names': '; '.join(WHAT[w][:WHAT[w].rindex(' (')] for w in who)})

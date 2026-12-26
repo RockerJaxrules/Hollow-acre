@@ -753,7 +753,7 @@ def sit(who, f, k):
     out = [(rows, x, y + (k in (1, 2) and n in head)) for n, (x, y, rows) in SIT[who][f]]
     if k == 3 and f in G.BLINK[who]:
         (x, y, rows), silas = G.BLINK[who][f], who == 'silas'
-        out.append((G.shift((x, y, rows), {'E': 2, 'W': -2}.get(f, 0) * silas)[2], 0, y + (4 if silas else 2)))
+        out.append((G.shift((x, y, rows), {'E': 2, 'W': -2}.get(f, 0) * silas)[2], 0, y + {'silas': 4, 'hollis': 2, 'hale': 3}[who]))
     return C.compose(out)
 
 

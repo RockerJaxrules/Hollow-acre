@@ -23,15 +23,15 @@ BOOT = dict(zip('XRYZ', ('#141116', '#2a2731', '#46424f', '#8a8698')))
 COLOURS['pip'] = dict(FAIR, **{
     '3': '#f3c09c', '4': '#fde0b8', 'p': '#eba686', 'L': '#a8483e',
     'A': '#3f2417', 'B': '#5e3822', 'C': '#754826', 'D': '#976535', 'E': '#bd8c4c', 'F': '#dfb573',
-    'G': '#1c3d2d', 'H': '#25593f', 'I': '#2f8259', 'J': '#55ab78',
+    'G': '#1c3d2d', 'H': '#25593f', 'I': '#358c61', 'J': '#66bd88',
     'M': '#3a2012', 'N': '#6b4222', 'P': '#9a6633', 'Q': '#cf9a55',
     'T': '#6b4412', 'U': '#a9751f', 'V': '#dba93c', 'W': '#f6d885',
-    'a': '#221e29', 'c': '#3f3a49', 'd': '#625c70', 'f': '#8f899c',
+    'a': '#221e29', 'c': '#464153', 'd': '#6f6980', 'f': '#a29cb0',
     'X': '#21140f', 'R': '#38231a', 'Y': '#5a3a28', 'Z': '#96684a',
     'k': '#2a1a1c', 'w': '#e6ebe6', 'i': '#3b2517', 'j': '#7d5431', 'b': '#5d3a22',
     'q': '#2c2b3b', 'v': '#4b3478', 'u': '#8a68bd', 'h': '#6e2328', 't': '#b2413c'})
 BLACK['pip'] = dict({k: COAL[k] for k in 'GHIJ'}, **ASH, **BOOT, **{'v': '#26232d', 'u': '#5d596a', 'M': '#241c18', 'N': '#54443a', 'P': '#7a6654', 'Q': '#a48e74', 'T': '#1b1920', 'U': '#46424f', 'V': '#6d6878', 'W': '#a19bab'})
-GAIT['pip'] = {'fps': 12, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 2, 'drop': (5,), 'hip': 48, 'small': 1, 'still': ()}
+GAIT['pip'] = {'fps': 12, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 3, 'drop': (5,), 'hip': 48, 'small': 1, 'still': ()}
 GRIDS['pip'] = """
 @S head 12 18
 ..........BB............
@@ -150,8 +150,8 @@ ooooooo..
 .HJIG
 HJIIG
 HJIIG
-HJIIG
-HJIIG
+HJIHG
+HIHHG
 HJIHG
 HJIHG
 .HHHG
@@ -193,15 +193,15 @@ BDDEEEEEEDDDDEEEEDC3CA..
 BDDEEEEEDDDCDDEEDC333r..
 BDDDEEEDDDCCDDDDC3334r..
 BCDDDDDDDCCCDDCC3bbb4r..
-BCDDDDDDCCCA3CC3qqqq4r..
-BCCDDDDCCCe4qqqq3wkkqr..
-BCCCDDDCCAe3233q3wjiqr..
-.BCCDDCCCAe2233q3wjiq4r.
-.BCCCDCCAAe2333cddc332r.
-..BCCCCAAAe233333333Lr..
-...BCCAAA.e2223333333r..
-....AAAA..e222233333r...
-...........ee22222rr....
+.BCDDDDDCCCADCC3qqqq4r..
+.BCCDDDCCe432qqq3wkiqr..
+..BCCDDCCe3r223q3wjiqr..
+..BCCCDCCe3r233q3wjiq4r.
+...BCCCCAe32233cddc332r.
+.....BCCAAe2233333333Lr.
+......AAAe22223333333r..
+.........e2222233333r...
+.........eee22222rr.....
 @E blink 28 30
 3333
 3b33
