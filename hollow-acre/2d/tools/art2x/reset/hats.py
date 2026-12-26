@@ -22,7 +22,7 @@ How a hat is worn here, as the game's composer wears it (src/wardrobe378.js wdCo
     OWNER_QUEUE decision 21 gives it a second marker colour beside the cut: round 2's sheet cell writes it #00ffff
     (BRIM_MARK, key_rgba), learned by the engine at the hats' install behind ?sh=1 (until then the marks are dropped
     and every other pixel stays as it is). SHADE_ON turns them off in every view here;
-  - the round: RND (4) draws hats_f.HAT; rnd=3 draws hats_f.HAT_R3, rnd=2 hats_f.HAT_R2 and rnd=1 hats_f.HAT_R1 (with
+  - the round: RND (5) draws hats_g.HAT; rnd=4 draws hats_f.HAT, rnd=3 hats_f.HAT_R3, rnd=2 hats_f.HAT_R2 and rnd=1 hats_f.HAT_R1 (with
     STEP_R1), as the critics saw them (the critic folders' context rows);
   - the locks: a hat that passed is held in locked/hat_<id>_r<round> (HAT_LOCKS: the straw at round 2, the cowboy at
     round 3), its drawing, data
@@ -52,7 +52,7 @@ The checks:
     beanie's silhouettes apart facing S and N (round 3 beside round 4); every pair of hats apart in every facing, and the
     new hats against the cowboy and the witch; the straw crown against her skull; the bucket crown's height; the cap's
     bill facing S column by column (its depth and its seam's row); each palette's value steps (printed).
-Nothing is drawn here: every pixel is one typed in hats_f.py, hair_f.py or grids_f.py.
+Nothing is drawn here: every pixel is one typed in hats_g.py, hats_f.py, hair_f.py or grids_f.py.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,6 +64,7 @@ import sample as SM
 import grids_f as F
 import hair as H
 import hats_f as HT
+import hats_g as HG
 
 B = 'f'
 FACINGS = 'SENW'
@@ -87,11 +88,15 @@ SKIN_LETTERS = set('1234b')
 # outline, the eyes and the lip never change (the check keeps the shade off the eyes and the mouth)
 STEP = {'4': '3', '3': '2', '2': '2', '1': '1', 'b': '2',
         'F': 'E', 'E': 'D', 'D': 'C', 'C': 'C', 'B': 'B', 'A': 'A'}
+AIR = {'witch'}              # hats with open air inside their own outline: the witch's fallen tip hangs clear of the cone
 DEEP = {'1', 'A', 'B'}       # the skin's deep step and the hair's two darkest (near-black under a brim's outline)
 STEP_R1 = {'4': '3', '3': '2', '2': '1', '1': '1', 'b': '2',
            'F': 'E', 'E': 'D', 'D': 'C', 'C': 'B', 'B': 'A', 'A': 'A'}
 EXTRA_HAIRS = ('short', 'crop', 'pixie', 'buzz')      # hair_f's round items: the cut's test beyond her bob
-RND = 4                 # the round drawn here: 4 (hats_f.HAT); 3, 2 and 1 (hats_f.HAT_R3, _R2, _R1) for the context rows
+RND = 5                 # the round drawn here: 5 (hats_g.HAT); 4 (hats_f.HAT), 3, 2 and 1 (hats_f.HAT_R3, _R2, _R1) for the context rows
+# round 5: hats_g's eleven beside the two hats locked before it (hats_f)
+HATS5 = {**{h: HT.HAT[h] for h in ('straw', 'cowboy')}, **HG.HAT}
+PALS5 = {**{h: HT.HAT_PAL[h] for h in ('straw', 'cowboy')}, **HG.PAL}
 
 
 def tables(rnd=None):
@@ -103,11 +108,13 @@ def tables(rnd=None):
         return HT.HAT_R2, HT.HAT_PAL_R2, STEP
     if r == 3:
         return HT.HAT_R3, HT.HAT_PAL_R3, STEP
-    return HT.HAT, HT.HAT_PAL, STEP
+    if r == 4:
+        return HT.HAT, HT.HAT_PAL, STEP
+    return HATS5, PALS5, STEP
 
 
 def ids():
-    return list(HT.HAT)
+    return list(HATS5)
 
 
 def hat_letters(hid, rnd=None):
@@ -255,10 +262,10 @@ def ends_show(hid, f):
 
 def check_key(hid, f):
     bad = 0
-    if f not in HT.HAT[hid]:
+    if f not in HATS5[hid]:
         print(hid, f, 'not drawn')
         return 1
-    x0, y0, rows = HT.HAT[hid][f]
+    x0, y0, rows = HATS5[hid][f]
     rows = C.part(rows)
     if x0 < 0 or y0 < 0 or x0 + len(rows[0]) > C.FW or y0 + len(rows) > C.FH:
         print(hid, f, 'past the frame', (x0, y0, len(rows[0]), len(rows)))
@@ -297,7 +304,7 @@ def check_key(hid, f):
                            for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
                 if near and row and col:
                     gaps.append((x, y))
-        if gaps:
+        if gaps and hid not in AIR:
             say(hair, hid, f, hair, 'gaps (empty pixels inside the hat)', gaps[:8])
             bad += 1
         # doubled outline: a hat outline pixel right against an outline pixel of the head under it (hair or base), with
@@ -310,6 +317,9 @@ def check_key(hid, f):
                 if 0 <= yy < ch.shape[0] and 0 <= xx < ch.shape[1] and under[yy, xx] == 'o' \
                         and H.doubled(ch, None, None, (x, y, xx, yy)):
                     dbl.append((int(x), int(y), int(xx), int(yy)))
+        # one pixel is where two outlines meet; a doubled one runs on: the next pixel along it is doubled too
+        dbl = [d for d in dbl if any((d[0] + s * (d[0] == d[2]), d[1] + s * (d[1] == d[3]), d[2] + s * (d[0] == d[2]),
+                                      d[3] + s * (d[1] == d[3])) in dbl for s in (-1, 1))]
         if dbl:
             say(hair, hid, f, hair, 'doubled outline', dbl[:8])
             bad += 1
@@ -450,7 +460,7 @@ def measures():
     apart = lambda a, b: 100.0 * (a ^ b).sum() / (a | b).sum()
     for f in 'SN':
         print('cap against beanie facing %s, the silhouettes apart: %s' % (f, ', '.join(
-            'round %d %.0f%%' % (rnd, apart(silhouette('cap', f, rnd), silhouette('beanie', f, rnd))) for rnd in (3, 4))))
+            'round %d %.0f%%' % (rnd, apart(silhouette('cap', f, rnd), silhouette('beanie', f, rnd))) for rnd in (4, 5))))
     for f in FACINGS:
         sil = {h: silhouette(h, f) for h in ids()}
         pairs = sorted((apart(sil[a], sil[b]), a, b) for i, a in enumerate(ids()) for b in ids()[i + 1:])
@@ -484,8 +494,8 @@ def measures():
         y, n, lit = int(ys.max()), 0, False
         while y >= 0 and k[y, x] == 'o':
             y -= 1
-        while y >= 0 and k[y, x] in 'SPI' and not (lit and k[y, x] == 'I'):
-            lit = lit or k[y, x] in 'SP'
+        while y >= 0 and k[y, x] in 'SPIadfh' and not (lit and k[y, x] in 'Ia'):
+            lit = lit or k[y, x] in 'SPfh'
             n, y = n + 1, y - 1
         depth[x], seam[x] = n, y
     crown = [x for x in range(48) if m[:19, x].any()]               # the crown above the bill's tips (row 19 on)
@@ -493,7 +503,7 @@ def measures():
           'the seam on rows %s' % (min(depth), max(depth), min(crown), max(crown), min(crown) - min(depth),
                                    max(depth) - max(crown), ''.join(str(depth[x]) for x in sorted(depth)),
                                    ''.join(str(seam[x] % 10) for x in sorted(seam))))
-    for rnd in (3, 4):
+    for rnd in (4, 5):
         pal_ = tables(rnd)[1]
         print('values round %d: %s' % (rnd, '; '.join('%s %s (largest step %.2f)' % (
             hid, ' '.join('%.2f' % luma_hex(pal_[hid][c]) for c in 'ILOPS' if c in pal_[hid]),
