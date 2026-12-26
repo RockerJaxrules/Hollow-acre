@@ -18,9 +18,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 import bust_lady as W  # noqa: E402
-from bust_kit import judge, moon  # noqa: E402
+from bust_kit import both, judge  # noqa: E402
 from bust_lady import SL, SR, TORSO, Lady, eyes  # noqa: E402
-from bust_men import MOODS, oval, spline, tube  # noqa: E402
+from bust_men import oval, spline, tube  # noqa: E402
 
 RAMPS = {
     'skin': ['#80403c', '#ba6c64', '#d99384', '#eeb8a2', '#f9d2bc', '#fee8d8', '#fff7ee'],
@@ -31,15 +31,24 @@ RAMPS = {
     'slate': ['#17161f', '#262533', '#383747', '#4c4b5e', '#646378', '#83829a'],
     'tape': ['#6a4a12', '#a87c20', '#dcae36', '#f4d45e', '#fdf0a4'],
     'red': ['#5a0f1c', '#8e1c2a', '#c0303a', '#e0544e', '#f48c78'],
+    'cushion': ['#123c40', '#1f5e60', '#35858a', '#5fb0ac', '#9cd8cc'],
     'leaf': ['#1c3020', '#2f5a38', '#4c8050', '#7eac6c'],
     'linen': ['#8a8a9e', '#b0b0c4', '#d2d2de', '#eceaea', '#fbf8f2', '#ffffff'],
     'gold': ['#6e451c', '#b07c2a', '#e2b448', '#f8e08a'],
     'gray': ['#34323e', '#4c4a5a', '#5c5a6c', '#6e6c80', '#82809a', '#9a98b0'],
 }
-MID = {'skin': 4.1, 'hair': 3.5, 'rose': 2.8, 'plum': 2.5, 'black': 2.4, 'slate': 2.5, 'tape': 2.5, 'red': 2.3, 'leaf': 2.0, 'linen': 3.4, 'gold': 2.0, 'gray': 2.8}
-GAIN = {'skin': 3.3, 'hair': 4.4, 'rose': 3.8, 'plum': 3.8, 'black': 3.8, 'slate': 3.6, 'tape': 2.8, 'red': 3.2, 'leaf': 2.6, 'linen': 3.0, 'gold': 3.0, 'gray': 3.4}
+MID = {'skin': 4.1, 'hair': 3.5, 'rose': 2.8, 'plum': 2.5, 'black': 2.4, 'slate': 2.5, 'tape': 2.5, 'red': 2.3, 'leaf': 2.0, 'cushion': 2.4, 'linen': 3.4, 'gold': 2.0, 'gray': 2.8}
+GAIN = {'skin': 3.3, 'hair': 4.4, 'rose': 3.8, 'plum': 3.8, 'black': 3.8, 'slate': 3.6, 'tape': 2.8, 'red': 3.2, 'leaf': 2.6, 'cushion': 3.4, 'linen': 3.0, 'gold': 3.0, 'gray': 3.4}
 INNER = {'skin': '#80403c', 'hair': '#6e5034', 'rose': '#5c1f38', 'plum': '#22163c', 'black': '#08070b', 'slate': '#100f16', 'linen': '#8a8a9e', 'tape': '#6a4a12', 'red': '#5a0f1c'}
-LEAN = -4.5                                                                    # the head leans over the corsage
+LEAN = 0                                                                       # she holds herself straight and looks straight at you
+LONG = both([(64, 27.4), (52.4, 30.2), (45.6, 40.6), (43.8, 52), (44.4, 61), (47.2, 69), (51.8, 75.8), (57.8, 80.6), (64, 82)])                # a soft cheekbone, a slim round chin
+
+
+def slim(x, y):
+    """a long neck, narrow sloping shoulders"""
+    return 64 + (x - 64) * 0.965, y + 3.4 - 0.4 * np.clip((y - 100) / 60, 0, 1)
+
+
 TRUNK = [(x + 2.4 * np.clip((y - 158) / 14, 0, 1), y - 1.5 * np.clip((y - 158) / 14, 0, 1) * (y < 200)) if x > 70 and y > 158 else (x, y) for x, y in TORSO]
 DRESS = [(42, 95), (42, 95), (47, 94), (47, 94), (49, 104), (52.8, 112), (58.4, 116.8), (64.4, 121), (70.2, 116.6), (75.4, 111.6), (78.8, 103), (80.6, 91.6), (80.6, 91.6), (86, 92.6), (86, 92.6), (92, 118),
          (90, 156), (90, 156), (64, 160), (40, 157), (40, 157), (38, 120)]
@@ -90,8 +99,10 @@ def tape(f, wear='day', part='tLtR'):
     """her tape measure round her neck: one end hangs down in front, the other is between her fingers and falls from there"""
     on = ['fL', 'fR', 'colL', 'colR', 'torso', 'vest', 'skirt', 'sleeveL', 'sleeveR']
     x, y = A.tip('up', 'R', SR)
-    tR = [(73.4, 82), (75.6, 86.4), (x + 0.4, y), (x - 2.4, y + 8), (x - 2, y + 22), (x - 4, y + 34), (x - 3, y + 44)]
-    tL = [(56.4, 84), (52, 90.4), (47.4, 99), (45, 112), (46.4, 130), (47, 150), (45, 171)]
+    old = f.keep
+    f.keep = f.where('torso') & (f.cover([f._o([(56.4, 70), (72, 70), (72.4, 84), (74, 92.6), (54, 92.6), (56, 84)])]) >= 0.5)      # it comes out from behind her neck
+    tR = [(68, 80), (75.4, 86), (x + 0.4, y), (x - 2.4, y + 8), (x - 2, y + 22), (x - 4, y + 34), (x - 3, y + 44)]
+    tL = [(60, 80), (53, 88), (47.6, 98), (45, 112), (46.4, 130), (47, 150), (45, 171)]
     for n, q, low in (('tL', tL, 0.0), ('tR', tR, 0.2)):
         if n not in part or (n == 'tL' and wear == 'bare'):
             continue
@@ -103,16 +114,18 @@ def tape(f, wear='day', part='tLtR'):
             f.ink([(px - 1.6, py), (px + (1.4 if i % 3 == 0 else -0.4), py)], RAMPS['tape'][0], on=n)
         px, py = q[-1]
         f.form(n + 'e', spline([p for v in ((px - 2.8, py - 1.6), (px + 2.8, py - 1.4), (px + 2.6, py + 2.2), (px - 2.8, py + 2)) for p in (v, v)]), 'gold', k=0.6, cast=((1, 1, 1.0),), cast_on=on)
+    f.keep = old
 
 
 def pins(f):
-    """a red pincushion on a band round her wrist, three pins in it"""
-    (ex, ey), (x, y) = A.axis('up', 'R', SR)
+    """a teal pincushion on a strap round her wrist, three pins in it"""
+    x, y = A.axis('up', 'R', SR)[1]
     on = ['sleeveR', 'cuffR', 'handR', 'fR', 'vest', 'colR']
-    f.form('pinband', tube([(x - 5.4, y + 1.6), (x, y + 2.6), (x + 5.4, y + 1.2)], (1.9, 2.0, 1.9), cap=False), 'plum', k=0.6, clip=['handR', 'sleeveR', 'cuffR'], cast=((0, 1, 1.0),), cast_on=on)
-    f.form('cushion', oval((x + 3.4, y + 1.2), 5.4, 4.6), 'red', k=0.9, cast=((1, 1, 1.4),), cast_on=on + ['pinband'])
-    f.ink([(x + 3.4, y - 3), (x + 3.4, y + 1.4), (x + 3, y + 5)], RAMPS['red'][1], on='cushion')
-    for (a, b), (c, d), k in (((x + 1.4, y - 1), (x - 0.8, y - 7), 'tape'), ((x + 4.4, y - 1.6), (x + 5, y - 8.4), 'linen'), ((x + 6.6, y), (x + 10.6, y - 5), 'plum')):
+    f.form('pinband', tube([(x - 5.8, y + 2.6), (x, y + 4.2), (x + 6, y + 3.4)], (2.0, 2.1, 2.0), cap=False), 'cushion', k=0.6, lower=1.0, clip=['handR', 'sleeveR', 'cuffR'], cast=((0, 1, 1.0),), cast_on=on)
+    f.form('cushion', oval((x + 3.2, y + 2.4), 5.2, 4.9), 'cushion', k=1.0, cast=((1, 1, 1.4),), cast_on=on + ['pinband'])
+    for q in ([(x + 3.2, y - 2.2), (x + 2.6, y + 2.4), (x + 3, y + 7)], [(x - 1.4, y + 1.6), (x + 3, y + 2.6), (x + 8, y + 1.6)]):
+        f.ink(q, RAMPS['cushion'][1], on='cushion')
+    for (a, b), (c, d), k in (((x + 1.4, y + 0.6), (x - 0.4, y - 4.6), 'tape'), ((x + 4.6, y - 0.4), (x + 5.4, y - 6), 'linen'), ((x + 6.4, y + 1.4), (x + 10.4, y - 2.4), 'tape')):
         f.ink([(a, b), (c, d)], '#d9dde4', on=None, straight=True)
         q = f._o([(c, d)])[0]
         for dx, dy in ((0, 0), (1, 0), (0, -1), (1, -1)):
@@ -120,10 +133,12 @@ def pins(f):
 
 
 def kerchief(f):
+    """a folded handkerchief that hangs soft from her thumb: broad quiet folds, one rounded corner lower than the other"""
     on = ['vest', 'fL', 'fR', 'handL', 'b0', 'b1', 'sleeveL', 'sleeveR'] + ['handL.f%d' % i for i in range(4)]
-    f.form('cloth', spline([(62, 128), (67, 121.6), (72, 125), (78, 119.6), (82, 127), (88, 131), (84.6, 139), (87, 150), (81, 157), (77, 149), (71, 141), (64, 138)]), 'linen', k=0.6, cast=((1, 1, 1.3), (1, 2, 0.6)), cast_on=on)
-    for q in ([(69, 137), (72, 130), (72, 125)], [(74, 139), (80, 132), (86, 131)], [(76, 142), (81, 146), (82, 155)]):
-        f.fold('cloth', q, w=4, d=1.6, lip=0.8, ends=(0.05, 0.4))
+    f.form('cloth.b', spline([(66, 131), (74, 127.6), (84, 128.6), (89.6, 133), (90.4, 142), (88.6, 151), (82, 153), (77, 145), (70, 139)]), 'linen', k=0.5, lower=1.1, cast=((1, 1, 1.3), (1, 2, 0.6)), cast_on=on)
+    f.form('cloth', spline([(63.4, 131), (69, 127.4), (77, 129), (82.6, 133.6), (84.4, 142), (83, 152), (79.6, 160), (72.6, 158.4), (68.4, 150), (64.4, 140)]), 'linen', k=0.5, group='cloth', cast=((1, 1, 1.2),), cast_on=on + ['cloth.b'])
+    for q, d in (([(69, 134), (73, 144), (75, 158)], 1.3), ([(72, 132.6), (79, 140), (81.6, 152)], 1.1)):
+        f.fold('cloth', q, w=5, d=d, lip=0.7, ends=(0.15, 0.1))
 
 
 def arms(f, wear):
@@ -203,28 +218,29 @@ def hair(f):
     f.ink([(72.6, 17), (72.8, 21), (72.6, 25)], RAMPS['hair'][1], on=['hFar', 'hSweep', 'hNear', 'hLine', 'hS0', 'hS1'])
 
 
+# the near eye typed once, the far one is its mirror: both on one row, one size, one lid; an iris a pixel narrower than a girl's
 NEAR = {
-    'neutral': ['....tttttt...', '..tsssssssst.', 'L..SSSSSSSSS.', 'LLLLLLLLLL...', '.LLLLLLLLLLL.', '..LdHHdddeLL.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
-    'warm': ['....tttttt...', '..tsssssssst.', 'L..SSSSSSSSS.', 'LLLLLLLLLL...', '.LLLLLLLLLLL.', '..LdHHdddeLL.', '..WdHHddeeWw.', '..wdeffffeww.', '...lldggdll..', '.....mmmm....', '....sssss....'],
-    'laughing': ['.............', '.............', '....tttttt...', 'L...LLLLLL...', 'LLLLLLLLLLL..', '.LLL.....LLL.', '..L........L.', '.............', '.............', '.............', '.............'],
-    'worried': ['.......tttt..', '.....tssst...', '......LLLLLL.', 'L..LLLLLLLLL.', 'LLLLwddddLLL.', '.LWdHHdddeWl.', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '...lllmmmll..'],
-    'afraid': ['....tttttt...', '...LLLLLLLL..', 'L.LLLLLLLLLL.', '.LWWdddddWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
-    'cold': ['.............', '..tttttttttt.', '.SSSSSSSSSSS.', 'LLSSSSSSSSSS.', 'LLLLLLLLLLLLL', '..LLdHdddeLLL', '..WdHHddeeWw.', '..WdeeddeeWw.', '..wdeffffeww.', '...wdfggdw...', '....llmml....'],
+    'neutral': ['....tttttt...', '..tsssssssst.', 'L..SSSSSSSSS.', 'LLLLLLLLLLL..', '.LLLLLLLLLLL.', '..LWdHHddeLL.', '..WWdHHdeeWw.', '..WWdeedeeWw.', '..wwdeffeeww.', '...wwdfgdww..', '....llmml....'],
+    'warm': ['....tttttt...', '..tsssssssst.', 'L..SSSSSSSSS.', 'LLLLLLLLLLL..', '.LLLLLLLLLLL.', '..LWdHHddeLL.', '..WWdHHdeeWw.', '..wwdeffeeww.', '...lldfgdll..', '.....mmmm....', '.............'],
+    'laughing': ['.............', '.............', '....tttttt...', '...LLLLLLL...', '.LLLLLLLLLLL.', 'LLLL.....LLLL', 'LL.........L.', '.............', '....mmmmm....', '.............', '.............'],
+    'worried': ['.......tttt..', '.....tssst...', '......LLLLLL.', 'L..LLLLLLLLL.', 'LLLLwwdddwLL.', '.LWWdHHddeWl.', '..WWdHHdeeWw.', '..WWdeedeeWw.', '..wwdeffeeww.', '...wwdfgdww..', '...lllmmmll..'],
+    'afraid': ['....tttttt...', '...LLLLLLLL..', 'L.LLLLLLLLLL.', '.LWWWdddWWWL.', '..WWdHHdeWWw.', '..WWdHHdeWWw.', '..WWdeedeWWw.', '..WWdeffeWWw.', '...wWfgfWWw..', '....llmmml...', '.............'],
+    'cold': ['.............', '..tttttttttt.', '.SSSSSSSSSSS.', 'LLSSSSSSSSSS.', 'LLLLLLLLLLLLL', '..LwwddddwLL.', '..WWdHHddeWw.', '..WWdeedeeWw.', '..wwdeffeeww.', '...wwdfgdww..', '....llmml....'],
 }
 FACE = dict(
-    iris=('#1c2f60', '#3868ae', '#78b0e2', '#d2ecfc'), brow=('#7a572e', '#a27d47'), eye=dict(S='#d59aa0', s='#c08092', t='#e4b2ac', m='#b8707a'), blush=('#f7c8b4', '#f3b6a6'), cheek=67,
+    iris=('#1c2f60', '#3868ae', '#78b0e2', '#d2ecfc'), brow=('#7a572e', '#a27d47'), eye=dict(S='#d59aa0', s='#c08092', t='#e4b2ac', m='#b8707a'), blush=('#f7c8b4', '#f3b6a6'), cheek=65,
     mouth=dict(o='#84263e', r='#bd4660', p='#de7a8a', h='#fbc8cc'),
-    nose=[(63, 64, '5'), (63, 65, '6'), (63, 66, '5'), (65, 66, '3'), (65, 67, '2'), (62, 68, '2'), (63, 69, '1'), (64, 69, '2'), (65, 69, '1'), (66, 68, '2')],
-    lines=[(55, 71, '3'), (54, 72, '3'), (53, 74, '3'), (73, 71, '3'), (74, 72, '3'), (75, 74, '3')],
+    nose=[(63, 62, '5'), (63, 63, '6'), (62, 66, '3'), (63, 66, '2'), (64, 67, '3'), (65, 66, '2'), (66, 66, '3')],
+    lines=[(55, 69, '3'), (54, 70, '3'), (73, 69, '3'), (74, 70, '3')],                                            # her years: one soft fold beside the mouth
     EYES={k: eyes(v) for k, v in NEAR.items()},
     BROWS={'neutral': (42, ['..bbbbbb....', '.bbbbbbbbbb.', 'bb.....bbccc']), 'warm': (41, ['..bbbbbb....', '.bbbbbbbbbb.', 'bb.....bbccc']), 'laughing': (42, ['.....bbbb...', '...bbbbbbbb.', '.bbbb....cc.']),
-           'worried': (41, ['.........bb.', '......bbbbbb', '...bbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbb.', '...bbbbb....', '.bbbb.......', '.b..........'], 1), 'cold': (44, ['..bb........', '.bbbbbbb....', '.....bbbbbbb', '........bbb.'])},
-    MOUTH={'neutral': (58, 72, ['....rr.rr....', 'o.rrrrrrrrr.o', '.ooooooooooo.', '..ppphhpppp..', '...ppppppp...', '....ppppp....', '.....sss.....']),
-           'warm': (57, 71, ['o.............o', 'oo..rrr.rrr..oo', '.oorrrrrrrrroo.', '..orZZZZZZZro..', '...pppphhppp...', '....ppppppp....', '......sss......']),
-           'laughing': (56, 71, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rppppppprr...', '......pphpp......', '.......sss.......']),
-           'worried': (58, 73, ['....rr.rr....', '..rrrrrrrrr..', '.oooooooooo..', 'oo.pphhppp.o.', '....ppppp....', '.....sss.....']),
-           'afraid': (59, 72, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']),
-           'cold': (58, 73, ['....rr.rr....', '..rrrrrrrrr..', '.ooooooooooo.', '....pphpp....', '....ppppp....', '.....sss.....'])})
+           'worried': (41, ['.........bb.', '......bbbbbb', '...bbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbb.', '...bbbbb....', '.bbbb.......', '.b..........'], 1), 'cold': (45, ['..bbbbbbbb..', '.bbbbbbbbbbb', '........cccc'])},
+    MOUTH={'neutral': (58, 69, ['....rr.rr....', 'o.rrrrrrrrr.o', '.ooooooooooo.', '...pphhppp...', '...ppppppp...', '....ppppp....', '.....sss.....']),
+           'warm': (58, 69, ['o...........o', '.o..rr.rr..o.', '.oorrrrrrroo.', '..oZZZZZZZo..', '...ooooooo...', '...pphhppp...', '....ppppp....', '.....sss.....']),
+           'laughing': (56, 69, ['o...............o', 'oorrrrrr.rrrrrroo', '.oZZZZZZZZZZZZZo.', '..oZZZZZZZZZZZo..', '..ooMMMMMMMMMoo..', '...ooMMqqqMMoo...', '....rppppppprr...', '......pphpp......', '.......sss.......']),
+           'worried': (58, 70, ['....rr.rr....', '..rrrrrrrrr..', '.oooooooooo..', 'oo.pphhppp.o.', '....ppppp....', '.....sss.....']),
+           'afraid': (59, 69, ['...rr.rr...', '..rrrrrrr..', '.ooZZZZZoo.', '.oMMMMMMMo.', '.oMMMMMMMo.', 'o.ooooooo.o', '...ppppp...', '....sss....']),
+           'cold': (58, 70, ['....rr.rr....', '..rrrrrrrrr..', '.ooooooooooo.', '....pphpp....', '....ppppp....', '.....sss.....'])})
 LINE_ = '\u201cStand straight. I only need the shoulders.\u201d'      # a plain line for the critics' talk box
 
 
@@ -234,7 +250,7 @@ def build(look='neutral', wear='day'):
     f.at, f.lean = (0, 0), LEAN
     if not bare:
         hair_back(f)
-    f.at, f.lean = (0, -2), 0
+    f.at, f.lean, f.build = (0, -2), 0, slim
     W.torso(f, TRUNK, neckline=not bare)
     if bare:
         W.dummy(f)
@@ -242,10 +258,9 @@ def build(look='neutral', wear='day'):
         f.plane('torso', [(40, 92), (92, 88), (96, 128), (36, 128)], -0.55, 2)                                            # the chest a step below the face
         clothes(f, wear)
     arms(f, wear)
-    f.at, f.lean = (0, 0), LEAN
-    W.head(f, on=['torso', 'vest', 'colL', 'colR'])
-    f.plane('face', [(44, 61), (49, 65), (54.6, 71), (57, 77), (52, 77), (46, 70)], -0.75, 0.8)                      # the cheekbone, and the hollow under it
-    f.glow('face', (50.6, 62.4), 5, 2.6, 0.6, rot=24)
+    f.at, f.lean, f.build = (0, 0), LEAN, None
+    W.head(f, on=['torso', 'vest', 'colL', 'colR'], outline=LONG, cheek=0.1)
+    f.plane('face', [(44, 62), (49, 65), (53.4, 70), (55, 76), (50, 75), (45, 69)], -0.35, 1.2)                      # a soft plane under the cheekbone
     W.features(f, look, FACE)
     if not bare:
         f.behind(['torso', 'vest', 'fL', 'fR', 'colL', 'colR', 'tL', 'tR', 'sleeveL', 'sleeveR'], neck=((40, 60), (90, 60), (90, 86), (76, 90), (52, 90), (40, 86)))
@@ -260,11 +275,11 @@ def bust(look='neutral', wear='day'):
 
 
 def faces(wear='day'):
-    return np.concatenate([bust(m, wear) for m in MOODS], axis=1)
+    return W.six(bust, wear)
 
 
 def night(a):
-    return moon(a, .75, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))])
+    return W.night(a, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))], RAMPS['skin'])
 
 
 if __name__ == '__main__':
