@@ -3,6 +3,7 @@
 
     python3 -I women.py check [id ...]
     python3 -I women.py install <dir> <id> ...      <id>.png and <id>_black.png
+    python3 -I women.py table [id ...]              her poses for src/people3.js
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -263,17 +264,106 @@ def idle(who, f, k, look='day'):
     return out
 
 
+# ---- a hand for whatever a scene gives them (OWNER_QUEUE 87: nobody's arm is ever drawn by a scene): women_nw_g.USE in her own sleeve
+POSES = {'use': ('hold', 'lift', 'raise', 'give'), 'use2': ('lamp',)}
+POSED = {'rolled': str.maketrans('87695P', '43243Q'), 'bare': str.maketrans('UTRQ87695P', '4332432432'), 'long': str.maketrans('UTRQ87695P', 'qnmlqnmUTl')}
+
+
+def armed(who, f, pose):
+    """the pose arm as typed, where it sits on her"""
+    x, y, rows = NW.USE[f][pose]
+    dx, dy = NW.FREE.get(who, {}).get('at', {}).get(f, (0, 0))
+    return x + dx, y + dy, rows
+
+
+def use(who, f, pose, look='day'):
+    """(the layers of her with that arm in the pose, the arm's place among them): what that hand held is put away, the rest stays"""
+    W, P, mine = NW.WALK[who], parts(who, f, look), {'S': 'L', 'N': 'R'}.get(f, 'near')
+    kind, edge = W['arm'] if look == 'day' else 'long', W.get('edge', 'o')
+    free = NW.FREE.get(who, {})
+    has = any(role == mine for role, *_ in P)
+    out, at = [], None
+    for role, _, _, got in P:
+        if role == mine or role == 'hold' and not has:
+            if at is None and f == 'S' and not has:             # both hands were full: the other arm hangs
+                out.append((sleeved(NW.ARM_S['R']['mid'], kind, True, edge), NW.ARM_X['R'], NW.ARM_Y))
+            at = len(out) if at is None else at
+        elif role == 'body' and f in free:
+            x, y, rows = free[f]
+            out.append((part(rows), x, y))
+        elif not (role == 'drop' and look == 'day' and NW.HOLD.get(who, {}).get(f, '-')[0] == mine):
+            out += got
+    x, y, rows = armed(who, f, pose)
+    rows = [r.translate(str.maketrans('UTRQ87695P', free['arm']) if free else POSED[kind]) for r in part(rows)]
+    if kind == 'bare' and look == 'day':
+        rows = [r.replace('o', edge) for r in rows]
+    if at is None:                                              # hands folded into her body: the free arm comes right over it
+        at = next(i for i, L in enumerate(out) if L[0] and i) if f == 'N' else 1
+    at = {'S': len(out), 'N': 0 if pose == 'hold' else at}.get(f, at)
+    out.insert(at, (rows, x, y))
+    return out, at
+
+
+def fingers(who, f, pose, look='day'):
+    """that arm's hand alone, where it shows, to lie over the thing it holds"""
+    out, at = use(who, f, pose, look)
+    x, y, rows = armed(who, f, pose)
+    raw, c = part(rows), C.compose(out)
+    skin = {(x + i, y + j) for j, r in enumerate(raw) for i, ch in enumerate(r) if ch in '4321'}
+    keep = {(x + i, y + j) for j, r in enumerate(raw) for i, ch in enumerate(r) if (x + i, y + j) in skin or
+            ch == 'o' and any((x + i + dx, y + j + dy) in skin for dx in (-1, 0, 1) for dy in (-1, 0, 1))}
+    over = C.compose(out[at + 1:]) if out[at + 1:] else np.full_like(c, '.')
+    for yy in range(c.shape[0]):
+        for xx in range(c.shape[1]):
+            if (xx, yy) not in keep or over[yy, xx] != '.':
+                c[yy, xx] = '.'
+    return c
+
+
+BEHIND = {('hold', 'N'), ('give', 'N')}      # that hand is on her far side: the thing first, then she
+
+
+def grip(who, f, pose, hang=False):
+    """where the thing is, px from her feet (24, 60), as people_t.grip has it: in the fist [x, y], its middle, or the palm it stands on; hanging (a
+    lantern, a bag) [x, y, y2], the plumb line, the row the wire lies on over the knuckles, the row the thing's top is in. A 1 at the end: BEHIND"""
+    x, y, rows = armed(who, f, pose)
+    at = [(x + i, y + j) for j, r in enumerate(part(rows)) for i, ch in enumerate(r) if ch in '4321']
+    if not at:                                               # from behind her body hides that hand: it is where it is seen from the front
+        (sx, sy, rows), y = armed(who, 'S', pose), y - NW.USE[f][pose][1]
+        sy = NW.USE['S'][pose][1] + y
+        at = [(47 - sx - i, sy + j) for j, r in enumerate(part(rows)) for i, ch in enumerate(r) if ch in '4321']
+    a, c = min(p[0] for p in at), max(p[0] for p in at)
+    b, d = min(p[1] for p in at), max(p[1] for p in at)
+    mid, last = (a + c) // 2 - 24, [1] * ((pose, f) in BEHIND)
+    if hang:
+        return [mid, b - 60, d + 1 - 60] + last
+    return [mid, b - 60 if (pose, f) == ('give', 'S') else (b + d) // 2 - 60] + last
+
+
+def table(who):
+    """her poses for her line in src/people3.js (pe3Use): their first rows, the places of her hand S N E W"""
+    js = lambda names, hang: ','.join('%s:%s' % (p, str([grip(who, f, p, hang) for f in 'SNEW']).replace(' ', '')) for p in names)
+    return 'use:{row:8,row2:12,%s,hang:{%s}}' % (js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True))
+
+
 def frame(who, name, k, look='day'):
-    """the sheet's frames: ('walk' or 'idle', facing), column k; the walk's column 0 is the standing frame"""
+    """the sheet's frames: ('walk', 'idle', 'use' or 'use2', facing), column k; the walk's column 0 is the standing frame"""
     kind, f = name
+    if kind in POSES:
+        n = POSES[kind]
+        return np.full((64, 48), '.') if k % 4 >= len(n) else fingers(who, f, n[k % 4], look) if k > 3 else C.compose(use(who, f, n[k], look)[0])
     return C.compose(idle(who, f, k, look) if kind == 'idle' else walk(who, f, k - 1, look) if k else layers(who, f, look))
 
 
+CLIPS = {'walk': 9, 'idle': 4, 'use': 8, 'use2': 8}
+
+
 def sheet(who, look):
-    """spr/v3/people/<id>.png: 48x64 frames, rows walk N W S E (standing, then eight steps), then idle N W S E (rest, breath, breath, blink)"""
-    im = Image.new('RGBA', (9 * 48, 8 * 64), (0, 0, 0, 0))
-    for r, (kind, f) in enumerate([(kind, f) for kind in ('walk', 'idle') for f in 'NWSE']):
-        for k in range(9 if kind == 'walk' else 4):
+    """spr/v3/people/<id>.png: 48x64 frames, rows walk N W S E (standing, then eight steps), idle N W S E (rest, breath, breath, blink), then her
+    poses (POSES) use and use2, N W S E: the page's poses, and four columns on the same hands alone, to lie over the thing"""
+    im = Image.new('RGBA', (9 * 48, 4 * len(CLIPS) * 64), (0, 0, 0, 0))
+    for r, (kind, f) in enumerate([(kind, f) for kind in CLIPS for f in 'NWSE']):
+        for k in range(CLIPS[kind]):
             im.paste(Image.fromarray(C.render(frame(who, (kind, f), k, look), palette(who, look))), (k * 48, r * 64))
     return im
 
@@ -282,15 +372,17 @@ def check(who):
     bad = []
     names = [('stand', f, None, 'day') for f in 'SENW' if typed(who, f)]
     if who in NW.WALK:
-        names += [(kind, f, k, look) for look in ('day', 'black') for kind, n in (('walk', 9), ('idle', 4)) for f in 'NWSE' for k in range(n)]
+        names += [(kind, f, k, look) for look in ('day', 'black') for kind, n in CLIPS.items() for f in 'NWSE' for k in range(n)]
     for kind, f, k, look in names:
         c = chars(who, f) if k is None else frame(who, (kind, f), k, look)
+        if kind in POSES and (c == '.').all() and k >= len(POSES[kind]):     # no such pose, or a hand that is behind her
+            continue
         at = '%s %s %s %s%s' % (who, look, kind, f, '' if k is None else ' %d' % k)
         miss = {str(v) for v in np.unique(c)} - set(palette(who, look)) - {'.'}
         if miss:
             bad.append('%s: letters with no colour %s' % (at, sorted(miss)))
         ys, xs = np.where(c != '.')
-        if (not (kind == 'walk' and k) and ys.max() != 61) or xs.min() < 1 or xs.max() > 46 or ys.min() < 1 or ys.max() > 63:
+        if (not (kind == 'walk' and k or kind in POSES and k > 3) and ys.max() != 61) or xs.min() < 1 or xs.max() > 46 or ys.min() < 1 or ys.max() > 63:
             bad.append('%s: past the frame or off the ground: x %d-%d, y %d-%d' % (at, xs.min(), xs.max(), ys.min(), ys.max()))
     return bad
 
@@ -301,6 +393,9 @@ if __name__ == '__main__':
         bad = [b for w in (a[1:] or G.WOMEN) for b in check(w)]
         print('\n'.join(bad) or 'women check: clean')
         sys.exit(bool(bad))
+    if a[0] == 'table':
+        for w in a[1:] or G.WOMEN:
+            print(w, table(w))
     if a[0] == 'install':
         os.makedirs(a[1], exist_ok=True)
         for w in a[2:]:
