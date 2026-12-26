@@ -20,5 +20,6 @@
   ["sh/pl/pl_hair_crop*_m", "His hair: Short & neat", "all four facings", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["sh/pl/pl_hair_afro*_f", "Her hair: Afro", "all four facings", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["sh/pl/pl_top_shirt*_m", "His shirt", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
+  ["sh/pl/pl_bottom_worktrousers*_m", "His jeans", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["", "Her jeans", "all of it", "the coordinator"]
  ]}
