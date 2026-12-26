@@ -213,6 +213,9 @@ if(V3.on){
       sto3Out('N:mcloth',1);nt3S().mir.cabin={on:1};syncSlots();renderHotbar();SFX.page&&SFX.page();v3Tell('house',{k:'cover'});toast('Covered. It’s only a cloth. The room feels better with it.',2.6);CP3.gt=0;});}};kp3Use(u);
     // a finger goes to the glass itself, or to the marker below it, and there the cloth in your bag comes before a look in the mirror
     const _t=tapTarget;tapTarget=function(wx,wz){const m=S.mode==='play'&&u.on()&&nt3Mirror('cabin');return m&&Math.abs(m.x-wx)<.6&&wz>m.z-1.2&&wz<m.z+1.3?{kind:'item',it:u,x:u.x,z:u.z,r:1.1,reach:2.5}:_t.apply(this,arguments);};}
+  // two people on one step (Hollis and his boy Wes): the one the goal names is the one who answers a finger too, unless it points clearly at the other
+  {const who=()=>{const e=S.mode==='play'&&!CP3.busy&&CP3.cur,n=e&&e.p.do==='talk'&&typeof e.p.who==='string'&&npcById(e.p.who);return n&&n.vis&&n.loc!=='in'?n:null;},it=n=>interact.find(q=>q.npc!==undefined&&npcs[q.npc]===n&&(!q.on||q.on()));
+    const _t=tapTarget;tapTarget=function(wx,wz){const T=_t.apply(this,arguments),o=T&&T.kind==='item'&&T.it.npc!==undefined&&npcs[T.it.npc],n=o&&who();if(!n||n===o)return T;const d=q=>Math.hypot(q.x-wx,Math.max(0,q.z-.3-wz)*.55+Math.max(0,wz-q.z+.3)),i=d(n)<Math.min(1.1,d(o)+.4)&&it(n);return i?{kind:'item',it:i,x:n.x,z:n.z,r:T.r,reach:T.reach}:T;};}
   // the odd things: look for a breath, then tell him
   for(const id in LM3_ODD)kp3Use({r:1.7,on:()=>!S.room&&S.hour>=6&&S.hour<19&&cp3Ch()>=3&&gf3Has(1)&&!lm3Odd()[id]&&!!LM3_ODD[id][1](),at:()=>LM3_ODD[id][1](),label:()=>'Look closely',act(){lm3Odd()[id]=1;toast(LM3_ODD[id][2]+' Everett should know.',3.6);SFX.page&&SFX.page();CP3.gt=0;}});
   kp3Use({r:1.8,on:()=>S.hour>=8&&S.hour<18.2&&!!lm3Untold()&&!!CP3.D[3]&&!CP3.busy&&!cp3S().q.ch3_notebook,at:()=>{const n=npcById('pip');return n&&n.vis?n:null;},label:()=>'Tell Everett what you saw',act(){const id=lm3Untold(),b=CP3.D[3].b.ch3_strange;if(!b)return;

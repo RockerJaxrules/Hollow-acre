@@ -36,7 +36,7 @@
 {"who": "maud", "at": ["quarry", "step", 1.2, 0.5], "dir": "S", "if": {"step": ["ch3_maud", 0], "h": [6.8, 16.2]}},
 {"who": "nell", "at": ["farm_yard", "view", 1.6, -0.6], "dir": "S", "if": {"step": ["ch3_nell_kitchen", 3], "h": [6.8, 18.2]}},
 {"who": "hale", "at": ["square", "view", 1.4, -1.2], "dir": "S", "if": {"step": ["ch3_weigh_in", 0, 1], "h": [8.8, 17]}},
-{"who": "hollis", "at": ["farm_lane", "gate", 2.2, 0], "dir": "S", "if": {"step": ["ch3_car_2", 2]}}
+{"who": "pip", "at": ["school", "step", 1.2, 0.5], "dir": "S", "if": {"step": ["ch3_strange", 1], "h": [14.9, 18]}}, {"who": "hollis", "at": ["farm_lane", "gate", 2.2, 0], "dir": "S", "if": {"step": ["ch3_car_2", 2]}}
 ],
 "looks": [
 {"at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Read the last line", "if": {"step": ["ch3_every_night", 0]}, "play": [["!", "flag", "lastline"], ["", "The field: its share. Every night."], ["", "You turn back a page. It’s there too. You turn back another. Every page has it."]]},

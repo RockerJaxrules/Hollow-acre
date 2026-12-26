@@ -11,9 +11,9 @@ const {chromium}=require('playwright');const url=process.argv[2],only=process.ar
     const at=await J("(()=>{const r=view.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.62];})()");
     await pg.evaluate(([x,y])=>{for(let i=0;i<9;i++){const e=document.elementFromPoint(x,y);if(!e||e.id==='c'||e===__game.ev('view'))break;let t=e;while(t.parentElement&&t.parentElement!==document.body&&t.parentElement.id!=='app')t=t.parentElement;t.style.display='none';}},at);
     const press=async(ms,dx)=>{await J("(()=>{__t=0;S.mode='play';S.paused=false;tapTarget=()=>({kind:'item',it:{x:P.x,z:P.z,label:'Test',act(){}},x:P.x,z:P.z,r:1});return 1;})()");const [x,y]=at,ts=Date.now()/1000;
-      // the finger's own times: what a phone gives the page, whenever the page gets round to it
+      // the finger's (or the mouse's) own times: what the page is given, whenever it gets round to it. By the clock here a busy machine makes every click a long one
       if(mob){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}],timestamp:ts});await pg.waitForTimeout(ms);if(dx)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:ts+ms/1000});}
-      else{await pg.mouse.move(x,y);await pg.mouse.down();await pg.waitForTimeout(ms);if(dx)await pg.mouse.move(x+dx,y);await pg.mouse.up();}
+      else{const M=(type,x,t,o)=>cdp.send('Input.dispatchMouseEvent',Object.assign({type,x,y,button:'left',clickCount:1,timestamp:t},o));await pg.mouse.move(x,y);await M('mousePressed',x,ts);await pg.waitForTimeout(ms);if(dx)await M('mouseMoved',x+dx,ts+ms/2000);await M('mouseReleased',x+(dx||0),ts+ms/1000);}
       await pg.waitForTimeout(150);return J('__t');};
     const why=()=>J("JSON.stringify([S.mode,S.paused,P.anim,PLACE.on,typeof MG!=='undefined'&&MG.on,fish.state,(e=>e&&(e.id||e.className||e.tagName))(document.elementFromPoint("+at+")),view.id,typeof tapGo])");
     const r={};for(const [k,ms,dx] of [['quick',60],['half',600],['slow',800],['long',1800],['drag',200,40]])r[k]=await press(ms,dx);
