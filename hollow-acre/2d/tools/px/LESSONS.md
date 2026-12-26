@@ -2723,6 +2723,25 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   also gives square lights, even ovals under a bust, stripes for strands, a point for an elbow and a seam round a
   set-in sleeve. The lit forms are an UNDERDRAWING. Everything the eye lands on is typed again by hand at 1x, outside
   the face too, and no rule runs over the picture after the hand (my speck-cleaning rule did, and it read as a rule).
+- [P2 busts r4, HAIR IS LOCKS, NOT STRIPES] A dozen ribbons side by side, each with its own lit side, mid tone and shade
+  side and a band of light, read as twenty thin stripes of nearly one value with square lights. What reads as hair
+  beside the reference: FEW big locks (four a side on Caitlyn), each ONE form with four values across it (light side,
+  middle, dark side, dark edge), the hair's DEEPEST tone in the gaps and behind the neck, two tips that curve out at
+  the shoulder, one lock crossing another, a silhouette with two or three breaks, a round crown. No lights by rule:
+  each light is typed, long and tapered along its strand; across the crown they make one broken band. Dyed ends fade in
+  over the last 14 px straight across the lock (a wedge of pink reads as paint; a pointed pink strand at the throat
+  as a scarf's tip), in the walking figure's own colours, and on BOTH sides (a slim far lock in front of the shoulder).
+- [P2 busts r4, values] A ramp that stops at a mid brown gives skin with no darks: one deeper step, and USE it under
+  the jaw, under the hair at the neck, along the inside of the arms. Before showing a bust, check every material uses
+  all its steps. At night a bust takes three quarters of the game's moon grade (half looked like day), with the lit
+  sides of dark cloth's folds lifted so two folds survive.
+- [P2 busts r4, a body that is not a puppet] Hale's sleeves as cylinders of their own gave a dark seam round each
+  shoulder and arms that looked stuck on. Chest, shoulders and sleeves are ONE form; the sleeve hangs from a sloping
+  shoulder and is wider at the elbow; a few BIG folds with a light and a dark side replace many thin ones. A neck that
+  shows between jaw and collar on an old man in a band collar is too long: the jaw's shadow falls on the collar.
+- [P2 busts r4, clothes are a layer; six faces] `bust_mae4.build(wear=, face=)`: the cloth form's outline and material
+  change, a sleeve is painted over each arm to the wrist, the typed folds are poked again in the new cloth's tones.
+  A mood takes away the neutral brows, eyes or mouth ('~') and types them again; nothing else moves.
 - [P2 busts r3, what the stages caught] The sprite first: I drew Hale a top hat with a red band from an old figure,
   and he was a ringmaster; his newest figure has a low parson's hat. Lenses that reach the nose's tip hide the nose.
   A whole iris under the lid stares; the lid cuts it. Age drawn as many bumps is blotches: a cheekbone, the hollow
