@@ -100,7 +100,7 @@ HAIR_T = [(41.6, 31.0), (50.4, 31.0), (51.4, 37.0), (50.0, 42.6), (48.4, 47.6), 
 HAIR_F = [(78.6, 31.6), (82.8, 32.0), (84.6, 38.0), (83.2, 44.6), (80.8, 47.4), (80.2, 40.0)]
 
 # ---- his body, typed before it is drawn in (BODY_X) and lowered (DOWN) -------------------------------------------------------
-TORSO = [(47.0, 91.0), (37.0, 97.6), (27.0, 105.6), (18.6, 114.6), (20.0, 124.0), (26.0, 133.0), (30.6, 142.0),
+TORSO = [(47.0, 91.0), (37.0, 97.0), (25.6, 104.8), (16.4, 112.6), (13.0, 120.0), (20.0, 126.0), (26.0, 133.0), (30.6, 142.0),
          (31.0, 160.0), (31.6, 180.0), (32.0, 203.0), (32.0, 203.0), (93.0, 203.0), (93.0, 203.0), (93.4, 182.0),
          (95.0, 162.0), (97.6, 146.0), (101.0, 134.0), (105.0, 124.0), (106.4, 114.0), (99.0, 105.0), (90.0, 98.4),
          (79.6, 92.4), (79.6, 92.4), (73.0, 97.4), (66.2, 99.6), (56.0, 96.8), (47.0, 91.0), (47.0, 91.0)]
@@ -118,13 +118,38 @@ BUTTONS = [(71.6, 134.0), (72.4, 152.0), (73.0, 170.0)]
 BOOK_Q = [(41.4, 160.4), (67.6, 157.0), (72.8, 200.0), (46.6, 200.0)]
 BOOK_SPINE = [(41.4, 160.4), (45.6, 159.9), (50.8, 200.0), (46.6, 200.0)]
 BOOK_PAGES = [(41.4, 160.4), (67.6, 157.0), (67.9, 159.6), (41.7, 163.0)]
-CUFF = [(34.6, 173.4), (42.8, 172.2), (44.8, 190.4), (36.2, 191.4)]
+CUFF = [(33.0, 171.6), (40.4, 170.6), (42.4, 191.6), (34.4, 192.6)]
 FINGERS = [(171.8, 6.8), (177.6, 7.2), (182.0, 7.0), (186.2, 6.0)]      # the first a little apart      # each finger: its height on the book's edge, its length
-CROSS_Q = [[(59.7, 168.6), (62.5, 168.2), (64.8, 187.2), (62.0, 187.6)], [(56.2, 174.6), (66.8, 173.2), (67.2, 175.8), (56.6, 177.2)]]
-# the folds of his coat: where the cloth is pulled (ridges for the light stage, thin lines in the sketch)
-FOLDS = [([(22.0, 114.0), (36.0, 124.0), (50.0, 140.0)], 4.6, 2.6), ([(30.0, 146.0), (44.0, 152.0), (60.0, 150.0)], 4.2, 2.4),
-         ([(104.0, 112.0), (92.0, 124.0), (82.0, 138.0)], 4.4, 2.4), ([(8.0, 168.0), (16.0, 174.0), (28.0, 170.0)], 3.6, 2.4),
-         ([(106.0, 162.0), (116.0, 170.0), (128.0, 165.0)], 4.6, 3.2), ([(18.0, 152.0), (24.0, 146.0), (30.0, 138.0)], 3.0, 1.8)]
+CROSS_Q = [[(57.4, 162.4), (60.0, 162.1), (61.6, 176.0), (59.0, 176.3)], [(53.6, 166.6), (64.0, 165.2), (64.3, 167.6), (53.9, 169.0)]]
+# THE COAT, typed as planes in the cell's own px (light from the upper left): (step, outline). Wool: broad and soft, one step
+# from its neighbour, every fold a lit side with its shade under it; they start at the armpits and the elbows
+PLANES = [
+    (3, [(48, 93), (38, 98), (20, 113), (12, 126), (10, 146), (8, 166), (7, 180), (12, 182), (15, 166), (17, 150), (21, 138), (30, 130), (42, 124), (54, 121), (58, 114), (50, 102)]),
+    (4, [(48, 94), (34, 102), (19, 115), (13, 125), (12, 140), (14, 141), (17, 129), (24, 119), (36, 110), (48, 104)]),
+    (3, [(80, 96), (92, 105), (103, 114), (110, 121), (113, 134), (109, 140), (105, 128), (97, 119), (86, 112), (81, 108)]),
+    (4, [(80, 95), (92, 104), (103, 113), (100, 115), (90, 108), (81, 101)]),
+    (1, [(83, 128), (90, 138), (91, 150), (90, 203), (82, 203), (83, 170), (80, 146)]),                       # the far side of his body
+    (1, [(32, 141), (40, 146), (42, 154), (39, 170), (42, 203), (32, 203), (31, 170)]),                       # the near arm's shade on it
+    (3, [(31, 132), (44, 130), (58, 129), (67, 130), (58, 133), (44, 135)]),                                  # from the near armpit
+    (1, [(30, 137), (44, 135), (58, 133), (66, 131), (58, 136), (46, 140), (34, 143)]),
+    (3, [(34, 144), (46, 146), (60, 151), (66, 156), (54, 153), (42, 151)]),
+    (1, [(33, 148), (44, 152), (56, 154), (66, 157), (54, 158), (40, 157)]),
+    (3, [(97, 124), (88, 127), (75, 131), (88, 131), (98, 130)]),                                             # from the far armpit
+    (1, [(99, 131), (88, 131), (75, 132), (86, 136), (97, 142)]),
+    (1, [(25, 140), (31, 146), (32, 172), (27, 170), (24, 156)]),                                             # inside the near sleeve
+    (3, [(27, 168), (19, 163), (10, 161), (9, 167), (18, 168)]),                                              # its elbow
+    (1, [(31, 172), (20, 169), (10, 168), (9, 172), (18, 175)]),
+    (3, [(30, 176), (20, 177), (8, 176), (8, 183), (20, 183)]),
+    (1, [(36, 181), (24, 184), (10, 184), (12, 193), (36, 193)]),
+    (1, [(97, 140), (102, 146), (106, 168), (105, 203), (98, 203)]),                                          # inside the far one
+    (1, [(114, 128), (122, 160), (126, 180), (122, 203), (116, 203), (120, 180), (116, 160), (111, 140)]),      # and its far edge
+    (3, [(105, 163), (112, 159), (119, 158), (118, 162), (111, 165)]),
+    (1, [(104, 168), (112, 166), (121, 162), (122, 167), (112, 171)]),
+    (3, [(106, 171), (113, 173), (121, 178), (119, 183), (111, 178)]),
+    (1, [(105, 174), (112, 179), (120, 184), (119, 190), (109, 184)]),
+    (0, [(31, 146), (33, 152), (34, 173), (31, 173)]),                                                       # his arm lies against his side
+]
+FOLDS = []
 
 
 def B(pts, sx=BODY_X):
@@ -144,7 +169,7 @@ def shapes(P):
     return [
         ('hairB', [P(spline(HAIR_B))], 'silver'), ('hairF', [P(spline(HAIR_F))], 'silver'),
         ('neck', [N(limb((62.8, 82.0), (63.4, 96.0), 11.6, 11.8))], 'skin'),
-        ('torso', [B(spline(TORSO))] + sleeve(ARM_F) + sleeve(ARM_N), 'coat'),
+        ('torso', [B(spline(TORSO)), B([(26.0, 146.0), (34.0, 146.0), (34.0, 182.0), (26.0, 182.0)])] + sleeve(ARM_F) + sleeve(ARM_N), 'coat'),
         ('shirt', [B(SHIRT)], 'linen'),
         ('band', [N(spline(BAND))], 'linen'),
         ('lapelF', [B(spline(LAPEL_F))], 'coat'), ('lapelN', [B(spline(LAPEL_N))], 'coat'),
@@ -246,7 +271,78 @@ def sketch(k=4, view=(0.0, 0.0, 1.0)):
     return cv.done()
 
 
-def lit(flat=True):
+HAT = [
+    (3, [(33, 30), (33, 16), (37, 8), (46, 4), (60, 3), (72, 4), (62, 9), (50, 13), (42, 20), (38, 31)]),
+    (4, [(34, 24), (34, 15), (39, 8), (48, 5), (56, 4.6), (48, 9), (41, 14), (37, 25)]),
+    (1, [(72, 5), (80, 11), (82, 20), (82, 34), (70, 34), (75, 24), (76, 14)]),
+    (0, [(33, 31), (46, 34), (62, 35), (80, 31), (80, 34), (62, 38), (44, 37)]),
+]
+SILVER = [(4, [(33, 40), (36, 40), (37, 47), (41, 55), (38, 53), (34, 47)]), (4, [(39, 40), (42, 40), (42, 48), (43, 54), (40, 49)]),
+          (1, [(36, 39), (39, 39), (39, 48), (43, 58), (39, 53), (37, 47)]), (1, [(43, 39), (46, 39), (45, 47), (45, 53), (43, 49)]),
+          (2, [(45, 39), (49, 39), (47, 46), (46, 52)])]
+COLLAR = [(1, [(50, 84), (58, 88), (66, 90), (73, 88), (78, 83), (78, 90), (72, 95), (65, 96), (57, 93), (51, 88)]),
+          (0, [(52, 85), (58, 89), (66, 91), (73, 88), (77, 85), (76, 89), (71, 93), (64, 94), (57, 91)])]
+
+
+def planes(sc, name, qs, base=None):
+    """typed planes over a form of that name: each outline takes its step (no light is worked out here)"""
+    own = sc.owner == sc.ids(name)[0]
+    if base is not None:
+        sc.step[own] = base
+    for st, q in qs:
+        sc.step[own & L.mask_of([spline(q)], CW, CH, 1)] = st
+
+
+# his hand, typed in the cell's px: the back of it comes out of the cuff, the thumb's root goes behind the spine, four fingers
+# of their own lengths lie over the cover (knuckle, tip, the half width at both ends)
+BACK = [(39.6, 175.0), (42.0, 170.8), (46.0, 168.6), (50.4, 170.0), (51.6, 176.0), (51.4, 183.0), (49.4, 189.0), (44.6, 190.6), (40.4, 189.0)]
+FINGER = [((48.6, 171.8), (60.4, 173.0), 2.7, 2.1), ((49.8, 177.0), (63.4, 178.8), 2.8, 2.2), ((49.6, 182.4), (61.6, 184.4), 2.7, 2.1),
+          ((48.0, 187.2), (56.6, 189.2), 2.3, 1.8)]
+
+
+def hand(sc):
+    """painted, not lit: a soft back, a light on each knuckle, each finger a top light, a middle and a shade under it"""
+    sk, bk = RAMPS['skin'], RAMPS['book']
+    put = lambda y, x, c: (sc.over.__setitem__((y, x), L.rgb(c)), sc.over_on.__setitem__((y, x), True))
+    back = L.mask_of([spline(BACK)], CW, CH, 1)
+    edge = back & ~(L.shift(back, 1, 0) & L.shift(back, -1, 0) & L.shift(back, 0, 1) & L.shift(back, 0, -1))
+    for y, x in zip(*np.nonzero(back)):
+        t = (y - 169.0) / 21.0 + (x - 44.0) * 0.02
+        put(y, x, sk[1] if edge[y, x] and x < 48 else sk[4] if t < 0.3 else sk[3] if t < 0.72 else sk[2])
+    for (x0, y0), (x1, y1), w0, w1 in FINGER[::-1]:
+        n = int(round(x1 - x0))
+        rows = []
+        for i in range(-2, n + 2):
+            x = int(round(x0)) + i
+            t = i / n
+            yc = y0 + (y1 - y0) * t
+            w = w0 + (w1 - w0) * max(t, 0) + (0.35 if abs(t - 0.5) < 0.09 else 0)
+            if i >= n - 1:
+                w -= (0.8, 1.5, 9)[i - n + 1]
+            top, bot = int(round(yc - w)), int(round(yc + w))
+            rows.append((x, i, t, top, bot))
+        for x, i, t, top, bot in rows:
+            if bot < top or w0 <= 0:
+                continue
+            for y in range(top, bot + 1):
+                f = (y - top) / max(bot - top, 1)
+                c = sk[4] if f < 0.38 else sk[3] if f < 0.7 else sk[2]
+                if y == bot:
+                    c = sk[1] if i > 1 else sk[2]
+                put(y, x, c)
+            if i > 0:
+                put(bot + 1, x, bk[0])
+            if abs(t - 0.5) < 0.5 / n:                        # the joint's crease
+                put(top + 1, x, sk[2]); put(top + 2, x, sk[2])
+        x, i, t, top, bot = rows[n + 1 if len(rows) > n + 1 else -1]
+        for k in (-2, -1):
+            put(top + 1, rows[n][0] + k + 1, sk[5])           # the nail
+        put(top + 1, rows[n][0] + 2, bk[0])
+        kx, ky = int(round(x0)), int(round(y0 - w0 + 1))
+        put(ky, kx + 1, sk[5]); put(ky + 1, kx + 1, sk[5]); put(ky + 2, kx - 1, sk[2]); put(ky + 3, kx - 1, sk[2])      # its knuckle
+
+
+def lit(flat=True, face='neutral'):
     """THE LIT FORMS: each shape a volume (bust_lit), back to front"""
     P = Place(PIVOT, AT, TILT, HEAD)
     hp = P.pt
@@ -268,9 +364,7 @@ def lit(flat=True):
     front = [ridge(B([(x - 1.6, y) for x, y in curve(FRONT)]), 2.0, 0.8, ends=0.05)]
     add('torso', k=0.62, bumps=folds(FOLDS) + front, thr=[-0.22, 0.26, 0.64, 0.77, 0.87])
     add('shirt', k=0.2, lower=1)
-    # his far sleeve is no slab: its inside, toward his body, is darker (its one big fold at the elbow is in FOLDS)
-    sc.shade(L.mask_of([B([(97.0, 132.0), (101.6, 134.0), (106.6, 176.0), (104.6, 205.0), (99.6, 205.0), (102.0, 176.0)])], CW, CH, 1),
-             2, on=['torso'])
+    planes(sc, 'torso', PLANES, 2)
     bm = add('band', k=0.14, cast=[(1, 2, 1)], cast_on=['torso'])
     from scipy import ndimage
     sc.shade(ndimage.binary_dilation(bm, iterations=2) & ~bm, 1, on=['neck'])
@@ -279,25 +373,16 @@ def lit(flat=True):
     for i, (x, y) in enumerate(BUTTONS):
         sc.add('button%d' % i, [B(oval((x, y), 2.0, 2.0), 1.0)], 'coat', k=1.2, bias=0.12, cast=[(1, 1, 1)], cast_on=['torso'])
     add('cuff', k=0.5, cast=[(1, 1, 1)], cast_on=['torso'])
-    sc.add('thumb', [N(limb((40.2, 167.0), (44.0, 165.4), 2.6, 2.2))], 'skin', k=1.0)      # his thumb, behind the book
-    add('book', k=0.12, cast=[(2, 2, 2), (3, 4, 1)], cast_on=['torso', 'cuff', 'thumb'])
+    add('book', k=0.12, cast=[(2, 2, 2), (3, 4, 1)], cast_on=['torso', 'cuff'])
     add('spine', k=0.6, lower=1, group='book')
     add('pages', k=0.2, group='book')
-    G['fingers'] = (G['fingers'][0], 'skin')
-    for i, q in enumerate(G['fingers'][0]):
-        sc.add('finger%d' % i, [q], 'skin', k=1.0, cast=[(1, 1, 1)], cast_on=['book', 'spine', 'finger%d' % (i - 1)] if i else ['book', 'spine'])
     for q in CROSS_Q:
         sc.paint(L.mask_of([N(q)], CW, CH, 1), CROSS)
+    hand(sc)
     # his head: an egg; his age in its planes
     add('ear', k=0.7, bumps=[mound(hp((41.2, 57.0)), 2.2 * hs, 5.0 * hs, -1.4 * hs)])
     fb = [ridge([hp((67.4, 48.6)), hp((68.6, 55.0)), hp((70.2, 61.6))], 2.6 * hs, 1.7 * hs, ends=0.1),      # the bridge
           mound(hp((70.6, 63.6)), 3.1 * hs, 2.8 * hs, 2.2 * hs),                                         # its ball
-          ridge([hp((46.6, 57.0)), hp((51.6, 59.0)), hp((57.0, 61.0))], 3.0 * hs, 1.8 * hs, ends=0.2),      # the cheekbone's edge
-          mound(hp((53.0, 68.0)), 5.6 * hs, 5.4 * hs, -1.5 * hs),                                        # the hollow under it
-          ridge([hp((65.0, 66.6)), hp((62.6, 69.4)), hp((61.4, 72.6)), hp((61.6, 75.6))], 1.6 * hs, -1.1 * hs, ends=0.15),
-          ridge([hp((74.6, 66.8)), hp((76.2, 69.6)), hp((76.6, 72.8))], 1.4 * hs, -0.9 * hs, ends=0.15),
-          mound(hp((48.6, 70.6)), 3.4 * hs, 3.4 * hs, 1.3 * hs),                                         # the jaw's corner
-          mound(hp((58.0, 78.4)), 5.0 * hs, 3.6 * hs, 1.0 * hs),                                         # the near jowl
           mound(hp((66.6, 80.6)), 5.0 * hs, 3.4 * hs, 1.0 * hs)]                                         # his chin
     add('face', k=0.48, bumps=fb, cast=[(1, 3, 2), (2, 6, 1)], cast_on=['neck', 'band', 'torso', 'hairB'])
     one = lambda q: L.mask_of([P(q)], CW, CH, 1)
@@ -316,9 +401,9 @@ def lit(flat=True):
         sc.step[np.array(m, dtype=bool) & (sc.owner == sc.ids('brim')[0])] = st
     add('crown', k=0.75, cast=[(1, 1, 1)], cast_on=['brim'],
         bumps=[ridge([hp((50.0, 10.6)), hp((61.0, 9.0)), hp((73.0, 10.6))], 3.4 * hs, -1.1 * hs, ends=0.3)])       # a soft dent
-    # the band's sharp top edge and its seam
-    top = bm & ~L.shift(bm, 0, 1)
-    sc.step[top & (sc.mat == sc.mats.index('linen'))] = len(RAMPS['linen']) - 1
+    planes(sc, 'crown', HAT, 2)
+    planes(sc, 'hairT', SILVER, 3)
+    planes(sc, 'band', COLLAR)                                                          # the chin's shadow
     seam = Image.new('1', (CW, CH), 0)
     ImageDraw.Draw(seam).line(N([(65.5, 90.4), (66.2, 99.0)]), fill=1, width=1)
     sc.paint(np.array(seam, dtype=bool) & bm, INNER['linen'])
@@ -329,8 +414,9 @@ def lit(flat=True):
         gon = sc.over_on & ~before
         sc.shade(L.shift(gon, 0, 1) & ~gon, 1, on=['face'])
         poke(sc, FACE_HAND)
+        if face != 'neutral':
+            poke(sc, FACES[face])
         poke(sc, BODY_HAND, only='coat')
-        poke(sc, HAND_HAND, only='skin')
     return sc
 
 
@@ -339,7 +425,7 @@ def lit(flat=True):
 # his glasses climb one pixel in fourteen to the right
 # ======================================================================================================================
 LET = {'U': RAMPS['coat'][5], 'T': RAMPS['coat'][4], 'k': FRAME, 'b': LID, 'd': '#b9775f', 'D': '#8f5346', 'w': '#d9dcd6', 'W': '#ffffff', 'i': IRIS0, 'j': IRIS1,
-       'J': IRIS2, 'p': '#e0a898', 'g': BROW, 'G': '#a4a8b2', 'm': LIP_D, 'u': LIP, 'v': LIP_L, '5': '#fff0e2', '4': '#fbdcc6'}
+       'J': IRIS2, 'p': '#e0a898', 'g': BROW, 'G': '#a4a8b2', 'm': LIP_D, 'u': LIP, 'v': LIP_L, '5': '#fff0e2', '4': '#fbdcc6', '3': '#efc5ab', '2': '#d59b84', '1': '#b9775f', 'K': '#4a1e1c', 'r': '#a8584e'}
 GLASSES = """
 50 49 kkkkkkkkkkkk         | the near frame: heavier and rounder, as on his walking figure; two pixels on top
 51 47 kkkkkkkkkkkkkkkk
@@ -391,12 +477,6 @@ BODY_HAND = """
 121 63 UU
 123 65 UU
 """
-HAND_HAND = """
-171 44 55                  | his knuckles: a light on each, where the finger bends over the book's edge
-177 44 55
-181 44 55
-185 44 5
-"""
 FACE_HAND = """
 48 47 gggggggggggggg       | his near brow: a pixel of skin between it and the bar; a few hairs up at its outer end
 47 50 gggggggggg
@@ -407,25 +487,35 @@ FACE_HAND = """
 46 70 ggggggg
 46 78 G
 45 79 G
-53 50 dddddddddd           | his near eye: a fold over the lid that hangs at the outer corner; the lid lower
-54 49 dbbbbbbbbbb
-55 49 bwwijkkjiwwd
-55 53 W
-56 50 wwjjkjJjwp
-57 51 dddddddd
+52 51 dddddddd             | his near eye: a fold over the lid that hangs at the outer corner; open and kind
+53 49 dbbbbbbbbbb
+54 49 bwwikkkiwwd
+54 53 W
+55 49 dwwijkkjwwp
+56 50 dwwjJJjwp
+57 52 dddddd
+59 51 22222222             | a soft bag under it
 53 48 d                    | three wrinkles at its corner
 52 47 d
 56 48 d
 56 47 d
 58 48 d
 59 47 d
-52 69 dddddddd             | his far eye
-53 69 bbbbbbbb
-53 77 d
-54 69 wijkkjwb
-54 71 W
-55 69 wjjkJjw
+51 69 dddddddd             | his far eye
+52 69 bbbbbbbb
+52 77 d
+53 69 wikkkiwb
+53 71 W
+54 69 wijkkjwp
+55 70 wjJJjw
 56 70 dddddd
+58 71 2222
+54-55 66 4                 | the bridge of his nose, lit
+56-57 66 44
+58-59 67 44
+60-61 68 44
+62-63 69 44
+64 70 44
 57 71 d                    | his nose: its far edge, the tip, the wing
 58 71 d
 59 72 d
@@ -444,26 +534,168 @@ FACE_HAND = """
 70 64 d                    | the two folds from his nose to his mouth
 71 63 d
 72 63 d
-73 62 d
-74 62 d
-75 61 d
-76 61 d
-77 61 d
-78 61 d
+73 62 2
+74 62 2
+75 61 2
 70 75 d
 71 76 d
 72 76 d
 73 77 d
 74 77 d
-75 61 m                    | his mouth: thin lips, closed, a dry small smile (the near corner a little higher)
-76 62 m
-77 63 mmmuuuuummm
-78 66 mmmmm
-76 74 mm
-75 76 m
-79 66 vvvvvv
-78 72 vv
+76 62 m                    | his mouth: thin lips, closed, level, a gentle lift at both ends
+77 62 mm
+78 64 mmmmmmm
+77 71 mmmm
+76 75 mm
+79 65 uuuuuuu
+78 72 uu
+80 66 vvvv
 """
+
+
+_BROWS = "45-49 45 ~~~~~~~~~~~~~~~~~~\n45-48 68 ~~~~~~~~~~~~\n"
+_EYES = "52-57 48 ~~~~~~~~~~~~~\n51-56 69 ~~~~~~~~~\n"
+_MOUTH = "75-81 62 ~~~~~~~~~~~~~~~~\n"
+FACES = {
+    'warm': _EYES + _MOUTH + """
+52 51 dddddddd             | his lower lids pushed up; both corners of his mouth lifted
+53 49 dbbbbbbbbbb
+54 49 bwwijkkjiwwd
+54 53 W
+55 49 dwwjjJjjwp
+56 50 ddddddddd
+58 51 2222222
+51 69 dddddddd
+52 69 bbbbbbbb
+53 69 wijkkjwb
+53 71 W
+54 70 wjJJjw
+55 70 ddddddd
+57 71 2222
+74 61 d
+75 61 m
+76 62 mm
+77 63 mmm
+78 65 mmmmmmm
+77 71 mmmm
+76 75 mm
+75 77 m
+79 66 uuuuuuu
+80 67 vvvvv
+""",
+    'laughing': _BROWS + _EYES + _MOUTH + """
+47 47 gggggggggggggg       | brows up, his eyes shut in two arcs, his mouth open on his teeth
+46 49 ggggggggggg
+45 47 G
+46 68 ggggggggggg
+45 70 gggggggg
+53 53 bbbbb
+54 51 bbb---bbb
+55 50 bb-------bb
+57 51 22222222
+52 71 bbbbb
+53 70 bb---bb
+54 69 b-------b
+56 71 22222
+74 61 d
+75 61 mm
+76 62 mmmmmmmmmmmmmmm
+77 63 mWWWWWWWWWWWm
+78 64 mKwwwwwwwKm
+79 64 mKKKKKKKKKm
+80 65 mKrrrrrKm
+81 67 mmmmmm
+75 76 m
+""",
+    'worried': _BROWS + _EYES + _MOUTH + """
+48 47 ggggg                | the inner ends of his brows up; the corners of his mouth down
+47 49 gggggggg
+46 53 gggggggg
+45 57 gggg
+45 68 gggg
+46 68 ggggggg
+47 73 ggggggg
+46 47 2222
+44 60 2
+52 51 dddddddd
+53 49 dbbbbbbbbbb
+54 49 bwwikkkiwwd
+54 53 W
+55 49 dwwijkkjwwp
+56 50 dwwjJJjwwp
+57 51 pppppppp
+59 51 22222222
+51 69 dddddddd
+52 69 bbbbbbbb
+53 69 wikkkiwb
+53 71 W
+54 69 wijkkjwp
+55 69 wwjJJjwp
+56 70 pppppp
+58 71 2222
+77 64 mmmmmmmmmm
+78 62 mm
+78 73 mmm
+79 62 d
+78 65 uuuuuuu
+80 66 2222222
+""",
+    'afraid': _BROWS + _EYES + _MOUTH + """
+47 47 ggg                  | his brows high, his eyes wide, the iris free of both lids; his mouth a little open
+46 48 gggggggggg
+45 52 gggggggggg
+45 68 ggggggggg
+46 74 gggggg
+52 50 bbbbbbbbbb
+53 49 bwwwwwwwwwwd
+54 49 bwwwikiwwwwd
+54 53 W
+55 49 dwwwkkkwwwp
+56 50 wwwikiwwwp
+57 51 dddddddd
+51 69 bbbbbbbb
+52 69 wwwwwwwb
+53 69 wwikiwwb
+53 71 W
+54 69 wwkkkwwp
+55 69 wwikiwwp
+56 70 dddddd
+76 67 mmmmm
+77 66 mKKKKKm
+78 65 mKKKKKKKm
+79 65 mKKKKKKKm
+80 66 muuuuum
+81 67 mmmmm
+""",
+    'cold': _BROWS + _EYES + _MOUTH + """
+47 47 gggggg               | his brows down on the rim toward his nose, his lids low, a straight mouth
+48 48 ggggggggggg
+49 53 ggggggggg
+48 68 gggggg
+47 69 ggggggggggg
+46 74 ggggg
+44-46 64 1
+53 50 dddddddddd
+54 49 dbbbbbbbbbb
+55 49 bwwikkkiwwd
+56 50 wwijkkjwwp
+57 51 dddddddd
+52 69 dddddddd
+53 69 bbbbbbbb
+54 69 wikkkiwb
+55 69 wijkkjwp
+56 70 dddddd
+77 63 mmmmmmmmmmmmm
+78 65 uuuuuuu
+80 66 2222222
+""",
+}
+MOODS = ('neutral', 'warm', 'laughing', 'worried', 'afraid', 'cold')
+
+
+def faces():
+    """the six faces side by side, as the game takes them: six cells of 128 x 200, the ground clear"""
+    return np.concatenate([rgba(m) for m in MOODS], axis=1)
 
 
 def poke(sc, text, only=None):
@@ -476,14 +708,16 @@ def poke(sc, text, only=None):
         x0 = int(x0)
         for y in range(y0, y1 + 1):
             for i, ch in enumerate(row):
-                if ch != '-' and (only is None or (sc.mat[y, x0 + i] >= 0 and sc.mats[sc.mat[y, x0 + i]] == only)):
+                if ch == '~':
+                    sc.over_on[y, x0 + i] = False                    # take what was typed here away again
+                elif ch != '-' and (only is None or (sc.mat[y, x0 + i] >= 0 and sc.mats[sc.mat[y, x0 + i]] == only)):
                     sc.over[y, x0 + i] = L.rgb(LET[ch])
                     sc.over_on[y, x0 + i] = True
 
 
-def rgba():
+def rgba(face='neutral'):
     """his bust as the game gets it: the ground clear"""
-    sc = lit()
+    sc = lit(face=face)
     a = np.array(sc.render().convert('RGBA'))
     a[(sc.owner < 0) & ~sc.over_on, 3] = 0
     return a
