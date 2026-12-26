@@ -569,9 +569,9 @@ CUT3.scenes.after_harvest={tick(C){if(C.frz)C.act.agnes.t=0;},hall:1,place:'agne
   {say:['agnes','“You went out on the road this morning. I saw you go by. And then I saw you go by.”','think']},
   {wait:.5},{dir:{agnes:'S'},wait:.8},
   // up her two steps, and in at her own open door; there she turns round
-  {walk:{agnes:[[1,-.5],[1,-1.72]]},sp:1.1,face:{agnes:'S'},dir:{you:'N'},cam:{x:.95,z:-1.46,k:2.5,t:3.2,e:'io',kp:2},wait:'walk'},{wait:.7},
+  {walk:{agnes:[[1,-.5],[1,-1.72]]},sp:1.1,face:{agnes:'S'},dir:{you:'N'},cam:{x:.95,z:-1.7,k:2.5,t:3.2,e:'io',kp:2},wait:'walk'},{wait:.7},
   {say:['agnes','“It’ll let you go after the Harvest.”','none']},
-  {run(C){C.frz=1;},cam:{x:.98,z:-1.56,k:3,t:5,e:'lin',kp:2.5},wait:5.2}]};   // she goes on looking at you. She doesn't seem to know she's stopped talking
+  {run(C){C.frz=1;},cam:{x:.98,z:-1.93,k:3,t:5,e:'lin',kp:2.5},wait:5.2}]};   // she goes on looking at you. She doesn't seem to know she's stopped talking
 
 // ---------------------------------------------------------------- the seven promises (10a to 10g), in the rooms the game itself has: a room's paces are
 // counted from its top left corner. What a scene brings in with it is a cut3Thing, gone again when it closes
