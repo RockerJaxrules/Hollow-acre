@@ -32,6 +32,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage, sparse
 from scipy.sparse.linalg import spsolve
 
+from bust_sketch import spline  # noqa: E402
+
 SS = 2                                  # surfaces are worked out this many times finer than the cell
 LIGHT = np.array([-0.50, -0.62, 0.60])
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
@@ -351,6 +353,15 @@ class Scene:
             self.step = np.where(m, np.minimum(self.step - drop, np.maximum(self.step, top - 1)), self.step)
         else:
             self.step = np.where(m, np.maximum(self.step - drop, np.minimum(self.step, 1)), self.step)
+
+    def planes(self, name, qs, base=None):
+        """TYPED PLANES over the form of that name, in the cell's own px: (step, outline) each, painted in order; no light is
+        worked out here. base: the step the whole form starts from"""
+        own = np.isin(self.owner, self.ids(name))
+        if base is not None:
+            self.step[own] = base
+        for st, q in qs:
+            self.step[own & mask_of([spline(q)], self.W, self.H, 1)] = st
 
     def clean(self, passes=2):
         """no loose single pixels: a pixel whose step none of its four neighbours of the same material shares takes the
