@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""THE KIT for the talk-box portraits (docs/PORTRAITS_NEW.md): a bust of 128 x 200 out of typed outlines, EVEN ON ITS AXIS.
+
+  spl(pts)            a smooth line through typed points; a point with a third value is a corner
+  mask(pts)           its inside (drawn eight times as large, then taken down: clean stairs)
+  both(left)          one half typed, from the top of the axis down the left side to its bottom; the other half mirrored (axis x 64)
+  line(pts, w)        a line of that width; sh(m, dx, dy) a mask moved; edge(m) its rim
+  C()                 the canvas: fill(mask, colour, clip), grid(x, y, rows, letters, flip), px, save
+"""
+import numpy as np
+from PIL import Image,ImageDraw
+W,H,SS=128,200,8
+def spl(pts,closed=True,n=14):
+    P=[np.array(p[:2],float) for p in pts]; c=[len(p)>2 for p in pts]; N=len(P); out=[]
+    rng=range(N) if closed else range(N-1)
+    for i in rng:
+        p1,p2=P[i],P[(i+1)%N]
+        p0=P[i-1] if (closed or i>0) else p1; p3=P[(i+2)%N] if (closed or i+2<N) else p2
+        if c[i]: p0=p1
+        if c[(i+1)%N]: p3=p2
+        for t in np.linspace(0,1,n,endpoint=False):
+            out.append(0.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
+    if not closed: out.append(P[-1])
+    return out
+def mask(pts,closed=True):
+    im=Image.new('L',(W*SS,H*SS),0); ImageDraw.Draw(im).polygon([((x+.5)*SS,(y+.5)*SS) for x,y in spl(pts,closed)],fill=255)
+    a=np.asarray(im.resize((W,H),Image.BOX)); return a>=128
+def mir(pts,ax=128): return [(ax-p[0],)+tuple(p[1:]) for p in pts][::-1]
+def both(left,ax=128): return left+mir(left,ax)   # left: from the top of the axis down the left side to the axis' bottom
+def sh(m,dx,dy):
+    o=np.zeros_like(m); ys=slice(max(dy,0),H+min(dy,0)); yt=slice(max(-dy,0),H+min(-dy,0)); xs=slice(max(dx,0),W+min(dx,0)); xt=slice(max(-dx,0),W+min(-dx,0)); o[ys,xs]=m[yt,xt]; return o
+def edge(m): return m&~(sh(m,1,0)&sh(m,-1,0)&sh(m,0,1)&sh(m,0,-1))
+def hexc(h): return np.array([int(h[i:i+2],16) for i in(1,3,5)]+[255],np.uint8)
+class C:
+    def __init__(s): s.a=np.zeros((H,W,4),np.uint8)
+    def fill(s,m,c,clip=None):
+        if clip is not None: m=m&clip
+        s.a[m]=hexc(c); return m
+    def px(s,x,y,c): s.a[y,x]=hexc(c)
+    def grid(s,x0,y0,rows,pal,flip=False):
+        for j,r in enumerate(rows):
+            r=r[::-1] if flip else r
+            for i,ch in enumerate(r):
+                if ch in pal and pal[ch]: s.a[y0+j,x0+i]=hexc(pal[ch])
+    def save(s,f,k=1,bg='#403d48',box=None):
+        b=Image.new('RGBA',(W,H),tuple(hexc(bg))); b.alpha_composite(Image.fromarray(s.a)); b=b.crop(box or (0,0,W,H)); b.resize((b.width*k,b.height*k),0).convert('RGB').save(f)
+def line(pts,w=1.0,closed=False):
+    im=Image.new('L',(W*SS,H*SS),0); q=spl(pts,closed); ImageDraw.Draw(im).line([((x+.5)*SS,(y+.5)*SS) for x,y in q],fill=255,width=int(w*SS),joint='curve')
+    return np.asarray(im.resize((W,H),Image.BOX))>=118
