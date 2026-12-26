@@ -33,6 +33,23 @@ BODY = ['torso', 'top', 'armL', 'armR', 'sleeveL', 'sleeveR']
 class Lady(Fig):
     """the box, and a place that is kept free of what is drawn next (shoulders the hair falls behind)"""
     keep = None
+    lean = 0.0                                                                # the head leans as a whole, in degrees about the neck (+: crown to the right)
+    PIVOT = (64.0, 84.0)
+
+    def _lean(self, p):
+        a = np.radians(self.lean)
+        x, y = p[0] - self.PIVOT[0], p[1] - self.PIVOT[1]
+        return (self.PIVOT[0] + x * np.cos(a) - y * np.sin(a), self.PIVOT[1] + x * np.sin(a) + y * np.cos(a))
+
+    def _o(self, pts):
+        pts = super()._o(pts)
+        return [self._lean(p) for p in pts] if self.lean else pts
+
+    def glow(self, on, c, rx, ry, d, rot=0.0):
+        if self.lean:
+            x, y = self._lean((c[0] + self.at[0], c[1] + self.at[1]))
+            c, rot = (x - self.at[0], y - self.at[1]), rot + self.lean
+        super().glow(on, c, rx, ry, d, rot)
 
     def _put(self, name, m, *a):
         return super()._put(name, m & ~self.keep if self.keep is not None else m, *a)
@@ -141,6 +158,14 @@ def features(f, look, W):
     x, y, rows = W['MOUTH'][look]
     c.grid(x, y, rows, mp)
     src = np.roll(c.a, int(f.at[1]), 0)
+    if f.lean:                                                                # the grids lean with the head in whole px: columns down, then rows aside
+        k = np.tan(np.radians(f.lean))
+        out = np.zeros_like(src)
+        for x in range(128):
+            out[:, x] = np.roll(src[:, x], int(np.round((x - f.PIVOT[0]) * k)), 0)
+        src = np.zeros_like(out)
+        for y in range(200):
+            src[y] = np.roll(out[y], int(np.round(-(y - f.PIVOT[1]) * k)), 0)
     on = (src[..., 3] > 0) & f.where('face')
     f.over[on], f.on[on] = src[on][:, :3], True
 

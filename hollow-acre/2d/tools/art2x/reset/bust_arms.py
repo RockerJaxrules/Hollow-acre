@@ -13,6 +13,7 @@ toward us); a hand 26 to 28, a fifth narrower than a man's with longer fingers; 
                              hooked behind a belt: hook(f, side, at), the belt, then hand
   clasp(f, x, y)             two folded hands, their middle at (x, y)
   sleeve(f, pose, side, at, mat, grow)   cloth over the arm, with its folds at the elbow; to: how far down it goes (0..1)
+  rolled(f, pose, side, at, mat, t)      a sleeve rolled up above the elbow
   side: 'L' or 'R' of the picture; at: the shoulder joint (cell px); on: the forms a shadow may fall on
 
   python3 bust_arms.py sheet <out.png> [1|3] [grey] | measures
@@ -51,7 +52,7 @@ WRIST = {'hip': (31.4, 174), 'hang': (33, 183.6), 'hold': (60, 141), 'clasp': (5
 # where the arm bends: the bone at the elbow, the crease inside it, the knob of the wrist
 BEND = {'hip': ((10.6, 146), [(24, 141), (20.6, 146.6), (15, 149.6)], (29.6, 171)), 'hang': ((22, 146.4), [(33.4, 142), (29.4, 146.6), (24, 148)], (31, 180)), 'belt': ((18.6, 144.6), [(30, 141), (26, 145.6), (20.6, 147)], (32, 173)),
         'hold': ((23, 151), [(35.4, 139), (31, 144.6), (25, 149)], (56.6, 143)), 'clasp': ((18.6, 150.6), [(31, 143), (26.4, 148.6), (20, 151)], (48, 171.6))}
-BEND['fist'] = BEND['hold']
+BEND['fist'], WRIST['fist'] = BEND['hold'], WRIST['hold']
 
 
 def turn(q, side, at):
@@ -118,23 +119,25 @@ def arm(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0):
     return n
 
 
-# the hands: the back, the fingers as one shape, the lines between them, a light on each knuckle, the thumb (its line and half widths)
+# the hands: the back with its round heel, four fingers of their own lengths (index first: line and half widths), a light on each knuckle,
+# the thumb (its line and half widths)
+def _f(*q):
+    return [(q[k:k + 3], w) for k, w in zip(range(0, 12, 3), ((2.3, 2.3, 1.6), (2.4, 2.3, 1.6), (2.3, 2.2, 1.5), (2.0, 1.9, 1.3)))]
+
+
 HANDS = {
-    'hip': dict(back=[(28.4, 175), (31.4, 169.4), (37, 167.6), (42.6, 169.2), (45, 173.6), (42.8, 178.8), (37, 180.4), (31, 179)],
-                fingers=[(39, 168.4), (47, 170.4), (51.8, 173.4), (53.6, 176.4), (52.4, 178.6), (50.6, 179.8), (49.6, 181.8), (45.4, 183), (41, 182), (36, 179.6)],
-                lines=[[(44.6, 172.8), (48.6, 174.4), (52.6, 177.4)], [(42.4, 177), (46.4, 178.8), (50, 180.6)]], knuckles=[(43.6, 170.8), (44, 174.8), (41.4, 178.4)], thumb=None),
-    'hang': dict(back=[(29.6, 183), (36.6, 181.6), (39.4, 186), (39.8, 192), (38.6, 196), (30, 196), (27.8, 190)],
-                 fingers=[(28.2, 190), (39.8, 190), (40.4, 198), (39.6, 203.6), (37, 207.6), (34, 208.4), (31.4, 206.4), (29, 202), (27.8, 197.4)],
-                 lines=[[(36.2, 196), (36.6, 202), (35.6, 207.4)], [(32.2, 196.4), (32.4, 202), (32, 205.6)]], knuckles=[(30.4, 195), (34.2, 195.6), (38, 195)],
-                 thumb=([(37.6, 185), (39.8, 190), (40.4, 195.6)], (2.5, 2.3, 1.6))),
-    'belt': dict(back=[(30.6, 176.4), (37.6, 174.6), (41, 178), (43, 183), (40.6, 188), (32.6, 188.6), (29, 183)],
-                 fingers=[(29.2, 183), (42, 183), (43.6, 189), (43.2, 194), (41, 197.4), (38, 198), (34.6, 196.4), (31.4, 193.4), (29.2, 189)],
-                 lines=[[(38.4, 188), (39.8, 193), (39.6, 197)], [(34, 188.4), (35.4, 193), (35.6, 196.4)]], knuckles=[(32, 187.4), (36, 188), (40.4, 187)],
-                 thumb=([(37.6, 177.4), (42.6, 178.4), (46.4, 184)], (2.6, 2.5, 1.9))),
-    'hold': dict(back=[(57, 140.4), (60, 136.4), (66.6, 134.4), (73, 136), (75.6, 140.4), (73, 145.4), (66, 147.8), (59.6, 145.6)],
-                 fingers=[(69, 135.6), (78, 134), (83.6, 135.4), (85.8, 138.8), (84.2, 142.4), (79.2, 145.4), (73, 147), (68, 145.4)],
-                 lines=[[(74, 138.6), (80, 137.8), (85.4, 139)], [(73.6, 142.6), (79, 142), (83.4, 142.2)]], knuckles=[(73.4, 136.8), (73.8, 140.8), (72, 144.6)],
-                 thumb=([(61.6, 139), (66.4, 134.8), (72, 131.6)], (3.2, 2.6, 1.8))),
+    'hip': dict(back=[(28.6, 174.4), (31.6, 169), (37, 167.2), (43, 168.4), (46.4, 171.6), (46, 177), (42.4, 181.2), (36, 181.6), (31, 179.4)],
+                fingers=_f((44.4, 170.4), (50.4, 172), (55.6, 175.8), (44.8, 173.8), (51.4, 175.8), (56.6, 179.4), (43.4, 177.2), (49.2, 179.2), (53.6, 182.8), (40.4, 180), (45, 182.4), (48.6, 185.4)),
+                knuckles=[(43.8, 170.6), (44.2, 174.2), (42.6, 177.8)], thumb=None),
+    'hang': dict(back=[(29.6, 183), (36.6, 181.6), (39.6, 186), (39.8, 192), (38, 195.6), (30.6, 195.4), (27.8, 190)],
+                 fingers=_f((37.8, 193), (38.4, 200), (37, 205.6), (34.6, 194), (34.8, 202), (34.4, 208.2), (31.6, 193.6), (31.4, 200.6), (31.8, 206.2), (29.4, 192), (28.8, 197.4), (29.4, 201.6)),
+                 knuckles=[(30.4, 193.6), (34.2, 194.6), (38, 194)], thumb=([(37.6, 185), (39.8, 190), (40.4, 195.6)], (2.5, 2.3, 1.6))),
+    'belt': dict(back=[(30.6, 176.4), (37.6, 174.6), (41.4, 178), (42.4, 183), (40, 187.6), (32.6, 188), (28.8, 183)],
+                 fingers=_f((39.4, 185.6), (41.4, 191.6), (41.4, 196.4), (36, 187), (37.4, 193.6), (37.6, 199), (32.8, 186.8), (33.4, 192.6), (34, 197.4), (30.2, 184.8), (30, 189.6), (30.8, 193.4)),
+                 knuckles=[(32, 186), (36, 187), (40, 186)], thumb=([(37.6, 177.4), (42.6, 178.4), (46.4, 184)], (2.6, 2.5, 1.9))),
+    'hold': dict(back=[(57, 140.4), (59.6, 136), (66.6, 134), (72.6, 135.4), (75, 140), (72.4, 145.6), (66, 148), (59.4, 146)],
+                 fingers=_f((71.6, 136.6), (79, 134.8), (85, 135.8), (72.4, 140), (80, 138.8), (87, 140.4), (71.4, 143.6), (78.4, 143), (84, 144.8), (68.8, 146.2), (74.4, 146.8), (78.6, 148.6)),
+                 knuckles=[(72.4, 136.8), (73, 140.4), (71.4, 144.2)], thumb=([(61.6, 139), (66.4, 134.8), (72, 131.6)], (3.2, 2.6, 1.8))),
 }
 
 
@@ -143,7 +146,7 @@ def _turned(d, deg, a, b, lift=None):
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     T = lambda q: [(b[0] + c * (x - a[0]) - s * (y - a[1]), b[1] + s * (x - a[0]) + c * (y - a[1])) for x, y in q]
     t = d['thumb']
-    return dict(back=T(d['back']), fingers=T(d['fingers']), lines=[T(q) for q in d['lines']], knuckles=T(d['knuckles']), thumb=(T(t[0]), t[1]))
+    return dict(back=T(d['back']), fingers=[(T(q), w) for q, w in d['fingers']], knuckles=T(d['knuckles']), thumb=(T(t[0]), t[1]))
 
 
 # 'hug': the folded arm laid across a thing (a book) held against her side: the hand round its far edge, the thumb along its front
@@ -151,19 +154,21 @@ ARMS['hug'], BEND['hug'], WRIST['hug'] = ARMS['clasp'], BEND['clasp'], WRIST['cl
 HANDS['hug'] = _turned(HANDS['hold'], 26, WRIST['hold'], (51.4, 171.4))
 
 
-def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=True):
+def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=True, deg=0.0):
     """joined: no line where the bare wrist runs into the hand"""
     n = name or 'hand' + side
     if pose == 'fist':
-        return fist(f, side, at, mat, n, on, lower)
+        return fist(f, side, at, mat, n, on, lower, deg)
     d = HANDS[pose]
     P = lambda q: turn(q, side, at)
     c = dict(cast=((0, 1, 1.3), (1, 2, 0.7)), cast_on=on) if on else {}
-    f.form(n + '.f', spline(P(d['fingers'])), mat, k=0.7, group=n, lower=lower + 0.1, **c)
+    for i, (q, w) in reversed(list(enumerate(d['fingers']))):                             # the little one first, each next one over it
+        f.form('%s.f%d' % (n, i), tube(P(q), w), mat, k=0.8, group='%sf%d' % (n, i), inner=CUT, lower=lower + 0.12 * i, cast=((0, 1, 0.9),) + c.get('cast', ()), cast_on=['%s.f%d' % (n, k) for k in range(i + 1, 4)] + list(on or []))
     f.form(n, spline(P(d['back'])), mat, k=0.6, group=n, lower=lower, **c)
-    for q in d['lines']:
-        f.ink(P(q), CUT, on=n)
-        f.fold(n, P(q), w=1.6, d=0.8, lip=0.5, ends=(0.2, 0.1))
+    for q, w in d['fingers']:                                                             # no line where a finger grows out of the back
+        (x, y), (u, v) = P(q)[0], P(q)[1]
+        x, y = x + (u - x) * 0.12, y + (v - y) * 0.12
+        f.melt([(x - 2.2, y - 2.2), (x + 2.2, y - 2.2), (x + 2.2, y + 2.2), (x - 2.2, y + 2.2)])
     for q in d['knuckles']:
         f.glow(n, P([q])[0], 1.8, 1.6, 0.9)
     if pose == 'hug':
@@ -174,7 +179,7 @@ def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=Tr
     if d['thumb'] and pose == 'hang':
         p, w = d['thumb']
         f.form(n + '.t', tube(P(p), w), mat, k=0.8, group=n, lower=lower)             # it lies along the first finger: one dividing line
-        f.ink(P([(36.6, 188.4), (37.4, 193), (39, 198)]), CUT, on=n)
+        f.ink(P([(36.6, 188.4), (37.4, 193), (39, 198)]), CUT, on=[n, n + '.f0'])
     if joined:
         x, y = P([WRIST.get(pose, WRIST['hang'])])[0]
         f.melt([(x - 7, y - 5), (x + 7, y - 5), (x + 7, y + 5), (x - 7, y + 5)])
@@ -199,9 +204,10 @@ def thumb(f, side, at, mat='skin', on=None, name=None):
     f.melt([(x - 4, y - 3), (x + 4, y - 3), (x + 4, y + 5), (x - 4, y + 5)])           # its ball runs into the palm
 
 
-def fist(f, side, at, mat, n, on, lower):
+def fist(f, side, at, mat, n, on, lower, deg=0.0):
     """closed round a grip that runs up and down: Otto's, a fifth narrower. It sits at the end of the 'hold' arm"""
-    P = lambda q: turn([(x + 17, y + 7) for x, y in q], side, at)
+    c_, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))                     # deg: the fist turned about its wrist
+    P = lambda q: turn([(61 + c_ * (x - 44) - s_ * (y - 134), 141 + s_ * (x - 44) + c_ * (y - 134)) for x, y in q], side, at)
     s = 0.84
     f.form(n, spline(P([(41, 137), (41.6, 131), (44.6, 126.4), (48.6, 124), (52, 126), (55.4, 132.4), (55.8, 137), (52.6, 140), (47, 142)])), mat, k=0.7, group=n, lower=lower, cast=((1, 2, 1.3), (2, 4, 0.6)), cast_on=on)
     for i, (p, w) in enumerate((([(53, 138.4), (56.8, 137.4), (59.6, 137)], (2.4, 2.4, 1.8)), ([(52, 134.8), (56.6, 133.2), (60, 132.6)], (2.7, 2.8, 2.1)),
@@ -243,6 +249,26 @@ def sleeve(f, pose, side, at, mat, d=1.3, to=1.0, name=None, on=None, lower=0.0,
     for a, b, w, q in (((ix - 1, iy - 7), (bx + 1, by - 10), 5, 1.4), ((ix, iy - 1), (bx - 1, by - 1), 6, 1.8), ((ix + 0.6, iy + 2), (bx + 4, by + 7), 5, 1.5)):
         f.fold(n, P([a, ((a[0] + b[0]) / 2 + 0.6, (a[1] + b[1]) / 2 + 2.2), b]), w=w, d=q, lip=0.8, side=s, ends=(0.05, 0.6))
     f.fold(n, P([(42, 113), (37, 119), (29, 121)]), w=6, d=1.4, lip=0.7, side=s, ends=(0.05, 0.7))
+    return n
+
+
+def rolled(f, pose, side, at, mat, t=0.7, d=2.0, on=None, lower=0.0, name=None):
+    """a sleeve rolled up above the elbow: the cloth over the upper arm, a thick turn-up at t (0 shoulder, 1 elbow); draw the bare arm first"""
+    n = name or 'sleeve' + side
+    e = [q for q in ARMS[pose] if len(q) > 2][0][:2]
+    I = BEND[pose][1][0]
+    m = ((e[0] + I[0]) / 2, (e[1] + I[1]) / 2)                                              # the middle of the elbow
+    a = (34.6, 106)
+    L = math.hypot(m[0] - a[0], m[1] - a[1])
+    u, v = (m[0] - a[0]) / L, (m[1] - a[1]) / L
+    c = (a[0] + u * L * t, a[1] + v * L * t)
+    far = [(c[0] - 40 * v, c[1] + 40 * u), (c[0] - 40 * v + 80 * u, c[1] + 40 * u + 80 * v), (c[0] + 40 * v + 80 * u, c[1] - 40 * u + 80 * v), (c[0] + 40 * v, c[1] - 40 * u)]
+    old, new = f.keep, f.cover([f._o(turn(far, side, at))]) >= 0.5
+    f.keep = new if old is None else new | old
+    sleeve(f, pose, side, at, mat, d=d, name=n, on=on, lower=lower)
+    f.keep = old
+    q = turn([(c[0] - 1.9 * u, c[1] - 1.9 * v), (c[0] + 1.9 * u, c[1] + 1.9 * v)], side, at)
+    f.form('turnup' + side, tube(q, (7.7, 7.9), cap=False), mat, k=0.8, lower=lower - 0.3, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['arm' + side])
     return n
 
 
