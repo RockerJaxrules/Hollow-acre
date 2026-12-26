@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NELL's bust (id nell, 39), the second round, on the brush box (bust_men.Fig), the women's head and body (bust_lady.py) and the arm
+"""NELL's bust (id nell, 39), the third round, on the brush box (bust_men.Fig), the women's head and body (bust_lady.py) and the arm
 sheet (bust_arms.py), after her walking figure: a carpenter with ginger-blonde hair, a ponytail from the crown that falls behind her
 shoulder, a red headband, green eyes, a green checked work shirt open over a low vest top, its sleeves rolled, a tool belt, her saw
 over one shoulder and the other hand on her hip. At a funeral her shirt is black and buttoned, a white flower in her hand.
@@ -190,12 +190,15 @@ def arms(f, wear):
 
 # ---- the hair: a fringe swept to one side, a band, the rest drawn up to the crown and down her back in one tail
 def tail(f):
-    """from the crown, over and down behind her shoulder"""
-    f.form('tBack', spline([(74, 22), (80, 14), (90, 14), (98, 26), (101, 44), (99, 66), (98, 84), (101, 100), (94, 108), (88, 96), (88, 70), (88, 40), (84, 26)]), 'hair', k=0.3, lower=2.2, cast=())
-    for n, p, w, li, low in (('t2', [(75, 20), (83, 18), (89, 24), (92, 37), (91.6, 54), (89.6, 70), (89, 86), (92, 104)], (2.6, 4, 4.8, 5, 4.4, 3.8, 3, 0), (0.34, 0.1, 0.9), 0.6),
-                             ('t1', [(75, 19), (84, 11.8), (93.6, 14.6), (99.6, 27), (101, 44), (98.4, 62), (95.6, 78), (97, 93), (102, 108)], (2.6, 4.8, 6.4, 6.8, 6.6, 5.8, 5, 4, 0), (0.28, 0.1, 1.3), 0.1),
-                             ('t3', [(103.6, 50), (104, 64), (101.8, 78), (104.8, 92)], (1.4, 3, 2.6, 0), (0.35, 0.16, 0.6), 0.4)):
-        f.lock(n, p, w, 'hair', light=li, lower=low, root=0.7, tip=0.3, cast=((1, 1, 0.8),), cast_on=['t1', 't2', 'tBack'])
+    """from the crown, over and down behind her shoulder: one mass, two dark wedges, one broken light"""
+    f.mass('tail', [(79, 19), (82, 10), (91, 8), (99.4, 12.6), (105, 23.6), (107, 37), (105.4, 51), (101.8, 64), (101, 77), (104, 88), (110, 97), (110, 97), (102.6, 97), (98, 108), (92, 108), (88.6, 96), (87.4, 82), (87.6, 66), (86.4, 52),
+                    (85.4, 38), (83.6, 26)], lower=0.3)
+    f.wedge('tail', [(90.4, 106), (91.4, 88), (92.6, 70), (95.6, 53)], (2.6, 2.5, 1.5, 0), 1.7)
+    f.wedge('tail', [(100, 98), (98.8, 85), (99.6, 72)], (1.8, 1.5, 0), 1.3)
+    f.wedge('tail', [(82, 16), (90, 15.6), (96, 24), (98.6, 37)], (0.8, 1.8, 1.5, 0), 1.4)
+    f.wedge('tail', [(87.6, 11), (96.4, 15), (102, 27)], (0, 2.5, 0), -1.6)
+    f.wedge('tail', [(104, 38), (102.6, 49), (98.6, 60)], (0, 2.0, 0), -1.1)
+    f.wedge('tail', [(95.6, 74), (95, 86), (96.6, 96)], (0, 1.5, 0), -0.8)
 
 
 def hair(f, wear):
@@ -203,17 +206,25 @@ def hair(f, wear):
     on = ['face', 'ear', 'torso', 'vest', 'fL', 'colL', 'hLine']
     low = dict(cast=((1, 1, 1.0), (2, 2, 0.6)), cast_on=on)
     # the cap of hair behind the band, drawn back to the crown
-    f.form('dome', spline([(43.6, 42), (43, 32), (50, 22), (60, 17), (70, 16), (80, 19.6), (87, 29), (87.6, 42), (78, 30), (64, 26), (51, 31)]), 'hair', k=0.6, cast=())
+    f.form('dome', spline([(43.6, 42), (43, 32), (50, 22), (60, 17), (70, 16), (80, 19.6), (87, 29), (87.6, 42), (78, 30), (64, 26), (51, 31)]), 'hair', k=0.6, group='hair', cast=())
     for q in ([(48, 30), (56, 23), (68, 18)], [(58, 26), (66, 21), (73, 18)], [(84, 32), (80, 24), (74, 19)]):
         f.fold('dome', q, w=2.6, d=1.4, lip=1.0, ends=(0.15, 0.1))
-    f.form('tie', tube([(81.4, 10.4), (82, 13.4), (81.4, 16.4)], (2.2, 2.4, 2.2)), m, k=0.9, cast=((1, 1, 1.2),), cast_on=['dome', 't1', 't2'])
+    f.form('tie', tube([(81.4, 10.4), (82, 13.4), (81.4, 16.4)], (2.2, 2.4, 2.2)), m, k=0.9, cast=((1, 1, 1.2),), cast_on=['dome', 'tail'])
     # in front of the band: a broad sweep to the near side, a chin-long lock beside it, a dark wedge between the two
     f.form('hUnder', spline([(52, 30), (43, 38), (39.6, 54), (40.6, 72), (46.6, 86), (50, 80), (47.4, 66), (47, 52), (54, 42)]), 'hair', k=0.3, lower=2.4, cast=((1, 1, 0.8),), cast_on='face')
     f.form('hLine', spline([(45, 56), (42.4, 42), (47, 33), (56, 27.6), (66, 26), (77, 28.6), (85, 36), (87.6, 46), (87, 58), (84.4, 54), (83, 45), (77, 37), (69, 34), (59, 35.6), (50.6, 43)]), 'hair', k=0.4, lower=0.9, cast=((0, 1, 1.1), (0, 2, 0.6)), cast_on='face')
-    f.lock('hR1', [(72, 28.6), (80.4, 33.6), (85.4, 43), (86.6, 53), (85.8, 61)], (2.2, 4, 4, 2.8, 0), 'hair', light=(0.3, 0.14, 0.8), lower=0.5, root=0.7, **low)
-    f.lock('hL1', [(56, 27), (45.6, 33.6), (40.4, 46), (39.4, 60), (40.8, 73), (47.6, 86)], (2.6, 4.6, 5, 5, 4.6, 0), 'hair', light=(0.26, 0.13, 1.5), root=0.6, tip=0.3, **low)
-    f.lock('hL2', [(76, 28.6), (64, 30), (54.6, 34.6), (48.6, 43.6), (47, 54), (50, 62)], (2.4, 5.6, 6.4, 5.2, 3.4, 0), 'hair', light=(0.34, 0.13, 1.4), root=0.6, tip=0.3, **low)
-    f.form('band', tube([(41.4, 38), (47, 29.6), (56, 24.4), (66, 22.8), (76, 24.8), (84, 30.6), (88.4, 39)], (2.4, 2.8, 3, 3, 3, 2.8, 2.4)), m, k=0.8, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['hLine', 'hL1', 'hL2', 'hR1'])
+    f.mass('hFar', [(66, 27), (77, 28), (85.4, 35), (87.8, 43), (86.6, 50), (83.6, 57), (83.6, 57), (83.8, 50), (82.6, 45), (78, 38), (71, 34)], lower=0.4, on=on)
+    f.wedge('hFar', [(74, 32), (81, 37.6), (85, 47)], (0.8, 1.3, 0), 1.3)
+    f.mass('hNear', [(60, 26), (49, 28), (41, 37), (36.4, 48), (35, 60), (36.6, 72), (41, 82), (48.6, 90), (48.6, 90), (47.8, 80), (45.8, 70), (45, 60), (47, 50), (53, 40)], on=on)
+    f.wedge('hNear', [(47.4, 87), (43.4, 77), (41.6, 65), (43.4, 52)], (1.2, 2.0, 1.4, 0), 1.6)
+    f.wedge('hNear', [(41.4, 38), (38, 48), (37.6, 59)], (0, 2.0, 0), -1.2)
+    f.wedge('hNear', [(38.6, 66), (40, 74), (43.6, 81)], (0, 1.3, 0), -0.8)
+    f.mass('hSweep', [(78, 28), (66, 26.4), (55, 29), (47, 37), (43.2, 47), (42.8, 57), (46.4, 67), (46.4, 67), (47.6, 57.6), (52, 49), (59.6, 42.4), (68.6, 37.4), (77, 34)], lower=-0.1, on=on + ['hNear'])
+    f.wedge('hSweep', [(76, 32.4), (65, 36), (55.6, 43), (49, 53)], (0.6, 1.5, 1.4, 0), 1.3)
+    f.wedge('hSweep', [(65, 28.8), (55, 33), (48.6, 41.6)], (0, 2.7, 0), -1.7)
+    f.wedge('hSweep', [(45.6, 48), (45, 55), (45.8, 61)], (0, 1.2, 0), -0.9)
+    f.ink([(49, 33.6), (43.6, 43), (42, 54), (43.6, 61)], RAMPS['hair'][1], on=['hNear', 'hSweep'])
+    f.form('band', tube([(41.4, 38), (47, 29.6), (56, 24.4), (66, 22.8), (76, 24.8), (84, 30.6), (88.4, 39)], (2.4, 2.8, 3, 3, 3, 2.8, 2.4)), m, k=0.8, cast=((0, 1, 1.4), (0, 2, 0.8)), cast_on=['hLine', 'hNear', 'hSweep', 'hFar'])
     f.glow('band', (53, 26), 7, 3, 0.9, rot=-28)
 
 
@@ -229,7 +240,7 @@ FACE = dict(
     iris=('#1e3a18', '#477a30', '#86b852', '#cbe690'), brow=('#8c5220', '#b57a38'), eye=dict(S='#d89a78', s='#c08068', t='#deaa88', m='#b46a54'), blush=('#eeb08a', '#eaa180'), cheek=67,
     mouth=dict(o='#8c362e', r='#c25c4c', p='#de8872', h='#f6bca4'),
     nose=[(63, 63, '5'), (63, 64, '5'), (63, 65, '6'), (63, 66, '5'), (65, 64, '3'), (65, 65, '3'), (65, 66, '2'), (66, 67, '2'), (62, 69, '2'), (63, 70, '1'), (64, 70, '2'), (65, 70, '1'), (66, 69, '2'), (61, 68, '3')],
-    lines=[(55, 71, '3'), (54, 72, '3'), (53, 74, '3'), (54, 73, '2'), (73, 71, '3'), (74, 72, '2'), (75, 74, '3')],
+    lines=[(55, 71, '3'), (54, 72, '3'), (53, 74, '3'), (73, 71, '3'), (74, 72, '3'), (75, 74, '3')],
     EYES={k: eyes(v) for k, v in NEAR.items()},
     BROWS={'neutral': (44, ['...bbbbbbbb.', '.bbbbbbbbbb.', '.bbb....ccc.']), 'warm': (43, ['....bbbbbb..', '.bbbbbbbbbb.', '.bbb....ccc.']), 'laughing': (43, ['...bbbbbb...', '.bbbbbbbbbb.', '.bbb....ccc.']),
            'worried': (42, ['........bbb.', '.....bbbbbbb', '..bbbbbbb...', '.bbbb.......'], 1), 'afraid': (40, ['.........bbb', '......bbbbbb', '...bbbbbb...', '.bbbbb......', '.bb.........'], 1), 'cold': (45, ['.bbb........', '.bbbbbbbb...', '....bbbbbbbb', '........bbbb'])},
