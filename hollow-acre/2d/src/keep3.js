@@ -33,7 +33,9 @@ function kp3Hint(id){const k=kp3S();if(k.seen['h_'+id])return;k.seen['h_'+id]=S.
 function kp3Lamp(){if(!V3.on)return {lit:false,oil:0,full:KP3_FULL};const L=kp3S().lamp;return {lit:!!L.lit,oil:L.oil,full:KP3_FULL};}
 function kp3Kept(day){return V3.on?!!kp3S().log[day]:false;}
 // hours from now to six in the morning, counted from dusk (by day it is turned right down and burns next to nothing)
-const kp3ToDawn=()=>S.hour<8?0:30-Math.max(KP3_DUSK,S.hour);
+// (a better burner, and later a storm glass, make a fill last two and three nights: chap3.js says which it has. What's in the tank is counted in a plain lamp's hours)
+const kp3Slow=()=>typeof cp3Slower==='function'&&cp3Slower()||1;
+const kp3ToDawn=()=>S.hour<8?0:(30-Math.max(KP3_DUSK,S.hour))/kp3Slow();
 // what there is to fill it with: his can under the window, then your own flasks, then the farm's chests
 function kp3OilHas(){const L=kp3S().lamp;let n=L.can+(S.flasks||0);try{if(v3Has('store3')||typeof sto3Count==='function')n+=ITEMS.lamp_oil?sto3Count('lamp_oil')+inv('lamp_oil'):0;}catch(e){}return n;}
 function kp3Fill(){const L=kp3S().lamp;let from='';
@@ -50,12 +52,12 @@ function kp3LampAct(){const k=kp3S(),L=k.lamp,need=Math.min(KP3_FULL-1,kp3ToDawn
   let f='';if(L.oil<Math.max(.3,need)&&kp3OilHas())f=kp3Fill();
   if(L.oil<.05){kp3Say('The lamp’s dry, and there’s no oil in the house. Coyle’s sells it.',3,true);SFX.deny&&SFX.deny();return;}
   kp3SetLit(1);const first=!k.seen.lit;k.seen.lit=k.seen.lit||S.day;
-  kp3Say(first?'The lamp in the window. It looks out at the hill.':L.oil<need?`Lit. There’s only ${Math.max(1,Math.round(L.oil))} hours in it.`:f?'Lit, and full. '+f:'The lamp’s lit.',3);
+  kp3Say(first?'The lamp in the window. It looks out at the hill.':L.oil<need?`Lit. There’s only ${Math.max(1,Math.round(L.oil*kp3Slow()))} hours in it.`:f?'Lit, and full. '+f:'The lamp’s lit.',3);
   if(wax)setTimeout(()=>{if(S.mode==='play'&&S.room==='cabin'&&!k.seen.waxed)see();},3200);
   try{if(S.mode==='play')saveGame(true);}catch(e){}}
 const kp3LampWants=()=>{const L=kp3S().lamp;return !L.lit?S.hour>=15||!!(kp3St()&&!st3Done('home')):L.oil<Math.min(KP3_FULL-1,kp3ToDawn())&&kp3OilHas()>0;};
 // it burns by the clock, and gutters before it dies, so you can see it coming from the yard
-function kp3Burn(dh){const L=kp3S().lamp;if(!L.lit)return;if(S.hour>=KP3_DUSK||S.hour<6)L.oil=Math.max(0,L.oil-dh);
+function kp3Burn(dh){const L=kp3S().lamp;if(!L.lit)return;if(S.hour>=KP3_DUSK||S.hour<6)L.oil=Math.max(0,L.oil-dh/kp3Slow());
   if(S.hour>=8&&S.hour<9&&KP3.h0<8){kp3SetLit(0,true);if(S.room==='cabin')kp3Say('You turn the lamp down. Full daylight now.',2.2);return;}
   if(L.oil<=1&&KP3.warn<1&&S.hour>=KP3_DUSK){KP3.warn=1;SFX.sputter&&SFX.sputter();kp3Say(S.room==='cabin'?'The window lamp is guttering.':'Back at the house, the light in the window is guttering.',3,true);}
   if(L.oil<=0){L.lit=0;KP3.dry=S.day;KP3.chipK='';SFX.sputter&&SFX.sputter();v3Tell('lamp',{lit:false,dry:true});kp3Say(S.room==='cabin'?'The lamp in the window goes out.':'The light in the farmhouse window goes out.',3.4,true);}}
@@ -176,7 +178,7 @@ function kp3Walk1(n){KP3.dusk1=S.day;kp3Say([,'A letter, worn nearly smooth. An 
 // ================= kept or not. The night is told once, at dawn
 // chapter 3 begins at noon, and Agnes has till ten the next morning to be found: until she's told you what he did, a night costs you a pace and no more
 const kp3Taught=()=>typeof cp3Ch!=='function'||cp3Ch()!==3||!!cp3F('taught3');
-function kp3NightKept(){const k=kp3S(),L=k.lamp,h=S.hour,c=kp3Ch();const lamp=k.stared===S.day||(!!L.lit&&(h<12||L.oil>=30-Math.max(KP3_DUSK,h)-.05));if(k.caughtDay===S.day)return false;return c===1?lamp:c===2?!!kp3Share().laid||k.seen.walk===S.day:lamp&&!kp3Owed();}
+function kp3NightKept(){const k=kp3S(),L=k.lamp,h=S.hour,c=kp3Ch();const lamp=k.stared===S.day||(!!L.lit&&(h<12||L.oil>=(30-Math.max(KP3_DUSK,h))/kp3Slow()-.05));if(k.caughtDay===S.day)return false;return c===1?lamp:c===2?!!kp3Share().laid||k.seen.walk===S.day:lamp&&!kp3Owed();}
 function kp3Reckon(){const k=kp3S(),c=kp3Ch(),d=S.day,ok=kp3NightKept(),all=kp3Bn()===8;k.log[d]=ok?1:0;
   if(c===2)k.near=all||k.seen.walk?0:ok?k.near:d<2?0:Math.min(4,k.near+1);
   else if(!kp3Taught())k.near=ok?0:1;
@@ -200,7 +202,7 @@ function kp3ChipAt(r){const x=Math.round(r.left)+4,W=44,H=42;let y=Math.round(r.
   for(let i=0;i<6;i++){const b=L.find(b=>b.left<x+W+5&&b.right>x-5&&b.top<y+H+5&&b.bottom>y-5);if(!b)break;y=Math.round(b.bottom)+10;}return [x,y];}
 function kp3Chip(){const hud=$('hud'),ck=$('clock');if(!hud||!ck)return;let e=KP3.chip;if(!e){e=KP3.chip=document.createElement('button');e.type='button';e.id='cLamp';e.title='The lamp in the window';e.setAttribute('aria-label','The lamp in the window');e.innerHTML='<canvas width="11" height="14"></canvas><i><b></b></i>';
     const st=document.createElement('style');st.textContent='#cLamp{position:fixed;display:none;gap:7px;align-items:center;padding:5px 8px;border:0;margin:0;background:#2a1a0e;box-shadow:0 0 0 2px #1a0e06,0 0 0 4px #b8762c;cursor:pointer;pointer-events:auto;z-index:20}#cLamp canvas{width:22px;height:28px;image-rendering:pixelated;flex:none}#cLamp i{display:block;width:6px;height:26px;background:#120c08;box-shadow:0 0 0 1px #5a4026;position:relative;overflow:hidden}#cLamp b{position:absolute;left:0;right:0;bottom:0;background:#e0a040}#cLamp.out b{background:#6a5640}#cLamp.low b{background:#c8402a}#cLamp.low canvas{animation:kp3b .9s steps(2) infinite}@keyframes kp3b{50%{opacity:.4}}';document.head.appendChild(st);
-    e.addEventListener('click',ev=>{ev.stopPropagation();const L=kp3S().lamp;if(typeof gf3Book==='function'&&S.mode==='play'&&!S.paused){e.blur();gf3Book('tonight');return;}kp3Say(L.lit?(L.oil>=kp3ToDawn()?'The window lamp’s lit. There’s oil in it to see the morning.':`The window lamp’s lit. About ${Math.max(1,Math.round(L.oil))} hours of oil left in it.`):'The window lamp’s out.',2.6);e.blur();});hud.appendChild(e);}
+    e.addEventListener('click',ev=>{ev.stopPropagation();const L=kp3S().lamp;if(typeof gf3Book==='function'&&S.mode==='play'&&!S.paused){e.blur();gf3Book('tonight');return;}kp3Say(L.lit?(L.oil>=kp3ToDawn()?'The window lamp’s lit. There’s oil in it to see the morning.':`The window lamp’s lit. About ${Math.max(1,Math.round(L.oil*kp3Slow()))} hours of oil left in it.`):'The window lamp’s out.',2.6);e.blur();});hud.appendChild(e);}
   const L=kp3S().lamp,known=!!kp3S().seen.lit,r=ck.getBoundingClientRect(),low=L.lit&&S.hour>=KP3_DUSK&&L.oil<kp3ToDawn()-.05,at=known&&r.width?kp3ChipAt(r):[0,0],k=[known,L.lit,Math.ceil(L.oil/KP3_FULL*18),low,at].join();if(k===KP3.chipK||!r.width)return;KP3.chipK=k;
   e.style.display=known?'flex':'none';e.style.left=at[0]+'px';e.style.top=at[1]+'px';e.classList.toggle('out',!L.lit);e.classList.toggle('low',!!low);const c=e.firstChild,g=c.getContext('2d');g.clearRect(0,0,11,14);g.drawImage(kp3TinCv(L.lit),0,0);e.querySelector('b').style.height=Math.round(clamp(L.oil/KP3_FULL,0,1)*100)+'%';}
 
@@ -233,13 +235,13 @@ function kp3Hunt(dt){const k=kp3S();KP3.fr++;if(KP3.blind>0)KP3.blind-=dt;const 
   if(walk){kp3WalkBack(dt);return;}
   let W=KP3.w;
   // the farm's young ones are indoors whenever it's off its post, and it never goes where one is
-  if(W||lv>1)for(const n of npcs)if(kp3Kid(n.def.id)&&(!n.loc||n.loc==='out')&&n.vis&&isNight())n.vis=false;
+  let kid=false;if((W||lv>1)&&isNight())for(const n of npcs)if(kp3Kid(n.def.id)&&(!n.loc||n.loc==='out')&&n.vis){if(!S.room&&S.mode==='play'&&onScreen(n.x,n.z,64))kid=true;else n.vis=false;}
   if(!W){KP3.gone=0;HZ4.quiet=Math.max(0,HZ4.quiet-dt*.4);HZ4.gutT=Math.max(0,HZ4.gutT-dt);
-    if(lv>0&&!kp3Shown(KP3.at||KP3P.post())&&!S.room&&kp3Land(P.x,P.z)&&(KP3.wait=(KP3.wait==null?(lv>=3?2:6)+Math.random()*6:KP3.wait-dt))<=0){W=kp3W();KP3.gone=1;KP3.wait=null;v3Tell('hollow',{phase:'gone'});}
+    if(lv>0&&!kid&&!kp3Shown(KP3.at||KP3P.post())&&!S.room&&kp3Land(P.x,P.z)&&(KP3.wait=(KP3.wait==null?(lv>=3?2:6)+Math.random()*6:KP3.wait-dt))<=0){W=kp3W();KP3.gone=1;KP3.wait=null;v3Tell('hollow',{phase:'gone'});}
     if(S.room==='cabin')kp3House0(dt,lv);return;}
   const dx=P.x-W.x,dz=P.z-W.z,d=Math.hypot(dx,dz)||.01;W.d=d;KP3.gone=1;
   // home again: the lamp lit, its share given, or you off its land
-  if(lv===0||!kp3Land(P.x,P.z)){W.mode='home';}else if(W.mode==='home')W.mode='out';
+  if(lv===0||kid||!kp3Land(P.x,P.z)){W.mode='home';}else if(W.mode==='home')W.mode='out';
   if(S.room){W.press=0;W.dan=0;HZ4.quiet=Math.max(0,HZ4.quiet-dt*.1);if(W.mode==='home'){KP3.w=null;KP3.gone=0;}if(S.room==='cabin')kp3House0(dt,lv);return;}
   const vis=kp3Vis(W.x,W.z)||W.eyeT>0;if(W.eyeT>0)W.eyeT-=dt;
   // ---- looked at: it's a scarecrow, standing in the grass
@@ -536,12 +538,12 @@ if(V3.on){
   addEventListener('contextmenu',e=>{if(cine&&cine.kp3)e.preventDefault();},true);
   addEventListener('keydown',e=>{if(!cine||!cine.kp3)return;if(e.code==='KeyQ'||e.code==='KeyZ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)kp3Lid(0);}else if(e.code==='KeyE'||e.code==='KeyX'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)kp3Lid(1);}else if(e.code==='Space'||e.code==='Enter')e.preventDefault();},true);
   {const _s=sleep;sleep=function(){if(S.mode!=='play')return;const k=kp3S(),L=k.lamp,c=kp3Ch(),short=!L.lit||L.oil<kp3ToDawn()-.05;
-      if(c>=2&&short&&KP3.asked!==S.day&&S.hour>=12){KP3.asked=S.day;askFirst(L.lit?`There’s only ${Math.max(1,Math.round(L.oil))} hours of oil in the window lamp.`:'The lamp in the window is out.','Go to bed','Get up',()=>sleep(),null);return;}
+      if(c>=2&&short&&KP3.asked!==S.day&&S.hour>=12){KP3.asked=S.day;askFirst(L.lit?`There’s only ${Math.max(1,Math.round(L.oil*kp3Slow()))} hours of oil in the window lamp.`:'The lamp in the window is out.','Go to bed','Get up',()=>sleep(),null);return;}
       const seam=kp3Seam()&&L.lit,lv4=c>=3&&!L.lit&&k.miss+1+(c>=4?1:0)>=4;
-      if(kp3FaceOk()&&S.room==='cabin'&&(seam||lv4||(L.lit&&short))){const at=seam||!L.lit?25.67:Math.min(25.9,Math.max(KP3_DUSK,S.hour)+L.oil);S.mode='trans';fade(1);setTimeout(()=>{if(L.lit)v3Tell('lamp',{lit:false,dry:true});L.lit=0;L.oil=0;KP3.dry=S.day;S.hour=Math.max(S.hour,at);S.mode='play';if(!kp3First())kp3Face({why:seam?'seam':'bed'});},1300);return;}
+      if(kp3FaceOk()&&S.room==='cabin'&&(seam||lv4||(L.lit&&short))){const at=seam||!L.lit?25.67:Math.min(25.9,Math.max(KP3_DUSK,S.hour)+L.oil*kp3Slow());S.mode='trans';fade(1);setTimeout(()=>{if(L.lit)v3Tell('lamp',{lit:false,dry:true});L.lit=0;L.oil=0;KP3.dry=S.day;S.hour=Math.max(S.hour,at);S.mode='play';if(!kp3First())kp3Face({why:seam?'seam':'bed'});},1300);return;}
       return _s.apply(this,arguments);};}
   // a night slept through: the lamp burns on without you, and the train goes by (night one's own telling is the story's)
-  {const _n=newDay;newDay=function(){const L=kp3S().lamp,h=S.hour,all=kp3Bn()===8,ok=kp3Reckon();if(L.lit&&h>=12){L.oil=Math.max(0,L.oil-(30-Math.max(KP3_DUSK,h)));if(L.oil<=0)L.lit=0;}
+  {const _n=newDay;newDay=function(){const L=kp3S().lamp,h=S.hour,all=kp3Bn()===8,ok=kp3Reckon();if(L.lit&&h>=12){L.oil=Math.max(0,L.oil-(30-Math.max(KP3_DUSK,h))/kp3Slow());if(L.oil<=0)L.lit=0;}
       const a=[...arguments];if(!kp3St()&&/scarecrow|knocked|by the ankle|^$/i.test(a[0]||''))a[0]=`Day ${S.day+1}.`;const r=_n.apply(this,a);KP3.h0=S.hour;KP3.day=S.day;KP3.chipK='';kp3Reset();kp3Hint('whistle');v3Tell('kept',{day:S.day-1,ok,all});kp3Morning(ok);if(kp3S().bdoor===S.day-1)setTimeout(()=>{if(S.mode==='play')kp3BackDoor();},700);return r;};}
   {const _g=loadGame;loadGame=function(){kp3Reset();KP3.h0=null;KP3.day=0;KP3.chipK='';return _g.apply(this,arguments);};}
   v3Part('keep3');window.__kp3={share:kp3ShareAct,touch:kp3Touch,reckon:kp3Reckon,S:kp3S,K:KP3,P:KP3P,lamp:kp3Lamp,face:kp3Face,lid:kp3Lid,level:kp3Level,hunt:kp3Hunt,kept:kp3Kept,near:kp3Near,ch:kp3Ch,at:kp3LampAt,act:kp3LampAct,tick:kp3Tick};}
