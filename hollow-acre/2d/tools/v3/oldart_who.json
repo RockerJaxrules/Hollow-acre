@@ -39,5 +39,12 @@
  "*farmer_can*": "rows 12, 14 (watering can N, S): the can S/N artist, in work",
  "*farmer_pick*": "rows 12, 14 (pick N, S): the player's artist, round 1 drawn, waits for an arm redraw",
  "*farmer_rod*": "rows 12, 14 (casting N, S): unassigned",
- "lpc/farmer": "rows 16, 18 (sow, pick up, lay down, harvest N, S) and 12-15, 20, 25-28 (push, flinch, sit): the player's artist; rows 21-24 (head, write in the scenes): unassigned; all rows of the male body: the men's artist"
+ "lpc/farmer": "rows 16, 18 (sow, pick up, lay down, harvest N, S) and 12-15, 20, 25-28 (push, flinch, sit): the player's artist; rows 21-24 (head, write in the scenes): unassigned; all rows of the male body: the men's artist",
+ "*/n9n/third*": "chapter 9: Third, your own car on the No. 9, by night and by day (18 x 3 tiles, 600 x 208, front to the right). NOT DRAWN: the buildings' and props' artist",
+ "*/n9n/sleeper*": "chapter 9: the sleeper, the same size. NOT DRAWN: the buildings' and props' artist",
+ "*/n9n/dining*": "chapter 9: the dining car with the galley at its front end, the same size. NOT DRAWN: the buildings' and props' artist",
+ "*/n9n/lounge*": "chapter 9: the lounge, with the piano at 9.95, the same size. NOT DRAWN: the buildings' and props' artist",
+ "*/n9n/obs*": "chapter 9: the observation car, the last of the train, the same size. NOT DRAWN: the buildings' and props' artist",
+ "*/n9n/n9_*": "chapter 9: the furniture in those five cars. NOT DRAWN: the buildings' and props' artist",
+ "*/n9f/*": "chapter 9: the mail car, the baggage car and Boxcar 4409, put together from these by n9consist.js. NOT DRAWN: the buildings' and props' artist"
 }
