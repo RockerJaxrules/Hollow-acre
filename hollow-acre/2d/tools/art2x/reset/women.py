@@ -172,9 +172,10 @@ def hand(rows, x, y):
     return (min(xs) + max(xs)) // 2, low
 
 
-def walk(who, f, k, look='day'):
-    """walk frame k (0-7)"""
+def walk(who, f, k, look='day', bag=True):
+    """walk frame k (0-7); bag False: without what hangs at her hip"""
     W, P = NW.WALK[who], parts(who, f, look)
+    P = P if bag else [p for p in P if p[0] != 'hip']
     kind = W['arm'] if look == 'day' else 'long'
     edge = W.get('edge', 'o')
     dy, front, side = GS.BOB[k], f in 'SN', {'E': -1, 'W': 1}.get(f, 0)
@@ -266,7 +267,7 @@ def unladen(who, f, k):
     """walk frame k (1-8) for feet_track.py: her legs and feet as they go under a skirt, her body cut short, nothing in her hands; None: her own frame will do"""
     W, k = NW.WALK[who], k - 1
     if not W.get('skirt'):
-        return None
+        return C.render(C.compose(walk(who, f, k, bag=False)), palette(who)) if any(p[0] == 'hip' for p in parts(who, f)) else None
     dy, out = GS.BOB[k], []
     if W.get('short') and f in 'EW':
         out = [(part(NW.FOOT[f][what]), x, y) for what, x, y in NW.STEPS[f][k]]
