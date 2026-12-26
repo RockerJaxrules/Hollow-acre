@@ -217,7 +217,7 @@ def birdbath():
     return c
 
 
-def _coffin(R, plate=True):
+def _coffin(R, plate=True, ring=True):
     """one, stood on its foot and seen from the front. 26 x 50"""
     w, h = 26, 50
     c = Cv(w, h)
@@ -238,22 +238,84 @@ def _coffin(R, plate=True):
         c.r(12, 27, 13, 27, R[1])
         c.r(9, 16, 11, 16, R[1])
         c.r(14, 16, 16, 16, R[1])
+    if ring:
+        W.ring_out(c)
+    return c
+
+
+PIN = ['#3a2620', '#6c4a34', '#93694a', '#b88a60', '#d3aa7a', '#e8c89a']                 # new pine
+
+
+def _lying(R, L=78):
+    """one lying on its back, its long side to us: the lid from above, the shoulder a third of the way along, the side under it. L + 2 wide, 27 high"""
+    w, h = L + 2, 27
+    c = Cv(w, h)
+    ys, xs = grid(w, h)
+    lid = poly(w, h, [(3, 6), (24, 1), (L - 2, 5), (L - 2, 11), (24, 15), (3, 10)])
+    side = poly(w, h, [(3, 10), (24, 15), (L - 2, 11), (L - 2, 19), (24, 25), (3, 19)])
+    c.on(side, R[2])
+    c.on(side & (xs < 24), R[3])
+    c.on(side & (ys > np.interp(xs, [3, 24, L - 2], [16, 21, 16])), R[1])
+    c.on(lid, R[4])
+    c.on(lid & (ys < np.interp(xs, [3, 24, L - 2], [7.5, 2.5, 6.5])), R[5])
+    c.on(np.abs(ys - np.interp(xs, [3, 24, L - 2], [8, 8, 8])) < .6, R[3]) if False else None
+    c.r(9, 8, L - 8, 8, R[3], lid)
+    e = np.abs(ys - np.interp(xs, [3, 24, L - 2], [10, 15, 11])) < .8
+    c.on(e & (lid | side), OUT)
+    for x in (32, 56):                                                                                   # rope handles
+        y = int(np.interp(x, [24, L - 2], [17, 13])) + 1
+        c.grid(x, y, "o......o\n.t....t.\n..tttt..", {'o': IRN[1], 't': '#d9c28e'})
     W.ring_out(c)
     return c
 
 
 def coffins():
-    """three of Silas's, stood against each other to air: two in oak, a pine one roped to its neighbour. Canvas 84 x 62, foot (42, 57)"""
-    c = Cv(84, 62)
-    PIN = ['#3a2620', '#6c4a34', '#93694a', '#b88a60', '#d3aa7a', '#e8c89a']
-    for (x, y, R) in ((4, 7, OAK), (54, 7, OAK), (29, 9, PIN)):
-        c.over(_coffin(R, R is not PIN), x, y)
-    for q in range(24):                                                                                 # the rope
-        for (x, y) in ((30 + q, 31 + q // 3),):
-            c.r(x, y, x, y + 1, '#d9c28e' if q % 3 else '#a88a58')
-            c.px(x, y + 2, OUT)
-            c.px(x, y - 1, OUT)
-    weeds(c, 59, ((6, 12), (26, 32), (50, 58), (72, 78)), 114)
+    """two of Silas's on trestles, airing: one in oak, done, a pine one with its lid not nailed yet. Canvas 100 x 66, foot (50, 61)"""
+    w, h, G = 100, 66, 61
+    c = Cv(w, h)
+
+    def trestle(x, y0, y1):
+        t = Cv(w, h)
+        t.r(x - 4, y0, x + 13, y0 + 3, OAK[3])
+        t.r(x - 4, y0, x + 13, y0, OAK[5])
+        for (a, b) in ((x - 1, x - 5), (x + 9, x + 13)):
+            n = y1 - y0 - 3
+            for q in range(n):
+                X = int(round(a + (b - a) * q / n))
+                t.r(X, y0 + 4 + q, X + 2, y0 + 4 + q, OAK[2])
+                t.px(X, y0 + 4 + q, OAK[4])
+        t.r(x - 2, y0 + 4 + (y1 - y0) // 2, x + 11, y0 + 5 + (y1 - y0) // 2, OAK[1])
+        W.ring_out(t)
+        c.over(t)
+    trestle(24, 26, 48)
+    trestle(74, 26, 48)
+    c.over(_lying(PIN), 14, 3)
+    t = Cv(w, h)                                                                                         # its lid, a hand's breadth askew, and a hammer on it
+    t.grid(46, 5, "ooooo.....\noiiiooooo.\noiiiwwwwwo\noiiiooooo.\nooooo.....", {'o': OUT, 'i': IRN[3], 'w': OAK[4]})
+    c.over(t)
+    trestle(14, 40, G)
+    trestle(66, 40, G)
+    c.over(_lying(OAK), 4, 17)
+    for (x, y) in ((40, 60), (46, 62), (54, 60), (60, 62)):                                                 # shavings
+        c.grid(x, y, ".a\naa", {'a': '#e8c89a'})
+    weeds(c, G + 1, ((6, 12), (30, 36), (82, 90)), 114)
+    return c
+
+
+def coffin_lean():
+    """the third, stood on its foot and leaned to the right against whatever is there. Canvas 36 x 60, foot (14, 54)"""
+    w, h = 36, 60
+    c = Cv(w, h)
+    k = _coffin(OAK, ring=False)
+    for y in range(k.h):                                                                                   # leaning: a pixel to the side in every seven
+        c.a[y + 5, :] = 0
+        d = int(round((k.h - 1 - y) / 7.0))
+        row = k.a[y]
+        x0 = 1 + d
+        m = row[:, 3] > 0
+        c.a[y + 5, x0:x0 + k.w][m] = row[m]
+    W.ring_out(c)
+    weeds(c, 56, ((3, 7), (17, 21)), 115)
     return c
 
 
@@ -290,5 +352,5 @@ def bin_():
     return c
 
 
-FEET = {'sign_church': (29, 80), 'sign_hill': (29, 80), 'bench': (36, 43), 'birdbath': (19, 45), 'coffins': (42, 57), 'bin': (16, 40)}
-MAKE = {'sign_letters': sign_letters, 'sign_bits': sign_bits, 'sign_church': lambda: street('CHURCH ST'), 'sign_hill': lambda: street('HILL ST'), 'bench': bench, 'birdbath': birdbath, 'coffins': coffins, 'bin': bin_}
+FEET = {'sign_church': (29, 80), 'sign_hill': (29, 80), 'bench': (36, 43), 'birdbath': (19, 45), 'coffins': (50, 61), 'coffin_lean': (14, 54), 'sign_main': (29, 80), 'bin': (16, 40)}
+MAKE = {'sign_letters': sign_letters, 'sign_bits': sign_bits, 'sign_church': lambda: street('CHURCH ST'), 'sign_hill': lambda: street('HILL ST'), 'bench': bench, 'birdbath': birdbath, 'coffins': coffins, 'coffin_lean': coffin_lean, 'sign_main': lambda: street('MAIN ST'), 'bin': bin_}

@@ -30,6 +30,7 @@ const fs=require('fs'),d=process.argv[1]+'/',V=fs.readFileSync(d+'valley3.js','u
 let out={};const T=eval('(()=>{'+V.slice(a,b).join('\n')+'\nreturn VAL3_ART;})()');for(const k in T)out[k]=T[k].slice(0,4);
 for(const [f,n] of [['swap3.js','SWAP3'],['rooms3.js','RM3']]){if(!fs.existsSync(d+f))continue;const s=fs.readFileSync(d+f,'utf8'),i=s.indexOf('const '+n+'='),e=s.indexOf('\n};',i);const O=eval('('+s.slice(i+7+n.length,e+2)+')');
   if(n==='SWAP3')for(const k in O){out[O[k][0]]=O[k].slice(1,5);const m=O[k][5];if(m&&m.n)out[m.n]=O[k].slice(1,5);}else for(const k in O)Object.assign(out,O[k].art);}
+{const s=fs.readFileSync(d+'swap3.js','utf8');for(const n of ['HOUSE3','ADD3']){const i=s.indexOf('const '+n+'=['),e=s.indexOf(']];',i);if(i>0)for(const r of eval(s.slice(i+7+n.length,e+2))){out[r[0]]=r.slice(1,5);if(n==='HOUSE3')out[r[0]+'_lit']=r.slice(1,5);}}}
 console.log(JSON.stringify(out));"""
     return json.loads(subprocess.run(['node', '-e', js, src], capture_output=True, text=True, check=True).stdout)
 
