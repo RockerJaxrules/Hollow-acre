@@ -320,7 +320,8 @@ def rows_of(who):
     for clip, poses, seated in (('use', P.POSES, 0), ('sup', P.POSES, 1), ('use2', P.POSES2, 0), ('sup2', P.POSES2, 1)):
         if who in PO and (not seated or who in SE):
             R += [(clip, f, 8, lambda f, k, look, poses=poses, seated=seated: posed(who, f, poses[k % 4], seated, look)[k // 4] if k % 4 < len(poses) else None) for f in 'NWSE']
-    return R + [(clip, f, n, lambda f, k, look, clip=clip: act(who, clip, f, k, look)) for clip, f, n in ACTS.get(who, [])]
+    return R + [(clip, f, n, lambda f, k, look, clip=clip: act(who, clip, f, k, look)) for clip, f, n in ACTS.get(who, [])] + [
+        ('run', f, 8, lambda f, k, look: trot(who, f, k, look)) for f in 'NWSE' if 'E RUN fwd' in GR[who]]
 
 
 def table(who):
@@ -377,12 +378,12 @@ def gait(who):
     return dict(GAIT, **D.GAIT.get(who, {}))
 
 
-def side_leg(who, f, i, look='day', dark=False):
+def side_leg(who, f, i, look='day', dark=False, steps=PATH):
     """one leg side on, at step i (None: standing)"""
     G = GR[who]
     leg = G['E leg']
-    path, shoe, lift = PATH[i] if i is not None else ((0,) * 8, 'flat', 0)
-    if i == 6 and gait(who).get('pass'):                    # the foot in the air is still behind the other as they pass: both are seen
+    path, shoe, lift = steps[i] if i is not None else ((0,) * 8, 'flat', 0)
+    if i == 6 and steps is PATH and gait(who).get('pass'):                    # the foot in the air is still behind the other as they pass: both are seen
         path = (0, 1, 1, 1, 0, -1, -2, -2)
     foot = G.get('E ' + shoe) or G['E flat']
     _, y0, rows = full(leg)
@@ -410,10 +411,10 @@ def swung(p, pose, t, g, held=False):
     return bend((x, y, rows[:5] + [rows[4]] + rows[5:]), [t * min(far, max(0, j - 2) // 3) for j in range(24)]), (t * far, 1)
 
 
-def front_leg(who, f, side, i):
+def front_leg(who, f, side, i, steps=None):
     """a leg facing us or away at step i, on the viewer's left ('l') or right"""
     G = GR[who]
-    row = max(STEP[f][i if side == 'l' else (i + 4) % 8], gait(who)['low'])      # (low: a hem hides a foot that is lifted higher)
+    row = max((steps or STEP)[f][i if side == 'l' else (i + 4) % 8], gait(who)['low'])      # (low: a hem hides a foot that is lifted higher)
     leg = part(who, f, 'WALK leg' + side) or part(who, f, 'leg' + side) or part(who, 'S', 'leg' + side)
     air = part(who, f, 'air' + side) if row < 59 else None
     p = full(air or leg)
@@ -485,7 +486,46 @@ def walk(who, f, k, look='day'):
     return compose(L)
 
 
+# ---- the trot of somebody who has to keep up: a foot stays down for three frames, 4 px of ground each side on, 3 facing us and away, and there is
+# air between the steps; the arms are bent (typed as 'E RUN fwd', mid and back), and the hand on a satchel holds on to it
+TROT = [((0, 1, 2, 3, 3, 4, 4, 4), 'flat', 0), ((0, 0, 1, 1, 1, 0, 0, 0), 'flat', 0), ((0, 0, 0, -1, -1, -2, -3, -4), 'toe', 0),
+        ((0, 0, -1, -2, -3, -5, -6, -7), 'hang', 2), ((0, 0, 0, 0, -2, -4, -5, -6), 'hang', 4), ((0, 1, 2, 2, 1, 0, -1, -2), 'hang', 5),
+        ((0, 1, 3, 4, 4, 4, 3, 3), 'hang', 4), ((0, 1, 2, 4, 5, 6, 6, 6), 'heel', 2)]
+TROT_STEP = {'S': [62, 59, 56, 54, 53, 54, 57, 60], 'N': [56, 59, 62, 59, 56, 54, 53, 54]}
+TROT_BOB, TROT_SWAY = (0, 1, 0, -1), (0, 1, 1, 0, 0, -1, -1, 0)
+TROT_ARM = ['back', 'back', 'mid', 'fwd', 'fwd', 'fwd', 'mid', 'back']
+
+
+def trot(who, f, k, look='day'):
+    """frame k (0-7) of the trot"""
+    up, L, side = TROT_BOB[k % 4], [], f in 'EW'
+    turn = (lambda p: west(p)) if f == 'W' else (lambda p: p)
+    s, sway = 1 if f == 'E' else -1, 0 if side else TROT_SWAY[k] * (1 if f == 'S' else -1)
+    if not side:
+        legs = [front_leg(who, f, q, k, TROT_STEP) for q in 'lr']
+        legs = [cut(p, 47, 63) for p, _ in sorted(legs, key=lambda q: q[1])]      # (a knee this high stays under the jumper)
+    for n in names(who, f, look):
+        if n in ('legf', 'leg'):
+            L += side_leg(who, f, (k + 4) % 8 if n == 'legf' else k, look, n == 'legf', TROT)
+        elif n == 'legl':
+            L += legs
+        elif n in ('armf', 'arm'):
+            p = part(who, 'E', 'RUN ' + TROT_ARM[(k + 4 * (n == 'armf')) % 8])
+            L.append(moved(turn(dim(p, CLOTH) if n == 'armf' else p), (3 if n == 'armf' else 2) * s, up))
+        elif n == 'armr':
+            L.append(moved(part(who, f, 'RUN ' + TROT_ARM[(k + 4 * (f == 'S')) % 8]), sway, up))
+        elif n != 'legr':
+            p = going(who, f, n, look)
+            if p and side:                                      # he leans into it, from the hip
+                p = moved(p, 2 * s) if n in ('head', 'hat') else bend(p, [2 * s] * 5 + [s] * 4 + [0]) if n == 'body' else p
+            if p:                                               # what hangs at the hip comes down a frame late
+                L.append(moved(p, sway, TROT_BOB[(k - 1) % 4] if n == 'bag' else up))
+    return compose(L)
+
+
 def frame(who, f, k=0, clip='idle', look='day'):
+    if clip == 'run':
+        return trot(who, f, k, look)
     return walk(who, f, k, look) if clip == 'walk' and k else idle(who, f, k, look)
 
 
@@ -525,7 +565,7 @@ def rows_check(who, pal):
                     bad.append('%s: the same picture as %s' % (tag, seen[c.tobytes()]))
                 seen[c.tobytes()] = tag
                 x0, y0, x1, y1 = Q.box(c)
-                if y1 != SOLE or x0 < 1 or x1 > FW - 2 or y0 < 1:
+                if (y1 != SOLE if clip != 'run' else not SOLE - 7 <= y1 <= SOLE + 1) or x0 < 1 or x1 > FW - 2 or y0 < 1:
                     bad.append('%s: past the frame, or off the ground (%d-%d, %d-%d)' % (tag, x0, x1, y0, y1))
     return bad
 

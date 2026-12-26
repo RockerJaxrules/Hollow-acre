@@ -33,6 +33,96 @@ COLOURS['pip'] = dict(FAIR, **{
 BLACK['pip'] = dict({k: COAL[k] for k in 'GHIJ'}, **ASH, **BOOT, **{'v': '#26232d', 'u': '#5d596a', 'M': '#241c18', 'N': '#54443a', 'P': '#7a6654', 'Q': '#a48e74', 'T': '#1b1920', 'U': '#46424f', 'V': '#6d6878', 'W': '#a19bab'})
 GAIT['pip'] = {'fps': 12, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 3, 'drop': (5,), 'hip': 48, 'small': 1, 'still': ()}
 GRIDS['pip'] = """
+@E RUN fwd 19 40
+..HJI.........
+.HJIIG........
+.HJIIG........
+..HJIIG...rr..
+..HJIIIG.r43r.
+...HJIIIH4433r
+...GHIIIIH33r.
+....GHHHHGrr..
+.....GGGG.....
+@E RUN mid 19 40
+..HJI.......
+.HJIIG......
+.HJIIG......
+.HJIIG......
+.HJIIG......
+.HJIIIG.rr..
+.HIJIIIHe43r
+..HHIIIHe33r
+...GGGGG.rr.
+@E RUN back 12 40
+.......HJI.
+......HJIIG
+.....HJIIG.
+...HHJIIG..
+..HJIIIG...
+.HJIIGG....
+.HJIIG.....
+..HJIIG....
+...HIHe43r.
+....GGe33r.
+......rrr..
+@S RUN fwd 13 40
+..HJI....
+.HJIG....
+HJIIG....
+HJIIGrr..
+HJIIr43r.
+HJIIH433r
+.HIIIHrr.
+..GGGG...
+@S RUN mid 13 40
+..HJI...
+.HJIG...
+HJIIG...
+HJIIG...
+HJIIG...
+HJIIIG..
+.HIIH43r
+..GGe33r
+.....rr.
+@S RUN back 13 40
+..HJI
+.HJIG
+HJIIG
+HJIIG
+HIIHG
+HIHHG
+.GGG.
+@N RUN fwd 30 39
+IHG..
+IIHG.
+IIHG.
+IIHG.
+HIHG.
+HHHG.
+.GGG.
+@N RUN mid 30 39
+IHG..
+IIHG.
+IIHG.
+IIIHG
+HIIHG
+HIIHG
+HHHG.
+e32r.
+e32r.
+.rr..
+@N RUN back 30 39
+IHG...
+IIHG..
+IIIHG.
+.IIIHG
+.GIIHG
+..IIHG
+.IIHG.
+.HHHG.
+e43r..
+e32r..
+.rr...
 @S head 12 18
 ..........BB............
 .........BEFB.BB........
