@@ -22,6 +22,8 @@ Nothing here is new art: the script only composes and lays out.
 ROUND 2 (judge/hoe_SN_r2) shows three pieces the same way, under new letters: F is round 2 (hoe_r2.py's frames, on the hoe's own
 64x80 cell), H is today's, L is round 1 (the stand-in that is installed, tools_f HOE and grids_f THRUST_HOE). Every piece is laid
 on one canvas size (64 x 88: 8 px each side and above her cell, 24 rows under it), so a file's size says nothing about its piece.
+A fourth piece, D, is the comparison: her PICK swing facing E, a row that has passed (tools_f PICK on grids_f THRUST_PICK_E, lock
+thrust_pick_E_r3), shown from the side on the farm's plain dirt (no square, no marker, no burst: a pick has no soil to turn).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,7 +47,11 @@ def set_round(n):
     global ROUND, PIECES, WHOSE
     ROUND = int(n)
     if ROUND == 2:
-        PIECES, WHOSE = ('F', 'H', 'L'), {'F': 'r2', 'H': 'today', 'L': 'r1'}
+        PIECES, WHOSE = ('D', 'F', 'H', 'L'), {'D': 'pick', 'F': 'r2', 'H': 'today', 'L': 'r1'}
+
+
+def facings(piece):
+    return 'E' if WHOSE[piece] == 'pick' else 'SN'
 
 
 def frames(piece, f):
@@ -61,6 +67,8 @@ def frames(piece, f):
             fr.append(a)
     elif w == 'r1':
         fr = [J.padded(sample.thrust_tool_rgba('f', f, k, 'hoe')) for k in range(8)]
+    elif w == 'pick':
+        fr = [J.padded(sample.thrust_tool_rgba('f', f, k, 'pick')) for k in range(8)]
     else:
         rows, tool = J.clip_rows('thrust_hoe')
         r, n = rows[f]
@@ -86,10 +94,16 @@ def tip_col(piece, f):
 
 
 def ground(f, k):
-    """the farm's ground for frame k at today's spot, as concepts_hoe draws it (RGB float)"""
+    """the farm's ground for frame k at today's spot, as concepts_hoe draws it (RGB float); facing E (the comparison piece)
+    the plain dirt of the S shot, with no square"""
     if 'd' not in CH._TEX:
         CH._TEX['d'] = np.array(Image.open(CH.TEX_DIRT).convert('RGB'))
         CH._TEX['t'] = CH.tilled_square(*CH.TILE_IJ)
+    if f == 'E':
+        y0, y1 = CH.SHOT_ROWS['S']
+        tx, ty = CH.tile_xy('S', CH.TODAY['S'])
+        wx0, wy0 = (CH.TILE_IJ[0] - 5) * 32 - tx, CH.TILE_IJ[1] * 32 - ty
+        return CH._TEX['d'][(np.arange(y0, y1) + wy0) % 192][:, (np.arange(CH.SHOT_W) + wx0) % 192].astype(np.float64)
     y0, y1 = CH.SHOT_ROWS[f]
     tx, ty = CH.tile_xy(f, CH.TODAY[f])
     wx0, wy0 = (CH.TILE_IJ[0] - 5) * 32 - tx, CH.TILE_IJ[1] * 32 - ty
@@ -110,7 +124,7 @@ def ground(f, k):
 
 def over(dst, a, f, pad=True):
     """a padded frame over a shot (her cell's corner at the shot's (PAD, 0 - first row))"""
-    y0, y1 = CH.SHOT_ROWS[f]
+    y0, y1 = CH.SHOT_ROWS['S' if f == 'E' else f]
     ox, oy = CH.PAD - J.PAD[0], -y0 - J.PAD[1]
     for y in range(a.shape[0]):
         for x in range(a.shape[1]):
@@ -121,7 +135,7 @@ def over(dst, a, f, pad=True):
 
 def burst(dst, piece, f, k):
     """the game's soil burst (concepts_hoe.burst_px's port of engine.js), from the square's near edge at the blade's column"""
-    if k < CH.FIRE:
+    if k < CH.FIRE or f == 'E':
         return dst
     y0, y1 = CH.SHOT_ROWS[f]
     ex = min(max(tip_col(piece, f), 24 - 16), 24 + 15)
@@ -181,9 +195,12 @@ def contact(piece, f, scale=4):
 
 def build(out):
     os.makedirs(out, exist_ok=True)
-    for f in 'SN':
+    side = {'S': 'facing the camera', 'N': 'from behind', 'E': 'from the side'}
+    for f in 'SNE':
         rows, labels = [], []
         for p in PIECES:
+            if f not in facings(p):
+                continue
             fl, so = flat(p, f), soil(p, f)
             rows.append(so)
             labels.append('%s    frames 0-7' % p)
@@ -192,10 +209,11 @@ def build(out):
                 CH.row_sheet([so], [labels[-1]], sc).save(os.path.join(out, '%s_%s_soil_%dx.png' % (p, f, sc)))
                 CH.save_gif(so, os.path.join(out, '%s_%s_gametiming_%dx.gif' % (p, f, sc)), sc)
             contact(p, f).save(os.path.join(out, '%s_%s_contact_4x.png' % (p, f)))
-        CH.row_sheet(rows, labels, 4).save(os.path.join(out, 'pieces_%s_soil_4x.png' % f))
+        if len(rows) > 1:
+            CH.row_sheet(rows, labels, 4).save(os.path.join(out, 'pieces_%s_soil_4x.png' % f))
     for p in PIECES:
-        CH.row_sheet([[grey(a) for a in flat(p, f)] for f in 'SN'], ['%s    facing the camera, frames 0-7, in grey' % p,
-                                                                     '%s    from behind, frames 0-7, in grey' % p],
+        CH.row_sheet([[grey(a) for a in flat(p, f)] for f in facings(p)],
+                     ['%s    %s, frames 0-7, in grey' % (p, side[f]) for f in facings(p)],
                      4).save(os.path.join(out, '%s_grey_4x.png' % p))
 
 
