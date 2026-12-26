@@ -1168,7 +1168,7 @@ SWING['axe']['E'] = [
     _d('bend3', 3, (-2, -1, -1), (-2, 0), 'top', None, (11, 4), 3),
     _d('stance', 0, (-1, 0, 0), (0, 0), 'fall', 'fall', (43, 43), 5),
     _d('bend3', 3, (2, 1, 0), (2, 0), 'bite', 'bite', (39, 50), 5),
-    _d('bend2', 2, (1, 0, 0), (1, 0), 'bite', 'bite', (38, 49), 6),
+    _d('bend2', 2, (1, 0, 0), (1, 0), 'bite', 'bite', (39, 49), 6),
     _d('bend1', 1, (1, 0, 0), (0, 0), 'ready', 'ready', (37, 50), 0),
 ]
 SWING['pick']['E'] = [
@@ -1178,7 +1178,7 @@ SWING['pick']['E'] = [
     _d('bend3', 3, (-2, -1, -1), (-2, 0), 'top', None, (0, 17), 3),
     _d('stance', 0, (-1, 0, 0), (0, 0), 'fall', 'fall', (43, 40), 5),
     _d('bend3', 3, (2, 1, 0), (2, 0), 'bite', 'bite', (38, 48), 5),
-    _d('bend2', 2, (1, 0, 0), (1, 0), 'bite', 'bite', (37, 47), 6),
+    _d('bend2', 2, (1, 0, 0), (1, 0), 'bite', 'bite', (38, 48), 6),
     _d('bend1', 1, (1, 0, 0), (0, 0), 'ready', 'ready', (37, 49), 0),
 ]
 SWING['axe']['W'] = [
@@ -1188,7 +1188,7 @@ SWING['axe']['W'] = [
     _d('bend3', 3, (2, 1, 1), (2, 0), 'top', None, (21, 4), 3),
     _d('stance', 0, (1, 0, 0), (0, 0), 'fall', 'fall', (-3, 43), 5),
     _d('bend3', 3, (-2, -1, 0), (-2, 0), 'bite', 'bite', (1, 50), 5),
-    _d('bend2', 2, (-1, 0, 0), (-1, 0), 'bite', 'bite', (2, 49), 6),
+    _d('bend2', 2, (-1, 0, 0), (-1, 0), 'bite', 'bite', (1, 49), 6),
     _d('bend1', 1, (-1, 0, 0), (0, 0), 'ready', 'ready', (-1, 50), 0),
 ]
 SWING['pick']['W'] = [
@@ -1198,7 +1198,7 @@ SWING['pick']['W'] = [
     _d('bend3', 3, (2, 1, 1), (2, 0), 'top', None, (40, 16), 3),
     _d('stance', 0, (1, 0, 0), (0, 0), 'fall', 'fall', (-4, 40), 5),
     _d('bend3', 3, (-2, -1, 0), (-2, 0), 'bite', 'bite', (1, 48), 5),
-    _d('bend2', 2, (-1, 0, 0), (-1, 0), 'bite', 'bite', (2, 47), 6),
+    _d('bend2', 2, (-1, 0, 0), (-1, 0), 'bite', 'bite', (1, 48), 6),
     _d('bend1', 1, (-1, 0, 0), (0, 0), 'ready', 'ready', (-1, 49), 0),
 ]
 SWING['axe']['S'] = [
@@ -1208,7 +1208,7 @@ SWING['axe']['S'] = [
     _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (-3, 3), 2, 'right'),
     _d('stance', 0, (0, 0, 0), (0, 0), 'axfront', None, (10, 46), 4, 'right'),
     _d('bend2', 2, (0, 0, 0), (0, 1), 'axhit', None, (9, 45), 5, 'right'),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'axhit', None, (9, 44), 6, 'right'),
+    _d('bend1', 1, (0, 0, 0), (0, 1), 'axhit', None, (5, 44), 6, 'right'),
     _d('stance', 0, (0, 0, 0), (0, 0), 'hoeready', None, (8, 37), 7, None),
 ]
 SWING['pick']['S'] = [
@@ -1228,7 +1228,7 @@ SWING['axe']['N'] = [
     _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (37, 9), 2),
     _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (37, 27), 7),
     _d('bend2', 2, (0, 0, 0), (0, 1), 'canout', None, (36, 26), 5),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 20), 6),
+    _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 21), 6),
     _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (37, 27), 7),
 ]
 SWING['pick']['N'] = [
@@ -1238,7 +1238,7 @@ SWING['pick']['N'] = [
     _d('tall', -1, (0, 0, 0), (0, 0), 'axhigh', None, (32, 9), 2),
     _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 26), 7),
     _d('bend2', 2, (0, 0, 0), (0, 1), 'canout', None, (36, 21), 5),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 12), 6),
+    _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 13), 6),
     _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 26), 7),
 ]
 SWING['rod']['E'] = [
@@ -1254,8 +1254,8 @@ SWING['rod']['E'] = [
 SWING['rod']['W'] = [
     _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (2, 24), 0),
     _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (3, 20), 1),
-    _d('stance', 0, (1, 1, 1), (1, 0), 'wind', None, (20, 2), 2),
-    _d('stance', 0, (1, 1, 1), (1, 0), 'top', None, (20, 3), 3),
+    _d('stance', 0, (1, 1, 1), (1, 0), 'wind', None, (11, 1), 2),
+    _d('stance', 0, (1, 1, 1), (1, 0), 'top', None, (11, 1), 3),
     _d('stance', 0, (-1, 0, 0), (-1, 0), 'cast', None, (3, 14), 4),
     _d('stance', 0, (-1, 0, 0), (0, 0), 'lift', None, (3, 24), 5),
     _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (0, 28), 6),
@@ -1340,6 +1340,22 @@ def tool_entry(tool, f, k):
             'smear': [sm[0] + dx, sm[1] + dy, rows(sm[2]), sm[3]] if sm else None}
 
 
+def staging(tool):
+    """what the game is told of a tool's rows (sheet.py tool_staging, hers): the can's water; the axe's target facing S and N, moved
+    as his blade lies beside hers in the strike, with the frames drawn over it and the stumps its bite fits"""
+    import sheet as SH, tools_f as TF
+    out = dict(STAGING.get(tool, {}))
+    for f in 'SN':
+        if (tool, f) in SH.TOOL_TARGET and f in SWING[tool]:
+            (tx, ty), (x, y), (hx, hy) = SH.TOOL_TARGET[(tool, f)], SWING[tool][f][5]['at'], getattr(TF, tool.upper())[f][5]['origin']
+            out.setdefault('target', {})[{'N': '12', 'S': '14'}[f]] = [tx + x - hx, ty + y - hy]
+            if (tool, f) in SH.TOOL_OVER:
+                out.setdefault('over', {})[{'N': '12', 'S': '14'}[f]] = list(SH.TOOL_OVER[(tool, f)])
+    if 'target' in out and tool in SH.BITE:
+        out['bite'] = SH.bite_targets()
+    return out
+
+
 def with_tool(tool, f, k):
     """the frame with the tool in his hands, in the game's order (the back part, he, the front part, the smear), on 96 x 64"""
     import numpy as np, him as H, tools_f as TF
@@ -1349,6 +1365,9 @@ def with_tool(tool, f, k):
     def lay(a):
         out[a[..., 3] > 0] = a[a[..., 3] > 0]
     draw = lambda rows, x, y: C.render(C.compose([(rows, 24 + x, y)], 96, C.FH), TF.PAL)
+    under = e['smear'] and e['smear'][3] == 'back'
+    if under:
+        lay(draw(e['smear'][2], *e['smear'][:2]))
     if e['back']:
         lay(draw(e['back'], *e['origin']))
     me = np.zeros_like(out)
@@ -1356,7 +1375,7 @@ def with_tool(tool, f, k):
     lay(me)
     if e['front']:
         lay(draw(e['front'], *e['origin']))
-    if e['smear']:
+    if e['smear'] and not under:
         lay(draw(e['smear'][2], *e['smear'][:2]))
     return out, 24
 
