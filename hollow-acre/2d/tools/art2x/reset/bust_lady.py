@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_arms as A  # noqa: E402
 from bust_kit import C, both, hexc  # noqa: E402
-from bust_men import Fig, along, curve, spline, tube  # noqa: E402
+from bust_men import MOODS, Fig, along, curve, spline, tube  # noqa: E402
 
 HEAD = both([(64, 28), (52, 31), (46, 42), (44, 54), (45, 64), (48, 71), (54, 78), (60, 82), (64, 82.4)])
 SL, SR = (31.2, 105.4), (97.0, 103.0)                      # the shoulder joints: the one over the hip she stands on hangs lower
@@ -225,6 +225,29 @@ def dummy(f):
     """the bare stage: a plain gray tank top, the shoulders free"""
     f.dye('torso', [(47.4, 80), (48.6, 98), (52, 107), (58, 112.4), (64, 113.6), (70, 112), (75.4, 106), (78.4, 96), (79.4, 80), (84.4, 80), (85.6, 98), (88, 107), (92.6, 114), (112, 120), (112, 212), (18, 212), (18, 120), (36, 117), (40.6, 109), (42.8, 98),
                     (42.6, 80)], 'gray')
+
+
+def six(bust, wear):
+    """the six faces of a sheet; black clothes wear no half smile: their first face is the worried one"""
+    return np.concatenate([bust('worried' if wear == 'mourning' and m == 'neutral' else m, wear) for m in MOODS], axis=1)
+
+
+def night(a, lift=(), skin=()):
+    """moonlight: her skin keeps some of its warmth, and a thin cold edge runs along what looks up and left"""
+    from bust_kit import moon
+    o = moon(a, .75, [(c, (15, 3, -9)) for c in skin[1:]] + list(lift))
+    m = a[..., 3] > 0
+    up = np.zeros_like(m)
+    up[1:, 1:] = m[:-1, :-1]
+    edge = m & ~up
+    rim = np.zeros_like(m)
+    rim[1:, 1:] = edge[:-1, :-1]
+    rim &= m & ~edge
+    rim[150:] = False
+    t = o[..., :3].astype(float)
+    t[rim] += (6, 14, 28)
+    o[..., :3] = np.clip(np.rint(t), 0, 255)
+    return o
 
 
 def rot(pts, deg, c=(64, 30)):

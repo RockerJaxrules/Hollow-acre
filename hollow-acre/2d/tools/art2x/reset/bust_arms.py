@@ -219,7 +219,7 @@ FLATS = {'hip': (14, 20), 'rest': (30, 14), 'offer': (-4, 8), 'hug': (24, 6), 'c
 
 def flat(f, pose, side, at, mat='skin', n=None, on=None, lower=0.0, deg=None, bend=None, thumb='along', s=1.0, group=None):
     """the flat hand at the wrist of a pose. thumb: 'along' | 'root' (it goes back round the waist) | None (drawn later, or hidden) | 'pinch' (it meets the first finger: a tape's end)"""
-    n, w, s = n or 'hand' + side, WRIST[pose], 0.88 if pose == 'hip' and s == 1.0 else s     # on the hip it is seen a little from its end
+    n, w, s = n or 'hand' + side, WRIST[pose], {'hip': 0.88, 'side': 0.95}.get(pose, 1.0) if s == 1.0 else s     # on the hip it is seen a little from its end
     a, b = FLATS.get(pose, (0, 0))
     a, b = a if deg is None else deg, b if bend is None else bend
     c_, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
@@ -257,6 +257,26 @@ def flat(f, pose, side, at, mat='skin', n=None, on=None, lower=0.0, deg=None, be
 # 'hug': the folded arm laid across a thing (a book) held against her side: the hand round its far edge, the thumb along its front
 for _p in ('hug', 'curl'):
     ARMS[_p], BEND[_p], WRIST[_p] = ARMS['clasp'], BEND['clasp'], WRIST['clasp']
+# 'side': the elbow out, the hand OUT on the hip bone at her side, its fingers down over it and the thumb behind; 'cradle': the forearm comes forward
+# under a book held up against her ribs, the fingers along its lower edge: draw the hand, the book, then palm_thumb
+ARMS['side'] = CAP + [(24.4, 118), (19, 126.2), (13.4, 133.4), (9.4, 137.6), (7, 141.6, 1), (8.6, 147.4), (12.8, 154.6), (19.4, 161.8), (25.6, 168), (29, 171), (35.4, 165.4), (33.6, 161), (30.2, 154.6), (26.2, 148.4),
+                      (23, 142.8), (24.8, 137.4), (29.2, 131), (34.6, 125), (38.8, 119.4)] + PIT
+ARMS['cradle'] = CAP + [(25, 120), (22.4, 131), (19.2, 141), (17, 148.4), (16.6, 153.8, 1), (20.8, 159.8), (29.6, 165.2), (39.4, 169.4), (47.4, 171.6), (51, 169.2), (51.8, 163.6), (48, 159.8), (41.2, 155.8), (34.8, 151),
+                        (30.8, 145.4), (32, 138.6), (35.2, 130.8), (38.6, 123)] + PIT
+WRIST['side'], BEND['side'] = (31.4, 167.4), ((10.2, 142.2), [(24, 137.8), (19.6, 143), (14, 146)], (27.4, 163.4))
+WRIST['cradle'], BEND['cradle'] = (50.6, 167), ((18.4, 153), [(31.4, 143.6), (26.6, 149), (20.4, 151.6)], (46, 163))
+FLATS['side'], FLATS['cradle'] = (56, 14), (-3, 2)
+
+
+def palm_thumb(f, pose, side, at, mat='skin', on=None, q=((4, -2.6), (8.6, -8), (10.6, -14.4)), r=(3.3, 2.9, 2.3)):
+    """the thumb of the hand under a book, up over its cover"""
+    a, w, n = math.radians(FLATS[pose][0]), WRIST[pose], 'hand' + side
+    P = lambda q: turn([(w[0] + math.cos(a) * x - math.sin(a) * y, w[1] + math.sin(a) * x + math.cos(a) * y) for x, y in q], side, at)
+    f.form(n + '.t', tube(P(q), r), mat, k=0.8, group=n + 't', inner=CUT, cast=((-1, 1, 1.1), (1, 1, 0.7)), cast_on=on)
+    f.glow(n + '.t', P([q[-1]])[0], 1.8, 1.8, 0.8)
+    f.melt(P([(-4, -7), (8, -6), (8, 5), (-4, 5)]))
+
+
 # 'low': the 'hold' arm with its forearm level: the thing sits 7 px lower
 ARMS['low'] = CAP + [(25.2, 120), (23.2, 130), (21, 140), (19.4, 147), (19.6, 153, 1), (23, 158), (31, 160), (42, 158.4), (53, 155), (60, 152), (61.4, 147.6), (58, 144.6), (49, 145), (40, 144.4), (34, 143, 1), (35, 132.6),
                      (38.2, 123.6)] + PIT
@@ -274,7 +294,7 @@ def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=Tr
     if pose in ('fist', 'strap'):
         return fist(f, side, at, mat, n, on, lower, deg + (FLATS['strap'][0] if pose == 'strap' else 0), WRIST[pose])
     if pose in FLATS:
-        return flat(f, pose, side, at, mat, n, on, lower, thumb={'hold': None, 'low': None, 'under': None, 'belt': None, 'offer': None, 'hip': 'root', 'up': 'pinch'}.get(pose, 'along'))
+        return flat(f, pose, side, at, mat, n, on, lower, thumb={'hold': None, 'low': None, 'under': None, 'belt': None, 'offer': None, 'hip': 'root', 'up': 'pinch', 'side': None, 'cradle': None}.get(pose, 'along'))
     d = HANDS[pose]
     P = lambda q: turn(q, side, at)
     c = dict(cast=((0, 1, 1.3), (1, 2, 0.7)), cast_on=on) if on else {}
