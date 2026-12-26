@@ -5,6 +5,8 @@ maker's (src/custom.js): short is Swept, crop is Short & neat, long is Long. The
 them. To wear them: him_f.HAIR.update(hair_m.HAIR). Every pixel is hand-typed."""
 
 HAIR = {
+    # Bald: no hair; its sheet carries his brows (him_f.BROWS) alone
+    'bald': {f: (24, 24, '\n.\n') for f in 'SENW'},
     # Short & neat: clipped close, its nape tapered in short strokes
     'crop': {
         'S': (12, 15, """

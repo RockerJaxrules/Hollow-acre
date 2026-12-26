@@ -61,6 +61,11 @@ function shNameOf(l,tool,bd){const e=l.e;if(!e||!e.layer)return null;const b=e.l
 function shUhOf(l,tool,bd){const e=l.e;if(!e||!e.layer||e.v!=='head')return null;const b=e.layer+'_uh';
   if(tool){const n=b+tool+'_'+bd;if(SH.spr[n])return n;if(!(tool==='_hoe'||tool==='_rod'))return null;}
   const n=b+'_'+bd;return SH.spr[n]?n:null;}
+// (P1 B6) bald: a look without hair has no hair layer, but the brows live in the hair's sheets. Where the body has a sheet for it, pl_hair_bald (his brows;
+// her brows and her head without her bob's shadow), that sheet is worn as the hair of such a look; the list is unchanged for every other look
+const SH_BALD={id:'bald',cat:'hair',pos:'hair',label:'Bald',layer:'pl_hair_bald',v:'head',slots:['hair'],tags:['short'],flags:[],legacy:{style:'bald'}};
+function shBald(L,w,bd){const h=wdGet(w,'hair'),m=SH.spr['pl_hair_bald_'+bd];if(!m||!h||h.id!=='bald'||h.layer||L.some(l=>l.kind==='hair'))return L;
+  const o=L.slice(),i=o.findIndex(l=>l.z>WD_Z.hair);o.splice(i<0?o.length:i,0,{e:SH_BALD,name:'pl_hair_bald',z:WD_Z.hair,kind:'hair',m});return o;}
 const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'],SH_TPARTS=['back','front','smear'],SH_TPARTS4=SH_TPARTS.concat('bite');
 // a body's per-frame tool sheets for a tool group ('_axe': pl_tool_axe_back_<bd>, _front_, _smear_), or null unless all three are listed;
 // (P1 B4 axe S and N) and its bite, _bite_, where the body's data gives the tool one (tools[t].bite): then the set is whole only with it
@@ -87,7 +92,7 @@ function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',
   // a second hair colour or a pattern isn't drawn by the reset keys yet: such a look stays today's, whole (shforce draws it plain)
   if(!SH.force&&((w.it&&w.it.dye)||['top','bottom','outer'].some(g=>w.pat&&w.pat[g])))P=null;
   if(P)
-  for(const t of SH_TOOLS){const L=SH.base.wdLayers(w,t),cover={},own=[];let first=true,n=0;
+  for(const t of SH_TOOLS){const L=shBald(SH.base.wdLayers(w,t),w,bd),cover={},own=[];let first=true,n=0;
     for(const l of L){if(l.kind==='toolf')continue;const nm=shNameOf(l,t,bd),s=nm&&SH.spr[nm];
       if(!s){if(SH.force)continue;P=null;break;}own.push(s.src);n++;{const u=shUhOf(l,t,bd);if(u)own.push(SH.spr[u].src);}   // (its under-hair part, fetched with it)
       const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
@@ -246,7 +251,7 @@ if(SH.on&&typeof WD!=='undefined'){
   // the layers a reset compose draws: today's list, each swapped for its reset sheet (none missing unless shforce; the fists over a tool
   // are today's own pass), a hat's top-row cut left off
   wdLayers=function(w,tool){const out=SH.base.wdLayers(w,tool),P=SH.cur;if(!P)return out;const r=[];
-    for(const l of out){if(l.kind==='toolf')continue;const nm=shNameOf(l,tool,P.bd),s=nm&&SH.spr[nm];if(!s)continue;
+    for(const l of shBald(out,w,P.bd)){if(l.kind==='toolf')continue;const nm=shNameOf(l,tool,P.bd),s=nm&&SH.spr[nm];if(!s)continue;
       let e=l.e;if(e&&e.flags&&e.flags.includes('hatTop'))e=Object.assign({},e,{flags:e.flags.filter(f=>f!=='hatTop')});r.push(Object.assign({},l,{e,name:nm,m:s,sh:s}));
       // (P1 B8) its under-hair part, a layer of its own just under the hair (a piece split by facing keeps its rows on both)
       const u=shUhOf(l,tool,P.bd);if(u)r.push(Object.assign({},l,{e,name:u,m:SH.spr[u],sh:SH.spr[u],z:WD_Z.hair-1}));}

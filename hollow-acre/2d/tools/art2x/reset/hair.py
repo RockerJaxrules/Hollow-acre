@@ -241,6 +241,8 @@ def check_item(hid):
             bx, by, bw, bh = big[0], big[1], big[2] - big[0] + 1, big[3] - big[1] + 1
         rise = getattr(HF, 'RISE_OF', {}).get(hid, 0)
         ys_, xs_ = np.nonzero(C.compose([(rows, x0, y0)]) != '.')
+        if not len(xs_):                                  # (bald from behind: no hair and no brows)
+            continue
         px = (int(xs_.min()), int(ys_.min()), int(xs_.max()), int(ys_.max()))       # the drawn pixels' own extent
         if px[0] < bx or px[1] < by - rise or px[2] >= bx + bw or px[3] >= by + bh:
             print(hid, f, 'outside her head part\'s box', px, (bx, by, bw, bh),

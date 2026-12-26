@@ -174,6 +174,21 @@ BALD = {
 #          rounded hairline (no outline across the forehead) with short sideburns; the outline stepping in 1 px above
 #          each ear (S, N); from behind a soft nape with a V notch.
 HAIR = {
+    # Bald (the maker's 'bald'): no hair, only her brows; facing S they are BROWS' own. Its skin is HAIRLINE's 'bare'
+    'bare': {
+        'S': (24, 24, """
+.
+"""),
+        'E': (28, 25, """
+CCC
+"""),
+        'N': (24, 24, """
+.
+"""),
+        'W': (19, 25, """
+CCC
+"""),
+    },
     'short': {
         'S': (6, 16, """
 ...........AAAAA.AAAAA..............
@@ -1982,7 +1997,7 @@ GROUP_B1FIX = ('long', 'crop_b1', 'short_b1')      # the three that go in after 
 GROUP_B1B = ('ponytail', 'buzz_b1', 'curly', 'afro')    # the four redrawn after the verdict (hair.py blind <folder> b1b)
 GROUP_B1C = ('ponytail', 'buzz_b1', 'afro')              # the three that take a second look after the fix pass (hair.py blind <folder> b1c)
 GROUP_B2 = ('bun',)                                      # the breadth round's second group, as far as it holds through the walk (to come: pigtails, a braid, bangs, wavy, sidepart)
-MAKER_ID = {'crop_b1': 'crop', 'buzz_b1': 'buzz', 'short_b1': 'short'}
+MAKER_ID = {'bare': 'bald', 'crop_b1': 'crop', 'buzz_b1': 'buzz', 'short_b1': 'short'}
 PARKED_OF = {'crop_b1': 'crop', 'buzz_b1': 'buzz', 'short_b1': 'short'}
 BOX = (2, 8, 45, 49)
 
@@ -2075,6 +2090,71 @@ UNDER_SKIN = {
 }
 # one row of shade on the skin right under a style's hairline facing S (laid over UNDER_SKIN's part; nothing else is shaded there)
 HAIRLINE = {
+    # Bald: her head is shaded for her bob, so its own clean skin lies over the whole of that shadow, with a real ear side on
+    'bare': {
+        'S': (17, 23, """
+........3.3.....
+.....33.33..3...
+...3..33.....3..
+..333.3.....33..
+...............3
+..............33
+.............3..
+..3..........3..
+3...............
+................
+................
+................
+................
+.....3.222......
+"""),
+        'E': (19, 25, """
+.222..3....
+24..2.3...3
+2.21..3....
+2.4...3....
+.24..33....
+..22.33....
+.....333...
+..3333333..
+...3333333.
+...3333333.
+......22...
+......3322.
+......3322.
+"""),
+        'N': (21, 26, """
+........33...
+........3333.
+.......3333.3
+......33333.3
+....33333....
+....33333....
+.33333.......
+33...........
+.............
+.....2.......
+.3...2.......
+"""),
+        'W': (19, 22, """
+............3.
+............33
+............33
+.....3.222..33
+3....324..2.33
+.....3.41...33
+.....3.24...33
+.....3.2432.33
+.....3.22..33.
+....33....333.
+...3333.3333..
+..333333333...
+..3333333.....
+....22........
+..33..........
+..33..........
+"""),
+    },
     'ponytail': {'S': (20, 22, """
 33333322
 """)},
