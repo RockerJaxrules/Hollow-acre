@@ -8,7 +8,8 @@ toward us); a hand 26 to 28, a fifth narrower than a man's with longer fingers; 
 
   arm(f, pose, side, at)     'hip' the hand on the side of the hip, 'hang' hanging, 'hold' holding a flat thing, 'clasp' folded hands
   hand(f, pose, side, at)    the hand; for 'hold' draw the thing next, then thumb(f, side, at). 'fist' closes round a grip (Otto's
-                             fist, made a woman's), 'belt' has its thumb
+                             fist, made a woman's), 'hug' lies round a book held
+                             against her side; 'belt' has its thumb
                              hooked behind a belt: hook(f, side, at), the belt, then hand
   clasp(f, x, y)             two folded hands, their middle at (x, y)
   sleeve(f, pose, side, at, mat, grow)   cloth over the arm, with its folds at the elbow; to: how far down it goes (0..1)
@@ -137,6 +138,19 @@ HANDS = {
 }
 
 
+def _turned(d, deg, a, b, lift=None):
+    """a hand turned about its wrist a and carried to the wrist b"""
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    T = lambda q: [(b[0] + c * (x - a[0]) - s * (y - a[1]), b[1] + s * (x - a[0]) + c * (y - a[1])) for x, y in q]
+    t = d['thumb']
+    return dict(back=T(d['back']), fingers=T(d['fingers']), lines=[T(q) for q in d['lines']], knuckles=T(d['knuckles']), thumb=(T(t[0]), t[1]))
+
+
+# 'hug': the folded arm laid across a thing (a book) held against her side: the hand round its far edge, the thumb along its front
+ARMS['hug'], BEND['hug'], WRIST['hug'] = ARMS['clasp'], BEND['clasp'], WRIST['clasp']
+HANDS['hug'] = _turned(HANDS['hold'], 26, WRIST['hold'], (51.4, 171.4))
+
+
 def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=True):
     """joined: no line where the bare wrist runs into the hand"""
     n = name or 'hand' + side
@@ -152,6 +166,11 @@ def hand(f, pose, side, at, mat='skin', name=None, on=None, lower=0.0, joined=Tr
         f.fold(n, P(q), w=1.6, d=0.8, lip=0.5, ends=(0.2, 0.1))
     for q in d['knuckles']:
         f.glow(n, P([q])[0], 1.8, 1.6, 0.9)
+    if pose == 'hug':
+        p, w = d['thumb']
+        f.form(n + '.t', tube(P(p), w), mat, k=0.9, group=n + 't', inner=CUT, lower=lower, cast=((0, 1, 1.0), (1, 1, 0.8)), cast_on=(on or []) + [n])
+        x, y = P(p)[0]
+        f.melt([(x - 4, y - 3), (x + 4, y - 3), (x + 4, y + 5), (x - 4, y + 5)])
     if d['thumb'] and pose == 'hang':
         p, w = d['thumb']
         f.form(n + '.t', tube(P(p), w), mat, k=0.8, group=n, lower=lower)             # it lies along the first finger: one dividing line
