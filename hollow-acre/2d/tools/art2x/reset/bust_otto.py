@@ -117,18 +117,18 @@ def cuff(f, name, W, u, k):
 
 def arm_near(f, mourn):
     if mourn:                                                # both hands are in the pockets of his old sea coat
-        G.sleeve(f, 'armN', SN, (10.6, 156), (35, 183), -1, 'knit', (12, 11.4, 10.8, 9.8, 8.2), on=ON, k=0.6)
+        G.sleeve(f, 'armN', SN, (12.6, 156), (35, 183), -1, 'knit', (12, 11.4, 10.8, 9.8, 8.2), on=ON, k=0.6)
         G.pocket(f, 'armN', [(24, 179), (37, 175), (50, 169)], 'knit', ['torso'], TORSO)
         f.melt([(14, 94), (50, 94), (42, 106), (32, 113), (12, 113)])
         return
-    m = G.sleeve(f, 'armN', SN, (11.6, 157), (39.4, 138.6), -1, 'knit', (12, 11.4, 11, 9.8, 8), on=ON, cuff=(6, 'knit'))
+    m = G.sleeve(f, 'armN', SN, (13.6, 157), (39.4, 138.6), -1, 'knit', (12, 11.4, 11, 9.8, 8), on=ON, cuff=(6, 'knit'))
     cuff(f, 'armN', m['W'], m['u2'], f.ramps['knit'])
     f.melt([(14, 94), (50, 94), (42, 106), (32, 113), (12, 113)])
 
 
 def arm_far(f, mourn):
     if mourn:
-        G.sleeve(f, 'armF', SF, (117, 155), (92, 183), 1, 'knit', (11.6, 11, 10.4, 9.6, 8), on=ON, lower=0.45, k=0.6)
+        G.sleeve(f, 'armF', SF, (114.8, 155), (92, 183), 1, 'knit', (11.6, 11, 10.4, 9.6, 8), on=ON, lower=0.45, k=0.6)
         G.pocket(f, 'armF', [(78, 170), (91, 176), (104, 180)], 'knit', ['torso'], TORSO)
     f.melt([(80, 94), (114, 94), (116, 112), (98, 113), (88, 106)])
 
@@ -188,7 +188,7 @@ def fist(f):
 def far_hand(f):
     """his far hand lies on the lid"""
     on = ['lid', 'basket', 'tail', 'torso', 'fin']
-    m = G.sleeve(f, 'armF', SF, (116.6, 155), (100, 177), 1, 'knit', (11.6, 11, 10.8, 9.8, 7.8), on=on, lower=0.4, cuff=(6, 'knit'))
+    m = G.sleeve(f, 'armF', SF, (114.8, 155), (100, 177), 1, 'knit', (11.6, 11, 10.8, 9.8, 7.8), on=on, lower=0.4, cuff=(6, 'knit'))
     f.melt([(80, 94), (114, 94), (116, 112), (98, 113), (88, 106)])
     G.hand(f, 'curl', 1, (99.6, 178), -8, 1.1, on=on, cut=SK0, lower=0.15)
     G.recuff(f, 'armF', 0.35)
@@ -263,7 +263,7 @@ def build(face='neutral', wear='day'):
     f.slope, f.lean = 0.0, STANCE['lean']
     head(f, face, mourn)
     if not mourn:
-        f.at = (0, -4)
+        f.at = (0, -3)
         cap(f)
         f.at = (0, 0)
     f.lean = 0.0
