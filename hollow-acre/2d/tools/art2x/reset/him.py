@@ -219,8 +219,195 @@ def view(out, ref=None):
                 os.path.join(out, 'him_her_and_reference_%dx.png' % sc))
 
 
+# ==================================================================================================================
+# MOTION (him_w.py): the frames the game plays, each a list of parts in paint order
+import him_w as HW
+
+# the sheet layer a part's pixels belong to; a dressed part ('legs', 'darm': trousers and boots, a sleeve and its arm, in
+# one typed grid) goes by its letters, an outline pixel of it with the nearest fill pixel of the same part
+PART_LAYER = {'body': 'base', 'arm': 'base', 'head': 'base', 'blink': 'base', 'brows': 'hair', 'hair': 'hair',
+              'tee': 'top', 'trousers': 'bottom', 'boots': 'shoes'}
+LETTER_LAYER = {c: l for l, cs in (('base', '1234wgijpb5678'), ('hair', 'ABCDEF'), ('top', 'QRTU'), ('bottom', 'GHMN'),
+                                   ('shoes', 'WXYZ')) for c in cs}
+LAYERS = ('base', 'shoes', 'bottom', 'top', 'hair')
+MOVING = [('walk', f, k) for f in 'NWSE' for k in range(1, 9)]
+
+
+def cut(name, g, dx=0, dy=0, r0=0, r1=None):
+    """rows r0..r1 of a part, moved"""
+    rows, x0, y0 = part(g)
+    return (name, rows[r0:r1], x0 + dx, y0 + r0 + dy)
+
+
+def head_parts(f, dx=0, dy=0, hair=HAIR, blink=False):
+    seq = [cut('head', HM.HEAD[f], dx, dy)]
+    if blink and f in HW.BLINK:
+        seq.append(cut('blink', HW.BLINK[f], dx, dy))
+    if f in HM.BROWS:
+        seq.append(cut('brows', HM.BROWS[f], dx, dy))
+    if hair:
+        rows, x0, y0 = hair_part(f, hair)
+        seq.append(('hair', rows, x0 + dx, y0 + dy))
+    return seq
+
+
+def walk(f, k, hair=HAIR):
+    """walk frame k (0-7) facing f in his plain clothes: the legs hold the ground, everything over them bobs; facing S
+    and N the shoulders, the arms and the head sway a pixel toward the planted leg over hips that hold"""
+    dy = HW.BOB[k]
+    lx, ly = HW.LEGS_AT[f]
+    legs = ('legs', C.part(HW.LEGS[f][k]), lx, ly)
+    tee = HM.ITEMS['tee'][f]
+    if f in 'SN':
+        sx = (HW.SWAY_S if f == 'S' else HW.SWAY_N)[k]
+        seq = [legs, cut('body', HM.BODY[f], sx, dy, 0, 6), cut('body', HM.BODY[f], 0, dy, 6, 9),
+               cut('tee', tee, sx, dy, 0, 6), cut('tee', tee, 0, dy, 6)]
+        for side, pose in zip('RL', HW.ARMS_S[k]):
+            x, rows = HW.ARM_S[side][pose]
+            seq.append(('darm', C.part(rows), x + sx, 40 + dy))
+        return seq + head_parts(f, sx, dy, hair)
+    near, far = HW.ARMS_E[k]
+    A, FAR = (HW.ARM_E, HW.FAR_E) if f == 'E' else (HW.ARM_W, HW.FAR_W)
+    seq = [('darm', C.part(FAR[far][1]), FAR[far][0], 38 + dy)] if far in FAR else []
+    seq += [legs, cut('body', HM.BODY[f], 0, dy, 0, 9), cut('tee', tee, 0, dy),
+            ('darm', C.part(A[near][1]), A[near][0], 38 + dy)]
+    return seq + head_parts(f, 0, dy, hair)
+
+
+def idle(f, k=0, hair=HAIR):
+    """idle frame k: 0 the standing figure, 1 and 2 the same held (his breath is not drawn yet), 3 the blink"""
+    seq = [p for p in parts(f, LOOK, hair) if p[0] not in ('head', 'brows', 'hair')]
+    return seq + head_parts(f, 0, 0, hair, blink=(k == 3))
+
+
+def frames(hair=HAIR):
+    """name -> parts, the names the women's sample uses: idle_<F> (frame 0), idle_<F>_<1-3>, walk_<F>_<1-8>"""
+    out = {}
+    for f in 'SWNE':
+        out['idle_' + f] = idle(f, 0, hair)
+        for k in (1, 2, 3):
+            out['idle_%s_%d' % (f, k)] = idle(f, k, hair)
+        for k in range(8):
+            out['walk_%s_%d' % (f, k + 1)] = walk(f, k, hair)
+    return out
+
+
+_NEAR = {}
+
+
+def near_layer(rows, i, j):
+    """a dressed part's outline pixel: the layer of its nearest fill pixel"""
+    key = id(rows)
+    if key not in _NEAR:
+        _NEAR[key] = (rows, [(x, y, LETTER_LAYER[c]) for y, r in enumerate(rows) for x, c in enumerate(r) if c not in 'o.'])
+    best = min(_NEAR[key][1], key=lambda q: ((q[0] - i) ** 2 + (q[1] - j) ** 2, abs(q[1] - j)))
+    return best[2]
+
+
+def compose(seq):
+    """parts -> (letters, layers): each pixel's letter and the sheet layer that shows it"""
+    ch = np.full((C.FH, C.FW), '.', dtype='<U1')
+    lay = np.full((C.FH, C.FW), '', dtype='<U8')
+    for name, rows, x0, y0 in seq:
+        pl = PART_LAYER.get(name)
+        for j, r in enumerate(rows):
+            for i, c in enumerate(r):
+                if c == '.':
+                    continue
+                y, x = y0 + j, x0 + i
+                if not (0 <= y < C.FH and 0 <= x < C.FW):
+                    raise ValueError('%s: a pixel at (%d, %d) is outside the frame' % (name, x, y))
+                ch[y, x] = c
+                lay[y, x] = pl or (LETTER_LAYER[c] if c != 'o' else near_layer(rows, i, j))
+    return ch, lay
+
+
+def frame_rgba(seq):
+    return C.render(compose(seq)[0], HM.PAL)
+
+
+def feet_track():
+    """the motion fix pass's foot test (reset/feet_track.py once it is committed; until then HIM_FEET names its file)"""
+    import importlib.util
+    for p in (os.path.join(HERE, 'feet_track.py'), os.environ.get('HIM_FEET', '')):
+        if p and os.path.exists(p):
+            spec = importlib.util.spec_from_file_location('feet_track', p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+    return None
+
+
+def check_motion(verbose=False):
+    bad = 0
+    allowed = set(HM.PAL) | {'.'}
+    fr = frames()
+    for name, seq in fr.items():
+        try:
+            ch, lay = compose(seq)
+        except ValueError as e:
+            print('FAULT %s: %s' % (name, e))
+            bad += 1
+            continue
+        extra = set(ch.flatten()) - allowed
+        pr = C.lint(ch, edge_ok=set('o'))
+        if extra or len(pr):
+            print('FAULT %s: %s %s' % (name, 'letters with no colour %s' % sorted(extra) if extra else '', list(pr)[:5]))
+            bad += 1
+    FT = feet_track()
+    if FT is None:
+        print('feet_track.py not found: the foot test was NOT run')
+        bad += 1
+    else:
+        for f in 'EWSN':
+            m, out = FT.judge([frame_rgba(fr['walk_%s_%d' % (f, k)]) for k in range(1, 9)], f, HW.PX[f])
+            print('his walk %s: %s' % (f, 'feet ok' if not out else 'FAULT ' + '; '.join(out)))
+            if verbose or out:
+                print('    ' + FT.line(m))
+            bad += len(out)
+    print('%d frames, %d faults' % (len(fr), bad))
+    return bad
+
+
+def strips(out, sc=2):
+    """one sheet: a row a facing, the standing frame, the blink, then walk 1-8, on the game's grass green"""
+    os.makedirs(out, exist_ok=True)
+    fr = frames()
+    cols = ['idle_%s', 'idle_%s_3'] + ['walk_%%s_%d' % k for k in range(1, 9)]
+    im = Image.new('RGB', (len(cols) * C.FW * sc, 4 * C.FH * sc), BG)
+    for r, f in enumerate('SENW'):
+        for c, n in enumerate(cols):
+            t = tile(frame_rgba(fr[n % f]), sc)
+            im.paste(t, (c * C.FW * sc, r * C.FH * sc), t)
+    p = os.path.join(out, 'him_motion_%dx.png' % sc)
+    im.save(p)
+    return p
+
+
+def gif(out, f, sc=4, ms=125, beside=None):
+    """his walk facing f as the game plays it (8 frames, 125 ms each), on the grass green; beside: her frames beside him"""
+    os.makedirs(out, exist_ok=True)
+    fr = frames()
+    ims = []
+    for k in range(1, 9):
+        cols = [frame_rgba(fr['walk_%s_%d' % (f, k)])] + ([beside[k - 1]] if beside else [])
+        im = Image.new('RGB', (len(cols) * C.FW * sc, C.FH * sc), BG)
+        for c, a in enumerate(cols):
+            t = tile(a, sc)
+            im.paste(t, (c * C.FW * sc, 0), t)
+        ims.append(im)
+    p = os.path.join(out, 'him_walk_%s_%dx.gif' % (f, sc))
+    ims[0].save(p, save_all=True, append_images=ims[1:], duration=ms, loop=0)
+    return p
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
+    if cmd == 'motion':
+        sys.exit(1 if check_motion('-v' in sys.argv) else 0)
+    if cmd == 'strips':
+        print(strips(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2))
+        sys.exit(0)
     if cmd == 'check':
         sys.exit(1 if check() else 0)
     elif cmd == 'view':
