@@ -582,29 +582,29 @@ def horseleg(kind, ph, far=False):
     ph %= 8
     dx, dy, op = ({'hind': 3, 'fore': -1}[kind], -2, {'swap': HORSEFAR}) if far else (0, 0, {})
     if ph < 6:
-        return (kind, dx, dy, (46, 66), dict(op, swing=(48, 61, 5 - 2 * ph)))
+        return (kind, dx, dy, (46, 66) if far else ({'hind': 43, 'fore': 40}[kind], 66), dict(op, swing=(48, 61, 5 - 2 * ph)))
     if ph == 6:
-        return (kind + 'up', dx, dy + (1 if far else 0), op)
-    return (kind + 'reach', dx, dy, op)
+        return (kind + 'up', dx, dy + (1 if far else 0)) + (((46, 66), op) if far else ())
+    return (kind + 'reach', dx, dy) + (((46, 66), op) if far else ())
 
 
 def horsewalk(i):
-    b = int(i % 4 in (1, 2))
+    b = (0, 1, 2, 1)[i % 4]                         # the back rises over the planted pair and sinks as the next one takes her weight, and the head nods after it
     return [horseleg('hind', i - 4, True), horseleg('fore', i - 6, True), ('tail', 0, 1 - b, {'swing': (30, 50, (0, 1, 1, 0, 0, -1, -1, 0)[i])}), ('body', 0, 1 - b), horseleg('hind', i), horseleg('fore', i - 2),
-            ('head', 0, 1 + (0, 1, 1, 0)[i % 4] - b)]
+            ('head', 0, 1 - b + (1, 2, 1, 0)[i % 4])]
 
 
-def horse(head='head', tail=0, dx=0, dy=0):
+def horse(head='head', tail=0, dx=0, dy=0, paw=False):
     """tail: how far its end swings out behind her"""
     return [('hind', 5, -2, (48, 66), {'swap': HORSEFAR}), ('fore', -5, -2, (48, 66), {'swap': HORSEFAR}), ('tail', 0, 1, {'swing': (28, 50, -tail)} if tail else {}), ('body', 0, 1),
-            ('hind', 0, 0, (47, 66)), ('fore', 0, 0, (47, 66))] + ([('neck', 0, 1)] if head[:4] == 'face' else []) + [(head, dx, 1 + dy)]
+            ('hind', 0, 0, (43, 66)), ('foreup', 0, 0) if paw else ('fore', 0, 0, (40, 66))] + ([('neck', 0, 1)] if head[:4] == 'face' else []) + [(head, dx, 1 + dy)]
 
 
 HORSE = {
     'stand': {'E': [(horse(), 1900), (horse('headback'), 130), (horse(), 900), (horse(tail=2), 100), (horse(tail=5), 170), (horse(tail=2), 100), (horse(), 1300), (horse(dy=1), 700)]},
-    'look': {'E': [(horse('face'), 2600), (horse('faceflick'), 140), (horse('face'), 900), (horse('faceflick', 3), 140)]},      # round at you, as if she had an opinion
+    'look': {'E': [(horse('face', dx=-4, dy=1), 2600), (horse('faceflick', dx=-4, dy=1), 140), (horse('face', dx=-4, dy=1), 900), (horse('faceflick', 3, dx=-4, dy=1), 140)]},      # round at you, as if she had an opinion
     'graze': {'E': [(horse('graze'), 520), (horse('graze', dx=-1), 120), (horse('graze', dx=-2, dy=-1), 190), (horse('graze', dx=-1, dy=-1), 140)]},
-    'uneasy': {'E': [(horse('headback', dy=-1), 620), (horse('headback', 3, dy=-1), 90), (horse('headback', 6, dy=-1), 150), (horse('headback', 3), 90), (horse('headback'), 420), (horse(dy=-1), 360)]},      # she won't go on: ears back, her head up, her tail lashing
+    'uneasy': {'E': [(horse('headhigh'), 620), (horse('headhigh', dy=-1, paw=True), 110), (horse('headhigh', 2, dx=-1, dy=-2, paw=True), 190), (horse('headhigh', 5, dy=1), 120), (horse('headhigh', 6, dy=2), 130), (horse('headhigh', 3), 420)]},      # she won't go on: her head up and thrown, the ears laid flat, a forefoot off the ground, her tail lashing
     'walk': {'E': [(horsewalk(i), 140) for i in range(8)]},
 }
 # ================================================================================================ the deer

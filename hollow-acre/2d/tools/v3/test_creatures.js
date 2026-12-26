@@ -80,6 +80,7 @@ let bad=0;const say=(ok,t,x)=>{if(!ok)bad++;console.log((ok?'ok    ':'FAIL  ')+t
   say(vc[0]>0&&vc[1]===Array(vc[0]).fill('lie').join(),'the valley’s own cows are hers too, and lie when a chapter says so',vc);
   say(JSON.stringify(r)===JSON.stringify([true,['walk','E',1],['walk','W',1],['look','W',1],['lie','W',1]]),'the pens’ cows are the new one: they walk the way they go, look round when you come close, and lie when a chapter says so',r);
   }
+  r=await ev(`(()=>{const k=document.createElement('canvas');k.width=96;k.height=72;const g=k.getContext('2d'),top=(c,t)=>{g.clearRect(0,0,96,72);horse3Draw(34,66,c,'E',t,{ctx:g});const d=g.getImageData(48,0,48,72).data;for(let i=3;i<d.length;i+=4)if(d[i]>200)return (i>>2)/48|0;};return [top('stand',0),top('uneasy',0)];})()`);say(r[0]-r[1]>=2,"Ezra's horse: uneasy, she holds her head up",r);
   // the goat, the sheep and Ezra's horse: nobody stands anywhere yet; a chapter puts one down with beast3
   for(const [who,w,h,ax,ay,kept] of [['goat',56,48,22,44,'lielook'],['sheep',56,46,21,42,'lielook'],['horse',96,72,34,66,'uneasy']]){
   r=await ev(`(()=>{const e=[],T=CRT3_T.${who},k=document.createElement('canvas');k.width=${w};k.height=${h};const g=k.getContext('2d'),at=(c,d,t,o)=>{g.clearRect(0,0,${w},${h});${who}3Draw(d==='W'?${w-ax}:${ax},${ay},c,d,t,Object.assign({ctx:g},o));return k.toDataURL();};

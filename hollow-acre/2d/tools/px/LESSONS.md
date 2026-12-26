@@ -8166,3 +8166,5 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures, r14] A lifted paw seen from the front needs a wrist: the forearm ends, a dark crease, then the pale paw hanging. A shorter leg with the same foot is a stump.
 - [P4.9 creatures, r14] A tail drawn down the middle of a rump reads as a seam. Swing it past the edge of the body, so that the outline shows it.
 - [P4.9 creatures, r14] Raised hair in near black reads as a scab or stitches. Use the coat's second dark in one mass with a rough edge.
+- [P4.9 creatures, r15] A mood has to change the outline. Ears alone read as a flick: raise the head, lay the ears along the neck as one shape, lift a foot.
+- [P4.9 creatures, r15] Start a leg's colour inside the body, without an outline, up to the shoulder. A leg that begins at the belly line is a post under a shelf.
