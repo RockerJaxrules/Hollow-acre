@@ -3002,7 +3002,7 @@ oqnnml
 # ---- the women on the train ----
 # HESTER QUAY, 58, of the buffet car: round and soft, sandy waves with a straight fringe, a white cap, the mint-green overall, a cup on its saucer
 WOMEN['hester'] = {'face': 'soft', 'age': 'fifty',
-    'pal': {'1': '#a34a43', '2': '#dd8f78', '3': '#fbccb6', '4': '#ffe6d6', 'b': '#f59f94', 'p': '#d97870', 'L': '#c0485a', '0': '#cc7d6c', 'v': '#958a86', 'y': '#beb5b0', 'x': '#e8e2dc', 'A': '#5a2f22', 'B': '#7c4630',
+    'pal': {'1': '#a34a43', '2': '#dd8f78', '3': '#fbccb6', '4': '#ffe6d6', 'b': '#f59f94', 'p': '#d97870', 'L': '#c0485a', '0': '#cc7d6c', 'v': '#9c8c84', 'y': '#c9bab0', 'x': '#efe7df', 'A': '#5a2f22', 'B': '#7c4630',
     'C': '#a0623f', 'D': '#c48457', 'E': '#e2aa7c', 'F': '#f6d0a6', 'w': '#d2d6de', 'g': '#ffffff', 'i': '#4a4a22', 'j': '#8a8a48', 'l': '#2a5548', 'm': '#4c8a74',
     'n': '#7cbda2', 'q': '#b4e2cc', 'Q': '#9a98a8', 'R': '#c4c2ce', 'T': '#e4e2ea', 'U': '#ffffff', 'K': '#e2c884', 'r': '#8c8a9a', 's': '#b6b4c2', 't': '#dcdae4',
     'u': '#fbfafd', 'G': '#6a5a56', 'H': '#8a7872', 'M': '#ae9a92', 'N': '#cdbcb2', '6': '#3f6ea8', 'W': '#100e14', 'X': '#211e28', 'Y': '#393542', 'Z': '#625d6e'},
@@ -3064,28 +3064,28 @@ oggggwwoo
 oggggggwo
 .ooooooo.
 """), ('HEAD', 0, 3), ('AGE', 0, 3), (11, 18, """
-.........AAAAAAAAA
-......AAAEFFFEEDDDAAA
-....AAEFFFFEEEDDDDDDCAA
-...AEEFFFExxyyDDDDDDDCCA
-..AEEFFEEEyyyvDDDDDDDDCCA
-.AEEFFEEDDyyvyDDDyyCDDDCCA
-.AxxFEEDDDyvyyDDDyyCDDDCCA
-AxxxEEDDDCyyxyDCDyxDDCDDCCA
-AxxxEDDEDCyxxyCDExyDCDyyvvA
-AxxxDDCEECyxxyCDExyCCDyyyvA
-AxxyDCBCCBvyyvBCDyvBCBvyyvA
-AxxyCB...............BvyyvA
-AxxxDB...............ByxyvA
-AxxxCB...............ByxyvA
-AxxyCB...............BvyyvA
-.AyyCB...............BvyvA
-.AxyCB...............BvyyA
-AxxxDB...............ByxyvA
-AxxyCB...............BvyyvA
-AvyyCA...............AvyyvA
-.AvvA.................AvvA
-..AA...................AA
+.........AAAAAAAAA.........
+......AAAEFFFEEDDDAAA......
+....AAEFxFFEEEDDDDDDCAA....
+...AEEFxFEEEDDDDDyDDDCCA...
+..AEEFxEEEDDDCyDDDyDDDCCA..
+.AEEFxEEDDDDCDyDDDDCyDDCCA.
+.AEFFxEDDDDCDDyDDDDCyDDCCA.
+AEFFxEDDDCDDEyDCDDEDyCDDCCA
+AEFExDDEDCDEEyCDEEDDCyDDCCA
+AEFEDDvEECDEEyCDEEDCCyDDDCA
+AEEDDvBCCBCDDCBCDDCBCBCDDCA
+AEEDvB...............BCyDCA
+AEFxDB...............BDxDCA
+AFFxCB...............BDxDCA
+AEEyCB...............BCDyCA
+.ADDCB...............BCDCA.
+.AEDCB...............BCDDA.
+AExEDB...............BDEyCA
+AExDCB...............BCyDCA
+ACDyCA...............ACDDCA
+.ACCA.................ACCA.
+..AA...................AA..
 """), (17, 15, """
 ...ooooooooo...
 ..oggggggwwwo..
@@ -3144,28 +3144,28 @@ oqnnml
 ...o32o
 ....oo
 """), ('HEAD', 0, 3), ('AGE', 0, 3), (10, 18, """
-.........AAAAAAAAA
-......AAAEFFEEDDDDDAA
-....AAEFFFEEDDDDDDDDDA
-...AEEFFFEEDDDDDDDDDDDA
-..AEEFFFEEDDDCDDDyyyDDDA
-..AEFFFEEDDDCDDDDyvyDDDA
-.AxxFFEEDDDCDDDDDvyyDDDCA
-.AxxFEEDDDCCDDEDDvyyEDDCA
-.AxxFEEDDCyyxxDCDxxyCDDCA
-.AxxEEDDDCyxxyCDExyvDECB
-.AxxEDDDCCyxxyCCBCCBCB
-.AxxDDDCCDxxyvB
-.AxxEDDCDExxyvB
-.AxxEEDCDExxyvB
-.AxxDDCCDEyyyvB
-..AyDDCCDDyyvvB
-..AxDDCDDEyyvv
-.AxxEDCDEEyyvv
-.AxxEDCDEDyyvv
-.AvyDCCCDDyvvA
-..ACCAAACCCA
-...AA...AAA
+.........AAAAAAAAA.......
+......AAAEFFEEDDDDDAA....
+....AAEFFFEEDyDDDDDDDA...
+...AEEFFFEEDyDDDDDDDDDA..
+..AEEFFFEEDyDCDDDDDDDDDA.
+..AEFFFEEDyDCDDDDDCDDDDA.
+.AEEFFEEDyDCDDDDDCDyDDDCA
+.AEFFEEDyDCCDDxDDCDyEDDCA
+.AEFFEEyDCDDExDCDExDCDDCA
+.AEFEEDyDCDExDCDExDCDECB.
+.AEEEDyDCCDExDCCBCCBCB...
+.AEEDDyCCDxxDCB..........
+.AExEDDCDExxDCB..........
+.AFxEEDCDEExDCB..........
+.AExDDCCDEyDDCB..........
+..ADDDCCDDyDCCB..........
+..AEDDCDDxDDCB...........
+.AExEDCDExDDCB...........
+.AEExDCDEDDDCB...........
+.ACDDCCCDDDCCA...........
+..ACCAAACCCA.............
+...AA...AAA..............
 """), (13, 15, """
 ...ooooooooo...
 ..oggggggwwwo..
