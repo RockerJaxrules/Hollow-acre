@@ -217,12 +217,15 @@ def _remap(a, old, new):
     return out
 
 
+TODAY_WALK = {'N': 0, 'W': 1, 'S': 2, 'E': 3}        # today's walk rows (spr/lpc/farmer.json: frame 0 a standing step, 1-8 the walk)
+
+
 def today_piece(hid, f, k=0, hair=None, skin=None):
     """TODAY's whole sprite of a style, frame k of the facing's row (0 at rest, 1-8 its walk): the shipped base under the
     shipped hair; hair / skin: recoloured as today's game does (the slot's ramp, step for step)"""
     import hair_f as HF
     slots = dict(_hd()._slots())
-    r = H.TODAY_ROW[f]
+    r = H.TODAY_ROW[f] if k == 0 else TODAY_WALK[f]                       # (its rest is its idle row's frame 0, its steps the walk row's 1-8)
     box = (k * 48, r * 64, k * 48 + 48, r * 64 + 64)
     base = np.array(Image.open(os.path.join(H.TODAY, 'pl_base.png')).convert('RGBA').crop(box))
     hr = np.array(Image.open(os.path.join(H.TODAY, 'pl_hair_%s.png' % HF.MAKER_ID.get(hid, hid))).convert('RGBA').crop(box))

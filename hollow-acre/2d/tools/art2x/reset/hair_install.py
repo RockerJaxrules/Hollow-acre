@@ -108,6 +108,9 @@ def bald_parts(t, name, hid=None):
                 us = HF.UNDER_SKIN.get(key) or HF.UNDER_SKIN.get(key[0]) if key[0] in HF.RELIT_FOR.get(hid, '') else None
                 if us:                                   # the skin a style lays over what her bob shaded: under the style
                     out.append((C.part(us[2]), us[0] + dx, us[1] + dy))
+                hl = getattr(HF, 'HAIRLINE', {}).get(hid, {}).get(key[0])
+                if hl:                                   # and the row of shade under its hairline
+                    out.append((C.part(hl[2]), hl[0] + dx, hl[1] + dy))
                 sx, sy, srows = HF.HAIR[hid][key[0]]
                 si = len(out)
                 out.append((C.part(srows), sx + dx, sy + dy))

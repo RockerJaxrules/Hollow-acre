@@ -118,6 +118,12 @@ def under_skin(hid, f, key=None):
     return (C.part(g[2]), g[0], g[1]) if g else None
 
 
+def hairline(hid, f):
+    """the row of shade on her skin under a style's hairline (hair_f.HAIRLINE), or None"""
+    g = getattr(HF, 'HAIRLINE', {}).get(hid, {}).get(f)
+    return (C.part(g[2]), g[0], g[1]) if g else None
+
+
 def head_layers(hid, f, key=None):
     """the head as worn: the bald head, her brows (under every style but her bob, whose own drawing has them), the skin
     part of a style that bares what her bob shaded, then the item over it (Z base 10 < hair 65)"""
@@ -127,6 +133,8 @@ def head_layers(hid, f, key=None):
         out.append(brows(f))
     if it and under_skin(hid, f, key):
         out.append(under_skin(hid, f, key))
+    if it and hairline(hid, f):
+        out.append(hairline(hid, f))
     return out + ([it] if it else [])
 
 
@@ -463,8 +471,48 @@ def group_ids(which='b1', extra=True):
     return g + (list(getattr(HF, 'EXTRA_' + which.upper(), ())) if extra else [])
 
 
+# ---- locks: a style that has passed, one picture a facing: the skin part, the row of shade and the hair as head_layers lays
+# them, without the bald head and her brows (those are the body's). locked/hair_<maker id>_r<n>/hair_<maker id>_<F>.png
+HAIR_LOCKS = {'hair_curly_r1': 'curly', 'hair_ponytail_r1': 'ponytail'}
+
+
+def lock_rgba(hid, f):
+    ch = np.full((C.FH, C.FW), '.', dtype='<U1')
+    for p in (under_skin(hid, f), hairline(hid, f), item(hid, f)):
+        if p:
+            for j, r in enumerate(p[0]):
+                for i, c in enumerate(r):
+                    if c != '.':
+                        ch[p[2] + j, p[1] + i] = c
+    return rgba(ch)
+
+
+def write_lock(hid, rnd):
+    """locked/hair_<maker id>_r<round>/ from the drawing as it is now; never over an existing lock"""
+    g = HF.MAKER_ID.get(hid, hid)
+    d = os.path.join(HERE, 'locked', 'hair_%s_r%d' % (g, rnd))
+    if os.path.exists(d):
+        raise SystemExit('%s exists: a lock is never written over' % d)
+    os.makedirs(d)
+    for f in FACINGS:
+        Image.fromarray(lock_rgba(hid, f).astype('uint8'), 'RGBA').save(os.path.join(d, 'hair_%s_%s.png' % (g, f)))
+    print('wrote', d)
+
+
+def check_locks():
+    bad = 0
+    for folder, hid in sorted(HAIR_LOCKS.items()):
+        g = HF.MAKER_ID.get(hid, hid)
+        for f in FACINGS:
+            t = np.array(Image.open(os.path.join(HERE, 'locked', folder, 'hair_%s_%s.png' % (g, f))).convert('RGBA'))
+            n = int((lock_rgba(hid, f) != t).any(-1).sum())
+            print('%s %s lock %s: %d px different%s' % (hid, f, folder, n, '  FAIL' if n else ''))
+            bad += n > 0
+    return bad
+
+
 def check():
-    bad = check_bald()
+    bad = check_bald() + check_locks()
     # her locked bob through the same composition is her locked idle frame 0
     for f in FACINGS:
         a = rgba(C.compose(frame('bob', f)))
@@ -523,6 +571,8 @@ if __name__ == '__main__':
     elif cmd == 'b1':
         import hair_judge
         hair_judge.b1(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'b1')
+    elif cmd == 'lock':
+        write_lock(sys.argv[2], int(sys.argv[3]))
     elif cmd == 'blind':
         import hair_judge
         hair_judge.blind(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
