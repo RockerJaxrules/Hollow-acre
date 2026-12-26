@@ -51,6 +51,7 @@
  "creatures/tuck": "Tuck: redrawn after round 14, not judged again yet",
  "creatures/tuck_night": "the same, after dark",
  "sh/pl/*_can_*": {"why": "her watering can facing away and facing us, the pour, pixel round 3: beat the old one with both critics in two rounds, not passed; the side pours passed", "h": 64, "rows": "0,2"},
+ "sh/pl/pl_*_f": {"why": "her act pose (sowing, picking up, setting down) facing away and facing us: beat the old one with two blind critics, not passed; to the sides passed", "h": 64, "rows": "16,18"},
  "portraits/mae*": {"why": "Caitlyn's new portrait, six faces, by day and by night: beat the old one with both critics in round three, not passed"},
  "plants/maple_*": {"why": "the gold, green and red maples, new (tools/art2x/reset/plants_f.py), three each with their shadows, fallen leaves, wind frames and moon edges: no critic has passed them yet"},
  "plants/oak_green_*": {"why": "the green oak, the same"},
