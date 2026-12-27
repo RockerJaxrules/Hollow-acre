@@ -969,3 +969,18 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   138. CHAPTER 3: the hat does not come before Everett has had his three pages told. He waits in Coyle's store, where the scene is written, until they are told or the day ends; an errand you have set out for isn't dropped on the way; a second tap meant for the first never costs an hour.
   139. NO TREE, POST OR PROP on the painted tread of a path or within a pace of it, and no two props whose pictures cover one another by a third; the map tool stops the
        build on it. The two landmark trees, the farm's fir and the school's maple, stand beside their paths.
+  140. VEHICLES (the owner: "it switches between two of the old models", "the vehicles, the new ones you made, do not look good"): one kit for all of them. Each is
+       ONE solid model, drawn from it at every turn, with one light and one outline, so nothing swaps in a bend; wheels turn, front wheels steer, the body leans
+       and settles. The player's car, Caitlyn's truck, Hollis's tow truck, the parked sedan, wagon and coupe, the bus. Both old red cars go.
+  141. SCENES (the owner: "don't look right with placement, are shaky and glitchy"): the camera moves in whole pixels and what it follows stands still in the
+       frame; the picture is never shown at a crooked size while it moves; the bare edge of a set never shows; people stand on ground, in front of or behind
+       things, not in them; nobody changes place in a cut they are seen in. A tool plays every scene and stops the build on any of these.
+  142. FARM TOOLS (the owner: "the hoe one for example", "water isn't being poured in the right direction and right crop"): in all four directions the tool works
+       on the square in front of the player, the square that changes. From the front and from behind the hoe goes up over the head and comes down on that square,
+       and the can is held out over it. A slow lift, a fast strike, a held hit, an easy return. The player's check tests where every tool lands.
+  143. A CLEAN OUTLINE (the owner: "pixels are kind of popping out of the texture"): no single pixel sticks out of a figure, hair least of all: a tuft is two px
+       wide at its root and ends inside the outline. The player's check tests it on every sheet.
+  144. A KEY FOR THE SYMBOLS: the O and S marks go off and on with one key, and the switch in the settings says which. The choice is kept.
+  145. THE ROAD IS CLEAR: no sign, pump, post, tree or bench on asphalt, gravel shoulder or a path's tread. Signs stand beside the road, the pump on its own
+       island beside the garage. The map tool stops the build on it.
+  146. ROOMS: no old room stays. The farmhouse, Coyle's store and the church first, then in the order a player walks into them.
