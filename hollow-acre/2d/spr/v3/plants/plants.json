@@ -330,76 +330,112 @@
   "creeper_c_win_moon.png",
   "crop_barley_0.png",
   "crop_barley_0_moon.png",
+  "crop_barley_0_shadow.png",
   "crop_barley_1.png",
   "crop_barley_1_moon.png",
+  "crop_barley_1_shadow.png",
   "crop_barley_2.png",
   "crop_barley_2_moon.png",
+  "crop_barley_2_shadow.png",
   "crop_barley_3.png",
   "crop_barley_3_moon.png",
+  "crop_barley_3_shadow.png",
   "crop_cabbage_0.png",
   "crop_cabbage_0_moon.png",
+  "crop_cabbage_0_shadow.png",
   "crop_cabbage_1.png",
   "crop_cabbage_1_moon.png",
+  "crop_cabbage_1_shadow.png",
   "crop_cabbage_2.png",
   "crop_cabbage_2_moon.png",
+  "crop_cabbage_2_shadow.png",
   "crop_cabbage_3.png",
   "crop_cabbage_3_moon.png",
+  "crop_cabbage_3_shadow.png",
   "crop_carrot_0.png",
   "crop_carrot_0_moon.png",
+  "crop_carrot_0_shadow.png",
   "crop_carrot_1.png",
   "crop_carrot_1_moon.png",
+  "crop_carrot_1_shadow.png",
   "crop_carrot_2.png",
   "crop_carrot_2_moon.png",
+  "crop_carrot_2_shadow.png",
   "crop_carrot_3.png",
   "crop_carrot_3_moon.png",
+  "crop_carrot_3_shadow.png",
   "crop_corn_0.png",
   "crop_corn_0_moon.png",
+  "crop_corn_0_shadow.png",
   "crop_corn_1.png",
   "crop_corn_1_moon.png",
+  "crop_corn_1_shadow.png",
   "crop_corn_2.png",
   "crop_corn_2_moon.png",
+  "crop_corn_2_shadow.png",
   "crop_corn_3.png",
   "crop_corn_3_moon.png",
+  "crop_corn_3_shadow.png",
   "crop_grapes_0.png",
   "crop_grapes_0_moon.png",
+  "crop_grapes_0_shadow.png",
   "crop_grapes_1.png",
   "crop_grapes_1_moon.png",
+  "crop_grapes_1_shadow.png",
   "crop_grapes_2.png",
   "crop_grapes_2_moon.png",
+  "crop_grapes_2_shadow.png",
   "crop_grapes_3.png",
   "crop_grapes_3_moon.png",
+  "crop_grapes_3_shadow.png",
   "crop_hops_0.png",
   "crop_hops_0_moon.png",
+  "crop_hops_0_shadow.png",
   "crop_hops_1.png",
   "crop_hops_1_moon.png",
+  "crop_hops_1_shadow.png",
   "crop_hops_2.png",
   "crop_hops_2_moon.png",
+  "crop_hops_2_shadow.png",
   "crop_hops_3.png",
   "crop_hops_3_moon.png",
+  "crop_hops_3_shadow.png",
   "crop_potato_0.png",
   "crop_potato_0_moon.png",
+  "crop_potato_0_shadow.png",
   "crop_potato_1.png",
   "crop_potato_1_moon.png",
+  "crop_potato_1_shadow.png",
   "crop_potato_2.png",
   "crop_potato_2_moon.png",
+  "crop_potato_2_shadow.png",
   "crop_potato_3.png",
   "crop_potato_3_moon.png",
+  "crop_potato_3_shadow.png",
   "crop_pumpkin_0.png",
   "crop_pumpkin_0_moon.png",
+  "crop_pumpkin_0_shadow.png",
   "crop_pumpkin_1.png",
   "crop_pumpkin_1_moon.png",
+  "crop_pumpkin_1_shadow.png",
   "crop_pumpkin_2.png",
   "crop_pumpkin_2_moon.png",
+  "crop_pumpkin_2_shadow.png",
   "crop_pumpkin_3.png",
   "crop_pumpkin_3_moon.png",
+  "crop_pumpkin_3_shadow.png",
   "crop_turnip_0.png",
   "crop_turnip_0_moon.png",
+  "crop_turnip_0_shadow.png",
   "crop_turnip_1.png",
   "crop_turnip_1_moon.png",
+  "crop_turnip_1_shadow.png",
   "crop_turnip_2.png",
   "crop_turnip_2_moon.png",
+  "crop_turnip_2_shadow.png",
   "crop_turnip_3.png",
   "crop_turnip_3_moon.png",
+  "crop_turnip_3_shadow.png",
   "deadoak_a.png",
   "deadoak_a_leaves.png",
   "deadoak_a_moon.png",
@@ -972,7 +1008,9 @@
   "on_jack_b.png",
   "on_jack_b_e.png",
   "on_jack_b_e_moon.png",
+  "on_jack_b_e_shadow.png",
   "on_jack_b_moon.png",
+  "on_jack_b_shadow.png",
   "on_leaves_0.png",
   "on_leaves_1.png",
   "on_leaves_2.png",
@@ -3264,11 +3302,11 @@
    "ground": {
     "size": [
      121,
-     30
+     31
     ],
     "foot": [
      41,
-     9
+     10
     ]
    },
    "stump": "stump_birch",
@@ -3678,11 +3716,11 @@
    "ground": {
     "size": [
      125,
-     34
+     35
     ],
     "foot": [
      47,
-     9
+     10
     ]
    },
    "stump": "stump_apple",
@@ -3996,11 +4034,11 @@
    "ground": {
     "size": [
      121,
-     29
+     30
     ],
     "foot": [
      44,
-     8
+     9
     ]
    },
    "stump": "stump_apple",
@@ -4215,11 +4253,11 @@
    "ground": {
     "size": [
      202,
-     46
+     45
     ],
     "foot": [
      60,
-     9
+     10
     ]
    },
    "stump": "stump_dead",
@@ -4342,11 +4380,11 @@
    "ground": {
     "size": [
      176,
-     49
+     47
     ],
     "foot": [
      34,
-     9
+     10
     ]
    },
    "stump": "stump_dead",
@@ -4474,11 +4512,11 @@
    "ground": {
     "size": [
      168,
-     52
+     50
     ],
     "foot": [
      54,
-     11
+     12
     ]
    },
    "stump": "stump_dead",
@@ -4561,7 +4599,7 @@
    "ground": {
     "size": [
      107,
-     39
+     36
     ],
     "foot": [
      32,
@@ -4673,11 +4711,11 @@
    "ground": {
     "size": [
      107,
-     38
+     36
     ],
     "foot": [
      39,
-     9
+     10
     ]
    },
    "stump": "stump_deadsmall",
@@ -4770,7 +4808,7 @@
    "ground": {
     "size": [
      115,
-     35
+     32
     ],
     "foot": [
      36,
@@ -5524,12 +5562,12 @@
    ],
    "ground": {
     "size": [
-     65,
-     23
+     69,
+     27
     ],
     "foot": [
-     25,
-     8
+     28,
+     12
     ]
    }
   },
@@ -5624,12 +5662,12 @@
    ],
    "ground": {
     "size": [
-     80,
-     23
+     83,
+     29
     ],
     "foot": [
-     32,
-     7
+     36,
+     13
     ]
    }
   },
@@ -5714,12 +5752,12 @@
    ],
    "ground": {
     "size": [
-     53,
-     25
+     63,
+     30
     ],
     "foot": [
-     16,
-     8
+     24,
+     13
     ]
    }
   },
@@ -5809,12 +5847,12 @@
    ],
    "ground": {
     "size": [
-     75,
-     20
+     78,
+     22
     ],
     "foot": [
-     28,
-     7
+     31,
+     13
     ]
    }
   },
@@ -5895,11 +5933,11 @@
    "ground": {
     "size": [
      63,
-     24
+     28
     ],
     "foot": [
-     24,
-     9
+     26,
+     13
     ]
    }
   },
@@ -6004,12 +6042,12 @@
    ],
    "ground": {
     "size": [
-     80,
-     22
+     82,
+     28
     ],
     "foot": [
-     29,
-     7
+     35,
+     13
     ]
    }
   },
@@ -6104,12 +6142,12 @@
    ],
    "ground": {
     "size": [
-     67,
-     21
+     70,
+     27
     ],
     "foot": [
-     26,
-     7
+     30,
+     13
     ]
    }
   },
@@ -6199,12 +6237,12 @@
    ],
    "ground": {
     "size": [
-     77,
-     24
+     81,
+     30
     ],
     "foot": [
-     32,
-     7
+     38,
+     13
     ]
    }
   },
@@ -6290,11 +6328,11 @@
    "ground": {
     "size": [
      62,
-     24
+     26
     ],
     "foot": [
      25,
-     9
+     13
     ]
    }
   },
@@ -6369,12 +6407,12 @@
    ],
    "ground": {
     "size": [
-     84,
-     24
+     83,
+     28
     ],
     "foot": [
-     30,
-     8
+     26,
+     12
     ]
    }
   },
@@ -6475,11 +6513,11 @@
    "ground": {
     "size": [
      93,
-     23
+     24
     ],
     "foot": [
-     41,
-     9
+     39,
+     12
     ]
    }
   },
@@ -6564,12 +6602,12 @@
    ],
    "ground": {
     "size": [
-     68,
+     78,
      24
     ],
     "foot": [
      24,
-     9
+     12
     ]
    }
   },
@@ -6689,12 +6727,12 @@
    ],
    "ground": {
     "size": [
-     96,
-     22
+     95,
+     24
     ],
     "foot": [
-     40,
-     7
+     35,
+     12
     ]
    }
   },
@@ -6814,12 +6852,12 @@
    ],
    "ground": {
     "size": [
-     88,
-     22
+     97,
+     26
     ],
     "foot": [
-     36,
-     8
+     40,
+     12
     ]
    }
   },
@@ -6909,12 +6947,12 @@
    ],
    "ground": {
     "size": [
-     72,
-     23
+     77,
+     22
     ],
     "foot": [
-     30,
-     8
+     23,
+     9
     ]
    }
   },
@@ -6989,12 +7027,12 @@
    ],
    "ground": {
     "size": [
-     58,
-     30
+     66,
+     26
     ],
     "foot": [
-     21,
-     12
+     24,
+     13
     ]
    }
   },
@@ -7079,12 +7117,12 @@
    ],
    "ground": {
     "size": [
-     68,
-     22
+     74,
+     23
     ],
     "foot": [
-     25,
-     8
+     33,
+     13
     ]
    }
   },
@@ -7159,12 +7197,12 @@
    ],
    "ground": {
     "size": [
-     51,
-     24
+     58,
+     23
     ],
     "foot": [
-     14,
-     9
+     20,
+     12
     ]
    }
   },
@@ -7279,12 +7317,12 @@
    ],
    "ground": {
     "size": [
-     92,
-     17
+     103,
+     21
     ],
     "foot": [
-     46,
-     7
+     53,
+     13
     ]
    }
   },
@@ -7374,12 +7412,12 @@
    ],
    "ground": {
     "size": [
-     82,
-     21
+     95,
+     22
     ],
     "foot": [
-     37,
-     9
+     46,
+     13
     ]
    }
   },
@@ -7484,12 +7522,12 @@
    ],
    "ground": {
     "size": [
-     106,
-     17
+     108,
+     21
     ],
     "foot": [
-     50,
-     7
+     53,
+     13
     ]
    }
   },
@@ -7645,11 +7683,11 @@
    "ground": {
     "size": [
      64,
-     16
+     22
     ],
     "foot": [
      29,
-     3
+     9
     ]
    }
   },
@@ -7829,12 +7867,12 @@
    ],
    "ground": {
     "size": [
-     66,
-     16
+     65,
+     22
     ],
     "foot": [
      30,
-     3
+     9
     ]
    }
   },
@@ -7935,11 +7973,11 @@
    "ground": {
     "size": [
      64,
-     15
+     21
     ],
     "foot": [
      28,
-     3
+     9
     ]
    }
   },
@@ -8054,12 +8092,12 @@
    ],
    "ground": {
     "size": [
-     63,
-     14
+     64,
+     18
     ],
     "foot": [
      27,
-     4
+     8
     ]
    }
   },
@@ -8179,12 +8217,12 @@
    ],
    "ground": {
     "size": [
-     66,
-     15
+     67,
+     18
     ],
     "foot": [
-     29,
-     4
+     30,
+     8
     ]
    }
   },
@@ -8319,12 +8357,12 @@
    ],
    "ground": {
     "size": [
-     61,
-     14
+     62,
+     18
     ],
     "foot": [
      24,
-     4
+     9
     ]
    }
   },
@@ -8392,12 +8430,12 @@
    ],
    "ground": {
     "size": [
-     56,
-     19
+     57,
+     20
     ],
     "foot": [
      22,
-     6
+     8
     ]
    }
   },
@@ -8465,12 +8503,12 @@
    ],
    "ground": {
     "size": [
-     66,
+     68,
      20
     ],
     "foot": [
-     26,
-     7
+     27,
+     9
     ]
    }
   },
@@ -8533,12 +8571,12 @@
    ],
    "ground": {
     "size": [
-     55,
+     56,
      18
     ],
     "foot": [
      22,
-     5
+     7
     ]
    }
   },
@@ -8609,7 +8647,7 @@
    "ground": {
     "size": [
      37,
-     16
+     15
     ],
     "foot": [
      11,
@@ -8693,12 +8731,12 @@
    ],
    "ground": {
     "size": [
-     41,
+     43,
      15
     ],
     "foot": [
-     13,
-     7
+     14,
+     8
     ]
    }
   },
@@ -8753,12 +8791,12 @@
    ],
    "ground": {
     "size": [
-     31,
-     16
+     33,
+     14
     ],
     "foot": [
-     8,
-     7
+     9,
+     6
     ]
    }
   },
@@ -8813,11 +8851,11 @@
    ],
    "ground": {
     "size": [
-     36,
-     16
+     37,
+     15
     ],
     "foot": [
-     11,
+     12,
      7
     ]
    }
@@ -8884,7 +8922,7 @@
    "ground": {
     "size": [
      44,
-     15
+     14
     ],
     "foot": [
      17,
@@ -8959,11 +8997,11 @@
    "ground": {
     "size": [
      38,
-     16
+     15
     ],
     "foot": [
      11,
-     7
+     6
     ]
    }
   },
@@ -9059,12 +9097,12 @@
    ],
    "ground": {
     "size": [
-     42,
+     43,
      16
     ],
     "foot": [
-     18,
-     7
+     19,
+     8
     ]
    }
   },
@@ -9170,12 +9208,12 @@
    ],
    "ground": {
     "size": [
-     40,
+     41,
      17
     ],
     "foot": [
      17,
-     7
+     8
     ]
    }
   },
@@ -9330,8 +9368,8 @@
      16
     ],
     "foot": [
-     20,
-     7
+     21,
+     8
     ]
    }
   },
@@ -9401,12 +9439,12 @@
    ],
    "ground": {
     "size": [
-     32,
-     14
+     33,
+     16
     ],
     "foot": [
-     11,
-     6
+     12,
+     8
     ]
    }
   },
@@ -9486,12 +9524,12 @@
    ],
    "ground": {
     "size": [
-     32,
-     15
+     33,
+     16
     ],
     "foot": [
-     13,
-     7
+     14,
+     8
     ]
    }
   },
@@ -9566,12 +9604,12 @@
    ],
    "ground": {
     "size": [
-     35,
-     15
+     36,
+     16
     ],
     "foot": [
-     13,
-     7
+     14,
+     8
     ]
    }
   },
@@ -9662,11 +9700,11 @@
    "ground": {
     "size": [
      37,
-     14
+     15
     ],
     "foot": [
      14,
-     7
+     8
     ]
    }
   },
@@ -9756,11 +9794,11 @@
    ],
    "ground": {
     "size": [
-     38,
+     39,
      15
     ],
     "foot": [
-     17,
+     18,
      8
     ]
    }
@@ -9876,12 +9914,12 @@
    ],
    "ground": {
     "size": [
-     43,
-     14
+     45,
+     16
     ],
     "foot": [
-     20,
-     6
+     21,
+     8
     ]
    }
   },
@@ -9958,12 +9996,12 @@
    ],
    "ground": {
     "size": [
-     38,
-     14
+     39,
+     20
     ],
     "foot": [
-     16,
-     3
+     17,
+     9
     ]
    }
   },
@@ -10051,11 +10089,11 @@
    "ground": {
     "size": [
      39,
-     13
+     19
     ],
     "foot": [
      17,
-     2
+     9
     ]
    }
   },
@@ -10142,12 +10180,12 @@
    ],
    "ground": {
     "size": [
-     39,
-     14
+     40,
+     18
     ],
     "foot": [
-     18,
-     4
+     19,
+     9
     ]
    }
   },
@@ -10307,12 +10345,12 @@
    ],
    "ground": {
     "size": [
-     103,
-     18
+     105,
+     20
     ],
     "foot": [
-     47,
-     5
+     49,
+     9
     ]
    }
   },
@@ -10487,12 +10525,12 @@
    ],
    "ground": {
     "size": [
-     117,
-     17
+     119,
+     21
     ],
     "foot": [
      57,
-     5
+     9
     ]
    }
   },
@@ -10592,12 +10630,12 @@
    ],
    "ground": {
     "size": [
-     86,
-     19
+     87,
+     21
     ],
     "foot": [
-     34,
-     6
+     35,
+     9
     ]
    }
   },
@@ -10643,12 +10681,12 @@
    ],
    "ground": {
     "size": [
-     49,
-     19
+     51,
+     16
     ],
     "foot": [
-     12,
-     8
+     13,
+     5
     ]
    }
   },
@@ -10695,11 +10733,11 @@
    "ground": {
     "size": [
      51,
-     19
+     16
     ],
     "foot": [
      18,
-     8
+     5
     ]
    }
   },
@@ -10760,12 +10798,12 @@
    ],
    "ground": {
     "size": [
-     47,
-     17
+     48,
+     16
     ],
     "foot": [
      13,
-     7
+     6
     ]
    }
   },
@@ -10905,12 +10943,12 @@
    ],
    "ground": {
     "size": [
-     53,
-     14
+     54,
+     15
     ],
     "foot": [
-     20,
-     5
+     21,
+     7
     ]
    }
   },
@@ -11015,11 +11053,11 @@
    ],
    "ground": {
     "size": [
-     39,
-     17
+     40,
+     16
     ],
     "foot": [
-     11,
+     12,
      6
     ]
    }
@@ -11115,12 +11153,12 @@
    ],
    "ground": {
     "size": [
-     52,
-     16
+     51,
+     20
     ],
     "foot": [
      23,
-     4
+     9
     ]
    }
   },
@@ -11205,11 +11243,11 @@
    ],
    "ground": {
     "size": [
-     66,
-     16
+     68,
+     15
     ],
     "foot": [
-     24,
+     25,
      7
     ]
    }
@@ -11300,11 +11338,11 @@
    ],
    "ground": {
     "size": [
-     61,
+     62,
      15
     ],
     "foot": [
-     22,
+     23,
      7
     ]
    }
@@ -11400,11 +11438,11 @@
    ],
    "ground": {
     "size": [
-     62,
+     63,
      17
     ],
     "foot": [
-     24,
+     25,
      8
     ]
    }
@@ -11787,11 +11825,11 @@
    "ground": {
     "size": [
      87,
-     43
+     42
     ],
     "foot": [
      32,
-     7
+     8
     ]
    },
    "stump": "stump_deadsmall",
@@ -11929,11 +11967,11 @@
    "ground": {
     "size": [
      91,
-     32
+     31
     ],
     "foot": [
      39,
-     7
+     8
     ]
    },
    "stump": "stump_deadsmall",
@@ -12045,11 +12083,11 @@
    ],
    "ground": {
     "size": [
-     88,
-     36
+     90,
+     33
     ],
     "foot": [
-     38,
+     40,
      12
     ]
    },
@@ -12122,12 +12160,12 @@
    ],
    "ground": {
     "size": [
-     31,
-     17
+     32,
+     15
     ],
     "foot": [
      12,
-     9
+     8
     ]
    }
   },
@@ -12207,12 +12245,12 @@
    ],
    "ground": {
     "size": [
-     36,
-     16
+     38,
+     15
     ],
     "foot": [
-     16,
-     9
+     17,
+     8
     ]
    }
   },
@@ -12282,11 +12320,11 @@
    ],
    "ground": {
     "size": [
-     31,
-     16
+     32,
+     15
     ],
     "foot": [
-     8,
+     9,
      8
     ]
    }
@@ -12357,12 +12395,12 @@
    ],
    "ground": {
     "size": [
-     33,
-     16
+     35,
+     14
     ],
     "foot": [
-     14,
-     9
+     15,
+     8
     ]
    }
   },
@@ -12432,7 +12470,7 @@
     ],
     "foot": [
      23,
-     7
+     8
     ]
    }
   },
@@ -12507,12 +12545,12 @@
    ],
    "ground": {
     "size": [
-     28,
-     16
+     29,
+     14
     ],
     "foot": [
      11,
-     9
+     8
     ]
    }
   },
@@ -12652,11 +12690,11 @@
    ],
    "ground": {
     "size": [
-     146,
-     49
+     147,
+     46
     ],
     "foot": [
-     38,
+     39,
      10
     ]
    },
@@ -12739,12 +12777,12 @@
    ],
    "ground": {
     "size": [
-     38,
-     14
+     39,
+     19
     ],
     "foot": [
-     17,
-     4
+     18,
+     9
     ]
    }
   },
@@ -12839,12 +12877,12 @@
    ],
    "ground": {
     "size": [
-     39,
-     14
+     41,
+     19
     ],
     "foot": [
-     18,
-     3
+     19,
+     9
     ]
    }
   },
@@ -12915,11 +12953,11 @@
    "ground": {
     "size": [
      36,
-     16
+     22
     ],
     "foot": [
      16,
-     3
+     9
     ]
    }
   },
@@ -12949,12 +12987,12 @@
    ],
    "ground": {
     "size": [
-     109,
-     23
+     110,
+     27
     ],
     "foot": [
-     12,
-     8
+     15,
+     13
     ]
    }
   },
@@ -12984,12 +13022,12 @@
    ],
    "ground": {
     "size": [
-     100,
-     23
+     107,
+     26
     ],
     "foot": [
-     8,
-     9
+     15,
+     13
     ]
    }
   },
@@ -13019,12 +13057,12 @@
    ],
    "ground": {
     "size": [
-     106,
-     24
+     109,
+     25
     ],
     "foot": [
-     10,
-     9
+     14,
+     13
     ]
    }
   },
@@ -13085,12 +13123,12 @@
    ],
    "ground": {
     "size": [
-     52,
+     54,
      26
     ],
     "foot": [
      21,
-     10
+     13
     ]
    }
   },
@@ -13151,12 +13189,12 @@
    ],
    "ground": {
     "size": [
-     51,
-     26
+     57,
+     24
     ],
     "foot": [
-     17,
-     10
+     22,
+     13
     ]
    }
   },
@@ -13217,12 +13255,12 @@
    ],
    "ground": {
     "size": [
-     61,
-     24
+     62,
+     25
     ],
     "foot": [
-     21,
-     9
+     22,
+     13
     ]
    }
   },
@@ -13382,8 +13420,8 @@
    ],
    "ground": {
     "size": [
-     52,
-     14
+     51,
+     13
     ],
     "foot": [
      26,
@@ -13462,11 +13500,11 @@
    ],
    "ground": {
     "size": [
-     36,
-     15
+     37,
+     14
     ],
     "foot": [
-     21,
+     22,
      7
     ]
    }
@@ -13567,12 +13605,12 @@
    ],
    "ground": {
     "size": [
-     47,
-     14
+     48,
+     13
     ],
     "foot": [
-     24,
-     7
+     25,
+     6
     ]
    }
   },
@@ -13672,12 +13710,12 @@
    ],
    "ground": {
     "size": [
-     40,
-     16
+     42,
+     21
     ],
     "foot": [
-     17,
-     3
+     19,
+     9
     ]
    }
   },
@@ -13757,12 +13795,12 @@
    ],
    "ground": {
     "size": [
-     39,
-     14
+     40,
+     21
     ],
     "foot": [
-     17,
-     2
+     18,
+     9
     ]
    }
   },
@@ -13832,12 +13870,12 @@
    ],
    "ground": {
     "size": [
-     34,
-     15
+     35,
+     20
     ],
     "foot": [
-     13,
-     3
+     14,
+     9
     ]
    }
   },
@@ -13907,12 +13945,12 @@
    ],
    "ground": {
     "size": [
-     41,
-     14
+     43,
+     19
     ],
     "foot": [
-     19,
-     4
+     20,
+     9
     ]
    }
   },
@@ -14012,12 +14050,12 @@
    ],
    "ground": {
     "size": [
-     40,
-     16
+     42,
+     21
     ],
     "foot": [
-     17,
-     3
+     18,
+     9
     ]
    }
   },
@@ -14102,12 +14140,12 @@
    ],
    "ground": {
     "size": [
-     46,
-     14
+     47,
+     21
     ],
     "foot": [
-     21,
-     2
+     22,
+     9
     ]
    }
   },
@@ -14197,12 +14235,12 @@
    ],
    "ground": {
     "size": [
-     41,
-     14
+     42,
+     21
     ],
     "foot": [
-     17,
-     2
+     18,
+     9
     ]
    }
   },
@@ -14287,12 +14325,12 @@
    ],
    "ground": {
     "size": [
-     40,
-     14
+     41,
+     20
     ],
     "foot": [
-     17,
-     2
+     18,
+     9
     ]
    }
   },
@@ -14372,12 +14410,12 @@
    ],
    "ground": {
     "size": [
-     44,
-     14
+     45,
+     19
     ],
     "foot": [
-     19,
-     4
+     20,
+     9
     ]
    }
   },
@@ -14457,12 +14495,12 @@
    ],
    "ground": {
     "size": [
-     41,
-     19
+     43,
+     17
     ],
     "foot": [
-     16,
-     10
+     17,
+     9
     ]
    }
   },
@@ -14542,12 +14580,12 @@
    ],
    "ground": {
     "size": [
-     44,
-     17
+     45,
+     15
     ],
     "foot": [
-     18,
-     9
+     19,
+     8
     ]
    }
   },
@@ -14617,12 +14655,12 @@
    ],
    "ground": {
     "size": [
-     35,
-     20
+     36,
+     17
     ],
     "foot": [
      12,
-     10
+     9
     ]
    }
   },
@@ -14702,12 +14740,12 @@
    ],
    "ground": {
     "size": [
-     41,
-     19
+     43,
+     17
     ],
     "foot": [
-     16,
-     10
+     17,
+     9
     ]
    }
   },
@@ -14787,12 +14825,12 @@
    ],
    "ground": {
     "size": [
-     44,
-     17
+     45,
+     15
     ],
     "foot": [
-     18,
-     9
+     19,
+     8
     ]
    }
   },
@@ -14862,12 +14900,12 @@
    ],
    "ground": {
     "size": [
-     35,
-     20
+     36,
+     17
     ],
     "foot": [
      12,
-     10
+     9
     ]
    }
   },
@@ -14935,12 +14973,12 @@
    ],
    "ground": {
     "size": [
-     31,
-     17
+     32,
+     15
     ],
     "foot": [
      12,
-     9
+     8
     ]
    }
   },
@@ -15018,12 +15056,12 @@
    ],
    "ground": {
     "size": [
-     36,
-     16
+     38,
+     15
     ],
     "foot": [
-     16,
-     9
+     17,
+     8
     ]
    }
   },
@@ -15091,11 +15129,11 @@
    ],
    "ground": {
     "size": [
-     31,
-     16
+     32,
+     15
     ],
     "foot": [
-     8,
+     9,
      8
     ]
    }
@@ -15164,12 +15202,12 @@
    ],
    "ground": {
     "size": [
-     33,
-     16
+     35,
+     14
     ],
     "foot": [
-     14,
-     9
+     15,
+     8
     ]
    }
   },
@@ -15237,7 +15275,7 @@
     ],
     "foot": [
      23,
-     7
+     8
     ]
    }
   },
@@ -15310,12 +15348,12 @@
    ],
    "ground": {
     "size": [
-     28,
-     16
+     29,
+     14
     ],
     "foot": [
      11,
-     9
+     8
     ]
    }
   },

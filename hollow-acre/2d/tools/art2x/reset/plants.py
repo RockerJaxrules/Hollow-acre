@@ -228,6 +228,9 @@ function p3take(e){const p=e.spr==='deadtree'&&typeof HOLLOW_TREE!=='undefined'&
 function p3sun(key){if(P3.sun[key]!==undefined)return P3.sun[key];const m=SPR[key],im=m&&IMG[m.src];if(!im||!im.width)return null;
   const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,m.fw,m.fh),D=d.data;
   for(let i=0;i<D.length;i+=4){const a=D[i+3];D[i]=10;D[i+1]=18;D[i+2]=6;D[i+3]=a>64?255:a>0?130:0;}g.putImageData(d,0,0);return P3.sun[key]=c;}
+// a thing's or a crop's own drawn shadow under it (main.js asks this for every crop in the field); false: it has none, or a lamp makes the light
+function p3lay(n,X,Y){const m=SPR[n],s=DX.sun;if(!m||s&&s.lamp)return false;if(!s){drawSpr(n,X,Y);return true;}
+  const c=p3sun(n);if(c){const g=DX.sg;g.setTransform(1,0,0,1,0,0);g.drawImage(c,Math.round(X)-m.ax,Math.round(Y)-m.ay);}return true;}
 // a new season: every picture is taken in turn, a few a tick; until then it keeps the one before
 function p3dress(sea){P3.sea=sea;P3.sun={};for(const k in P3.fall)SPR[k]=P3.fall[k];
   for(const o of Object.keys(P3OLD).concat(Object.keys(P3THING)))delete SEAS.map[o];
@@ -261,8 +264,8 @@ if(V3.on){
   const loose=e=>{const L=P3LOOSE[e.spr];if(L)e.spr='v3p_stump_'+L[hash(e.x*7|0,e.z*11|0)*3|0];};
   p3alias();
   for(const [o,L] of Object.entries(P3LOOSE))SPR[o]=SPR['v3p_stump_'+L[0]];
-  for(const [o,q] of Object.entries(P3CROP)){p3spr(o,'crop_'+o,q[0],q[1],q[2],q[3],{foot:box(q[4],q[2]),moon:moon('crop_'+o),touch:q[4]});cls(o,1);}
-  for(const [o,q] of Object.entries(P3THING)){p3spr(o,'on_'+o,q[0],q[1],q[2],q[3],q[5]?{}:{foot:box(q[4],q[2]),moon:moon('on_'+o),touch:q[4]});cls(o,q[5]?0:1);}
+  for(const [o,q] of Object.entries(P3CROP)){p3spr(o,'crop_'+o,q[0],q[1],q[2],q[3],{foot:box(q[4],q[2]),moon:moon('crop_'+o),touch:q[4]});cls(o,1);p3spr(o+'_sh','crop_'+o+'_shadow',q[5],q[6],q[7],q[8]);cls(o+'_sh',0);}
+  for(const [o,q] of Object.entries(P3THING)){p3spr(o,'on_'+o,q[0],q[1],q[2],q[3],q[5]?{}:{foot:box(q[4],q[2]),moon:moon('on_'+o),touch:q[4]});cls(o,q[5]?0:1);if(q[6]){p3spr(o+'_sh','on_'+o+'_shadow',q[6],q[7],q[8],q[9]);cls(o+'_sh',0);}}
   // the valley is laid out under the old names: what thins the woods, clears the roads and seams the quarry looks for those. Before its solid parts are worked out each plant
   // takes its new picture; what is put down later takes it at once. (o.p3o: the name it was put down by)
   const all=()=>{P3.on=1;for(const e of OBJ)if(P3OLD[e.spr])p3take(e);else if(P3LOOSE[e.spr])loose(e);};
@@ -276,7 +279,7 @@ if(V3.on){
       for(const o of P3.live){if(o.hide||o.rock||o.tilt||!o.spr.startsWith(o.p3)||!SPR[o.p3+'_w'])continue;const s=(t+o.p3ph)%%8,k=o.p3+(s>=1.45?'':s<.18||s>=.55&&s<.8||s>=1.15?'_w2':'_w');if(o.spr!==k)o.spr=k;}return r;};}
   // its shadow and its fallen leaves, on the ground; a stump's own
   const P3ST=/^(?:stump_of_v3p_(.+)_[abc](?:_w2?)?|v3p_(stump_.+|log_.+))$/;
-  {const _cs=castShadow;castShadow=function(o,X,Y){const st=o.p3&&o.spr.startsWith(o.p3)?null:P3ST.exec(o.spr);if(!st&&!o.p3)return _cs.apply(this,arguments);
+  {const _cs=castShadow;castShadow=function(o,X,Y){if(P3THING[o.spr]&&p3lay(o.spr+'_sh',X,Y))return;const st=o.p3&&o.spr.startsWith(o.p3)?null:P3ST.exec(o.spr);if(!st&&!o.p3)return _cs.apply(this,arguments);
       const s=DX.sun,n=st?'v3p_'+(st[2]||'stump_'+P3KIND[st[1]][0])+'_sh':o.p3+'_sh',m=SPR[n];if(!st&&SPR[o.p3+'_lv'])drawSpr(o.p3+'_lv',X,Y);
       if(s&&s.lamp)return _cs.apply(this,arguments);
       if(s&&m){const c=p3sun(n);if(c){const g=DX.sg;g.setTransform(1,0,0,1,0,0);g.drawImage(c,Math.round(X)-m.ax,Math.round(Y)-m.ay);}return;}
@@ -344,12 +347,16 @@ def install():
         if not q['flat']:
             png(q['moon'], 'on_%s_moon' % k)
         things[k] = [q['img'].shape[1], q['img'].shape[0], q['foot'][0], q['foot'][1], q['touch'], q['flat']]
+        if not q['flat']:
+            png(q['shadow'], 'on_%s_shadow' % k)
+            things[k] += [q['shadow'].shape[1], q['shadow'].shape[0]] + q['ground_foot']
     crops = {}
     for t in P.CROPS:                                                              # the player's crops: one picture a stage, under the game's own names
         for s in range(4):
             q = P.crop_piece(t, s)
             png(q['img'], 'crop_%s_%d' % (t, s)), png(q['moon'], 'crop_%s_%d_moon' % (t, s))
-            crops['%s_%d' % (t, s)] = [q['img'].shape[1], q['img'].shape[0], q['foot'][0], q['foot'][1], q['touch']]
+            png(q['shadow'], 'crop_%s_%d_shadow' % (t, s))
+            crops['%s_%d' % (t, s)] = [q['img'].shape[1], q['img'].shape[0], q['foot'][0], q['foot'][1], q['touch'], q['shadow'].shape[1], q['shadow'].shape[0]] + q['ground_foot']
     old = {o: k for k, v in OLD.items() for o in v.split()}
     dump = lambda o: json.dumps(o, separators=(',', ':'))
     js = TEMPLATE % dict(old=dump(old), tab=dump(tab), wood=dump(woods), kind=dump(kinds), crop=dump(crops), thing=dump(things), sea=dump(sea), win=dump(win), other=dump(P.OTHER))

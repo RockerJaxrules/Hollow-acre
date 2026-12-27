@@ -547,17 +547,14 @@ def moonlit(img, cr=None, wood=None, seed=0, bare=False, bole=.62, grass=None):
         al = np.where(out, .95, al)
     if wood is not None:
         k = wood & m & ~(cr['m'] if cr is not None else False)
-        p = np.pad(k, 1)
-        e = k & ~p[1:-1, :-2]
+        big, thin = moonrim(k)
         v = (img[..., :3] / 255.) @ np.array([.3, .59, .11])
         al = np.where(k & (al == 0), np.clip(.06 + .42 * v, .10, .30), al)          # the lit upper sides of the limbs a step above the rest
-        al = np.where(e, bole, al)
+        al = np.where(big, bole, al)
         if bare:                                                                   # dead wood has no crown to stand off the dark: a cold line along everything that faces the moon
-            q = k & (~p[:-2, 1:-1] | ~p[1:-1, :-2] | ~p[:-2, :-2])
-            thick = ndi.binary_dilation(ndi.binary_erosion(k, np.ones((3, 3)), iterations=1), iterations=2) & k
-            al = np.where(k & ~q, np.clip(.10 + .42 * v, .14, .34), al)
-            al = np.where(q & thick, .95, al)
-            al = np.where(q & ~thick, .74, al)
+            al = np.where(k & ~big & ~thin, np.clip(.10 + .42 * v, .14, .34), al)
+            al = np.where(big, .95, al)
+            al = np.where(thin, .74, al)
     if grass is not None:
         al[grass] = 0
     o = np.zeros((h, w, 4), np.uint8)
@@ -632,23 +629,88 @@ def shadow(m, wood, foot, size, sfoot, seed, flat=.30, over=(14, 5), open_=.40):
     return s
 
 
-def contact(m, foot, size, sfoot, reach=5):
-    """the dark close under what stands on the ground: it follows the lowest px, wider to the right, its lower edge uneven, thin where a root runs out. -> alpha"""
+def _blot(size, pts):
+    """where any of these ellipses lies: (x, y, half width, half depth)"""
     w, h = size
-    a = np.zeros((h, w), np.uint8)
+    k = np.zeros((h, w), bool)
+    for (x, y, rx, ry) in pts:
+        y0, y1 = max(0, int(y - ry)), min(h - 1, int(y + ry) + 1)
+        for Y_ in range(y0, y1 + 1):
+            v = 1 - ((Y_ - y) / (ry + .35)) ** 2
+            if v > 0:
+                r = (rx + .35) * np.sqrt(v)
+                k[Y_, max(0, int(np.ceil(x - r))):max(0, int(np.floor(x + r)) + 1)] = True
+    return k
+
+
+def contact(m, foot, size, sfoot, reach=5):
+    """the dark close under what stands on the ground: round every point that touches it, before it and behind it, further on the side away from the light; thin where
+    a root runs out. So the thing stands IN its shade, and no straight edge lies under it. -> alpha"""
+    a = np.zeros((size[1], size[0]), np.uint8)
     runs = touch(m)
     xa, xb = min(r[0] for r in runs), max(r[1] for r in runs)
+    P = [[], [], []]
     for (x0, x1, y) in runs:
         for x in range(x0, x1 + 1):
             X, Y_ = x - foot[0] + sfoot[0], y - foot[1] + sfoot[1]
-            e = min(x - xa, xb - x) / max(1., (xb - xa) / 2.)                         # 0 at the last root's tip, 1 in the middle
+            e = 1 - abs((x - xa) - (xb - xa) / 2.) / max(1., (xb - xa) / 2. + .5)        # 0 at the last root's tip, 1 in the middle
             z = .5 + .5 * np.sin(x * .9) * np.sin(x * .37 + 1)
-            for down, dx, v in ((int(round(.4 + 1.4 * e + z)), reach + 1, SH_SOFT), (int(round(1.2 * e + .6 * z)), 2 + int(reach * e), SH_A), (int(round(.9 * e)), 1, SH_CORE)):
-                for q in range(0, dx + 1):
-                    for r in range(-2, down + 1 - (q > dx * .6)):
-                        if 0 <= Y_ + r < h and 0 <= X + q < w:
-                            a[Y_ + r, X + q] = max(a[Y_ + r, X + q], v)
+            g = .35 + .65 * np.sqrt(max(0, e))
+            P[0].append((X + 1.2 * g + .5, Y_ - .3, (2.2 + .45 * reach) * g + z, (1.3 + .20 * reach) * g + .7 * z))
+            P[1].append((X + .8 * g, Y_ - .5, (1.0 + .32 * reach) * g + .6 * z, (.7 + .13 * reach) * g + .4 * z))
+            P[2].append((X + .4, Y_ - .4, .9 * g + .3, .9 * g))
+    for p, v in zip(P, (SH_SOFT, SH_A, SH_CORE)):
+        a[_blot(size, p)] = v
     return a
+
+
+def rolled(m, foot, size, sfoot, seed, throw=.42, fall=.15, deep=.34, most=4.2):
+    """the shade of a low thing: each row of it is taken as round, a disc at its own height, and that disc's shade falls to the right and a little toward us. The
+    lowest discs lie about the foot itself, so the shade begins round the thing and not below it. -> mask"""
+    ys, xs = np.nonzero(m)
+    base = foot[1]
+    P = []
+    for y in range(ys.min(), ys.max() + 1):
+        x = np.nonzero(m[y])[0]
+        if not len(x):
+            continue
+        for r in np.split(x, np.nonzero(np.diff(x) > 4)[0] + 1):
+            up, c, rx = max(0, base - y), (r[0] + r[-1]) / 2., (r[-1] - r[0] + 1) / 2.
+            ry = float(np.clip(rx * deep, .6, most))
+            P.append((c - foot[0] + sfoot[0] + up * throw, sfoot[1] + up * fall - max(0, ry - 1.6) + 0, rx, ry))
+    k = _blot(size, P)
+    k = ndi.binary_closing(np.pad(k, 4), iterations=2)[4:-4, 4:-4] | k
+    w, h = size
+    import yard2
+    n = yard2.field(w, h, 6, 31 + seed % 97)                                         # its rim: uneven, in soft bites, never a ruled line
+    k &= ~((n > .75) & ~ndi.binary_erosion(k, iterations=1)) 
+    lab, nn = ndi.label(k)
+    if nn > 1:
+        sz = ndi.sum(k, lab, range(1, nn + 1))
+        k = np.isin(lab, 1 + np.nonzero(np.array(sz) >= 5)[0])
+    k[:1], k[-1:], k[:, :1], k[:, -1:] = False, False, False, False
+    return k
+
+
+def moonrim(m, least=3):
+    """the edge that faces the moon (upper left), as whole lines: its own slope is asked, not the steps of its px, so nothing dots down the right-hand side. -> the
+    line on masses, the line on thin things"""
+    p = np.pad(m, 1)
+    edge = m & (~p[:-2, 1:-1] | ~p[1:-1, :-2])
+    s = ndi.gaussian_filter(m.astype(float), 1.7)
+    gy, gx = np.gradient(s)
+    f = (gx * .66 + gy * .75) / (np.hypot(gx, gy) + 1e-6)
+    thick = ndi.binary_dilation(ndi.binary_opening(m, np.ones((3, 3))), iterations=1) & m
+    right = ~p[1:-1, 2:] | ~np.pad(m, 2)[2:-2, 4:]                                    # the last two px on the right are never lit on a mass
+    a = edge & thick & (f > .28) & ~(right & (gx < .02))
+    b = edge & ~thick & ~p[1:-1, :-2] & (f > -.2)
+    out = []
+    for q in (a, b):
+        lab, n = ndi.label(q, np.ones((3, 3)))
+        if n:
+            q = q & np.isin(lab, 1 + np.nonzero(np.array(ndi.sum(q, lab, range(1, n + 1))) >= least)[0])
+        out.append(q)
+    return out
 
 
 def fallen(ramp, size, sfoot, seed, n=14, spread=(50, 15), at=(12, 5)):
@@ -1568,8 +1630,8 @@ def bare_shadow(m, wood, foot, flat=.24, lean=.34):
     ys, xs = np.nonzero(m)
     up = foot[1] - ys
     flat = min(flat, 37 / up.max())
-    X_, Y_ = np.round(xs - foot[0] + SHFOOT[0] + up * lean).astype(int), np.round(SHFOOT[1] + 2 + up * flat * (.55 + .45 * np.sin(xs * .02))).astype(int)
-    ok = (X_ > 2) & (X_ < w - 3) & (Y_ > 2) & (Y_ < h - 3) & (up > 2)
+    X_, Y_ = np.round(xs - foot[0] + SHFOOT[0] + up * lean).astype(int), np.round(SHFOOT[1] - 1 + up * flat * (.62 + .38 * np.sin(xs * .02))).astype(int)
+    ok = (X_ > 2) & (X_ < w - 3) & (Y_ > 2) & (Y_ < h - 3)
     a[Y_[ok], X_[ok]] = SH_A
     k = ndi.binary_opening(ndi.binary_closing(a > 0), iterations=1)
     a[(a > 0) & ~ndi.binary_dilation(k)] = SH_SOFT
@@ -1749,8 +1811,21 @@ def bush(kind, seed):
     fall = RAMP[kind] if kind not in ('holly', 'juniper') else None
     lv = fallen(AUTUMN.get(kind, fall), BSIZE, BFOOT, sd, n=5, spread=(30, 8), at=(6, 4)) if fall else np.zeros((BSIZE[1], BSIZE[0], 4), np.uint8)
     d = dict(img=img, moon=moonlit(img, cr, wd.m, sd), foot=foot, touch=touch(wd.m),
-             **trimmed(shadow(cr['m'], wd.m, foot, BSIZE, BFOOT, sd, flat=.34, over=((8, 3) if kind != 'juniper' else (4, 1)), open_=.8), lv, BFOOT))
+             **trimmed(under_bush(ground, wd.m, foot, sd), lv, BFOOT))
     return blown(d, 2 if kind.startswith('hedge') else 3, sd, 1.1, tips=0 if kind.startswith('hedge') else .8)
+
+
+def under_bush(m, wood, foot, sd):
+    """a bush's shade: its hem lies on the ground, so the shade begins at the hem and goes round it to the right"""
+    k = rolled(m, foot, BSIZE, BFOOT, sd, throw=.36, fall=.13, deep=.40, most=6.5)
+    s = np.zeros((BSIZE[1], BSIZE[0], 4), np.uint8)
+    s[..., :3] = SHADE
+    s[..., 3] = np.where(k, SH_A, 0)
+    s[k & ~ndi.binary_erosion(k), 3] = SH_SOFT
+    hem = m.copy()
+    hem[:foot[1] - 5] = False
+    s[..., 3] = np.maximum(s[..., 3], np.maximum(contact(hem, foot, BSIZE, BFOOT, reach=2), contact(wood, foot, BSIZE, BFOOT, reach=3)))
+    return s
 
 
 def _up_and_out(w, h, fx, fy):
@@ -1824,7 +1899,7 @@ LSIZE, LFOOT = (110, 40), (44, 16)
 MOSS = ['#2f3d2c', '#4a5c34', '#69793f', '#8b954e']
 
 
-def _low(kind, draw, w, h, foot, seed, ring=None, flat=.34, sh=1.0, still=False, ground=(LSIZE, LFOOT), throw=.42, glow=.30, amp=3, soft=False):
+def _low(kind, draw, w, h, foot, seed, ring=None, flat=.34, sh=1.0, still=False, ground=(LSIZE, LFOOT), throw=.42, glow=.30, amp=3, soft=False, hot=()):
     """the layers of a small thing: draw(lean) -> its picture with that much wind; its shadow is its own shape laid down to the right"""
     def full(lean):
         c = draw(lean)
@@ -1839,28 +1914,20 @@ def _low(kind, draw, w, h, foot, seed, ring=None, flat=.34, sh=1.0, still=False,
     (sw, sh_), (gx, gy) = ground
     s = np.zeros((sh_, sw, 4), np.uint8)
     s[..., :3] = SHADE
-    k = np.zeros((sh_, sw), bool)
-    ys, xs = np.nonzero(m)
-    up = foot[1] - ys
-    for f in np.arange(-.10, flat * .7, .05):                                       # laid out to the right and a little down, as the trees' shadows lie
-        X, Y_ = np.round(xs - foot[0] + gx + np.maximum(up, 0) * throw).astype(int), np.round(gy + up * f + 1).astype(int)
-        ok = (X > 1) & (X < sw - 2) & (Y_ > 1) & (Y_ < sh_ - 2)
-        k[Y_[ok], X[ok]] = True
-    k = ndi.binary_closing(np.pad(k, 3), iterations=2)[3:-3, 3:-3] | k
-    if k.any():                                                                    # its ends round off
-        yy, xx = np.mgrid[0:sh_, 0:sw].astype(float)
-        (y0, y1), (x0, x1) = [(q.min(), q.max()) for q in np.nonzero(k)]
-        k &= np.abs((xx - (x0 + x1) / 2) / ((x1 - x0) / 2 + 1)) ** 2.4 + np.abs((yy - (y0 + y1) / 2) / ((y1 - y0) / 2 + 1)) ** 2.4 + .10 * np.sin(xx * .9 + seed) + .08 * np.sin(xx * 2.1) < 1.0
+    k = rolled(m, foot, (sw, sh_), (gx, gy), seed + w, throw=throw, fall=flat * .5)
     s[..., 3] = np.where(k, int(SH_A * sh), 0)
-    edge = k & ~ndi.binary_erosion(k)
-    s[edge, 3] = int(SH_SOFT * sh)
+    s[k & ~ndi.binary_erosion(k), 3] = int(SH_SOFT * sh)
     s[..., 3] = np.maximum(s[..., 3], contact(m, foot, (sw, sh_), (gx, gy), reach=2))
+
     def lit(a):
         k = a[..., 3] > 0
-        p = np.pad(k, 1)
+        big, thin = moonrim(k)
         lum = (a[..., :3] / 255.) @ np.array([.3, .59, .11])
         al = np.where(k, np.clip(.05 + glow * lum, 0, .34), 0)
-        al = np.where(k & (~p[:-2, 1:-1] | ~p[1:-1, :-2]) & (lum > .2), .62, al)
+        al = np.where(big & (lum > .16), .66, np.where(thin & (lum > .2), .46, al))
+        if hot:                                                                    # what is ripe stands out of the dark by itself
+            for q, much in hot.items():
+                al = np.where(k & (a[..., :3] == np.array(Y.rgb(q))).all(-1), np.clip(np.maximum(al, .16 + .62 * lum) if much is None else much, 0, .95), al)
         mo = np.zeros((h, w, 4), np.uint8)
         mo[..., :3], mo[..., 3] = EDGE, np.round(255 * al)
         return mo
@@ -2562,28 +2629,6 @@ CROPW = {'leaf': ['#1f3329', '#2d4b34', '#416a3c', '#5c8a45', '#80a853', '#a7c36
 CROPS = ('turnip', 'carrot', 'potato', 'cabbage', 'pumpkin', 'barley', 'corn', 'hops', 'grapes')
 
 
-def _broad(c, pts, wd, ramp, t, seed=0, jag=.0, le=0.0):
-    """one broad leaf along a curve, wd px half wide at its middle: lit above its rib, dark below, the rib pale, its own dark edge"""
-    o = Cv(c.w, c.h)
-    q = curve([(x + le * (i / (len(pts) - 1)) ** 1.5, y, 1) for i, (x, y) in enumerate(pts)], 12)
-    n = len(q) - 1
-    for i, (x, y, _) in enumerate(q):
-        f = i / n
-        a, b = q[max(0, i - 1)][:2], q[min(n, i + 1)][:2]
-        d = np.hypot(b[0] - a[0], b[1] - a[1]) + 1e-6
-        nx, ny = -(b[1] - a[1]) / d, (b[0] - a[0]) / d
-        if ny > 0:
-            nx, ny = -nx, -ny                                                      # the side that looks up
-        r = wd * np.sin(np.pi * np.clip(f * .82 + .14, 0, 1)) ** .7 * (1 + jag * (1 if (i + seed) % 4 < 2 else -.6))
-        for e in np.arange(-r, r + .01, .5):
-            k = t + (1.0 if e > .4 else -1.0 if e < -.4 else 0) - (.9 if f < .2 else 0)
-            o.px(int(round(x + nx * e)), int(round(y + ny * e)), ramp[int(np.clip(k, 0, 6))])
-    for i, (x, y, _) in enumerate(q[1:-1]):
-        o.px(int(round(x)), int(round(y)), ramp[int(np.clip(t + 1.6, 0, 6))])
-    _ring(o, ramp[0])
-    c.over(o)
-
-
 def _typed(c, x, y, rows, pal):
     for j, r in enumerate(rows):
         for q, ch in enumerate(r):
@@ -2591,205 +2636,626 @@ def _typed(c, x, y, rows, pal):
                 c.px(int(round(x)) + q, int(round(y)) + j, pal[ch])
 
 
-def _sprout(c, fx, fy, ramp, s=1.0, le=0.0):
-    for q in (0, 1, 2, 3):
-        c.px(fx, fy - q, ramp[2 if q < 2 else 4])
-    _broad(c, [(fx, fy - 4), (fx - 3 * s, fy - 7 * s), (fx - 6 * s, fy - 6 * s)], 1.7 * s, ramp, 3.4, le=le)
-    _broad(c, [(fx, fy - 4), (fx + 3 * s, fy - 8 * s), (fx + 6 * s, fy - 8 * s)], 1.7 * s, ramp, 4.0, le=le)
+def lf(c, pts, wd, ramp, t, p=1.0, lobes=0, depth=0., rib=1.3, two=.9, up=.6, edge=1, blunt=.75, barb=0.0):
+    """one leaf along a curve: wd = half its width at the widest (p > 1: further out), the half that faces the light a step up, the other a step down, the rib pale;
+    lobes: how many a side, depth: how deep they are cut; barb: they point forward (a feather); edge: the ramp's step for its outline, None = none"""
+    o = Cv(c.w, c.h) if edge is not None else c
+    q = curve([(x, y, 1) for x, y in pts], 14)
+    n = len(q) - 1
+    for i, (x, y, _) in enumerate(q):
+        f = i / n
+        a, b = q[max(0, i - 1)], q[min(n, i + 1)]
+        d = np.hypot(b[0] - a[0], b[1] - a[1]) + 1e-6
+        ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d
+        nx, ny = -uy, ux
+        if nx * -.62 + ny * -.78 < 0:
+            nx, ny = -nx, -ny
+        r = wd * max(0, np.sin(np.pi * min(1, .04 + .96 * f) ** p)) ** blunt
+        if lobes:
+            r *= 1 - depth * ((f * lobes) % 1)
+        for e in np.arange(-r, r + .01, .5):
+            k = t + (two if e > .45 else -two if e < -.45 else 0) + up * (f - .5)
+            o.px(int(round(x + nx * e + ux * abs(e) * barb)), int(round(y + ny * e + uy * abs(e) * barb)), ramp[int(np.clip(round(k), 1 if edge is not None else 0, 6))])
+    if rib:
+        for i, (x, y, _) in enumerate(q[:int(n * .86)]):
+            o.px(int(round(x)), int(round(y)), ramp[int(np.clip(round(t + rib), 0, 6))])
+    if edge is not None:
+        _ring(o, ramp[edge])
+        c.over(o)
 
 
-# rosettes: the leaves of each stage, back ones first: (dx, dy of the tip, half width, tone)
-ROSE = {
-    'turnip': {1: [(-8, -9, 1.9, 3), (8, -10, 1.9, 3.2), (-2, -13, 2.0, 3.6), (3, -6, 1.7, 4)], 2: [(-5, -18, 2.3, 2.6), (6, -17, 2.3, 2.8), (-12, -12, 2.3, 3.2), (12, -11, 2.3, 3.2), (0, -14, 2.3, 4)],
-               3: [(-6, -22, 2.6, 2.4), (6, -23, 2.6, 2.6), (-13, -15, 2.6, 3), (13, -16, 2.6, 3), (-3, -17, 2.5, 3.8), (5, -13, 2.4, 4.2)]},
-    'potato': {1: [(-9, -7, 2.3, 2.8), (9, -8, 2.3, 3), (0, -13, 2.4, 3.4), (-4, -5, 2.0, 4), (5, -4, 2.0, 4)], 2: [(-12, -12, 2.8, 2.4), (12, -13, 2.8, 2.6), (-4, -19, 2.8, 2.8), (6, -18, 2.6, 3), (-13, -4, 2.6, 3.4), (13, -4, 2.6, 3.4), (-5, -8, 2.6, 4), (5, -8, 2.6, 4.2)],
-               3: [(-12, -9, 2.6, 2.6), (12, -10, 2.6, 2.8), (-3, -15, 2.6, 3), (7, -14, 2.4, 3.2), (-14, -2, 2.4, 3.4), (14, -2, 2.4, 3.6), (-4, -7, 2.4, 4)]},
-    'cabbage': {1: [(-9, -6, 3.0, 2.8), (9, -7, 3.0, 3), (0, -12, 3.0, 3.4), (0, -3, 2.4, 4.2)], 2: [(-7, -15, 3.6, 2.4), (8, -15, 3.6, 2.6), (-13, -7, 3.6, 3), (13, -7, 3.6, 3), (-6, -1, 3.2, 3.8), (7, -1, 3.2, 3.8)],
-                3: [(-8, -19, 4.2, 2.2), (9, -19, 4.2, 2.4), (-15, -10, 4.2, 2.8), (15, -10, 4.2, 2.8), (-11, -1, 3.8, 3.6), (11, -1, 3.8, 3.6)]},
-}
+def palm(c, x, y, r, ang, ramp, t, fan=1.0, wide=.27, edge=0, n=3):
+    """a leaf cut like a hand (hop, vine, pumpkin): the middle finger longest; ang: where it points, 0 = up, + = to the right"""
+    o = Cv(c.w, c.h)
+    L = [(s * fan * k, 1 - .17 * k) for k in ((2, 1) if n == 5 else (1,)) for s in (1, -1)] + [(0, 1.0)]
+    for (da, ln) in L:
+        a = ang + da
+        lf(o, [(x, y), (x + np.sin(a) * r * ln * .55, y - np.cos(a) * r * ln * .55), (x + np.sin(a) * r * ln, y - np.cos(a) * r * ln)], r * wide, ramp, t + (.5 if np.sin(a) * -.6 + np.cos(a) * .8 > .4 else -.5), p=1.1, edge=None, rib=0, two=.5, up=.3)
+    for (da, ln) in L:
+        a = ang + da
+        for q in np.arange(.8, r * ln * .72, .6):
+            o.px(int(round(x + np.sin(a) * q)), int(round(y - np.cos(a) * q)), ramp[int(np.clip(round(t + 1.5), 0, 6))])
+    _ring(o, ramp[edge])
+    c.over(o)
 
 
-def _ball(c, x, y, rx, ry, ramp, ribs=0, lift=0.0):
-    """a round thing lit from the upper left: a root, a head, a pumpkin with its ribs"""
+SOIL = ['#4a322e', '#573c36', '#6b4a3c', '#805b45', '#986f51']                       # the field's own earth (valley3.js V3SOIL)
+
+
+def earth(c, x, y, half, high, seed, crumbs=3, over=True):
+    """a little earth drawn up in front of what grows in it: thick in the middle, uneven, lit on its left; single crumbs beside it"""
+    rng = np.random.default_rng(seed + 900)
+    if not over:                                                                    # round the plant's foot, never on its leaves
+        o = Cv(c.w, c.h)
+        earth(o, x, y, half, high, seed, crumbs)
+        o.a[c.m] = 0
+        return c.over(o)
+    for q in range(-half, half + 1):
+        u = q / (half + .6)
+        t = int(round(high * (1 - u * u) + rng.uniform(-.7, .5)))
+        for j in range(0, t + 1):
+            k = 3 if j == t else 2 if j else 1
+            if j == t and q < half * .3 and rng.random() < .5:
+                k = 4
+            c.px(x + q, y - j + (1 if abs(u) < .55 else 0), SOIL[k])
+    for i in range(crumbs):
+        q = int(rng.integers(half, half + 5)) * (1 if i % 2 else -1)
+        c.px(x + q, y + int(rng.integers(-1, 2)), SOIL[4]), c.px(x + q + 1, y + 1, SOIL[1])
+
+
+def sunk_in(o, x, y, r, seed):
+    """what of a round thing the soil hides: its line bows toward us as the thing's own girth does, uneven, with crumbs lying against it"""
+    rng = np.random.default_rng(seed + 77)
+    for q in range(-int(r) - 3, int(r) + 4):
+        u = min(1.0, abs(q) / (r + .8))
+        cut = int(round(y + 1.2 - (.42 * r) * u ** 2.2 + rng.uniform(-.55, .55)))
+        o.a[cut + 1:, x + q] = 0
+        if o.a[cut, x + q, 3] or u < .97:
+            o.px(x + q, cut + 1, SOIL[0] if u < .8 else SOIL[1])
+            o.px(x + q, cut + 2, SOIL[(4, 3, 3, 2)[int(rng.integers(0, 4))]])
+            if rng.random() < .3:
+                o.px(x + q, cut + 1, SOIL[4]), o.px(x + q, cut + 2, SOIL[2])
+
+
+def _ball(c, x, y, rx, ry, ramp, lift=0.0, sunk=None, ring=True):
+    """a round thing lit from the upper left; sunk: nothing of it below that row"""
     o = Cv(c.w, c.h)
     for j in range(-int(ry) - 1, int(ry) + 2):
         for q in range(-int(rx) - 1, int(rx) + 2):
             u, v = q / rx, j / ry
-            if u * u + v * v <= 1.0:
+            if u * u + v * v <= 1.0 and (sunk is None or y + j <= sunk):
                 nz = np.sqrt(1 - u * u - v * v)
-                k = 2.6 + 2.9 * (-.52 * u - .62 * v + .45 * nz - .12) + lift
-                if ribs:
-                    s = np.arcsin(np.clip(u / np.sqrt(max(.02, 1 - v * v * .82)), -1, 1)) / np.pi * ribs + .5
-                    k += -1.3 * (abs(s - round(s)) < .13) + .35 * (abs(s - np.floor(s) - .45) < .16)
-                o.px(int(round(x + q)), int(round(y + j)), ramp[int(np.clip(k, 0, len(ramp) - 1))])
-    W.ring_out(o)
+                o.px(int(round(x + q)), int(round(y + j)), ramp[int(np.clip(2.6 + 2.9 * (-.52 * u - .62 * v + .45 * nz - .12) + lift, 0, len(ramp) - 1))])
+    if ring:
+        W.ring_out(o)
     c.over(o)
 
 
 PUMPK = {2: ['#26352a', '#384b2f', '#526536', '#71813f', '#929a4e', '#b2b466', '#cfcb88'], 3: ['#5a2320', '#8a3522', '#b84e24', '#d96e2c', '#ea9040', '#f3b25e', '#f9d48e']}
-ROOT = {'turnip': ['#4c2a45', '#74405f', '#a0587c', '#c78aa0', '#e3c0c2', '#f1e2d8', '#faf3e6'], 'carrot': ['#6b2a1e', '#a5431f', '#cf6526', '#e88738', '#f3a857', '#f8c681', '#fbdfae']}
+ROOT = {'turnip': ['#4c2a45', '#74405f', '#ab6f8c', '#d6b0bc', '#ecd6d3', '#f7ebe0', '#fffaf0'], 'carrot': ['#6b2a1e', '#a5431f', '#cf6526', '#ec8a34', '#f7ab52', '#fbc97d', '#fde4b0'],
+        'tuber': ['#6a4024', '#a06a35', '#d09a52', '#ecc27a', '#f8dc9e', '#ffeec4', '#fff8e2']}
+HEAD = ['#3d6256', '#5a8767', '#7fa87a', '#a6c592', '#c9dcab', '#e2edc6', '#f4f8e0']                      # a cabbage's heart
+CONE = {'h': '#c3cf78', 'l': '#eaeeae', 'd': '#8a9a49', 'e': '#5b6b36'}
+BERRIES = {2: {'a': '#c4d68c', 'k': '#86a356', 'b': '#56713e'}, 3: {'a': '#b99ae0', 'k': '#7a4fa6', 'b': '#472a68'}}
+FLOWER = {'w': '#f6f0f4', 'y': '#eebf4c', 'v': '#c4b0d0', 'g': '#5c8a45'}
+HOT = tuple(ROOT['turnip'][3:]) + tuple(ROOT['carrot'][2:]) + tuple(ROOT['tuber'][2:]) + tuple(HEAD[3:]) + tuple(CONE[q] for q in 'hl') + ('#d96e2c', '#ea9040', '#f3b25e', '#f9d48e', '#f3d673', '#e2b248')      # what is ripe: the moon finds it first
+
+
+def _turnip(c, fx, fy, stage, G):
+    if stage == 0:                                                                  # two heart-shaped seed leaves, flat over the soil
+        for s, t in ((1, 3), (-1, 4)):
+            lf(c, [(fx, fy - 1), (fx + s * 3, fy - 4), (fx + s * 7, fy - 5)], 2.5, G, t, p=1.35, edge=0)
+        return earth(c, fx, fy, 3, 1, 1, 2)
+    T = {1: [(-4, -13, 2.3, 2.4, 0), (6, -11, 2.3, 2.6, 1), (-10, -7, 2.3, 3.2, 1), (10, -4, 2.2, 3.0, 2), (0, -8, 2.2, 4, 0)],
+         2: [(3, -21, 2.9, 2.2, 0), (-8, -18, 2.9, 2.6, 0), (12, -15, 2.9, 2.6, 1), (-14, -10, 2.8, 3.2, 1), (14, -7, 2.6, 3.0, 2), (-3, -13, 2.8, 3.8, 0)],
+         3: [(-3, -28, 3.4, 2.0, 0), (9, -25, 3.3, 2.2, 0), (-13, -22, 3.3, 2.6, 0), (16, -17, 3.2, 2.6, 1), (-17, -12, 3.2, 3.2, 2), (18, -7, 2.8, 3.4, 3), (2, -19, 3.2, 3.6, 0)]}[stage]
+    top = fy - (1, 1, 6, 9)[stage]
+    if stage > 1:                                                                   # the root's shoulder: purple where the sun got at it, white below, the rest in the soil
+        r = (0, 0, 5.6, 8.2)[stage]
+        o = Cv(c.w, c.h)
+        _ball(o, fx, fy - (0, 0, 1.2, 2)[stage], r, r * .86, ROOT['turnip'], sunk=fy + 2, ring=False)
+        ys = np.mgrid[0:c.h, 0:c.w][0]
+        xs = np.mgrid[0:c.h, 0:c.w][1]
+        line = top + (0, 0, 3.2, 3.8)[stage] + 1.0 * np.sin(xs * 1.1 + 1) - .035 * (xs - fx) ** 2 * (1.6 if stage == 2 else 1)
+        for q, z in ((6, 3), (5, 3), (4, 3), (3, 2), (2, 1), (1, 0)):
+            o.on(o.m & (ys < line) & (o.a[..., :3] == np.array(Y.rgb(ROOT['turnip'][q]))).all(-1), ('#5a2f56', '#7d4070', '#a3588c', '#c77fab')[z])
+        W.ring_out(o)
+        sunk_in(o, fx, fy, r, stage)
+        c.over(o)
+        earth(c, fx, fy + 2, int(r), 0, stage, 4)
+        for q in range(-2, 3):
+            c.px(fx + q, top + (0 if abs(q) < 2 else 1), G[1])
+    for i, (dx, dy, r, t, sag) in enumerate(T):                                     # leaves with torn sides, on bare stalks, no two alike
+        y0 = top + (0 if stage > 1 else 0)
+        lf(c, [(fx + dx * .06, y0), (fx + dx * .30, y0 + dy * .62), (fx + dx * .74, y0 + dy * 1.0), (fx + dx, y0 + dy + 1 + sag * 2.2)], r, YEL if stage == 3 and dx == 18 else G, t, p=1.55, lobes=(3, 4, 4)[stage - 1], depth=.42, barb=.35, edge=0)
+    if stage == 1:
+        earth(c, fx, fy, 3, 1, 4, 3)
+
+
+CARROTG = ['#22382a', '#35542f', '#4e7636', '#6f9a42', '#96bb52', '#bdd56c', '#dcea9a']
+
+
+def _plume(c, x, y, tip, wd, G, t):
+    """a carrot's frond: a long bare stalk, then a feather: pairs of thin leaflets with air between them, long low down, short at the tip, each with a tooth of its own"""
+    dx, dy = tip
+    pts = [(x, y), (x + dx * .30, y + dy * .50), (x + dx * .70, y + dy * .94), (x + dx, y + dy + abs(dx) * .30)]
+    q = curve([(a, b, 1) for a, b in pts], 16)
+    n = len(q) - 1
+    o = Cv(c.w, c.h)
+    for i, (a, b, _) in enumerate(q):
+        (c if i < n * .30 else o).px(int(round(a)), int(round(b)), G[int(np.clip(t + 1.4, 0, 6))])
+    s, last = 0., -9.
+    for i in range(1, n + 1):
+        (a0, b0), (a, b) = q[i - 1][:2], q[i][:2]
+        d = np.hypot(a - a0, b - b0) + 1e-6
+        s += d
+        if i < n * .34 or s - last < 3.5:
+            continue
+        last = s
+        ux, uy = (a - a0) / d, (b - b0) / d
+        f = (i / n - .34) / .66
+        ln = wd * (1 - .66 * f) * (.75 if f < .08 else 1)
+        for side in (1, -1):
+            nx, ny = -uy * side * .80 + ux * .60, ux * side * .80 + uy * .60
+            hi = nx * -.62 + ny * -.78 > .1
+            for e in np.arange(.6, ln + .1, .5):
+                X, Y_ = int(round(a + nx * e)), int(round(b + ny * e))
+                k = int(np.clip(round(t + (.8 if hi else -.6) + (.9 if e > ln * .55 else 0)), 1, 6))
+                o.px(X, Y_, G[k])
+                if e < .82 * ln:                                          # broad in its middle
+                    o.px(X, Y_ + 1, G[max(1, k - 1)])
+    _ring(o, G[0], soft=True)
+    c.over(o)
+
+
+def _carrot(c, fx, fy, stage, G):
+    if stage == 0:                                                                  # two threads, like grass that split, and the first tiny feather
+        for (dx, dy, k) in ((-5, -7, 4), (5, -8, 3)):
+            blade(c, [(fx, fy), (fx + dx * .2, fy + dy * .6), (fx + dx, fy + dy)], G, k, k + 1)
+        _typed(c, fx - 1, fy - 9, ('.5.', '545', '.4.', '.3.', '.3.', '.3.', '.3.', '.3.', '.3.'), {q: G[int(q)] for q in '345'})
+        _ring(c, G[0])
+        return earth(c, fx, fy, 3, 1, 2, 2)
+    T = {1: [(3, -15, 3.2, 2.6), (-9, -10, 3.2, 3), (10, -7, 3.0, 3)],
+         2: [(-5, -23, 4.2, 2.2), (8, -20, 4.2, 2.4), (-14, -13, 4.0, 3), (15, -9, 3.8, 3), (1, -15, 3.8, 3.8)],
+         3: [(4, -29, 5.0, 2.0), (-9, -25, 5.0, 2.2), (15, -21, 4.8, 2.6), (-18, -14, 4.6, 3), (19, -8, 4.2, 3), (-4, -17, 4.4, 3.8), (7, -12, 3.6, 3.8)]}[stage]
+    top = fy - (0, 1, 3, 7)[stage]
+    if stage > 1:
+        r = (0, 0, 3.4, 5.8)[stage]
+        _ball(c, fx, fy + (0, 0, 1, 1)[stage], r, r * (1.1 if stage == 2 else 1.32), ROOT['carrot'], sunk=fy + 2)
+        sunk_in(c, fx, fy, r, 3)
+        if stage == 3:
+            for (x, y, n) in ((-3, -1, 3), (1, -3, 3), (2, 0, 2)):                    # the rings round a carrot's neck
+                for q in range(n):
+                    c.px(fx + x + q, fy + y, ROOT['carrot'][2])
+        earth(c, fx, fy + 2, int(r), 0, stage + 5, 4)
+        for q in range(-1, 2):
+            c.px(fx + q, top, G[1])
+    for i, (dx, dy, wd, t) in enumerate(T):
+        _plume(c, fx + np.sign(dx) * ((abs(dx) > 6) + (abs(dx) > 12 and stage == 3)), top, (dx, dy), wd, YEL if stage == 3 and dx == 19 else G, t)
+    if stage == 1:
+        earth(c, fx, fy, 3, 1, 7, 3)
+
+
+def _spray(c, x, y, tip, n, r, ramp, t, sag=0.0):
+    """a potato's leaf: round leaflets in pairs along a stalk, the last one the biggest"""
+    dx, dy = tip
+    q = curve([(x, y, 1), (x + dx * .4, y + dy * .75, 1), (x + dx, y + dy + sag, 1)], 14)
+    m = len(q) - 1
+    o = Cv(c.w, c.h)
+    for a, b, _ in q:
+        o.px(int(round(a)), int(round(b)), ramp[int(np.clip(t, 0, 6))])
+    _ring(o, ramp[0])
+    c.over(o)
+    for j in range(n):
+        f = .42 + .42 * j / max(1, n - 1)
+        a, b = q[int(f * m)][:2]
+        for s in (1, -1):
+            nx, ny = (-dy, dx) if s > 0 else (dy, -dx)
+            d = np.hypot(nx, ny) + 1e-6
+            nx, ny = nx / d, ny / d
+            hi = nx * -.62 + ny * -.78 > 0
+            lf(c, [(a, b), (a + nx * r * 1.0 + dx / d * 1.2, b + ny * r * .9 + dy / d * 1.2), (a + nx * r * 2.0 + dx / d * 2.4, b + ny * r * 1.7 + dy / d * 2.4)], r * .62, ramp, t + (.4 if hi else -.6), p=1.0, rib=0, two=.7, edge=0)
+    a, b = q[-1][:2]
+    a0, b0 = q[int(m * .8)][:2]
+    d = np.hypot(a - a0, b - b0) + 1e-6
+    lf(c, [(a0, b0), (a + (a - a0) / d * r * .6, b + (b - b0) / d * r * .6), (a + (a - a0) / d * r * 1.7, b + (b - b0) / d * r * 1.7)], r * .86, ramp, t + .4, p=1.0, rib=1.2, two=.9, edge=0)
+
+
+def _potato(c, fx, fy, stage, G):
+    if stage == 0:                                                                  # a tight whorl of round leaves pushing the soil up
+        earth(c, fx, fy, 6, 2, 3, 4)
+        for (dx, dy, r, t) in ((-3, -6, 2.0, 2.6), (3, -7, 2.0, 2.8), (-6, -3, 1.9, 3.4), (6, -3, 1.9, 3.2), (0, -3, 2.1, 4.2)):
+            lf(c, [(fx, fy - 2), (fx + dx * .6, fy - 2 + dy * .6), (fx + dx, fy - 1 + dy)], r, G, t, p=1.2, rib=0, edge=0)
+        return
+    if stage < 3:
+        if stage == 1:                                                              # its stems: thick, pale, seen under the leaves
+            for (x, y) in ((-8, -8), (9, -7), (1, -12)):
+                for q in (0, 1):
+                    blade(c, [(fx + q, fy), (fx + x * .3 + q, fy + y * .6), (fx + x + q, fy + y)], ['#3f5b35', '#7f9d50', '#b6c97a'], 2 - q, 2 - q)
+            _ring(c, G[0])
+        T = {1: [(1, -15, 1, 2.8, 2.4, 0), (-10, -11, 1, 2.7, 3, 1), (11, -10, 1, 2.7, 3, 1)],
+             2: [(-5, -20, 2, 3.0, 2.0, 0), (6, -19, 2, 3.0, 2.2, 0), (-13, -13, 2, 3.0, 2.8, 2), (13, -12, 2, 3.0, 2.8, 2), (0, -14, 1, 3.0, 3.4, 0), (-9, -5, 1, 2.8, 3.6, 2), (9, -5, 1, 2.8, 3.6, 2)]}[stage]
+        if stage == 2:                                                              # its flowers stand over the leaves on a stalk of their own
+            for (x, y) in ((-3, -26), (7, -24)):
+                blade(c, [(fx, fy - 14), (fx + x * .8, fy + y * .8), (fx + x, fy + y + 1)], G, 3, 4)
+        for (dx, dy, n, r, t, sag) in T:
+            _spray(c, fx + np.sign(dx) * 1, fy - 1, (dx, dy), n, r, G, t, sag)
+        if stage == 2:
+            for (x, y) in ((-3, -26), (7, -24)):
+                o = Cv(c.w, c.h)
+                _typed(o, fx + x - 3, fy + y - 2, ('.ww....', 'wwww.w.', '.wywww.', 'wwwvyww', '.wv.wv.'), FLOWER)
+                _ring(o, G[0])
+                c.over(o)
+        return earth(c, fx, fy, 5 + 2 * stage, 1 + stage // 2, 8, 4)
+    D = ['#4a3a2a', '#6a5230', '#8c6f3c', '#ab8d4c', '#c4a862', '#d8c182', '#e8d8a8']
+    M = CROPW['late']
+    for (dx, dy, r, t, R_) in ((-13, -9, 2.6, 2.6, D), (12, -11, 2.6, 2.4, D), (3, -14, 2.6, 2.6, M), (-5, -12, 2.6, 3.2, G)):       # the tops have gone down: brown stalks fallen aside, two still green
+        _spray(c, fx, fy - 5, (dx, dy), 1, r, R_, t, 5 if R_ is D else 2)
+    earth(c, fx, fy + 1, 14, 6, 12, 6)                                              # the ridge has cracked open, dark inside
+    for q in range(-8, 9):
+        for j in range(0, 3 - abs(q) // 5):
+            c.px(fx + q, fy - 2 + j - (q % 3 == 0), SOIL[0])
+    for (x, y, rx, ry, in_) in ((-9, -4, 4.8, 3.8, 1), (7, -5, 4.4, 3.8, 1), (12, 0, 3.0, 2.4, 1), (-1, 0, 6.2, 4.2, 0)):     # three still half in the earth, the biggest rolled out in front, clean
+        o = Cv(c.w, c.h)
+        _ball(o, fx + x, fy + y, rx, ry, ROOT['tuber'], lift=.5 if not in_ else -.2)
+        if in_:
+            sunk_in(o, fx + x, fy + y + 1, rx, x + 20)
+        else:
+            for (p, q) in ((-3, -1), (2, 0), (0, 2), (4, -1)):                        # its eyes
+                o.px(fx + x + p, fy + y + q, ROOT['tuber'][2])
+        c.over(o)
+    for q, h_ in ((-14, 1), (-13, 2), (-12, 1), (9, 1), (15, 1), (16, 1)):
+        for j in range(h_):
+            c.px(fx + q, fy + 2 - j, SOIL[3 if j == h_ - 1 else 2])
+
+
+YEL = ['#2f3d33', '#4b5d3c', '#6e804a', '#929c58', '#b0b46c', '#ccca8a', '#e4e2b4']                        # a leaf going yellow
+
+
+def _spoon(c, x, y, rx, ry, base, ramp, t, seed=0, veins=5, edge=0):
+    """a cabbage leaf seen at a slant: a round cupped blade, its rim wavy and pale, its veins running out from where it is held"""
+    o = Cv(c.w, c.h)
+    bx, by = base
+    yy, xx = np.mgrid[0:c.h, 0:c.w].astype(float)
+    th = np.arctan2((yy - y) / ry, (xx - x) / rx)
+    R = np.hypot((xx - x) / rx, (yy - y) / ry) / (1 + .05 * np.sin(5 * th + seed) + .035 * np.sin(8 * th + 2 * seed))
+    k = t + 1.0 * (-.55 * (xx - x) / rx - .65 * (yy - y) / ry) + .5 * np.hypot(xx - bx, yy - by) / (rx + ry)
+    m = R <= 1
+    for q in range(7):
+        o.on(m & (np.clip(np.round(k), 1, 6).astype(int) == q), ramp[q])
+    a0 = np.arctan2(y - by, x - bx)
+    ln = np.hypot(x - bx, y - by)
+    for i in range(veins):
+        a = a0 + (i - (veins - 1) / 2) * 1.5 / max(1, veins - 1)
+        far = (ln + min(rx, ry)) * (1 if i == veins // 2 else .86)
+        for e in np.arange(0, far, .6):
+            X, Y_ = int(round(bx + np.cos(a) * e)), int(round(by + np.sin(a) * e * (1.0)))
+            if 0 <= X < c.w and 0 <= Y_ < c.h and m[Y_, X] and R[Y_, X] < .86:
+                o.px(X, Y_, ramp[int(np.clip(round(k[Y_, X] + (1.4 if i == veins // 2 else 1)), 1, 6))])
+    rim = m & (R > .80) & ((xx - x) * -.55 / rx + (yy - y) * -.65 / ry > .15)
+    o.on(rim, ramp[min(6, int(t) + 2)])
+    _ring(o, ramp[edge])
+    c.over(o)
+
+
+def _cabbage(c, fx, fy, stage, B):
+    if stage == 0:                                                                  # thick blue-green, three short spoons
+        for (x, y, rx, ry, t) in ((5, -6, 3.4, 2.6, 2.6), (-5, -5, 3.6, 2.6, 3.4), (0, -3, 2.6, 2.2, 4)):
+            _spoon(c, fx + x, fy + y, rx, ry, (fx, fy - 1), B, t, x, veins=1)
+        return earth(c, fx, fy, 3, 1, 5, 2)
+    if stage == 1:                                                                  # two big leaves, a smaller one behind, one gone down on the soil, a young one standing rolled in the middle
+        for (x, y, rx, ry, t) in ((5, -13, 5.2, 4.0, 2.0), (-7, -10, 7.0, 5.2, 2.6), (11, -5, 6.2, 3.6, 2.4)):
+            _spoon(c, fx + x, fy + y, rx, ry, (fx, fy - 4), B, t, x, veins=3, edge=1)
+        lf(c, [(fx, fy - 2), (fx - 1, fy - 9), (fx + 1, fy - 15)], 2.6, B, 4.2, p=1.2, rib=1.6, edge=1)
+        _spoon(c, fx - 4, fy - 2, 5.4, 3.0, (fx + 1, fy - 3), B, 3.2, 3, veins=3, edge=1)
+        _ring(c, B[0])
+        return earth(c, fx + 1, fy + 2, 5, 1, 6, 3, over=False)
+    if stage == 2:                                                                  # it stands up and begins to close
+        for (x, y, rx, ry, t) in ((5, -19, 8.0, 4.6, 1.7), (-9, -14, 6.8, 6.2, 2.3), (12, -10, 5.4, 6.0, 2.0)):
+            _spoon(c, fx + x, fy + y, rx, ry, (fx, fy - 6), B, t, x, veins=5, edge=1)
+        _heart(c, fx + 1, fy - 11, 6.6, 6.0)
+        for (x, y, rx, ry, t) in ((-7, -3, 8.2, 4.4, 3.0), (7, -2, 6.0, 3.4, 2.6)):
+            _spoon(c, fx + x, fy + y, rx, ry, (fx + x * .2, fy), B, t, x, veins=3, edge=1)
+        _ring(c, B[0])
+        return earth(c, fx, fy + 2, 7, 1, 6, 3, over=False)
+    for (x, y, rx, ry, t) in ((-6, -21, 9.6, 5.0, 1.8), (8, -19, 7.4, 5.8, 1.5), (-13, -9, 6.0, 6.4, 2.6), (13, -8, 5.6, 7.2, 1.9)):
+        _spoon(c, fx + x, fy + y, rx, ry, (fx, fy - 8), B, t, x, veins=5, edge=1)
+    _heart(c, fx, fy - 12, 11.6, 10.4, folded=.42)
+    for (x, y, rx, ry, t) in ((10, -2, 7.4, 3.8, 3.4), (-7, -1, 10.6, 4.6, 3.0)):               # the lowest two, folded back over the soil in front of it; the one on the right has begun to go yellow
+        _spoon(c, fx + x, fy + y, rx, ry, (fx + x * .1, fy + 1), YEL if x > 0 else B, t, x, veins=3 if x > 0 else 5, edge=1)
+    _ring(c, B[0])
+    return earth(c, fx + 2, fy + 3, 9, 0, 6, 4, over=False)
+
+
+def _heart(c, x, y, rx, ry, folded=0):
+    """the closed heart: one ball, its veins running up from its foot and forking; folded: how far the next leaf still lies over its right shoulder"""
+    o = Cv(c.w, c.h)
+    _ball(o, x, y, rx, ry, HEAD, ring=False)
+    m = o.m.copy()
+    lum = lambda k: [Y.rgb(q) for q in HEAD].index(tuple(int(z) for z in k))
+    def vein(pts, up):
+        for (a, b, _) in curve([(x + u * rx, y + v * ry, 1) for u, v in pts], 9):
+            X, Y_ = int(round(a)), int(round(b))
+            if m[Y_, X]:
+                o.px(X, Y_, HEAD[min(6, lum(o.a[Y_, X, :3]) + up)])
+                if up > 1 and m[Y_, X + 1]:
+                    o.px(X + 1, Y_, HEAD[max(1, lum(o.a[Y_, X + 1, :3]) - 1)])
+    vein([(-.05, 1.0), (-.14, .25), (-.22, -.55)], 2)
+    vein([(-.10, .55), (-.45, .15), (-.72, -.30)], 1)
+    vein([(-.16, .10), (.12, -.25), (.24, -.68)], 1)
+    _ring(o, HEAD[0])
+    c.over(o)
+    if folded:                                                                      # the leaf that hasn't quite let go of it: from the right, over the shoulder, its rim turned back
+        o = Cv(c.w, c.h)
+        yy, xx = np.mgrid[0:c.h, 0:c.w].astype(float)
+        u, v = (xx - x) / rx, (yy - y) / ry
+        k = (u * u + v * v < 1.12) & (u > folded + .34 * v * v + .10 * np.sin(v * 7))
+        B = CROPW['blue']
+        t = 4.4 - 1.5 * u - .9 * v
+        for q in range(2, 6):
+            o.on(k & (np.clip(np.round(t), 2, 5).astype(int) == q), B[q])
+        rim_ = k & ~np.roll(k, 1, 1)
+        o.on(rim_ | np.roll(rim_, 1, 1) & k & (v < 0), B[6])
+        for (p, q) in (((1.02, .5), (.62, -.35)), ((1.0, .1), (.74, -.62))):
+            for e in np.linspace(0, 1, 14):
+                X, Y_ = int(round(x + (p[0] + (q[0] - p[0]) * e) * rx)), int(round(y + (p[1] + (q[1] - p[1]) * e) * ry))
+                if k[Y_, X]:
+                    o.px(X, Y_, B[5])
+        _ring(o, B[1])
+        c.over(o)
+
+
+def _pumpkin(c, fx, fy, stage, G):
+    if stage == 0:                                                                  # two thick seed leaves, bigger than anybody else's, the first real one between them
+        lf(c, [(fx, fy - 1), (fx + 4, fy - 6), (fx + 10, fy - 6)], 3.0, G, 2.8, p=1.3, edge=0)
+        lf(c, [(fx, fy - 1), (fx - 4, fy - 6), (fx - 10, fy - 5)], 3.0, G, 3.8, p=1.3, edge=0)
+        palm(c, fx, fy - 4, 6, .1, G, 4, edge=0)
+        return earth(c, fx, fy, 4, 1, 9, 3)
+    V = ['#33452c', '#5c7a3c', '#87a04c']
+    def vine(pts):
+        q = curve([(fx + x, fy + y, 1) for x, y in pts], 12)
+        for (a, b, _) in q:
+            c.px(int(round(a)), int(round(b)), V[2]), c.px(int(round(a)), int(round(b)) + 1, V[1]), c.px(int(round(a)), int(round(b)) + 2, V[0])
+    def bloom(x, y):
+        o = Cv(c.w, c.h)
+        _typed(o, fx + x - 4, fy + y - 5, ('...yyy...', '.yyYYYyy.', 'yYYYOYYYy', 'yYYOOOYYy', '.YYYOYYY.', '..YYYYY..', '...ggg...'), {'y': '#f8d868', 'Y': '#eeaa38', 'O': '#b8662a', 'g': G[3]})
+        _ring(o, '#5a3a22')
+        c.over(o)
+    if stage == 1:
+        vine([(-17, -2), (-7, -1), (2, -2), (17, -4)])
+        for (x, y, r, a, t) in ((6, -4, 10, .5, 2.4), (-7, -4, 11, -.4, 3), (14, -3, 7, 1.3, 3.2)):
+            palm(c, fx + x, fy + y, r, a, G, t, n=5, fan=1.0, wide=.25)
+        bloom(0, 0)
+        return
+    if stage == 2:
+        vine([(-19, -4), (-8, -1), (3, -2), (18, -2)])
+        for (x, y, r, a, t) in ((-3, -9, 12, -.15, 2.2), (9, -8, 11, .75, 2.4), (-10, -5, 11, -1.0, 3)):
+            palm(c, fx + x, fy + y, r, a, G, t, n=5, fan=1.0, wide=.25)
+        bloom(-13, 1)
+        _fruit(c, fx + 5, fy + 1, 7.0, 5.6, PUMPK[2], 5, 3)
+        return
+    vine([(-19, -3), (-12, -2), (-6, -8)])
+    for (x, y, r, a, t) in ((-5, -14, 12, -.35, 2.2), (9, -13, 10, .6, 2.2), (-13, -6, 10, -1.2, 3)):
+        palm(c, fx + x, fy + y, r, a, G, t, n=5, fan=1.0, wide=.25)
+    _fruit(c, fx + 3, fy + 2, 13.0, 10.2, PUMPK[3], 7, 4)
+    for (x, y) in ((-10, -1), (-11, -2), (-12, -3), (-13, -3), (-14, -2), (-13, -1)):          # a tendril
+        c.px(fx + x - 3, fy + y + 1, V[2])
+    palm(c, fx - 14, fy, 7, -.9, G, 3.6, n=5, fan=1.0, wide=.25)
+
+
+def _fruit(c, x, base, rx, ry, ramp, ribs, seed):
+    o = Cv(c.w, c.h)
+    hx, hy = ribbed(o, x, base, rx, ry, ramp, ribs, tip=1.0, seed=seed)
+    W.ring_out(o)
+    k = Cv(c.w, c.h)
+    _typed(k, int(round(hx)) - 2, int(round(hy)) - 4, ('.sS.', '.sSd', '.sd.', '.sd.', 'sSdd') if rx > 9 else ('.sS', '.sd', 'sSd'), {'s': '#7f8a4a', 'S': '#a3a860', 'd': '#4b5632'})
+    W.ring_out(k)
+    o.over(k)
+    c.over(o)
+
+
+def _barley(c, fx, fy, stage):
+    G = CROPW['leaf']
+    ramp = [['#33482f', '#4d6b38', '#6d9044', '#93b556', '#b6d070', '#d4e494', '#ecf4bc'], ['#2c4030', '#3f5b35', '#55773c', '#729648', '#92b358', '#b4cb72', '#d2de96'], ['#33452c', '#486032', '#64803c', '#87a04c', '#a9ba64', '#c8cf86', '#e2e2ac'], RAMP['barley']][stage]
+    n, up = (4, 9, 12, 13)[stage], (9, 17, 28, 37)[stage]
+    rng = np.random.default_rng(60 + stage)
+    ears = []
+    order = sorted(range(n), key=lambda i: -abs((i + .5) / n * 2 - 1) + rng.uniform(-.4, .4))
+    for i in order:                                                                 # each from its own spot in the row, the front ones lower: the foot is no line
+        u = (i + .5) / n * 2 - 1
+        hgt, x = up * rng.uniform(.78, 1.05) * (1 - .24 * u * u), fx + u * (2, 6, 8, 9)[stage] + rng.uniform(-.8, .8)
+        y0 = fy - (i * 5 % 7) * .75 + (1.5 if i % 3 == 1 else 0)
+        tip = (x + u * (4, 6, 5, 5)[stage] + rng.uniform(-1, 1), fy - hgt)
+        blade(c, [(x, y0), (x + u, fy - hgt * .55), tip], ramp, 1.0 + rng.uniform(0, 1), 4.2 + rng.uniform(0, 1), .9 if stage != 0 and i % 2 == 0 else 0)
+        if stage > 0 and i % 3 != 2:                                                # a leaf bending off the straw
+            s = 1 if u > 0 else -1
+            blade(c, [(x + u * .4, y0 - hgt * .30), (x + s * 3 + u, y0 - hgt * .52), (x + s * (6 + 2 * (i % 2)), y0 - hgt * .40)], ramp, 2, 4, .8)
+        if stage > 1:
+            ears.append((tip, 1 if u > -.62 or i % 4 == 1 else -1, i) if stage == 3 else (tip, 1 if u > -.1 else -1, i))
+    _ring(c, ramp[0])
+    c.a[fy + 2:] = 0
+    for (tx, ty), s, i in ears:
+        o = Cv(c.w, c.h)
+        drop = stage == 3
+        for j in range(7 if drop else 6):                                          # the ear: two rows of grain; ripe it hangs over, heavy, its beard longer than itself
+            ex, ey = (tx + s * (2.6 * np.sin(j * .36)), ty - 2 + j * .95 - 2.0 * np.sin(j * .5)) if drop else (tx + s * j * .12, ty - 5 + j)
+            a = 1 if 0 < j < (6 if drop else 5) else 0
+            for q in range(-a, 2):
+                o.px(int(round(ex)) + q, int(round(ey)), ramp[6 if q <= 0 and j % 2 else 5 if q <= 0 else 3])
+            if j % 2 == 0:
+                for e in range(1, 6 if drop else 4):
+                    o.px(int(round(ex + s * (e * (.8 if drop else .35) + 1))), int(round(ey + (e * .75 if drop else -e))), ramp[5])
+        _ring(o, ramp[1])
+        c.over(o)
+    earth(c, fx, fy + 1, (3, 6, 8, 9)[stage], 1, 20 + stage, 4)
+
+
+def _corn(c, fx, fy, stage):
+    g = ['#26352a', '#38512f', '#527339', '#739348', '#98af5c', '#bcc97d', '#dce0aa']
+    DRY = ['#453528', '#6b5236', '#8a6f45', '#a68a58', '#bfa36c', '#d4bb86', '#e8d6aa']
+    if stage == 0:                                                                  # one rolled blade, straight up out of the soil, a second just leaving it
+        lf(c, [(fx, fy - 3), (fx + 3, fy - 8), (fx + 7, fy - 10)], 1.2, g, 3, p=.8, rib=0, edge=0)
+        lf(c, [(fx, fy - 2), (fx - 3, fy - 7), (fx - 6, fy - 8)], 1.2, g, 3.4, p=.8, rib=0, edge=0)
+        lf(c, [(fx, fy), (fx, fy - 8), (fx, fy - 17)], 1.4, g, 4, p=.7, rib=0, edge=0)
+        return earth(c, fx, fy, 3, 1, 14, 2)
+    ripe = stage == 3
+    up = (0, 24, 50, 58)[stage]
+    # the leaves, back ones first: (how high it leaves the stalk, how far it goes, how high it rises, how far it hangs, half width, tone, dry)
+    L = {1: [(5, -10, 6, 1, 1.9, 2.6, 0), (9, 11, 7, 2, 1.9, 2.8, 0), (15, -9, 8, -2, 1.9, 3.4, 0), (19, 8, 8, -4, 1.8, 3.6, 0)],
+         2: [(10, 13, 7, 8, 2.2, 2.2, 0), (17, -14, 8, 6, 2.3, 2.4, 0), (31, 13, 8, 4, 2.2, 3.0, 0), (38, -12, 8, 1, 2.1, 3.4, 0), (24, 15, 6, 9, 2.2, 3.4, 0), (45, 8, 6, -2, 1.7, 3.6, 0)],
+         3: [(26, 15, 7, 9, 2.4, 2.2, 0), (35, -14, 8, 7, 2.4, 2.2, 0), (16, 12, 5, 11, 2.2, 1.0, 1), (43, 13, 8, 4, 2.2, 3.2, 0), (50, -9, 6, 0, 1.9, 3.4, 0), (11, -13, 5, 9, 2.3, 1.4, 1)]}[stage]
+    def lv(a, dx, rise, hang, r, t, dry):
+        y = fy - a
+        lf(c, [(fx, y), (fx + dx * .38, y - rise), (fx + dx * .78, y - rise * .7 + hang * .3), (fx + dx, y - rise * .2 + hang)], r, DRY if dry else g, t, p=.72, two=1.0, rib=1.4, edge=0, up=-.4)
+    for q in L[:3 if stage != 1 else 2]:
+        lv(*q)
+    o = Cv(c.w, c.h)                                                                # the stalk, thick at the foot, three joints, each a little out of line
+    for y in range(int(up * .94)):
+        w_ = 3 if y < up * .45 and stage > 1 else 2
+        x = fx - 1 + (0, 1, 0, -1)[min(3, int(y / (up * .3 + 1)))] * (stage > 1)
+        S_ = DRY if ripe and y < 15 else g
+        for q in range(w_):
+            o.px(x + q, fy - y, S_[(5, 4, 2)[q if w_ == 3 else q * 2] - (1 if y < 3 else 0)])
+        if stage > 1 and y in (12, 26, 40):
+            for q in range(w_):
+                o.px(x + q, fy - y, S_[1])
+    _ring(o, (DRY if ripe else g)[0])
+    c.over(o)
+    for q in L[3 if stage != 1 else 2:]:
+        lv(*q)
+    if stage > 1:
+        T_ = RAMP['corn'] if ripe else g
+        o = Cv(c.w, c.h)
+        for (dx, u_) in ((-7, 5), (-3, 9), (1, 11), (5, 8), (8, 4)):                  # the tassel, open like a hand when ripe
+            blade(o, [(fx, fy - up * .9), (fx + dx * .5, fy - up * .9 - u_ * .8), (fx + dx * (1 if ripe else .6), fy - up * .9 - u_)], T_, 3, 5.6, .8 if ripe else 0)
+        _ring(o, T_[0])
+        c.over(o)
+        for (a, s) in (((31, 1), (20, -1)) if not ripe else ((29, 1), (19, -1))):
+            rows = ('.pp...', '.pPp..', '..hh..', '.hHhd.', '.hHhd.', '.hhhd.', '.hhhd.', '..hd..', '..hd..', '..d...') if not ripe else ('..rr...', '.rRr...', '.yYo...', 'yYyYo..', 'YyYyo..', 'yYyYoH.', 'YyYyoHh', 'HyYyHhd', 'HHyYHhd', 'hHHHhhd', '.hHhhd.', '..hhd..', '...d...')
+            o = Cv(c.w, c.h)
+            _typed(o, fx + (1 if s > 0 else -7 + (not ripe) * 1), fy - a - 10, [r[::s] for r in rows], {'p': '#d9a9a0', 'P': '#f0d3c0', 'r': '#8a4a34', 'R': '#b8704a', 'y': '#f3d673', 'Y': '#e2b248', 'o': '#b98434', 'h': g[4] if not ripe else DRY[4], 'H': g[6] if not ripe else DRY[6], 'd': g[2] if not ripe else DRY[2]})
+            _ring(o, g[0] if not ripe else DRY[0])
+            c.over(o)
+    earth(c, fx, fy, 3 + stage, 1 + (stage > 1), 14 + stage, 4)
+
+
+def _hops(c, fx, fy, stage, G):
+    P_ = CROPW['post']
+    tall = (27, 45, 64, 64)[stage]
+    o = Cv(c.w, c.h)
+    if stage == 0:                                                                  # a short stake, two leaves already holding it
+        for y in range(tall):
+            o.px(fx, fy - y, P_[4 if (y * 7) % 23 else 1]), o.px(fx + 1, fy - y, P_[2])
+        _ring(o, P_[0])
+        c.over(o)
+        for y in range(2, 13):                                                      # already feeling its way up
+            c.px(int(round(fx + .5 + 1.6 * np.sin(y * .5))), fy - y, G[4 if y % 3 else 2])
+        palm(c, fx + 2, fy - 5, 6, 1.3, G, 2.8, fan=.8)
+        palm(c, fx - 1, fy - 9, 6, -1.1, G, 3.8, fan=.8)
+        return earth(c, fx, fy, 3, 1, 21, 2)
+    for y in range(tall):                                                           # the pole: a peeled spruce top, seen where the leaves let it
+        for q in range(3):
+            o.px(fx - 1 + q, fy - y, P_[(4, 3, 1)[q]] if (y * 7 + q) % 23 else P_[1])
+    o.px(fx, fy - tall, P_[4])
+    _ring(o, P_[0])
+    c.over(o)
+    for y in range(2, tall - 7):                                                    # the bine goes round it, sunwise
+        s = np.sin(y * .36)
+        if np.cos(y * .36) > -.1:
+            c.px(int(round(fx + s * 2.4)), fy - y, G[4 if s < .2 else 3]), c.px(int(round(fx + s * 2.4)), fy - y + 1, G[1])
+    # (how high, side: where the leaf's stalk ends, its size, where it points, tone): big ones low and wide, small ones at the top, bare pole between the tufts
+    big = {1: [(27, 3, 5, .9, 3.4), (20, -5, 7, -1.5, 3), (14, 5, 7, 1.6, 2.6), (8, -5, 8, -1.9, 3.4)],
+           2: [(53, -2, 6, -.6, 3), (49, 4, 6, 1.1, 2.8), (43, -6, 8, -1.3, 3), (38, 6, 9, 1.5, 2.6), (35, -4, 7, -2.0, 3.8), (26, 5, 8, 1.2, 2.8), (23, -7, 11, -1.6, 2.8), (17, 7, 11, 1.8, 2.4), (14, -2, 8, -2.6, 3.8), (8, 4, 7, 2.4, 3.4)],
+           3: [(53, -2, 6, -.6, 3), (50, 4, 6, 1.1, 2.6), (43, -7, 8, -1.2, 2.8), (39, 7, 9, 1.4, 2.4), (27, 6, 8, 1.1, 2.6), (24, -8, 11, -1.4, 2.6), (15, 8, 10, 1.7, 2.4), (10, -5, 8, -2.1, 3.4)]}[stage]
+    for (a, x, r, ang, t) in big:
+        for (p, q, _) in curve([(fx, fy - a - 1, 1), (fx + x * .6, fy - a - 1.5, 1), (fx + x, fy - a, 1)], 6):
+            c.px(int(round(p)), int(round(q)), G[5]), c.px(int(round(p)), int(round(q)) + 1, G[2]), c.px(int(round(p)), int(round(q)) + 2, G[0])
+        palm(c, fx + x, fy - a, r, ang, G, t, fan=.98, wide=.27, n=5 if r > 9 else 3)
+        for e in (0, .3, .6):                                                       # the stalk runs on into the leaf
+            c.px(int(round(fx + x * (.5 + e * .6))), int(round(fy - a - 1 + e)), G[5])
+    if stage == 3:                                                                  # the cones: in threes and twos, each bunch on a stalk, papery scales one over the other, paler than any leaf
+        C_ = {3: ('..hhd..', '.hlhhd.', 'hllhdhd', 'lhhdhhd', 'hllhhdd', '.lhhdd.', '.hhdhd.', '..hdd..', '...d...'), 2: ('.hhd.', 'hlhhd', 'llhdh', 'hhdhd', 'lhhdd', '.hdd.', '..d..'), 1: ('.hd', 'lhd', 'hdd', '.d.')}
+        for (x, a, z) in ((-7, 46, 1), (9, 45, 2), (5, 40, 1), (-11, 37, 2), (-6, 34, 3), (12, 35, 3), (7, 31, 1), (1, 27, 2), (-14, 22, 2), (-9, 16, 3), (-3, 19, 1), (10, 21, 1), (14, 17, 2), (7, 13, 3), (2, 9, 1)):
+            rows = C_[z]
+            o = Cv(c.w, c.h)
+            _typed(o, fx + x - len(rows[0]) // 2, fy - a, rows, CONE)
+            _ring(o, CONE['e'])
+            for q in (1, 2, 3):                                                       # each on its own thread
+                o.px(fx + x - (q > 1 and x > 0) + (q > 1 and x < 0), fy - a - q, G[4])
+            c.over(o)
+    earth(c, fx, fy, 4, 1, 21 + stage, 3)
+
+
+def _grapes(c, fx, fy, stage, G):
+    P_, V = CROPW['post'], ['#33241f', '#523a2c', '#77573d', '#9c7a55', '#b8976c']
+    if stage == 0:                                                                  # a cutting: a bare stick with two buds, one just open
+        o = Cv(c.w, c.h)
+        for y in range(12):
+            x = fx + (0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1)[y]
+            o.px(x, fy - y, V[4 if y % 4 else 2]), o.px(x + 1, fy - y, V[1])
+        for (x, y) in ((-1, 7), (2, 4)):
+            o.px(fx + x, fy - y, V[3])
+        _ring(o, V[0])
+        c.over(o)
+        palm(c, fx + 1, fy - 11, 5, -.9, G, 4, fan=.9)
+        lf(c, [(fx + 2, fy - 5), (fx + 4, fy - 7), (fx + 6, fy - 7)], 1.3, G, 3.4, rib=0, edge=0)
+        return earth(c, fx, fy, 4, 2, 31, 2)
+    wires = (20, 35)
+    for up in wires:                                                                # from post to post, a little slack in the middle
+        for x in range(-15, 16):
+            c.px(fx + x, fy - up + int(round(1.2 * (1 - (x / 15.) ** 2))), '#6f6a6c' if x % 6 else '#4b474e')
+    for x in (-16, 15):
+        o = Cv(c.w, c.h)
+        for y in range(41):
+            for q in range(3):
+                o.px(fx + x - 1 + q, fy - y, P_[(4, 3, 1)[q]] if (y * 5 + x + q) % 17 else P_[1])
+        _ring(o, P_[0])
+        c.over(o)
+    o = Cv(c.w, c.h)
+    top = (0, 20, 35, 35)[stage]
+    for y in range(top):                                                            # the old vine, wrung round itself, thick at the foot
+        x = fx + 1.6 * np.sin(y * .26 + .5)
+        w_ = 4 if y < 9 else 3 if y < 20 else 2
+        for q in range(w_):
+            o.px(int(round(x)) - 1 + q, fy - y, V[(4, 3, 2, 1)[q if w_ == 4 else min(3, q + (1 if q else 0))]] if (y + 2 * q) % 6 else V[1])
+    for up in wires[:1 if stage == 1 else 2]:                                         # its arms, laid along the wires
+        for x in range(-12 if stage > 1 else -8, 13 if stage > 1 else 11):
+            y = fy - up + int(round(1.2 * (1 - (x / 15.) ** 2))) + (1 if abs(x) < 3 else 0)
+            o.px(fx + x, y, V[3]), o.px(fx + x, y + 1, V[1])
+    _ring(o, V[0])
+    c.over(o)
+    L = {1: [(10, 21, 7, .9, 2.6), (4, 21, 7, .2, 3.4), (-1, 22, 6, -.3, 3.8), (-7, 20, 5, -1.6, 3), (1, 12, 5, 1.5, 3)],
+         2: [(-12, 37, 8, -.7, 2.4), (11, 37, 8, .6, 2.2), (-3, 38, 8, -.1, 2.8), (5, 36, 7, 1.9, 3.4), (-8, 35, 7, -2.2, 3.4), (-11, 21, 7, -.9, 2.6), (10, 21, 7, 1.0, 2.6)],
+         3: [(-12, 37, 8, -.7, 2.4), (11, 37, 8, .6, 2.2), (-3, 38, 8, -.1, 2.8), (12, 35, 6, 2.0, 3.4), (-6, 36, 6, -1.7, 3.6), (-12, 21, 7, -.8, 2.8), (11, 21, 6, .9, 2.6)]}[stage]
+    for (x, up, r, a, t) in L:
+        palm(c, fx + x, fy - up, r, a, G, t, fan=.92, wide=.27, n=5 if r > 7 else 3)
+    if stage > 1:
+        small = ('.ak.', 'akab', 'kabk', '.kb.', '.b..')
+        broad_, long_, tiny = ('.ak.ak..', 'aakakabk', 'akabkakb', 'kakakkbb', '.kakbkb.', '..akkb..', '..kkb...', '...b....'), ('.akk.', 'aakkb', 'akabk', 'kakkb', 'akabb', '.kakb', '.akb.', '.kkb.', '..kb.', '..b..'), ('.ak.', 'aakb', 'kakb', '.kb.', '.b..')
+        for (x, up, rows) in (((-10, 34, small), (0, 34, small), (9, 33, small), (-6, 19, small), (7, 19, small)) if stage == 2 else ((-9, 33, broad_), (1, 32, long_), (10, 33, tiny), (12, 27, tiny), (-7, 18, long_), (6, 18, broad_))):
+            o = Cv(c.w, c.h)
+            _typed(o, fx + x - len(rows[0]) // 2, fy - up + 2, rows, BERRIES[stage])
+            _ring(o, '#26163a' if stage == 3 else G[0])
+            c.over(o)
+            for q in range(3):
+                c.px(fx + x, fy - up + q, V[2])
+    earth(c, fx, fy, 5, 1, 31 + stage, 3)
 
 
 def crop(name, stage, lean=0):
     w, h, fx, fy = 52, 78, 26, 70
     c = Cv(w, h)
-    L = CROPW['blue' if name == 'cabbage' else 'late' if (name, stage) in (('potato', 3),) else 'leaf']
-    le = lambda i: (0, 1.2, 0)[lean] if i % 2 == 0 else (0, 0, 1.2)[lean]
     G = CROPW['leaf']
-    if stage == 0 and name not in ('corn', 'barley'):
-        _sprout(c, fx, fy, L, 1.15 if name == 'pumpkin' else 1.0 if name != 'carrot' else .8, le(0))
-    elif name in ('turnip', 'potato', 'cabbage'):
-        top = fy - (4 if (name, stage) == ('turnip', 3) else 1)
-        for i, (dx, dy, r, t) in enumerate(ROSE[name][stage]):
-            _broad(c, [(fx + dx * .1, top), (fx + dx * .55, top + dy * .75 - 1), (fx + dx, top + dy)], r, L, t, i, jag=.22 if name == 'turnip' else .10, le=le(i))
-        if name == 'turnip' and stage > 1:
-            r = (4.4, 6.2)[stage - 2]
-            _ball(c, fx, fy - 1, r, r * .78, ROOT['turnip'][::1], lift=-.6)
-            for q in range(-int(r) + 1, int(r)):
-                if stage == 3:
-                    c.px(fx + q, fy + 2 if abs(q) < r * .6 else fy + 1, '#f1e2d8' if q < 1 else '#cdb7b4')
-        if name == 'potato' and stage == 2:                                        # typed: its flowers, white with a yellow eye
-            for (x, y) in ((-6, -20), (4, -21), (11, -14)):
-                _typed(c, fx + x, fy + y, ('.w.', 'wyw', '.v.'), {'w': '#f2ecf0', 'y': '#e9c050', 'v': '#c9b6d2'})
-        if name == 'potato' and stage == 3:
-            for (x, y, r) in ((-8, 0, 3.4), (6, 1, 4.0), (0, 2, 3.0)):
-                _ball(c, fx + x, fy + y, r, r * .74, ['#4a3226', '#6d4b33', '#927047', '#b3905f', '#cdae7c', '#e0c99c', '#eedfbd'])
-        if name == 'cabbage' and stage > 1:
-            r = (5.0, 8.2)[stage - 2]
-            _ball(c, fx, fy - (7, 9)[stage - 2], r, r * .84, ['#466a58', '#5f8a68', '#7fa87a', '#a2c190', '#c3d7a8', '#dce8c2', '#eef3da'])
-            y0 = fy - (7, 9)[stage - 2]
-            for s, a in ((-1, .9), (1, 1.0), (-1, .35)):                              # the veins of the leaf that wraps it
-                blade(c, [(fx + 1, y0 + r * .7), (fx + s * r * .35 * a, y0), (fx + s * r * .62 * a, y0 - r * .5)], ['#eef3da'] * 2, 0, 1)
-    elif name == 'carrot':
-        n = (0, 5, 7, 9)[stage]
-        H = (0, 13, 20, 25)[stage]
-        for i in range(n):
-            u = (i + .5) / n * 2 - 1
-            up = H * (1 - .38 * u * u) * (1 if i % 2 else .88)
-            q = curve([(fx + u, fy - 2, 1), (fx + u * 5, fy - up * .6, 1), (fx + u * (6 + H * .42) + le(i), fy - up, 1)], 9)
-            for j, (x, y, _) in enumerate(q):
-                f = j / (len(q) - 1)
-                c.px(int(round(x)), int(round(y)), G[3])
-                if f > .28 and j % 2 == 0:
-                    r = 3.2 * np.sin(np.pi * min(1, .25 + f * .75)) + .6
-                    for s in (-1, 1):
-                        for e in np.arange(.8, r, .8):
-                            c.px(int(round(x + s * e)), int(round(y - e * .7 + (1 if s > 0 else 0))), G[int(np.clip(3.2 + (1.3 if s < 0 else -.5) + f, 0, 6))])
-        _ring(c, G[0])
-        if stage > 1:
-            _ball(c, fx, fy - 1, (3.0, 4.0)[stage - 2], (2.4, 3.2)[stage - 2], ROOT['carrot'])
-    elif name == 'pumpkin':
-        P_ = {1: [(-13, -5, 3.6, 2.8), (12, -7, 3.8, 3), (-3, -12, 4.0, 3.2), (4, -3, 3.2, 4)], 2: [(-15, -8, 3.8, 2.8), (13, -12, 3.8, 2.8), (-6, -14, 4.0, 3.2), (-14, 0, 3.2, 3.8)], 3: [(-16, -10, 3.8, 2.6), (15, -12, 3.6, 2.6), (-7, -18, 3.8, 2.8), (-16, 1, 3.2, 3.6)]}[stage]
-        for i, (dx, dy, r, t) in enumerate(P_):
-            _broad(c, [(fx + dx * .1, fy - 1), (fx + dx * .5, fy + dy * .9 - 3), (fx + dx, fy + dy)], r, G, t, i, jag=.16, le=le(i))
-        if stage == 1:
-            _typed(c, fx + 8, fy - 5, ('.y.y.', 'yYYy.', '.YOYy', '..yg.'), {'y': '#f4cf5e', 'Y': '#e9a93a', 'O': '#b8702a', 'g': G[3]})
-        else:
-            rx, ry = ((7.4, 5.6), (11.4, 9.0))[stage - 2]
-            y0 = fy - ry + 2
-            _ball(c, fx + 3, y0, rx, ry, PUMPK[stage], ribs=7)
-            _typed(c, fx + 2, y0 - ry - 3, ('.sS.', '.sd.', 'ssd.', 'sSdd'), {'s': '#7f8a4a', 'S': '#a3a860', 'd': '#4b5632'})
-    elif name == 'barley':
-        ramp = [G, G, ['#33452c', '#486032', '#64803c', '#87a04c', '#a9ba64', '#c8cf86', '#e2e2ac'], RAMP['barley']][stage]
-        n, up = (5, 11, 15, 16)[stage], (7, 15, 40, 43)[stage]
-        rng = np.random.default_rng(60 + stage)
-        for i in range(n):
-            u = (i + .5) / n * 2 - 1
-            hgt, x = up * rng.uniform(.74, 1.05) * (1 - .22 * u * u), fx + u * (3, 6, 9, 9)[stage]
-            tip = (x + u * (3, 6, 5, 5)[stage] + rng.uniform(-1, 1), fy - hgt)
-            blade(c, [(x, fy - int(2 * u * u)), (x + u, fy - hgt * .55), tip], ramp, 1.2 + rng.uniform(0, 1), 4.2 + rng.uniform(0, 1), .7 if i % 3 == 0 else 0, le(i))
-            if stage > 1:
-                s = 1 if u > -.1 else -1
-                for j, row in enumerate(('6.', '65', '53', '64', '53', '42')):
-                    for q, ch in enumerate(row):
-                        if ch != '.':
-                            c.px(int(round(tip[0] + le(i) + s * (j * (.5 if stage == 3 else .15) + q))), int(round(tip[1] - (2 if stage == 3 else 4) + j)), ramp[int(ch)])
-                for q in range(4):
-                    c.px(int(round(tip[0] + le(i) + s * (1 + q * .4))), int(round(tip[1] - (3 if stage == 3 else 5) - q * .8)), ramp[5])
-        if stage < 2:
-            _ring(c, ramp[0])
-    elif name == 'corn':
-        g = ['#26352a', '#38512f', '#527339', '#739348', '#98af5c', '#bcc97d', '#dce0aa']
-        ripe, stage = stage == 3, min(stage, 2)                                     # the last two stand equally tall: green and shut, then dry below, the cobs open
-        DRY = ['#4a3a2a', '#6d5534', '#927440', '#b4934f', '#ceb066', '#e2ca86', '#f0e0ae']
-        up, n = (20, 40, 58)[stage], (4, 6, 7)[stage]
-        A = [(i, (.16 + .72 * i / n) * up, (1 if i % 2 else -1) * (9 + (1 - abs(i / n - .45)) * 5)) for i in range(n)]
-        for (i, a, dx) in A[::2]:
-            _leaf(c, fx, fy - a, dx, 4 + (i % 3) + (6 if ripe and i < 3 else 0), DRY if ripe and i < 3 else g, 1.8 + i * .2, le(i), 1.9)
-        _stalk(c, [(fx, fy), (fx + .5, fy - up * .5), (fx, fy - up * .92)], g)
-        for (i, a, dx) in A[1::2]:
-            _leaf(c, fx + 1, fy - a, dx, 4 + (i % 3) + (6 if ripe and i < 3 else 0), DRY if ripe and i < 3 else g, 2.4 + i * .2, le(i), 1.9)
-        if stage == 0:
-            _leaf(c, fx, fy - up * .9, 6, -2, g, 4, le(0), 1.6)
-        if stage > 0:
-            for (dx, u_) in ((-5, 5), (-2, 9), (1, 10), (4, 8), (6, 4))[:5 if stage == 2 else 3]:
-                blade(c, [(fx, fy - up * .9), (fx + dx * .4, fy - up * .9 - u_ * .7), (fx + dx + le(1), fy - up * .9 - u_)], RAMP['corn'] if ripe else g, 3, 5.6)
-        if stage == 2:
-            for (a, s) in ((30, 1), (22, -1)):
-                rows = ('.pp...', '.pPp..', '..hh..', '.hHhd.', '.hHhd.', '.hhhd.', '.hhhd.', '..hd..', '..hd..', '..d...', '......') if not ripe else ('..rr..', '..yY..', '.yYYo.', '.YyYo.', 'hyYoo.', 'hYyYoh', 'hhYohd', 'hHhhdd', '.Hhhd.', '.hhdd.', '..hd..')
-                o = Cv(w, h)
-                _typed(o, fx + (2 if s > 0 else -6), fy - a - 10, [r[::s] for r in rows], {'p': '#d9a9a0', 'P': '#f0d3c0', 'r': '#a85a38', 'y': '#f3d673', 'Y': '#e2b248', 'o': '#b98434', 'h': g[4], 'H': g[6], 'd': g[2]})
-                _ring(o, g[0])
-                c.over(o)
-    elif name in ('hops', 'grapes'):
-        post, tall = CROPW['post'], (0, 30, 56, 58)[stage] if name == 'hops' else (0, 24, 38, 38)[stage]
-        o = Cv(w, h)
-        if name == 'hops':
-            for y in range(tall):
-                for q in range(2):
-                    o.px(fx - 1 + q, fy - y, post[(3, 2, 1)[q] if (y * 7) % 11 else 1])
-        elif stage:                                                                 # two stakes, a wire or two between them: the next plant's begin where these end
-            for (x, up) in ((-16, 0), (15, -1)):
-                for y in range((0, 26, 38, 38)[stage] + up):
-                    for q in range(2):
-                        o.px(fx + x + q, fy - y, post[(3, 1)[q] if (y * 5 + x) % 9 else 1])
-        _ring(o, post[0])
-        c.over(o)
-        if name == 'grapes' and stage:
-            for up in ((18,), (18, 33), (18, 33))[stage - 1]:
-                for x in range(-14, 15):
-                    c.px(fx + x, fy - up + (1 if abs(x) < 8 else 0), '#8c8a86' if x % 5 else '#c9c6bd')
-            V = ['#33241f', '#523a2c', '#77573d', '#9c7a55']
-            top = (0, 17, 32, 32)[stage]
-            for y in range(top):                                                   # the old vine, wrung round itself
-                x = fx + 1.8 * np.sin(y * .26 + .5) + (-1.5 if y > 12 else 0)
-                for q in range(3 if y < 14 else 2):
-                    c.px(int(round(x)) - 1 + q, fy - y, V[(3, 2, 1)[q] if (y + q) % 5 else 1])
-        rng = np.random.default_rng(5 + stage + len(name))
-        if name == 'hops':
-            for y in range(2, tall - 2):                                           # the bine winds up the pole, sunwise
-                s = np.sin(y * .42)
-                if np.cos(y * .42) > -.2:
-                    c.px(int(round(fx + s * 2.6)), fy - y, G[4 if s < 0 else 2])
-            for i, a in enumerate(np.arange(5, tall - 1, 5.2 if stage > 1 else 6)):
-                s = 1 if i % 2 else -1
-                r = (0, 7, 11, 12)[stage] * (1 - .35 * a / 60) * rng.uniform(.8, 1.1)
-                _broad(c, [(fx, fy - a), (fx + s * r * .6, fy - a - 3), (fx + s * r, fy - a + 1)], 2.9, G, 2.6 + (i % 3) * .5, i, jag=.35, le=le(i))
-                if stage == 3 and i > 0:                                           # typed: the cones, scales one over the other
-                    _typed(c, fx + s * r * .55 - 2, fy - a + 2, ('.hh.', 'hlhd', 'lhdh', 'hldd', '.hd.', '..d.'), {'h': '#b9c56a', 'l': '#e0e39c', 'd': '#7c8c40'})
-        else:
-            L = [(-12, 18, -5), (-7, 18, 5), (6, 18, -5), (12, 18, 4), (0, 19, 6)]
-            if stage > 1:                                                          # leaves along both wires, thickest on the upper one, light between them
-                L = [(-14, 17, 5), (-8, 18, -5), (9, 17, 5), (14, 18, -5)] + [(-14, 33, -4), (-9, 33, 5), (-4, 34, -6), (2, 33, 6), (7, 34, -5), (12, 33, 5), (-12, 29, 5), (-1, 29, -5), (9, 29, -4)]
-            bunch = lambda x, up, pal: _typed(c, fx + x - 3, fy - up, ('.akab.', 'kabkab', 'akbaka', '.kabk.', '.akb..', '..ka..', '..b...'), pal)
-            for i, (x, up, dx) in enumerate(L):
-                _broad(c, [(fx + x, fy - up), (fx + x + dx * .6, fy - up - 4), (fx + x + dx, fy - up - 1 + (i % 2) * 2)], 3.2, G, 2.5 + (i % 3) * .6, i, jag=.35, le=le(i))
-            if stage > 1:
-                pal = {'a': '#8f6cb0', 'k': '#5b3a78', 'b': '#3a2354'} if stage == 3 else {'a': '#b9cc82', 'k': '#7d9a50', 'b': '#56713e'}
-                for (x, up) in ((-11, 27), (-3, 28), (6, 27), (12, 26), (-6, 13), (9, 13))[:6 if stage == 3 else 4]:
-                    o = c
-                    c = Cv(w, h)
-                    bunch(x, up, pal)
-                    _ring(c, '#26163a' if stage == 3 else G[0])
-                    o.over(c)
-                    c = o
+    if name in ('barley', 'corn'):
+        globals()['_' + name](c, fx, fy, stage)
+    else:
+        globals()['_' + name](c, fx, fy, stage, CROPW['blue'] if name == 'cabbage' else CARROTG if name == 'carrot' else G)
     return c
 
 
 def crop_piece(name, stage):
     c = crop(name, stage)
-    ground = _low('leaf', lambda lean: crop(name, stage, lean), c.w, c.h, (26, 70), stage, glow=.18)
-    return ground
+    return _low('leaf', lambda lean: _asis(c.a), c.w, c.h, (26, 70), stage + 4 * CROPS.index(name), still=True, glow=.18, throw=.40, hot=dict({q: None for q in HOT}, **{BERRIES[3]['a']: .95, BERRIES[3]['k']: .62, BERRIES[3]['b']: .24}))
 
 
 # loose pumpkins on a step or in a field, orange and white: (half width, half height, ribs, the stalk's lean, a small one beside it)
@@ -3223,7 +3689,7 @@ def thing(name):
         a, foot = (drift if k == 'leaves' else slab)(int(n))
         return dict(img=a, moon=None, foot=list(foot), touch=[], flat=1)
     d = {'jack': lambda: jack('jack', 1), 'jack_b': lambda: jack('jack', 1), 'jack_b_e': lambda: jack('jack', 1, squeeze=.6, off=6.0)}[name]()
-    return dict(img=d['img'], moon=d['moon'], foot=d['foot'], touch=d['touch'], flat=0)
+    return dict(img=d['img'], moon=d['moon'], foot=d['foot'], touch=d['touch'], flat=0, shadow=d['shadow'], ground_foot=d['ground_foot'])
 
 
 THINGS = ['leaves_%d' % i for i in range(4)] + ['stepstone_%d' % i for i in range(3)] + ['jack_b', 'jack_b_e']
