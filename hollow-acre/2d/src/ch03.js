@@ -199,7 +199,7 @@ Object.assign(CP3_FX,{kitchen3(){S.house.build={tier:3,done:S.day+2};},   // her
 // Maud has her rings on the rock before you come for the stone, and they're washed off once you've gone: neither while you look
 function lm3Chalk(){const q=lm3Q('ch3_maud'),want=q>=0;if(typeof val3Chalk!=='function'||!!val3St().chalk===want)return;for(let i=1;i<4;i++){const p=lm3Kp(i);if(!p||!S.room&&onScreen(p.x,p.z,40))return;}val3Chalk(want?1:0);}
 if(V3.on){
-  bn3New('b_lamp',{k:'oil_sun',name:'Lamp oil, from sunflowers',desc:'Ten seeds and a bit of patience. One jar.',icon:'oil3',item:'lamp_oil',n:{'I:sunseed':10},out:['I:lamp_oil',1],h:1,sp:true,mg:['workshop',{k:'crank',t:'Turn the screw down',look:'mortar',n:10},{k:'pour',t:'Fill the jar to the line',col:['#d89a2a','#f4cc60'],bowl:'flask',line:.8,look:'bottle'}]});
+  bn3New('b_lamp',{k:'oil_sun',name:'Lamp oil, from sunflowers',desc:'Ten seeds and a bit of patience. One jar.',icon:'oil3',item:'lamp_oil',n:{'I:sunseed':10},out:['I:lamp_oil',1],h:1,sp:true});
   // two small pictures of our own: a pinch of striped seeds, and a boy's magnifying glass
   cicoMake('sunseed3',p=>{const R=['..k..','.kwk.','.kwk.','kwdwk','kwdwk','kwdwk','kwddk','.kdk.','..k..'],C={k:'#1c1410',w:'#e0d4b4',d:'#4e443a'};for(const [x,y] of [[4,14],[11,17],[18,15],[8,5],[15,4],[22,7]])R.forEach((r,j)=>{for(let i=0;i<5;i++)if(C[r[i]])p(x+i,y+j,1,1,C[r[i]]);});});
   cicoMake('lens3',p=>{for(let y=0;y<17;y++)for(let x=0;x<17;x++){const d=Math.hypot(x-8,y-8);if(d<=8.3)p(x+4,y+3,1,1,d>7.2?'#1c1410':d>5.6?(x+y<15?'#e0b860':'#a87a34'):d>4.9?'#5a3f1c':x+y<11&&d>2.6?'#f2fbf4':'#a8ccc8');}

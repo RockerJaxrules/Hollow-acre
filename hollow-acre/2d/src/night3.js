@@ -79,18 +79,17 @@ Object.assign(STO3_DEF,{
 function nt3Crows(){setTimeout(()=>{S.charm=sto3Things().filter(T=>T.k==='rattle').length;},0);}
 if(V3.on){
 // ---------------------------------------------------------------- the recipes, at the benches of the people who'd know
-const wk=(...s)=>['workshop',...s],fg=(...s)=>['forge',{k:'bellows',t:'Heat the metal',band:[.62,.85]},...s],oak=()=>({wood:CA_P.oak});
-bn3New('b_farm3',{k:'rattle',name:'Crow rattle',item:'crow_rattle',desc:STO3_DEF.rattle.desc,icon:'n3_rattle',n:{'I:plank':2,'I:nails':4},out:['N:rattle',1],h:1,mg:wk({k:'hammer',t:'Nail the lids on loose',n:4})});
-bn3New('b_forge',{k:'oillamp',name:'Oil lamp',desc:STO3_DEF.oillamp.desc,icon:'in_oillamp',n:{'I:copper_bar':1,'I:nails':4},out:['N:oillamp',1],h:2,mg:fg({k:'hammer',t:'Rivet the body',n:4,look:'rivet',metal:'brass'})});
-bn3New('b_forge',{k:'walllamp',name:'Wall lamp',desc:STO3_DEF.walllamp.desc,icon:'in_walllantern',n:{'I:copper_bar':1,'I:plank':1},out:['N:walllamp',1],h:2,mg:fg({k:'hammer',t:'Fix the bracket',n:3,look:'rivet',metal:'iron'})});
-bn3New('b_forge',{k:'post',name:'Lamp post',item:'lamp_post',desc:STO3_DEF.post.desc,icon:'lamp',n:{'I:plank':6,'I:iron_bar':2,'I:lamp_oil':1},out:['N:post',1],h:4,mg:fg({k:'level',t:'Set the post plumb',look:'post'})});
-bn3New('b_forge',{k:'dbell',name:'Door bell',item:'door_bell',desc:STO3_DEF.dbell.desc,icon:'dbell3',n:{'I:copper_bar':2},out:['N:dbell',1],h:2,mg:fg({k:'hammer',t:'Beat out the bell',n:5,look:'rivet',metal:'brass'})});
-bn3New('b_forge',{k:'chimes',name:'Fence chimes',item:'fence_chimes',desc:STO3_DEF.chimes.desc,icon:'n3_chimes',n:{'I:copper_bar':1,'I:plank':2,'I:fiber':3},out:['N:chimes',1],h:2,mg:fg({k:'knot',t:'Tie the pipes on'})});
-bn3New('b_lamp',{k:'candles3',name:'Candelabra',desc:STO3_DEF.candles3.desc,icon:'in_candles',n:{'I:iron_bar':1,'I:candle':1},out:['N:candles3',1],h:2,mg:['kitchen',{k:'light',t:'Light the wick',look:'lamp'}]});
-bn3New('b_carp',{k:'shutters',name:'Shutters',item:'shutters',desc:'One pair, for one window. Closed, nothing can look in.',icon:'shut3',n:{'I:plank':4,'I:nails':8},out:['N:shutters',1],h:3,mg:wk(Object.assign({k:'saw',t:'Cut the boards',n:5},oak()),{k:'hammer',t:'Hang the hinges',n:4})});
-bn3New('b_sew',{k:'curtains',name:'Curtains',item:'curtains',desc:'One pair, for one window. It can’t see in; the lamp still shows.',icon:'curt3',n:{'I:cloth':2},out:['N:curtains',1],h:2,mg:['sewing',{k:'sew',t:'Hem them',n:10}]});
-bn3New('b_sew',{k:'mcloth',name:'Mirror cloth',item:'mirror_cloth',desc:'“A mirror’s only a window with no shutters.”',icon:'mcloth3',n:{'I:cloth':1},out:['N:mcloth',1],h:1,mg:['sewing',{k:'sew',t:'Hem it all round',n:8}]});
-bn3New('b_fire',{k:'stoke',name:'Bank up the stove',desc:'Warm till morning. The house counts it.',icon:'coal',n:{'I:wood':2},hand:1,one:()=>(nt3S().fire||0)>nt3Now()+2&&'It’s burning well',fx(){nt3S().fire=nt3Now()+Math.max(6,30-(S.hour<6?S.hour+24:S.hour));BN3.extra='It’ll last till morning.';},mg:['kitchen',{k:'light',t:'Get it to catch',look:'lamp'}]});
+bn3New('b_farm3',{k:'rattle',name:'Crow rattle',item:'crow_rattle',desc:STO3_DEF.rattle.desc,icon:'n3_rattle',n:{'I:plank':2,'I:nails':4},out:['N:rattle',1],h:1});
+bn3New('b_forge',{k:'oillamp',name:'Oil lamp',desc:STO3_DEF.oillamp.desc,icon:'in_oillamp',n:{'I:copper_bar':1,'I:nails':4},out:['N:oillamp',1],h:2});
+bn3New('b_forge',{k:'walllamp',name:'Wall lamp',desc:STO3_DEF.walllamp.desc,icon:'in_walllantern',n:{'I:copper_bar':1,'I:plank':1},out:['N:walllamp',1],h:2});
+bn3New('b_forge',{k:'post',name:'Lamp post',item:'lamp_post',desc:STO3_DEF.post.desc,icon:'lamp',n:{'I:plank':6,'I:iron_bar':2,'I:lamp_oil':1},out:['N:post',1],h:4});
+bn3New('b_forge',{k:'dbell',name:'Door bell',item:'door_bell',desc:STO3_DEF.dbell.desc,icon:'dbell3',n:{'I:copper_bar':2},out:['N:dbell',1],h:2});
+bn3New('b_forge',{k:'chimes',name:'Fence chimes',item:'fence_chimes',desc:STO3_DEF.chimes.desc,icon:'n3_chimes',n:{'I:copper_bar':1,'I:plank':2,'I:fiber':3},out:['N:chimes',1],h:2});
+bn3New('b_lamp',{k:'candles3',name:'Candelabra',desc:STO3_DEF.candles3.desc,icon:'in_candles',n:{'I:iron_bar':1,'I:candle':1},out:['N:candles3',1],h:2});
+bn3New('b_carp',{k:'shutters',name:'Shutters',item:'shutters',desc:'One pair, for one window. Closed, nothing can look in.',icon:'shut3',n:{'I:plank':4,'I:nails':8},out:['N:shutters',1],h:3});
+bn3New('b_sew',{k:'curtains',name:'Curtains',item:'curtains',desc:'One pair, for one window. It can’t see in; the lamp still shows.',icon:'curt3',n:{'I:cloth':2},out:['N:curtains',1],h:2});
+bn3New('b_sew',{k:'mcloth',name:'Mirror cloth',item:'mirror_cloth',desc:'“A mirror’s only a window with no shutters.”',icon:'mcloth3',n:{'I:cloth':1},out:['N:mcloth',1],h:1});
+bn3New('b_fire',{k:'stoke',name:'Bank up the stove',desc:'Warm till morning. The house counts it.',icon:'coal',n:{'I:wood':2},hand:1,one:()=>(nt3S().fire||0)>nt3Now()+2&&'It’s burning well',fx(){nt3S().fire=nt3Now()+Math.max(6,30-(S.hour<6?S.hour+24:S.hour));BN3.extra='It’ll last till morning.';}});
 for(const v of ['b_farm3','b_fire']){vendors[v]={name:'',sub:'',rows:()=>BN3.R[v].map(d=>bn3Row(v,d))};CRAFT_VENDORS.add(v);}
 BN3_B.farm.tabs[0][1].push('b_farm3');BN3_OF.b_farm3='farm';BN3_B.stove.tabs.push(['Fire',['b_fire']]);BN3_OF.b_fire='stove';
 {const _f=vendors.b_furn.rows;vendors.b_furn.rows=()=>_f().filter(r=>r.k!=='lamp'&&r.k!=='candles');}

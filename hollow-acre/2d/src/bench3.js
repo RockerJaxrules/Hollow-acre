@@ -1,8 +1,10 @@
 /* ================= the rebuild (?v3=1): the benches and their one screen (docs/SYSTEMS_V2.md §2-5 and §11.1).
    - A BENCH is a person's trade: Grandpa's workbench, the stove, Ezra's farm bench, Gideon's forge (bars, fittings, blades), Nell's
      carpenter's bench, Agnes's lamp bench, Iris's sewing table. The screen: recipe cards with tabs, a search and "can make" first; what
-     the picked one needs and where it is; then By hand (today's making game: done now, better when done well) or Set it going (the bench
-     works by itself in game time, three at a time, and keeps what's done until you touch it).
+     the picked one needs and where it is; then Set it going (the bench works by itself in game time, three at a time, and keeps what's done
+     until you touch it), or, for what needs no bench, Make it (done at once).
+   - BY HAND only where a game stayed (BN3_PLAY; docs/MINIGAMES_V3.md): sawing at Grandpa's bench, dough at the stove, Ezra's block. Done now, and as
+     good as you did it. Everywhere else a thing gets better with practice (bn3Stars): how many of it you've made.
    - Everything it needs comes from the bag first, then from any chest on the farm (store3.js).
    - Calls: bn3Teach(id) opens a bench ('farm','furnace','lamp','furn','armor'), bn3Knows(id), bn3Stands() (Grandpa's bench has its leg),
      bn3New(vendor,def) adds a recipe. Notices: craft {item,n,by}, lesson {id}.
@@ -26,15 +28,22 @@ const BN3_OF={};for(const b in BN3_B)for(const [,vs] of BN3_B[b].tabs)for(const 
 const BN3_WHO={farm:['ezra','Ezra',2],furnace:['gideon','Gideon',2],lamp:['agnes','Agnes',4,1],furn:['nell','Nell',4,1],armor:['iris','Iris',4,1],butcher:['ezra','Ezra',4],brew:['hollis','Hollis',8],press:['hollis','Hollis',8],still:['hollis','Hollis',8]};
 // how long one takes when the bench does it by itself, in hours
 const BN3_H={cook:.5,craft:.5,b_furnace:1,b_weapon:3,b_armor:3,b_furn:3,b_farm:1,b_brew:2,b_press:1,b_still:3,'b_furn:piano':8,'b_furn:clock':4,'b_furn:rug':2,'b_furn:candles':1,'b_furn:pumpkin':1,'b_furn:chair':2,'b_furn:shelf':2,'b_furnace:ch':.5};
+// what you can still do with your own hands, and what that's called
+const BN3_PLAY={'b_work:leg':'saw','b_work:plank':'saw','b_work:chest':'saw','cook:pie':'knead','cook:cornbread':'knead','cook:carrot_cake':'knead','b_butcher:hen':'butcher','b_butcher:cow':'butcher'};
+const bn3Play=(key,b)=>{const B=BN3_B[b||BN3.open];return B&&B.by?B.by[key]:BN3_PLAY[key];};   // (by: a place where everything is made by hand, as at Gideon's anvil: smith3.js)
 const BN3_ONE=new Set(['b_weapon','b_armor','b_butcher']),BN3_HAND=new Set(['b_butcher']);
 const BN3_FROM={wood:'Trees, stumps and the woodpile',stone:'Rocks, and the quarry',fiber:'Weeds and long grass',copper:'The quarry',iron:'Deeper in the quarry',coal:'The quarry, or burn wood at the forge',plank:'Grandpa’s workbench',nails:'The forge, or Coyle’s',
   copper_bar:'The forge',iron_bar:'The forge',lamp_oil:'The lamp bench, or Coyle’s',candle:'The lamp bench',cloth:'The sewing table',rope:'Grandpa’s workbench',egg:'The hen house',milk:'The cows',mushroom:'The woods',fish:'Any water',butter:'The stove',hide:'The butcher’s block',beef:'The butcher’s block',poultry:'The butcher’s block',mc_flour:'Coyle’s'};
 const BN3_NAME={'b_farm:spr':'sprinkler'};
-function bn3S(){const V=v3S();if(!V.bench||typeof V.bench!=='object')V.bench={};const s=V.bench;for(const k of ['q','shelf','know','seen'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!s.n)s.n=1;return s;}
+function bn3S(){const V=v3S();if(!V.bench||typeof V.bench!=='object')V.bench={};const s=V.bench;for(const k of ['q','shelf','know','seen','made'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!s.n)s.n=1;return s;}
 const bn3Now=()=>S.day*24+S.hour;
 const bn3Stands=()=>!V3.on||!!bn3S().leg;
 const bn3Knows=id=>!BN3_WHO[id]||!!bn3S().know[id]||!!(S.benches&&S.benches[id]);
 const bn3Hm=h=>{const m=Math.max(5,Math.round(h*12)*5);return m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60+' min':'');};
+const bn3Now1=(v,r)=>BN3.away||!!(BN3_B[BN3.open]&&BN3_B[BN3.open].by)||BN3_HAND.has(v)||!!(r.d3&&r.d3.hand)||r.price>0;   // done at once, whoever does it
+// practice: the first five of a thing come out one star, the next two, from the twentieth three. Only what has a price has stars (quality.js)
+const bn3Star=n=>n>=19?3:n>=5?2:1,bn3Stars=(v,k)=>bn3Star(bn3S().made[v+':'+k]|0);
+const bn3Graded=(v,r)=>{const o=r.d3&&r.d3.out,id=o?(o[0][0]==='I'?o[0].slice(2):''):({cb:'copper_bar',ib:'iron_bar',ch:'coal'})[r.k]||r.k;return !!id&&!!ITEMS[id]&&sellPrice(id)>0;};
 const bn3Hours=(v,r)=>r.d3&&r.d3.h||BN3_H[v+':'+r.k]||(/^dye_/.test(r.k)?1:BN3_H[v])||1;
 // ---------------------------------------------------------------- what a recipe needs, by the names store3.js uses
 function bn3Needs(v,r){const o=[];if(r.n3){for(const k in r.n3)o.push([k,r.n3[k]]);return o;}
@@ -69,7 +78,7 @@ function bn3Pay(needs){const out=[];for(const [key,n] of needs){let left=n;const
     for(const T of sto3Boxes())for(let i=0;i<(T.s||[]).length&&left>0;i++){const q=T.s[i];if(q&&bn3Is(q.key,key)){const L=sto3Lift(T,i,left);left-=L.n;out.push(L);}}}
   syncSlots();return out;}
 // ---------------------------------------------------------------- making n of a recipe on a tray of its own: the loads that come off it
-function bn3Run(v,k,q,pieces){const F=['inv','basket','seeds','iq','furnBag','benchBag','slots'],R={},bag=sto3S().bag,tw=toast,ws=window.setTimeout,sf={},words=[];let made=0;for(const f of F)R[f]=S[f];
+function bn3Run(v,k,q,pieces,by){const F=['inv','basket','seeds','iq','furnBag','benchBag','slots'],R={},bag=sto3S().bag,tw=toast,ws=window.setTimeout,sf={},words=[];let made=0;for(const f of F)R[f]=S[f];
   const zero=o=>{const r={};for(const i in o)r[i]=0;return r;};S.inv=zero(R.inv);S.basket=[];S.seeds=zero(R.seeds);S.iq={};S.furnBag=[];S.benchBag=[];S.slots=new Array(Math.max(36,R.slots.length)).fill(null);sto3S().bag={};
   toast=t=>{words.push(String(t));};window.setTimeout=(f,ms,...a)=>ws(()=>{const t=toast;toast=()=>{};try{if(typeof f==='function')f(...a);}finally{toast=t;}},ms);for(const n in SFX){sf[n]=SFX[n];SFX[n]=()=>{};}
   BN3.run=true;BN3.quality=q;BN3.extra='';const out=[];
@@ -80,10 +89,13 @@ function bn3Run(v,k,q,pieces){const F=['inv','basket','seeds','iq','furnBag','be
     for(const i in S.seeds)if(S.seeds[i]>0)out.push({key:'S:'+i,n:S.seeds[i]});for(const [t,A] of [['F',S.furnBag],['K',S.benchBag]]){const c={};for(const i of A)c[i]=(c[i]||0)+1;for(const i in c)out.push({key:t+':'+i,n:c[i]});}
     const b=sto3S().bag;for(const i in b)if(b[i]>0)out.push({key:'N:'+i,n:b[i]});
   }finally{Object.assign(S,R);sto3S().bag=bag;toast=tw;window.setTimeout=ws;for(const n in sf)SFX[n]=sf[n];BN3.run=false;syncSlots();}
+  // at a bench, how good it is comes from how many you've made
+  const T=bn3S().made,K=v+':'+k,was=T[K]|0;if(by!=='hand')for(const L of out){const id=sto3Id(L.key);if(L.key[0]!=='I'||!L.q||!(sellPrice(id)>0))continue;L.q=[0,0,0,0];for(let i=0;i<L.n;i++)L.q[bn3Star(was+Math.floor(i*made/L.n))]++;}
+  T[K]=was+made;
   let bonus=BN3.extra;for(const w of words){const m=/(Enough for two\.|A spare one[^.]*\.|Not a scrap wasted[^.]*\.)/.exec(w);if(m){bonus=m[1];break;}}
   if(made){const d=BN3.R[v]&&BN3.R[v].find(x=>x.k===k),L=out.find(l=>d&&d.out&&l.key===d.out[0])||out.find(l=>l.key==='I:'+k)||null;
-    v3Tell('craft',{item:d&&d.item||BN3_NAME[v+':'+k]||(L?sto3Id(L.key):k),n:L?L.n:made,k,v,by:q===.5?'bench':'hand'});}
-  return {made,out,bonus};}
+    v3Tell('craft',{item:d&&d.item||BN3_NAME[v+':'+k]||(L?sto3Id(L.key):k),n:L?L.n:made,k,v,by:by||'bench'});}
+  return {made,out,bonus,star:bn3Star(was+Math.max(0,made-1)),up:made&&bn3Star(was+made)>bn3Star(was)&&out.some(L=>L.q)?bn3Star(was+made):0};}
 // into the bag; what won't fit waits on the bench
 function bn3Give(b,loads){const left=[],got=[];for(const L of loads){if(sto3Fits(L.key)){sto3In(L);got.push(L);}else left.push(L);}const s=bn3S();if(left.length)s.shelf[b]=(s.shelf[b]||[]).concat(left);updateHud&&updateHud();if(typeof renderHotbar==='function')renderHotbar();return {got,left};}
 const bn3Words=A=>A.map(L=>bn3Look(L.key).name+(L.n>1?' ×'+L.n:'')).join(', ');
@@ -97,11 +109,11 @@ const bn3Any=b=>bn3Shelf(b).length>0||bn3Q(b).some(e=>bn3Ready(e)>0);
 function bn3Start(v,r,n){const b=BN3_OF[v],Q=bn3Q(b);if(Q.length>=BN3_SLOTS)return false;const p=[],needs=bn3View(()=>bn3Needs(v,vendors[v].rows().find(x=>x.k===r.k)));for(let i=0;i<n;i++)p.push(bn3Pay(needs));
   const l=Q[Q.length-1],s=Math.max(bn3Now(),l?l.s+l.per*l.n:0);Q.push({id:bn3S().n++,v,k:r.k,name:r.name,icon:bn3Icon(v,r),n,s,per:bn3Hours(v,r),p});return true;}
 // everything that's done comes off at once (or one job's worth)
-function bn3Collect(b,id){const s=bn3S(),Q=bn3Q(b),got=[];let left=0;const old=bn3Shelf(b);if(old.length&&!id){delete s.shelf[b];const g=bn3Give(b,old);got.push(...g.got);left+=g.left.length;}
+function bn3Collect(b,id){const s=bn3S(),Q=bn3Q(b),got=[];let left=0,up=0;const old=bn3Shelf(b);if(old.length&&!id){delete s.shelf[b];const g=bn3Give(b,old);got.push(...g.got);left+=g.left.length;}
   for(const e of Q.slice()){if(id&&e.id!==id)continue;const n=bn3Ready(e);if(!n)continue;const P=e.p.splice(0,n);e.n-=n;e.s+=n*e.per;if(e.n<=0)Q.splice(Q.indexOf(e),1);
-    const r=bn3Run(e.v,e.k,.5,P),g=bn3Give(b,r.out);got.push(...g.got);left+=g.left.length;if(!r.out.length&&r.made)got.push({key:'I:none',n:1,name:e.name});}
+    const r=bn3Run(e.v,e.k,.5,P),g=bn3Give(b,r.out);up=r.up||up;got.push(...g.got);left+=g.left.length;if(!r.out.length&&r.made)got.push({key:'I:none',n:1,name:e.name});}
   const m={};for(const L of got){const n=L.name||bn3Look(L.key).name;m[n]=(m[n]||0)+L.n;}const txt=Object.keys(m).map(n=>n+(m[n]>1?' ×'+m[n]:'')).join(', ');
-  if(txt||left)toast((txt?txt+'.':'')+(left?(txt?' ':'')+'Your bag is full: the rest waits on the bench.':''),2.4);
+  if(txt||left)toast((txt?txt+'.':'')+(up?` You’ve the knack of it: ${'★'.repeat(up)} from now on.`:'')+(left?(txt?' ':'')+'Your bag is full: the rest waits on the bench.':''),2.4);
   if(txt){SFX.harvest&&SFX.harvest();A.tone&&A.tone(523,.12,'triangle',.05,{slide:784});const p=bn3Pos(b);if(p){burst(p.x,p.z-.3,14,'#ffe0a0',1.3,.6,2);}}else if(left)SFX.deny();return !!txt||left>0;}
 function bn3Cancel(b,id){const Q=bn3Q(b),i=Q.findIndex(e=>e.id===id);if(i<0)return;if(bn3Ready(Q[i]))bn3Collect(b,id);const j=Q.findIndex(e=>e.id===id);if(j<0)return;const e=Q[j];Q.splice(j,1);bn3Give(b,e.p.flat());
   let t=j?Q[j-1].s+Q[j-1].per*Q[j-1].n:bn3Now();for(let k=j;k<Q.length;k++){Q[k].s=Math.max(bn3Now(),t);t=Q[k].s+Q[k].per*Q[k].n;}SFX.page&&SFX.page();}
@@ -118,7 +130,7 @@ function bn3Teach(id,quiet){if(!BN3_WHO[id]||bn3S().know[id])return false;bn3S()
 // asked face to face, once the day has come and the story hasn't done it first
 function bn3Ask(id){const s=bn3S();if(id==='hollis'&&inv('jack')>0){takeInv('jack',1);addInv('nails',30);SFX.coin&&SFX.coin();toast('Hollis turns his jack over twice. He gives you a tin of 30 nails for it.',3.2);v3Tell('lesson',{id:'workbench'});return true;}
   if(s.story)return false;for(const b in BN3_WHO){const w=BN3_WHO[b];if(w[0]===id&&S.day>=w[2]&&!bn3Knows(b))return bn3Teach(b);}return false;}
-// ---------------------------------------------------------------- adding recipes: {k,name,desc,icon,n:{key:n},out:[key,n],h,sp (a good one leaves a spare),one:()=>had already,hand,on:()=>shown,lock:()=>why not yet,fx(),item,mg:[scene,...steps]}
+// ---------------------------------------------------------------- adding recipes: {k,name,desc,icon,n:{key:n},out:[key,n],h,sp (a good one leaves a spare),one:()=>had already,hand,on:()=>shown,lock:()=>why not yet,fx(),item}
 function bn3New(v,d){(BN3.R[v]||(BN3.R[v]=[])).push(d);if(d.icon)CRAFT_ICON[d.k]=d.icon;if(d.mg){CG3_RECIPES[v+':'+d.k]={};MG4R[v+':'+d.k]={scene:d.mg[0],reveal:m4ico(d.icon||d.k),steps:d.mg.slice(1)};}}
 function bn3Row(v,d){const l=d.lock&&d.lock(),had=d.one&&d.one();return {k:d.k,name:d.name,desc:d.desc,price:0,can:!had&&!l,lock3:l||undefined,why3:had?(typeof had==='string'?had:'You have one'):undefined,n3:d.n,d3:d,btn:'Make',
     buy(){for(const k in d.n)sto3Out(k,d.n[k]);if(d.out){let n=d.out[1]||1;if(d.sp&&BN3.quality>=.67&&rand()<(BN3.quality>=.95?.75:.4)){n+=d.sp===true?1:d.sp;BN3.extra='And a spare.';}sto3Give(d.out[0],n);}if(d.fx)d.fx();}};}
@@ -156,19 +168,20 @@ if(vendors.mae){const _m=vendors.mae.rows;vendors.mae.rows=()=>_m().filter(r=>r.
   {k:'nails3',name:'Nails, a tin of 20',desc:`You have ${bn3Have('I:nails')}.`,price:15,can:true,btn:'Buy',buy(){addInv('nails',20);}}]);Object.assign(CRAFT_ICON,{oil3:'oil3',nails3:'nails3'});}
 // ---------------------------------------------------------------- the recipes of step one: planks, the leg, chests, the kits
 const leg=()=>bn3Stands()?'':'The bench needs its leg first';
-bn3New('b_work',{k:'leg',name:'A new bench leg',desc:'The workbench is standing on a car jack. Cut it a fourth leg and kick it in.',icon:'leg3',n:{'I:plank':2},hand:1,on:()=>!bn3Stands(),fx(){bn3S().leg=1;addInv('jack');addInv('old_leg');BN3.extra='It drops a finger’s width, and stands.';},mg:['workshop',{k:'saw',t:'Cut it to length',n:5,wood:CA_P.oak},{k:'hammer',t:'Knock it into place',n:3}]});
+bn3New('b_work',{k:'leg',name:'A new bench leg',desc:'The workbench is standing on a car jack. Cut it a fourth leg and kick it in.',icon:'leg3',n:{'I:plank':2},hand:1,on:()=>!bn3Stands(),fx(){bn3S().leg=1;addInv('jack');addInv('old_leg');BN3.extra='It drops a finger’s width, and stands.';},mg:['workshop',{k:'saw',t:'Cut it to length',n:5,wood:CA_P.oak}]});
 bn3New('b_work',{k:'plank',name:'Planks',desc:'Two from every log. Nearly everything starts here.',icon:'plank3',n:{'I:wood':1},out:['I:plank',2],h:.25,sp:true,mg:['workshop',{k:'saw',t:'Saw along the line',n:6,wood:CA_P.oak}]});
-bn3New('b_work',{k:'chest',name:'Chest',desc:'Holds 24 stacks, and every bench can take from it.',icon:'in_hopechest',n:{'I:plank':6},out:['N:chest',1],h:2,lock:leg,mg:['workshop',{k:'saw',t:'Cut the sides',n:5,wood:CA_P.oak},{k:'hammer',t:'Nail it square',n:4}]});
+bn3New('b_work',{k:'chest',name:'Chest',desc:'Holds 24 stacks, and every bench can take from it.',icon:'in_hopechest',n:{'I:plank':6},out:['N:chest',1],h:2,lock:leg,mg:['workshop',{k:'saw',t:'Cut the sides',n:5,wood:CA_P.oak}]});
 for(const [k,,name,need] of BENCHES){if(k==='work')continue;const w=BN3_WHO[k]||['hollis','Hollis',1],n={};for(const i in need)n['I:'+(i==='wood'?'plank':i)]=need[i];
-  bn3New('b_kit',{k,name:name[0].toUpperCase()+name.slice(1),desc:(BENCHES.find(b=>b[0]===k)||[])[4]||'',icon:BN3_B[k].art,n,out:['K:'+k,1],h:2,item:'bench_'+k,one:()=>(S.benches[k]||S.benchBag.includes(k)||sto3Count('K:'+k)>0)&&'You have one',lock:()=>leg()||(bn3Knows(k)?'':w[3]?`${w[1]} has one for you`:`Ask ${w[1]}`),fx(){S.benchBuilt[k]=true;},
-    mg:['workshop',{k:'saw',t:'Saw the top',n:6,wood:CA_P.oak},{k:'hammer',t:'Nail up the legs',n:4}]});}
-bn3New('b_forge',{k:'nails',name:'Nails ×20',desc:'Cut from one bar.',icon:'nails3',n:{'I:iron_bar':1},out:['I:nails',20],h:.5,sp:5,mg:['forge',{k:'bellows',t:'Heat the iron',band:[.66,.86]},{k:'hammer',t:'Head the nails',n:5,look:'rivet',metal:'iron'}]});
-bn3New('b_forge',{k:'bigchest',name:'Big chest',desc:'A chest banded with iron. It holds 36 stacks.',icon:'in_trapchest',n:{'N:chest':1,'I:iron_bar':2},out:['N:bigchest',1],h:2,mg:['forge',{k:'bellows',t:'Heat the bands',band:[.66,.86]},{k:'hammer',t:'Rivet them on',n:4,look:'rivet',metal:'iron'}]});
+  bn3New('b_kit',{k,name:name[0].toUpperCase()+name.slice(1),desc:(BENCHES.find(b=>b[0]===k)||[])[4]||'',icon:BN3_B[k].art,n,out:['K:'+k,1],h:2,item:'bench_'+k,one:()=>(S.benches[k]||S.benchBag.includes(k)||sto3Count('K:'+k)>0)&&'You have one',lock:()=>leg()||(bn3Knows(k)?'':w[3]?`${w[1]} has one for you`:`Ask ${w[1]}`),fx(){S.benchBuilt[k]=true;}});}
+bn3New('b_forge',{k:'nails',name:'Nails ×20',desc:'Cut from one bar.',icon:'nails3',n:{'I:iron_bar':1},out:['I:nails',20],h:.5,sp:5});
+bn3New('b_forge',{k:'bigchest',name:'Big chest',desc:'A chest banded with iron. It holds 36 stacks.',icon:'in_trapchest',n:{'N:chest':1,'I:iron_bar':2},out:['N:bigchest',1],h:2});
 for(const [k,p,n,d] of [['larder',12,8,'Food and crops only: 24 stacks. The stove takes from it.'],['dresser',10,6,'Holds 12 stacks of anything, and looks well in a room.'],['seedcab',10,8,'Seeds only: 24 drawers.']])
-  bn3New('b_carp',{k,name:STO3_DEF[k].name,desc:d,icon:STO3_DEF[k].spr,n:{'I:plank':p,'I:nails':n},out:['N:'+k,1],h:3,mg:['workshop',{k:'saw',t:'Cut the shelves',n:6,wood:CA_P.oak},{k:'plane',t:'Plane the doors',wood:CA_P.oak},{k:'hammer',t:'Hang them',n:3}]});
-bn3New('b_sew',{k:'cloth',name:'Cloth',desc:'Woven on the loom at the end of the table.',icon:'cloth3',n:{'I:fiber':6},out:['I:cloth',1],h:1,sp:true,mg:['sewing',{k:'braid',t:'Weave it close'}]});
-for(const [s,n] of [['pumpkin',6],['corn',8]])if(SEEDS[s])bn3New('b_lamp',{k:'oil_'+s,name:'Lamp oil, from '+s,desc:`Pressed from ${s} seeds. One jar.`,icon:'oil3',item:'lamp_oil',n:{['S:'+s]:n},out:['I:lamp_oil',1],h:1,sp:true,mg:['workshop',{k:'crank',t:'Turn the screw down',look:'mortar',n:10},{k:'pour',t:'Fill the jar to the line',col:['#d89a2a','#f4cc60'],bowl:'flask',line:.8,look:'bottle'}]});
-bn3New('b_lamp',{k:'candle',name:'Candles ×2',desc:'Tallow on a wick. Two nights in each.',icon:'candle3',n:{'I:fiber':3,'I:coal':1},out:['I:candle',2],h:1,sp:true,mg:['kitchen',{k:'dip',t:'Dip the candles',n:5}]});
+  bn3New('b_carp',{k,name:STO3_DEF[k].name,desc:d,icon:STO3_DEF[k].spr,n:{'I:plank':p,'I:nails':n},out:['N:'+k,1],h:3});
+bn3New('b_sew',{k:'cloth',name:'Cloth',desc:'Woven on the loom at the end of the table.',icon:'cloth3',n:{'I:fiber':6},out:['I:cloth',1],h:1,sp:true});
+for(const [s,n] of [['pumpkin',6],['corn',8]])if(SEEDS[s])bn3New('b_lamp',{k:'oil_'+s,name:'Lamp oil, from '+s,desc:`Pressed from ${s} seeds. One jar.`,icon:'oil3',item:'lamp_oil',n:{['S:'+s]:n},out:['I:lamp_oil',1],h:1,sp:true});
+bn3New('b_lamp',{k:'candle',name:'Candles ×2',desc:'Tallow on a wick. Two nights in each.',icon:'candle3',n:{'I:fiber':3,'I:coal':1},out:['I:candle',2],h:1,sp:true});
+// ---- of the baking, the dough is what's left for your hands (Ida, chapter 2); the stove does the rest
+for(const k of ['cook:pie','cook:cornbread','cook:carrot_cake'])if(MG4R[k])MG4R[k]=Object.assign({},MG4R[k],{steps:[{k:'roll',t:'Knead it like you’re angry'}]});
 // ---------------------------------------------------------------- the old screen is gone: every way in leads here
 openCraft=function(v){const b=BN3_OF[v];if(!b)return;if(v==='craft')bn3Open('work',{away:!bn3Near('work')});else if(bn3Any(b))bn3Collect(b);else bn3Open(b,{v});};
 renderCraft=function(){if(!BN3.run&&BN3.open&&!BN3.busy)bn3Paint();};
@@ -242,28 +255,36 @@ setInterval(()=>{try{if(S.mode!=='play')return;if(!BN3.booted){bn3Boot();BN3.boo
     $('bn3Tabs').innerHTML=!BN3.away&&B.tabs.length>1?B.tabs.map((t,i)=>`<button class="k3${i===BN3.tab?' on':''}" data-t="${i}">${t[0]}</button>`).join(''):'';$('bn3Tabs').style.display=!BN3.away&&B.tabs.length>1?'':'none';
     $('bn3Can').classList.toggle('on',BN3.can);$('bn3Can').setAttribute('aria-pressed',BN3.can);$('bn3Az').classList.toggle('on',BN3.az);$('bn3Az').setAttribute('aria-pressed',BN3.az);
     side();queue();const f=fk&&el.querySelector(fk);if(f&&document.activeElement!==f)f.focus({preventScroll:true});};
-  const side=()=>{const x=cur(),E=$('bn3Side');if(!x){E.innerHTML='';return;}const {v,r,s}=x,h=bn3Hours(v,r),Q=bn3Q(BN3.open),hand=BN3.away||BN3_HAND.has(v)||(r.d3&&r.d3.hand)||r.price>0;BN3.n=Math.max(1,Math.min(BN3.n,Math.max(1,s.max)));const n=BN3.n,ok=s.st==='ok',l=Q[Q.length-1],wait=l?Math.max(0,l.s+l.per*l.n-bn3Now()):0;
+  const side=()=>{const x=cur(),E=$('bn3Side');if(!x){E.innerHTML='';return;}const {v,r,s}=x,h=bn3Hours(v,r),Q=bn3Q(BN3.open),now=bn3Now1(v,r),play=bn3Play(x.key),gr=play!=='butcher'&&bn3Graded(v,r);if(BN3.asks&&BN3.asks!==x.key)BN3.asks='';BN3.n=Math.max(1,Math.min(BN3.n,Math.max(1,s.max)));const n=BN3.n,ok=s.st==='ok',l=Q[Q.length-1],wait=l?Math.max(0,l.s+l.per*l.n-bn3Now()):0;
     const nd=s.needs.map(([key,m,have])=>{const k=bn3Look(key),miss=have<m*n,bag=bn3InBag(key),ch=bn3InChests(key),id=sto3Id(key);const where=[];if(bag&&ch.length)where.push(bag+' in your bag');for(const [nm,c] of ch.slice(0,2))where.push(`${c} in ${html(nm)}`);
       const sub=miss?(BN3_FROM[id]||(key[0]==='P'?'Your field':key[0]==='S'?'Coyle’s, or save your own':key[0]==='N'?'Grandpa’s workbench':'')):where.join(', ');return `<div class="nd${miss?' n':''}"><img src="${iconOf(k.icon)}" alt=""><span>${html(k.name)}${sub?`<small>${sub}</small>`:''}</span><b>${have}/${m*n}</b></div>`;}).join('');
-    E.innerHTML=`<div class="big"><img src="${iconOf(bn3Icon(v,r))}" alt=""><div><h3>${html(r.name)}</h3>${s.st==='lock'?'':`<small>${hand?'Made by hand':bn3Hm(h)+' on the bench'}</small>`}</div></div><p>${desc(r)}</p>${s.st==='lock'?'':`<div style="display:flex;flex-direction:column;gap:6px">${nd}${r.price?`<div class="nd${S.coins<r.price?' n':''}"><span>Coins</span><b>${S.coins}/${r.price}</b></div>`:''}</div>`}
-      <div class="how">${ok?(s.max>1?`<div class="qty"><button class="k3" id="bn3Less" aria-label="Fewer"${n<2?' disabled':''}>−</button><b>${n}</b><button class="k3" id="bn3More" aria-label="More"${n>=s.max?' disabled':''}>+</button><button class="k3" id="bn3Max"${n>=s.max?' disabled':''}>Max</button></div>`:'')+`<button class="k3 do hot" id="bn3Hand">${v==='b_butcher'?r.btn:'By hand'}<small>Done now. Do it well for a bonus.</small></button>${hand?'':`<button class="k3 do" id="bn3Go"${Q.length>=BN3_SLOTS?' disabled':''}>Set it going<small>${Q.length>=BN3_SLOTS?'The bench is full':'Ready in '+bn3Hm(wait+h*n)}</small></button>`}`:`<div class="why">${html(s.why)}${s.st==='need'||s.st==='lock'?'.':'.'}</div>`}</div><div id="bn3Pop"></div>`;};
+    if(BN3.asks===x.key){E.innerHTML=`<div class="big"><img src="${iconOf(bn3Icon(v,r))}" alt=""><div><h3>Who does it?</h3></div></div><p>You can do it yourself, here at the block, and see all of it. Or Ezra takes her away, and the meat comes back in the morning, wrapped, a little less of it.</p>
+      <div class="how"><button class="k3 do" id="bn3Self">Do it yourself</button><button class="k3 do hot" id="bn3Ezra">Leave it to Ezra</button><p>You can change this in Settings, Gameplay.</p></div><div id="bn3Pop"></div>`;return;}
+    E.innerHTML=`<div class="big"><img src="${iconOf(bn3Icon(v,r))}" alt=""><div><h3>${html(r.name)}</h3>${s.st==='lock'?'':`<small>${v==='b_butcher'?'At the block':play==='forge'?'At the anvil, with Gideon':now?'Done at once':bn3Hm(h)+' on the bench'}${gr?` · <span aria-label="${['','one star','two stars','three stars'][bn3Stars(v,r.k)]}">${'★'.repeat(bn3Stars(v,r.k))}</span>`:''}</small>`}</div></div><p>${desc(r)}</p>${s.st==='lock'?'':`<div style="display:flex;flex-direction:column;gap:6px">${nd}${r.price?`<div class="nd${S.coins<r.price?' n':''}"><span>Coins</span><b>${S.coins}/${r.price}</b></div>`:''}</div>`}
+      <div class="how">${ok?(s.max>1?`<div class="qty"><button class="k3" id="bn3Less" aria-label="Fewer"${n<2?' disabled':''}>−</button><b>${n}</b><button class="k3" id="bn3More" aria-label="More"${n>=s.max?' disabled':''}>+</button><button class="k3" id="bn3Max"${n>=s.max?' disabled':''}>Max</button></div>`:'')+(play?`<button class="k3 do hot" id="bn3Hand">${v==='b_butcher'?r.btn:play==='forge'?'Strike it yourself':'By hand'}<small>${gr?'Done now. Do it well: more stars, and maybe a spare.':'Done now.'}</small></button>`:'')+(now?(play?'':`<button class="k3 do hot" id="bn3Go">Make it<small>Done now</small></button>`):`<button class="k3 do${play?'':' hot'}" id="bn3Go"${Q.length>=BN3_SLOTS?' disabled':''}>Set it going<small>${Q.length>=BN3_SLOTS?'The bench is full':'Ready in '+bn3Hm(wait+h*n)}</small></button>`):`<div class="why">${html(s.why)}${s.st==='need'||s.st==='lock'?'.':'.'}</div>`}</div><div id="bn3Pop"></div>`;};
   const queue=()=>{const b=BN3.open,Q=bn3Q(b),sh=bn3Shelf(b);if(BN3.away){$('bn3Q').style.display='none';return;}$('bn3Q').style.display='';let o=sh.length?`<button class="q3 done" data-q="0"><img src="${iconOf(bn3Look(sh[0].key).icon)}" alt=""><span>${html(bn3Look(sh[0].key).name)}<small>Bag was full. Take it</small></span></button>`:'';
     for(let i=0;i<Math.max(BN3_SLOTS-(sh.length?1:0),Q.length);i++){const e=Q[i];if(!e){o+=`<div class="q3 e">Empty</div>`;continue;}const rd=bn3Ready(e),go=e.s<=bn3Now(),f=go?Math.min(1,(bn3Now()-e.s)/(e.per*e.n)):0;
       o+=`<button class="q3${rd>=e.n?' done':''}${e.id===BN3.newest?' new':''}" data-q="${e.id}" title="${rd?'Take it':'Stop it'}"><img src="${iconOf(e.icon)}" alt=""><span>${html(e.name)}${e.n>1?' ×'+e.n:''}<small>${rd>=e.n?'Done. Take it':rd?rd+' done, '+bn3Hm(bn3Left(e))+' left':go?bn3Hm(bn3Left(e))+' left':'Next'}</small></span>${f>0&&rd<e.n?`<i style="width:calc(${(f*100).toFixed(1)}% - 6px)"></i>`:''}</button>`;}
     $('bn3Q').innerHTML=o;BN3.newest=0;const k=b,can=k!=='stove'&&S.benches[k]&&BENCH_MADE[k]&&!S.room&&!BN3.away;$('bn3Lift').style.display=can?'':'none';$('bn3Lift').disabled=Q.length>0||sh.length>0;};
-  BN3.pop=(r,q)=>{const P2=$('bn3Pop');if(!P2)return;const st=qStars(q),w=q>=.95?'Perfect':q>=.67?'Good work':q>=.34?'It’ll do':'Rough, but it holds',L=r.out[0];P2.innerHTML=`<img src="${BN3.popIcon}" alt=""><h3>${w}</h3>${st?`<div class="st" aria-hidden="true">${'★'.repeat(st)}</div>`:''}<p>${html(r.txt||'')}</p>${r.bonus?`<p style="color:#a6db78">${html(r.bonus)}</p>`:''}${r.left?'<p style="color:#ffb48a">Your bag is full. It’s on the bench.</p>':''}`;P2.classList.add('on');
+  BN3.pop=(r,q,st0)=>{const P2=$('bn3Pop');if(!P2)return;const st=st0===undefined?qStars(q):st0,w=st0!==undefined?'There':q>=.95?'Perfect':q>=.67?'Good work':q>=.34?'It’ll do':'Rough, but it holds',L=r.out[0];P2.innerHTML=`<img src="${BN3.popIcon}" alt=""><h3>${w}</h3>${st?`<div class="st" aria-hidden="true">${'★'.repeat(st)}</div>`:''}<p>${html(r.txt||'')}</p>${r.bonus?`<p style="color:#a6db78">${html(r.bonus)}</p>`:''}${r.left?'<p style="color:#ffb48a">Your bag is full. It’s on the bench.</p>':''}`;P2.classList.add('on');
     SFX.coin&&SFX.coin();if(A.tone){[523,659,784].slice(0,1+Math.min(2,st+1)).forEach((f,i)=>setTimeout(()=>A.tone(f,.22,'triangle',.05),i*85));}clearTimeout(BN3.pt);BN3.pt=setTimeout(()=>P2.classList.remove('on'),1900);P2.onclick=()=>P2.classList.remove('on');};
   // ---- the two ways to make it
-  BN3.hand=()=>{const x=cur();if(!x||x.s.st!=='ok'||BN3.busy)return;const {v,r}=x,n=BN3.n,b=BN3.open;BN3.busy=true;CR.v=v;BN3.popIcon=iconOf(bn3Icon(v,r));
-    craftGame(CRAFT_GAME(v),r,q=>{BN3.busy=false;const row=bn3View(()=>vendors[v].rows().find(y=>y.k===r.k));if(!row)return;const needs=bn3View(()=>bn3Needs(v,row)),P2=[];for(let i=0;i<n;i++){if(!needs.every(([k,m])=>bn3Have(k)>=m))break;P2.push(bn3Pay(needs));}
-      const o=bn3Run(v,r.k,q===.5?.501:q,P2),g=bn3Give(b,o.out);o.left=g.left.length;o.txt=o.out.length?bn3Words(o.out):r.name;if(BN3.open){bn3Paint();BN3.pop(o,q);}});};
-  BN3.go=()=>{const x=cur();if(!x||x.s.st!=='ok')return;if(!bn3Start(x.v,x.r,BN3.n))return;const Q=bn3Q(BN3.open);BN3.newest=Q[Q.length-1].id;BN3.n=1;SFX.thud&&SFX.thud(0,.3);A.tone&&A.tone(330,.16,'triangle',.05,{slide:494});bn3Paint();updateHud&&updateHud();if(typeof renderHotbar==='function')renderHotbar();};
+  BN3.hand=()=>{const x=cur();if(!x||x.s.st!=='ok'||BN3.busy)return;const {v,r}=x,n=BN3.n,b=BN3.open;const play=bn3Play(x.key);if(!play)return;
+    if(play==='butcher'&&typeof BG71!=='undefined'){if(!SET7.butchAsked){BN3.asks=x.key;bn3Paint();return;}if(BG71.ezra()){BG71.go(r);return;}}   // (his own panel for this was the old screen's)
+    BN3.busy=true;CR.v=v;BN3.popIcon=iconOf(bn3Icon(v,r));
+    const made=q=>{BN3.busy=false;if(BN3.el)BN3.el.hidden=false;S.paused=!!BN3.open||S.paused;const row=bn3View(()=>vendors[v].rows().find(y=>y.k===r.k));if(!row)return;const needs=bn3View(()=>bn3Needs(v,row)),P2=[];for(let i=0;i<n;i++){if(!needs.every(([k,m])=>bn3Have(k)>=m))break;P2.push(bn3Pay(needs));}
+      const o=bn3Run(v,r.k,q,P2,'hand'),g=bn3Give(b,o.out);o.left=g.left.length;o.txt=o.out.length?bn3Words(o.out):r.name;if(BN3.open){bn3Paint();BN3.pop(o,q);}};
+    if(play==='forge'){if(sm3Make(v,r,made))BN3.el.hidden=true;else BN3.busy=false;}else craftGame(CRAFT_GAME(v),r,made);};
+  // what needs no bench is done at once
+  BN3.once=x=>{const {v,r}=x,b=BN3.open,needs=bn3View(()=>bn3Needs(v,vendors[v].rows().find(y=>y.k===r.k))),P2=[],gr=bn3Graded(v,r);for(let i=0;i<BN3.n;i++){if(!needs.every(([k,m])=>bn3Have(k)>=m))break;P2.push(bn3Pay(needs));}
+    BN3.popIcon=iconOf(bn3Icon(v,r));const o=bn3Run(v,r.k,.5,P2),g=bn3Give(b,o.out);o.left=g.left.length;o.txt=o.out.length?bn3Words(o.out):r.name;SFX.thud&&SFX.thud(0,.2);bn3Paint();BN3.pop(o,.5,gr?o.star:0);};
+  BN3.go=()=>{const x=cur();if(!x||x.s.st!=='ok')return;if(bn3Now1(x.v,x.r)){if(!bn3Play(x.key))BN3.once(x);return;}if(!bn3Start(x.v,x.r,BN3.n))return;const Q=bn3Q(BN3.open);BN3.newest=Q[Q.length-1].id;BN3.n=1;SFX.thud&&SFX.thud(0,.3);A.tone&&A.tone(330,.16,'triangle',.05,{slide:494});bn3Paint();updateHud&&updateHud();if(typeof renderHotbar==='function')renderHotbar();};
   // ---- clicks
   el.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||t.disabled||BN3.busy)return;const d=t.dataset;
     if(d.k){if(BN3.k===d.k&&el.classList.contains('pick')){}else if(BN3.k!==d.k)BN3.n=1;BN3.k=d.k;SFX.click&&SFX.click();el.classList.add('pick');bn3Paint();$('bn3Side').scrollTop=0;}
     else if(d.t){BN3.tab=+d.t;BN3.k='';SFX.page&&SFX.page();bn3Paint();$('bn3Grid').scrollTop=0;}
     else if(d.q!==undefined){const id=+d.q,b=BN3.open,E=bn3Q(b).find(q=>q.id===id);if(!id||(E&&bn3Ready(E)))bn3Collect(b,id||undefined);else if(E){if(BN3.stop===id&&performance.now()-BN3.stopT<2600){bn3Cancel(b,id);BN3.stop=0;}else{BN3.stop=id;BN3.stopT=performance.now();t.querySelector('small').textContent='Tap again to stop it';SFX.page&&SFX.page();return;}}bn3Paint();}
-    else if(t.id==='bn3Hand')BN3.hand();else if(t.id==='bn3Go')BN3.go();
+    else if(t.id==='bn3Hand')BN3.hand();else if(t.id==='bn3Self'||t.id==='bn3Ezra'){SET7.butchAsked=true;set7Save();set7('butcher',t.id==='bn3Self'?'self':'ezra');BN3.asks='';BN3.hand();if(BN3.open&&!BN3.busy)bn3Paint();}else if(t.id==='bn3Go')BN3.go();
     else if(t.id==='bn3Less'||t.id==='bn3More'||t.id==='bn3Max'){const m=cur().s.max;BN3.n=t.id==='bn3Max'?m:Math.max(1,Math.min(m,BN3.n+(t.id==='bn3More'?1:-1)));SFX.click&&SFX.click();side();const f=$(t.id);if(f&&!f.disabled)f.focus({preventScroll:true});}
     else if(t.id==='bn3Can'){BN3.can=!BN3.can;bn3Paint();}else if(t.id==='bn3Az'){BN3.az=!BN3.az;bn3Paint();}else if(t.id==='bn3Back'){el.classList.remove('pick');}
     else if(t.id==='bn3Lift'){const k=BN3.open;if(!sto3Fits('K:'+k)){sto3Full();return;}if(liftBench(k)){bn3Close();syncSlots();holdItem('K:'+k);renderHotbar();SFX.thud&&SFX.thud(0,.3);}}else if(t.id==='bn3Close')bn3Close();});
@@ -276,9 +297,9 @@ setInterval(()=>{try{if(S.mode!=='play')return;if(!BN3.booted){bn3Boot();BN3.boo
 }
 }
 function bn3Paint(){if(BN3.paint)BN3.paint();}
-function bn3Open(b,o){o=o||{};const B=BN3_B[b];if(!B)return;const s=bn3S(),el=BN3.el;BN3.open=b;BN3.away=!!o.away;BN3.k='';BN3.n=1;BN3.q='';BN3.can=false;BN3.stop=0;$('bn3Find').value='';BN3.tab=o.v?Math.max(0,B.tabs.findIndex(t=>t[1].includes(o.v))):0;S.paused=true;
+function bn3Open(b,o){o=o||{};const B=BN3_B[b];if(!B)return;const s=bn3S(),el=BN3.el;BN3.open=b;BN3.away=!!o.away;BN3.k='';BN3.n=1;BN3.q='';BN3.asks='';BN3.can=false;BN3.stop=0;$('bn3Find').value='';BN3.tab=o.v?Math.max(0,B.tabs.findIndex(t=>t[1].includes(o.v))):0;S.paused=true;
   const all=B.tabs.flatMap(t=>t[1]);BN3.fresh=Object.keys(s.seen).some(k=>all.includes(k.split(':')[0]));
-  setTxt($('bn3Name'),BN3.away?'By hand':B.name);
+  setTxt($('bn3Name'),BN3.away?'Bare hands':B.name);
   const cv=$('bn3Pic'),g=cv.getContext('2d'),m=SPR[B.art],im=m&&IMG[m.src];g.imageSmoothingEnabled=false;g.clearRect(0,0,52,52);if(im){const k=Math.min(46/m.fw,46/m.fh),w=m.fw*k,h=m.fh*k;g.drawImage(im,0,0,m.fw,m.fh,(52-w)/2,(52-h)/2,w,h);}
   const wc=$('bn3Who');wc.style.display=B.who&&!BN3.away?'':'none';if(B.who&&!BN3.away)try{headIcon(B.who,wc);}catch(e){wc.style.display='none';}
   el.classList.remove('pick');el.hidden=false;bn3Paint();$('bn3Grid').scrollTop=0;SFX.thud&&SFX.thud(0,.16);v3Tell('bench',{id:b});}

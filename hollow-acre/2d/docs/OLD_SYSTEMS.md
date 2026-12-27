@@ -56,7 +56,8 @@ What a player can reach was read from the running game, with the first evening b
 
 | System | What it does | What the new game says | Verdict |
 |---|---|---|---|
-| Benches, recipes, the making games (`benches.js`, `craftrecipes.js`, `mg4*.js`) | How everything is made | Kept as "By hand", with a queue beside it (SYSTEMS_V2 3) | **Keep:** `bench3.js` is their screen |
+| Benches, recipes (`benches.js`, `craftrecipes.js`) | How everything is made | A bench works by itself (SYSTEMS_V2 3) | **Keep:** `bench3.js` is their screen |
+| The making games (`mg4*.js`, `craftgames*.js`) | 104 recipes, 40 kinds of step | Decision 162 | **Remove,** all but the saw, the dough and Ezra's block, which are made anew with the forge: `MINIGAMES_V3.md` |
 | Cooking, preserves, dyeing (`pantry.js`, `dyeing.js`) | More to make | Ida teaches cooking | **Keep** |
 | The brewery (`brewing.js`) | Ale, wine and spirits over several stations | One promise, "the still" | **Keep** the still; the rest is found later |
 | House steps (`houseup.js`, `housex.js`) | Nell builds the house up | Another order (decision 121) | **Rebuild:** the steps of SYSTEMS_V2 7, the right pictures |
@@ -73,7 +74,7 @@ What a player can reach was read from the running game, with the first evening b
 | The town hall's farm book (`empire.js`, `townhall.js`) | Land, bank, hands, tractor, town fund | A land office with Agnes | **Remove** with number 4; the deeds stay |
 | Where people are (`town.js`) | Put people into rooms and out of doors between two frames | Nobody teleports (decision 106) | **Rebuild:** `walk3.js` |
 | Weekdays (`routines.js`, `world379f.js`) | "Saturday. Saturday market, rain by mid-morning" | A week that repeats helps the town feel lived in | **Keep** the week; the chapters go first |
-| Festival games (`fest324g.js`), the dance's rhythm game | Old booths | Three small real games and a dance without it (decision 110) | **Remove** the old ones |
+| Festival games (`fest324g.js`), the dance's rhythm game | Old booths | Three small real games and a dance without it (decision 110) | **Remove** the old ones: done in `out3.js` |
 | Festival days (`festival.js`) | The 7th, 14th, 21st and 28th | The same days, other hours | **Keep** the days; the lines come from the script |
 | Friendship, gifts, birthdays (`hearts.js`, `gifts.js`) | Hearts, two gifts a week | "Two a week, or folk think you want something" | **Keep** the counting |
 | The price war between farms (`bizwar.js`, `mpcompete.js`) | For farms playing against each other | Versus comes back later on new rules | **Remove** |

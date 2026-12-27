@@ -88,6 +88,8 @@ and each one is a person.
 
 ## 3. How crafting works
 
+**Since decision 162 (`MINIGAMES_V3.md`):** *By hand* is only there where a person of the story teaches it: the saw at Grandpa's workbench, the dough at the stove, the forge at Gideon's anvil, Ezra's block. Everywhere else the bench makes the thing, and a thing gets better the more of it you've made. What this paper says of "today's making games" below and in sections 0, 11, 12, 15 and 16 (question 1) is read that way.
+
 1. **Walk up to a bench and interact.** The bench screen opens (section 11.1).
 2. **Pick a recipe card.** It shows a picture of the thing, one line on what it's for, what it needs (have and need, green
    or red), the time, how many it makes, and **where to get anything missing** ("Coyle's", "the quarry", "the lamp
