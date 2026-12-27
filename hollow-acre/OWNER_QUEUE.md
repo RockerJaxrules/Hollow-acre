@@ -1026,3 +1026,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - first: Maud, Nan, Ida, Cora, Orla, Tess, Della, Ada; the children and the two teenagers: Wes, Finn, Vera, Tobias, Bram, then Ruth and Edwin; the men: Abel, Moss, Hob, Rook, Elias
   - then everyone on the train and in the last night: Hester, Jean, Miss Thrale, Mrs. Rand, Winifred, Marian, Hettie, Mercy, Silence and the men beside them.
   - A test names whoever speaks in the new game without a new picture, so none is forgotten.
+- **166 (hiding the symbols without a keyboard):** the owner, Dec 27: "There beeds to be a way to turn off the symbols on mobile and controllwr". One switch for both symbols (pink O, yellow S), reachable everywhere:
+  - phone and tablet: a small button with the O and the S at the top left. One tap hides every symbol and the button with it, in play and in a scene. The screen picture at the top (Display) brings them back.
+  - controller: press both sticks in, anywhere; the same again brings them back. Each stick alone does what it did.
+  - keyboard: O, as before. In Settings, Display, "Symbols on unfinished art" is the first row.

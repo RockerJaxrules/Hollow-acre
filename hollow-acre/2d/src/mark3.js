@@ -1,6 +1,6 @@
 /* ================= the mark on every placeholder, behind ?v3=1 (docs/V3_BUILD.md; the owner's decisions 102 and 103). A magenta badge with a
-   white O is old art; a yellow one with an S is a stand-in that hasn't passed. On by default; "Mark old art" in Settings, Display, hides
-   it, and ?mark=0 leaves the whole file out. The switch off: nothing here runs.
+   white O is old art; a yellow one with an S is a stand-in that hasn't passed. On by default; the key O, a small button on a touch screen,
+   both sticks of a controller pressed in, or the switch in Settings, Display, hide it, and ?mark=0 leaves the whole file out. The switch off: nothing here runs.
    NEW is a picture from spr/v3 or spr/sh, and what the rebuild's own files draw in code. Everything else is old. A stand-in is a line in
    spr/v3/standin.json: {"<path under spr/v3, no .png; sh/... for spr/sh; * for any>": "why" or {"why","h":<row height>,"rows":"30-45,47"}}.
    HOW: a picture is followed from its file, not from its sprite's name. drawImage, getImageData, putImageData and toDataURL are listened
@@ -145,9 +145,37 @@ let due=0;const soon=()=>{if(due)return;due=1;requestAnimationFrame(()=>{due=0;t
 setInterval(soon,280);addEventListener('scroll',soon,true);
 // ---------------------------------------------------------------- the switch, Settings, Display
 SET7_DEF.markOld=true;if(SET7.markOld===undefined)SET7.markOld=true;SET7_GK.display.push('markOld');
-// the key O takes the marks off and puts them back; kept like the switch in the settings
-addEventListener('keydown',e=>{if(e.code!=='KeyO'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||typing(e))return;SET7.markOld=!shown();try{set7Save();}catch(x){oops(x);}soon();toast(shown()?'Symbols on. <b>O</b> hides them.':'Symbols off. <b>O</b> shows them again.',2);});
-{const _r=set7Rows;set7Rows=function(g){const R=_r.apply(this,arguments);if(g==='display')R.splice(R.length-1,0,{k:'markOld',type:'toggle',label:'Mark old art',sub:'O: a picture from the old game. S: a stand-in, not finished. Key: O'});return R;};}
+// four ways to take the marks off and put them back, all the same switch, kept on this device: the key O; on a touch screen a small button at the left edge,
+// there only while the marks are; on a controller both sticks pressed in at once; and the switch in Settings and in the Display panel
+const touch=()=>document.body.classList.contains('in-touch'),padded=()=>typeof GP!=='undefined'&&GP.mode==='pad';
+const flip=()=>{SET7.markOld=!shown();try{set7Save();}catch(x){oops(x);}soon();const on=shown();
+  toast('Symbols '+(on?'on. ':'off. ')+(padded()?'Both sticks in '+(on?'hides them.':'shows them again.'):touch()?(on?'The small button hides them.':'Display, at the top, shows them again.'):on?'<b>O</b> hides them.':'<b>O</b> shows them again.'),2.6);};MK3.flip=flip;
+addEventListener('keydown',e=>{if(e.code!=='KeyO'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||typing(e))return;flip();});
+{const _r=set7Rows;set7Rows=function(g){const R=_r.apply(this,arguments);if(g==='display')R.unshift({k:'markOld',type:'toggle',label:'Symbols on unfinished art',sub:'O: a picture from the old game. S: a stand-in, not finished. '+(touch()?'':padded()?'Quick way: press both sticks in':'Key: O')});return R;};}
+if(typeof dispPick==='function'){const _d=dispPick;dispPick=function(){const r=_d.apply(this,arguments);try{const d=$('dispPick'),h=d&&d.querySelector('.hd');if(h&&!d.querySelector('.mksec')){const sec=document.createElement('div'),row=document.createElement('div');sec.className='dsec mksec';sec.textContent='Symbols';
+    row.className='drow';row.innerHTML='<button class="dopt" id="mkDisp"><b>On unfinished art</b><small></small></button>';h.after(sec,row);const q=row.firstChild,lab=()=>{q.classList.toggle('on',shown());q.lastChild.textContent=shown()?'on':'off';};lab();q.addEventListener('click',e=>{e.stopPropagation();flip();lab();});}}catch(e){oops(e);}return r;};}
+// the small button, under whatever the screen has at its top left; in a scene it lies over the scene, whose top left is empty
+{const c=document.createElement('style');c.textContent=`#mkBtn{position:fixed;left:calc(env(safe-area-inset-left,0px) + 4px);top:60px;width:48px;height:44px;z-index:32;display:none;align-items:center;justify-content:center;gap:3px;padding:0;margin:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#mkBtn i{width:14px;height:14px;box-sizing:border-box;border:1px solid #1a0010;background:#c01896;color:#fff;font:bold 11px/12px Arial,Helvetica,sans-serif;text-align:center;font-style:normal}#mkBtn i+i{background:#d8b400;color:#1a0e00}
+#mkBtn::before{content:"";position:absolute;inset:8px 4px;z-index:-1;background:#2a1a0e;box-shadow:0 0 0 1px #1a0e06,0 0 0 2px #6a4a2a}`;document.head.appendChild(c);
+  const B=document.createElement('button');B.id='mkBtn';B.type='button';B.setAttribute('aria-label','Hide the symbols on unfinished art');B.innerHTML='<i>O</i><i>S</i>';for(const k of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend'])B.addEventListener(k,e=>e.stopPropagation(),{passive:true});
+  B.addEventListener('click',e=>{e.stopPropagation();flip();spot();});document.body.appendChild(B);
+  const TOP='#clock,#objective,#stat,#hudC,#sndBtn,#dispBtn,#fsBtn,#fsX,#skip,#title h1,#title button',scene=()=>{const c=document.getElementById('cut3');return !!c&&c.getClientRects().length>0;};let y0=-1,z0='';
+  const free=()=>{for(const e of document.querySelectorAll('.sheet:not([hidden]),#creator:not([hidden])'))if(e.id!=='talk'&&e.id!=='title'&&e.getClientRects().length)return false;return true;};
+  function spot(){const on=shown()&&touch()&&free(),d=on?'flex':'none';if(B.style.display!==d)B.style.display=d;if(!on)return;
+    const cut=scene(),z=cut?'905':'';if(z!==z0)B.style.zIndex=z0=z;const m=B.getBoundingClientRect(),L=[];for(const e of document.querySelectorAll(cut?'#cut3 button,#fsX':TOP)){const r=e.getBoundingClientRect();if(r.width&&r.height&&r.left<m.right+2&&r.right>m.left-2&&r.top<innerHeight*.6&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true})))L.push(r);}
+    L.sort((a,b)=>a.top-b.top);let y=6;for(const r of L)if(r.top<y+44&&r.bottom>y)y=Math.ceil(r.bottom)+4;if(y!==y0){y0=y;B.style.top=y+'px';}}
+  setInterval(()=>{try{spot();}catch(e){oops(e);}},300);}
+// both sticks in, wherever you are. The left one alone starts a run and the right one alone opens decorating at home, so the right one waits a moment for the left
+if(typeof GP_CTX!=='undefined'){const Q={run:null,t:0};for(const k of Object.keys(GP_CTX)){const f=GP_CTX[k];GP_CTX[k]=function(){
+    if(gpEdge(10))Q.run=GP.runLatch;
+    if(gpDown(10)&&gpDown(11)){if(Q.run!==null)GP.runLatch=Q.run;Q.run=null;Q.t=0;GP.block.add(10);GP.block.add(11);flip();return f.apply(this,arguments);}
+    const now=performance.now();if(gpEdge(11))Q.t=now;if(!Q.t)return f.apply(this,arguments);
+    const c=GP_CUR[11];if(c&&now-Q.t<200){GP.block.add(11);try{return f.apply(this,arguments);}finally{GP.block.delete(11);}}
+    Q.t=0;GP_CUR[11]=true;GP.prev[11]=false;try{return f.apply(this,arguments);}finally{GP_CUR[11]=c;}};}
+  // said once, the first time a controller is in hand and there are marks to see
+  let hint=0;setInterval(()=>{try{if(hint||SET7.markTold||!shown()||!padded()||!GP.told||S.mode!=='play'||S.paused||gpModal()||!MK3.n)return;const t=$('toast');if(t&&t.classList.contains('show'))return;hint=1;SET7.markTold=true;set7Save();toast('Press both sticks in to hide the symbols.',3.2);}catch(e){oops(e);}},900);
+  if(typeof GP_MAP!=='undefined')GP_MAP[0][1].push(['{L3} {R3}','Both in at once: hide or show the symbols on unfinished art']);}
 MK3.path=im=>pathOf(im);MK3.of=im=>regs(im);   // (what is old in a picture or a canvas, for the tests and the register)
 MK3.lines=[A,0];Z=lines()[0]||A;MK3.lines[1]=Z;
 }
