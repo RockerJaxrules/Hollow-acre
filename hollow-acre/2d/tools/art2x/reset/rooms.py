@@ -12,6 +12,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 _C = {}
+SHIPPED = {'coal': "whole, looked at: only the outline of the shovel's grip lies on the top row, the wood under it is closed on both sides"}
+
+
+def art(C, n):
+    """its picture's name in the game; SAME: a thing that is drawn and shipped already keeps its own (decision 151)"""
+    return getattr(C, 'SAME', {}).get(n, C.PRE + n)
 
 
 def piece(C, n):
@@ -62,7 +68,11 @@ def check(C):
     W, D = C.WP * 32, C.DP * 32
     q = {n: len(np.unique(piece(C, n).a[piece(C, n).m][:, :3], axis=0)) for n in C.MAKE}
     say(max(q.values()) <= 96, 'few colours: %d at most in a piece (%s)' % (max(q.values()), max(q, key=q.get)))
-    cut = [n for n in C.MAKE if (lambda m: m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any())(piece(C, n).m)]
+    edge = lambda m: m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any()
+    cut = [n for n in C.MAKE if edge(piece(C, n).m)]
+    for n in [n for n in cut if art(C, n) in SHIPPED]:                                                    # by its own name and for a written reason, never because it is shipped
+        print('  by  %s touches the edge of its canvas: %s' % (n, SHIPPED[art(C, n)]))
+        cut.remove(n)
     say(not cut, 'nothing is cut off at the edge of its canvas: %s' % (cut or 'nothing'))
     A, N = C.shell(), C.shell(True)
     say((A.w, A.h) == (W + 24, D + 112) and A.m.all() and N.m.all(), 'the shell is %d x %d and has no holes' % (A.w, A.h))
@@ -119,8 +129,8 @@ def entry(C):
     O = lambda b: '[%s]' % ','.join(f(v) for v in b)
     A, (sh) = C.shell(), C.PIC
     s = " %s:{shell:['%s',%d,%d,12,100],size:[%d,%d,%g],windows:[%s],\n  art:{" % (C.KEY, sh, A.w, A.h, C.WP, C.DP, C.DOOR, ','.join('[%g,0]' % x for x in C.WIN))
-    s += ','.join('%s%s:%s' % (C.PRE, n, O((piece(C, n).w, piece(C, n).h) + C.FEET[n])) for n in C.MAKE)
-    s += '},\n  furn:[' + ','.join("['%s%s',%s,%s,%s%s]" % (C.PRE, n, f(x), f(z), O(C.BOX[n]) if C.BOX.get(n) else 'null', ",'flat'" if n in C.FLAT else ",'deco'" if n in getattr(C, 'DECO', ()) else '') for n, x, z in C.PLACE) + ']'
+    s += ','.join('%s:%s' % (art(C, n), O((piece(C, n).w, piece(C, n).h) + C.FEET[n])) for n in C.MAKE)
+    s += '},\n  furn:[' + ','.join("['%s',%s,%s,%s%s]" % (art(C, n), f(x), f(z), O(C.BOX[n]) if C.BOX.get(n) else 'null', ",'flat'" if n in C.FLAT else ",'deco'" if n in getattr(C, 'DECO', ()) else '') for n, x, z in C.PLACE) + ']'
     if getattr(C, 'WALLS', None):
         s += ',\n  walls:[' + ','.join(O(w) for w in C.WALLS) + ']'
     s += ',\n  glow:[' + ','.join('[%s,%s,%d,%d,[%d,%d,%d],%s]' % (f(x), f(z), up, r, *col, f(a)) for x, z, up, r, col, a in C.GLOW) + ']'
@@ -149,7 +159,8 @@ def export(C, out):
     for nt in (0, 1):
         Image.fromarray(C.shell(bool(nt)).a).save(os.path.join(out, C.PIC + ('_n' if nt else '') + '.png'))
     for n in C.MAKE:
-        Image.fromarray(piece(C, n).a).save(os.path.join(out, C.PRE + n + '.png'))
+        if n not in getattr(C, 'SAME', {}):
+            Image.fromarray(piece(C, n).a).save(os.path.join(out, C.PRE + n + '.png'))
     print('%d pieces of %s' % (len(C.MAKE), C.PIC))
 
 

@@ -1226,8 +1226,8 @@ def herbs():
 
 
 # ================================================================ and by the forge
-def anvil():
-    """his anvil on its elm block, the hammer left on it, tongs on a nail. Canvas 54 x 48, foot 43"""
+def anvil(hammer=True):
+    """his anvil on its elm block, the hammer left on it (indoors it's in his hand), tongs on a nail. Canvas 54 x 48, foot 43"""
     w, h, G = 54, 48, 43
     c = Cv(w, h)
     ys, xs = grid(w, h)
@@ -1263,6 +1263,8 @@ aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbb..
 """, {'a': '#d3d7d6', 'b': IRN[4], 'c': IRN[2], 'd': IRN[1]})
     W.ring_out(a)
     c.over(a)
+    if not hammer:
+        return c
     m = Cv(w, h)                                                                                        # the hammer, across the face
     for q in range(17):
         m.r(24 + q, G - 35 - q // 6, 24 + q, G - 34 - q // 6, OAK[4] if q % 5 else OAK[5])
@@ -1395,57 +1397,52 @@ def cartwheel():
 
 
 def grindstone():
-    """the grindstone in its frame, a tin with a hole in it to keep it wet. Canvas 60 x 54, foot 49"""
-    w, h, G = 60, 54, 49
+    """the grindstone: a wheel of yellow sandstone, thick as a hand is long, worn a hand smaller than its frame was built for; the crank on its axle, the rod, the treadle; a can with a
+    nail hole over it to keep it wet. One drawing for the yard and for inside (forge_f.py). Canvas 60 x 62, foot (29, 56)"""
+    w, h, F = 60, 62, 56
     c = Cv(w, h)
     ys, xs = grid(w, h)
+    SND = ['#5a4632', '#86694a', '#ab8f63', '#c6ac7c', '#ddc698']
+    FE = ['#17161d', '#2a2a34', '#42444f', '#626671', '#8c9299', '#c2c8c6']
+    WD = ['#291812', '#46291d', '#66402b', '#875a3b', '#a97c50', '#cba271']
 
-    def leg(xa, xb, K):
-        t = Cv(w, h)
-        for q in range(23):
-            x = int(xa + (xb - xa) * q / 22)
-            t.r(x, G - 22 + q, x + 3, G - 22 + q, K[1])
-            t.px(x, G - 22 + q, K[2])
-            t.px(x + 3, G - 22 + q, K[0])
-        W.ring_out(t)
-        c.over(t)
-    leg(14, 9, (OAK[0], OAK[1], OAK[2]))
-    leg(43, 48, (OAK[0], OAK[1], OAK[2]))
-    n = Cv(w, h)                                                                                        # the stone, its near face to us, its rim behind
-    n.on(ell(w, h, 32, G - 25, 15.4, 15.4), STN[2])
-    n.on(ell(w, h, 29, G - 24, 15.4, 15.4), STN[3])
-    e = ell(w, h, 29, G - 24, 15.4, 15.4)
-    n.on(e & (xs + ys < 29 + G - 34), STN[4])
-    n.on(e & (xs + ys > 29 + G - 10), M(STN[2], STN[3], .4))
-    n.on(e & ~ell(w, h, 29, G - 24, 14, 14) & (xs + ys < 29 + G - 26), STN[5])
-    n.on(ell(w, h, 29, G - 24, 10, 10) & ~ell(w, h, 29, G - 24, 9, 9), M(STN[2], STN[3], .5))
-    n.r(26, G - 27, 32, G - 21, OUT)
-    n.r(27, G - 26, 31, G - 22, IRN[3])
-    n.r(27, G - 26, 31, G - 26, IRN[4])
-    W.ring_out(n)
-    c.over(n)
-    f = Cv(w, h)                                                                                        # the near rail and its legs
-    f.r(6, G - 24 + 6, 52, G - 14, OAK[3])
-    f.r(6, G - 18, 52, G - 18, OAK[5])
-    f.r(6, G - 14, 52, G - 14, OAK[1])
-    W.ring_out(f)
-    c.over(f)
-    leg(11, 5, (OAK[1], OAK[3], OAK[4]))
-    leg(43, 50, (OAK[1], OAK[2], OAK[3]))
-    k = Cv(w, h)                                                                                        # the crank
-    k.r(29, G - 25, 31, G - 11, IRN[3])
-    k.r(29, G - 25, 29, G - 11, IRN[4])
-    k.r(28, G - 11, 36, G - 8, OAK[4])
-    k.r(28, G - 11, 36, G - 11, OAK[5])
-    W.ring_out(k)
-    c.over(k)
-    p = Cv(w, h)                                                                                        # the tin on its bracket
-    p.r(46, G - 40, 47, G - 18, IRN[2])
-    p.r(36, G - 47, 45, G - 41, '#a9b2b8')
-    p.r(36, G - 47, 38, G - 41, '#d3dade')
-    p.r(44, G - 46, 45, G - 41, '#6e7884')
-    p.r(46, G - 42, 47, G - 41, IRN[2])
-    W.ring_out(p)
-    c.over(p)
-    c.r(40, G - 39, 40, G - 38, '#9dbac2')
+    def bar(p, q, k, a, b=None, d=None):
+        n = max(abs(q[0] - p[0]), abs(q[1] - p[1]), 1)
+        flat = abs(q[0] - p[0]) > abs(q[1] - p[1])
+        P = [(int(round(p[0] + (q[0] - p[0]) * t / n)), int(round(p[1] + (q[1] - p[1]) * t / n))) for t in range(n + 1)]
+        for x, y in P:
+            c.r(x - (not flat), y - flat, x + (not flat) * k, y + flat * k, OUT)
+        for x, y in P:
+            for i in range(k):
+                c.px(x + (not flat) * i, y + flat * i, b if b and i == 0 else d if d and i == k - 1 and k > 1 else a)
+    # the far legs and rail
+    bar((17, 28), (12, F - 7), 3, WD[1], WD[2]); bar((45, 28), (50, F - 7), 3, WD[1], WD[2])
+    # the wheel: its rim going back to the right, then its near face
+    cx, cy, R, TH = 24, 27, 15.6, 8
+    for d in range(TH + 1, -1, -1):
+        c.on(np.hypot(xs - cx - d, ys - cy) < R + 1.1, OUT)
+    for d in range(TH, 0, -1):
+        k = np.hypot(xs - cx - d, ys - cy) < R
+        c.on(k, SND[1]); c.on(k & (ys < cy - 4), SND[2]); c.on(k & (ys < cy - 9), SND[3]); c.on(k & (ys < cy - 13), SND[4]); c.on(k & (ys > cy + 9), SND[0])
+    c.on(np.hypot(xs - cx, ys - cy) < R + .9, SND[0])
+    f = np.hypot(xs - cx, ys - cy) < R
+    c.on(f, SND[4]); r = np.hypot(xs - cx, ys - cy)
+    c.on(r < R - 1.6, SND[3]); c.on((r < R - 1.6) & (np.hypot(xs - cx + 2.5, ys - cy + 2.5) > R - 2.4), SND[2])
+    c.on((r < 9.6) & (r > 8.5), SND[2])                                                                       # a ring it was turned to
+    for (x, y) in ((15, 21), (29, 16), (14, 33), (33, 30), (28, 37), (19, 27), (31, 22)):
+        c.r(x, y, x + 1, y, SND[2])
+    c.r(25, 12, 26, 17, '#8f9464'); c.r(26, 18, 26, 21, '#8f9464')                                               # where the water runs
+    # the frame: a rail this side of it, its bearing, the near legs
+    c.r(3, 28, 53, 34, OUT); c.r(4, 29, 52, 33, WD[3]); c.r(4, 29, 52, 29, WD[5]); c.r(4, 33, 52, 33, WD[1]); c.r(12, 31, 20, 31, WD[2]); c.r(38, 31, 47, 31, WD[2])
+    for (a, e) in (((8, 34), (4, F - 1)), ((44, 34), (48, F - 1))):
+        bar(a, e, 4, WD[3], WD[5], WD[1])
+    c.r(22, 26, 31, 32, OUT); c.r(23, 27, 30, 31, FE[2]); c.r(23, 27, 30, 27, FE[4])
+    # the treadle, hinged at the left foot, and the crank and rod that turn the stone with it
+    c.on(poly(w, h, [(9, 50), (38, 47), (40, 51), (10, 55)]), OUT); c.on(poly(w, h, [(10, 51), (37, 48), (39, 50), (11, 54)]), WD[3]); c.r(12, 51, 24, 51, WD[5]); c.r(26, 49, 36, 49, WD[5])
+    c.r(33, 36, 36, 50, OUT); c.r(34, 37, 34, 50, FE[5]); c.r(35, 37, 35, 50, FE[3]); c.r(33, 47, 36, 50, OUT); c.r(34, 48, 35, 49, FE[4])
+    c.r(25, 28, 28, 38, OUT); c.r(26, 29, 26, 37, FE[5]); c.r(27, 29, 27, 37, FE[3]); c.r(25, 35, 36, 38, OUT); c.r(26, 36, 35, 36, FE[5]); c.r(26, 37, 35, 37, FE[3]); c.r(27, 30, 27, 35, FE[3])
+    # the can on its iron
+    c.r(47, 8, 49, 29, OUT); c.r(48, 9, 48, 28, FE[4]); c.r(31, 6, 49, 8, OUT); c.r(32, 7, 48, 7, FE[4])
+    c.on(poly(w, h, [(19, 1), (33, 1), (31, 9), (21, 9)]), OUT); c.on(poly(w, h, [(20, 2), (32, 2), (30, 8), (22, 8)]), '#8a9a98'); c.r(21, 2, 22, 7, '#c4d0c8'); c.r(29, 2, 30, 7, '#5c6c70'); c.r(23, 4, 28, 5, '#a4482e'); c.px(26, 10, '#a8c8cc')
     return c
+

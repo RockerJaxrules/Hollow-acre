@@ -53,7 +53,7 @@ def rows(p, sky='day', who=True):
         put(A, 'tub', piece('tub', S.tub), p.x0 + 66, p.y0 + 13, 21, 37)
         put(A, 'coal', piece('coal', S.coal), p.x0 + 178, p.y0 + 6, 39, 48)
         put(A, 'anvil', piece('anvil', S.anvil), *p.at(125.8, 44.2), 26, 43)
-        put(A, 'grindstone', piece('grindstone', S.grindstone), p.x0 - 92, p.y0 + 32, 29, 49)
+        put(A, 'grindstone', piece('grindstone', S.grindstone), p.x0 - 92, p.y0 + 32, 29, 56)
         T_ = ((6, 170, 212), (2, 676, 204))
         B_ = (('gold', 2, 206, 262), ('green', 3, 634, 262))
     for (sd, x, y) in T_:
@@ -198,7 +198,7 @@ def pieces():
             'forge_shut': (S.forge('night', 0), b, 'shut for the night, nothing showing'), 'forge_shut_glow': (S.coals(1, 'night'), b, 'the banked fire, between the doors and through the cracks.' + over),
             'clothesline': (S.clothesline(), (71, 72), "tea towels, her apron, his black coat"), 'barrow': (S.barrow(), (41, 49), 'the six pumpkins, once you have brought them'), 'barrow_empty': (S.barrow(False), (41, 49), ''),
             'herbs': (S.herbs(), (43, 44), 'brick to the front now, and it stands: no longer flat'), 'anvil': (S.anvil(), (26, 43), ''), 'tub': (S.tub(), (21, 37), 'the slack tub'), 'coal': (S.coal(), (39, 48), ''),
-            'cartwheel': (S.cartwheel(), (28, 57), ''), 'grindstone': (S.grindstone(), (29, 49), '')}
+            'cartwheel': (S.cartwheel(), (28, 57), ''), 'grindstone': (S.grindstone(), (29, 56), '')}
 
 
 BIG = ('parsonage', 'parsonage_front', 'parsonage_lit', 'parsonage_lit_front', 'forge', 'forge_shut')
