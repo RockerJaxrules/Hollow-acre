@@ -93,7 +93,7 @@ const st3From=(k,x,z,d)=>{const p=st3At('farmhouse',k);P.x=p.x+x;P.z=p.z+z;P.dir
 const st3By=(x,z)=>{const g=ST3_P.grave(),o=typeof CUT3_GR!=='undefined'?CUT3_GR:{x:0,z:0};return {x:g.x-o.x+x,z:g.z-o.z+z};};   // a spot of the funeral's scene, on the real hill
 const st3Black1=()=>st3Has()&&(st3Is('funeral')||st3Is('wake')||(S.v3.story.beat==='lane'&&S.room==='store'));
 const st3Dark=()=>st3Has()&&(st3Is('funeral')||st3Is('wake')||(st3Is('home')&&!S.v3.story.f.coat));
-const ST3_INK={top:'#1f1c27',top2:'#34303e',bottom:'#181620',bottom2:'#100e14',outer:'#26232f',outer2:'#34303e',shoes:'#16141a',shoes2:'#24212b',socks:'#1f1c27',hat:'#1a1820',hat2:'#2c2935',neck:'#1f1c27',neck2:'#34303e',headacc:'#1f1c27',headacc2:'#34303e',waist:'#141218',waist2:'#4a4656',toppat:'#26232f',botpat:'#1f1c27',outpat:'#2c2935'};
+const ST3_INK={top:'#1f1c27',top2:'#34303e',bottom:'#181620',bottom2:'#100e14',outer:'#26232f',outer2:'#34303e',shoes:'#16141a',shoes2:'#24212b',socks:'#1f1c27',hat:'#1a1820',hat2:'#2c2935',neck:'#1f1c27',neck2:'#34303e',headacc:'#1f1c27',headacc2:'#34303e',waist:'#141218',waist2:'#4a4656',toppat:'#26232f',botpat:'#1f1c27',outpat:'#2c2935',back:'#1a1820',back2:'#100e14',wrist:'#141218',hand:'#1f1c27'};
 // a thing done with her hands: in a pose of her own sheet, or with no gesture at all. (The reset art has no reach facing up or down yet, and today's
 // would show for that moment; the day it is drawn this plays it)
 function st3Pose(clip,dur,fire){const C=SPR.farmer.clips.slash[P.dir];if(typeof SH!=='undefined'&&SH.pl&&C&&!shCov(SH.pl,'',C[0],2)){ST3.busy=true;setTimeout(()=>{ST3.busy=false;fire();},dur*450);return;}startAnim(clip,dur,null,fire);}

@@ -65,6 +65,33 @@ function hdLoad(){if(!HD.on)return Promise.resolve();
     const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm,layer:n.startsWith('pl_'),pack:e.pack&&e.pack.src&&e.pack.box?e.pack:null};
     if(!n.startsWith('pl_')&&e.fw*e.fh*(e.rows||[0]).length*9<=1<<18)small.push(e.src);}
   return hdNeed(small);});}
+// ---- pixels read exactly. Some browsers guard against fingerprinting (Safari, Brave, Firefox's private windows) by giving a canvas's pixels back a
+// little changed, a few in every picture. A garment is dyed by looking its colours up one by one, so each changed pixel kept its own undyed colour:
+// light specks all over the black funeral clothes. In such a browser (PX.noisy, tried once) the player's sheets are unpacked from the file itself
+// (PX.png: 8-bit RGBA, not interlaced, as all of spr/sh is) and read from there (PX.get, wdRaw). Every other picture whose colours are looked up one by
+// one (today's clothes, the townspeople's mourning, a plant's other seasons, the painted house, the soil) goes through PX.read: drawn three times as
+// large, and of the nine copies of a dot the colour most of them have is its own
+// (none has: each channel's middle one). Everywhere else nothing changes
+const PX={noisy:false,ex:new WeakMap(),n:0,
+  test(){try{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true}),w=[];let r=88675123;for(let i=0;i<4096;i++){r^=r<<13;r^=r>>>17;r^=r<<5;const k=[r&255,r>>>8&255,r>>>16&255];w.push(k);
+      g.fillStyle=`rgb(${k})`;g.fillRect(i&63,i>>6,1,1);}const d=g.getImageData(0,0,64,64).data;return w.some((k,i)=>k[0]!==d[i*4]||k[1]!==d[i*4+1]||k[2]!==d[i*4+2]||d[i*4+3]!==255);}catch(e){return true;}},
+  // {w,h,p: a byte a pixel, c: the colours it counts in} or null (another kind of file, no unpacker in the browser): the canvas is read then, as before
+  async png(blob){try{if(typeof DecompressionStream!=='function')return null;const b=new Uint8Array(await blob.arrayBuffer()),v=new DataView(b.buffer);if(b[0]!==137||b[1]!==80)return null;let i=8,w=0,h=0;const z=[];
+      while(i+8<=b.length){const n=v.getUint32(i),t=String.fromCharCode(b[i+4],b[i+5],b[i+6],b[i+7]);if(t==='IHDR'){w=v.getUint32(i+8);h=v.getUint32(i+12);if(b[i+16]!==8||b[i+17]!==6||b[i+20])return null;}else if(t==='IDAT')z.push(b.subarray(i+8,i+8+n));else if(t==='IEND')break;i+=n+12;}
+      const f=new Uint8Array(await new Response(new Blob(z).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),W=w*4;if(!w||f.length<(W+1)*h)return null;
+      let q=new Uint8Array(W),o=new Uint8Array(W);const P=new Uint8Array(w*h),C=[],M=new Map();
+      for(let y=0,s=0;y<h;y++){const k=f[s++];for(let x=0;x<W;x++){const l=x>3?o[x-4]:0,u=q[x],e=x>3?q[x-4]:0;let a=0;if(k===1)a=l;else if(k===2)a=u;else if(k===3)a=l+u>>1;else if(k===4){const t=l+u-e,A=Math.abs(t-l),B=Math.abs(t-u),D=Math.abs(t-e);a=A<=B&&A<=D?l:B<=D?u:e;}o[x]=f[s++]+a;}
+        for(let x=0;x<w;x++){const j=x*4,c=o[j+3]?(o[j]<<24|o[j+1]<<16|o[j+2]<<8|o[j+3])>>>0:0;let n=M.get(c);if(n===undefined){n=C.length;if(n>255)return null;M.set(c,n);C.push(c);}P[y*w+x]=n;}const t=q;q=o;o=t;}
+      return {w,h,p:P,c:C};}catch(e){return null;}},
+  read(g,x,y,w,h){const d=g.getImageData(x,y,w,h);if(!PX.noisy)return d;const c=document.createElement('canvas'),q=(c.width=w*3,c.height=Math.min(h,64)*3,c.getContext('2d',{willReadFrequently:true})),o=new Uint32Array(d.data.buffer),z=new Uint32Array(9),u=new Uint8Array(9),W=w*3;
+    q.globalCompositeOperation='copy';q.imageSmoothingEnabled=false;
+    for(let y0=0;y0<h;y0+=64){const n=Math.min(64,h-y0);q.drawImage(g.canvas,x,y+y0,w,n,0,0,W,n*3);const s=new Uint32Array(q.getImageData(0,0,W,n*3).data.buffer);
+      for(let j=0;j<n;j++)for(let i=0;i<w;i++){const p=j*3*W+i*3;let v=0,m=0;for(let t=0;t<9;t++)z[t]=s[p+(t/3|0)*W+t%3];
+        for(let t=0;t<9&&m<5;t++){let k=1;for(let e=t+1;e<9;e++)if(z[e]===z[t])k++;if(k>m){m=k;v=z[t];}}
+        if(m<5){v=0;for(let e=0;e<32;e+=8){for(let t=0;t<9;t++)u[t]=z[t]>>>e;u.sort();v|=u[4]<<e;}}o[(y0+j)*w+i]=v;}}return d;},
+  // the pixels of a picture from there, or null: nothing exact is known of it
+  get(im,x,y,w,h){const E=PX.ex.get(im);if(!E||x<0||y<0||x+w>E.w||y+h>E.h)return null;const d=new Uint8ClampedArray(w*h*4);for(let r=0,j=0;r<h;r++)for(let i=(y+r)*E.w+x,n=i+w;i<n;i++,j+=4){const c=E.c[E.p[i]];if(c){d[j]=c>>>24;d[j+1]=c>>>16&255;d[j+2]=c>>>8&255;d[j+3]=c&255;}}PX.n++;return d;}};
+PX.noisy=PX.test();
 // fetch and decode sheets (each once at a time); resolves when all are in or have failed. Decoded as an ImageBitmap where the browser has
 // it, so hdFree can give the memory back at once
 function hdNeed(srcs){return Promise.all(srcs.map(src=>{if(HD.img[src]||HD.bad[src])return null;if(HD.st[src]&&HD.st[src].then)return HD.st[src];
@@ -73,7 +100,7 @@ function hdNeed(srcs){return Promise.all(srcs.map(src=>{if(HD.img[src]||HD.bad[s
   // the file itself (a few tens of KB) is kept, so decoding it again for the next look costs no download
   const blob=HD.blob.get(src),get=blob?Promise.resolve(blob):fetch(src+'?b='+BUILD_ID).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{HD.blob.set(src,b);HD.blobN+=b.size;
     for(const [k,v] of HD.blob){if(HD.blobN<=16<<20)break;HD.blob.delete(k);HD.blobN-=v.size;}return b;});
-  return HD.st[src]=(typeof createImageBitmap==='function'?get.then(b=>createImageBitmap(b)).then(im=>done(im)).catch(()=>viaImg()):viaImg());}));}
+  return HD.st[src]=(typeof createImageBitmap==='function'?get.then(b=>PX.noisy&&src.startsWith('spr/sh/')?Promise.all([createImageBitmap(b),PX.png(b)]).then(([im,E])=>{if(E)PX.ex.set(im,E);return im;}):createImageBitmap(b)).then(im=>done(im)).catch(()=>viaImg()):viaImg());}));}
 // a player layer is loaded as its packed copy (hd_index.py: each row's frames cropped and laid side by side), put back together
 // row by row while composing (wardrobe378.js)
 const hdSrcOf=h=>h.pack?h.pack.src:h.src;

@@ -365,11 +365,12 @@ let wdScr=null;
 const WD_RAWC=new Map();let wdRawN=0;
 function wdRaw(im,x,y,w,h,ov){let sx=x,sy=y;if(ov){im=ov.im;sx=ov.sx;sy=ov.sy;}else if(im.height<WD_FH*29)sy=y-12*WD_FH;if(sy<0||sy+h>im.height||sx+w>im.width)return null;
   const small=w*h<=432*64;let ck=null;if(small){if(!im.__wd)im.__wd=++wdRawN;ck=im.__wd+'|'+sx+'|'+sy+'|'+w+'|'+h;const c=WD_RAWC.get(ck);if(c)return c;}
+  if(PX.noisy){const d=PX.get(im,sx,sy,w,h);if(d){if(ck){if(WD_RAWC.size>240)WD_RAWC.clear();WD_RAWC.set(ck,d);}return d;}}   // (a browser that changes a canvas's pixels: from the file itself, engine.js PX)
   // a thumbnail atlas is small: it is read once whole and cut up here
-  if(ov&&im.width*im.height<=1<<20){if(!im.__px){const c2=document.createElement('canvas');c2.width=im.width;c2.height=im.height;const g2=c2.getContext('2d',{willReadFrequently:true});g2.drawImage(im,0,0);im.__px=g2.getImageData(0,0,im.width,im.height).data;}
+  if(ov&&im.width*im.height<=1<<20){if(!im.__px){const c2=document.createElement('canvas');c2.width=im.width;c2.height=im.height;const g2=c2.getContext('2d',{willReadFrequently:true});g2.drawImage(im,0,0);im.__px=PX.read(g2,0,0,im.width,im.height).data;}
     const d=new Uint8ClampedArray(w*h*4),P=im.__px,IW=im.width;for(let r=0;r<h;r++)d.set(P.subarray(((sy+r)*IW+sx)*4,((sy+r)*IW+sx+w)*4),r*w*4);if(ck){if(WD_RAWC.size>240)WD_RAWC.clear();WD_RAWC.set(ck,d);}return d;}
   if(!wdScr){wdScr=document.createElement('canvas');}if(wdScr.width<w)wdScr.width=w;if(wdScr.height<h)wdScr.height=h;
-  const g=wdScr.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(im,sx,sy,w,h,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+  const g=wdScr.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(im,sx,sy,w,h,0,0,w,h);const d=PX.read(g,0,0,w,h).data;
   if(ck){if(WD_RAWC.size>240)WD_RAWC.clear();WD_RAWC.set(ck,d);}return d;}
 // the second hair colour: where each mode puts it (k is the ramp step; top/bot the hair's extent in this column of this frame)
 function wdDye(mode,k,fx,fy,A,dir,top,bot,up4,two){const cx=A?A[0]:23,hy=A?A[1]:30,len=bot-top+1;

@@ -468,7 +468,7 @@ function cut3Who(g,a,x,y,C){if(a.rise){const q=a.rise,u=cut3Cl(q.t/q.T,0,1),h=Ma
 function cut3Skin(s,kind){const key=s+':'+(typeof kind==='string'?kind:kind.n);let k=CUT3.skins.get(key);if(k!==undefined)return k;const m=SPR[s],im=m&&IMG[m.src];if(!im||!m.clips)return null;
   const rs=[];for(const c of ['walk','idle','slash','spellcast','hurt','sit'])for(const v of Object.values(m.clips[c]||{}))if(!rs.includes(v[0]))rs.push(v[0]);
   const c=document.createElement('canvas'),W=m.fw*9,Hh=m.fh;c.width=W;c.height=rs.length*Hh;const g=c.getContext('2d',{willReadFrequently:true}),rows={};rs.forEach((r,i)=>{rows[r]=i;g.drawImage(im,0,r*Hh,W,Hh,0,i*Hh,W,Hh);});
-  const id=g.getImageData(0,0,c.width,c.height),d=id.data;const keep=new Set(),hx=(i)=>d[i]<<16|d[i+1]<<8|d[i+2];
+  const id=PX.read(g,0,0,c.width,c.height),d=id.data;const keep=new Set(),hx=(i)=>d[i]<<16|d[i+1]<<8|d[i+2];
   // the head's colours: the whole head of the standing frame, but its hat stays with the clothes when it is black already
   // the face's and the hair's own colours: read off the standing figure, front and back, under any hat
   const rd=(d0,y0,y1)=>{const b=rows[(m.clips.idle||m.clips.walk)[d0][0]]*Hh;for(let y=y0;y<y1;y++)for(let x=14;x<35;x++){const i=((b+y)*W+x)*4;if(d[i+3]>200)keep.add(hx(i));}};let t0=0;{const b=rows[(m.clips.idle||m.clips.walk).S[0]]*Hh;while(t0<40&&d[((b+t0)*W+24)*4+3]<200)t0++;}

@@ -55,7 +55,7 @@ function p3wear(n){const m=P3.fall[n]||SPR[n],sea=P3.sea,set=s=>{P3.fall[n]=m;SP
     return set(Object.assign({},m,{src:u+'.png',moon:u+'_moon.png',fw:w[0],fh:w[1],ax:w[2],ay:w[3],touch:w[4]}));}
   if(q[1]||q[4])return true;const kd=to||kind,t=P3SEA[sea][kd];if(!t)return true;const b=to?P3.fall['v3p_'+k+f]||SPR['v3p_'+k+f]:m,im=b&&IMG[b.src];if(!im||!im.width)return !b;
   const T=new Map();for(let i=0;i<t.length;i+=12)T.set(parseInt(t.slice(i,i+6),16),parseInt(t.slice(i+6,i+12),16));
-  const c=document.createElement('canvas');c.width=b.fw;c.height=b.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,b.fw,b.fh),D=d.data;
+  const c=document.createElement('canvas');c.width=b.fw;c.height=b.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const d=PX.read(g,0,0,b.fw,b.fh),D=d.data;
   for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const v=T.get(D[i]<<16|D[i+1]<<8|D[i+2]);if(v!==undefined){D[i]=v>>16;D[i+1]=v>>8&255;D[i+2]=v&255;}}
   g.putImageData(d,0,0);const s='mem:p3_'+n;IMG[s]=c;return set(Object.assign({},b,{src:s}));}
 if(V3.on){

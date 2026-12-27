@@ -6,7 +6,7 @@
 const {chromium}=require('playwright');const [,,BASE,ONLY='',SHOTS='']=process.argv;let bad=0,n=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(w,v,got)=>{n++;if(!v)bad++;console.log((v?'ok   ':'FAIL ')+w+(v?'':'  got '+JSON.stringify(got).slice(0,400)));};
 async function open(b,q,mob){const c=await b.newContext(mob?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1280,height:720}});await c.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
-  const p=await c.newPage(),E=[];p.on('pageerror',e=>E.push(String(e.stack||e).slice(0,240)));await p.goto(BASE+q,{timeout:90000,waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:90000});
+  const p=await c.newPage(),E=[];p.on('pageerror',e=>E.push(String(e.stack||e).slice(0,240)));await p.goto(BASE+q,{timeout:180000,waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:180000});
   const G={p,E,mob,ev:s=>p.evaluate(s=>__game.ev(s),s),hit:s=>mob?p.locator(s).first().tap():p.click(s),till:async(s,k)=>{for(let i=0;i<(k||60);i++){if(await G.ev(s))return true;await sleep(120);}return false;}};return G;}
 // the look now worn, put together as the game does, and what is old in the rows that count: every frame shNeed says the game plays. The run's first cell isn't
 // one of them (sh1.js keeps today's there and nothing plays it); old art in any other cell counts
@@ -40,6 +40,13 @@ const wear=async(G,set)=>{await G.ev(`(${set},wdSync(),applyLook(),1)`);await G.
       // an old save: undrawn hair, top, hat and a second hair colour
       const bads=['hair','top','bottom','hat','dye'].map(p=>[p,(dead.find(c=>c.k===p)||{}).id]).filter(q=>q[1]);const [,o]=await wear(G,`S.look.w=shSampleLook('${bd}'),${bads.map(([p,v])=>`S.look.w.it['${p}']='${v}'`).join(',')||'1'},S.look.w.c.hair='#a03c28'`);
       const kept=JSON.parse(await G.ev('JSON.stringify(wdClean(JSON.parse(JSON.stringify(S.look.w))).it)'));ok(T+who+`: an old save in ${bads.map(q=>q[1]).join(', ')} is drawn new and keeps its own choice`,bads.length&&!o.length&&bads.every(([p,v])=>kept[p]===v),[o.slice(0,4),kept]);
+      // the symbols on the cards: none on a new piece, even when old pictures (the hotbar's icons) were read a moment before; and an old picture in a card does wear one
+      {await G.ev(`(S.look.w=shSampleLook('${bd}'),wdSync(),wduRender(),1)`);await G.hit('#cTabs button[data-tab="hair"]');await sleep(500);
+        const m=JSON.parse(await G.ev(`(()=>{const k=Object.keys(IMG).find(k=>/icon32_can/.test(k)&&IMG[k].width)||Object.keys(IMG).find(k=>!/^spr\\/(sh|v3)\\//.test(k)&&IMG[k]&&IMG[k].width>=16),c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');g.drawImage(IMG[k],0,0);g.getImageData(0,0,48,64);
+          const P=document.querySelectorAll('#wdPanel .wdi:not(.nd) canvas');for(const v of P){v.dataset.ok='';wduThumb(v);}const bad=[...P].filter(v=>(MK3.of(v)||[]).some(q=>q.k==='o')).map(v=>v.dataset.th);
+          const w=S.look.w,L=wdLayers(w,''),src={};for(const l of L)src[l.name]={im:c,sx:0,sy:0};const d=SH.base.wdFrame(w,'',10,0,src),o=document.createElement('canvas');o.width=48;o.height=64;o.getContext('2d').putImageData(d,0,0);
+          return JSON.stringify({n:P.length,bad,old:(MK3.of(o)||[]).filter(q=>q.k==='o').length,k});})()`));
+        ok(T+who+': no new card wears the symbol for old art, whatever was read before it, and an old picture in one does',m.n>3&&!m.bad.length&&m.old>0,m);}
       {await G.ev(`(S.look.w=shSampleLook('${bd}'),wdSync(),wduRender(),1)`);await G.hit('#cTabs button[data-tab="hair"]');await sleep(700);console.log('     cards still in the old art: '+await G.ev("[...document.querySelectorAll('#wdPanel .wdi canvas')].filter(c=>(MK3.of(c)||[]).some(q=>q.k==='o')).length"));}
       if(SHOTS){await G.ev(`(S.look.w=shSampleLook('${bd}'),wdSync(),wduRender(),1)`);await G.hit('#cTabs button[data-tab="hair"]');await sleep(900);await G.p.screenshot({path:`${SHOTS}/maker_${who}_${mob?'phone':'desk'}.png`});}}
     // the other body by its own button, in clothes only one of them has

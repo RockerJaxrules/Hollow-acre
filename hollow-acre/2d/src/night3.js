@@ -198,7 +198,7 @@ function dc3Part(l,x,y,h){const H=DC3_HEX;
   return y>=177&&y<195&&!(x>62&&x<70)&&!(x>112&&x<120)&&x>5&&H.rail.has(h)?'rail':'';}
 function dc3Out(){const o=dc3O().out,need=Object.keys(o).some(k=>DC3_OUT[k]&&DC3_OUT[k].o[o[k]]&&DC3_OUT[k].o[o[k]].c);if(!need&&!DC3_IM.on)return;DC3_IM.on=need;
   for(const l in DC3_PIC){const src=DC3_PIC[l],im=DC3_IM[l]||IMG[src];if(!im||!im.width){DC3_IM.on=true;continue;}DC3_IM[l]=im;if(!need){IMG[src]=im;continue;}
-    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),D=d.data;
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=PX.read(g,0,0,c.width,c.height),D=d.data;
     for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(D[i+3]<200)continue;const p=dc3Part(l,x,y,D[i]<<16|D[i+1]<<8|D[i+2]);if(!p)continue;const q=DC3_OUT[p].o[o[p]];if(!q||!q.c)continue;
       const lum=.3*D[i]+.59*D[i+1]+.11*D[i+2];let f=Math.pow(lum/{roof:74,wall:176,door:92,shut:92,rail:186}[p],p==='roof'?.6:.8);
       if(q.seam){const m=(x+(l==='wing'?0:3))%11;f=(lum<52?.78:1)*(m===0?.6:m===1?1.22:1);}

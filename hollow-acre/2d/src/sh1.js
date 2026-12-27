@@ -110,7 +110,7 @@ function shCov(P,tool,row,col){const t=tool&&row>=12&&row<16?tool:'',c=P&&P.per[
 const shReady=P=>P.srcs.every(s=>IMG[s]&&IMG[s].width);
 // fetch a plan's sheets (decoded once, through the 2x loader), then build the looks again
 function shFetch(srcs){const need=srcs.filter(s=>!(IMG[s]&&IMG[s].width)&&!(HD.bad&&HD.bad[s]));if(!need.length)return;
-  const tok=SH.pend={};hdNeed(need).then(()=>{const now=performance.now();for(const s of need)if(HD.img[s]){IMG[s]=HD.img[s];SH.use.set(s,now);}if(SH.pend!==tok)return;SH.pend=null;SH.plans.clear();
+  const tok=SH.pend={need};hdNeed(need).then(()=>{const now=performance.now();for(const s of need)if(HD.img[s]){IMG[s]=HD.img[s];SH.use.set(s,now);}if(SH.pend!==tok)return;SH.pend=null;SH.plans.clear();
     if(typeof WD!=='undefined')WD.sheets.clear();if(typeof CO!=='undefined'&&CO.sprites)for(const k in CO.sprites)if(CO.sprites[k]&&CO.sprites[k]!=='pending')delete CO.sprites[k];
     if(typeof WDU!=='undefined')WDU.pvKey='';   // (the maker's figure, composed again with them)
     try{if(S.look&&S.look.w)applyLook();}catch(e){}});}
@@ -135,13 +135,13 @@ if(SH.on)setInterval(shSweep,1000);
 // Hollow-glass. The grip's charcoal, the reel's greys and the outline are fixed and never change. The recolour kept is the grade and level
 const shRodLv=()=>typeof S!=='undefined'&&S&&S.rod||1;
 function shToolCopy(s){let E=SH.tc.get(s.src);if(E)return E;const im=IMG[s.src];if(!im||!im.width)return null;
-  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);E={c,gr:null,gc:null};SH.tc.set(s.src,E);return E;}
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);E={c,gr:null,gc:null,px:PX.noisy?PX.get(im,0,0,im.width,im.height):null};SH.tc.set(s.src,E);return E;}
 function shToolCv(s,grade,lvl){const E=shToolCopy(s);if(!E)return null;const pal=Object.assign({},TOOL_PAL,METAL[grade]||{}),M=new Map();
   for(const [k,hex] of Object.entries(s.keys||{})){const to=pal[k];if(!Array.isArray(to))continue;const fr=hexRGB(hex);if(fr[0]!==to[0]||fr[1]!==to[1]||fr[2]!==to[2])M.set(wdKey(fr),to);}
   if(s.shaft&&typeof ROD_COL!=='undefined'){const pr=ROD_COL[Math.max(0,Math.min(3,(lvl||1)-1))];s.shaft.forEach((hex,i)=>{const fr=hexRGB(hex),to=pr[i];if(to&&(fr[0]!==to[0]||fr[1]!==to[1]||fr[2]!==to[2]))M.set(wdKey(fr),to);});
     grade=grade+'|'+Math.max(1,Math.min(4,lvl||1));}
   if(!M.size)return E.c;if(E.gr===grade&&E.gc)return E.gc;
-  const d=E.c.getContext('2d').getImageData(0,0,E.c.width,E.c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const to=M.get(wdKey([D[i],D[i+1],D[i+2]]));if(to){D[i]=to[0];D[i+1]=to[1];D[i+2]=to[2];}}
+  const d=E.px?new ImageData(new Uint8ClampedArray(E.px),E.c.width,E.c.height):E.c.getContext('2d').getImageData(0,0,E.c.width,E.c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const to=M.get(wdKey([D[i],D[i+1],D[i+2]]));if(to){D[i]=to[0];D[i+1]=to[1];D[i+2]=to[2];}}
   const c=document.createElement('canvas');c.width=E.c.width;c.height=E.c.height;c.getContext('2d').putImageData(d,0,0);E.gr=grade;E.gc=c;return c;}
 // is this frame of a tool sprite (the player's 'farmer_axe', a friend's, the maker's figure) a row drawn per frame? The sheet drawn for it
 // knows the plan it was composed with (SH.cvP: wdSheets notes it; the maker's figure: SH.pvc, the row it composed last); a row is drawn per
@@ -281,11 +281,17 @@ if(SH.on&&typeof WD!=='undefined'){
   // with a piece that has no reset sheet yet), for the register of old art still shown
   SH.cell=new Map();SH.cellW=new Set();SH.cards=new Map();
   const SH_CARD_UP={glasses:3,ear:2,beard:3,brows:3,eyes:3,liner:3,shadow:3,lips:4,blush:3,freckles:3,mole:3,scar:3,paint:3,tattoo:2,pnose:3,pbrow:3,plip:4};
-  const shCell=s=>{let c=SH.cell.get(s);if(c)return c;const im=IMG[s];if(!im||!im.width)return null;c=wdCanvas(WD_FW,WD_FH);c.getContext('2d').drawImage(im,0,10*WD_FH,WD_FW,WD_FH,0,0,WD_FW,WD_FH);SH.cell.set(s,c);return c;};
-  const shCellFetch=need=>{need=need.filter(s=>!SH.cellW.has(s)&&!(HD.bad&&HD.bad[s]));if(!need.length)return;for(const s of need)SH.cellW.add(s);
-    hdNeed(need).then(()=>{const now=performance.now();for(const s of need){SH.cellW.delete(s);if(HD.img[s]){if(!(IMG[s]&&IMG[s].width)){IMG[s]=HD.img[s];SH.use.set(s,now);}shCell(s);}}
-      if(typeof wduThumbsAll==='function')try{wduThumbsAll();}catch(e){}});};
-  if(typeof wduThumb==='function'){const _th=wduThumb;SH.base.wduThumb=_th;wduThumb=function(cv){const t=cv.dataset.th;if(!t||!SH.idx||!S.look||!S.look.w||(typeof pl2D==='function'&&pl2D()))return _th.apply(this,arguments);
+  const shCell=s=>{let c=SH.cell.get(s);if(c)return c;const im=IMG[s];if(!im||!im.width)return null;c=wdCanvas(WD_FW,WD_FH);c.getContext('2d').drawImage(im,0,10*WD_FH,WD_FW,WD_FH,0,0,WD_FW,WD_FH);if(PX.noisy){const d=PX.get(im,0,10*WD_FH,WD_FW,WD_FH);if(d)c.__px=d;}SH.cell.set(s,c);return c;};
+  // the cards' sheets come one at a time, after the figure's own, and each is let go at once when its little picture is copied and nothing else has asked
+  // for it (a figure whose sheets began to come meanwhile keeps only its own): eight cuts of hair decoded together were 26 MB for a few seconds, on a phone. A maker that is closed asks for no more
+  const shCellFetch=need=>{for(const s of need)if(!(HD.bad&&HD.bad[s]))SH.cellW.add(s);if(!SH.cellB&&SH.cellW.size){SH.cellB=true;shCellNext();}};
+  const shCellNext=()=>{if(typeof WDU!=='undefined'&&!WDU.on)SH.cellW.clear();const s=SH.cellW.values().next().value;if(s===undefined){SH.cellB=false;return;}
+    if(SH.pend){setTimeout(shCellNext,40);return;}
+    const had=HD.img[s]||IMG[s];hdNeed([s]).then(()=>{SH.cellW.delete(s);const im=HD.img[s];if(im){const own=IMG[s]===im;if(!own)IMG[s]=im;shCell(s);
+        if(!own&&!had&&!(SH.pend&&(!SH.pend.need||SH.pend.need.includes(s)))&&!(HD.ref&&HD.ref[s]>0)){delete IMG[s];hdFree(s);}else if(!own)SH.use.set(s,performance.now());}
+      try{wduThumbsAll();}catch(e){}shCellNext();});};
+  if(typeof wduThumb==='function'){const _th=wduThumb;SH.base.wduThumb=_th;wduThumb=function(cv){const t=cv.dataset.th;if(SH.on&&!SH.idx)return false;   // (the list of new sheets is on its way: no card in today's old art meanwhile; it always comes, or fails, shLoad)
+    if(!t||!S.look||!S.look.w||(typeof pl2D==='function'&&pl2D()))return _th.apply(this,arguments);
       const old=()=>{const r=_th.apply(this,arguments);if(r)SH.cards.set(t,0);return r;};
       // the look the card shows, as wduThumb builds it
       const Q=t.split(':'),w0=S.look.w,w={v:1,it:Object.assign({},w0.it),pat:Object.assign({},w0.pat),c:Object.assign({},w0.c),body:S.look.body};let crop;
@@ -313,7 +319,7 @@ if(SH.on&&typeof WD!=='undefined'){
     if(tool&&P.tl[tool]){for(const p of shParts(P.tl[tool]))shToolCopy(P.tl[tool][p]);if(fout&&fout.length===out.length)for(let c=0;c<9;c++)if(m>>c&1)for(let y=0;y<WD_FH;y++)fout.fill(0,(y*W+c*WD_FW)*4,(y*W+(c+1)*WD_FW)*4);
       SH.pvc={t:tool,row,P};}};
   // While the look's new sheets are still on their way the figure keeps its last picture: today's old one is never put in for a moment (decision 102)
-  const shPvWait=()=>{if(!WDU.on||!S.look||!S.look.w)return false;const [,t,c]=WDU_ANIM[WDU.anim],m=SPR['farmer'+t];if(!m)return false;const C=m.clips[c]||m.clips.walk,row=(C[WDU_DIRS[WDU.dir]]||C.S)[0];
+  const shPvWait=()=>{if(!WDU.on||!S.look||!S.look.w)return false;if(SH.on&&!SH.idx)return true;const [,t,c]=WDU_ANIM[WDU.anim],m=SPR['farmer'+t];if(!m)return false;const C=m.clips[c]||m.clips.walk,row=(C[WDU_DIRS[WDU.dir]]||C.S)[0];
     if(WDU.pvKey===wduSig()+'|'+t+'|'+row)return false;let P=null;try{P=shPlan(S.look.w);}catch(e){}if(!P||shReady(P)||(HD.bad&&P.srcs.some(s=>HD.bad[s])))return false;
     if(!SH.pend)shFetch(P.srcs);SH.pvWaits=(SH.pvWaits|0)+1;return true;};
   if(typeof wduPreview==='function'){const _pv=wduPreview;wduPreview=function(){if(shPvWait()){requestAnimationFrame(wduPreview);return;}SH.pv=true;try{return _pv.apply(this,arguments);}finally{SH.pv=false;}};}

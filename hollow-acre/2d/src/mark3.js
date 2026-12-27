@@ -83,7 +83,13 @@ P2.putImageData=function(d,x,y){R0.pi.apply(this,arguments);try{if(this.canvas==
     if(!any)r.nw=true;}catch(e){oops(e);}};
 // the player's layers are read through one function, in the whole sheet's own rows (wardrobe378.js)
 if(typeof wdRaw==='function'){const _r=wdRaw;wdRaw=function(im,x,y,w,h,ov){quiet++;let d;try{d=_r.apply(this,arguments);}finally{quiet--;}
-  try{if(d&&!ov){const L=regs(im),off=im.height<WD_FH*29?12*WD_FH:0,g=[];if(L)for(const q of L){const x0=Math.max(q.x,x),y0=Math.max(q.y+off,y),x1=Math.min(q.x+q.w,x+w),y1=Math.min(q.y+off+q.h,y+h);if(x1-x0>=1&&y1-y0>=1)g.push({x:x0,y:y0,w:x1-x0,h:y1-y0,k:q.k,id:q.id});}note({g,abs:1});}}catch(e){oops(e);}return d;};}
+  try{if(d&&ov){const L=regs(ov.im),g=[];if(L)for(const q of L){const x0=Math.max(q.x,ov.sx),y0=Math.max(q.y,ov.sy),x1=Math.min(q.x+q.w,ov.sx+w),y1=Math.min(q.y+q.h,ov.sy+h);if(x1-x0>=1&&y1-y0>=1)g.push({x:x0-ov.sx+x,y:y0-ov.sy+y,w:x1-x0,h:y1-y0,k:q.k,id:q.id});}note({g,abs:1});}
+    else if(d){const L=regs(im),off=im.height<WD_FH*29?12*WD_FH:0,g=[];if(L)for(const q of L){const x0=Math.max(q.x,x),y0=Math.max(q.y+off,y),x1=Math.min(q.x+q.w,x+w),y1=Math.min(q.y+off+q.h,y+h);if(x1-x0>=1&&y1-y0>=1)g.push({x:x0,y:y0,w:x1-x0,h:y1-y0,k:q.k,id:q.id});}note({g,abs:1});}}catch(e){oops(e);}return d;};}
+// one frame of a look (a card of the maker, a saved outfit's picture) is a picture of its own: it carries what its own layers were, and nothing that was read just
+// before for something else (the hotbar's icons, once, on every hair card)
+if(typeof wdFrame==='function'){const own=f=>function(){const keep=last;last={L:[],used:false,t:MK3.now};try{const d=f.apply(this,arguments);try{if(d&&d.width){const g=[],ids=new Set();for(const e of last.L)for(const q of e.g)if(!ids.has(q.k+q.id)){ids.add(q.k+q.id);
+      g.push({x:0,y:0,w:d.width,h:d.height,k:q.k,id:q.id});}idt.set(d,{g});}}catch(e){oops(e);}return d;}finally{last=keep;}};
+  const b=typeof SH!=='undefined'&&SH.base&&SH.base.wdFrame;if(b)SH.base.wdFrame=own(b);if(!b||wdFrame!==b)wdFrame=own(wdFrame);}
 // the maker's figure: a row is put together from today's sheets first and then, if the look has it drawn anew, painted over whole (sh1.js, shOverRow). Then only
 // the new sheets' own notes count
 if(typeof wdComposeRows==='function'&&typeof shPlan==='function'&&SH.on){const _c=wdComposeRows;wdComposeRows=function(w,tool,r0,r1){const fresh=last,n=last.used?0:last.L.length,r=_c.apply(this,arguments);
