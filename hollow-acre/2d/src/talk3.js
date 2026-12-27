@@ -161,7 +161,7 @@ if(V3.on){const c=document.createElement('style');c.textContent=`
     else if(k==='Enter'||k==='Space'||k==='KeyE'||k==='KeyX'){ev.preventDefault();ev.stopImmediatePropagation();if(!ev.repeat)tk3Next();return;}
     if(!/^(F\d|Tab)/.test(k))ev.stopImmediatePropagation();},true);
   addEventListener('keyup',ev=>{if(ev.code==='Escape')TK3.esc=0;},true);}
-function tk3Who(id){if(id==='you')return tk3Name();const n=npcById(id);return n?n.def.name:id;}
+function tk3Who(id){if(id==='you')return tk3Name();const n=npcById(id);return n?n.def.name:({ruth:'Ruth',edwin:'Edwin'})[id]||id;}
 function tk3Say(lines,done,o){if(TK3.on){const d=TK3.done;TK3.on=false;try{d&&d();}catch(e){console.error(e);}}   // (never two at once: the first one ends)
   TK3.on=true;TK3.q=lines.slice();TK3.i=-1;TK3.done=done||null;TK3.o=o||{};TK3.pick=null;TK3.esc=0;S.paused=true;for(const k in keys)keys[k]=false;
   const e=$('tk3');e.setAttribute('data-modal','1');e.classList.add('on');e.querySelector('.sk').style.display=TK3.o.scene?'':'none';tk3Line(0);}
