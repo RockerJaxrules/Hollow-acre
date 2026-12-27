@@ -47,7 +47,7 @@ function cut3Ui(){if(CUT3.ui)return CUT3.ui;const old=$('cut3');if(old)old.remov
   $('cut3Css').textContent=`
 #cut3{position:fixed;inset:0;z-index:900;overflow:hidden;display:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Hollow Pixel',ui-monospace,monospace;-webkit-font-smoothing:none}
 #cut3.on{display:block}
-#cut3C,#cut3S{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:none}#cut3S{transform-origin:0 0;will-change:transform}
+#cut3C,#cut3G,#cut3S{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:none}#cut3S{transform-origin:0 0;will-change:transform}
 #cut3V{position:absolute;left:0;right:0;display:none;pointer-events:none;background:radial-gradient(ellipse 72% 72%,rgba(8,4,10,0) 45%,rgba(8,4,10,.62) 100%)}
 #cut3 .bar{position:absolute;left:0;right:0;background:#050406;height:0}#cut3 .bar.t{top:0}#cut3 .bar.b{bottom:0}
 #cut3Fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
@@ -76,12 +76,12 @@ function cut3Ui(){if(CUT3.ui)return CUT3.ui;const old=$('cut3');if(old)old.remov
 @media (max-width:600px),(max-height:480px){#cut3Say{font-size:16px;padding:9px 11px;gap:10px}#cut3Say .face,#cut3Say .face canvas{width:84px;height:84px}#cut3Say .in{min-height:74px}#cut3Say .nm{font-size:14px;margin-bottom:3px}}
 body.gp-pad #cut3{cursor:none}`;
   const r=document.createElement('div');r.id='cut3';
-  r.innerHTML='<canvas id="cut3C"></canvas><canvas id="cut3S"></canvas><div id="cut3V"></div><div id="cut3Fade"></div><div class="bar t"></div><div class="bar b"></div><div id="cut3Title"></div>'+
+  r.innerHTML='<canvas id="cut3C"></canvas><canvas id="cut3G"></canvas><canvas id="cut3S"></canvas><div id="cut3V"></div><div id="cut3Fade"></div><div class="bar t"></div><div class="bar b"></div><div id="cut3Title"></div>'+
     '<div id="cut3Say"><div class="face"><canvas width="128" height="128"></canvas></div><div class="in"><div class="nm"></div><div class="tx"></div><div class="ans"></div></div><div class="go">▼</div></div>'+
     '<div id="cut3Ctl"><button type="button" class="pz" aria-label="Pause"><span>II</span></button><button type="button" class="sk"><i></i><span>Hold to skip</span></button></div>'+
     '<div id="cut3Pause"><div>Paused</div><button type="button" class="rs">Go on</button><button type="button" class="sc">Skip this scene</button></div>';
   document.body.appendChild(r);const q=s=>r.querySelector(s);
-  const U=CUT3.ui={r,cv:q('#cut3C'),cs:q('#cut3S'),vg:q('#cut3V'),fade:q('#cut3Fade'),bt:q('.bar.t'),bb:q('.bar.b'),title:q('#cut3Title'),say:q('#cut3Say'),face:q('.face canvas'),nm:q('.nm'),tx:q('.tx'),ans:q('.ans'),go:q('.go'),
+  const U=CUT3.ui={r,cv:q('#cut3C'),gl:q('#cut3G'),cs:q('#cut3S'),vg:q('#cut3V'),fade:q('#cut3Fade'),bt:q('.bar.t'),bb:q('.bar.b'),title:q('#cut3Title'),say:q('#cut3Say'),face:q('.face canvas'),nm:q('.nm'),tx:q('.tx'),ans:q('.ans'),go:q('.go'),
     ctl:q('#cut3Ctl'),pz:q('.pz'),sk:q('.sk'),skI:q('.sk i'),skT:q('.sk span'),pause:q('#cut3Pause'),rs:q('.rs'),sc:q('.sc')};
   U.bust=port3New(r,U.say,'auto');U.g=U.cv.getContext('2d');U.cs.g=U.cs.getContext('2d');
   const stop=e=>e.stopPropagation();for(const ev of ['touchstart','touchmove','touchend','mousedown','mouseup','click','contextmenu','wheel'])r.addEventListener(ev,stop,{passive:true});
@@ -141,8 +141,10 @@ function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return fals
   try{keysClear();joy.x=joy.y=0;if(joy.id!==null)joy.id=null;$('joy').classList.remove('on');}catch(e){}
   cut3Fetch(C.beats);if(def.cutIn){cut3Open(C);C.fade.v=C.fade.to=0;C.bars=1;}   // (cut into: straight from the picture before, with no dark between)
   cut3Paint();return true;}
+const cut3Nought=()=>{};
 // the game's own view goes dark first, then the stage is set behind the black
 function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';ui.toast.style.visibility='hidden';const T=$('tut');if(T)T.style.visibility='hidden';}catch(e){}   // (nor does a line of the game's own show through)
+  cut3Big();if(CUT3.glBack){CUT3.glBack=0;CUT3.glm=undefined;}if(cut3Gl())cut3GlSize();   // (the large canvases are made in the dark, not with the first picture that moves)
   C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
   if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
     S.room=C.real.room||null;   // (a scene out of doors may start while you're in a house)
@@ -152,7 +154,8 @@ function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden
     if(!CUT3.life&&typeof lifeDrawables==='function'){CUT3.life=1;const _l=lifeDrawables;lifeDrawables=function(){if(!(CUT3.cur&&CUT3.cur.real)||typeof ST3==='undefined')return _l.apply(this,arguments);
       const v=[ST3.cast,ST3.truck,ST3.b];ST3.cast={};ST3.truck=ST3.b=null;try{return _l.apply(this,arguments);}finally{[ST3.cast,ST3.truck,ST3.b]=v;}};}
     for(const [n,x,z] of C.def.out||[])for(const o of OBJ)if(o.spr===n&&!o.hide&&(C.def.room?o.room===C.def.room:Math.hypot(o.x-x,o.z-z)<1.5)){o.hide=true;C.save.out.push(o);}   // what stands in the picture's way, left out while it runs
-    cine.cam={x:C.o.x,z:C.o.z};cine.drawables=D=>cut3Drawables(C,D);cine.light=L=>cut3RealLight(C,L);cine.draw=()=>cut3RealSoft(C);}
+    cine.cam={x:C.o.x,z:C.o.z};cine.drawables=D=>cut3Drawables(C,D);cine.light=L=>cut3RealLight(C,L);cine.draw=()=>cut3RealSoft(C);
+    Object.defineProperty(cine,'custom',{configurable:true,get:()=>C.wide&&(C.wide.W.J||C.wide.W.full)&&C.phase==='play'?cut3Nought:undefined});}   // (a painting covers the place from edge to edge: meanwhile the game needn't draw it)
   else cine.custom=()=>{};   // (the engine draws nothing: the scene has its own canvas)
   C.hour=C.def.hour;C.ltn=typeof C.def.light==='string'?C.def.light:'';C.light=C.lightA=C.lightB=C.def.light?cut3LightOf(C.def.light):[255,255,255];C.wx=C.def.wx||'';
   if(C.def.set)cut3Set(C,C.def.set);
@@ -227,8 +230,8 @@ function cut3Im(n){let im=CUT3_IM[n];if(!im){const src='spr/v3/cut/'+n+'.png';im
 const cut3Got=W=>!W.pics||W.pics.map(cut3Im).every(im=>im.complete&&im.naturalWidth||im.bad);
 function cut3Fetch(L){for(const b of L){for(const n of [b.card,b.wide].concat(b.pre||[]))if(n&&CUT3.wides[n])cut3Got(CUT3.wides[n]);if(b.ask)for(const a of b.ask)if(a[1])cut3Fetch(a[1]);}}
 const cut3Wait=(C,dt)=>{const w=C.wide,D=CUT3.sets[C.setN],u=D&&D.wide&&!C.real&&CUT3.wides[D.wide];   // (a set that lies on a painted picture waits for it the same way: D.wide)
-  if(u&&!u.L&&(C.late||0)<8&&!cut3WideMake(u,3)){C.late=(C.late||0)+dt;return true;}if(!w||w.W.L||w.W.full)return false;if(cut3WideMake(w.W,3)){cut3Paint();return false;}w.late=(w.late||0)+dt;if(w.late>8){w.W.L=[];return false;}return true;};
-function cut3WideMake(W,ms){if(W.L)return true;if(!cut3Got(W))return false;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return true;}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return true;}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
+  if(u&&!u.J&&(C.late||0)<8&&!cut3WideMake(u,3)){C.late=(C.late||0)+dt;return true;}if(!w||w.W.J||w.W.full)return false;if(cut3WideMake(w.W,3)){cut3Paint();return false;}w.late=(w.late||0)+dt;if(w.late>8){w.W.L=[];return false;}return true;};
+function cut3WideMake(W,ms){if(W.L)return cut3Ready(W,ms);if(!cut3Got(W))return false;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return cut3Ready(W,ms);}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return cut3Ready(W,ms);}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
 // a wide shot's (or a close-up's) own slow move while it holds: {pan:{x,y,z,t,e}}
 function cut3Card(C,b){if(!b.card){C.wide=null;return;}cut3Wide(C,{wide:b.card,t:0,w:b.w});}
 function cut3PanTo(C,q){const w=C.wide;if(!w)return;const b=Object.assign({},w.v,cut3Tall()&&q.p?q.p:q);b.z=cut3SnapW(b.z,w.W);w.pan={a:Object.assign({},w.v,{z:cut3SnapW(w.v.z,w.W)}),b,t:0,T:q.t||3,e:cut3E[q.e||'soft']};}
@@ -352,13 +355,13 @@ const cut3Fade=(a,b,T)=>{a.fad={t:0,T:T||.3,a:a.alpha,b,gone:!b};};
 function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true);}
 function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(!sk&&C.def.cutOut&&C.phase==='play'){C.phase='out';cut3Hush(C);cut3Mus(C,'',.05);cut3Quiet(C);cut3Close(C,false);return;}if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
 function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
-function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
-  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;for(const f of sv.undo||[])f();H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform=view.style.transformOrigin='';
+function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=W.J=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
+  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;for(const f of sv.undo||[])f();H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform=view.style.transformOrigin=view.style.imageRendering='';
   cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
   for(const [e,h] of sv.hid)e.hidden=h;try{ui.toast.style.visibility='';ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];const T=$('tut');if(T)T.style.visibility='';}catch(e){}
   try{keysClear();joy.x=joy.y=0;}catch(e){}
-  for(const D of Object.values(CUT3.sets))if(D.c&&!D.keepC)D.c=null;for(const W of Object.values(CUT3.wides))W.L=null;CUT3.skins.clear();   // the painted pictures are let go
-  U.say.classList.remove('on');U.pause.classList.remove('on');U.title.style.opacity=0;U.ctl.classList.remove('show');U.bt.style.height=U.bb.style.height='0';U.cv.style.display=U.cs.style.display=U.vg.style.display='none';U.cv.width=U.cv.height=U.cs.width=U.cs.height=1;
+  for(const D of Object.values(CUT3.sets))if(D.c&&!D.keepC)D.c=null;for(const W of Object.values(CUT3.wides))W.L=W.J=null;cut3GlFree();CUT3.skins.clear();   // the painted pictures are let go
+  U.say.classList.remove('on');U.pause.classList.remove('on');U.title.style.opacity=0;U.ctl.classList.remove('show');U.bt.style.height=U.bb.style.height='0';U.cv.style.display=U.gl.style.display=U.cs.style.display=U.vg.style.display='none';U.cv.width=U.cv.height=U.cs.width=U.cs.height=U.gl.width=U.gl.height=1;
   const cut=C.def.cutOut&&!sk;CUT3.cur=null;CUT3.black=cut?0:1;U.fade.style.opacity=cut?0:1;
   const fin=[[C.done]].concat(C.after.map(a=>[null,a]));try{if(C.done)C.done(!!sk);}catch(e){try{console.error('cut3 done '+C.id,e);}catch(_){}}
   for(const [id,dn] of C.after)cut3Play(id,dn);
@@ -409,24 +412,60 @@ function cut3Paint(){const C=CUT3.cur;if(!C)return;const U=CUT3.ui,F=C.frame=cut
   if(!C.eye||C.eye.cuts!==C.cuts||C.R!==cut3Dots())cut3Eye(C,0);
   // a set is drawn at the game's own size into a canvas the page enlarges, dot for dot. On the big canvas (drawn at the screen's own dots) are the paintings, a set
   // that lies on one, and everything while a zoom moves
-  const pure=!C.wide,E=C.eye,on=C.set&&C.set.wide&&!C.real&&CUT3.wides[C.set.wide],big=!pure||on||E.soft,sty=(e,v)=>{if(e.style.display!==v)e.style.display=v;};sty(U.cs,pure&&!C.real&&!big?'block':'none');sty(U.cv,big?'block':'none');
+  const pure=!C.wide,E=C.eye,on=C.set&&C.set.wide&&!C.real&&CUT3.wides[C.set.wide],sty=(e,v)=>{if(e.style.display!==v)e.style.display=v;};let big=!pure||on||E.soft;CUT3.glOn=false;
+  const mz=big&&(pure?E.soft:C.wide.soft),nw=performance.now();if(mz&&CUT3.mz&&!CUT3.manual&&!CUT3.slow&&!cut3Gl()){CUT3.lag=nw-CUT3.mz>36?(CUT3.lag||0)+1:0;if(CUT3.lag>=5)CUT3.slow=1;}
+  if(mz&&CUT3.mz&&!CUT3.manual&&!CUT3.glAny&&cut3Gl()){CUT3.glLag=nw-CUT3.mz>50?(CUT3.glLag||0)+1:0;if(CUT3.glLag>=5)CUT3.glm=false;}CUT3.mz=mz?nw:0;   // (a chip that is slower than that is none: from here on the other way)
+  const css=C.real&&pure&&big&&(CUT3.slow||cut3Few()<1)&&HD.k>1&&!cut3Gl();if(css)big=false;const ir=css?'auto':'';if(C.real&&view.style.imageRendering!==ir)view.style.imageRendering=ir;   // (such a machine: the place's own canvas, enlarged by the page itself)
+  sty(U.cs,pure&&!C.real&&!big?'block':'none');sty(U.cv,big?'block':'none');const rs=C.real&&pure&&big;   // (rs: cut3RealSoft paints, after the game has)
   const back=!pure&&on&&C.wide.W===on?1-cut3E.soft(cut3Turned(C.wide)):0;sty(U.vg,pure||back?'block':'none');U.vg.style.opacity=pure?1:back.toFixed(3);if(pure||back){U.vg.style.top=F.Y*q+'px';U.vg.style.height=F.H*q+'px';}
-  if(C.real&&pure){const d=devicePixelRatio||1,v=E.view;view.style.transformOrigin='0 0';view.style.transform=`translate(${(v[0]/d).toFixed(4)}px,${(v[1]/d).toFixed(4)}px) scale(${(E.s/d*VW/innerWidth).toFixed(6)},${(E.s/d*VH/innerHeight).toFixed(6)})`;if(!big)return;}   // (while its zoom moves: cut3RealSoft, once the game has drawn it)
-  if(pure&&!big){cut3Stage(C,null,cut3Shk(C));return;}
-  const R=C.R,cv=U.cv,W=Math.ceil(VW*R),Hh=Math.ceil(VH*R),cp=devicePixelRatio||1;if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh;}cv.style.width=W/cp+'px';cv.style.height=Hh/cp+'px';if(C.real&&pure)return;
+  if(C.real&&pure){const d=devicePixelRatio||1,v=E.view;view.style.transformOrigin='0 0';view.style.transform=`translate(${(v[0]/d).toFixed(4)}px,${(v[1]/d).toFixed(4)}px) scale(${(E.s/d*VW/innerWidth).toFixed(6)},${(E.s/d*VH/innerHeight).toFixed(6)})`;if(!big){sty(U.gl,'none');return;}}   // (while its zoom moves: cut3RealSoft, once the game has drawn it)
+  if(pure&&!big){sty(U.gl,'none');cut3Stage(C,null,cut3Shk(C));return;}
+  const R=C.R,[W,Hh]=cut3Big();if(rs)return;
+  try{cut3PaintBig(C,W,Hh,pure,on,E,F,R);}finally{sty(U.gl,CUT3.glOn?'block':'none');}}
+function cut3Big(){const cv=CUT3.ui.cv,R=cut3Dots(),W=Math.ceil(VW*R),H=Math.ceil(VH*R),cp=devicePixelRatio||1;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}const a=W/cp+'px',b=H/cp+'px';if(cv.style.width!==a||cv.style.height!==b){cv.style.width=a;cv.style.height=b;}return [W,H];}
+// how much of its dots a large screen can have of a moving picture without a chip: as many as 1920 by 1080
+const cut3Few=()=>{const R=cut3Dots(),n=VW*R*VH*R;return n>2.12e6?Math.sqrt(2.0736e6/n):1;};
+function cut3PaintBig(C,W,Hh,pure,on,E,F,R){const U=CUT3.ui;
   const g=U.g;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.fillStyle=CUT3.bare||'#050406';g.fillRect(0,0,W,Hh);   // (bare: tools/v3/scene_check.js looks for it at the edges)
-  if(pure){const sh=cut3Shk(C);if(on)cut3WideDraw(C,g,{W:on,w:{},v:{}},{x:on.anchor[0]+E.x,y:on.anchor[1]+E.z+(F.H/2*R-E.cy)/E.s,z:E.s/R},sh,0);else cut3Stage(C,g,sh);return;}
+  if(pure){const sh=cut3Shk(C);if(on){const V={x:on.anchor[0]+E.x,y:on.anchor[1]+E.z+(F.H/2*R-E.cy)/E.s,z:E.s/R};cut3WideDraw(C,g,{W:on,w:{},v:{}},V,V,0,sh,0);}else cut3Stage(C,g,sh);return;}
   // the pull-back: the spot that stays put goes from its place on the set to its place in the painting
-  const w=C.wide,e=cut3E.soft(cut3Turned(w)),V=w.v,z=Math.pow(w.k0,1-e)*Math.pow(V.z||1,e),an=w.W.anchor||[w.W.w/2,w.W.h/2],x0=e<1?E.cx+((w.from[0]*PPM)-E.x)*E.s:0,y0=e<1?E.cy+((w.from[1]*PPM)-E.z)*E.s:0;
-  cut3WideDraw(C,g,w,e<1?{x:V.x+(an[0]-(x0/R-F.W/2)/w.k0-V.x)*(1-e),y:V.y+(an[1]-(y0/R-F.H/2)/w.k0-V.y)*(1-e),z}:V,cut3Shk(C),e);}
+  const w=C.wide,e=cut3E.soft(cut3Turned(w)),V=w.v,pn=w.pan,an=w.W.anchor||[w.W.w/2,w.W.h/2];if(e>=1){cut3WideDraw(C,g,w,pn?pn.a:V,pn?pn.b:V,pn?pn.e(cut3Cl(pn.t/pn.T,0,1)):0,cut3Shk(C),e);return;}
+  const x0=E.cx+((w.from[0]*PPM)-E.x)*E.s,y0=E.cy+((w.from[1]*PPM)-E.z)*E.s;cut3WideDraw(C,g,w,{x:an[0]-(x0/R-F.W/2)/w.k0,y:an[1]-(y0/R-F.H/2)/w.k0,z:w.k0},V,e,cut3Shk(C),e);}
 const cut3Turned=w=>{const u=cut3Cl(w.t/w.T,0,1);return w.dir<0?1-u:u;};
 function cut3Shk(C){if(!(C.shake>0))return [0,0];const s=Math.ceil(C.shake*9);return [Math.round((Math.random()*2-1)*s)*Math.round(C.R),Math.round((Math.random()*2-1)*s)*Math.round(C.R)];}
-// a picture at a size between two whole steps: enlarged to the next whole step, pixel for pixel, and that shrunk smoothly, so that no pixel crawls. draw: what puts
-// it there, given a canvas on which one of its pixels is one unit
-function cut3Soft(G,s,x0,y0,w,h,X,Y,draw){const N=Math.ceil(s-1e-6);w=Math.ceil(w);h=Math.ceil(h);const B=cut3Buf('soft',w*N+2,h*N+2),b=B.g;b.clearRect(0,0,w*N+2,h*N+2);b.save();b.setTransform(N,0,0,N,-x0*N,-y0*N);draw(b);b.restore();b.setTransform(1,0,0,1,0,0);
-  G.imageSmoothingEnabled=true;G.imageSmoothingQuality='medium';G.drawImage(B,0,0,w*N,h*N,X,Y,w*s,h*s);G.imageSmoothingEnabled=false;}
+// a picture at a size between two whole steps: enlarged pixel for pixel by a whole number (half the size it will have, from three dots to a pixel up: the eye can't tell
+// on the move, and it is a quarter of the work), and that brought to its size smoothly, so that no pixel crawls. draw: what puts it there, given a canvas on which one
+// of its pixels is one unit. This is the way of a machine without a graphics chip; with one, cut3Gl does the same at once
+function cut3Soft(G,s,x0,y0,w,h,X,Y,draw){const N=s>=3?Math.ceil(s/2-1e-6):Math.ceil(s-1e-6);w=Math.ceil(w);h=Math.ceil(h);const B=cut3Buf('soft',w*N+2,h*N+2),b=B.g;b.clearRect(0,0,w*N+2,h*N+2);b.save();b.setTransform(N,0,0,N,-x0*N,-y0*N);draw(b);b.restore();b.setTransform(1,0,0,1,0,0);
+  G.imageSmoothingEnabled=true;G.imageSmoothingQuality='low';G.drawImage(B,0,0,w*N,h*N,X,Y,w*s,h*s);G.imageSmoothingEnabled=false;}
+// ---- the moving picture, by the graphics chip (OWNER_QUEUE 155: "really laggy"). Every still layer lies there at its own size, once; for each frame it is only told
+// where the layer is and how large. The shader takes the nearest pixel and blends over the one dot where two pixels meet: at a whole size and place that is the plain
+// picture dot for dot, and between two sizes nothing crawls. No large buffer is filled, cleared or shrunk. Only what moves by itself is drawn anew and sent, at 1x
+function cut3Gl(){let M=CUT3.glm;if(M)return M.lost||M.g.isContextLost()?null:M;if(M===false)return null;const c=CUT3.ui.gl;let g=null;CUT3.glm=false;
+  try{g=c.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:!CUT3.glAny});if(!g||!(g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT).precision>0))return null;
+    if(!c.lst){c.lst=1;c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(CUT3.glm)CUT3.glm.lost=1;if(CUT3.cur&&CUT3.glOn)cut3Paint();});c.addEventListener('webglcontextrestored',()=>{CUT3.glBack=1;});}   // (lost in the middle of a picture: painted the other way at once, and so to the scene's end)
+    const sh=(k,t)=>{const o=g.createShader(k);g.shaderSource(o,t);g.compileShader(o);return o;},p=g.createProgram();
+    g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;uniform vec4 q,m;uniform vec2 S;varying highp vec2 v;void main(){vec2 d=mix(q.xy,q.zw,a);v=(d-m.xy)/m.zw;gl_Position=vec4(d.x/S.x*2.-1.,1.-d.y/S.y*2.,0.,1.);}'));
+    g.attachShader(p,sh(g.FRAGMENT_SHADER,'precision highp float;varying highp vec2 v;uniform sampler2D T;uniform vec2 z;uniform float k,o;void main(){vec2 p=v;if(k>0.){vec2 i=floor(p),f=p-i;p=i+clamp(f*k,0.,.5)+clamp((f-1.)*k+.5,0.,.5);}gl_FragColor=texture2D(T,p/z)*o;}'));
+    g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return null;g.useProgram(p);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+    g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,1);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.SCISSOR_TEST);M={g,u:{},T:[]};for(const n of ['q','m','S','z','k','o'])M.u[n]=g.getUniformLocation(p,n);
+    const t=document.createElement('canvas');t.width=t.height=2;t.getContext('2d').fillRect(0,0,2,2);cut3GlQuad(M,cut3GlTex(M,{},t),0,0,1,1,0,0,2,2,1,1);CUT3.glm=M;return M;}catch(e){return null;}}
+function cut3GlSize(){const a=CUT3.ui.cv,c=CUT3.ui.gl;if(c.width!==a.width||c.height!==a.height){c.width=a.width;c.height=a.height;}if(c.style.width!==a.style.width||c.style.height!==a.style.height){c.style.width=a.style.width;c.style.height=a.style.height;}}
+// own: what the texture belongs to. again: its picture has changed
+function cut3GlTex(M,own,c,again){const g=M.g;let t=own.tx;if(t&&t.M!==M)t=null;if(t&&!again){g.bindTexture(g.TEXTURE_2D,t.t);return t;}const w=c.naturalWidth||c.width,h=c.naturalHeight||c.height;
+  if(!t){t=own.tx={M,own,t:g.createTexture(),w:0,h:0};M.T.push(t);g.bindTexture(g.TEXTURE_2D,t.t);for(const [k,v] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);}else g.bindTexture(g.TEXTURE_2D,t.t);
+  if(t.w===w&&t.h===h)g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,c);else g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);t.w=w;t.h=h;return t;}
+function cut3GlBad(M){if(M.g.isContextLost())M.lost=1;else CUT3.glm=false;}
+function cut3GlFree(){for(const n of ['soft','half'])if(CUT3_B[n])CUT3_B[n].width=CUT3_B[n].height=1;const M=CUT3.glm;if(!M)return;for(const t of M.T){try{M.g.deleteTexture(t.t);}catch(e){}t.own.tx=null;}M.T.length=0;}
+function cut3GlStart(M,F,R){const g=M.g,c=CUT3.ui.gl;cut3GlSize();g.viewport(0,0,c.width,c.height);g.scissor(0,0,c.width,c.height);const b=CUT3.bare||'#050406';g.clearColor(parseInt(b.slice(1,3),16)/255,parseInt(b.slice(3,5),16)/255,parseInt(b.slice(5,7),16)/255,1);g.clear(g.COLOR_BUFFER_BIT);
+  M.x1=Math.min(c.width,Math.ceil(F.W*R));M.y0=Math.round(F.Y*R);M.y1=M.y0+Math.round(F.H*R);g.scissor(0,c.height-M.y1,M.x1,M.y1-M.y0);}
+// a picture whose first pixel lies at (x,y), kx by ky dots to a pixel, in the rows from y0 to y1; sharp: 0 for a soft one. o: how solid
+function cut3GlQuad(M,t,x,y,kx,ky,x0,y0,x1,y1,o,sharp){const g=M.g,u=M.u,c=CUT3.ui.gl;x0=Math.max(x0,Math.floor(x));x1=Math.min(x1,Math.ceil(x+t.w*kx));y0=Math.max(y0,Math.floor(y));y1=Math.min(y1,Math.ceil(y+t.h*ky));if(x1<=x0||y1<=y0)return;CUT3.glDots=(CUT3.glDots||0)+(x1-x0)*(y1-y0);
+  g.uniform2f(u.S,c.width,c.height);g.uniform4f(u.q,x0,y0,x1,y1);g.uniform4f(u.m,x,y,kx,ky);g.uniform2f(u.z,t.w,t.h);g.uniform1f(u.k,sharp?kx:0);g.uniform1f(u.o,o);g.drawArrays(g.TRIANGLE_STRIP,0,4);}
+function cut3GlEnd(M){if(M.g.isContextLost())throw new Error('lost');CUT3.glOn=true;const U=CUT3.ui;if(CUT3.flat){U.g.setTransform(1,0,0,1,0,0);U.g.globalAlpha=1;U.g.imageSmoothingEnabled=false;U.g.drawImage(U.gl,0,0);}}   // (flat: a test that reads the picture finds it on the plain canvas)
 // the real place while its zoom moves: the game has just drawn it (cine.draw)
-function cut3RealSoft(C){const E=C.eye;if(CUT3.cur!==C||C.phase==='in'||C.wide||!E||!E.soft)return;const U=CUT3.ui,g=U.g,W=U.cv.width,H=U.cv.height,h=view.width/VW,[x,y]=E.view,x0=Math.max(0,Math.floor(-x/E.s)),y0=Math.max(0,Math.floor(-y/E.s)),w=Math.min(VW-x0,Math.ceil(W/E.s)+2),hh=Math.min(VH-y0,Math.ceil(H/E.s)+2);
+function cut3RealSoft(C){const E=C.eye;if(CUT3.cur!==C||C.phase==='in'||C.wide||!E||!E.soft||view.style.imageRendering==='auto')return;const U=CUT3.ui,g=U.g,W=U.cv.width,H=U.cv.height,h=view.width/VW,[x,y]=E.view,x0=Math.max(0,Math.floor(-x/E.s)),y0=Math.max(0,Math.floor(-y/E.s)),w=Math.min(VW-x0,Math.ceil(W/E.s)+2),hh=Math.min(VH-y0,Math.ceil(H/E.s)+2);
+  const M=cut3Gl();if(M){try{cut3GlStart(M,{W:W/C.R,H:H/C.R,Y:0},C.R);cut3GlQuad(M,cut3GlTex(M,CUT3.glV||(CUT3.glV={}),view,1),x,y,E.s/h,E.s/h,0,0,W,H,1,1);cut3GlEnd(M);if(U.gl.style.display!=='block')U.gl.style.display='block';return;}catch(e){cut3GlBad(M);}}if(U.gl.style.display!=='none')U.gl.style.display='none';
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#050406';g.fillRect(0,0,W,H);cut3Soft(g,E.s,x0,y0,w,hh,x+x0*E.s,y+y0*E.s,b=>b.drawImage(view,x0*h,y0*h,w*h,hh*h,x0,y0,w,hh));}
 // the stage, on its own canvas or (G) on the big one
 function cut3Stage(C,G,sh){const F=C.frame,E=C.eye,z=E.s/C.R,bw=Math.ceil(F.W/z)+4,bh=Math.ceil(F.H/z)+4,cs=CUT3.ui.cs,B=G?cut3Buf('a',bw,bh):cs,g=B.g,D=C.set;if(!G){const mw=F.W+4,mh=F.H+4;if(cs.width<bw||cs.height<bh||cs.width>mw+8){cs.width=Math.max(mw,bw);cs.height=Math.max(mh,bh);}g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;}
@@ -450,10 +489,11 @@ function cut3Stage(C,G,sh){const F=C.frame,E=C.eye,z=E.s/C.R,bw=Math.ceil(F.W/z)
   cut3Wx(g,C,bw,bh,t,ix,iy,1);
   for(const a of Object.values(C.act))if(a.vis)cut3Sign(g,a,px(a.x),py(a.z)-a.lift,C);
   const ox=(ix-X0)*E.s+sh[0],oy=Math.round(F.Y*C.R)+(iy-Y0)*E.s+sh[1];
-  if(G){cut3Soft(G,E.s,0,0,bw,bh,ox,oy,b=>b.drawImage(B,0,0,bw,bh,0,0,bw,bh));return;}
+  if(G){const M=E.soft&&cut3Gl();if(M){try{cut3GlStart(M,F,C.R);cut3GlQuad(M,cut3GlTex(M,CUT3.glS||(CUT3.glS={}),B,1),ox,oy,E.s,E.s,0,M.y0,M.x1,M.y1,1,1);cut3GlEnd(M);return;}catch(e){cut3GlBad(M);}}
+    cut3Soft(G,E.s,0,0,bw,bh,ox,oy,b=>b.drawImage(B,0,0,bw,bh,0,0,bw,bh));return;}
   const u=1/(devicePixelRatio||1);B.style.width=B.width+'px';B.style.height=B.height+'px';B.style.transform=`translate(${(Math.round(ox)*u).toFixed(4)}px,${(Math.round(oy)*u).toFixed(4)}px) scale(${(E.s*u).toFixed(6)})`;}
-function cut3Vig(G,F,a){const k=F.W+'x'+F.H+a.toFixed(1);let v=CUT3.vig;if(!v||v.k!==k){const c=document.createElement('canvas');c.width=F.W>>1;c.height=F.H>>1;const g=c.getContext('2d'),r=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.42,c.width/2,c.height/2,Math.max(c.width,c.height)*.72);r.addColorStop(0,'rgba(8,4,10,0)');r.addColorStop(1,`rgba(8,4,10,${a})`);g.fillStyle=r;g.fillRect(0,0,c.width,c.height);v=CUT3.vig={c,k};}
-  G.imageSmoothingEnabled=true;G.drawImage(v.c,0,F.Y*cut3Dots(),F.W*cut3Dots(),F.H*cut3Dots());G.imageSmoothingEnabled=false;}
+function cut3VigC(F,a){const k=F.W+'x'+F.H+a.toFixed(1);let v=CUT3.vig;if(!v||v.k!==k){const c=document.createElement('canvas');c.width=F.W>>1;c.height=F.H>>1;const g=c.getContext('2d'),r=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.42,c.width/2,c.height/2,Math.max(c.width,c.height)*.72);r.addColorStop(0,'rgba(8,4,10,0)');r.addColorStop(1,`rgba(8,4,10,${a})`);g.fillStyle=r;g.fillRect(0,0,c.width,c.height);v=CUT3.vig={c,k};}return v;}
+function cut3Vig(G,F,a){const v=cut3VigC(F,a);G.imageSmoothingEnabled=true;G.drawImage(v.c,0,F.Y*cut3Dots(),F.W*cut3Dots(),F.H*cut3Dots());G.imageSmoothingEnabled=false;}
 // a lamp's light on the set (paces, lifted up px; r in px)
 function cut3Glow(C,x,z,up,r,col,a){const g=C.lg;if(!g)return;cut3GlowPx(g,C.px(x),C.py(z)-up,r,col,a);}
 function cut3GlowPx(g,X,Y,r,col,a){const q=g.createRadialGradient(X,Y,0,X,Y,r),c=col.join();q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.45,`rgba(${c},${a*.45})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,r*2,r*2);}
@@ -561,21 +601,55 @@ function cut3RealLight(C){C.lg=lctx;for(const f of C.fx)if(f.glow)f.glow(C,C.t,f
 // sky, 1 what the camera is looking at, more than 1 closer than that; the near ones slide and grow more as the camera moves (v: {x,y,z})
 // Every layer rests at a whole number of dots to a pixel, and between two rests its size goes from the one to the other (cut3LayK); on the way it is shrunk smoothly
 const cut3LayK=(R,z,p)=>Math.max(1,Math.round(R*(1+(z-1)*Math.min(1.6,p))+1e-6));
-function cut3WideDraw(C,G,w,V,sh,e){const F=C.frame,W=w.W,R=C.R;w.soft=false;if(W.full){G.save();G.setTransform(R,0,0,R,0,0);W.full(G,C,w);G.restore();return;}   // (its own drawing, from edge to edge)
-  if(!W.L){G.fillStyle='#000';G.fillRect(0,F.Y*R,F.W*R,F.H*R);return;}
-  const cx=W.rest.x,cy=W.rest.y,pn=w.pan,za=e<1?w.k0||V.z:pn?pn.a.z:V.z,zb=e<1?w.v.z||V.z:pn?pn.b.z:V.z,u=za===zb?1:cut3Cl(Math.log(V.z/za)/Math.log(zb/za),0,1);G.save();G.beginPath();G.rect(0,Math.round(F.Y*R),F.W*R,F.H*R);G.clip();
-  // never past the painting's own edge
-  if(W.w&&W.h){const n=R*V.z,hx=F.W/2*R/n+1/n,hy=F.H/2*R/n+1/n;V=Object.assign({},V,{x:W.w<2*hx?W.w/2:cut3Cl(V.x,hx,W.w-hx),y:W.h<2*hy?W.h/2:cut3Cl(V.y,hy,W.h-hy)});}
-  // nor a plane that is as large as the painting past its own: a far one lies smaller and moves less
-  const fill=W.w&&W.h?Math.ceil(Math.max(R*F.W/W.w,R*F.H/W.h)-1e-6):1,own=W.own||(W.own=W.L.filter(L=>L.c&&L.c.width===W.w&&L.c.height===W.h&&!L.x&&!L.y&&!L.dx).map(L=>L.p)),in1=(v,f,l)=>l>=2*f?cut3Cl(v,f,l-f):l/2,lay=(z,p)=>Math.max(own.includes(p)?fill:1,cut3LayK(R,z,p));
-  for(const L of W.L){const p=L.p,k=Math.pow(lay(za,p),1-u)*Math.pow(lay(zb,p),u),soft=!cut3Whole(k),n=soft?k:Math.round(k),o=own.includes(p),X0=cx+(V.x-cx)*p,Y0=cy+(V.y-cy)*p,X=o?in1(X0,(F.W/2*R+1)/n,W.w):X0,Y=o?in1(Y0,(F.H/2*R+1)/n,W.h):Y0,mx=F.W/2*R-X*n+sh[0],my=(F.Y+F.H/2)*R-Y*n+sh[1],tx=soft?mx:Math.round(mx),ty=soft?my:Math.round(my);if(soft||lay(za,p)!==lay(zb,p))w.soft=true;
-    // the part of it that is in the frame, in its own pixels
-    const fx=Math.floor(-tx/n)-1,fy=Math.floor((F.Y*R-ty)/n)-1,fw=Math.ceil(F.W*R/n)+3,fh=Math.ceil(F.H*R/n)+3;G.globalAlpha=L.a===undefined?1:typeof L.a==='function'?L.a(C,w):L.a;if(L.add)G.globalCompositeOperation=L.add;
-    if(L.c){const c=L.c,x=Math.round(L.x||0)+(L.dx?Math.round((L.dx*C.t)%c.width*n)/n:0),y=Math.round(L.y||0),put=b=>{for(const x1 of L.dx?[x,x-c.width,x+c.width]:[x])if(x1<fx+fw&&x1+c.width>fx)b.drawImage(c,x1,y);};
-      if(soft)cut3Soft(G,n,fx,fy,fw,fh,tx+fx*n,ty+fy*n,put);else{G.save();G.setTransform(n,0,0,n,tx,ty);G.imageSmoothingEnabled=false;put(G);G.restore();}}
-    if(L.draw){if(soft)cut3Soft(G,n,fx,fy,fw,fh,tx+fx*n,ty+fy*n,b=>L.draw(b,C.t,C,w));else{G.save();G.setTransform(n,0,0,n,tx,ty);G.imageSmoothingEnabled=false;L.draw(G,C.t,C,w);G.restore();}}
-    G.globalCompositeOperation='source-over';G.globalAlpha=1;}
-  G.restore();G.imageSmoothingEnabled=false;if(W.vig!==0&&e>0){G.globalAlpha=e;cut3Vig(G,F,W.vig||.5);G.globalAlpha=1;}}
+// A painting between two views, A and B ({x,y,z}; s: how far along). Each of its planes (all the layers with one p) has a whole size and a whole place at either end,
+// and on the way its place follows its size, so that every point of it runs one straight, even course to where it stops: rounding the size, or the place apart from
+// the size, is what made the picture shake as it drew back. The layers of a plane are put together first and moved as one: a train can't slide on its bridge
+// (what lies behind a nearer layer's solid part is not drawn at all: cut3Ready knows of every layer where it begins, where it ends and from which row down it is solid)
+function cut3WideDraw(C,G,w,A,B,s,sh,e){const F=C.frame,W=w.W,R=C.R;w.soft=false;if(W.full){G.save();G.setTransform(R,0,0,R,0,0);W.full(G,C,w);G.restore();return;}   // (its own drawing, from edge to edge)
+  if(!W.L){G.fillStyle='#000';G.fillRect(0,F.Y*R,F.W*R,F.H*R);return;}cut3Ready(W);
+  const cx=W.rest.x,cy=W.rest.y,fill=W.w&&W.h?Math.ceil(Math.max(R*F.W/W.w,R*F.H/W.h)-1e-6):1,in1=(v,f,l,n)=>{const h=f/2*R/n+1/n;return l>=2*h?cut3Cl(v,h,l-h):l/2;};
+  // never past the painting's own edge, nor a plane past its own: a far one moves less and lies smaller, a near one moves more
+  const own=W.own||[],at=(V,p)=>{const o=own.includes(p),n=Math.max(o?fill:1,cut3LayK(R,V.z,p)),vz=R*V.z,vx=W.w?in1(V.x,F.W,W.w,vz):V.x,vy=W.h?in1(V.y,F.H,W.h,vz):V.y;
+    let X=cx+(vx-cx)*p,Y=cy+(vy-cy)*p;if(o){X=in1(X,F.W,W.w,n);Y=in1(Y,F.H,W.h,n);}return [n,Math.round(F.W/2*R-X*n),Math.round((F.Y+F.H/2)*R-Y*n)];};
+  const P=new Map(),pl=p=>{let q=P.get(p);if(q)return q;const a=at(A,p),b=at(B,p),go=a[0]!==b[0],k=go?a[0]*Math.pow(b[0]/a[0],s):a[0],f=go?(k-a[0])/(b[0]-a[0]):s,soft=go&&!cut3Whole(k),mx=a[1]+(b[1]-a[1])*f+sh[0],my=a[2]+(b[2]-a[2])*f+sh[1];
+    q={a,b,k:soft?k:Math.round(k),tx:soft?mx:Math.round(mx),ty:soft?my:Math.round(my),soft};if(go)w.soft=true;P.set(p,q);return q;};
+  // from the front to the back: which rows of each layer are to be seen
+  const fw=Math.ceil(F.W*R),y0=Math.round(F.Y*R),y1=y0+Math.round(F.H*R),D=[];let cov=y1,any=!!CUT3.glForce;
+  for(let i=W.J.length-1;i>=0;i--){const j=W.J[i],L=j.L,q=pl(L.p),a=L.a===undefined?1:typeof L.a==='function'?L.a(C,w):L.a;if(q.soft)any=true;if(!(a>0))continue;const b=typeof L.box==='function'?L.box(C,w):L.box;
+    if(L.c){const cw=L.c.width,x=Math.round(L.x||0),y=Math.round(L.y||0),dx=L.dx?Math.round((L.dx*C.t)%cw*q.k)/q.k:0,X=L.dx?[x+dx,x+dx-cw,x+dx+cw]:[x],t=Math.max(y0,Math.floor(q.ty+(y+j.y0)*q.k)),z=Math.min(cov,Math.ceil(q.ty+(y+j.y1)*q.k));if(z<=t)continue;D.push({j,L,q,a,X,y,t,z});
+      if(a===1&&j.solid<j.y1&&!L.dx&&q.tx+x*q.k<=0&&q.tx+(x+cw)*q.k>=fw&&q.ty+(y+j.y1)*q.k>=cov)cov=Math.min(cov,Math.ceil(q.ty+(y+j.solid)*q.k)+1);}
+    else{const t=b?Math.max(y0,Math.floor(q.ty+b[1]*q.k)):y0,z=b?Math.min(cov,Math.ceil(q.ty+(b[1]+b[3])*q.k)):cov;if(z<=t||b&&(q.tx+b[0]*q.k>=fw||q.tx+(b[0]+b[2])*q.k<=0))continue;D.push({j,L,q,a,t,z,b});}}
+  D.reverse();
+  const M=any&&!W.J.some(j=>j.L.mix)&&cut3Gl();if(M)try{cut3GlStart(M,F,R);
+    for(const {j,L,q,a,X,y,t,z,b} of D){const k=q.k;if(L.c){const T=cut3GlTex(M,j,L.c);for(const x of X)cut3GlQuad(M,T,q.tx+x*k,q.ty+y*k,k,k,0,t,fw,z,a,1);continue;}
+      // what moves by itself: into a small canvas of its own (box: all it can ever cover), a pixel to a pixel
+      const ox=b?b[0]:Math.floor(-q.tx/k)-1,oy=b?b[1]:Math.floor((y0-q.ty)/k)-1,cw=b?b[2]:Math.ceil(F.W)+4,ch=b?b[3]:Math.ceil(F.H)+4;let c=j.dc;if(!c){c=j.dc=document.createElement('canvas');c.g=c.getContext('2d');}if(c.width<cw||c.height<ch){c.width=Math.max(c.width,cw);c.height=Math.max(c.height,ch);}
+      const g=c.g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;g.save();g.setTransform(1,0,0,1,-ox,-oy);L.draw(g,C.t,C,w);g.restore();cut3GlQuad(M,cut3GlTex(M,j,c,1),q.tx+ox*k,q.ty+oy*k,k,k,0,t,fw,z,a,1);}
+    if(W.vig!==0&&e>0){const v=cut3VigC(F,W.vig||.5);cut3GlQuad(M,cut3GlTex(M,v,v.c),0,y0,fw/v.c.width,(y1-y0)/v.c.height,0,y0,fw,y1,e,0);}cut3GlEnd(M);return;}catch(err){cut3GlBad(M);}
+  // (while it moves, never at more dots than a screen of 1920 by 1080 has; and a machine that has fallen behind, CUT3.slow, gets it at half the dots)
+  const hz=any?Math.min(CUT3.slow?.5:1,cut3Few()):1,G0=G,hf=hz<1?cut3Buf('half',Math.ceil(F.W*R*hz)+1,Math.ceil((F.Y+F.H)*R*hz)+1):null;if(hf){G=hf.g;G.setTransform(hz,0,0,hz,0,0);}
+  G.save();G.beginPath();G.rect(0,y0,F.W*R,F.H*R);G.clip();if(hf){G.fillStyle=CUT3.bare||'#050406';G.fillRect(0,y0,fw,y1-y0);}
+  let made=0;
+  for(const d of D){const {j,L,q,b}=d,k=q.k;
+    if((q.soft||hf)&&L.mix){G.save();G.globalAlpha=d.a;G.transform(k,0,0,k,q.tx,q.ty);L.draw(G,C.t,C,w);G.restore();continue;}
+    if(q.soft||hf){const N=Math.min(q.a[0],q.b[0]);
+      // a still layer: once in this zoom, the part of it that the zoom ever shows, enlarged to the smaller of the zoom's two ends; from then on that is only laid down
+      if(L.c&&!L.dx){const x=d.X[0],y=d.y,lo=(i,v)=>Math.floor(Math.min((v-q.a[i])/q.a[0],(v-q.b[i])/q.b[0]))-2,hi=(i,v)=>Math.ceil(Math.max((v-q.a[i])/q.a[0],(v-q.b[i])/q.b[0]))+2,x0=Math.max(x,lo(1,0)),x1=Math.min(x+L.c.width,hi(1,fw)),r0=Math.max(y+j.y0,lo(2,y0)),r1=Math.min(y+j.y1,hi(2,y1)),key=[N,x0,x1,r0,r1].join();
+        let S=j.sb;if((!S||S.key!==key)&&!made&&x1>x0&&r1>r0){made=1;S=j.sb=document.createElement('canvas');S.width=(x1-x0)*N;S.height=(r1-r0)*N;S.key=key;const g=S.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(L.c,x0-x,r0-y,x1-x0,r1-r0,0,0,S.width,S.height);}
+        if(S&&S.key===key){const a=Math.max(r0,Math.floor((d.t-q.ty)/k)-1),z=Math.min(r1,Math.ceil((d.z-q.ty)/k)+1);if(z>a){G.globalAlpha=d.a;G.imageSmoothingEnabled=true;G.imageSmoothingQuality='low';G.drawImage(S,0,(a-r0)*N,S.width,(z-a)*N,q.tx+x0*k,q.ty+a*k,(x1-x0)*k,(z-a)*k);G.imageSmoothingEnabled=false;G.globalAlpha=1;}continue;}}
+      const fx=Math.max(b?b[0]:-1e9,Math.floor(-q.tx/k)-1),fy=Math.max(b?b[1]:-1e9,Math.floor((d.t-q.ty)/k)-1),x1=Math.min(b?b[0]+b[2]:1e9,Math.ceil((fw-q.tx)/k)+1),r1=Math.min(b?b[1]+b[3]:1e9,Math.ceil((d.z-q.ty)/k)+1);if(x1<=fx||r1<=fy)continue;
+      cut3Soft(G,k,fx,fy,x1-fx,r1-fy,q.tx+fx*k,q.ty+fy*k,g=>{g.globalAlpha=d.a;if(L.c)for(const x of d.X)g.drawImage(L.c,x,d.y);else L.draw(g,C.t,C,w);g.globalAlpha=1;});}
+    else{G.globalAlpha=d.a;if(L.c){const c=L.c,r0=Math.max(0,Math.floor((d.t-q.ty)/k)-d.y),r1=Math.min(c.height,Math.ceil((d.z-q.ty)/k)-d.y);G.setTransform(1,0,0,1,0,0);
+        for(const x of d.X){const c0=Math.max(0,Math.floor(-q.tx/k-x)),c1=Math.min(c.width,Math.ceil((fw-q.tx)/k-x));if(c1>c0&&r1>r0)G.drawImage(c,c0,r0,c1-c0,r1-r0,Math.round(q.tx+(x+c0)*k),q.ty+(d.y+r0)*k,(c1-c0)*k,(r1-r0)*k);}}
+      else{G.save();G.setTransform(k,0,0,k,q.tx,q.ty);G.imageSmoothingEnabled=false;L.draw(G,C.t,C,w);G.restore();}G.globalAlpha=1;}}
+  G.restore();G.imageSmoothingEnabled=false;if(W.vig!==0&&e>0){G.globalAlpha=e;cut3Vig(G,F,W.vig||.5);G.globalAlpha=1;}
+  if(hf){G0.save();G0.beginPath();G0.rect(0,y0,fw,y1-y0);G0.clip();G0.imageSmoothingEnabled=true;G0.imageSmoothingQuality='low';G0.drawImage(hf,0,y0*hz,fw*hz,(y1-y0)*hz,0,y0,fw,y1-y0);G0.restore();G0.imageSmoothingEnabled=false;}}
+// A painting made ready to be shown and to move, a layer at a time: of each its first and last row, and from which row down it is solid; and its picture on the graphics chip
+function cut3Ready(W,ms){if(W.J&&W.J.L===W.L)return true;let Q=W.jq;if(!Q||Q.L!==W.L){Q=W.jq=[];Q.L=W.L;const o=W.L.filter(L=>L.c);if(!W.own&&o.length)W.own=o.filter(L=>L.c.width===W.w&&L.c.height===W.h&&!L.x&&!L.y&&!L.dx).map(L=>L.p);}const t0=performance.now(),M=W.full?null:cut3Gl();
+  while(Q.length<W.L.length){const L=W.L[Q.length],j={L};if(L.c){[j.y0,j.y1,j.solid]=cut3Span(L.c);if(M)try{cut3GlQuad(M,cut3GlTex(M,j,L.c),0,0,1,1,0,0,2,2,1,1);}catch(e){cut3GlBad(M);}}Q.push(j);if(typeof ms==='number'&&performance.now()-t0>ms&&Q.length<W.L.length)return false;}
+  W.J=Q;W.jq=null;return true;}
+function cut3Span(c){const w=c.width,h=c.height;if(!w||!h)return [0,h,h];try{const b=document.createElement('canvas');b.width=w;b.height=h;const g=b.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0);const d=new Uint32Array(g.getImageData(0,0,w,h).data.buffer);let a=0,z=h,s=h;
+    const row=(y,f)=>{for(let i=y*w,e=i+w;i<e;i++)if(f(d[i]>>>24))return true;return false;};while(a<h&&!row(a,v=>v>0))a++;while(z>a&&!row(z-1,v=>v>0))z--;s=z;while(s>a&&!row(s-1,v=>v<255))s--;return [a,z,s];}catch(e){return [0,h,h];}}   // (a page opened from a folder may not look into its pictures)
 
 // ---------------------------------------------------------------- sound: the game's own effects, a few of the scenes' own, and music by its cue's
 // name, a plain stand-in for each until the audio part has the real ones (a mus3Play(cue) of theirs is used instead when there is one)

@@ -4,6 +4,8 @@
 A picture is a few layers of INDEXES (a material and its step), so one drawing serves every hour: PAL[hour] gives the steps their colours. Flat clean clusters
 only: every field is cut at whole steps and swept (no cluster under `least` px), never dithered, never blurred, nothing scaled.
   python3 -I cutpic.py acre [out dir]        the layers, and a composed picture at 1x to look at
+  python3 -I cutpic.py valley                the valley from the rim, into spr/v3/cut (to look at it first: python3 valleypic.py <out dir>)
+  python3 -I cutpic.py install               all of them
 """
 import os, sys
 import numpy as np
@@ -273,8 +275,7 @@ def install(_=None):
     hexs = lambda t: ' '.join('%02x%02x%02x' % tuple(int(q) for q in c[:3]) for c in t[1:])
     print('CUT3_ACRE key', hexs(K)); [print(h, hexs(lut(h))) for h in HOURS]
     for n, f, h in night_parts(): save(f().rgba(night_lut(h)), n)
-    VLUT = valley_lut()
-    for n, lay in valley_parts(): save(lay.rgba(VLUT), n)
+    valley()
     for f in (forge, hall, pond, doors):
         for n, lay, p in f(): save(lay.rgba(p.l), n)
     q = seat(); save(q.rgba(seat_lut('shade')), 'seat_card'); save(q.rgba(seat_lut('light')), 'seat_card_lit')
@@ -526,228 +527,15 @@ def last_night(out):
     for p, X, Y in (('farmhouse_back', 237, 486), ('farmhouse_front', 237, 511), ('farmhouse_wing', 237, 520)): im = tint(p + '.png', '#4a5680'); o.alpha_composite(im, (X - 122, Y - 215)) if p != 'x' else None
     o.convert('RGB').save(f'{out}/night.png'); o.crop((110, 206, 750, 527)).resize((1280, 642), Image.NEAREST).convert('RGB').save(f'{out}/night_2x.png'); o.crop((229, 130, 619, 642)).convert('RGB').save(f'{out}/night_phone.png')
 
-# ---------------------------------------------------------------- the valley from the rim, the morning after rain (valley_rain). The floor is laid in true perspective: a place on it is
-# (X across, Z away), so the fields, the river, the roads and the town lie on one plain. Distance is three steps of haze (T0 near, T1, T2 far), never a blur
-VW, VH, VY = 900, 640, 216
-HAZE = '#c9cfc6'
-VC = dict(sky='#54667e #667a90 #7c90a2 #98a8b2 #b6bebc #d4d0be #ecdfc0 #f8ebcb', cloud='#66748a #8492a2 #a8b2b8 #d6d6cc #fbf3dc', range='#8c9ea4 #a2b0b2 #bac4c0', cliff='#5c6068 #7c7d80 #a09c92 #c8bea8', via='#46444e #66626a #8a847e #b4ac9a',
-  straw='#8a6a34 #b08a42 #cca450 #e8ca74', stub='#84744a #a08e5c #b8a86c #d2c284', green='#46583c #5e7046 #788a54 #98a468', earth='#4e3c34 #664e40 #7e624e #9c7e64', mead='#5c6a3a #7a8246 #979c54 #b8b86c', road='#8c8478 #b4a894 #dcd2ba', water='#6c8292 #8ea2aa #b8c2be #f6efd8',
-  orange='#4e302e #7a4434 #a8603a #cc8a4c #ecbc6c', red='#50262c #7e3432 #aa4c38 #cc6c46 #e8a064', gold='#4c4228 #726034 #9c8440 #c8a850 #ead07c', fir='#22332e #2e4438 #425840 #5c704c #7c8c5e', wall='#6e6660 #a89c8c #dcd4c4', brick='#5a342e #8a5040 #b4745a', roof='#3c3038 #644446 #8a605a', slate='#363a4a #525a70 #7a8496', ink='#2a222e', win='#ffcc78', white='#8e92a0 #d4d2c8 #fbf6e6', gilt='#e8c478')
-NC = dict(grass='#2c3426 #3e482e #56623a #72784a #969860', grav='#4e4a44 #6a645a #868072 #a49c88 #c6bca4', pud='#5c7280 #8aa0a8 #bcc8c4 #f4ecd4', tar='#2c2e38 #3a3c48 #4a4c58 #646874 #98a0a4', post='#342c2c #6a5e54 #a0968a', refl='#8a3c2c #d06a42', wire='#4a4a52 #b8bab6', bark='#241a20 #3e2e32 #5e4846')
-VX_, _v = {}, 1
-for _k, _c in VC.items(): VX_[_k] = _v; _v += len(_c.split())
-VN = _v - 1; NX_ = {}; _v = VN * 3 + 1
-for _k, _c in NC.items(): NX_[_k] = _v; _v += len(_c.split())
-VTOT = _v
-def valley_lut():
-    t = np.zeros((VTOT, 4), np.uint8); hz = np.array(hx(HAZE), float)
-    for tier, a in enumerate((0, .26, .52)):
-        i = 1 + tier * VN
-        for c in VC.values():
-            for q in c.split(): t[i] = tuple(int(round(v)) for v in np.array(hx(q)) * (1 - a) + hz * a) + (255,); i += 1
-    for k, c in NC.items():
-        for i, q in enumerate(c.split()): t[NX_[k] + i] = hx(q) + (255,)
-    return t
-def vp(X, Z): return 450 + X * 100 / Z, VY + 120 / Z
-def tier(Z): return 0 if Z < .92 else 1 if Z < 1.55 else 2
-VL = dict(river=[(5.1, 2.6), (3.9, 2.3), (3.05, 2.05), (2.5, 1.75), (1.5, 1.5), (1.05, 1.3), (1.22, 1.12), (1.75, 1.0)], out=[(1.45, .86), (.95, .74), (.72, .62), (.98, .5), (.8, .42)], road=[(-.55, .42), (-.3, .56), (-.12, .72), (.1, .9), (.3, 1.0)], west=[(.1, .9), (-.5, .84), (-1.02, .8), (-2.2, .82), (-4, .9)], north=[(.35, 1.02), (.45, 1.25), (.2, 1.6), (-.6, 2.0)])
-def seg(P, X, Z):
-    P = [np.array(P[0])] + [np.array(p) for p in P[1:]]; Q = []
-    for a in range(len(P) - 1):                                              # (a soft course: each bend is rounded once)
-        Q += [P[a] * .75 + P[a + 1] * .25, P[a] * .25 + P[a + 1] * .75]
-    Q = [P[0]] + Q + [P[-1]]; d = np.full(np.shape(X), 9.)
-    for (ax, ay), (bx, by) in zip(Q, Q[1:]):
-        vx, vy = (bx - ax) * .6, by - ay; px, py = (X - ax) * .6, Z - ay; t = np.clip((px * vx + py * vy) / (vx * vx + vy * vy), 0, 1); d = np.minimum(d, np.hypot(px - t * vx, py - t * vy))
-    return d
-H2 = lambda i, j, k=0: rng((int(i) * 7919 + int(j) * 104729 + k * 31 + 5000011) % 2147483647).rand()
-def v_sky():
-    lay = Lay(VW, VH); y, x = np.mgrid[0:VH, 0:VW]; S = VX_['sky']; C = VX_['cloud']; v = np.clip(y / 232, 0, 1) ** 1.15 - np.abs(x - 560) ** 1.6 / 900 ** 1.6 * .5 + (noise(VW, VH, 260, 9, 4, 2) - .5) * .08; lay.put(y < 262, S + sweep(np.clip((v * 8).astype(int), 0, 7), 60))
-    # the rain clouds going off: great grey heaps with a lit top, broken up lower down into level bars with cream undersides
-    d = noise(VW, VH, 150, 46, 7, 4); b = d - .46 - np.clip((y - 96) / 120, 0, 1) * .34; m = (b > 0) & (y < 190); m = nd.binary_opening(m, np.ones((3, 9))); run = np.zeros((VH, VW))
-    for yy in range(1, 200): run[yy] = np.where(m[yy], run[yy - 1] + 1, 0)
-    e = noise(VW, VH, 40, 40, 9, 1); c = np.where(run < 3 + e * 5, 4, np.where(run < 9 + e * 12, 3, np.where(b > .24, 0, np.where(b > .1, 1, 2)))); lay.put(m, C + sweep(np.where(m, c + 1, 0), 24) - 1)
-    r = rng(5)
-    for cx, cy, w, h in ((150, 168, 260, 9), (420, 182, 200, 7), (700, 166, 240, 9), (560, 200, 150, 5), (250, 201, 170, 5), (60, 192, 120, 5), (820, 194, 150, 6), (380, 150, 170, 7), (620, 140, 190, 9)):
-        tp = np.zeros(w); k = 0
-        while k < w: n = r.randint(10, 34); tp[k:k + n] = r.uniform(.4, 1); k += n
-        tp = np.floor(nd.gaussian_filter1d(tp, 3) * np.clip(1 - np.abs(np.arange(w) / (w - 1) * 2 - 1) ** 2.4, 0, 1) * h).astype(int)
-        for i in range(w):
-            for f in range(tp[i]): lay.dot(cx - w // 2 + i, cy - f, C + (4 if f < 1 + (h > 6) else 3 if f < tp[i] * .5 else 2))
-    return lay
-def flank(rg, dep, sd):
-    """the side of each hill that has the light (its left): from the ridge down, running out to a point before the foot; the edge steps down the slope"""
-    s = nd.gaussian_filter1d(rg.astype(float), 5); g = np.gradient(s); d = np.clip(-g * 5, 0, 1); d = nd.gaussian_filter1d(d, 7) * dep; out = np.zeros((VH, VW), bool); q = rng(sd); j = nd.gaussian_filter1d(q.rand(VW) * 14, 2)
-    for a in range(VW):
-        n = int(d[a] + (j[a] - 7) * (d[a] > 4))
-        for k in range(max(0, n)):
-            c = a + k // 2
-            if c < VW: out[min(VH - 1, rg[a] + k), c] = True
-    return nd.binary_closing(out, np.ones((3, 3)))
-def v_far():
-    lay = Lay(VW, VH); y, x = np.mgrid[0:VH, 0:VW]; X = np.arange(VW); g = lambda a, sd: noise(VW, 1, a, 2, sd, 3)[0] - .5; R = VX_['range']
-    r1 = np.round(182 + g(150, 2) * 38 - 24 * np.exp(-((X - 250) / 90) ** 2)).astype(int); r2 = np.round(206 + g(90, 7) * 26).astype(int); far_ = VN * 1
-    lay.put((y >= r1[x]) & (y < 264), R + far_ + 1); lay.put((y >= r1[x]) & (y < 264) & flank(r1, 34, 3), R + far_ + 2)
-    lay.put((y >= r2[x]) & (y < 292), R + far_); lay.put((y >= r2[x]) & (y < 292) & flank(r2, 28, 5), R + far_ + 1)
-    # the plateau on the right, and its cliff: tall broken columns, each with a lit side, two ledges running through them
-    pl = np.where(X < 520, 400, 206 + np.clip((640 - X) / 130, 0, 1) ** 2.2 * 62 + g(34, 9) * 7).round().astype(int); K = VX_['cliff'] + VN; r = rng(77); m = (y >= pl[x]) & (y < 286); lay.put(m, K + 1); x0 = 510
-    while x0 < VW:
-        w = r.randint(7, 20); a = r.randint(0, 9); jag = r.randint(0, 3, 90)
-        for yy in range(196, 286):
-            for xx in range(x0, min(VW, x0 + w)):
-                if not m[yy, xx]: continue
-                u = (xx - x0 + jag[(yy // 4) % 90] - 1) / w; lay.a[yy, xx] = K + (3 if u < .2 else 2 if u < .55 else 1 if u < .86 else 0)
-        x0 += w
-    for yy0 in (232, 256):
-        lv = yy0 + np.round(g(60, yy0) * 9).astype(int); lay.put(m & (y == lv[x]), K + 3); lay.put(m & (y == lv[x] + 1), K + 0)
-    lay.put(m & (y < pl[x] + 2), K + 3); lay.put(m & (y > 262 + (noise(VW, VH, 26, 6, 8, 1) - .5) * 14), K + VN + 2); lay.put(m & (y > 274 + (noise(VW, VH, 26, 6, 18, 1) - .5) * 10), K + VN + 3)
-    q = rng(51)
-    for _ in range(90): X0 = q.randint(546, VW + 6); small(lay, X0, int(pl[min(VW - 1, X0)] + 4 + q.randint(0, 3)), 3 + q.rand() * 2.4, q.choice(['orange', 'red', 'gold', 'fir', 'fir']), q.randint(1 << 20), 1)
-    return lay
-def small(lay, x, y, r, mat, seed, t):
-    """a tree by itself, far off: the wood's own trees, at the size and in the haze of where it stands"""
-    global IX; keep = IX; M = VX_[mat] + VN * t; IX = dict(IX, tree=VX_['orange'] + VN * t); IX['leaf'] = M
-    if mat == 'fir': fir(lay, int(x), int(y), int(r * 3.4), 'leaf', seed)
-    else: tree(lay, int(x), int(y), r, 'leaf', seed)
-    IX = keep
-def hut(lay, x, y, w, roof, wall, t, seed, lit):
-    """a house seen from above and far off: roof in two steps with a lit ridge, the wall under it, its end in shade, a window or two still burning"""
-    R, A = VX_[roof] + VN * t, VX_[wall] + VN * t; K = VX_['ink'] + VN * t; h = max(3, int(w * .40)); rh = max(3, int(w * .44)); e = max(1, int(w * .26))
-    lay.box(x, y - h, w, h, A + 2); lay.box(x + w - e, y - h, e, h, A + 1); lay.box(x, y - h, w, 1, A)
-    for j in range(rh): a = int(j * .45); lay.box(x - 1 + a, y - h - j, w + 2 - a * 2, 1, R + 1); lay.box(x + w + 1 - a - e, y - h - j, e, 1, R)
-    a = int((rh - 1) * .45); lay.box(x - 1 + a, y - h - rh + 1, w + 2 - a * 2, 1, R + 2); lay.box(x - 1, y - h, w + 2, 1, R); lay.box(x, y, w, 1, K)
-    if w > 7: lay.box(x + int(w * .7), y - h - rh - 1, 2, 3, K); lay.box(x + int(w * .7), y - h - rh - 1, 1, 2, R + 1)
-    for k, i in enumerate(range(2, w - e - 1, 3 if w > 9 else 2)): lay.box(x + i, y - max(2, int(h * .62)), 1, 2 if h > 5 else 1, VX_['win'] + VN * min(1, t) if H2(seed, k, 3) < lit else K)
-def v_floor():
-    lay = Lay(VW, VH); y, x = np.mgrid[0:VH, 0:VW].astype(float); m = (y >= 258) & (y < 474); Z = 120 / np.maximum(1, y - VY); X = (x - 450) * Z / 100; T = np.where(Z < .92, 0, np.where(Z < 1.55, 1, 2)) * VN
-    edgeN = (noise(VW, VH, 60, 5, 31, 2) - .5) * .06; T = np.where(Z + edgeN < .92, 0, np.where(Z + edgeN * 2 < 1.55, 1, 2)) * VN
-    b = Z * 1.02 - X * .05; j = np.floor(b / .115).astype(int); h5 = np.array([H2(k, 5) for k in range(-10, 60)]); h6 = np.array([H2(k, 6) for k in range(-10, 60)]); jj = np.clip(j + 10, 0, 69); a = (X * .96 + Z * .3 + h5[jj] * .4) / (.34 + h6[jj] * .16); i = np.floor(a).astype(int)
-    u = a - i; w = b / .115 - j; e1 = np.minimum(u, 1 - u) * .4; e2 = np.minimum(w, 1 - w) * .115; key = {}; F = np.zeros((VH, VW), int); lum = noise(VW, VH, 90, 12, 14, 2); sun = np.clip(1 - np.hypot((x - 545) / 210, (y - 350) / 58), 0, 1) + np.clip(1 - np.hypot((x - 200) / 150, (y - 402) / 34), 0, 1) * .8 + (noise(VW, VH, 40, 10, 24, 2) - .5) * .3
-    up = np.where(sun > .34, 1, 0)                                            # where the sun comes through the cloud: a step lighter, with an edge
-    for (ii, jj_) in set(zip(i[m].ravel().tolist(), j[m].ravel().tolist())):
-        f = m & (i == ii) & (j == jj_); k = H2(ii, jj_, 40); mat = 'straw' if k < .30 else 'stub' if k < .50 else 'green' if k < .72 else 'earth' if k < .85 else 'mead'; B = VX_[mat]; Zc = float(np.median(Z[f])); v = np.where(lum[f] > .5, 2, 1)
-        if mat in ('straw', 'earth') and Zc < 1.5:                             # rows: along the field in the straw, across it in the ploughed land, never closer than 6 px
-            n = max(1, round(100 / Zc / 7)); g = (X[f] * n) % 1 if mat == 'straw' else (b[f] / .115 * max(2, round(.115 * 120 / Zc ** 2 / 5))) % 1; px = (n * Zc / 100) if mat == 'straw' else .22; v = np.where(g < px, 0, np.where(g < px * 2.2, 2, 1)); v = np.where((lum[f] < .3) & (v == 0), 1, v)
-        F[f] = B + np.clip(v + up[f], 0, 3)
-    hed = m & (np.minimum(e1, e2 * 1.6) < .0055 * Z + .002); F = np.where(hed & (Z < 1.9), VX_['green'] + up, F)
-    rv = np.minimum(seg(VL['river'], X, Z) / .030, seg(VL['out'], X, Z) / .022) + (noise(VW, VH, 16, 5, 3, 1) - .5) * .16; lk = 1 - np.hypot((X - 2.05) / .86, (Z - .985) / .125) + (noise(VW, VH, 30, 6, 4, 2) - .5) * .2; wet = (rv < 1) | (lk > 0); W = VX_['water']
-    F = np.where((rv < 1.55) & ~wet, VX_['green'], F); g1 = noise(VW, VH, 26, 2.2, 6, 2); wv = np.where(g1 > .74, 3, np.where(g1 > .46, 2, 1)); F = np.where(wet, W + wv, F); up_ = np.roll(wet, 1, 0); F = np.where(wet & ~up_, W, F)
-    rd = np.minimum(np.minimum(seg(VL['road'], X, Z) / .013, seg(VL['west'], X, Z) / .009), seg(VL['north'], X, Z) / .012); F = np.where(rd < 1.5, VX_['road'], F); F = np.where(rd < 1, VX_['road'] + 1 + up, F)
-    ac = np.hypot((X + 1.02) / .34, (Z - .70) / .062); F = np.where(ac < 1, np.where(ac > .9, VX_['green'], VX_['green'] + 1 + up), F)
-    F = np.where(m, F + T, 0); mm = F > 0; lay.put(mm, sweep(F, 3)); return lay, X, Z
-def v_things(lay):
-    bad = lambda X, Z, k: (1 - np.hypot((X - 2.05) / .86, (Z - .985) / .125)) > -.12 or seg(VL['river'], X, Z) < .040 or seg(VL['out'], X, Z) < .034 or seg(VL['road'], X, Z) < .024 * k or seg(VL['west'], X, Z) < .018 * k or seg(VL['north'], X, Z) < .018 * k or np.hypot((X - .42) / .52, (Z - 1.02) / .14) < 1 or np.hypot((X + 1) / .36, (Z - .71) / .08) < 1
-    q = rng(61); T = []
-    for i in range(1500):
-        Z = .46 + q.rand() ** 1.5 * 2.3; X = (q.rand() - .5) * 9.4 * Z; b = Z * 1.02 - X * .05; j = int(np.floor(b / .115)); a = (X * .96 + Z * .3 + H2(j, 5) * .4) / (.34 + H2(j, 6) * .16); u = a % 1; w = (b / .115) % 1; hed = min(min(u, 1 - u) * .4, min(w, 1 - w) * .115 * 1.6) < .022
-        wood = np.sin(X * 1.9 + 4) * np.cos(Z * 3.1 + X * .7) + max(0, (Z - 1.35) * .5)
-        if not (wood > .62 or hed and q.rand() > .5 or q.rand() > .985) or bad(X, Z, 1): continue
-        T.append((Z, 0, X, i, q.rand(), q.rand()))
-    HS = [(.05, 1.0), (.16, 1.06), (.22, .94), (.34, 1.08), (.36, .95), (.5, 1.12), (.5, .93), (.62, 1.05), (.64, .95), (.74, 1.1), (.78, .97), (.88, 1.04), (.02, 1.1), (.27, 1.16), (.42, 1.2), (-.12, .98), (-.08, 1.08), (.6, 1.18), (.92, .95), (.14, .87), (.42, .87), (-.3, .92), (.7, .88), (-2.1, .92), (-1.7, 1.3), (1.6, 1.24), (-.9, 1.5), (2.9, 1.2), (.9, .66), (-2.5, 1.6), (.1, 1.7), (1.9, .8)]
-    T += [(z, 1, x_, n, 0, 0) for n, (x_, z) in enumerate(HS)] + [(1.01, 2, .46, 0, 0, 0), (.72, 3, -1, 0, 0, 0)]
-    for Z, k, X, i, a, b in sorted(T, key=lambda t: -t[0]):
-        x, y = vp(X, Z); t = tier(Z); x, y = int(round(x)), int(round(y))
-        if not -24 < x < VW + 24: continue
-        if k == 0: r = (2.4 + a * 1.8) / Z; small(lay, x, y, max(2.4, r), ('orange', 'red', 'gold', 'fir', 'orange')[int(b * 4.99)], i, t)
-        elif k == 1: w = int(round(14.5 / Z)); hut(lay, x - w // 2, y, w, ('roof', 'slate', 'roof')[i % 3], ('wall', 'wall', 'brick')[(i * 5 + i // 3) % 3], t, i, .42)
-        elif k == 2:                                                       # the church: white, its spire the tallest thing in the town, a gilt cross
-            A = VX_['white'] + VN; S = VX_['slate'] + VN; hut(lay, x - 12, y, 24, 'slate', 'wall', 1, 99, .6); lay.box(x - 20, y - 24, 10, 24, A + 2); lay.box(x - 13, y - 24, 3, 24, A + 1); lay.box(x - 11, y - 24, 1, 24, A); lay.box(x - 21, y - 25, 12, 1, A + 1)
-            for j in range(22): hw = max(0, int((22 - j) / 22 * 5.4)); lay.box(x - 15 - hw, y - 26 - j, hw * 2 + 1, 1, S + 1); lay.box(x - 15 - hw, y - 26 - j, max(1, hw // 2 + 1), 1, S + 2); lay.box(x - 15 + hw - hw // 2, y - 26 - j, hw // 2 + 1, 1, S)
-            lay.box(x - 15, y - 52, 1, 5, VX_['gilt']); lay.box(x - 16, y - 51, 3, 1, VX_['gilt']); lay.box(x - 17, y - 19, 3, 5, VX_['ink'] + VN); lay.box(x - 17, y - 8, 2, 3, VX_['win'])
-        else:                                                              # his farm: the barn, the house, and the mound with the dark thing on its post
-            hut(lay, x - 56, y - 2, 20, 'brick', 'brick', 0, 1, 0); hut(lay, x - 31, y, 18, 'roof', 'straw', 0, 2, 1); M = VX_['stub']
-            for i_ in range(-30, 31):
-                hh = int(round(11 * np.cos(i_ / 30 * 1.57) ** .8))
-                for j_ in range(hh): lay.dot(x + 22 + i_, y + 5 - j_, M + (3 if j_ > hh - 3 and i_ < 16 else 2 if i_ < -4 or j_ > hh * .5 else 1))
-            K = VX_['ink']; lay.box(x + 22, y - 18, 1, 12, K); lay.box(x + 18, y - 14, 9, 1, K); lay.box(x + 21, y - 14, 3, 6, K); lay.box(x + 20, y - 9, 5, 2, K); lay.box(x + 21, y - 19, 3, 4, VX_['red'] + 2); lay.box(x + 22, y - 19, 2, 2, VX_['orange'] + 3)
-def v_via():
-    """the viaduct: tall thin piers, each lit on its left side, a dark soffit under every arch, a pale parapet; haze climbs its feet in two steps"""
-    lay = Lay(VW, VH); D = 226; q = rng(9)
-    for x in range(580):
-        k = (x + 6) % 36 - 18; ap = abs(k)
-        for y in range(D, 288):
-            if not (y < D + 9 or ap > 12.5 or (y < D + 22 and np.hypot(k, y - D - 22) > 12.6)): continue
-            t = 0 if y < 252 + (x // 5 * 7 % 5) else 1 if y < 270 + (x // 7 * 5 % 5) else 2; M = VX_['via'] + VN * t; pier = y >= D + 9
-            v = 2 if not pier else (3 if -18 <= k < -16 or 12 < k < 14.5 else 2 if k > 14 or k < -15 else 1)
-            if pier and 15 < ap and k < 0: v = 1
-            if ap < 13.7 and y > D + 9: v = 0
-            if y == D: v = 3
-            if y in (D + 3, D + 8): v = 0 if y == D + 3 else 1
-            lay.dot(x, y, M + v)
-    for _ in range(120): X = q.randint(0, 578); Y = q.randint(D + 4, 270); 
-    for x in range(570, 594):
-        for y in range(D - 14, D + 12):
-            d = np.hypot((x - 582) / 11, max(0, D - 3 - y) / 11)
-            if d < 1.05: lay.dot(x, y, VX_['via'] + 3 if d > .8 else VX_['ink'])
-    return lay
-def gtuft(lay, x, y, h, seed, base):
-    q = rng(seed); G = NX_['grass']; n = 5 + h // 2 + q.randint(0, 3); lay.box(x - n // 2, y - 1, n, 2, base)
-    for i in range(n):
-        dx = i - n // 2; u = dx / (n / 2); hh = max(2, int(h * (1 - abs(u) * .55)) + q.randint(0, 2))
-        for k in range(hh): f = k / hh; lay.dot(x + dx + int(round(u * f * f * h * .5)), y - k, G + (1 if f < .3 else 2 if f < .62 or i % 2 and u < .2 else 3 if f < .85 or u < 0 else 4))
-def v_near():
-    """this side: the wet grass at the edge with its cable fence, the gravel of the pull-off and its puddles, the road"""
-    lay = Lay(VW, VH); y, x = np.mgrid[0:VH, 0:VW]; X = np.arange(VW); g = lambda a, sd: noise(VW, 1, a, 2, sd, 2)[0] - .5; G, V, P, A = (NX_[k] for k in ('grass', 'grav', 'pud', 'tar'))
-    ed = np.round(456 + g(70, 4) * 10).astype(int); gv = np.round(482 + g(44, 3) * 11 + np.maximum(0, np.abs(X - 420) - 330) * .3).astype(int); rd = np.round(556 + g(30, 13) * 4).astype(int); m = y >= ed[x]
-    n = noise(VW, VH, 46, 10, 2, 2); lay.put(m, G + sweep(np.where(n > .66, 3, np.where(n > .34, 2, 1)), 30)); lay.put(m & (y < ed[x] + 2), G + 4)
-    gm = (y >= gv[x]) & (y < 640); n = noise(VW, VH, 70, 11, 12, 3); q0 = np.where(n > .74, 4, np.where(n > .46, 3, np.where(n > .2, 2, 1))); q0 = np.where((np.abs(y - 512 - (x - 400) * .01) < 4) | (np.abs(y - 538) < 4), np.maximum(1, q0 - 1), q0); lay.put(gm, V + sweep(q0, 30))
-    lay.put(gm & (y < gv[x] + 2), V + 1); d = noise(VW, VH, 74, 9, 22, 2); mid = (y > gv[x] + 9) & (y < rd[x] - 3); pm = nd.binary_opening((d > .775) & mid, np.array([[0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], [1] * 11, [1] * 11, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]]))
-    lay.put(nd.binary_dilation(pm, np.array([[0, 0, 1, 1, 1, 1, 1, 0, 0], [0, 1, 1, 1, 1, 1, 1, 1, 0], [1] * 9, [0, 1, 1, 1, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 1, 0, 0]])) & gm, V + 1); lay.put(pm, P + 1); s2 = noise(VW, VH, 60, 5, 32, 2); lay.put(pm & (s2 > .42), P + 2); lay.put(pm & (s2 > .72), P + 3); lay.put(pm & ~np.roll(pm, 1, 0), P); lay.put(pm & ~np.roll(pm, -1, 0), P + 3)
-    r = rng(6)                                                               # pebbles: each a small lump with a lit top and a shade under it, in drifts
-    for i in range(1500):
-        a, b = r.randint(0, VW), r.randint(470, 640)
-        if not gm[b, a] or pm[max(0, b - 2):b + 3, max(0, a - 4):a + 5].any() or b > rd[a] - 2 or noise_at(a, b) < .5: continue
-        w = r.randint(2, 6); hh = 1 + (w > 3); lay.box(a, b, w, 1, V); lay.box(a, b - hh, w, hh, V + 2 + r.randint(0, 2)); lay.box(a, b - hh, w - 1, 1, V + 4)
-    tm = y >= rd[x]; n = noise(VW, VH, 90, 9, 41, 2); lay.put(tm, A + sweep(np.where(n > .8, 3, np.where(n > .4, 2, 1)), 40)); lay.put(tm & (y < rd[x] + 2), A); lay.put(tm & (n > .9), A + 4); lay.put(tm & (np.abs(y - 602) < 2) & (x % 64 < 40), V + 4); lay.put(tm & (y == 604) & (x % 64 < 40), V + 2)
-    T = [(int(ed[a] + 2 + r.randint(0, 26)), a, i) for i, a in enumerate(r.randint(2, VW - 2, 330))] + [(int(gv[a] + r.randint(0, 3)), a, i + 900) for i, a in enumerate(r.randint(2, VW - 2, 150))]
-    PO, RE, WI = NX_['post'], NX_['refl'], NX_['wire']
-    posts = [(int(ed[a]) + 13, a) for a in range(18, VW, 52)]
-    for a in range(18, VW - 1, 52):                                          # the cable: it sags a little between its posts
-        y0, y1 = ed[a] + 13, ed[min(VW - 1, a + 52)] + 13
-        for k in range(52): yy = int(round(y0 + (y1 - y0) * k / 52 - 13 + np.sin(k / 52 * 3.14) * 3)); lay.dot(a + k, yy, WI + 1); lay.dot(a + k, yy + 1, WI)
-    for yy, a, i in sorted(T + [(p[0], p[1], -1) for p in posts]):
-        if i < 0: lay.box(a - 3, yy - 18, 7, 19, PO); lay.box(a - 2, yy - 17, 3, 17, PO + 2); lay.box(a + 1, yy - 17, 2, 17, PO + 1); lay.box(a - 2, yy - 14, 4, 4, RE + 1); lay.box(a + 1, yy - 14, 1, 4, RE); gtuft(lay, a - 4, yy + 2, 5, a, G + 1); gtuft(lay, a + 4, yy + 2, 4, a + 7, G + 1)
-        else: gtuft(lay, a, yy, 4 + i % 5, i, G + 1)
-    return lay
-_NA = None
-def noise_at(a, b):
-    global _NA
-    if _NA is None: _NA = noise(VW, VH, 34, 9, 91, 2)
-    return _NA[b, a]
-def v_boughs():
-    """a maple's boughs, close, over both top corners: dark wood, leaves in bunches at the twigs' ends, the lit ones on top. They slide the most"""
-    lay = Lay(VW, 300); K = NX_['bark']; bunch = []
-    LF = [(0, 0), (1, 0), (-1, 0), (0, -1), (0, 1), (2, -1), (-2, -1), (0, -2), (1, 1), (-1, 1), (1, -1), (-1, -1), (3, -1), (-3, -1), (0, -3)]
-    def bough(side, x, y, a, l, w, s):
-        g = rng(s)
-        for i in range(int(l)):
-            e = max(1, int(round(w * (1 - i / l * .85)))); X = x if side > 0 else VW - 1 - x; lay.box(X, y, 1, e, K + 1); lay.dot(X, y, K + 2); lay.dot(X, y + e - 1, K) if e > 1 else None
-            x += np.cos(a); y += np.sin(a); a += (g.rand() - .5) * .14 + (.002 if a < .8 else -.004)
-            if w > 1.4 and i > l * .2 and g.rand() > .945: bough(side, x, y, a + g.choice([-.7, .6]), l * (1 - i / l) * .55 + 10, w * .5, s * 5 + i)
-        bunch.append((side, x, y, 7 + w * 2, s * 13 + 1))
-        if w > 2: bunch.append((side, x - np.cos(a) * 22, y - np.sin(a) * 22 + 3, 7, s * 13 + 2))
-    for i, (y, a, l, w) in enumerate(((0, .07, 372, 7), (22, .13, 300, 6), (58, .02, 246, 5), (92, .16, 204, 4), (4, .28, 250, 4))): bough(1, -4, y, a, l, w, i + 2)
-    for i, (y, a, l, w) in enumerate(((2, .08, 290, 6), (30, .16, 236, 5), (66, .04, 190, 4))): bough(-1, -4, y, a, l, w, i + 31)
-    for side, x, y, rad, s in sorted(bunch, key=lambda t: t[2]):
-        g = rng(s); L = sorted([(y + (g.rand() - .35) * rad * 1.5, x + (g.rand() - .5) * rad * 2.8) for _ in range(int(rad * 1.5))])
-        for n, (b, a) in enumerate(L):
-            f = 1 - n / len(L); M = VX_['red' if (s + n) % 5 < 2 else 'orange']; v = 3 if f > .66 else 2 if f > .3 else 1; X = int(round(a if side > 0 else VW - 1 - a)); Y = int(round(b)); fl = 1 if g.rand() > .5 else -1
-            for p, q in LF: lay.dot(X + p * fl, Y + q, M + (min(4, v + 1) if q < 0 and p * fl <= 0 else v))
-            lay.dot(X, Y + 2, K + 1)
-    return lay
+# ---------------------------------------------------------------- the valley from the rim, the morning after rain (valley_rain). It is painted in valleypic.py, next to this file
 def valley_parts():
-    fl, X, Z = v_floor(); v_things(fl); mi = Lay(VW, 44); r = rng(3); M = VX_['cloud'] + VN + 3
-    for k in range(9):
-        w = r.randint(110, 300); a0 = r.randint(0, VW); base = 40 - r.randint(0, 14); n = r.randint(4, 9)
-        for j in range(n):
-            for i in range(int((j / n) ** 1.6 * w * .34) + r.randint(0, 9), w - int((j / n) ** 1.4 * w * .3) - r.randint(0, 12)): mi.dot((a0 + i) % VW, base - j, M)
-    return [('valley_sky', v_sky()), ('valley_far', v_far()), ('valley_floor', fl), ('valley_viaduct', v_via()), ('valley_mist', mi), ('valley_near', v_near()), ('valley_boughs', v_boughs())]
-def valley(out):
-    os.makedirs(out, exist_ok=True); L = valley_lut(); o = Image.new('RGBA', (VW, VH), (0, 0, 0, 255))
-    for n, lay in valley_parts():
-        im = lay.rgba(L); im.save(f'{out}/{n}.png')
-        if n == 'valley_mist': a = np.asarray(im).copy(); a[..., 3] = a[..., 3] // 2; o.alpha_composite(Image.fromarray(a, 'RGBA'), (0, 262))
-        else: o.alpha_composite(im, (0, 104) if n == 'valley_boughs' else (0, 0))
-    o.convert('RGB').save(f'{out}/valley.png'); o.crop((130, 155, 770, 476)).resize((1280, 642), Image.NEAREST).convert('RGB').save(f'{out}/valley_2x.png'); o.crop((260, 400, 580, 560)).resize((1280, 640), Image.NEAREST).convert('RGB').save(f'{out}/valley_near4x.png')
+    sys.path.insert(0, HERE); import valleypic; return valleypic.parts()
+def valley(out=None):
+    """the valley's layers alone, into the game; the pictures of the valley that are no longer drawn go"""
+    P = valley_parts()
+    for n, lay, t in P: save(lay.rgba(t), n)
+    for f in sorted(os.listdir(OUT)):
+        if f.startswith('valley_') and f[:-4] not in [n for n, *_ in P]: os.remove(os.path.join(OUT, f)); print('gone', f)
 
 # ---------------------------------------------------------------- the second group: Agnes's hall, the pond's water, the forge's calendar. Each has its own small palette
 class Pal:

@@ -105,6 +105,10 @@ or whatever is there or gone at once, things in a hand that weren't taken up, an
 **A steady picture (cut3).** Nothing is shown at a crooked size and nothing trembles; the player sees to it (`cut3Eye`, `cut3Soft`), a scene has only to know:
 - A shot rests where one pixel of the art is a whole number of the screen's dots: ask for `k` 1, 1.5, 2 or 3 and the nearest one that fits is taken. While the zoom
   moves, the picture is enlarged by the next whole step and that is shrunk smoothly. The layers of a painting do the same, each for itself.
+- What moves must cost what rests costs. The moving picture goes through WebGL (`cut3Gl`): every still layer is sent to the chip once, before the scene fades in, and only
+  what moves by itself is drawn again for each picture. Without a chip, or when it is slow or lost in the middle, the plain way takes over in the same picture.
+  So a painting's layers are still ones (`c`) wherever they can be; a moving one (`draw`) says in `box` the only part it ever covers, and `mix:1` when it lays light or
+  shade over what is under it (such a painting always goes the plain way). `node tools/v3/test_speed.js <url>` measures it, on the clock.
 - Whoever the camera goes along with is its measure: it keeps to their own whole pixel. `cam:{on:'you',x,z,k,t}` follows somebody, x and z counted from them.
 - The camera never shows past the edge of a set (`cut3Look`), but it can't go where there is no set: make it a frame wider than the last shot needs.
 

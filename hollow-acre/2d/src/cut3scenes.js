@@ -316,23 +316,31 @@ CUT3.scenes.wake_end={real:1,room:'store',mark:[9,10.5],mus:'murmur',cast:Object
   {walk:{pip:[[.15,-3.5],[-.9,-2.2],[-1.25,-1.15]]},sp:3,face:{pip:'E'},cam:{x:-.5,z:-1.8,k:2,t:1.6,kp:2},wait:'walk'},
   {dir:{you:'W'},take:{pip:CUT3_H.paper},wait:.3},{sfx:'page',wait:.6},{pose:{pip:'give'},wait:.4},   // out of his pocket, open, and held out
   {say:['pip','“I made you this. It’s better than the real one.”','happy']}]};
-// ---------------------------------------------------------------- the valley from the rim, the morning after rain. The ground is laid in true
-// perspective: a place on the valley floor is (X across, Z away), so the fields, the river, the roads and the town all lie on one plain
-const CUT3_VY=216,cut3Vp=(X,Z)=>[450+X*100/Z,CUT3_VY+120/Z];
-const CUT3_VALLEY_PICS=['sky','far','floor','viaduct','mist','near','boughs'].map(n=>'valley_'+n);
-function cut3ValleyMake(){const I=n=>cut3Im('valley_'+n),m=I('mist');
-  return [{c:I('sky'),p:.2},{c:I('far'),p:.45},{p:.45,draw:cut3Falls},{c:m,p:.5,y:246,dx:3,a:.6},{c:I('floor'),p:.75},{p:.75,draw:cut3Train},{c:I('viaduct'),p:.75},{c:m,p:.75,y:262,dx:-3,a:.5},{p:.75,draw:cut3Smokes},{c:m,p:.8,y:318,dx:4,a:.22},{c:I('near'),p:1},{p:1,draw:cut3RimCast},{c:I('boughs'),p:1.35,y:104}];}
-function cut3Falls(g,t){const C=['#aebcc0','#dfe6e2','#fdfbf0'];for(let i=-4;i<=4;i++){const top=211+Math.abs(i)*.6|0,o=t*(34+cut3Hn(i+9,1)*14)+cut3Hn(i+9,2)*40,L=11+cut3Hn(i+9,3)*9;for(let y=top;y<276;y++){if(Math.abs(i)>2+(y-211)/26)continue;const u=(((y-o)%L)+L)%L/L;g.fillStyle=C[Math.abs(i)>2?(u<.3?1:0):u<.34?2:u<.8?1:0];g.fillRect(648+i,y,1,1);}}
-  for(let i=0;i<9;i++){const u=(t*.22+i/9)%1,w=Math.round(5+u*9);g.fillStyle=u<.5?'rgba(240,242,234,.6)':'rgba(240,242,234,.3)';g.fillRect(Math.round(648+(cut3Hn(i,3)-.5)*30*(.4+u)-w/2),Math.round(278-u*14),w,2);}}
-// the train: long, black, its windows lit. C.train: when it came onto the viaduct
-function cut3Train(g,t,C){if(C.train===undefined)return;const u=C.t-C.train,hx=-20+u*34,dy=226;g.save();g.beginPath();g.rect(0,0,580,400);g.clip();
-  for(let i=0;i<34;i++){const s=(t*.9+i*.41)%14,x=hx-8-s*22,a=cut3Cl(1-s/13,0,1);if(hx-s*34<-60||x>585)continue;const r=3+s*1.5;g.fillStyle=`rgba(${70+s*9|0},${72+s*9|0},${82+s*8|0},${(.6*a).toFixed(2)})`;const yy=dy-16-s*3.4+Math.sin(i*2.2+t)*2;g.fillRect(Math.round(x-r),Math.round(yy-r*.6),Math.round(r*2),Math.round(r*1.2));g.fillRect(Math.round(x-r*.6),Math.round(yy-r),Math.round(r*1.2),Math.round(r*2));}
-  const c='#100e16',m='#2a2834',lt='#ffcf7c';for(let i=0;i<13;i++){const x=Math.round(hx-32-i*29);if(x<-40)continue;cut3P(g,x,dy-9,27,8,c);cut3P(g,x+1,dy-10,25,1,m);cut3P(g,x+27,dy-3,2,1,c);cut3P(g,x+3,dy-1,5,1,'#000');cut3P(g,x+19,dy-1,5,1,'#000');for(let k=0;k<6;k++)if(i!==0)cut3P(g,x+2+k*4,dy-7,2,2,(i*7+k*3)%11===0?'#3a3440':lt);}
-  const x=Math.round(hx);cut3P(g,x-4,dy-8,26,7,c);cut3P(g,x-3,dy-9,22,1,m);cut3P(g,x-5,dy-12,8,11,c);cut3P(g,x-6,dy-13,10,1,m);cut3P(g,x-3,dy-10,4,3,lt);cut3P(g,x+15,dy-13,3,5,c);cut3P(g,x+8,dy-10,3,2,c);cut3P(g,x+22,dy-7,2,5,m);cut3P(g,x+23,dy-6,1,2,'#fff2c0');cut3P(g,x+22,dy-1,4,1,c);g.restore();}
-function cut3Smokes(g,t){for(const [X,Z,s] of [[.16,1.06,1],[.5,1.12,2],[.78,.97,3],[-1.13,.72,4],[.22,.94,5],[-2.1,.92,6]]){const [x0,y0]=cut3Vp(X,Z);for(let i=0;i<9;i++){const u=((t*.09+i/9+s*.13)%1),a=u<.35?.55:u<.7?.35:.16;g.fillStyle=`rgba(226,226,220,${a.toFixed(2)})`;const r=1+u*3.4;g.fillRect(Math.round(x0+4+u*20+Math.sin(u*7+s)*2-r),Math.round(y0-12/Z-u*30-r),Math.round(r*2),Math.round(r*2));}}}
+// ---------------------------------------------------------------- the valley from the rim, the morning after rain: seven pictures one behind the other
+// (tools/art2x/reset/valleypic.py, on the game's own plan of the valley), and what moves in them. p: how far off a plane lies; whatever has one p moves as one. box: all that a moving thing can ever cover [x,y,w,h]. mix: it lays light or shade over what is under it (such a painting never moves by the chip)
+const CUT3_VALLEY_PICS=['sky','range','land','via','slope','near','boughs'].map(n=>'valley_'+n);
+function cut3ValleyMake(){const I=n=>cut3Im('valley_'+n);
+  return [{c:I('sky'),p:.2},{c:I('range'),p:.35},{c:I('land'),p:.75},{p:.75,draw:cut3Falls,box:[384,256,34,40]},{p:.75,draw:cut3Smokes,box:[256,236,360,166]},{p:.75,draw:cut3Train,box:[0,180,616,66]},{c:I('via'),p:.75},{c:I('slope'),p:.88},{c:I('near'),p:1},{p:1,draw:cut3RimCast,box:cut3RimBox},{c:I('boughs'),p:1.35,y:30}];}
+// the water of the painted falls under the bridge: two drops, one below the other, and the pool
+function cut3Falls(g,t){const K=['#9ab6c4','#cbd8d2','#e7e6d4'];for(const [x0,n,y0,y1] of [[394,3,260,270],[399,4,272,284],[394,1,273,284]])for(let i=0;i<n;i++){const h=x0+i,o=t*(20+cut3Hn(h,1)*7)+cut3Hn(h,2)*40,L=6+cut3Hn(h,3)*4;
+    for(let y=y0;y<y1;y++){const u=(((y-o)%L)+L)%L/L;g.fillStyle=K[u<.4?2:u<.8?1:0];g.fillRect(h,y,1,1);}}
+  for(let i=0;i<7;i++){const u=(t*.3+i/7)%1,w=Math.round(2+u*4);g.fillStyle=`rgba(231,230,212,${(.8*(1-u)).toFixed(2)})`;g.fillRect(Math.round(400+(cut3Hn(i,3)-.5)*20*(.3+u)-w/2),284+Math.round(u*4),w,1);}}
+// the train: long, black, its windows lit. C.train: when it came onto the bridge. Its wheels run on the coping (y 244), and at x 608 it is in the tunnel
+function cut3Train(g,t,C){if(C.train===undefined)return;const u=C.t-C.train,v=34,hx=-20+u*v,dy=244,c='#100e16',m='#2a2834',lt='#ffcf7c';g.save();g.beginPath();g.rect(0,0,608,400);g.clip();
+  // steam: each puff stays about where the chimney let it go, grows round and thins; in the tunnel there are no new ones
+  for(let i=33;i>=0;i--){const s=((u*.9+i*.41)%14)/.9,x0=hx+16-s*v,x=Math.round(x0+s*4);if(s>u+1||x0>606||x<-40)continue;const q=s/15.6,r=Math.round(2+s*.62),y=Math.round(dy-15-s*2.2-r*.5+Math.sin(i*2.2)*1.6),a=q<.12?.92:q<.3?.72:q<.5?.5:q<.75?.3:.14;
+    for(let k=-r;k<=r;k++){const w=Math.round(Math.sqrt(r*r-k*k+r*.6));g.fillStyle=k<0?`rgba(238,234,226,${a})`:k<r*.55?`rgba(204,202,206,${a})`:`rgba(160,158,172,${a})`;g.fillRect(x-w,y+k,w*2+1,1);}}
+  for(let i=0;i<13;i++){const x=Math.round(hx)-32-i*29;if(x<-40||x>610)continue;cut3P(g,x,dy-9,27,8,c);cut3P(g,x+1,dy-10,25,1,m);cut3P(g,x+27,dy-3,2,1,c);cut3P(g,x+3,dy-1,5,1,'#000');cut3P(g,x+19,dy-1,5,1,'#000');for(let k=0;k<6;k++)if(i!==0)cut3P(g,x+2+k*4,dy-7,2,2,(i*7+k*3)%11===0?'#3a3440':lt);}
+  const x=Math.round(hx);cut3P(g,x-4,dy-8,26,7,c);cut3P(g,x-3,dy-9,22,1,m);cut3P(g,x-5,dy-12,8,11,c);cut3P(g,x-6,dy-13,10,1,m);cut3P(g,x-3,dy-10,4,3,lt);cut3P(g,x+15,dy-13,3,5,c);cut3P(g,x+8,dy-10,3,2,c);cut3P(g,x+22,dy-7,2,5,m);cut3P(g,x+23,dy-6,1,2,'#fff2c0');cut3P(g,x+22,dy-1,4,1,c);g.restore();
+  const a=Math.max(608,x-32-12*29),b=Math.min(615,x+24);if(b>a)cut3P(g,a,dy-10,b-a,10,'#1c1626');}
+// the smoke of the chimneys in the town and round it, where somebody is at home (none at Hollow Acre)
+const CUT3_CHIM=[[422,326,1],[403,326,.9],[474,325,1],[532,327,1],[548,327,.8],[422,337,1.1],[592,292,.8],[266,396,1],[365,272,.7]];
+function cut3Smokes(g,t){CUT3_CHIM.forEach(([x0,y0,k],s)=>{for(let i=0;i<8;i++){const u=(t*.09+i/8+s*.13)%1,a=u<.35?.5:u<.7?.32:.15,r=(.8+u*2.4)*k;g.fillStyle=`rgba(236,236,228,${a})`;g.fillRect(Math.round(x0+1+(u*14+Math.sin(u*7+s)*1.6)*k-r),Math.round(y0-1-u*22*k-r),Math.max(1,Math.round(r*2)),Math.max(1,Math.round(r*2)));}});}
 // the car on the pull-off and you at the edge, the same as on the set behind it
 function cut3RimCast(g,t,C){if(C.setN!=='rim')return;const [ax,ay]=CUT3.wides.valley_rain.anchor;for(const a of Object.values(C.act).filter(a=>a.vis).sort((a,b)=>a.z+(a.dz||0)-b.z-(b.dz||0)))cut3Who(g,a,Math.round(ax+a.x*PPM),Math.round(ay+a.z*PPM),C);}   // (whoever stands farther off first: you get out behind the car)
-CUT3.wides.valley_rain={w:900,h:640,anchor:[420,492],rest:{x:450,y:316,z:1},tall:{x:470,y:330,z:1},vig:.35,pics:CUT3_VALLEY_PICS,make:cut3ValleyMake};
+function cut3RimBox(C){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;if(C.setN==='rim'){const [ax,ay]=CUT3.wides.valley_rain.anchor;for(const a of Object.values(C.act)){if(!a.vis)continue;const x=Math.round(ax+a.x*PPM),y=Math.round(ay+a.z*PPM),w=a.draw?130:50;x0=Math.min(x0,x-w);x1=Math.max(x1,x+w);y0=Math.min(y0,y-(a.draw?130:110));y1=Math.max(y1,y+(a.draw?60:24));}}return x1>x0?[x0,y0,x1-x0,y1-y0]:[0,0,0,0];}
+// rest: the one place the camera draws back to, and stays: the valley with its bridge, the train's way into the tunnel, and you at the fence, from head to foot
+CUT3.wides.valley_rain={w:900,h:640,anchor:[420,492],rest:{x:470,y:327,z:1},tall:{x:470,y:327,z:1},vig:.35,pics:CUT3_VALLEY_PICS,make:cut3ValleyMake};
 // ---------------------------------------------------------------- the drive in. The car: vehicles3.js draws it, in whatever turn it is; here only the spray off the wet
 const cut3Car=o=>Object.assign({yaw:0,by:0,hw:0,sh:false,draw(g,x,y,t,C,a){const v=a.v||0;veh3Car(g,x,y,t,C,a);
   if(v>2)for(let i=0;i<14;i++){const u=(t*3.2+cut3Hn(i,3))%1,r=a.yaw*Math.PI/180,bx=-Math.cos(r)*58,bz=-Math.sin(r)*52;cut3P(g,Math.round(x+bx-Math.cos(r)*u*34+(cut3Hn(i,4)-.5)*26*Math.abs(Math.sin(r))),Math.round(y+16+bz-Math.sin(r)*u*30-Math.sin(u*3.14)*(5+cut3Hn(i,5)*9)),2,1,a.dry?(i&1?'rgba(196,170,130,.5)':'rgba(150,126,96,.45)'):i&1?'rgba(214,224,226,.8)':'rgba(168,182,190,.7)');}}},o);
@@ -354,12 +362,12 @@ CUT3.scenes.drive_in={set:'rim',light:'day',mus:'',fadeIn:1.6,cast:{car:cut3Car(
   {run(C){C.drv={a:-19,b:-3.5,t0:C.t,T:3.6};C.act.car.v=6;},cam:{x:-1.2,z:-1.15,k:2,t:0,xp:-1.4,kp:2},sfx:[['engine',1]],wait:2.9},
   {sfx:'brake',wait:1.1},
   {sfx:[['engine',0],'latch'],wait:.55},
-  {rise:{you:[-3.3,-.7,'E']},wait:.75},{walk:{you:[[-1,-.8],[.55,-1.06]]},sp:1.5,face:{you:'N'},cam:{x:-.6,z:-1.15,k:2,t:3,xp:0},wait:'walk'},
+  {rise:{you:[-3.3,-.7,'E']},wait:.75},{walk:{you:[[-1,-.66],[1.19,-.6]]},sp:1.5,face:{you:'N'},cam:{x:-.6,z:-1.15,k:2,t:3,xp:.3},wait:'walk'},
   {wait:.5},
-  {wide:'valley_rain',from:[0,0],t:4.8,mus:'valley',run(C){C.train=C.t-3.4;},wait:'wide'},
-  {run(C){cut3PanTo(C,{x:516,y:310,z:1,t:9.5,e:'io',p:{x:492,y:322}});},sfx:'whistle',wait:9},
+  {wide:'valley_rain',from:[0,0],t:6.2,mus:'valley',run(C){C.train=C.t-4.5;},wait:'wide'},
+  {sfx:'whistle',wait:8.4},   // the picture stands still: what moves is the train on its way into the tunnel, the smoke, the water
   {wide:null,from:[0,0],t:2.6,wait:'wide'},
-  {dir:{you:'S'},wait:.35},{walk:{you:[[-1,-.8],[-2.6,-.72]]},sp:2.2,wait:.9},
+  {dir:{you:'S'},wait:.35},{walk:{you:[[-1,-.66],[-2.6,-.72]]},sp:2.2,wait:.9},
   {card:'seat_card',sfx:[['engine',1],'latch'],wait:4.4},
   {card:null,set:'ramp',gone:['you'],run(C){C.drv=null;C.act.car.v=7;C.ride={d:16,sp:6.2,p:CUT3.sets.ramp.road};cut3Ride(C,0);C.cam.x=C.act.car.x+3;C.cam.z=C.act.car.z+.4;},cam:{k:1.5,t:0,kp:1},wx:'leaves',wait:3.1},
   {sfx:'bell1',run(C){C.ride.hold=1;},cam:{x:2.9,z:7.4,k:1.5,t:1.9,e:'io',kp:1},wait:3.4},
@@ -575,7 +583,7 @@ const cut3Slide=line=>[{sfx:'creeper',run(C){cut3SlidTo(C,'under',0,1,.8);},wait
   {walk:{hollis:[[10.6,6.75]]},sp:1.5,face:{hollis:'W'},wait:'walk'},{say:['hollis',line[0],line[1]]}];
 // Wes's seat: the garage's own drum with the cushion (v3_ga_drum), pulled over from its corner, where it is left out meanwhile (out). The old room has the old drum
 const cut3Drum=()=>{const o=cut3Thing('in_drum',7.5,6.4),d=o.draw;o.draw=function(...q){this.spr=SPR.v3_ga_drum?'v3_ga_drum':'in_drum';d.apply(this,q);};return o;};
-CUT3.scenes['ch2_10a_garage']={real:1,room:'garage',mark:[0,0],out:[['in_hoist'],['in_trolleyjack'],['in_drainpan'],['in_tires'],['v3_ga_drum']],mus:'valley',fadeIn:.9,cast:{you:{at:[7.5,8.5,'N']},hollis:{at:[11.55,5.2,'S'],vis:false},wes:{at:[7.5,6.42,'E'],lift:17}},beats:[
+CUT3.scenes['ch2_10a_garage']={real:1,room:'garage',mark:[0,0],out:[['v3_ga_drum']],mus:'valley',fadeIn:.9,cast:{you:{at:[7.5,8.5,'N']},hollis:{at:[11.55,5.2,'S'],vis:false},wes:{at:[7.5,6.42,'E'],lift:17}},beats:[
   {fx:CUT3_TOWUP.concat([cut3Drum()]),run(C){cut3Pose(C.act.wes,'sit');if(SPR.v3_ga_drum)C.act.wes.lift=24;},cam:{x:9.6,z:5.4,k:1,t:0,kp:1},sfx:'ratchet',walk:{you:[[8.3,7.8]]},sp:1.5,face:{you:'E'},wait:1.3},
   {sfx:'ratchet',cam:{x:9.6,z:5.9,k:1.5,t:2.2,e:'io'},wait:'walk'},{dir:{wes:'S'},say:['wes','“He’s under there. He’s always under there.”','neutral']},
   {dir:{wes:'E'},say:['hollis','“If it knocks, it’s the car. If it doesn’t knock, it’s the car.”','none']},
@@ -840,8 +848,8 @@ CUT3.wides.bounds={pics:CUT3_ACRE_PICS,w:760,h:560,anchor:[380,420],rest:{x:380,
     // the low fence, the lane's near side, and the town along it with its back to us
     for(let i=-1;i<31;i++){const x=i*30+Math.round(cut3Hn(i,41)*4);for(let j=0;j<27;j++)for(let k=0;k<4;k++)F.set(x+k,421+j,k===0&&j>1?cut3Mix(cut3Hx(H.rim),H.tree[1],.55):H.tree[j<2?2:0]);}
     for(const y0 of [426,436])for(let x=0;x<900;x++){const y=y0+Math.round(Math.sin(x*.05+y0)*.8);F.set(x,y,cut3Mix(cut3Hx(H.rim),H.tree[1],.62));F.set(x,y+1,H.tree[1]);F.set(x,y+2,H.tree[0]);}
-    return [L[0],L[1],L[2],L[3],{p:1,draw(g,t){const X=396,Y=352;cut3Put(g,cut3Tint('scarecrow','idle','S',0,'#241c30',H.rim),X,Y);for(const [x,y,d] of [[-31,-93,1],[25,-93,-1],[-1,-149,1],[-74,3,1],[78,2,-1]])cut3Crow(g,X+x,Y+y,Math.sin(t*.9+x)>.93?'look':'perch',d);}},L[5],{c:F.done(),p:1.06,x:-70},
-      {p:1.06,draw(g,t){who.forEach((id,i)=>{const x=380+(i-7)*41,y=460+(i&1)*7,q=cut3Person(id),b=cut3Tint(q?q.use:id,'idle','N',0,'#3a2c40',H.rim),f=cut3Flick(t+i*1.7);cut3P(g,x-10,y-2,20,4,'rgba(8,5,14,.5)');cut3Put(g,b,x,y);
+    return [L[0],L[1],L[2],L[3],{p:1,mix:1,draw(g,t){const X=396,Y=352;cut3Put(g,cut3Tint('scarecrow','idle','S',0,'#241c30',H.rim),X,Y);for(const [x,y,d] of [[-31,-93,1],[25,-93,-1],[-1,-149,1],[-74,3,1],[78,2,-1]])cut3Crow(g,X+x,Y+y,Math.sin(t*.9+x)>.93?'look':'perch',d);}},L[5],{c:F.done(),p:1.06,x:-70},
+      {p:1.06,mix:1,draw(g,t){who.forEach((id,i)=>{const x=380+(i-7)*41,y=460+(i&1)*7,q=cut3Person(id),b=cut3Tint(q?q.use:id,'idle','N',0,'#3a2c40',H.rim),f=cut3Flick(t+i*1.7);cut3P(g,x-10,y-2,20,4,'rgba(8,5,14,.5)');cut3Put(g,b,x,y);
           const lx=x+15,ly=y-17;cut3P(g,lx-2,ly-7,1,4,'#0c0810');cut3P(g,lx+2,ly-7,1,4,'#0c0810');cut3P(g,lx-3,ly-4,7,2,'#1a1210');cut3P(g,lx-3,ly-2,7,7,'#1a1210');cut3P(g,lx-2,ly-2,5,6,'#ffb84a');cut3P(g,lx-1,ly-1,3,4,'#ffeeb0');cut3P(g,lx-3,ly+4,7,2,'#1a1210');
           g.save();g.globalCompositeOperation='lighter';for(const [r,a] of [[46,.2*f],[15,.34*f]]){const G=g.createRadialGradient(lx,ly,0,lx,ly,r);G.addColorStop(0,`rgba(255,176,84,${a})`);G.addColorStop(.5,`rgba(255,140,60,${a*.4})`);G.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=G;g.fillRect(lx-r,ly-r,r*2,r*2);}g.restore();});}}];}};
 // Tuck, by his own pictures if they're in (creatures3.js), or the plain dog chapter 3 has till then
@@ -938,7 +946,7 @@ CUT3.wides.ag_room={w:760,h:560,rest:{x:400,y:262,z:1},tall:{x:424,y:270,z:1},vi
     // the jambs we are looking in between: hers, dark, with the day at our backs
     cut3Boards(R,0,0,X0,H,JB,49,(x)=>-.12+(x>X0-20?(x>X0-4?.44:x>X0-7?-.4:.12):0));cut3Boards(R,X1,0,W,H,JB,49,(x)=>-.12+(x<X1+20?(x<X1+4?.36:x<X1+7?-.4:.12):0));
     yield;const F=cut3AgBack('day');
-    return [{p:1,c:R.done()},{p:1,draw(g,t){const f=cut3Flick(t);cut3Flame(g,508,wy1-21,11,t,0);const G=g.createRadialGradient(508,wy1-26,0,508,wy1-26,44);G.addColorStop(0,`rgba(255,206,120,${(.5*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,170,80,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(460,150,96,96);g.restore();}},{p:1.3,c:F,x:-8,y:-6}];}};
+    return [{p:1,c:R.done()},{p:1,mix:1,draw(g,t){const f=cut3Flick(t);cut3Flame(g,508,wy1-21,11,t,0);const G=g.createRadialGradient(508,wy1-26,0,508,wy1-26,44);G.addColorStop(0,`rgba(255,206,120,${(.5*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,170,80,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(460,150,96,96);g.restore();}},{p:1.3,c:F,x:-8,y:-6}];}};
 
 // ---- the lamp in your window, the night it runs dry
 // a saucer under it, full to the lip with what has wept out of the seam; and the ring where the sill has drunk it
@@ -1022,10 +1030,10 @@ function* cut3DawnMake(N,o){const W=760,H=560,R=cut3Ras(W,H),X0=230,X1=544,Y0=38
   if(o.wax){const X=350,Y=76,c=cut3Rmp('#7c6440','#b89c68','#e2cc98','#fff2cc'),run=(x0,y0,y1,w0)=>{for(let y=y0;y<y1;y++){const u=(y-y0)/(y1-y0),w=w0*(u<.1?1.5:1-.4*u)+(u>.86&&y1<120?Math.sin((u-.86)/.14*3.14)*1.6:0),x=x0+Math.sin(y*.05)*1.6;for(let i=-Math.round(w)-1;i<=w+1;i++)F.set(x+i,y,c[i<-w?1:i>w?0:i<w*.1?3:2]);}};run(X,Y,121,2.2);run(X-6,Y+4,Y+22,1.4);run(X+6,Y+3,Y+14,1.2);for(let i=-9;i<=9;i++){const h=Math.round(3.4*Math.sqrt(1-(i/9.5)**2));for(let j=0;j<=h;j++)F.set(X+i,121-j,c[j===h?3:i>4?1:2]);}}   // cold, and on the inside
   {const X=o.lx||504,Y=Y1+18,BR=CUT3_BR.warm;for(let i=0;i<70;i++)F.box(X+8+i,Y-6+(i*.12|0),1,7,PN[1]);cut3Turn(F,X,Y-16,Y+2,y=>y<3?21:25+y*.14,BR,{sp:1});cut3Turn(F,X,Y-56,Y-15,y=>26*Math.sqrt(Math.max(.05,1-((y-20)/21.5)**2)),BR,{sp:1});cut3Turn(F,X,Y-68,Y-56,()=>12,BR,{sp:1});const g=cut3Ras(60,90);cut3Turn(g,30,0,84,y=>y<28?9:y<70?9+Math.sin((y-28)/42*3.14)*11:9,cut3Rmp('#8a7a6a','#d8c4a8','#fff4dc'),{a:.2,sp:1});for(let y=0;y<90;y++)for(let x=0;x<60;x++){const k=(y*60+x)*4;if(g.D[k+3])F.mix(X-30+x,Y-152+y,[g.D[k],g.D[k+1],g.D[k+2]],g.D[k+3]/255);}}
   const front=F.done();yield;
-  let him=null;return [{p:.94,c:out},{p:.94,draw(g,t){if(!him){const c=cut3PostCv('S');if(c){const s=.56,k=cut3Mk(Math.ceil(c.width*s),Math.ceil(c.height*s));k.g.imageSmoothingEnabled=true;k.g.imageSmoothingQuality='high';k.g.drawImage(c,0,0,k.width,k.height);const e=k.g.getImageData(0,0,k.width,k.height),z=e.data;for(let i=0;i<z.length;i+=4){z[i+3]=z[i+3]>110?255:0;const lit=i%(k.width*4)<4||!z[i-1];z[i]=Math.min(255,z[i]*.86+(lit?90:14));z[i+1]=z[i+1]*.8+(lit?60:8);z[i+2]=z[i+2]*.82+(lit?30:12);}k.g.putImageData(e,0,0);him=k;}}
+  let him=null;return [{p:.94,c:out},{p:.94,mix:1,draw(g,t){if(!him){const c=cut3PostCv('S');if(c){const s=.56,k=cut3Mk(Math.ceil(c.width*s),Math.ceil(c.height*s));k.g.imageSmoothingEnabled=true;k.g.imageSmoothingQuality='high';k.g.drawImage(c,0,0,k.width,k.height);const e=k.g.getImageData(0,0,k.width,k.height),z=e.data;for(let i=0;i<z.length;i+=4){z[i+3]=z[i+3]>110?255:0;const lit=i%(k.width*4)<4||!z[i-1];z[i]=Math.min(255,z[i]*.86+(lit?90:14));z[i+1]=z[i+1]*.8+(lit?60:8);z[i+2]=z[i+2]*.82+(lit?30:12);}k.g.putImageData(e,0,0);him=k;}}
       if(him){for(let i=0;i<30;i++)cut3P(g,474+i,Math.round(240+i*.22),3,2,'rgba(40,34,20,.34)');g.drawImage(him,470-Math.round(him.width/2),242-him.height+2);}
       for(const [x,y] of [[253,258],[269,251],[290,257],[306,249]])for(let i=0;i<44;i++){const u=((t*.16+i/44)%1);cut3P(g,x+Math.round(Math.sin(u*5+x)*.8*u),Math.round(y-u*112),u>.5?2:1,2,`rgba(236,226,232,${(.62*(1-u)).toFixed(2)})`);}}},
-    {p:1,c:front},{p:1,draw(g,t){if(!o.burn)return;const X=o.lx||504,y=Y1-52,f=cut3Flick(t);cut3Flame(g,X,y+2,17,t,0);const G=g.createRadialGradient(X,y-8,0,X,y-8,58);G.addColorStop(0,`rgba(255,206,130,${(.34*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,180,90,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(X-60,y-70,120,120);g.restore();}}].concat(o.more?o.more():[]);}
+    {p:1,c:front},{p:1,mix:1,draw(g,t){if(!o.burn)return;const X=o.lx||504,y=Y1-52,f=cut3Flick(t);cut3Flame(g,X,y+2,17,t,0);const G=g.createRadialGradient(X,y-8,0,X,y-8,58);G.addColorStop(0,`rgba(255,206,130,${(.34*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,180,90,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(X-60,y-70,120,120);g.restore();}}].concat(o.more?o.more():[]);}
 CUT3.wides.dawn_glass={w:760,h:560,rest:{x:392,y:214,z:1},tall:{x:412,y:250,z:1},vig:.5,make:()=>cut3DawnMake('dawn_glass',{wax:1,lx:300})};
 
 // ---- a door that has been shut all night, with the morning under it. o.chair: a chair wedged beneath its handle
@@ -1050,7 +1058,7 @@ CUT3.wides.hat_table={w:760,h:560,rest:{x:384,y:268,z:1},tall:{x:372,y:280,z:1},
         let v=.6+x/560-(y/33)*.1+((d*13)%1<.16?-.18:0)+(((Math.floor(Math.atan2(y*5,x)*30)+ln)&1)?.07:-.05);if(d>.955)v+=y>0?-.34:.26;if(i<1.06)v+=y>0?.24:-.2;R.set(X+x,B+y,R.q(S,cut3Cl(v,0,.99),x,y,.8));}
     for(const [a,b,c,d] of [[-176,12,-204,4],[-120,31,-140,44],[150,18,176,30],[60,-32,74,-46]])cut3Rod(R,X+a,B+b,X+c,B+d,1.2,.5,S,-.5,-.5);   // straws that have come loose
     cut3Rod(R,182,432,250,446,1.4,.8,S,-.5,-.6);cut3Rod(R,238,452,206,464,1.2,.8,S,-.5,-.6);   // and two on the table, out of a sleeve
-    return [{p:1,c:R.done()},{p:1,draw(g,t){const f=cut3Flick(t);cut3Flame(g,622,204,9,t,0);const G=g.createRadialGradient(622,196,0,622,196,42);G.addColorStop(0,`rgba(255,210,130,${(.42*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,180,90,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(578,150,90,90);g.restore();}}];}};
+    return [{p:1,c:R.done()},{p:1,mix:1,draw(g,t){const f=cut3Flick(t);cut3Flame(g,622,204,9,t,0);const G=g.createRadialGradient(622,196,0,622,196,42);G.addColorStop(0,`rgba(255,210,130,${(.42*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,180,90,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(578,150,90,90);g.restore();}}];}};
 // from right above it, crown down on the table: inside the band, in ink
 const CUT3_EH=['11110000100010000','10000000100010000','10000000100010000','11100000111110000','10000000100010000','10000000100010000','11110010100010010'];
 CUT3.wides.hat_in={w:760,h:560,rest:{x:380,y:262,z:1},tall:{x:380,y:280,z:1},vig:.55,*make(){const W=760,H=560,R=cut3Ras(W,H),X=380,Y=300,S=CUT3_ST(),BA=cut3Rmp('#5a4028','#86643e','#b08c58','#d0b07c','#e8d0a0','#f8ecc8'),WD=cut3Rmp('#1c0e08','#341c0e','#523018','#744a26','#986a3a');
