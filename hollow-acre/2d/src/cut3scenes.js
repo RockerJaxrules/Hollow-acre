@@ -572,8 +572,10 @@ const CUT3_TOWUP=[{key:'towup',x:11,z:5.2,life:1e9,draw(g,X,Y){veh3Draw(g,'tow_u
     g.restore();}}];
 const cut3Slide=line=>[{sfx:'creeper',run(C){cut3SlidTo(C,'under',0,1,.8);},wait:.95},{flash:'#000',ft:.1,run(C){const a=C.act.hollis;a.vis=true;a.x=11.1;a.z=6.66;a.dir='W';},cam:{x:9.9,z:6,k:2,t:0,xp:10,kp:1.5},wait:.35},
   {walk:{hollis:[[10.6,6.75]]},sp:1.5,face:{hollis:'W'},wait:'walk'},{say:['hollis',line[0],line[1]]}];
-CUT3.scenes['ch2_10a_garage']={real:1,room:'garage',mark:[0,0],out:[['in_hoist'],['in_trolleyjack'],['in_drainpan'],['in_tires']],mus:'valley',fadeIn:.9,cast:{you:{at:[7.5,8.5,'N']},hollis:{at:[11.55,5.2,'S'],vis:false},wes:{at:[7.5,6.42,'E'],lift:17}},beats:[
-  {fx:CUT3_TOWUP.concat([cut3Thing('in_drum',7.5,6.4)]),run(C){cut3Pose(C.act.wes,'sit');},cam:{x:9.6,z:5.4,k:1,t:0,kp:1},sfx:'ratchet',walk:{you:[[8.3,7.8]]},sp:1.5,face:{you:'E'},wait:1.3},
+// Wes's seat: the garage's own drum with the cushion (v3_ga_drum), pulled over from its corner, where it is left out meanwhile (out). The old room has the old drum
+const cut3Drum=()=>{const o=cut3Thing('in_drum',7.5,6.4),d=o.draw;o.draw=function(...q){this.spr=SPR.v3_ga_drum?'v3_ga_drum':'in_drum';d.apply(this,q);};return o;};
+CUT3.scenes['ch2_10a_garage']={real:1,room:'garage',mark:[0,0],out:[['in_hoist'],['in_trolleyjack'],['in_drainpan'],['in_tires'],['v3_ga_drum']],mus:'valley',fadeIn:.9,cast:{you:{at:[7.5,8.5,'N']},hollis:{at:[11.55,5.2,'S'],vis:false},wes:{at:[7.5,6.42,'E'],lift:17}},beats:[
+  {fx:CUT3_TOWUP.concat([cut3Drum()]),run(C){cut3Pose(C.act.wes,'sit');if(SPR.v3_ga_drum)C.act.wes.lift=24;},cam:{x:9.6,z:5.4,k:1,t:0,kp:1},sfx:'ratchet',walk:{you:[[8.3,7.8]]},sp:1.5,face:{you:'E'},wait:1.3},
   {sfx:'ratchet',cam:{x:9.6,z:5.9,k:1.5,t:2.2,e:'io'},wait:'walk'},{dir:{wes:'S'},say:['wes','“He’s under there. He’s always under there.”','neutral']},
   {dir:{wes:'E'},say:['hollis','“If it knocks, it’s the car. If it doesn’t knock, it’s the car.”','none']},
   {ask:[['“I’ve come about your jack.”',cut3Slide(['“You’ve got it?”','happy'])],['“Is that a church pew?”',cut3Slide(['“It’s on loan. So’s my jack. That’s how you end up with a pew.”','neutral'])]]},
