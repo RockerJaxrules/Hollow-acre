@@ -32,15 +32,18 @@ const ST3_P={
 // ---- the people of a scene: they stand where they're put, or walk a way and stop. ST3.only: nobody else is about
 function st3Put(id,x,z,dir,o){const n=npcById(id);if(!n)return null;const c=ST3.cast[id]=Object.assign({x,z,dir:dir||'S',go:null,sp:2.4},o||{});n.x=x;n.z=z;n.dir=c.dir;n.vis=true;n.loc='v3';n.route=null;return c;}
 const st3InRoom=x=>{const R=ROOMS[S.room];return !!R&&x>R.ox-1&&x<R.ox+R.w+1;};
-function st3Walk(id,tx,tz,o){const c=ST3.cast[id];if(!c)return;let r=null;try{if(!S.room)r=routeTo(c.x,c.z,tx,tz);else if(typeof wk3Floor==='function'&&ROOMS[S.room]&&st3InRoom(c.x))r=wk3Floor(S.room,c.x,c.z,tx,tz);}catch(e){}c.go=(r&&r.length?r.map(p=>[p[0],p[1]]):[]).concat([[tx,tz]]);Object.assign(c,o||{});}
+// (o.road: down to the store by the gate and the middle of the road, st3Road)
+function st3Walk(id,tx,tz,o){const c=ST3.cast[id];if(!c)return;let r=null;try{if(!S.room)r=o&&o.road&&st3Road(c.x,c.z,tx,tz)||routeTo(c.x,c.z,tx,tz);else if(typeof wk3Floor==='function'&&ROOMS[S.room]&&st3InRoom(c.x))r=wk3Floor(S.room,c.x,c.z,tx,tz);}catch(e){}c.go=(r&&r.length?r.map(p=>[p[0],p[1]]):[]).concat([[tx,tz]]);Object.assign(c,o||{});}
 function st3Off(id){delete ST3.cast[id];const n=npcById(id);if(n){n.loc=ST3.only?'v3off':null;n.vis=!ST3.only;n.route=null;n.target=null;}}
 function st3Clear(only){const T=ST3.truck,go=T&&T.st==='board'&&S.day<2;for(const id of Object.keys(ST3.cast))if(!(go&&ST3.cast[id].board))st3Off(id);ST3.only=!!only;for(const n of npcs){if(ST3.cast[n.def.id])continue;if(only){n.loc='v3off';n.vis=false;n.route=null;}else if(n.loc==='v3off'||n.loc==='v3'){n.loc=null;n.vis=true;n.target=null;}}}
 // nobody walks faster than their drawn legs can step (people3.js): their feet would slip
 const st3Pace=(id,sp,d)=>typeof pe3Top==='function'?Math.min(sp,pe3Top(id,d)||sp):sp;
 function st3CastTick(dt){for(const id of Object.keys(ST3.cast)){const c=ST3.cast[id],n=npcById(id);if(!n)continue;const pd=Math.hypot(P.x-c.x,P.z-c.z);let clip='idle';
-    if(c.go){if(c.heel&&c.heel(c)){c.dir=dirOf(P.x-c.x,P.z-c.z);}
+    if(c.go&&c.late>0)c.late-=dt;
+    else if(c.go){if(c.heel&&c.heel(c)){c.dir=dirOf(P.x-c.x,P.z-c.z);}
       else{let step=st3Pace(id,c.sp,c.go.length?dirOf(c.go[0][0]-c.x,c.go[0][1]-c.z):c.dir)*dt,moved=0;while(step>0&&c.go.length){const [tx,tz]=c.go[0],dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz);if(d<=step){c.x=tx;c.z=tz;c.go.shift();step-=d;moved+=d;}else{c.x+=dx/d*step;c.z+=dz/d*step;c.dir=dirOf(dx,dz);moved+=step;step=0;}}
-        try{npcStride(n,moved);}catch(e){}clip='walk';if(!c.go.length){c.go=null;if(c.face)c.dir=c.face;const f=c.then;c.then=null;if(f)f(c);}}}
+        try{npcStride(n,moved);}catch(e){}clip='walk';if(!c.go.length){c.go=null;if(c.face)c.dir=c.face;const f=c.then;c.then=null;if(f)f(c);if(!ST3.cast[id])continue;}}
+      if(c.door)c.al=clamp(Math.hypot(c.x-c.door.x,c.z-c.door.z)/.5,0,1);}
     else if(c.trail){const L=ST3.cast[c.trail],T=L&&L.tr;if(T&&T.length){const q=T[0],dx=q[0]-c.x,dz=q[1]-c.z,d=Math.hypot(dx,dz);if(d>.08){const st=Math.min(d,st3Pace(id,c.sp*1.25,dirOf(dx,dz))*dt);c.x+=dx/d*st;c.z+=dz/d*st;c.dir=dirOf(dx,dz);try{npcStride(n,st);}catch(e){}clip='walk';}}}
     if(c.tr){const l=c.tr[c.tr.length-1];if(!l||Math.hypot(l[0]-c.x,l[1]-c.z)>.25){c.tr.push([c.x,c.z]);if(c.tr.length>6)c.tr.shift();}}
     c.d=(c.d||0)+Math.hypot(c.x-n.x,c.z-n.z);c.clip=clip;n.x=c.x;n.z=c.z;n.vis=true;n.loc='v3';n.route=null;n.def.path=[[c.x,c.z]];n.wait=1;n.clip=clip;n.dir=clip==='idle'&&!c.fix&&!c.go&&pd<2.2?dirOf(P.x-c.x,P.z-c.z):c.dir;
@@ -127,9 +130,54 @@ function st3GraveArt(open,earth){const k=open+'|'+earth+'|'+!!(SPR.in_coffin&&IM
   ST3_GRV={k,c};return c;}
 function st3Pit(){if(typeof CUT3_GR==='undefined'||!v3Has('cut3'))return false;const g=ST3_P.grave();for(const o of OBJ)if(o.v3grave&&!o.hide)o.hide=true;
   if(!ST3.pit){ST3.pit=1;addRect(g.x-CUT3_GR.w/2/PPM,g.z-CUT3_GR.h/2/PPM,g.x+CUT3_GR.w/2/PPM,g.z+CUT3_GR.h/2/PPM);const h=st3By(5.4,-2.7);addRect(h.x-1.3,h.z-.35,h.x+1.3,h.z+.1);if(typeof CGRID!=='undefined')CGRID.dirty=true;}return true;}
+// ---- from the grave down to Coyle's. Everybody who goes to the wake goes one way: out at the churchyard's big gate, then down the middle of the road, past the
+// church, down the steps, over the brook and along Main Street, in long straight runs (routeTo turns square corners, and leaves the churchyard by its side)
+// one run: nothing stands in it, half a pace to either side, and it stays on the road (but for its first and last steps)
+function st3Run(a,b){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L*5));if(L<.05)return true;const u=-dz/L,v=dx/L;let I=Math.round(a[0]),J=Math.round(a[1]);
+  for(let i=0;i<=n;i++){const x=a[0]+dx*i/n,z=a[1]+dz*i/n,e=Math.min(i,n-i)/n*L<2.4;for(const s of [-.45,0,.45])if(!e&&!val3Clr(x+u*s,z+v*s))return false;if(!e&&!(t3Way(x+u*.3,z+v*.3)&&t3Way(x-u*.3,z-v*.3)))return false;
+    const p=Math.round(x),q=Math.round(z);if(!e&&(p!==I&&!val3Pace(Math.min(p,I),J,0)||q!==J&&!val3Pace(p,Math.min(q,J),1)))return false;I=p;J=q;}return true;}
+// the middle of the road a spot is on, or the spot itself
+function st3Mid(x,z,r){let b=r||2.2,o=[x,z];for(const [k,W] of T3.ways)if(k!=='rail'&&k!=='ferry')for(let i=1;i<W.length;i++){const p=W[i-1],q=W[i],dx=q[0]-p[0],dz=q[1]-p[1],u=clamp(((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1),0,1),X=p[0]+dx*u,Z=p[1]+dz*u,d=Math.hypot(X-x,Z-z);if(d<b){b=d;o=[X,Z];}}return o;}
+const ST3_LN={};
+function st3Lane(tx,tz){const K=tx+','+tz;if(ST3_LN[K])return ST3_LN[K];const g=st3At('churchyard','gate'),r=val3Path(g.x,g.z,tx,tz);if(!r||!r.length)return null;const C=[];let x=g.x,z=g.z;
+  for(const [a,b] of r){const n=Math.max(1,Math.round(Math.hypot(a-x,b-z)));for(let i=1;i<=n;i++)C.push(st3Mid(x+(a-x)*i/n,z+(b-z)*i/n));x=a;z=b;}
+  const m=st3Mid(tx,tz,5);{let k=0,b=9;C.forEach((q,j)=>{const d=Math.hypot(q[0]-m[0],q[1]-m[1]);if(d<b){b=d;k=j;}});C.length=k;}C.push(m,[tx,tz]);   // (off the road straight across from the door, not past it and back)
+  const L=[[g.x,g.z],st3Mid(g.x,g.z+2)];let i=-1;for(let k=0,b=9;k<12&&k<C.length;k++){const d=Math.hypot(C[k][0]-L[1][0],C[k][1]-L[1][1]);if(d<b){b=d;i=k;}}C[i]=L[1];
+  while(i<C.length-1){let j=C.length-1;while(j>i+1&&!st3Run(C[i],C[j]))j--;L.push(C[j]);i=j;}return ST3_LN[K]=L;}
+// inside the churchyard: the way to the gate from wherever they stand, round the stones, the grave, and whoever stands about (by: spots)
+function st3Yard(by){const G=ST3_P.grave(),g=st3At('churchyard','gate'),q=.25,w=120,h=50,x0=G.x-15,z0=G.z-5.5,M=new Uint8Array(w*h),D=new Float32Array(w*h).fill(1e9),N=new Int32Array(w*h).fill(-1),R=.3;
+  const box=(a,b,c,d)=>{for(let j=Math.max(0,Math.ceil((b-z0)/q));j<h&&z0+j*q<=d;j++)for(let i=Math.max(0,Math.ceil((a-x0)/q));i<w&&x0+i*q<=c;i++)M[j*w+i]=2;},ring=(x,z,r,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(Math.hypot(x0+i*q-x,z0+j*q-z)<r)M[j*w+i]=Math.max(v,M[j*w+i]);};
+  for(const r of rects)if(r.x1>x0-1&&r.x0<x0+w*q+1&&r.z1>z0-1&&r.z0<z0+h*q+1)box(r.x0-R,r.z0-R,r.x1+R,r.z1+R);for(const c of circles)if(Math.abs(c.x-G.x)<17&&Math.abs(c.z-G.z)<9)ring(c.x,c.z,c.r+R,2);box(G.x-1.05,G.z-1.5,G.x+1.05,G.z+1.5);for(const [x,z] of by||[])ring(x,z,.62,1);
+  const at=(x,z)=>{const i=Math.round((x-x0)/q),j=Math.round((z-z0)/q);return i<0||j<0||i>=w||j>=h?-1:j*w+i;},s=at(g.x,g.z),Q=[s];D[s]=0;
+  while(Q.length){const k=Q.shift(),i=k%w,j=(k/w)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const I=i+a,J=j+b,n=J*w+I;if(!a&&!b||I<0||J<0||I>=w||J>=h||M[n]===2)continue;const d=D[k]+Math.hypot(a,b)*(M[n]?4:1);if(d<D[n]-1e-3){D[n]=d;N[n]=k;Q.push(n);}}}
+  const see=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*9);for(let i=1;i<n;i++)if(M[at(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)])return false;return true;};
+  return (x,z)=>{let k=-1,b=1.6;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,d=Math.hypot(x0+i*q-x,z0+j*q-z);if(D[n]<1e8&&d<b){b=d;k=n;}}if(k<0)return null;const C=[];for(;k!==-1;k=N[k])C.push([x0+(k%w)*q,z0+((k/w)|0)*q]);C[C.length-1]=[g.x,g.z];
+    const L=[];let i=0;if(b>.2)L.push(C[0]);while(i<C.length-1){let j=C.length-1;while(j>i+1&&!see(C[i],C[j]))j--;L.push(C[j]);i=j;}return L;};}
+// the whole of it, from anywhere: out of the churchyard, or onto the road where it is nearest. null: no such way, ask routeTo
+function st3Road(x,z,tx,tz,yard){if(typeof val3Path!=='function'||typeof T3==='undefined'||!T3.ways||!st3Mark('churchyard','gate'))return null;const G=ST3_P.grave(),g=st3At('churchyard','gate'),L=st3Lane(tx,tz);if(!L)return null;
+  if(Math.abs(x-G.x)<11&&z<g.z&&z>G.z-5){const r=(yard||st3Yard())(x,z);return r&&r.concat(L.slice(1));}
+  let b=9,at=null,k=0;for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i],dx=q[0]-p[0],dz=q[1]-p[1],u=clamp(((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1),0,1),X=p[0]+dx*u,Z=p[1]+dz*u,d=Math.hypot(X-x,Z-z);if(d<b){b=d;at=[X,Z];k=i;}}if(!at)return null;
+  const o=b<.3||st3Run([x,z],at)?[at]:routeTo(x,z,at[0],at[1]);if(!o||!o.length)return null;return o.concat(L.slice(k));}
+// ---- who goes to the wake, in the order they go: in ones and twos, the pastor last. The rest stay by the grave
+const ST3_GO=[['hollis','nell'],['abel','tobias'],['gideon','dunn'],['otto'],['june','wes'],['della','ezra'],['silas','cora'],['ida','agnes'],['hale']],ST3_GOES=new Set(ST3_GO.flat());
+// they leave while Caitlyn sees to you. at: {id:[x,z]}, by: who is stood there and stays. For each the way they go (go), when they set off (t, seconds), and w: the last ones wait
+// till they're told. Everybody has their moment to be in the gate, so nobody walks into anybody there
+function st3Leaving(at,by){const G=ST3_P.grave(),S0=ST3_P.store(),st=st3Mark('coyle_store','step')?st3At('coyle_store','step'):S0,Y=st3Yard(Object.values(at).concat(by||[])),o={},gz=st3At('churchyard','gate').z;let A=0,w=0;
+  // where they are at every tenth of a second, till a few paces past the gate; and does that keep them off those who went before
+  const way=(id,p,go)=>{const W=[p];let [x,z]=p,i=0;for(let n=0;n<400&&i<go.length&&!(z>gz&&Math.abs(x-st.x)<Math.abs(G.x-st.x)-9);n++){let s=st3Pace(id,2.4,dirOf(go[i][0]-x,go[i][1]-z))*.1;while(s>0&&i<go.length){const a=go[i][0]-x,b=go[i][1]-z,d=Math.hypot(a,b);if(d<=s){[x,z]=go[i++];s-=d;}else{x+=a/d*s;z+=b/d*s;s=0;}}W.push([x,z]);}return W;},T0=[];
+  const free=(W,t)=>T0.every(q=>W.every((a,i)=>{const b=q.W[Math.max(0,Math.round((t-q.t)*10)+i)];return !b||Math.hypot(a[0]-b[0],(a[1]-b[1])*1.3)>.9;}));
+  ST3_GO.forEach((g,k)=>{const late=k>=ST3_GO.length-3;if(late&&!w){w=1;A=0;T0.length=0;}g.forEach((id,i)=>{const p=at[id],r=p&&st3Road(p[0],p[1],st.x,st.z,Y);if(!r)return;const y=r.findIndex(q=>q[1]>gz-.01),s=i?.34:-.34;let x=p[0],z=p[1],T=0;
+      for(const q of r.slice(0,y+1)){T+=Math.hypot(q[0]-x,q[1]-z)/st3Pace(id,2.4,dirOf(q[0]-x,q[1]-z));x=q[0];z=q[1];}
+      const go=r.map((q,j)=>j<y||j>=r.length-1?q:[q[0]+s,q[1]+(j>y?s*.6:0)]).concat([[S0.x,S0.z]]),W=way(id,p,go);A=Math.max(A+(i?.6:1.2),(late?0:p[0]>G.x?3.4:1)+T);while(A-T<60&&!free(W,A-T))A+=.1;T0.push({t:A-T,W});o[id]={t:A-T,w:late?1:0,go};});});return o;}
+// and when you set off after them they are far ahead: so far that you can't be at the store before the last of them, running all the way as the crow flies. Each stands
+// where so many seconds of their own walk are left to the door; whoever has none left is inside. They go in one after another, and are gone in the doorway
+function st3Ahead(){if(S.room)return;const d=ST3_P.store(),st=st3Mark('coyle_store','step')?st3At('coyle_store','step'):d,L=typeof val3Path==='function'&&st3Mark('churchyard','gate')?st3Lane(st.x,st.z):null;if(!L)return;let T=Math.hypot(P.x-d.x,P.z-d.z)/PACE.run-2.5;
+  for(const g of ST3_GO.slice().reverse()){for(let i=g.length-1;i>=0;i--){if(T<.5)return;const id=g[i],s=i?.34:-.34,R=L.map((q,j)=>j===L.length-1?q:[q[0]+s,q[1]+s*.6]).concat([[d.x,d.z]]);let t=T,k=R.length-1,x=R[0][0],z=R[0][1],D='S';
+      for(;k>0;k--){const a=R[k-1],b=R[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]),v=st3Pace(id,2.4,D=dirOf(b[0]-a[0],b[1]-a[1]));if(l/v>=t){const u=t*v/l;x=b[0]+(a[0]-b[0])*u;z=b[1]+(a[1]-b[1])*u;break;}t-=l/v;}
+      const c=st3Put(id,x,z,D,{sp:2.4,door:d,then:()=>{if(Math.hypot(P.x-d.x,P.z-d.z)<12&&SFX.thud)SFX.thud(0,.12);st3Off(id);}});if(c)c.go=R.slice(Math.max(1,k));T-=.9;}T-=1;}}
 function st3Graveside(n,leave){const g=ST3_P.grave(),C=st3Cut(n);st3Clear(true);
-  if(C){for(const id in C){if(id==='you'||(leave&&st3Pair(id)))continue;const q=C[id],p=st3By(q.at[0],q.at[1]);st3Put(id,p.x,p.z,q.at[2],{fix:!leave,away:!!leave,hold:q.hold||(id==='hale'?null:(CUT3_MOURN[id]||{}).hold)||null});}return;}
-  for(const [id,x,z,d] of st3Mourn)if(!(leave&&st3Pair(id)))st3Put(id,g.x+x,g.z+z,d,{fix:!leave,away:!!leave});}
+  if(C){for(const id in C){if(id==='you'||(leave&&(st3Pair(id)||ST3_GOES.has(id))))continue;const q=C[id],p=st3By(q.at[0],q.at[1]);st3Put(id,p.x,p.z,q.at[2],{fix:!leave,away:!!leave,hold:q.hold||(id==='hale'?null:(CUT3_MOURN[id]||{}).hold)||null});}return;}
+  for(const [id,x,z,d] of st3Mourn)if(!(leave&&(st3Pair(id)||ST3_GOES.has(id))))st3Put(id,g.x+x,g.z+z,d,{fix:!leave,away:!!leave});}
 const st3Pair=id=>id==='mae'||id==='pip';
 const st3Wakers=[['mae',14,2.2,'S'],['hollis',5.4,8.8,'E'],['silas',7.1,8.7,'W'],['abel',6.2,8.1,'S'],['gideon',6.3,9.5,'N'],['otto',9.9,6.3,'S'],['agnes',3.1,9.2,'E'],['ida',11.6,4,'S'],['ezra',13.2,6.3,'W'],['hale',15.4,5.2,'N'],['pip',15.8,2.2,'S'],['tobias',15.2,8.3,'W'],
   ['june',9.6,2,'S'],['cora',6.7,3,'E'],['dunn',7.7,2.1,'S'],['nell',4.4,3.4,'E'],['wes',12.8,8.9,'E'],['della',13.7,9,'W']];
@@ -144,11 +192,14 @@ const ST3_BEATS=[
   {id:'up',step:'funeral',h:[9.8,10.4],stage(re){st3Graveside('funeral');if(!re){const p=ST3_P.start();P.x=p.x;P.z=p.z;P.dir='N';P.fx=0;P.fz=-1;}},
     goal:()=>['The funeral','Walk up to the grave. '+ST3_HOW.walk(),ST3_P.grave()],tick(){if(st3Near(ST3_P.grave(),4.6))st3Scene('funeral',()=>{st3Odd('light','crows');if(st3Cut('funeral')){const p=st3By(.1,1.35);P.x=p.x;P.z=p.z;P.dir='N';P.fx=0;P.fz=-1;}st3Go('earth');},{cam:ST3_P.grave()});}},
   {id:'earth',step:'funeral',h:[9.8,10.6],stage(){st3Graveside('funeral');},goal:()=>['The funeral','Drop a handful of earth on the coffin. '+ST3_HOW.use(),ST3_P.grave()]},
-  {id:'chin',step:'funeral',h:[10,10.8],stage(){st3Graveside('funeral');ST3.t=0;if(st3Cut('his_chin'))return;const g=ST3_P.grave();const s=P.x<g.x?-1:1;st3Walk('mae',P.x+1.5*s,P.z+.2,{sp:3,face:s>0?'W':'E'});st3Walk('pip',P.x+2.4*s,P.z+.9,{sp:3.2,face:s>0?'W':'E'});ST3.t=0;},
-    goal:()=>['The funeral','Somebody wants a word.',ST3.cast.mae],tick(){const c=ST3.cast.mae;if(c&&ST3.t>.4&&(!c.go||ST3.t>5))st3Scene('his_chin',()=>st3Go('follow'),{cam:{x:P.x,z:P.z}});}},
+  {id:'chin',step:'funeral',h:[10,10.8],stage(){st3Graveside('funeral');ST3.t=0;if(st3Cut('his_chin'))return;const g=ST3_P.grave();const s=P.x<g.x?-1:1;st3Walk('mae',P.x+1.5*s,P.z+.2,{sp:3,face:s>0?'W':'E'});st3Walk('pip',P.x+2.4*s,P.z+.9,{sp:3.2,face:s>0?'W':'E'});
+      const at={},by=[[P.x,P.z],[P.x+1.5*s,P.z+.2],[P.x+2.4*s,P.z+.9]];for(const id in ST3.cast){const c=ST3.cast[id];if(ST3_GOES.has(id))at[id]=[c.x,c.z];else if(!st3Pair(id))by.push([c.x,c.z]);}
+      const L=st3Leaving(at,by);for(const id in L)Object.assign(ST3.cast[id],{go:L[id].go,late:L[id].t+(L[id].w?6:0),sp:2.4});ST3.t=0;},
+    goal:()=>['The funeral','Somebody wants a word.',ST3.cast.mae],tick(){const c=ST3.cast.mae;if(c&&ST3.t>.4&&(!c.go||ST3.t>5))st3Scene('his_chin',()=>{if(ST3.cut.his_chin){st3Go('follow');return;}S.mode='trans';fade(1);setTimeout(()=>{st3Go('follow');fade(0);S.mode='play';},900);},{cam:{x:P.x,z:P.z}});}},
   {id:'follow',step:'funeral',h:[10.6,11.8],stage(re){const cs=st3Cut('his_chin'),d=ST3_P.store(),a=ST3.cast;st3Graveside('his_chin',true);if(cs&&!re&&!S.room&&st3Near(ST3_P.grave(),9)){const p=st3By(.1,1.35);P.x=p.x;P.z=p.z;P.dir='S';P.fx=0;P.fz=1;}
-      const c=st3Put('mae',P.x+(cs&&!re?1.1:1.5),P.z+(cs&&!re?3.05:.6),'S',{sp:2.75,tr:[],heel:q=>Math.hypot(P.x-q.x,P.z-q.z)>7.5&&Math.hypot(P.x-d.x,P.z-d.z)>Math.hypot(q.x-d.x,q.z-d.z)-1});
-      st3Put('pip',P.x+(cs&&!re?1.8:2.4),P.z+(cs&&!re?2.65:.4),'S',{sp:2.75,trail:'mae',hold:cs?CUT3_H.umbrella:null});if(c)st3Walk('mae',d.x+1.2,d.z+.9,{face:'W',then:()=>st3Walk('pip',d.x+2.1,d.z+1,{face:'W',trail:null})});},   // (and Everett comes to stand on her far side, clear of the door)
+      st3Ahead();
+      const c=st3Put('mae',P.x+(cs&&!re?-.1:1.5),P.z+(cs&&!re?1.95:.6),'S',{sp:2.75,tr:[],heel:q=>Math.hypot(P.x-q.x,P.z-q.z)>7.5&&Math.hypot(P.x-d.x,P.z-d.z)>Math.hypot(q.x-d.x,q.z-d.z)-1});
+      st3Put('pip',P.x+(cs&&!re?.55:2.4),P.z+(cs&&!re?1.35:.4),'S',{sp:2.75,trail:'mae',hold:cs?CUT3_H.umbrella:null});if(c)st3Walk('mae',d.x+1.2,d.z+.9,{road:1,face:'W',then:()=>st3Walk('pip',d.x+2.1,d.z+1,{face:'W',trail:null})});},   // (and Everett comes to stand on her far side, clear of the door)
     goal:()=>st3Near(ST3_P.store(),6)?['The wake','Go in. '+ST3_HOW.use(),ST3_P.store()]:['The wake','Follow Caitlyn down to Coyle’s.',ST3.cast.mae&&ST3.cast.mae.go?ST3.cast.mae:ST3_P.store()],tick(){if(S.room==='store')st3Go('wake');}},
   {id:'wake',step:'wake',h:[12,13],stage(){st3WakeStage();},goal:()=>S.room==='store'?['The wake',`Say hello to three people. ${st3Hi()} of 3. `+(st3Hi()?'':ST3_HOW.talk()),st3Left().map(id=>ST3.cast[id]).filter(Boolean).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0]]:['The wake','Go into Coyle’s General Store.',st3To(ST3_P.store(),'store')],
     tick(){if(S.room!=='store')return;const f=st3S().f;if(!f.wake){if(ST3.t<.7)return;f.wake=1;st3Scene('wake',()=>{st3WakeStage();if(st3Cut('wake')){const R=ROOMS.store;P.x=R.ox+R.door;P.z=R.oz+R.d-1.2;P.dir='N';P.fx=0;P.fz=-1;}st3Save();},{});return;}if(st3Hi()>=3&&ST3.t>.4)st3Go('wake2');}},
@@ -399,6 +450,7 @@ if(V3.on){
   {const _h=hollowUpdate;hollowUpdate=function(){if(st3Has()&&!v3Has('keep3')){H.vis=false;H.state='gone';H.timer=9;return 99;}return _h.apply(this,arguments);};}
   {const _p=placeScarecrow;placeScarecrow=function(){if(!V3.on)return _p.apply(this,arguments);const p=ST3_P.post();scare.x=p.x;scare.z=p.z;scare.vis=true;};}
   {const _d=drawSpr,who=new Set(st3Mourn.concat(st3Wakers).map(q=>q[0]).filter(q=>q!=='hale'));drawSpr=function(name,x,y,clip,dir,f,o){if(typeof name==='string'&&who.has(name)&&ST3.cast[name]&&(!o||(!o.ctx&&!o.flip))&&S.mode==='play'&&v3Has('cut3')&&st3Black1()){const m=SPR[name],k=m&&m.clips&&m.clips[clip]&&cut3Skin(name,'black');if(k){const w=m.clips[clip],q=k.rows[(w[dir]||w.S)[0]];if(q!==undefined){ctx2.drawImage(k.c,(f|0)*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);return;}}}return _d.apply(this,arguments);};}
+  {const _d=drawSpr;drawSpr=function(name,x,y,clip,dir,f,o){const c=typeof name==='string'&&ST3.cast[name];if(!c||!(c.al<1)||o&&o.ctx)return _d.apply(this,arguments);const a=ctx2.globalAlpha;ctx2.globalAlpha=a*c.al;try{return _d.apply(this,arguments);}finally{ctx2.globalAlpha=a;}};}   // (into the dark of the doorway)
   // black on you for the day: the clothes you picked, in mourning colours. Your own look, and what is saved of it, is not touched
   {const _a=applyLook;applyLook=function(){if(!ST3.dark||(typeof WDU!=='undefined'&&WDU.on)||!S.look.w)return _a.apply(this,arguments);const w=S.look.w;S.look.w=st3Worn(true);try{return _a.apply(this,arguments);}finally{S.look.w=w;wdSync();}};}
   {const _s=sunState;sunState=function(){return !S.room&&ST3.wet>.3?null:_s.apply(this,arguments);};}   // no sun, no thrown shadows

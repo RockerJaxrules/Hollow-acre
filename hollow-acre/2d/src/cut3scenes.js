@@ -225,7 +225,13 @@ CUT3.scenes.funeral={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hou
   {say:['hale','“A handful of earth, each of us. Family first.”','sad'],walk:{hollis:[-2.5,-.3],silas:[2.5,-.2],gideon:[-1.95,-2.8],abel:[2.4,-2.6]},face:{hollis:'E',silas:'W',gideon:'E',abel:'W'}}],
   tick(C,dt){const q=C.cof;if(!q)return;if(C.low){const [a,b,T,t0]=C.low,u=cut3Cl((C.t-t0)/T,0,1);q.d=a+(b-a)*u;q.x=Math.sin(C.t*2.1)*1.2;}
     if(C.jolt!==undefined&&C.jolt!==null){const u=C.t-C.jolt;q.x=5*Math.exp(-u*3.2)*Math.cos(u*15);q.k=9*Math.exp(-u*3)*Math.cos(u*13);q.d=.62-Math.max(0,.07*Math.sin(Math.min(1,u/.3)*3.14));if(u>1.6){C.jolt=null;q.k=0;}}}};
-CUT3.scenes.his_chin={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hour:10.4,set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',cast:Object.assign({you:{at:[.1,1.35,'N']}},CUT3_MOURN,{hale:{at:[-2.35,-3.75,'E'],hold:null},hollis:{at:[-2.4,.7,'N'],skin:'black'},silas:{at:[2.95,-2.6,'S'],skin:'black'},gideon:{at:[-6.25,.75,'E'],skin:'black'},abel:{at:[4.05,1.15,'W'],skin:'black'}}),beats:[
+// ---- while she sees to your chin, those who come to the wake go: in ones and twos, out at the gate and away down the lane (story3.js, st3Leaving), the pastor last
+function cut3Leaving(C){if(!C.real||typeof st3Leaving!=='function')return;if(!C.off){const at={},by=[[1.4,.95],[2.6,.75]].map(q=>[q[0]+C.o.x,q[1]+C.o.z]);for(const id in C.act){const a=C.act[id],p=[a.x+C.o.x,a.z+C.o.z];if(ST3_GOES.has(id))at[id]=p;else by.push(p);}C.off=st3Leaving(at,by);}
+  for(const id in C.off){const q=C.off[id],a=C.act[id];if(!a||q.on||!(C.t>=q.t+(q.w?C.rest:0)))continue;q.on=1;cut3Pose(a,null,1);a.path=q.go.map(p=>[p[0]-C.o.x,p[1]-C.o.z]);a.own=1;a.face=null;}
+  // (and nobody treads on the heels of whoever goes before them, or cuts in front of her or Everett: they slow down till there's room)
+  const W=Object.keys(C.off).map(id=>C.act[id]).filter(a=>a&&a.own&&a.path);W.forEach((a,i)=>{const q=a.path[0],X=q[0]-a.x,Z=q[1]-a.z;a.sp=Object.values(C.act).some(b=>b!==a&&b.path&&!(b.own&&W.indexOf(b)>i)&&Math.hypot(b.x-a.x,(b.z-a.z)*1.3)<.85&&(b.x-a.x)*X+(b.z-a.z)*Z>0)?.35:2.4;});}
+const cut3Out=C=>{const a=C.act.hale;return !C.off||!C.off.hale||a.z>4.9||C.bt>9;};   // (the last of them is through the gate)
+CUT3.scenes.his_chin={tick:cut3Leaving,place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hour:10.4,set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',cast:Object.assign({you:{at:[.1,1.35,'N']}},CUT3_MOURN,{hale:{at:[-2.35,-3.75,'E'],hold:null},hollis:{at:[-2.4,.7,'N'],skin:'black'},silas:{at:[2.95,-2.6,'S'],skin:'black'},gideon:{at:[-6.25,.75,'E'],skin:'black'},abel:{at:[4.05,1.15,'W'],skin:'black'}}),beats:[
   {fx:[cut3WallCrows,cut3Coffin],run(C){C.cof={d:1,x:0,k:0,rope:0};C.north=true;C.act.pip.kid=1;cut3Hill(C);C.earth=[[-6,2],[-1,5],[3,3],[7,8],[-9,9],[1,11]];},cam:{x:.6,z:.2,k:1,t:0},wait:.8},
   {walk:{mae:[[2.9,.55],[1.4,.95]]},face:{mae:'W'},sp:1.9,cam:{x:.9,z:.2,k:1.5,t:1.8,zp:.95},wait:'walk'},
   {dir:{you:'E'},wait:.5},
@@ -234,8 +240,9 @@ CUT3.scenes.his_chin={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',ho
   {say:['pip','“Is it true he died in the—”','think']},
   {say:['mae','“Everett.”','angry'],dir:{mae:'E'},emo:{pip:'!'}},
   {say:['pip','“I was only asking.”','neutral'],dir:{pip:'S'}},
-  {dir:{mae:'W'},ask:[['“He can ask.”',[{say:['mae','“Oh, he will. Give him a minute.”','happy'],dir:{pip:'W'}}]],['“It was good of you to come.”',[{say:['mae','“Everybody came. He’d have hidden in the barn.”','happy']}]]]},
-  {say:['mae','“There’s a wake at mine. Hot food, warm stove. Follow me down.”','happy']},
+  {run(C){C.rest=C.t;},dir:{mae:'W'},ask:[['“He can ask.”',[{say:['mae','“Oh, he will. Give him a minute.”','happy'],dir:{pip:'W'}}]],['“It was good of you to come.”',[{say:['mae','“Everybody came. He’d have hidden in the barn.”','happy']}]]]},
+  {cam:{x:.2,z:1.5,k:1,t:2.2},say:['mae','“There’s a wake at mine. Hot food, warm stove. Follow me down.”','happy']},
+  {wait:cut3Out},
   {walk:{mae:[[.5,2.3],[0,3],[0,5.4]],pip:[[1.2,2.3],[.1,3],[.1,5.2]]},sp:1.8,wait:1.4},{dir:{you:'S'},wait:.9}]};
 // ---------------------------------------------------------------- the farmhouse and its yard, laid out as the valley's is. [0,0]: the porch step
 CUT3.sets.yard={x0:-19,z0:-11,bg:'#20301f',

@@ -12,7 +12,7 @@
      ask:[[answer,beats],...]  two answers, then the beats that answer them
      set, wide, card     the set; the painted wide shot the camera pulls back to (from:{x,z} the thing on the set that stays put); a close-up
      sfx, mus, light, wx, shake, flash, fade, fx, off, title, run(C)  sounds, music, the light, the weather, and the rest
-     wait                seconds, 'walk', 'cam', 'wide', 'fade', or a list of them
+     wait                seconds, 'walk' (not for those who go their own way, a.own), 'cam', 'wide', 'fade', or a list of them
    Where it plays: on a set of its own, drawn from the game's sprites into its own canvas, so nothing of the world moves, is hidden or has to be
    put back. When the valley has the real place (a scene's place and mark: the spot its [0,0] lands on), the same beats play there
    instead, in the world, with the townsfolk out of the way until it ends.
@@ -290,7 +290,7 @@ function cut3Lift(C,dt){if(C.wide){C.up=C.upTo=C.upT=0;return;}
 
 // ---------------------------------------------------------------- time
 const cut3Free=C=>{const w=C.b&&C.b.wait;if(w===undefined)return true;for(const q of Array.isArray(w)?w:[w]){if(typeof q==='number'){if(C.bt<q)return false;}
-    else if(q==='walk'){for(const a of Object.values(C.act))if(a.path)return false;}else if(q==='cam'){if(C.shot)return false;}else if(q==='wide'){if(C.wide&&(C.wide.t<C.wide.T||C.wide.pan))return false;}
+    else if(q==='walk'){for(const a of Object.values(C.act))if(a.path&&!a.own)return false;}else if(q==='cam'){if(C.shot)return false;}else if(q==='wide'){if(C.wide&&(C.wide.t<C.wide.T||C.wide.pan))return false;}
     else if(q==='fade'){if(C.fade.v!==C.fade.to)return false;}else if(typeof q==='function'&&!q(C))return false;}return true;};
 function cut3Tick(dt){const C=CUT3.cur;if(!C)return;try{cut3Pad(C,dt);if(CUT3.cur!==C)return;const U=CUT3.ui;
     C.ctlT-=dt;U.ctl.classList.toggle('show',C.ctlT>0);if(!((C.ctlN=(C.ctlN||0)+1)&7)||C.ctlN===1)cut3CtlAt();if(!C.paused){dt*=CUT3.speed;cut3Step(C,dt);}if(CUT3.cur===C)cut3Paint();}
