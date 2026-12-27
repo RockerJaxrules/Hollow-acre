@@ -880,7 +880,9 @@ SHEETS = {'red': (48, None), 'coyle': (48, 'coyle_full'), 'tow': (24, None), 'va
 
 # the arcs that are driven in a scene (src/cut3scenes.js: drive_in's ramp, road_home's road), one degree a picture: turns, arcs, and at which turns a door opens and on which side.
 # Another step or another way: count first (red, 0 to 90: 1 degree 131 KB and 7 MB in the memory, 1.5 degrees 98 KB and 5 MB, where the nose goes 1.7 px and by rounding sometimes 3)
-FINE = {('red', 'in'): (360, [(0, 90)], (), 144), ('red', 'home'): (360, [(132, 228)], [(t, -1) for t in range(166, 174)], 144)}
+# The mail van and the bread truck drive in play: two degrees, on a sheet that is fetched when one of them starts its engine
+FINE = {('red', 'in'): (360, [(0, 90)], (), 144), ('red', 'home'): (360, [(132, 228)], [(t, -1) for t in range(166, 174)], 144),
+        ('van', 'play'): (180, [(84, 232)], (), 72), ('bread', 'play'): (180, [(84, 232)], (), 72)}
 
 
 STILL = {'sedan': 8, 'wagon': 8, 'coupe': 8, 'sedan_x': 8, 'wagon_x': 8, 'coupe_x': 8, 'tow_up': -2, 'tow_up_boots': -2, 'red_x': 8, 'cruiser_up': -2}   # what only stands there: its turns (-2: the second of two, no other)

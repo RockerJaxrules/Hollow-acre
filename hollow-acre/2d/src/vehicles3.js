@@ -125,7 +125,7 @@ function van3Ask(V,n){if(n===P)return;if(n.kind==='deer3'){if(typeof deer3Off===
 function van3Tick(dt){const A3=VAN3;if(!st3Has()){if(A3.day!==-1){for(const k in A3.k)van3Set(k,false);A3.day=-1;A3.act.length=0;van3Hum(null);}return;}
   if(!VEH3.d)return;const h=S.hour,re=A3.day!==S.day||A3.re||A3.h===null||Math.abs(h-A3.h)>.05;A3.day=S.day;A3.h=h;A3.re=0;
   if(re)for(const k in A3.k){const V=A3.v[k];if(V&&(V.home!==S.day||h<16))V.home=0;van3Set(k,A3.k[k].on(h)||!!(V&&V.home));}
-  for(const k in A3.k){const V=A3.v[k],K=A3.k[k];V.t+=dt;
+  for(const k in A3.k){const V=A3.v[k],K=A3.k[k];V.t+=dt;if(V.st==='in'||V.st==='gone')veh3Drop(k);else veh3Get(k,'play');   // (while it drives, in small turns)
     if(V.st==='in'){if(!K.on(h)&&V.home!==S.day){V.st='wake';V.t=0;V.key=0;van3Wall(V,false);}}
     else if(V.st==='wake'){if(V.t>.5&&!V.key){V.key=1;const q=van3Near(V);if(q.v>.02)A.tone(58,1,'sawtooth',.11*q.v,{slide:88,filter:['lowpass',300],pan:q.pan});}if(V.t>1.9){V.st='out';V.t=0;}}
     else if(V.st==='out'){van3Roll(V,dt,1,V.s<K.s2?1.75:3.75);if(!van3Seen(V.x,V.z)&&(V.s>75||h>=16.35||V.s>K.L[K.L.length-1]-6||k==='bread'&&h>=11.95)){V.st='gone';V.sp=0;}V.s=Math.min(V.s,K.L[K.L.length-1]-4);}
