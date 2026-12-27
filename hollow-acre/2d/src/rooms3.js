@@ -74,6 +74,20 @@ const RM3={
   // the red pane Hale took out for the halt's lamp; he leaves it plain
   when:[['church_window','church_window_plain',()=>typeof cp3S==='function'&&!!cp3S().done.ch8_red_glass]]},
  //<rooms.py install> what stands between these two lines is written by tools/art2x/reset/rooms.py from the rooms' own drawing files
+ home_agnes:{shell:['room_agnes',408,336,12,100],size:[12,7,4],windows:[[2.5,0],[7.6,0]],
+  art:{ag_stove:[56,128,28,122],ag_stove_n:[56,128,28,122],ag_sink:[66,60,33,54],ag_dresser:[70,104,35,98],ag_table:[68,60,34,54],ag_table_n:[72,64,36,56],ag_chair:[34,54,17,48],ag_chair_high:[34,54,17,48],ag_mat:[60,28,30,24],ag_bench:[76,60,38,54],ag_settle:[92,68,46,60],ag_armchair:[64,66,28,60],ag_bigrug:[132,70,66,66],ag_radio:[54,74,27,68],ag_fern:[46,66,23,60],ag_bed:[56,98,28,90],ag_shelf:[58,84,29,78],ag_coat:[30,52,15,60],ag_rug:[86,46,43,42],ag_curtain:[56,60,28,88],ag_pole:[56,60,28,88],ag_curtain_clean:[56,60,28,88],ag_jamb:[14,82,7,78],ag_jamb_ruth:[14,82,7,78]},
+  furn:[['ag_stove',.95,.95,[-.75,-.5,.75,0]],['ag_sink',2.55,.62,[-.85,-.4,.85,0]],['ag_dresser',4.42,.62,[-1,-.4,1,0]],['ag_table',2.35,4,[-.9,-.6,.9,0]],['ag_chair',.92,4.02,[-.32,-.25,.32,0]],['ag_chair_high',3.78,4.02,[-.32,-.25,.32,0]],['ag_mat',4,6.8,null,'flat'],['ag_bench',1.25,6.6,[-1.05,-.45,1.05,0]],['ag_curtain',7.6,-.45,null,'flat'],['ag_coat',9.98,-.45,null,'flat'],['ag_shelf',9,.62,[-.78,-.4,.78,0]],['ag_rug',8.3,2.75,null,'flat'],['ag_bed',11.05,2.85,[-.7,-2.2,.7,0]],['ag_jamb',6.02,3.72,[-.1,-.12,.1,0]],['ag_jamb_ruth',7.3,3.72,[-.1,-.12,.1,0]],['ag_settle',9.2,4.75,[-1.25,-.5,1.25,0]],['ag_bigrug',8.8,6.45,null,'flat'],['ag_armchair',7.72,5.75,[-.75,-.5,.95,0]],['ag_radio',11.2,4.7,[-.72,-.4,.72,0]],['ag_fern',11.35,6.6,[-.35,-.3,.35,0]]],
+  walls:[[5.44,0,5.8,3.75],[5.44,3.4,6.02,3.75],[7.3,3.4,12,3.75]],
+  glow:[[.95,.95,24,110,[255,150,70],.6],[2.3,-1.3,0,100,[255,206,124],.55],[2.35,4,46,170,[255,206,134],.62],[8.6,5.4,20,190,[255,190,120],.34]],
+  home:{agnes:[4.75,4.6]},gone:[[2.3,3.35]],seat:{ag_chair:{f:'E',dx:.04},ag_armchair:{f:'S',lift:2},ag_settle:{f:'S',at:[.1],lift:1}},
+  when:[['ag_curtain','ag_pole',()=>typeof cp3S==='function'&&!!cp3S().q&&!!cp3S().q.ch4_agnes_hooks&&cp3S().q.ch4_agnes_hooks.i===3],
+    ['ag_curtain','ag_curtain_clean',()=>typeof cp3S==='function'&&!!cp3S().done.ch4_agnes_hooks]]},
+ home_june:{shell:['room_post',408,336,12,100],size:[12,7,4],windows:[[2.05,0]],
+  art:{po_pigeon:[100,100,50,94],po_counter:[196,100,98,92],po_dead:[50,66,25,61],po_desk:[70,56,35,49],po_stove:[40,130,20,124],po_stove_n:[40,130,20,124],po_cage:[40,96,20,90],po_cage_n:[40,96,20,90],po_bike:[80,62,40,56],po_sacks:[62,52,31,46],po_parcels:[70,62,35,56],po_postbox:[38,72,19,66],po_runner:[54,84,27,81]},
+  furn:[['po_stove',.6,.85,[-.5,-.5,.5,0]],['po_desk',2.12,.95,[-.95,-.45,.95,0]],['po_pigeon',6.1,.62,[-1.45,-.4,1.45,0]],['po_dead',11.1,1.85,[-.68,-.4,.68,0]],['po_counter',8.35,4,[-2.92,-.55,2.92,0]],['po_cage',11.55,5.15,[-.3,-.25,.3,0]],['po_postbox',2.55,6.6,[-.46,-.4,.46,0]],['po_runner',4,6.85,null,'flat'],['po_bike',1.35,4.6,[-1.15,-.25,1.15,0]],['po_sacks',7.1,6.55,[-.9,-.45,.9,0]],['po_parcels',9.9,6.6,[-1.02,-.5,1.02,0]]],
+  walls:[[8.14,0,12,1.2]],
+  glow:[[.6,.85,16,100,[255,150,70],.6],[4.45,-1.75,0,170,[255,206,130],.6],[11.6,-.55,0,150,[255,206,130],.55],[10.65,3.9,56,130,[240,230,150],.55]],
+  as:{po_desk:'in_table'},home:{june:[8.38,3.1]},gone:[[2.5,3.73]]},
  //</rooms.py>
 };
 /* ================= his farmhouse: his room as you find it, as Nell mends it, and as it grows. The pictures are room_farmhouse*.png and cabin_*.png, drawn by
