@@ -154,7 +154,66 @@ function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.cli
   // (P1 B4 can S and N) a row's own water: body_<b>.json tools._can "stream" (per row: where the stream ends from the tip, [dx,dy];
   // dy null = the row the game aims at, the watered square's) and "water" (per row, per frame: 'first', 'full', 'last' or null)
   const sr=T&&T.stream&&T.stream[row],wr=T&&T.water&&T.water[row];
-  return {S:P.tl[t],row,f,tip,stream:Array.isArray(sr)&&sr.length===2?sr:null,water:Array.isArray(wr)&&wr[f]||null};}
+  return {S:P.tl[t],row,f,tip,stream:Array.isArray(sr)&&sr.length===2?sr:null,water:Array.isArray(wr)&&wr[f]||null,T:T||null};}
+// ---- (OWNER_QUEUE 142, 148, 151) the tools of a body whose data says so (body_<b>.json tools._hoe and so on, from reset/farm_m.py): "stand" (per
+// row: the feet from the middle of the square, or from the foot of the stump or rock, px), "ms" (the eight frames' times), "hit" (when the square
+// changes, ms), the can's "pour" (per row: the rose's mouth in the frame) and "flow" (when the water starts and how long it runs, ms). He goes to
+// that spot in a step of at most .18 s, walking (to a thing further off he walks first, as ever), faces it and swings: the tool then lands on it
+const SH_STEP=.18,SH_NEAR=.55,SH_REACH=.95,SH_FARM={hoe:'farmer_hoe',water:'farmer_can',axe:'farmer_axe',pick:'farmer_pick'};
+const shFarmT=(nm,dir)=>{const R=shToolAt(nm,dir,0),T=R&&R.T;return T&&Array.isArray(T.ms)&&T.stand&&T.stand[R.row]?{R,T,st:T.stand[R.row],all:T.ms.reduce((a,b)=>a+b,0)/1000}:null;};
+// where he stands for it, and whether he can: a rock on the next square would push him off it, and the tool would land beside its mark
+const shSpot=(F,o)=>({x:o.x+F.st[0]/PPM,z:o.z+F.st[1]/PPM}),shFree=p=>{const q={x:p.x,z:p.z};collide(q,.3);return Math.hypot(q.x-p.x,q.z-p.z)<.02&&(!!S.room||typeof waterAt!=='function'||!waterAt(p.x,p.z));};
+// the side he works from: the one he is on; if something stands there, the free one with the shortest way to it (`path`, round what is between)
+function shSide(nm,dir,o){let best=null,bd=1e9;for(const d of [dir,...['S','E','N','W'].filter(q=>q!==dir)]){const F=shFarmT(nm,d);if(!F)continue;const at=shSpot(F,o);if(!shFree(at))continue;
+  const n0=Math.hypot(at.x-P.x,at.z-P.z);if(d===dir&&n0<=SH_REACH)return {dir:d,F,at,path:null};
+  const path=tapRoute(P.x,P.z,at.x,at.z);if(!path)continue;let n=0,x=P.x,z=P.z;for(const q of path){n+=Math.hypot(q[0]-x,q[1]-z);[x,z]=q;}
+  if(d===dir)return {dir:d,F,at,path};if(n<bd){best={dir:d,F,at,path};bd=n;}}return best;}
+// the hoe and the can at a square (round doTill, doWater, waterSoil): if his own side is not free he walks to the one that is, at his own
+// pace, the square stays marked, and only there the game's own function runs. With no free side nothing is swung or spent: the word the game
+// has for a square he can't get to. Any input on the way cancels it, as every walk of the game's
+function shWork(_f,self,args,nm){const t=args[0],go=()=>_f.apply(self,args),W=SH.work;if(W&&P.walkTo&&P.walkTo===W.w)return;SH.work=null;
+  if(!t||P.anim||P.walkTo||!SH.pl)return go();const dx=t.x-P.x,dz=t.z-P.z,dir=Math.hypot(dx,dz)>=.3?dirOf(dx,dz):P.dir;if(!shFarmT(nm,dir))return go();
+  const q=shSide(nm,dir,t),no=()=>{SH.work=null;faceTo(t.x,t.z);TAP.mark=null;tSay('Can’t get there from here.',1);};if(!q)return no();
+  const swing=()=>{SH.work={t,w:null};SH.went={o:t,dir:q.dir};SH.spot={t,x:q.at.x,z:q.at.z,dir:q.dir};try{return go();}finally{SH.went=null;}};if(!q.path)return swing();
+  const K=SH.work={t,w:null},step=i=>{const c=q.path[i];if(!c)return Math.hypot(q.at.x-P.x,q.at.z-P.z)<.12?swing():no();K.w=P.walkTo={x:c[0],z:c[1],t:0,then:()=>step(i+1)};};step(0);}
+// what an axe or a pick will strike: the game's own choice (game.js's walk-in)
+function shAhead(){let best=null,bd=1.8;for(const o of OBJ){if(!o.col||o.hide)continue;const dx=o.col.x-P.x,dz=o.col.z-P.z,d=Math.hypot(dx,dz);if(d>bd||d<.01)continue;
+  if((dx*P.fx+dz*P.fz)/d<.6)continue;best=o;bd=d;}return best;}
+function shFarm(a,F,dir,at){let pre=0;
+  if(at){const dx=at.x-P.x,dz=at.z-P.z,d=Math.hypot(dx,dz);if(d>2/PPM)pre=Math.min(SH_STEP,Math.max(.06,d/PACE.run));a.step={dx,dz,sh:Math.max(pre,.06)/(pre+F.all)};}
+  P.dir=dir;P.fx=dir==='E'?1:dir==='W'?-1:0;P.fz=dir==='S'?1:dir==='N'?-1:0;a.pre=pre;a.dur=pre+F.all;a.fireAt=(pre+F.T.hit/1000)/a.dur;
+  if(typeof MPV!=='undefined'&&MPV.an&&MPV.an.c===a.clip){MPV.an.d=+a.dur.toFixed(2);MPV.an.dir=dir;}}
+// the swing itself, round the game's startAnim
+function shSwing(_sa,self,args){const clip=args[0],nm=SH_FARM[clip],go=()=>_sa.apply(self,args);
+  if(!nm||P.anim||P.walkTo||!SH.pl||P.weaponSwing&&performance.now()<(P.weaponSwingT||0))return go();   // (a weapon's swing in the mine: as ever)
+  const t=args[2],hew=clip==='axe'||clip==='pick',was=P.dir,W=SH.went;let o=t||null;SH.went=null;
+  if(hew)o=t?(t.col?t:{x:t.x,z:t.z,col:{x:t.x,z:t.z,r:.25}}):typeof OBJ!=='undefined'?shAhead():null;
+  const dx=o?o.x-P.x:0,dz=o?o.z-P.z:0,dir0=W&&o&&W.o===o?W.dir:o&&Math.hypot(dx,dz)>=.3?dirOf(dx,dz):was,F0=shFarmT(nm,dir0);if(!F0)return go();
+  const dir=dir0,F=F0;let at=o?shSpot(F,o):null;const d=at?Math.hypot(at.x-P.x,at.z-P.z):0;
+  if(d>(hew?SH_NEAR:SH_REACH)){if(!W&&hew){P.walkTo={x:at.x,z:at.z,t:0,then(){faceTo(o.x,o.z);SH.went={o,dir};startAnim.apply(self,args);}};return;}at=null;}
+  let r;if(hew){const K={x:P.x,z:P.z};P.walkTo=K;try{r=go();}finally{if(P.walkTo===K)P.walkTo=null;}}else r=go();   // (game.js's walk-in passed over)
+  const a=P.anim;if(!a||a.clip!==clip)return r;shFarm(a,F,dir,at);
+  if(hew&&at&&F.T.over)SH.chop={o,dir,row:F.R.row,at:[Math.round(o.x*PPM)-Math.round(at.x*PPM),Math.round(o.z*PPM)-Math.round(at.z*PPM)],over:F.T.over[F.R.row]||null,bite:false,anim:a};
+  return r;}
+// the frame such a swing shows now (main.js, coop.js): [clip, frame], the step's as walking; null: any other row, by the caller's own times
+function shTimes(nm,dir,a){if(!a||!SH_FARM[a.clip]||a===P.anim&&a.pre===undefined)return null;const F=shFarmT(nm,dir);if(!F)return null;
+  let x=(a.t-(a.pre!==undefined?a.pre:Math.max(0,a.dur-F.all)))*1000;if(x<0)return ['walk',1+Math.floor(a.t*1000/60)%8];
+  for(let k=0;k<8;k++){if(x<F.T.ms[k])return ['thrust',k];x-=F.T.ms[k];}return ['thrust',F.T.ms.findLastIndex(m=>m>0)];}
+// the pour: strands from the rose's mouth on a bow to the plant's middle, bright runs moving down them, broken on the leaves with drops
+// hopping off, and the soil going dark under it (patch: that alone). X, Y his feet on the screen, tx, ty the square's middle
+function shPour(g,nm,dir,a,X,Y,tx,ty,patch){const F=shFarmT(nm,dir),R=F&&F.R,m=F&&F.T.pour&&F.T.pour[R.row],W=F&&F.T.flow;if(!m||!W)return;
+  const LAND=110,t=(a.t-(a.pre!==undefined?a.pre:Math.max(0,a.dur-F.all)))*1000-W[0],dur=W[1];if(t<0||t>dur+176)return;
+  if(patch){if(t<=LAND)return;const k=Math.min(1,(t-LAND)/260),rx=4+7*k,ry=2+2.6*k;g.fillStyle='rgba(24,12,6,.3)';
+    for(let j=-5;j<6;j++){const w=Math.floor(rx*Math.sqrt(Math.max(0,1-j*j/ry/ry)));if(Math.abs(j)<=ry)g.fillRect(tx-w,ty+2+j,2*w+1,1);}return;}
+  const x0=X-24+m[0],y0=Y-60+m[1],top=ty-3,bow=dir==='N'?5:dir==='S'?0:2,n=Math.max(6,Math.floor(Math.hypot(tx-x0,top-y0)+bow*1.6)),b=Math.min(1,t/LAND),[w0,w1]=dir==='S'?[3.5,4.5]:dir==='N'?[3,3]:[1.5,3];
+  const dot=(x,y,c,w)=>{g.fillStyle=c;g.fillRect(x,y,w||1,1);},A='#e6f4ff',B='#a8d4f0',C='#7ab8e0',E='#4a86b8';
+  if(t<dur)[[-1,3,1],[1,6,1],[-.5,1,2],[.5,5,2],[0,0,2]].forEach(([o,ph,w],s)=>{for(let j=0;j<=Math.floor(b*n);j++){const u=j/n,r=((Math.trunc(j-t*.24+ph*3)%9)+9)%9;if(s<4&&r<2&&j>2)continue;
+    const x=Math.round(x0+(tx-x0)*u+o*(w0+(w1-w0)*u)),y=Math.round(y0+(top-y0)*u-bow*4*u*(1-u));dot(x,y,r===3||r===4?A:r===5||r===6?B:C);if(w===2)dot(x+1,y,r===3||r===4?C:E);}});
+  if(t<=LAND)return;if(t<dur){const k=Math.floor(t/50)%2;dot(tx-4+k,top+1,B,8);dot(tx-2,top,A,3+k);dot(tx-5+2*k,top+2,C,3);dot(tx+2-k,top+2,C,4);}
+  for(const [vx,h,ph] of [[-8,5,0],[7,4,.35],[-5,7,.6],[9,6,.8],[4,8,.15],[-10,3,.45]]){const q=((t-LAND)/240+ph)%1;if(t-LAND-q*240<0||t-q*240>dur+LAND)continue;
+    const x=Math.round(tx+vx*(.25+.75*q)),y=Math.round(top-h*4*q*(1-q)+5*q);dot(x,y,A);dot(x,y+1,C);}}
+// a friend's pour, right after their figure (coop.js)
+function shPourPeer(nm,dir,a,X,Y){const F=a&&a.clip==='water'&&shFarmT(nm,dir);if(!F)return;const tx=Math.round(X)-F.st[0],ty=Math.round(Y)-F.st[1];for(const p of [true,false])shPour(ctx2,nm,dir,a,Math.round(X),Math.round(Y),tx,ty,p);}
 // draw it: 'back' the smear if its z is 'back', then the back part; 'front' the front part, then the smear if its z is 'top'. Returns the tip
 // (where hitFx throws the chips): the drawn edge, in her cell, never today's reach into the next tile
 // (P1 B4 hoe) the tools whose drawn frames carry their own hit: the hoe's strike and drag draw its clods, its trough and its lip, so hitFx's
@@ -179,6 +238,7 @@ function shToolDraw(g,R,ox,oy,layer,o,bite){const S=R.S,gr=o&&o.grade||toolGrade
   // of columns on each side of her 48, taller by rows at the bottom, so her anchor stays where it is
   const put=s=>{const c=shToolCv(s,gr,lv),cw=s.cell?s.cell[0]:WD_FW,ch=s.cell?s.cell[1]:WD_FH;if(c)g.drawImage(c,R.f*cw,(R.row-12)*ch,cw,ch,ox-((cw-WD_FW)>>1),oy,cw,ch);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);if(bz==='back')put(S.bite);}else{put(S.front);if(bz==='front')put(S.bite);if(z==='top')put(S.smear);}
+  if(R.T&&R.T.pour)return null;   // (its water is shPour's)
   if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz)SH.own.add(tip);if(R.stream)tip.sh={d:R.stream,ph:R.water};return tip;}
 // (P1 B4 can S and N) the stream of a row that has its own water table (the tip carries it, .sh): it ends where the art says from the tip, and has
 // weight: 'first' its upper half only, nothing landed yet; 'full' the engine's own stream to that end; 'last' one short piece still falling over
@@ -390,6 +450,16 @@ if(SH.on&&typeof WD!=='undefined'){
       P.dir=C.dir;P.fx=0;P.fz=C.dir==='S'?1:-1;
       const W={x:P.x,z:P.z};P.walkTo=W;let r;try{r=_sa.apply(this,arguments);}finally{if(P.walkTo===W)P.walkTo=null;}   // (game.js's walk-in passed over)
       SH.chop=P.anim?Object.assign(C,{anim:P.anim}):null;return r;};}
+  // (OWNER_QUEUE 142, 148) his tools: the step to the spot, their own times, the moment the square changes (shSwing)
+  if(typeof startAnim==='function'){const _sa=startAnim;
+    startAnim=function(){return shSwing(_sa,this,arguments);};}
+  // the free side of the square, and the square marked till the swing is over (shWork)
+  {const _t=doTill,_w=doWater,_s=waterSoil,_cc=computeContext;doTill=function(){return shWork(_t,this,arguments,'farmer_hoe');};doWater=function(){return shWork(_w,this,arguments,'farmer_can');};
+    waterSoil=function(){return shWork(_s,this,arguments,'farmer_can');};
+    computeContext=function(){const c=_cc.apply(this,arguments),K=SH.work;if(K){if(K.w?P.walkTo===K.w:P.anim){if(S.mode==='play'&&!S.paused&&/^(hoe|can)$/.test(heldKind())){hlTile=K.t;TAP.hlCol='rgba(255,240,200,.8)';}}else SH.work=null;}return c;};
+    // (he stands beside it: while he hasn't moved or turned, the square in front of him is the one he has just worked at)
+    const _tt=targetTile;targetTile=function(){const q=SH.spot;if(q&&P.dir===q.dir&&Math.hypot(P.x-q.x,P.z-q.z)<.01)return q.t;return _tt.apply(this,arguments);};}
+  if(typeof actStepE==='function'){const _ae=actStepE;actStepE=function(st,k){return st.sh?Math.min(1,k/st.sh):_ae.apply(this,arguments);};}
   if(typeof collide==='function'){const _co=collide;SH.base.collide=_co;
     collide=function(p,r){const X=SH.relax;if(p!==P||!X)return _co.apply(this,arguments);const c=X.c,d=Math.hypot(p.x-c.x,p.z-c.z);
       if(!X.done&&P.walkTo!==X.w)X.done=true;   // (the walk there ended or was cancelled)
@@ -400,7 +470,10 @@ if(SH.on&&typeof WD!=='undefined'){
   const shOverDraw=()=>{const L=SH.last,C=SH.chop;if(!L||L.st!==SH.stamp||!shChopOn(C)||!C.over||!C.over.includes(L.R.f)||L.R.row!==C.row)return;
     try{shToolDraw(ctx2,L.R,L.ox,L.oy,'front',L.o,L.bite);}catch(e){}};
   if(typeof lifeDrawables==='function'){const _ld=lifeDrawables;
-    lifeDrawables=function(D,t){const r=_ld.apply(this,arguments);try{SH.stamp++;const C=SH.chop;if(C&&C.over&&shChopOn(C)&&C.o.z>P.z)D.push({z:C.o.z+1e-6,mind:1,draw:shOverDraw});}catch(e){}return r;};}
+    lifeDrawables=function(D,t){const r=_ld.apply(this,arguments);try{SH.stamp++;const C=SH.chop;if(C&&C.over&&shChopOn(C)&&C.o.z>P.z)D.push({z:C.o.z+1e-6,mind:1,draw:shOverDraw});
+        const a=P.anim,F=a&&a.clip==='water'&&S.mode!=='title'&&!(cine&&cine.hidePlayer)&&shFarmT('farmer_can',P.dir);
+        if(F&&F.T.pour){const w=a.tgt||{x:P.x-F.st[0]/PPM,z:P.z-F.st[1]/PPM},dr=p=>()=>shPour(ctx2,'farmer_can',P.dir,a,Math.round(sx(P.x)),Math.round(sz(P.z)),Math.round(sx(w.x)),Math.round(sz(w.z)),p);
+          D.push({z:w.z+.199,mind:1,draw:dr(true)},{z:P.dir==='N'?Math.max(P.z-.001,w.z+.2):Math.max(P.z,w.z+.2)+.001,mind:1,draw:dr(false)});}}catch(e){}return r;};}
   // ?hd=1 too: the player stays 1x (no v2 sheets, no 2x layer rows); the world keeps its 2x art
   if(typeof hdLoad==='function'&&HD.on){const _hl=hdLoad;hdLoad=function(){return _hl.apply(this,arguments).then(r=>{HD.pl2=null;for(const n of Object.keys(HD.spr))if(n.startsWith('pl_'))delete HD.spr[n];return r;});};}
   // ---- what she carries hangs from her own hand (OWNER_QUEUE 87: people use their own limbs). Today's lantern hangs from a fixed hook on the

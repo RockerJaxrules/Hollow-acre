@@ -89,7 +89,8 @@ function coopUpdate(dt){mpTrack(dt);coopSend(false);const live=new Set();for(con
 const DIRV={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]};
 function drawPeer(x,z,look,dir,clip,t,label,bubble,alpha,rs,rf){dir=dir||'S';const X=sx(x),Y=sz(z);let nm=peerName(look,''),cl='idle',f=0;const a=rs&&rs.anim;
   if(a){const tk=a.clip==='hoe'||a.clip==='pick'||a.clip==='axe'?'_'+a.clip:a.clip==='water'?'_can':null;const tn=tk&&peerName(look,tk);dir=a.dir||dir;
-    if(tn&&SPR[tn].clips&&SPR[tn].clips.thrust){nm=tn;cl='thrust';if(tk!=='_can'){const k=a.t/a.dur,TH=[.08,.2,.34,.48,.55,.74,.86];f=TH.findIndex(v=>k<v);if(f<0)f=7;}else f=frameOf(nm,'thrust',a.t,a.dur);}
+    if(tn&&SPR[tn].clips&&SPR[tn].clips.thrust){nm=tn;cl='thrust';if(tk!=='_can'){const k=a.t/a.dur,TH=[.08,.2,.34,.48,.55,.74,.86];f=TH.findIndex(v=>k<v);if(f<0)f=7;}else f=frameOf(nm,'thrust',a.t,a.dur);
+      const q=typeof shTimes==='function'&&shTimes(nm,dir,a);if(q){if(q[0]==='walk')nm=peerName(look,'');cl=q[0];f=q[1];}}
     else{cl=SPR[nm].clips&&SPR[nm].clips.slash?'slash':'walk';f=frameOf(nm,cl,a.t,a.dur);}}
   else if(rf>=0&&peerName(look,'_rod')&&SPR[peerName(look,'_rod')].clips.thrust){nm=peerName(look,'_rod');cl='thrust';f=rf;}
   else if(rs?rs.spd>.35:clip==='walk'){cl=rs&&rs.spd>3.6&&SPR[nm].clips.run?'run':'walk';f=frameOf(nm,cl,rs?rs.wt:t);}
@@ -101,7 +102,7 @@ function drawPeer(x,z,look,dir,clip,t,label,bubble,alpha,rs,rf){dir=dir||'S';con
   const op=alpha!=null?{alpha}:undefined;
   if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'back');if(tip&&pour)waterStream(ctx2,tip,wto,t);}
   drawSpr(nm,X,Y,cl,dir,f|0,op);
-  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front');if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy);}}
+  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front');if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy);if(tm.toolKind==='can'&&typeof shPourPeer==='function')shPourPeer(nm,dir,a,X,Y);}}
   nightUI(()=>{   // (t362) a friend's name and words are drawn over the dark, not in it
   if(label){const pr=typeof prTag==='function'?prTag(look):'',lb=pr?label+' · '+pr:label;ctx2.font='10px monospace';ctx2.textAlign='center';const w=ctx2.measureText(lb).width+8;ctx2.fillStyle='rgba(20,12,6,.75)';ctx2.fillRect(Math.round(X-w/2),Math.round(Y-78),Math.round(w),13);ctx2.fillStyle='#f4e6c8';ctx2.fillText(lb,Math.round(X),Math.round(Y-68));}
   if(bubble){ctx2.font='11px monospace';const lines=[];let cur='';for(const w of bubble.split(' ')){if((cur+' '+w).length>22){lines.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}lines.push(cur);

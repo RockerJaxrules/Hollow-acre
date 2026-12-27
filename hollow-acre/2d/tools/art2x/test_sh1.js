@@ -702,17 +702,22 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   {const HP=path.join(__dirname,'reset','him.py'),tf=path.join(require('os').tmpdir(),'him_truth_'+process.pid+'.png'),py=a=>require('child_process').execFileSync('python3',['-I',HP,...a],{encoding:'utf8',maxBuffer:1<<26});
     py(['truth',tf]);const TH=png(tf);fs.unlinkSync(tf);const TR={},HC=JSON.parse(py(['cells'])),HR=[...new Set(HC.map(c=>c[0]))].sort((a,b)=>a-b);
     const tr=(row,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((row*64+y)*TH.w+col*48+x)*4;o.push(TH.d[i],TH.d[i+1],TH.d[i+2],TH.d[i+3]);}return o;};
-    const H=await page(b,'?sh=1');await H.ev(HELP);await H.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);
+    // (a page grows with every look it composes until the machine runs out of memory: his cuts and garments go on fresh ones)
+    const errs=[],open=async()=>{const q=await page(b,'?sh=1');await q.ev(HELP);await q.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);return q;};
+    let H=await open(),nth=0;const fresh=async()=>{errs.push(...H.errs);await H.ctx.close();H=await open();};
     let r=await H.ev(`(()=>{saveGame();const sv=readSave().S.look;return {b:S.look.body,his:wdEnc(S.look.w)===wdEnc(shSampleLook('m')),saved:sv.body==='m'&&wdEnc(wdClean(sv.w))===wdEnc(shSampleLook('m'))};})()`);
     ok('HIM: a new game driven at once is the male body in his own costume, saved so',r.b==='m'&&r.his&&r.saved,r);
     await H.ev(`__sh.set(shSampleLook('m'),'m')`);const rd=await H.ev('__sh.ready(true)');
     const fr=await H.ev(`${JSON.stringify(HC.map(c=>[c[0],c[1]]))}.map(([r,c])=>__sh.frame(IMG[SPR.farmer.src],r,c))`);
     {const bad=[];HC.forEach(([row,col,n],i)=>{const d=cmp(fr[i],tr(row,col));if(d)bad.push([n,d]);});ok(`HIM: each of the ${HC.length} frames his sheets draw, through the game's composer, is the drawn frame (0 px)`,rd&&!bad.length&&HC.length>=52,bad.slice(0,8));}
     // his swings: every frame of the five tools, four facings, through the game's composer and its swing drawing, is the drawn frame at iron
+    // (his cells are SH_H rows tall: the hoe facing us reaches below his soles; his can gives the engine no tip, its water is shPour's)
+    const SH_H=88,SWH=SWING.replace('c.height=96','c.height=104').replace('0,0,96,96','0,0,96,104'),cut96=px=>px.slice(16*96*4,(16+SH_H)*96*4);
+    const HT=await H.ev(`Object.fromEntries(Object.entries(SH.body.m.tools).map(([k,T])=>[k.slice(1),{ms:!!T.ms,pour:!!T.pour}]))`),POURS=HT.can.pour,FARM=['hoe','can'].filter(k=>HT[k].ms);
     {const sf=path.join(require('os').tmpdir(),'him_swings_'+process.pid+'.png'),SW=JSON.parse(py(['swings',sf])),TS=png(sf);fs.unlinkSync(sf);
-      const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.replace(/^_/,''),f,row,n,k,tip}))),got=await H.ev(`${JSON.stringify(C.map(c=>['farmer'+c.t,c.f,c.k]))}.map(([nm,d,f])=>${SWING}(nm,d,f,false,{grade:'iron',bite:true}))`),bad=[];
-      C.forEach((c,i)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<96;x++){const q=((c.n*64+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
-        const px=got[i].px,d=cmp(px.slice(16*96*4,80*96*4),o),out=px.filter((v,q)=>q%4===3&&v&&(q<16*96*4||q>=80*96*4)).length,tp=JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||out||!tp||!got[i].at)bad.push([c.t+' '+c.f+c.k,d,out,got[i].tip,c.tip]);});
+      const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.replace(/^_/,''),f,row,n,k,tip}))),got=await H.ev(`${JSON.stringify(C.map(c=>['farmer'+c.t,c.f,c.k]))}.map(([nm,d,f])=>${SWH}(nm,d,f,false,{grade:'iron',bite:true}))`),bad=[];
+      C.forEach((c,i)=>{const o=[];for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((c.n*SH_H+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
+        const px=got[i].px,d=cmp(cut96(px),o),out=px.filter((v,q)=>q%4===3&&v&&q<16*96*4).length,tp=POURS&&c.t==='_can'?got[i].tip===null:JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||out||!tp||!got[i].at)bad.push([c.t+' '+c.f+c.k,d,out,got[i].tip,c.tip]);});
       for(const c of C)(TR[c.t]=TR[c.t]||new Set()).add(c.row);
       ok(`HIM: his ${SW.length} swings (${[...new Set(SW.map(q=>q[0]))].join(', ')}, a row a facing) are the drawn frames, the tool in his own hands: ${C.length} frames, 0 px, the tips the drawn ones, nothing outside the cell`,!bad.length&&SW.length===20&&C.length===160,bad.slice(0,8));}
     r=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
@@ -722,16 +727,58 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     r=await H.ev(`(()=>{const d0=P.dir,o={};for(const d of 'NWSE'){P.dir=d;o[d]=[0,1,2,3,4,5].map(f=>SH.actBox(f));}P.dir=d0;return o;})()`);
     {const bad=[],skin=new Set(['#fcc49c','#de7e6e','#85383a','#fedca7']);for(const [row,d] of [[16,'N'],[17,'W'],[18,'S'],[19,'E']])for(let f=0;f<6;f++){const b=r[d][f],a=tr(row,f);let n=0;if(b)for(let y=b[1];y<=b[3];y++)for(let x=b[0];x<=b[2];x++){const i=(y*48+x)*4;if(a[i+3]&&skin.has(hx(a,i)))n++;}if(n<3)bad.push([d,f,n,b]);}
       ok('HIM: sowing and picking up, the seed\'s hand point is his own hand in all six frames of the four facings (each box on 3 or more skin pixels)',!bad.length,bad);}
+    // THE FARM TOOLS LAND ON THE SQUARE IN FRONT (OWNER_QUEUE 142, 148): the game's own doTill and doWater at a square before him, from every
+    // facing, from right before it, from both sides and from too near and too far, a sixtieth of a second at a time. He steps to the spot in
+    // .18 s at most, facing the square; the hoe's drawn blade then stands within the square's middle third and the square is tilled as the arc
+    // begins; the water's foot is on the plant's middle and the square goes wet while it runs; a second go at once is at the same square
+    {let arms='';try{py(['arms']);}catch(e){arms=String(e.stdout||e).slice(0,400);}ok('HIM: no arm of his in any frame of the hoe and the can is longer or thicker than his own (reset/ruler.py)',!arms,arms);}
+    // a square with nothing on the ground round it (a rock beside it: the next lines)
+    const CLEAR="const ROCKS=circles.filter(c=>Math.hypot(c.x-t.x,c.z-t.z)<3.2);for(const c of ROCKS)circles.splice(circles.indexOf(c),1);";
+    r=await H.ev(`(()=>{const K=Object.assign({},keys),keep=[P.x,P.z,P.dir,S.energy,S.water,P.fx,P.fz],out=[],t=tiles.find(q=>q.i===4&&q.j===4),was=[t.tilled,t.crop];for(const k in keys)keys[k]=false;P.walkTo=null;${CLEAR}
+      const V={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]},T=k=>SH.body.m.tools[k],ROW={N:12,W:13,S:14,E:15},same=()=>targetTile()===t;
+      try{for(const tool of ${JSON.stringify(FARM)})for(const d of 'SNEW')for(const [far,off] of [[.8,0],[1.05,.2],[.8,-.3],[.6,.15],[1.2,0]]){
+        const [vx,vz]=V[d],F=T('_'+tool),row=ROW[d],hoe=tool==='hoe';S.energy=100;S.water=9;P.anim=null;P.dir=d;P.fx=vx;P.fz=vz;P.x=t.x-vx*far+vz*off;P.z=t.z-vz*far+vx*off;t.tilled=!hoe;t.crop=hoe?null:{type:'turnip',stage:1,growth:0,watered:false,pop:1};
+        const x0=P.x,z0=P.z;let ms=0,hit=0,step=0,end=0,walked=0,at=null,face=1;hoe?doTill(t):doWater(t);for(let i=0;i<120&&P.walkTo&&!P.anim;i++){update(1/60);walked=1;}   // (from too far off he walks there first)
+        for(let i=0;i<120&&P.anim;i++){const a=P.anim,q=shTimes(hoe?'farmer_hoe':'farmer_can',P.dir,a);if(q&&q[0]==='walk'){walked++;step=ms+1000/60;}else if(!at&&a.t>(a.pre||0)+.07)at=[P.x,P.z];if(P.dir!==d)face=0;update(1/60);ms+=1000/60;if(!hit&&(hoe?t.tilled:t.crop&&t.crop.watered))hit=ms;}end=ms;
+        const px=v=>Math.round(v*PPM*10)/10,fx=px(P.x-t.x),fz=px(P.z-t.z);let land;
+        if(hoe){const q=F.tip[row][5];land=[fx+q[0]-24,fz+q[1]-60];}else{const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');const a={clip:'water',t:.24+.3,pre:0,dur:1},X=100+Math.round(fx),Y=100+Math.round(fz);shPour(g,'farmer_can',d,a,X,Y,100,100,false);
+          const D=g.getImageData(0,0,200,200).data;let n=0,sx0=0,low=0;for(let y=0;y<200;y++)for(let x=0;x<200;x++)if(D[(y*200+x)*4+3]&&Math.abs(y-97)<=2&&Math.abs(x-100)<=6){n++;sx0+=x-100;low=Math.max(low,y-100);}land=[n?Math.round(sx0/n*10)/10:99,low];}
+        out.push({k:tool+' '+d+' '+far+'/'+off,land,fx,fz,stand:F.stand[row],step:Math.round(step),hit:Math.round(hit),want:Math.round(step+F.hit),end:Math.round(end),total:F.ms.reduce((a,b)=>a+b,0),moved:Math.hypot(P.x-x0,P.z-z0)>2/PPM,walked,face,same:same(),kept:!at||Math.hypot(at[0]-P.x,at[1]-P.z)<1e-6});}}
+      finally{circles.push(...ROCKS);Object.assign(keys,K);t.tilled=was[0];t.crop=was[1];P.anim=null;[P.x,P.z,P.dir,S.energy,S.water,P.fx,P.fz]=keep;}return out;})()`);
+    {const M=16/3+.05,bad=r.filter(q=>Math.abs(q.land[0])>M||Math.abs(q.land[1])>M),st=r.filter(q=>q.step>184||q.moved&&!q.walked||!q.kept||!q.face||Math.abs(q.fx-q.stand[0])>.6||Math.abs(q.fz-q.stand[1])>.6),tm=r.filter(q=>Math.abs(q.hit-q.want)>34||Math.abs(q.end-q.step-q.total)>34);
+      ok(`HIM: the ${FARM.join(' and the ')} land in the middle third of the square in front (5.3 px), ${r.length} tries, four facings, five places each`,r.length===20*FARM.length&&FARM.length>0&&!bad.length,bad.length?bad.slice(0,5):r.filter((q,i)=>i%5===0).map(q=>[q.k,q.land]));
+      ok('HIM: he steps to the spot in .18 s at most, walking, facing the square, and stands still while the tool works',!st.length,st.slice(0,4));
+      ok('HIM: the square changes at the moment the drawing says (the hoe: as the arc begins; the can: while the water runs), and the swing lasts its own frames\' time',!tm.length,tm.slice(0,4));
+      ok('HIM: after it the square he works at next is the same one',r.every(q=>q.same),r.filter(q=>!q.same).map(q=>q.k));}
+    // A ROCK BESIDE THE SQUARE: on the side he stands on, one side in turn, then on all four; the hoe, the can on a crop, the can on bare tilled
+    // soil. He walks round to the free side with the shortest way, at his own pace, the square stays marked, the tool lands on it; with no free
+    // side nothing is swung or spent, and the game says so
+    r=await H.ev(`(async()=>{const K=Object.assign({},keys),keep=[P.x,P.z,P.dir,S.energy,S.water,P.fx,P.fz,S.held],out=[],t=tiles.find(q=>q.i===4&&q.j===4),was=[t.tilled,t.crop,t.wet];for(const k in keys)keys[k]=false;P.walkTo=null;${CLEAR}
+      const V={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]},ROW={N:12,W:13,S:14,E:15},px=v=>Math.round(v*PPM*10)/10,_to=toast,_cc=heldKind;let said=[];toast=function(m){said.push(m);return _to.apply(this,arguments);};
+      try{for(const tool of ['hoe','can','soil'])for(const d of ['S','N','E','W','all']){const f=d==='all'?'S':d,[vx,vz]=V[f],nm=tool==='hoe'?'farmer_hoe':'farmer_can',T=SH.body.m.tools[tool==='hoe'?'_hoe':'_can'];
+        const own=(d==='all'?['S','N','E','W']:[d]).map(q=>({x:t.x+T.stand[ROW[q]][0]/PPM*1.3,z:t.z+T.stand[ROW[q]][1]/PPM*1.3,r:.3}));circles.push(...own);S.energy=100;S.water=9;P.anim=null;SH.work=null;P.dir=f;P.fx=vx;P.fz=vz;
+        P.x=t.x-vx*2.1+vz*.1;P.z=t.z-vz*2.1+vx*.1;   // (clear of the rock)
+        t.tilled=tool!=='hoe';t.wet=false;t.crop=tool==='can'?{type:'turnip',stage:1,growth:0,watered:false,pop:1}:null;said=[];heldKind=()=>tool==='hoe'?'hoe':'can';
+        const w0=S.water,x0=P.x,z0=P.z;(tool==='hoe'?doTill:tool==='can'?doWater:waterSoil)(t);let fast=0,mark=1,way=0,ms=0,sw=0,at=null,push=0;
+        for(let i=0;i<420&&(P.anim||P.walkTo);i++){const x=P.x,z=P.z,an=!!P.anim;update(1/60);const m=Math.hypot(P.x-x,P.z-z);if(an){if(!at)at=[P.x,P.z,P.dir,way];}else{way+=m;fast=Math.max(fast,m*60);}ms+=1000/60;if(P.anim||P.walkTo){sw=sw||(P.anim?1:0);computeContext();if(hlTile!==t)mark=0;}}
+        const done=tool==='hoe'?t.tilled:tool==='can'?!!(t.crop&&t.crop.watered):!!t.wet,F=T.stand[ROW[P.dir]],fx=px(P.x-t.x),fz=px(P.z-t.z),tip=tool==='hoe'?T.tip[ROW[P.dir]][5]:null;
+        const lens=['S','N','E','W'].map(q=>{const s={x:t.x+T.stand[ROW[q]][0]/PPM,z:t.z+T.stand[ROW[q]][1]/PPM};if(!shFree(s))return [q,null];const R=tapRoute(x0,z0,s.x,s.z);let n=0,a=x0,b=z0;if(R)for(const c of R){n+=Math.hypot(c[0]-a,c[1]-b);[a,b]=c;}return [q,R?Math.round(n*100)/100:null];});
+        out.push({k:tool+' rock '+d,dir:P.dir,off:[fx-F[0],fz-F[1]],land:tip?[fx+tip[0]-24,fz+tip[1]-60]:[0,0],done,sw,fast:Math.round(fast*100)/100,mark,way:Math.round(way*100)/100,lens,said:said.slice(),spent:100-S.energy+(w0-S.water),moved:px(Math.hypot(P.x-x0,P.z-z0)),same:targetTile()===t});
+        for(const c of own)circles.splice(circles.indexOf(c),1);}}
+      finally{toast=_to;heldKind=_cc;circles.push(...ROCKS);Object.assign(keys,K);t.tilled=was[0];t.crop=was[1];t.wet=was[2];P.anim=null;P.walkTo=null;SH.work=null;[P.x,P.z,P.dir,S.energy,S.water,P.fx,P.fz]=keep;}return out;})()`);
+    {const one=r.filter(q=>!/all$/.test(q.k)),all=r.filter(q=>/all$/.test(q.k)),bad=one.filter(q=>{const L=q.lens.filter(l=>l[1]!=null),m=Math.min(...L.map(l=>l[1])),me=(L.find(l=>l[0]===q.dir)||[])[1];return !q.done||q.dir===q.k.slice(-1)||me==null||me>m+.02||q.fast>3.05||!q.mark||!q.same||q.said.length||Math.abs(q.off[0])>.6||Math.abs(q.off[1])>.6||Math.abs(q.land[0])>5.4||Math.abs(q.land[1])>5.4;});
+      ok('HIM: a rock on his side of the square, each side in turn, the hoe, the can on a crop and on bare soil: he walks at his own pace to the free side with the shortest way, the square stays marked and the tool lands on it',one.length===12&&!bad.length,bad.length?bad.slice(0,3):one.map(q=>[q.k,q.dir,q.way]));
+      const b2=all.filter(q=>q.done||q.sw||q.spent||q.moved||q.said.length!==1||!/get there/.test(q.said[0]));ok('HIM: rocks on all four sides: no swing, nothing spent, and the game says he can\'t get there',all.length===3&&!b2.length,b2);}
     // his other cuts (him.py CUTS): each on all six sheets his own in every played frame, the frames and the swings the drawn ones
-    for(const cut of py(['cuts']).trim().split(' ').slice(1)){
+    for(const cut of py(['cuts']).trim().split(' ').slice(1)){if(nth++%3===0)await fresh();
       py(['truth',tf,cut]);const TC=png(tf);fs.unlinkSync(tf);const tc=(row,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((row*64+y)*TC.w+col*48+x)*4;o.push(TC.d[i],TC.d[i+1],TC.d[i+2],TC.d[i+3]);}return o;};
       await H.ev(`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';__sh.set(w,'m');})()`);const rd=await H.ev('__sh.ready(true)'),bad=[];
       const fc=await H.ev(`${JSON.stringify(HC.map(c=>[c[0],c[1]]))}.map(([r,c])=>__sh.frame(IMG[SPR.farmer.src],r,c))`);HC.forEach(([row,col,n],i)=>{const d=cmp(fc[i],tc(row,col));if(d)bad.push([n,d]);});
       ok(`HIM, hair ${cut}: each of the ${HC.length} frames through the game's composer is the drawn frame (0 px)`,rd&&!bad.length,bad.slice(0,8));
       {py(['swings',tf,cut]);const TS=png(tf);fs.unlinkSync(tf);const sb=[];let n=0;const C=[];for(const t of ['hoe','can','axe','pick','rod'])for(const f of 'NWSE'){for(let k=0;k<8;k++)C.push([t,f,k,n]);n++;}
-        const got=await H.ev(`${JSON.stringify(C)}.map(([t,d,f])=>${SWING}('farmer_'+t,d,f,false,{grade:'iron',bite:true}))`);
-        C.forEach(([t,f,k,j],i)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<96;x++){const q=((j*64+y)*TS.w+k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}const d=cmp(got[i].px.slice(16*96*4,80*96*4),o);if(d||!got[i].at)sb.push([t+' '+f+k,d]);});
-        ok(`HIM, hair ${cut}: his ${C.length} working frames with the tool are the drawn ones (0 px)`,!sb.length&&C.length===160&&TS.h===20*64,sb.slice(0,8));}
+        const got=await H.ev(`${JSON.stringify(C)}.map(([t,d,f])=>${SWH}('farmer_'+t,d,f,false,{grade:'iron',bite:true}))`);
+        C.forEach(([t,f,k,j],i)=>{const o=[];for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((j*SH_H+y)*TS.w+k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}const d=cmp(cut96(got[i].px),o);if(d||!got[i].at)sb.push([t+' '+f+k,d]);});
+        ok(`HIM, hair ${cut}: his ${C.length} working frames with the tool are the drawn ones (0 px)`,!sb.length&&C.length===160&&TS.h===20*SH_H,sb.slice(0,8));}
     }
     // every cut of his with every garment he has a sheet of, one at a time and all that go together: on all six sheets each row that is his in
     // his own costume is his here too, none is today's, none mixed
@@ -739,7 +786,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       const FULL=[{}];if(has('outer','jacket'))FULL.push({top:'shirt',bottom:'worktrousers',outer:'jacket'},{top:'shirt',outer:'overalls'});else if(has('top','shirt'))FULL.push({top:'shirt'});
       const wear=(it,cut)=>`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';Object.assign(w.it,${JSON.stringify(it)});return w;})()`;
       // pixel by pixel: every cut in his own costume and fully dressed, and each garment alone
-      for(const [it,cut] of [...FULL.flatMap(it=>CU.map(c=>[it,c])),...G.map(([p,i])=>[{[p]:i},CU[0]])]){
+      for(const [it,cut] of [...FULL.flatMap(it=>CU.map(c=>[it,c])),...G.map(([p,i])=>[{[p]:i},CU[0]])]){if(nth++%10===0)await fresh();
         await H.ev(`__sh.set(${wear(it,cut)},'m')`);const rd=await H.ev('__sh.ready(true)');
         const q=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
         ok(`HIM, hair ${cut}, ${Object.values(it).join(' and ')||'tee'}: on all six sheets the rows are his as in his own costume, none old, none mixed`,rd&&Object.entries(q).every(([k,o])=>{const N=[...new Set([...HR,...(TR[k]||[])])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed;}),q);}
@@ -752,7 +799,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     r=await H.ev(`(async()=>{const L=Object.assign({},lookMini(),{w:wdEnc(shSampleLook('m')),body:'m'}),k=lookKey(L);delete CO.sprites[k];let n=null;for(let i=0;i<80;i++){n=await peerSprite(L);if(n&&n!=='pending'&&IMG['mem:'+n]&&SH.pend===null)break;await new Promise(r=>setTimeout(r,100));delete CO.sprites[k];}
       return Array.from(IMG['mem:'+n].getContext('2d').getImageData(48,2*64,48,64).data);})()`);
     ok('HIM: a male friend in his look gets his own frames (walk S 1, 0 px)',cmp(r,tr(2,1))===0,cmp(r,tr(2,1)));
-    ok('HIM: no page errors',H.errs.length===0,H.errs);await H.ctx.close();}
+    errs.push(...H.errs);ok('HIM: no page errors',errs.length===0,errs);await H.ctx.close();}
   }   // (part h)
   if(part('d')){
   // ---- THE DEFAULT LOOK (P1_ROLLOUT §5.6): her sample costume on the female body in a new game's maker, his on the male body

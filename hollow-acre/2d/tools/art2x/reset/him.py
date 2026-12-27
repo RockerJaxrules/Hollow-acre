@@ -147,7 +147,7 @@ def chest_faults(name, parts, f, wide=None):
     far its bands are shifted against each other. The foremost pixel of rows 38-45 may vary by 1 px, by the lean more if he
     leans, and no row may stand more than 1 px before both the collar and the belt. wide: (least, most) px with the outline"""
     y0 = parts[0][3] + 1
-    ch = compose([('body', C.part(r) if isinstance(r, str) else r, x, y) for _, r, x, y in parts])[0][y0:y0 + 8]
+    ch = compose([('body', C.part(r) if isinstance(r, str) else r, x, y) for _, r, x, y in parts])[0][y0:min(y0 + 8, max(y + len(r) for _, r, _, y in parts))]        # (fewer rows where his shoulders come down over the waist)
     if not (ch != '.').any(1).all():
         return ['%s: no pixel in some row between collar and belt' % name]
     xs = [np.nonzero(r != '.')[0] for r in ch]
@@ -181,7 +181,7 @@ def check_chest():
 
 
 def check():
-    bad = check_chest()
+    bad = check_chest() + HT.arms_faults()
     allowed = set(HM.PAL) | {'.'}
     for f in FACINGS:
         try:
@@ -502,6 +502,7 @@ RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
 ACT_ROW = {'N': 16, 'W': 17, 'S': 18, 'E': 19}       # (the game's slash clip, six frames: sowing, picking up, setting down; him_a.py)
 TOOL_ROW = {'N': 12, 'W': 13, 'S': 14, 'E': 15}
+SWING_H = 88                         # (swings: every tool's cell fits)
 POSE_ROW = {'push': TOOL_ROW, 'hurt': {'S': 20}, 'head': {'N': 21, 'W': 22, 'S': 23, 'E': 24}, 'sit': {'N': 25, 'W': 26, 'S': 27, 'E': 28}}   # (him_s.py)
 IN_SHEETS = ('hoe', 'can', 'axe', 'pick', 'rod')          # the tools of him_t.py whose rows `write` puts into the game's sheets (the others stay today's, whole rows)
 TOOLS = ('_hoe', '_can', '_pick', '_axe', '_rod')
@@ -602,6 +603,8 @@ def write(out):
     import json
     import sheet as SH
     import tools_f as TF
+    if HT.arms_faults():            # (no stretched arm goes into a sheet: OWNER_QUEUE 148)
+        sys.exit(1)
     os.makedirs(out, exist_ok=True)
     cs, fr = cells()
     full, mask, anc, top = lay_out(cs, fr, 0, 29)
@@ -707,12 +710,13 @@ def write(out):
 
 def swings(out, hair=HAIR):
     """for the test: every working frame with the tool in his hands (him_t.with_tool, at iron, the axe's bite with it) on one sheet, cells
-    of 96 x 64, a column per frame 0-7, a row per tool and facing; returns [[tool, facing, sheet row, [the 8 tips]], ...] in the rows' order"""
+    96 wide and SWING_H tall, a column per frame 0-7, a row per tool and facing; returns [[tool, facing, sheet row, [the 8 tips]], ...] in the rows' order"""
     rows = [(t, f) for t in IN_SHEETS or HT.SWING for f in 'NWSE' if f in HT.SWING[t]]
-    a = np.zeros((len(rows) * C.FH, 8 * 96, 4), np.uint8)
+    a = np.zeros((len(rows) * SWING_H, 8 * 96, 4), np.uint8)
     for j, (t, f) in enumerate(rows):
         for k in range(8):
-            a[j * C.FH:(j + 1) * C.FH, k * 96:(k + 1) * 96] = HT.with_tool(t, f, k, hair)[0]
+            q = HT.with_tool(t, f, k, hair)[0]
+            a[j * SWING_H:j * SWING_H + q.shape[0], k * 96:(k + 1) * 96] = q
     Image.fromarray(a, 'RGBA').save(out)
     return [[t, f, TOOL_ROW[f], [HT.tool_entry(t, f, k)['tip'] for k in range(8)]] for t, f in rows]
 
@@ -757,6 +761,8 @@ if __name__ == '__main__':
         import json
         print(json.dumps(cells()[0]))
         sys.exit(0)
+    if cmd == 'arms':       # (the limb ruler alone: him_t.py arms)
+        sys.exit(1 if HT.arms_faults() else 0)
     if cmd == 'cuts':
         print(' '.join(CUTS))
         sys.exit(0)

@@ -115,8 +115,8 @@ def wide(a):
 
 
 GAIT = ('walk', 'run')
-WAIT = ('hoe', 'can')            # (his arms are drawn again in these rows: counted apart until they are in, never closed)
-ARMS = {'skin': ('axe', 'pick', 'rod'), 'tee': ('hurt S 3',)}      # (single pixels of his own raised arms, him_t.py: with the same redrawing)
+WAIT = ()                         # (rows whose arms are being drawn again: counted apart until they are in, never closed)
+ARMS = {'skin': ('axe', 'pick', 'rod')}      # (single pixels of his own raised arms, him_t.py: these three are drawn again)
 
 
 def near_air(who):
@@ -222,7 +222,7 @@ def check(d, only=(), say=False, close=None):
         print('FAULT %s %d' % (kind, c))
         for key, w in sorted(v.items(), key=lambda z: -len(z[1])):
             print('   %-28s %3d  %s' % (key, len(w), '; '.join(w if say else w[:4])))
-    print('%d looks, %d frames laid, %d faults%s' % (len(looks), n, bad, ', and %d on arms that are drawn again (%s)' % (later[0], ', '.join(WAIT)) if later[0] else ''))
+    print('%d looks, %d frames laid, %d faults%s' % (len(looks), n, bad, ', and %d on arms that are drawn again' % later[0] if later[0] else ''))
     return bad
 
 

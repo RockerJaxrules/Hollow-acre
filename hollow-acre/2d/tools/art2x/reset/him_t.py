@@ -881,7 +881,7 @@ o433332ooo...ooo333221o
 ...........ooooo.......
 """)
 ARM_T['S']['hoetop'] = (13, 40, """
-oUUTo..oooo.oooo..oTRQo
+oUUTo..ooooooooo..oTRQo
 oUTTo.o4332o3332o.oRRQo
 oTTRo.o4322o3221o.oTRQo
 oooooo43322oo3221oooooo
@@ -956,7 +956,7 @@ FIST = {'hoeready': (9, 7, 18, 13), 'hoelow': (9, 6, 18, 12), 'hoeup': (5, 5, 18
 # a tool's own cell (w, h), its frame in the middle of the width; and what the game is told of a row (her can's: where the water ends
 # from the rose, and which frames pour)
 CELL = {t: (64, 64) for t in ('can', 'hoe', 'axe', 'pick', 'rod')}
-STAGING = {'can': {'stream': {'14': [-2, None], '12': [7, 10]}, 'water': {r: [None, None, None, 'first', 'full', 'full', 'last', None] for r in ('14', '12')}}}
+STAGING = {}
 
 SWING = {'can': {}, 'hoe': {}, 'axe': {}, 'pick': {}, 'rod': {}}
 _d = lambda legs, dy, lean, head, near, far, at, of, off='mid': dict(legs=legs, dy=dy, lean=lean, head=head, near=near, far=far, at=at, of=of, off=off)
@@ -1284,28 +1284,34 @@ SWING['rod']['N'] = [
 
 
 # ================= the frames put together =================
+import sys
+import farm_m
+farm_m.use(sys.modules[__name__])         # (the hoe and the can: farm_m.py's rows, in all four facings)
+CELL.update({t: farm_m.CELL[t] for t in farm_m.TOOLS})
+
+
 def tool_frame(tool, f, k, hair=None):
     """frame k of a tool's swing facing f: his body over bent knees, leaning in three steps, the head, the near arm"""
     import him as H
     C, HM = H.C, H.HM
     s = SWING[tool][f][k]
-    dy, (a, b, c) = s['dy'], s['lean']
+    dy, (a, b, c), w = s['dy'], s['lean'], s.get('bow', 0)         # (bow: the shoulders so far down over the waist, up if less than 0)
     body = (HM.BODY[f][0], HM.BODY[f][1], '\n'.join(C.part(HM.BODY[f][2])[:9]))
 
     def arm(A, pose):
         x, y, rows = A[f][pose]
-        return ('darm', C.part(rows), x + a, y + dy)
+        return ('darm', C.part(rows), x + a, y + dy + w)
     seq = [arm(FAR_T, s['far'])] if s['far'] else []
     seq += [('legs', C.part(LEGS_T[f][s['legs']]), LEGS_T_AT[f], 46 + dy)]
-    for name, g, bands in (('body', body, ((0, 5, a), (5, 7, b), (7, 9, c))), ('tee', HM.ITEMS['tee'][f], ((0, 5, a), (5, 7, b), (7, None, c)))):
-        seq += [H.cut(name, g, n, dy, r0, r1) for r0, r1, n in bands]
+    for name, g, bands in (('body', body, ((0, 5, a), (5 + w, 7, b), (7, 9, c))), ('tee', HM.ITEMS['tee'][f], ((0, 5, a), (5 + w, 7, b), (7, None, c)))):
+        seq += [H.cut(name, g, n, dy + (w if not r0 else 0), r0, r1) for r0, r1, n in bands]
     if f in 'SN':       # the other arm: his own at rest (him_w.ARM_S), on the screen's left
         if s['off'] == 'right':     # (the near arm is the screen's left one: his other hangs on the right)
             x, rows = H.HW.ARM_S['L']['mid']
-            seq += [('darm', C.part(rows), x + a, 40 + dy)]
+            seq += [('darm', C.part(rows), x + a, 40 + dy + w)]
         elif s['off'] in H.HW.ARM_S['R']:
             x, rows = H.HW.ARM_S['R'][s['off']]
-            seq += [('darm', C.part(rows), x + a, 40 + dy)]
+            seq += [('darm', C.part(rows), x + a, 40 + dy + w)]
         elif s['off']:
             seq += [arm(ARM_T, s['off'])]
         seq += [arm(ARM_T, s['near'])]
@@ -1320,6 +1326,8 @@ def tool_entry(tool, f, k):
     import him as H, tools_f as TF
     C = H.C
     s = SWING[tool][f][k]
+    if 'tool' in s:
+        return s['tool']
     e = getattr(TF, tool.upper())[f][s['of']]
     box, own = FIST.get(s['near']), set()
     for name, rows, x0, y0 in tool_frame(tool, f, k):
@@ -1340,11 +1348,42 @@ def tool_entry(tool, f, k):
             'smear': [sm[0] + dx, sm[1] + dy, rows(sm[2]), sm[3]] if sm else None}
 
 
+REDRAW = ('axe', 'pick', 'rod')           # (their arms are still the ones drawn before the ruler: listed by `arms`, not yet a fault)
+
+
+def arms(tools=None):
+    """every arm of every frame under the ruler (ruler.py): [(tool, facing, frame, which arm, length, thickness, both arms in one?, faults)]"""
+    import him as H, ruler
+    out = []
+    for tool in tools or SWING:
+        for f in SWING[tool]:
+            for k, s in enumerate(SWING[tool][f]):
+                for A, key in ((ARM_T, 'near'), (ARM_T, 'off'), (FAR_T, 'far')):
+                    if s.get(key) in A[f]:
+                        g = H.C.part(A[f][s[key]][2])
+                        out += [(tool, f, k, key, n, w, both, ruler.over(g)) for n, w, both in ruler.measure(g)]
+    return out
+
+
+def arms_faults():
+    """how many arms are longer or thicker than his own standing (OWNER_QUEUE 148), and how many tools are not their one model (151): none may be"""
+    bad = [a for a in arms() if a[7]]
+    for t, f, k, key, *_, why in bad:
+        if t not in REDRAW:
+            print('STRETCHED %s_%s_%d %s: %s' % (t, f, k, key, why))
+    old = [a for a in bad if a[0] in REDRAW]
+    if old:
+        print('to be redrawn, stretched: ' + ', '.join('%s %d' % (t, len({a[1:3] for a in old if a[0] == t})) for t in REDRAW) + ' frames')
+    return len(bad) - len(old) + farm_m.model_faults()
+
+
 def staging(tool):
     """what the game is told of a tool's rows (sheet.py tool_staging, hers): the can's water; the axe's target facing S and N, moved
     as his blade lies beside hers in the strike, with the frames drawn over it and the stumps its bite fits"""
-    import sheet as SH, tools_f as TF
+    import sheet as SH, tools_f as TF, him as H
     out = dict(STAGING.get(tool, {}))
+    if tool in farm_m.TOOLS:
+        out.update(farm_m.staging(tool, H.TOOL_ROW))
     for f in 'SN':
         if (tool, f) in SH.TOOL_TARGET and f in SWING[tool]:
             (tx, ty), (x, y), (hx, hy) = SH.TOOL_TARGET[(tool, f)], SWING[tool][f][5]['at'], getattr(TF, tool.upper())[f][5]['origin']
@@ -1357,21 +1396,23 @@ def staging(tool):
 
 
 def with_tool(tool, f, k, hair=None):
-    """the frame with the tool in his hands, in the game's order (the back part, he, the front part, the smear), on 96 x 64"""
+    """the frame with the tool in his hands, in the game's order (the back part, he, the front part, the smear), 96 wide and as tall as the
+    tool's own cell; returns it and the frame's column"""
     import numpy as np, him as H, tools_f as TF
     C = H.C
-    e, out = tool_entry(tool, f, k), np.zeros((H.C.FH, 96, 4), np.uint8)
+    h = max(C.FH, CELL.get(tool, (0, 0))[1])
+    e, out = tool_entry(tool, f, k), np.zeros((h, 96, 4), np.uint8)
 
     def lay(a):
         out[a[..., 3] > 0] = a[a[..., 3] > 0]
-    draw = lambda rows, x, y: C.render(C.compose([(rows, 24 + x, y)], 96, C.FH), TF.PAL)
+    draw = lambda rows, x, y: C.render(C.compose([(rows, 24 + x, y)], 96, h), TF.PAL)
     under = e['smear'] and e['smear'][3] == 'back'
     if under:
         lay(draw(e['smear'][2], *e['smear'][:2]))
     if e['back']:
         lay(draw(e['back'], *e['origin']))
     me = np.zeros_like(out)
-    me[:, 24:72] = H.frame_rgba(tool_frame(tool, f, k, hair))
+    me[:C.FH, 24:72] = H.frame_rgba(tool_frame(tool, f, k, hair))
     lay(me)
     if e['front']:
         lay(draw(e['front'], *e['origin']))

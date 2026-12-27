@@ -185,6 +185,7 @@ oooooo........
 ...ooooooo....
 """,
 }
+SLEEVE.update({('jacket', f, n): g for (f, n), g in HT.farm_m.SLEEVES.items()})       # (the hoe's and the can's arms: from their joints, limb.py)
 
 
 def hems(g):
@@ -545,15 +546,16 @@ H.PART_LAYER['shaft'] = 'shoes'
 
 
 def body_piece(item, f, bands, dy):
-    """the item's body in the frame's bands: [(first row on his tee, last, sideways)]"""
+    """the item's body in the frame's bands: [(first row on his tee, last, sideways, down)]"""
     x0, y0, rows = at(HC.ITEMS[item][f])
     if item == 'overalls':
         rows = rows[:46 - y0 + 2]                 # the bib and the hips' first two rows; the legs below are `legs`
     out = []
-    for n, (a, b, dx) in enumerate(bands):
+    for n, (a, b, dx, w) in enumerate(bands):
         r0 = 0 if n == 0 else 37 + a - y0
         r1 = len(rows) if n == len(bands) - 1 else 37 + b - y0
-        out.append((item, code(rows[r0:r1], item), x0 + dx, y0 + r0 + dy))
+        if r1 > r0:
+            out.append((item, code(rows[r0:r1], item), x0 + dx, y0 + r0 + dy + w))
     return out
 
 
@@ -682,10 +684,13 @@ def clothe(seq, f, look):
         return rest(seq, f, look)
     T = HM.ITEMS['tee'][f]
     tees = [p for p in seq if p[0] == 'tee']
-    dy, bands, r = tees[0][3] - T[1], [], 0
-    for p in tees:
-        bands.append((r, r + len(p[1]), p[2] - T[0]))
-        r += len(p[1])
+    end = len(C.part(T[2]))                           # his tee's bands: shoulders, waist, hem; bowed, the shoulders come down (or up) over the waist
+    dy, bands = tees[-1][3] - T[1] - end + len(tees[-1][1]), []
+    bow = tees[0][3] - T[1] - dy
+    for n, p in reversed(list(enumerate(tees))):
+        a = end - len(p[1]) if n else 0
+        bands.insert(0, (a, a + len(p[1]), p[2] - T[0], 0 if n else bow))
+        end = a
     order = [n for n, p in enumerate(seq) if p[0] == 'darm']
     last = max(n for n, p in enumerate(seq) if p[0] == 'tee')
     arms = {}
@@ -737,7 +742,7 @@ def clothe(seq, f, look):
                 out.append((name, covered(rows, f, nm, far, side, cover, outer), x - 1, y - 1))
         else:
             out.append(p)
-    return collar(out, f, top, bands[0][2], dy)
+    return collar(out, f, top, bands[0][2], dy + bow)
 
 
 def collar(parts, f, top, dx, dy):
@@ -810,7 +815,7 @@ def rest(seq, f, look):
     return collar(out + head, f, top, 0, 0)
 
 
-ARM_NAMES = {f: [(n, C.part(v[2])) for n, v in HT.ARM_T[f].items()] for f in 'SENW'}
+ARM_NAMES = {f: [(n, C.part(v[2])) for n, v in list(HT.ARM_T[f].items()) + [q for q in HT.FAR_T[f].items() if q[0].startswith('farm_')]] for f in 'SENW'}
 QUIET = tuple(HS.POSE) if HS else ()
 CLIPS = ('idle', 'walk', 'run', 'act') + QUIET + H.IN_SHEETS
 

@@ -165,7 +165,8 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
     else if(d.player){const LN=actLean(),X=sx(P.x)+LN[0],Y=sz(P.z)-(typeof porchLift==='function'&&!S.room?porchLift(P.x,P.z):0)+LN[1];let nm='farmer',clip=P.clip,f;
       if(P.anim){const a=P.anim;if(a.clip==='hoe'||a.clip==='pick'||a.clip==='axe'){nm='farmer_'+a.clip;clip='thrust';}else if(a.clip==='water'){nm='farmer_can';clip='thrust';}else clip='slash';f=frameOf(nm,clip,a.t,a.dur);
         if(a.step&&a.clip==='grab'){const k=a.t/a.dur,st=a.step;const r=grabFrame(st,k);clip=r[0];f=r[1];}
-        if(a.clip==='hoe'||a.clip==='pick'||a.clip==='axe'){const k=a.t/a.dur,TH=[.08,.2,.34,.48,.55,.74,.86];f=TH.findIndex(v=>k<v);if(f<0)f=7;}}
+        if(a.clip==='hoe'||a.clip==='pick'||a.clip==='axe'){const k=a.t/a.dur,TH=[.08,.2,.34,.48,.55,.74,.86];f=TH.findIndex(v=>k<v);if(f<0)f=7;}
+        const q=typeof shTimes==='function'&&shTimes(nm,P.dir,a);if(q){if(q[0]==='walk')nm='farmer';clip=q[0];f=q[1];}}   // (his hoe and can by their own times, the step to the spot walked: sh1.js)
       else{if(clip==='walk'&&P.spd>3.6&&SPR[nm].clips.run)clip='run';if(clip==='idle'){if(SPR[nm].clips.idle)f=frameOf(nm,'idle',performance.now()/1000);else{clip='walk';f=0;}}else f=frameOf(nm,clip,P.t);}
       // the rod comes out whenever a line is in the water
       if(!P.anim&&S.mode!=='scare'&&typeof rodFrame==='function'){const rf=rodFrame();if(rf>=0){nm='farmer_rod';clip='thrust';f=rf;}}
