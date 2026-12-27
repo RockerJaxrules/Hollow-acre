@@ -55,7 +55,7 @@
   {"do": "talk", "who": "ezra", "h": [7, 17], "g": "Fetch the hens’ feed from Ezra, at Bell’s.", "play": "ch2_10b_feed", "fx": {"give": {"I:feed_sack": 2}}},
   {"do": "go", "at": ["farm_yard", "barn"], "r": 5, "g": "Carry the feed home to the hens. They’re in your barn."},
   {"do": "use", "at": ["farm_yard", "barn"], "label": "Fill the trough", "g": "Fill the trough.", "take": {"I:feed_sack": 2}, "anim": "plant", "sfx": "plant", "tell": ["Three hens, at the back, in the dark. They look at you. They don’t move."]},
-  {"do": "away", "at": ["farm_yard", "barn", 0, -0.6], "n": 3, "g": "Turn your back. They won’t come while you’re looking.", "call": "hen", "fx": {"heart": {"ezra": 100}, "say": "All three, out and eating.", "call": "hens"}}],
+  {"do": "away", "at": ["farm_yard", "barn", 0, -0.6], "n": 3, "g": "Turn your back on the barn and wait a moment. They won’t come while you’re looking.", "each1": ["Something in the straw behind you. That’s one.", "Quick little feet. Two."], "look": "They’ve stopped. They’re looking at you.", "far": "Too far off. They’d not know you were ignoring them.", "call": "hen", "fx": {"heart": {"ezra": 100}, "say": "All three, out and eating.", "call": "hens"}}],
  "knock": {"day": 5, "h": [7, 11], "who": "ezra", "at": ["farm_yard", "barn", 1.6, 0.8], "step": 0, "play": "ch2_ezra_knock", "to": 2, "fx": {"give": {"I:feed_sack": 2}}}},
 
 {"id": "ch2_tuck", "gate": {"past": ["ch2_promise_ezra", 1]}, "mine": "It was only that it wasn’t his bowl.",

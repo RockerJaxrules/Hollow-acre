@@ -208,7 +208,7 @@ function cp3TugTick(dt){const T=CP3.tug;if(!T)return;if(!st3Near(cp3Pos(cp3Spots
 // ---------------------------------------------------------------- the few things that can't be said in a table. fx.call and events ask for them by name
 const CP3_FX={
   hens0(){S.henN=0;try{henSync();}catch(e){}},hens(){S.henN=3;try{henSync();}catch(e){}},
-  hen(){const p=st3At('farm_yard','barn');HENS.push({x:p.x+(Math.random()-.5)*2,z:p.z+1.4+Math.random(),tx:10,tz:-2,t:Math.random()*5,wait:1,peck:1,flip:Math.random()<.5});S.henN=HENS.length;SFX.thud&&SFX.thud(0,.06);},
+  hen(){const p=st3At('farm_yard','barn');HENS.push({x:p.x+(Math.random()-.5)*2,z:p.z+1.4+Math.random(),tx:10,tz:-2,t:Math.random()*5,wait:1,peck:1,flip:Math.random()<.5});S.henN=HENS.length;if(A.ok)for(const [t,f] of [[0,620],[.13,560],[.3,760]])A.tone(f,.07,'triangle',.05,{delay:t,slide:f*.6});},
   brass(){cp3S().f.brass=S.day;},storm(){cp3S().f.storm=S.day;},hearth(){cp3S().f.hearth=S.day;},sitter(){cp3S().f.sitter=cp3S().f.sitter||S.day;},
   rod(){st3S().tools.rod=1;S.rod=S.rod||1;try{syncSlots();renderHotbar();}catch(e){}},
   pond(){CP3.fl=performance.now();},
@@ -309,7 +309,11 @@ function cp3Tick(dt){if(CUT3.cur)return;   // a staged scene moves everybody its
   cp3Aboard();
   CP3.t-=dt;if(CP3.t<=0){CP3.t=.35;try{cp3Slow();}catch(e){if(!CP3.err){CP3.err=1;console.error('chap3',e);}}}cp3Dog(dt);cp3TugTick(dt);const C=CP3.cur;if(!C||S.mode!=='play'||CP3.busy||S.paused)return;
   if(C.p.hold&&S.hour>C.p.hold&&S.hour<C.p.hold+2)S.hour=C.p.hold;
-  if(C.p.do==='away'&&!S.room){const a=cp3Pos(C.p.at),d=Math.hypot(a.x-P.x,a.z-P.z),st=C.st;if(d<11&&d>.6&&((a.x-P.x)*P.fx+(a.z-P.z)*P.fz)/d<-.15){CP3.away+=dt;if(CP3.away>2.6){CP3.away=0;st.n++;CP3.gt=0;if(C.p.call)CP3_FX[C.p.call](C.q);if(st.n>=C.p.n)cp3Do(C.q,C.p);}}else CP3.away=0;}}
+  // they come while your back's turned: anywhere near, as long as you aren't looking at the place. A glance back only makes them wait, it takes nothing away
+  if(C.p.do==='away'&&!S.room){const a=cp3Pos(C.p.at),d=Math.max(.01,Math.hypot(a.x-P.x,a.z-P.z)),st=C.st,K=CP3.eye=CP3.eye||{t:0,q:0},look=((a.x-P.x)*P.fx+(a.z-P.z)*P.fz)/d>.5;K.q-=dt;
+    const hint=(t,s)=>{K.t+=dt;if(K.t>s&&K.q<=0){K.t=0;K.q=9;st3Say(t,3);}};
+    if(d>14){if(d<45)hint(C.p.far||'Too far off. Nobody comes out for that.',2.5);}else if(look)hint(C.p.look||'They’ve stopped. They’re looking at you.',2.2);
+    else{K.t=0;CP3.away+=dt;if(CP3.away>(st.n?1.6:1.2)){CP3.away=0;st.n++;CP3.gt=0;if(C.p.call)CP3_FX[C.p.call](C.q);if(st.n>=C.p.n)cp3Do(C.q,C.p);else if(C.p.each1)st3Say(C.p.each1[(st.n-1)%C.p.each1.length],2.4);}}}}
 // ---- what you've grown: it grows overnight, and only if it had water that day. A turnip is up on the fourth morning
 const cp3Days=c=>Math.max(2,Math.ceil(((SEEDS[c.type]||{}).grow||12)/3));
 function cp3Still(){for(const t of tiles){const c=t.crop;if(!c||t.gh||c.stage>=3)continue;if(c._g===undefined||c.growth-c._g>3||c.growth<c._g)c._g=c.growth;else c.growth=c._g;}}
