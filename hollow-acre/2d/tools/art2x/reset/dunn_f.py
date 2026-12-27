@@ -486,31 +486,21 @@ def wheel():
 
 
 def mat():
-    """a rag rug before the range, soft with washing, one corner turned back. Under it there's a hatch in the floor, with a ring, and four new nails; they've been put in from this side. Canvas 104 x 60, foot (52, 30)"""
+    """a rag rug before the range, woven at home from worn shirts, soft with washing and trodden pale in the middle, where he stands to cook. It lies flat. Canvas 104 x 60, foot (52, 30)"""
     w, h = 104, 60
     c = Cv(w, h); ys, xs = grid(w, h); C4 = (RED[1], KHA[3], NAV[1], KHA[2], GRN[2], PAP[2], RED[2], NAV[2], KHA[3], RED[1])
-    c.r(66, 31, 99, 54, '#1c100c'); c.r(67, 32, 98, 53, FLR[2])                                                      # the hatch, flush with the boards and running their way
-    for y in (39, 47):
-        c.r(67, y, 98, y, FLR[0]); c.r(67, y + 1, 98, y + 1, M(FLR[2], FLR[3], .5))
-    grain(c, rect(w, h, 68, 33, 97, 52), M(FLR[1], FLR[2], .5), 18, 4, (5, 14)); [(c.px(x, y, IRN[5]), c.px(x, y + 1, IRN[0])) for x, y in ((96, 34), (96, 50), (69, 50), (83, 50))]
-    c.on(ell(w, h, 90, 43, 3.6, 2.4) & ~ell(w, h, 90, 43, 2, 1.1), IRN[0]); [c.px(x, y, IRN[4]) for x, y in ((87, 42), (88, 41), (89, 41), (90, 41), (91, 41))]; c.r(89, 40, 91, 40, IRN[1])     # its ring, lying in its own groove
-    T = 9 + np.round(1.1 * np.sin(xs * .09) + .6 * np.sin(xs * .23 + 1)); B = 47 + np.round(1.2 * np.sin(xs * .075 + 2)); L = 9 + np.round(.9 * np.sin(ys * .22)); R = 90 + np.round(1. * np.sin(ys * .19 + 1)); k = (xs >= L) & (xs <= R) & (ys >= T) & (ys <= B)
-    cut = (xs - 64) / 26. + (ys - 28) / 20. > 1; k &= ~cut                                                        # the corner that's turned back
-    s = np.roll(np.roll(k, 1, 0), 1, 1) & ~k; c.on(s & (c.m | (ys > 40)) & c.m, '#2c1812')
+    T = 9 + np.round(.7 * np.sin(xs * .07) + .4 * np.sin(xs * .19 + 1)); B = 47 + np.round(.7 * np.sin(xs * .06 + 2)); L = 9 + np.round(.7 * np.sin(ys * .16)); R = 93 + np.round(.7 * np.sin(ys * .15 + 1)); k = (xs >= L) & (xs <= R) & (ys >= T) & (ys <= B)
+    s = np.roll(np.roll(k, 1, 0), 1, 1) & ~k; c.on(s, '#2c1812')
     rng = np.random.default_rng(5)
     for y in range(11, 47, 2):                                                                                   # its fringe, every thread its own length
         for x, d in ((int(L[y, 0]) - 1, -1), (int(R[y, 0]) + 1, 1)):
-            if k[y, x - d]:
-                n = int(rng.integers(2, 6)); e = int(rng.integers(-1, 2)); [c.px(x + d * i, y + (e if i > 2 else 0), PAP[2] if i < n - 1 else PAP[1]) for i in range(n)]
-    c.on(k, OUT); j = k & ~edge(k); v = ys - T + 1.3 * np.sin(xs * .1 + ys * .05) + .8 * np.sin(xs * .31); a = 0
+            n = int(rng.integers(2, 6)); e = int(rng.integers(-1, 2)); [c.px(x + d * i, y + (e if i > 2 else 0), PAP[2] if i < n - 1 else PAP[1]) for i in range(n)]
+    c.on(k, OUT); j = k & ~edge(k); v = ys - T + .8 * np.sin(xs * .1 + ys * .05) + .5 * np.sin(xs * .31); a = 0
     for i, n in enumerate((4, 6, 3, 5, 4, 3, 6, 3, 5, 6)):                                                        # stripes: what there was of each shirt
         b = j & (v >= a) & (v < a + n); q = C4[i]; c.on(b, q); c.on(b & (((xs * 7 + ys * 13 + i * 5) % 17) < 2), M(q, '#ffffff', .14)); c.on(b & (((xs * 5 + ys * 11) % 19) < 2), M(q, '#1c1014', .16)); a += n
-    for x0, sl, wd in ((30, .5, 3.2), (58, -.35, 2.6)):                                                            # two folds it's kept from the line
-        d = xs - x0 - (ys - 28) * sl; f = j & (np.abs(ys - 28) < 17 - np.abs(d))
-        for y, x in zip(*np.nonzero(f & (d > -wd) & (d < wd + 2))):
-            q = '#%02x%02x%02x' % tuple(int(u) for u in c.a[y, x, :3]); c.px(int(x), int(y), M(q, '#ffffff', .2) if d[y, x] < 0 else M(q, '#1c1014', .28))
-    f = poly(w, h, [(63, 48), (75, 40), (90, 27), (80, 23), (70, 22), (65, 26), (62, 37)]); g = np.roll(np.roll(f, 1, 0), -2, 1) & j & ~f; [c.px(int(x), int(y), M('#%02x%02x%02x' % tuple(int(u) for u in c.a[y, x, :3]), '#1c1014', .45)) for y, x in zip(*np.nonzero(g))]
-    c.on(f, OUT); j = f & ~edge(f); U = '#8c7450'; c.on(j, U); c.on(j & ((xs + ys * 2) % 5 == 0), '#7a6444'); c.on(j & ((xs - 64) / 26. + (ys - 28) / 20. > .78), '#a88e64'); c.on(j & (ys < 26), '#9a805a'); c.on(j & (np.abs(xs - 70 - (ys - 30) * -.5) < 1), '#6e593c')           # its other side, limp, one colour
+        t = ell(w, h, 54, 27, 25, 11) & b; c.on(t & ((xs * 3 + ys * 7) % 11 < 4), M(q, KHA[3], .38)); c.on(t & ell(w, h, 53, 28, 15, 7) & ((xs * 5 + ys * 3) % 7 < 3), M(q, KHA[3], .5))               # trodden pale
+    c.on(j & ~np.roll(j, 1, 0), M(RED[1], '#ffffff', .22)); c.on(j & ~np.roll(j, -1, 0), M(RED[1], '#1c1014', .35))    # the light on its upper hem, the lower one turned away
+    c.r(24, 38, 30, 42, M(NAV[2], '#1c1014', .3)); c.r(25, 38, 30, 41, NAV[3] if len(NAV) > 3 else NAV[2]); [c.px(x, y, PAP[2]) for x, y in ((24, 39), (24, 41), (31, 39), (31, 41), (26, 37), (29, 37), (26, 42), (29, 42))]     # a patch sewn on
     return c
 
 

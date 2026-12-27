@@ -379,17 +379,24 @@ function hsLakeBelow(done){const bx=pond.x,bz=pond.z;
     done(){done&&done();}});}
 
 // ---------- 5. Cora — "The countdown": the number on the board, counting down to your birthday ----------
-function hsCountdown(done){const R=ROOMS.home_cora,ox=R.ox,oz=R.oz;
-  const bd={x:ox+4.3,z:oz+.1},cora={x:ox+4.3,z:oz+1.4},you={x:ox+5.9,z:oz+2.0};
-  let num=7,reveal=0,chalk=0;const CAM={x:ox+4.6,z:oz+1.8};
+function hsCountdown(done){const R=ROOMS.home_cora,ox=R.ox,oz=R.oz,N3=typeof RM3!=='undefined'&&V3.on&&!!RM3.home_cora;   // N3: the new room has a board on an easel; the sum and the goose on it are wiped for this
+  const bd=N3?{x:ox+10.4,z:oz+1}:{x:ox+4.3,z:oz+.1},cora=N3?{x:ox+9.5,z:oz+1.75}:{x:ox+4.3,z:oz+1.4},you=N3?{x:ox+10.75,z:oz+2.5}:{x:ox+5.9,z:oz+2.0};
+  let num=7,reveal=0,chalk=0;const CAM=N3?{x:ox+10,z:oz+2}:{x:ox+4.6,z:oz+1.8};
+  const HAND={7:['#########','#########','.......##','......##.','......##.','.....##..','.....##..','....##...','....##...','...##....','...##....','..##.....','..##.....'],   // chalked by hand, one square a dot
+    Y:['##...##','##...##','.##.##.','.##.##.','..###..','...#...','...#...','...#...','..##...','..##...','..#....'],O:['..###..','.##.##.','##...##','##...##','##...##','##...##','##...##','##...##','.##.##.','.##.##.','..###..'],U:['##...##','##...##','##...##','##...##','##...##','##...##','##...##','##...##','##..###','.#####.','..##.##']};
+  const chalked=(X,Y)=>{ctx2.fillStyle='#3a484a';ctx2.fillRect(X-19,Y-51,38,25);ctx2.fillStyle='rgba(236,232,216,.10)';ctx2.fillRect(X-15,Y-45,26,3);ctx2.fillRect(X-10,Y-37,24,2);ctx2.fillStyle='rgba(0,0,0,.18)';ctx2.fillRect(X-19,Y-28,38,2);
+    ctx2.fillStyle='#ece6d2';const w=reveal?['Y','O','U']:[num];let x=X-Math.round((w.length*9-2)/2)-(reveal?0:1);const h=HAND[w[0]].length;
+    for(const g of w){HAND[g].forEach((r,k)=>{for(let q=0;q<r.length;q++)if(r[q]==='#')ctx2.fillRect(x+q,Y-39-(h>>1)+k,1,1);});x+=9;}
+    if(chalk>0)ctx2.fillRect(X+9+Math.round(Math.sin(performance.now()/50)*2),Y-34,2,2);};
   stage({room:'home_cora',hour:Math.min(Math.max(S.hour,16),18.2),player:{x:you.x,z:you.z,dir:'N'},cast:{cora:{x:cora.x,z:cora.z,dir:'N'}},cam:CAM,lead:700,
-    light(L){glowAt(sx(ox+6),sz(oz+1.1)-34,70,[255,196,120],.32);hsVignette(.2);},
-    props:[{x:bd.x,z:oz-.2,draw(X,Y,t){   // the countdown chalked on the blackboard
+    light(L){if(N3)glowAt(sx(ox+9.05),sz(oz+.72)-42,70,[255,196,120],.32);else glowAt(sx(ox+6),sz(oz+1.1)-34,70,[255,196,120],.32);hsVignette(.2);},
+    props:[{x:bd.x,z:N3?bd.z+.01:oz-.2,draw(X,Y,t){   // the countdown chalked on the blackboard
+        if(N3)return chalked(Math.round(X),Math.round(Y));
         ctx2.fillStyle='#e8e2d0';ctx2.font='bold 15px monospace';ctx2.textAlign='center';
         ctx2.fillStyle='rgba(232,226,208,.9)';ctx2.fillText(reveal?'YOU':String(num),X,Y-26);
         if(chalk>0){ctx2.fillStyle='rgba(240,236,220,.8)';ctx2.fillRect(X+12+Math.round(Math.sin(t*20)*3),Y-30,2,2);}ctx2.textAlign='left';}}],
     beats:[
-      {hold:.8,face:{cora:'N',you:'N'},act(){stgTitle('Cora — The countdown');}},
+      {hold:.8,face:{cora:N3?'E':'N',you:'N'},act(){stgTitle('Cora — The countdown');}},
       {who:'cora',text:'I write this number every morning before the children come. It’s habit now.',expr:'neutral',act(){chalk=1;}},
       {who:'cora',text:'Go on. Do the arithmetic. You’re a farmer, you can count days.',expr:'think',wait:.4},
       {hold:1.8,act(){chalk=0;},emote:{you:'?'}},

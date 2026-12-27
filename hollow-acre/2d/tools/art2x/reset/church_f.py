@@ -930,7 +930,8 @@ FEET = {'window': (40, 82), 'window_n': (40, 82), 'window_plain': (40, 82), 'win
 MAKE = {'window': window, 'window_n': lambda: window(True), 'window_plain': lambda: window(False, True), 'window_plain_n': lambda: window(True, True), 'altar': altar, 'altar_n': lambda: altar(True), 'rail': rail, 'rail2': lambda: rail(1),
         'stand': stand, 'stand_n': lambda: stand(True), 'organ': organ, 'bench': bench, 'pulpit': pulpit, 'pew': pew, 'pew2': lambda: pew(1), 'pew3': lambda: pew(2), 'pew4': lambda: pew(3), 'lantern': lantern, 'lantern_n': lambda: lantern(True), 'lantern2': lambda: lantern(False, False), 'lantern2_n': lambda: lantern(True, False),
         'harvest': harvest, 'font': font, 'table': table}
-FLAT = ('window', 'window_plain')
+FLAT = ()
+DECO = ('window', 'window_plain')                                                      # (the game draws no night picture of a flat thing)
 _P = (-1.55, -.42, 1.55, 0)
 BOX = {'altar': (-1.2, -.6, 1.2, 0), 'rail': (-.7, -.26, .7, 0), 'rail2': (-.7, -.26, .7, 0), 'stand': (-.3, -.25, .3, 0), 'organ': (-1.24, -.6, 1.24, 0), 'bench': (-.6, -.26, .6, 0), 'pulpit': (-.7, -.45, .7, 0), 'pew': _P, 'pew2': _P, 'pew3': _P, 'pew4': _P,
        'lantern': (-.1, -.12, .1, 0), 'lantern2': (-.1, -.12, .1, 0), 'harvest': (-.8, -.4, .8, 0), 'font': (-.5, -.4, .5, 0), 'table': (-.9, -.5, .9, 0)}
