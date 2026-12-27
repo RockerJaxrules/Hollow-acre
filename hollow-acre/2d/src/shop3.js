@@ -12,7 +12,7 @@ const SHP3_KEEP={mae:{who:'mae',not:['tire']},v_bait:{who:'otto'},v_feed:{who:'e
 const SHP3_MANY=/(^|_)(turnip|pumpkin|corn|seeds?|bait|bread|stew|oil3|nails3|cell|candle|feed|hay|grain|wood|stone|coal|cloth|salt|sugar|yeast|jar|bottle|fert|compost)|seed|×\s?\d/i;
 const shp3Many=r=>!!(r.price>0&&(SHP3_MANY.test(String(r.k))||SHP3_MANY.test(String(r.name))));
 const shp3Sell=r=>/^sell/i.test(r.btn||'')||/^sell /i.test(r.name||'');
-const shp3Rows=()=>{const v=vendors[SHP3.id];if(!v)return [];const no=(SHP3_KEEP[SHP3.id]||{}).not||[];return v.rows().filter(r=>r&&r.name&&!no.includes(r.k));};
+let shp3Rows=()=>{const v=vendors[SHP3.id];if(!v)return [];const no=(SHP3_KEEP[SHP3.id]||{}).not||[];return v.rows().filter(r=>r&&r.name&&!no.includes(r.k));};
 const shp3Needs=r=>Object.entries(r.need||{});
 const shp3Can=r=>!!r.can&&S.coins>=(r.price||0)&&shp3Needs(r).every(([k,n])=>inv(k)>=n);
 const shp3Max=r=>{if(!shp3Can(r))return 0;if(!shp3Many(r))return 1;let m=r.price?Math.floor(S.coins/r.price):1;for(const [k,n] of shp3Needs(r))m=Math.min(m,Math.floor(inv(k)/n));return Math.max(1,Math.min(20,m));};

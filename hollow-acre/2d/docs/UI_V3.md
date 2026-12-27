@@ -13,7 +13,7 @@ whatever is read, and a lamp's light for the one thing that is chosen.
 
 **How it goes in:** `tools/ui3/mkskin.py` writes the pieces and the three letters (TrueType, one pixel a square, right only at 16 and 20 px) into `src/skin3art.js`; `src/skin3.js`, loaded last, lays them
 over the game's own boxes as `border-image`. Both do nothing without `?v3=1&ui3=1`. The size is chosen in `sk3Size()`: the whole number of screen pixels nearest to the window. The face by the clock is the
-head of the figure that walks the valley, doubled with its steps cut finer. In it so far: play, the bag's Items page, the shop, the talk box; `tools/v3/test_ui3.js` opens them at eleven sizes. So "CSS" below
+head of the figure that walks the valley, doubled with its steps cut finer. In it so far: play, the shop and the talk box (`skin3.js`), every page of the bag and the map's windows (`skin3b.js`), benches, chests, the shipping bin and its slip, letters, sound, display, controller, questions, the words, pause and card of a scene (`skin3c.js`); `tools/v3/test_ui3.js` opens each at up to eleven sizes. So "CSS" below
 means: the same boxes, a new skin. "Pixels" means a canvas or a picture that has to be drawn again.
 
 | Screen or piece | Drawn by | Today | Made new by |
