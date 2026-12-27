@@ -11,6 +11,16 @@
      furn    [picture, x, z, what's solid round its foot in paces | null, 'flat' when it lies on the floor]
      looks   {n:[x,z]}: where the room's nth line is read now (the words themselves are words3.js's)
      lights  {picture:[strength,px over its foot]}: a stove, a lamp, a candle that lights the room by night (interior.js's ROOM_LIGHTS)
+     glow    [[x,z,px over it,how far,[r,g,b],strength],...]: every light in here after dark; with it, none of the old room's are lit
+     move    [[x,z,to x,to z],...]: what's read or used at the first spot is read at the second now
+     folk    {browse:[[x,z],...], spots:{who:[x,z]}}: where customers stop, and where the keepers stand
+     when    [[picture,the other picture,is it?],...]: a thing that looks different while something is so
+     as      {piece:'in_altar',...}: what the story's lines call it (story3.js st3Obj)
+     seat    {piece:1 | {f:'S',at:[..],dz,lift}}: a seat (seat.js's SEATS); 1 is a pew you can sit in, three to a pew, facing the altar
+     walls   [[x,z,to x,to z],...]: a wall inside the room, cut low, that you can't walk through
+     gone    [[x,z],...]: touches of the old room whose thing isn't there any more
+     home    {who:[x,z],...}: where the people who live here stand when they're in; with it the old bedroom behind the house is shut, they're never in it
+     name    what's said as you come in
      shut    rooms nobody can get into from here any more }
    rm3Set(room,entry)  hangs one entry: once for a room that never changes, again before a room is built anew in another state ================= */
 const RM3={
@@ -27,16 +37,150 @@ const RM3={
     ['rest_bed',11.38,3.95,[-.47,-2.12,.47,0]],['rest_bed',12.38,3.95,[-.47,-2.12,.47,0]],['rest_bed',13.38,3.95,[-.47,-2.12,.47,0]],
     ['rest_bed',8.38,7.1,[-.47,-2.12,.47,0]],['rest_bed',9.38,7.1,[-.47,-2.12,.47,0]],['rest_bed_boots',10.38,7.1,[-.47,-2.12,.47,0]],
     ['rest_bed',11.38,7.1,[-.47,-2.12,.47,0]],['rest_bed',12.38,7.1,[-.47,-2.12,.47,0]],['rest_bed',13.38,7.1,[-.47,-2.12,.47,0]]],
-  looks:{0:[11.4,4.3],1:[7.6,.75]},shut:['w79_matron']}
+  looks:{0:[11.4,4.3],1:[7.6,.75]},shut:['w79_matron']},
+ // Coyle's: rooms.py store prints this entry down to its furniture
+ store:{shell:['room_coyle',600,464,12,100],size:[18,11,9],windows:[[6.8,0],[10.7,0]],
+  art:{coyle_drygoods:[112,104,56,98],coyle_cloth:[74,104,37,98],coyle_backbar:[122,104,61,98],coyle_counter:[112,66,56,60],coyle_shelves:[112,72,56,66],
+    coyle_shelves_lamps:[112,72,56,66],coyle_shelves_wake:[112,72,56,66],coyle_produce:[104,74,52,68],coyle_stove:[48,136,24,130],coyle_stove_n:[48,136,24,130],
+    coyle_checkers:[92,50,46,44],coyle_board:[84,74,42,68],coyle_tools:[52,88,26,82],coyle_barrels:[98,54,49,48],coyle_sacks:[62,56,31,50],coyle_cat:[40,26,20,20],
+    coyle_mat:[78,30,39,26],coyle_seeds:[44,78,22,72],coyle_display:[124,48,62,43],coyle_display_gifts:[124,48,62,43],coyle_table:[66,50,33,44]},
+  furn:[['coyle_stove',.95,1,[-.6,-.5,.6,0]],['coyle_drygoods',3.95,.62,[-1.6,-.4,1.6,0]],['coyle_cloth',8.6,.62,[-1.02,-.4,1.02,0]],
+    ['coyle_backbar',13.95,.62,[-1.8,-.4,1.8,0]],['coyle_counter',14,3.3,[-1.6,-.6,1.6,0]],['coyle_checkers',1.6,3.2,[-1.3,-.4,1.3,0]],
+    ['coyle_shelves',3.1,5.6,[-1.56,-.5,1.56,0]],['coyle_shelves_lamps',3.1,7.75,[-1.56,-.5,1.56,0]],['coyle_produce',7.35,5.9,[-1.5,-.6,1.5,0]],
+    ['coyle_seeds',5.6,4.2,[-.4,-.3,.4,0]],['coyle_barrels',16.45,6.95,[-1.4,-.45,1.4,0]],['coyle_tools',17.1,4.5,[-.46,-.4,.46,0]],['coyle_sacks',16.95,9.4,[-.86,-.4,.86,0]],
+    ['coyle_cat',.72,5.35,null],['coyle_table',11.6,6.05,[-.8,-.5,.8,0]],['coyle_board',11,9,[-1.2,-.2,1.2,0]],['coyle_mat',9,10.75,null,'flat'],
+    ['coyle_display',3.6,10.95,[-1.85,-.4,1.85,0]],['coyle_display_gifts',14.4,10.95,[-1.85,-.4,1.85,0]]],
+  glow:[[2.02,-1.85,0,190,[255,200,116],.62],[9.86,-1.85,0,230,[255,200,116],.7],[16.1,-1.85,0,200,[255,200,116],.66],[.95,1,14,100,[255,140,60],.75],[9,6.5,0,260,[255,190,120],.26]],
+  move:[[2.6,10.9,1.6,3.75],[16.9,7.6,.72,5.9],[16.9,.4,5.86,.4]],shut:['priv_store'],
+  folk:{browse:[[3.95,1.3],[8.6,1.3],[5.6,4.9],[7.35,6.7],[3.1,6.3],[11.6,6.8],[16.3,7.65],[9.6,1.5]],spots:{pip:[15.15,2.6]}},
+  when:[['coyle_shelves_lamps','coyle_shelves_wake',()=>typeof st3Has==='function'&&st3Has()&&(st3Is('funeral')||st3Is('wake')||S.v3.story.beat==='lane')]]},
+ // the church
+ church:{shell:['room_church',344,496,12,100],size:[10,12,5],windows:[[5,0]],
+  art:{church_window:[80,86,40,82],church_window_n:[80,86,40,82],church_window_plain:[80,86,40,82],church_window_plain_n:[80,86,40,82],church_altar:[88,66,44,60],
+    church_altar_n:[88,66,44,60],church_rail:[56,40,28,34],church_rail2:[56,40,28,34],church_stand:[38,78,19,73],church_stand_n:[38,78,19,73],church_organ:[88,104,44,98],
+    church_bench:[48,30,24,25],church_pulpit:[56,76,28,70],church_pew:[110,56,55,50],church_pew2:[110,56,55,50],church_pew3:[110,56,55,50],church_pew4:[110,56,55,50],
+    church_lantern:[22,74,12,70],church_lantern_n:[22,74,12,70],church_lantern2:[22,74,9,70],church_lantern2_n:[22,74,9,70],church_harvest:[62,60,31,54],
+    church_font:[44,56,22,50],church_table:[66,54,33,48]},
+  furn:[['church_window',5,-.5,null,'flat'],['church_altar',5,1.2,[-1.2,-.6,1.2,0]],['church_rail',3.72,1.92,[-.7,-.26,.7,0]],['church_rail2',6.28,1.92,[-.7,-.26,.7,0]],
+    ['church_stand',3.36,.95,[-.3,-.25,.3,0]],['church_stand',6.64,.95,[-.3,-.25,.3,0]],['church_organ',1.62,.72,[-1.24,-.6,1.24,0]],['church_bench',1.62,1.74,[-.6,-.26,.6,0]],
+    ['church_pulpit',7.75,1.75,[-.7,-.45,.7,0]],['church_harvest',2.6,2.75,[-.8,-.4,.8,0]],['church_pew',2.6,4.3,[-1.55,-.42,1.55,0]],
+    ['church_pew2',7.4,4.3,[-1.55,-.42,1.55,0]],['church_pew3',2.6,6.1,[-1.55,-.42,1.55,0]],['church_pew4',7.4,6.1,[-1.55,-.42,1.55,0]],
+    ['church_pew2',2.6,7.9,[-1.55,-.42,1.55,0]],['church_pew3',7.4,7.9,[-1.55,-.42,1.55,0]],['church_pew4',2.6,9.7,[-1.55,-.42,1.55,0]],
+    ['church_pew',7.4,9.7,[-1.55,-.42,1.55,0]],['church_lantern',4.3,4.46,[-.1,-.12,.1,0]],['church_lantern2',5.7,4.46,[-.1,-.12,.1,0]],
+    ['church_lantern',4.3,8.06,[-.1,-.12,.1,0]],['church_lantern2',5.7,8.06,[-.1,-.12,.1,0]],['church_table',1.35,11.35,[-.9,-.5,.9,0]],['church_font',8.75,11.3,[-.5,-.4,.5,0]]],
+  glow:[[3.36,0.95,58,170,[255,190,104],0.62],[6.64,0.95,58,170,[255,190,104],0.62],[5,1.2,40,120,[255,206,130],0.4],[4,4.46,50,130,[255,194,110],0.55],[4,8.06,50,130,[255,194,110],0.55],[6,4.46,50,130,[255,194,110],0.55],[6,8.06,50,130,[255,194,110],0.55]],
+  as:{church_altar:'in_altar'},seat:{church_pew:1,church_pew2:1,church_pew3:1,church_pew4:1},
+  folk:{browse:[[2.6,3.5],[7.4,3.5],[2.6,5.3],[7.4,5.3],[2.6,7.1],[7.4,7.1],[1.7,3.5],[8.3,3.5],[1.7,5.3],[8.3,5.3],[3.5,3.5],[6.5,3.5]],spots:{hale:[5,2.3]}},
+  // the red pane Hale took out for the halt's lamp; he leaves it plain
+  when:[['church_window','church_window_plain',()=>typeof cp3S==='function'&&!!cp3S().done.ch8_red_glass]]},
+ //<rooms.py install> what stands between these two lines is written by tools/art2x/reset/rooms.py from the rooms' own drawing files
+ //</rooms.py>
 };
+/* ================= his farmhouse: his room as you find it, as Nell mends it, and as it grows. The pictures are room_farmhouse*.png and cabin_*.png, drawn by
+   tools/art2x/reset (cabin_f.py; cabin.py checks and exports them, and prints this table: PLACE is the furniture's plan). The house's own steps stay houseup.js's:
+   this only says what each of them looks like.
+   CAB3.skin   what the old names look like while you're in here. The scripts, the scenes and the tests find his bed, his table and his stove by these names, so the
+               things keep them; only their pictures change, and only in this room
+   CAB3.furn   step: [name or picture, x, z, what's solid round its foot | null, 'flat' when it lies on the floor or hangs on the wall]
+   CAB3.rooms  the shell the house asks for: [picture, paces across, the front door's x, the windows] ================= */
+const CAB3=(()=>{const his=[
+    ['in_bed',1.4,2.4,[-.56,-1.85,.56,0]],['v3_cabin_washstand',4.08,.62,[-.5,-.4,.5,0]],['v3_cabin_bowl',4.64,.93,null],['in_stove',5.36,.95,[-.55,-.45,.55,0]],
+    ['v3_cabin_rug',5,2.05,null,'flat'],['in_table',4.2,3.7,[-.8,-.45,.8,0]],['v3_cabin_book',4.2,3.71,null,'deco'],['v3_cabin_cup',4.2,3.71,null,'deco'],
+    ['in_chair',5.5,3.75,[-.3,-.25,.3,0]],['v3_cabin_woodbox',5.45,5.35,[-.5,-.4,.5,0]],['v3_cabin_cans',.95,5.45,[-.75,-.55,.75,0]],['v3_cabin_hatch',1,3.6,null,'flat']],
+  big=[
+    ['in_bed',1.4,2.4,[-.56,-1.85,.56,0]],['v3_cabin_washstand',4.08,.62,[-.5,-.4,.5,0]],['in_table',4.2,3.7,[-.8,-.45,.8,0]],['v3_cabin_book',4.2,3.71,null,'deco'],
+    ['v3_cabin_cup',4.2,3.71,null,'deco'],['in_chair',5.5,3.75,[-.3,-.25,.3,0]],['v3_cabin_cans',.95,5.45,[-.75,-.55,.75,0]],['v3_cabin_bowl',8.63,.93,null],
+    ['in_stove',9.35,.95,[-.55,-.45,.55,0]],['v3_cabin_dresser',8.35,.5,[-.47,-.4,.47,0]],['v3_cabin_worktable',9.45,3.75,[-1.2,-.6,1.2,0]],
+    ['v3_cabin_bigrug',7.3,5.4,null,'flat'],['v3_cabin_rocker',6.95,4.65,[-.4,-.35,.4,0]],['in_mirror',.45,-.45,null,'flat'],['in_chairE',2.95,3.75,[-.3,-.25,.3,0]],
+    ['v3_cabin_hatch',1,3.6,null,'flat']],
+  rest=[['v3_cabin_bench',7.22,.62,[-.7,-.3,.7,0]],['v3_cabin_woodbox',11.4,2.35,[-.5,-.4,.5,0]],['v3_cabin_rug',5,2.2,null,'flat']];
+  return {art:{
+      cabin_bed:[46,88,23,83],cabin_table:[62,52,31,47],cabin_cup:[62,52,31,47],cabin_book:[62,52,31,47],cabin_book_open:[62,52,31,47],cabin_chair_S:[30,46,15,41],
+      cabin_chair_W:[30,46,15,41],cabin_chair_N:[30,46,15,41],cabin_chair_E:[30,46,15,41],cabin_stove:[44,130,22,125],cabin_stove_lit:[44,130,22,125],
+      cabin_washstand:[40,58,20,53],cabin_bowl:[18,12,9,9],cabin_bucket:[26,28,13,20],cabin_rug:[62,32,31,27],cabin_woodbox:[42,42,21,37],cabin_cans:[56,52,28,46],
+      cabin_mirror:[28,48,14,67],cabin_mirror_bare:[28,48,14,67],cabin_counter:[74,66,37,60],cabin_dresser:[38,90,19,85],cabin_worktable:[84,62,42,56],
+      cabin_bench:[52,34,26,29],cabin_rocker:[40,54,20,48],cabin_bigrug:[104,62,52,57],cabin_wallshelf:[34,44,17,75],cabin_braid:[16,40,8,72],cabin_corner:[60,50,30,45],
+      cabin_hearth:[66,126,33,121],cabin_hearth_lit:[66,126,33,121],cabin_hatch:[46,32,23,28]},
+    furn:{0:his.concat([['in_mirror',.45,-.45,null,'flat'],['v3_cabin_bucket',3.7,2.3,null]]),1:his.concat([['in_mirror',.45,-.45,null,'flat'],['in_chairE',2.95,3.75,[-.3,-.25,.3,0]]]),
+      2:big.concat(rest),
+      3:big.concat(rest,[['v3_cabin_braid',6.42,-.45,null,'flat']],[
+        ['in_kcounter',10.86,.95,[-1.02,-.45,1.02,0]],['v3_cabin_wallshelf',11.45,-.45,null,'flat'],['v3_cabin_corner',11,5.45,[-.85,-.45,.85,0]]]),
+      4:big.concat([
+        ['in_kcounter',10.86,.95,[-1.02,-.45,1.02,0]],['v3_cabin_wallshelf',11.45,-.45,null,'flat'],['v3_cabin_corner',11,5.45,[-.85,-.45,.85,0]]],[
+        ['v3_cabin_rug',5.85,2.2,null,'flat'],['in_hearth',5.87,.85,[-.9,-.4,.9,0]],['v3_cabin_woodbox',7.31,.7,[-.5,-.4,.5,0]],['v3_cabin_bench',11.2,2.3,[-.7,-.3,.7,0]]])},
+    rooms:{room_cabin0:['room_farmhouse0',6,3,[1.4,4.6]],room_cabin0m:['room_farmhouse1',6,3,[1.4,4.6]],room_cabin1:['room_farmhouse3',12,3,[1.4,4.6,7.22,10.5]],room_cabin2:['room_farmhouse3',12,3,[1.4,4.6,7.22,10.5]]},was:null,look:''};})();
 function rm3Set(k,q){const R=ROOMS[k];if(!R)return;const was=(SPR[R.shell||'room_'+k]||{}).room,[sh,w,h,side,top]=q.shell,[W,D,door]=q.size,room=Object.assign({},was,{w:W,d:D,door,windows:q.windows||[]});
   for(const n of [sh,sh+'_n'])art3(n,[w,h,0,0],{side,top,room});for(const [n,a] of Object.entries(q.art))art3(n,a);
   for(const [n,l] of Object.entries(q.lights||{}))ROOM_LIGHTS['v3_'+n]=l;ROOM_SHADE_OK.add(k);
-  R.shell='v3_'+sh;R.furn=q.furn.map(f=>['v3_'+f[0],...f.slice(1)]);}
+  for(const n in q.seat||{})SEATS['v3_'+n]=q.seat[n]===1?{f:'N',at:[-.95,0,.95],dz:.3}:q.seat[n];if(q.name)R.name=q.name;
+  R.shell='v3_'+sh;R.furn=q.furn.map(f=>['v3_'+f[0],...f.slice(1)]);q.stands=R.furn;}
 if(V3.on){for(const [k,q] of Object.entries(RM3))rm3Set(k,q);
   // the lines of Greyfield's rooms move to where their things stand now; a door that isn't there any more isn't drawn, and can't be opened
   const _bw=buildWorld;buildWorld=function(){for(const [k,q] of Object.entries(RM3)){const D=typeof RG_ROOMS!=='undefined'&&RG_ROOMS[k];if(D)for(const i in q.looks||{})if(D.looks[i]){D.looks[i][0]=q.looks[i][0];D.looks[i][1]=q.looks[i][1];}
-      for(const s of q.shut||[])for(let i=interact.length;i--;)if(String(interact[i].act).includes("enterRoom('"+s+"')"))interact.splice(i,1);}
+      for(const s of q.shut||[])for(let i=interact.length;i--;)if(String(interact[i].act).includes("enterRoom('"+s+"')"))interact.splice(i,1);
+      const R=ROOMS[k],P=typeof PRIV!=='undefined'&&PRIV[k];for(const [x,z,u,v] of q.move||[])for(const i of interact)if(Math.abs(i.x-R.ox-x)<.02&&Math.abs(i.z-R.oz-z)<.02){i.x=R.ox+u;i.z=R.oz+v;}
+      for(const [x,z] of q.gone||[])for(const i of interact)if(Math.abs(i.x-R.ox-x)<.02&&Math.abs(i.z-R.oz-z)<.02){i.x=-99;i.z=-99;}
+      const B=q.home&&typeof BACKS!=='undefined'&&BACKS[k];if(B&&!B.was3){B.was3=1;B.spots={};for(const i of interact)if(Math.abs(i.x-R.ox-8.35)<.02&&Math.abs(i.z-R.oz-.55)<.02){i.x=-99;i.z=-99;}}
+      if(P&&(q.shut||[]).includes(P.key))for(const i of interact)if(Math.abs(i.x-R.ox-P.pdoor)<.02&&Math.abs(i.z-R.oz-.55)<.02){i.x=-99;i.z=-99;}
+      const I=typeof INDOOR!=='undefined'&&q.folk&&Object.values(INDOOR).find(v=>v.room===k);if(I){if(q.folk.browse)I.browse=q.folk.browse;Object.assign(I.spots=I.spots||{},q.folk.spots);}}
     return _bw.apply(this,arguments);};
-  const _bi=buildInteriors;buildInteriors=function(){const r=_bi.apply(this,arguments);if((RM3.rg_dorm.shut||[]).includes('w79_matron')&&typeof W79G!=='undefined'&&W79G.door)W79G.door.hide=true;return r;};
+  const _bi=buildInteriors;buildInteriors=function(){
+    for(const [k,q] of Object.entries(RM3))if(q.stands&&ROOMS[k])ROOMS[k].furn=q.stands;   // (world352.js and others hand some rooms the old furniture again)
+    const r=_bi.apply(this,arguments);
+    for(const [k,q] of Object.entries(RM3))if(q.home)for(const o of OBJ)if(o.room===k&&!o.furnKey&&!/^v3_/.test(o.spr))o.hide=true;   // (homesdress.js's litter was strewn for the old room)
+    for(const [k,q] of Object.entries(RM3))for(const w of q.walls||[]){const R=ROOMS[k];addRect(R.ox+w[0],R.oz+w[1],R.ox+w[2],R.oz+w[3]);}
+    for(const [k,q] of Object.entries(RM3))for(const n in q.as||{})for(const o of OBJ)if(o.room===k&&o.spr==='v3_'+n)o.as=q.as[n];
+    if((RM3.rg_dorm.shut||[]).includes('w79_matron')&&typeof W79G!=='undefined'&&W79G.door)W79G.door.hide=true;return r;};
+  // (town.js, homes3.js) who lives here stands where this room says, day and night
+  {const _hp=homeRoomPos;homeRoomPos=function(n){const L=LIFE[n.def.id],h=L&&HOMES[L.home],q=h&&RM3[h.room],s=q&&q.home&&q.home[n.def.id];if(!s)return _hp.apply(this,arguments);n.inBack=false;const R=ROOMS[h.room];return [R.ox+s[0],R.oz+s[1]];};}
+  // (depth.js) after dark one lamp threw every piece's shape across the floor, from a spot where the old room's lamp stood: dark patches that belonged to nothing.
+  // In these rooms a thing's shade lies at its own foot, by day and by night
+  {const _s=sunState;sunState=function(){if(!S.room||!RM3[S.room]&&!CAB3.on())return _s.apply(this,arguments);return isNight()||S.hour<6.5||S.hour>19?{sx:0,sy:.1,a:.24}:{sx:.08,sy:.2,a:.17};};}
+  // a room that names its own lights has no others; what looks different while something is so
+  {const _il=interiorLight;interiorLight=function(L){const q=RM3[S.room];if(!q||!q.glow)return _il.apply(this,arguments);const g=glowAt,R=ROOMS[S.room],f=.94+.06*Math.sin(performance.now()/180);
+      glowAt=function(x,y,r,c){if(r===70&&c[1]===214)return g.apply(this,arguments);};try{_il.apply(this,arguments);}finally{glowAt=g;}
+      for(const [x,z,up,r,c,a] of q.glow)glowAt(sx(R.ox+x),sz(R.oz+z)-up,r,c,a*L*f);};}
+  // (homesdress.js) the old church lost its pews after dark, and said so at the door
+  if(typeof NIGHTROOM!=='undefined')Object.defineProperty(NIGHTROOM.state,'church',{get:()=>false,set(){}});
+  let rm3In='';
+  const rm3When=()=>{const q=RM3[S.room];if(rm3In!==S.room){rm3In=S.room;const R=ROOMS[S.room];   // (fixes313.js hung a looking glass's touch where the old room had one)
+      if(q&&R&&q.home)for(const i of interact)if((i._mir||(q.gone||[]).some(g=>Math.abs(i.x-R.ox-g[0])<.02&&Math.abs(i.z-R.oz-g[1])<.02))&&i.x>R.ox-2&&i.x<R.ox+R.w+2&&i.z>R.oz-3&&i.z<R.oz+R.d+2){i.x=-99;i.z=-99;}}
+    for(const w of q&&q.when||[]){let on=false;try{on=!!w[2]();}catch(e){}if(w[3]===on)continue;w[3]=on;const [a,b]=on?w:[w[1],w[0]];for(const o of OBJ)if(o.room===S.room&&o.spr==='v3_'+a)o.spr='v3_'+b;}};
+  // the store's OPEN card was drawn for the old counter
+  {const _ld=lifeDrawables;lifeDrawables=function(D){const n=D.length,r=_ld.apply(this,arguments);if(S.room==='store'){const z=ROOMS.store.oz+3.35;for(let i=D.length;i-->n;)if(Math.abs(D[i].z-z)<.001&&/'CLOSED'/.test(String(D[i].draw)))D.splice(i,1);}return r;};}
+  for(const n in CAB3.art)art3(n,CAB3.art[n]);
+  for(const [k,[n,w,door,win]] of Object.entries(CAB3.rooms))for(const s of ['','_n']){SPR[k+s]={src:'spr/v3/'+n+s+'.png',fw:w*32+24,fh:304,ax:0,ay:0,foot:[0,0,0,0],side:12,top:100,room:Object.assign({},(SPR[k]||{}).room,{w,d:6,door,windows:win.map(x=>[x,0])})};img3(SPR[k+s].src);}
+  {const _cf=cabinFurn;cabinFurn=function(t){const f=CAB3.furn[t];return f?f.map(q=>q.slice()):_cf.apply(this,arguments);};}
+  // what he left on the stove, on the glass and on the table: is it lit, is there a cloth over it, is the book open; has Nell dug the cellar
+  CAB3.lit=()=>{if(typeof st3Has==='function'&&st3Has()&&!st3S().f.stove)return false;return S.hour>=16.5||S.hour<9;};
+  CAB3.cloth=()=>houseTier()===0;
+  CAB3.open=()=>false;
+  CAB3.dug=()=>typeof hxHas==='function'&&hxHas('cellar');
+  CAB3.at=n=>(CAB3.furn[HCAB.built]||[]).find(q=>q[0]===n);
+  CAB3.skin=()=>{const q={in_bed:'bed',in_table:'table',in_chair:'chair_W',in_chairE:'chair_E',in_stove:'stove'+(CAB3.lit()?'_lit':''),in_mirror:'mirror'+(CAB3.cloth()?'':'_bare'),in_kcounter:'counter',in_hearth:'hearth_lit'},K={};
+    for(const k in q)K[k]=K[k+'_n']='v3_cabin_'+q[k];return K;};
+  CAB3.on=()=>S.room==='cabin'&&!!CAB3.furn[HCAB.built];
+  // his things put on their own pictures as you come in, and everybody else's things get theirs back as you leave
+  // a scene that clears his table (cut3scenes.js) draws the one that stands there
+  CAB3.bare=()=>{if(CAB3.tab||typeof cut3Tab==='undefined')return;CAB3.tab=1;const d=cut3Tab.draw;cut3Tab.draw=function(g,X,Y){if(!CAB3.on())return d.apply(this,arguments);drawSpr('v3_cabin_table',X,Y,null,null,0,{ctx:g});};};
+  CAB3.dress=()=>{CAB3.bare();const on=CAB3.on(),K=on?CAB3.skin():null,look=on?Object.values(K).join():'';if(look!==CAB3.look){CAB3.look=look;
+      if(CAB3.was){for(const k in CAB3.was.s){if(CAB3.was.s[k])SPR[k]=CAB3.was.s[k];else delete SPR[k];}ROOM_LIGHTS.in_stove=CAB3.was.l;CAB3.was=null;}
+      if(on){CAB3.was={s:{},l:ROOM_LIGHTS.in_stove};for(const k in K){CAB3.was.s[k]=SPR[k];SPR[k]=SPR[K[k]];}if(!CAB3.lit())ROOM_LIGHTS.in_stove=null;}}
+    if(on){const op=CAB3.open(),dug=CAB3.dug(),R=ROOMS.cabin;for(const o of OBJ)if(o.room==='cabin'){if(o.spr==='v3_cabin_book')o.hide=op;else if(o.spr==='v3_cabin_book_open')o.hide=!op;else if(o.spr==='v3_cabin_hatch')o.hide=!dug;}
+      if(typeof HX_IT!=='undefined'&&HX_IT.hatch){HX_IT.hatch.x=dug?R.ox+1:-99;HX_IT.hatch.z=dug?R.oz+3.3:-99;}}};
+  {const _r=render;render=function(){CAB3.dress();rm3When();return _r.apply(this,arguments);};}
+  // the old room's desk is gone, and so is what used to be hung round it; the glass and the stove are read where they stand now
+  {const _hf=houseFit;houseFit=function(t){_hf.apply(this,arguments);const F=CAB3.furn[t],R=ROOMS.cabin;if(!F)return;const at=n=>F.find(q=>q[0]===n),put=(it,x,z)=>{if(it){it.x=R.ox+x;it.z=R.oz+z;}};
+      const s=at('in_stove'),m=at('in_mirror');put(CAB_IT.stove,s[1],s[2]+.45);put(CAB_IT.mirror,m[1],.55);put(CAB_IT.mirror2,m[1],.55);put(CAB_IT.desk,-99,-99);
+      for(const o of OBJ)if(o.room==='cabin'&&!o.furnKey&&/^(in_calendar|in_coatpegs|in_painting|in_stain|t_lamp|t_mug)/.test(o.spr))o.hide=true;
+      if(typeof NIGHTROOM!=='undefined'&&NIGHTROOM.cabinDoor){NIGHTROOM.cabinDoor.hide=true;NIGHTROOM.cabinDoor=null;}};}
+  // after dark it's as dark as one lamp and a stove leave it: no light in here that nothing makes
+  {const _a=ambient;ambient=function(h){const a=_a.apply(this,arguments);if(!CAB3.on())return a;const n=1-clamp((h-6)/1.5,0,1)*clamp((19.5-h)/1.5,0,1);return [a[0]*(1-.44*n),a[1]*(1-.42*n),a[2]*(1-.24*n)];};}
+  // (houseup.js lights the hearth where the old one stood)
+  {const _il=interiorLight;interiorLight=function(L){if(!CAB3.on())return _il.apply(this,arguments);const g=glowAt,cold=!CAB3.lit(),q=CAB3.at('in_hearth'),R=ROOMS.cabin;
+      glowAt=function(x,y,r,c,a){if(r===110&&c[1]===180&&c[2]===100)return;if(r===70&&c[1]===120&&c[2]===40){if(cold)return;return g(x-8,y-4,84,[255,132,52],a);}
+        if(q&&c[1]===150&&c[2]===60||q&&c[1]===210&&c[2]===120)return g(sx(R.ox+q[1]),sz(R.oz+q[2])-(r>50?20:14),r,c,a);return g.apply(this,arguments);};
+      try{return _il.apply(this,arguments);}finally{glowAt=g;}};}
+  // one pillow, in the middle of his bed
+  if(typeof ZB_ONEPIL!=='undefined')ZB_ONEPIL.test=function(n){return n==='in_bed'&&CAB3.on()||RegExp.prototype.test.call(this,n);};
   v3Part('rooms3');}

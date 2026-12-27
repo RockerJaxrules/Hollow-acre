@@ -65,7 +65,7 @@ function st3Look(p,sec,done){ST3.busy=true;S.paused=true;cine={st3:1,cam:{x:p.x,
 const st3Odd=(...k)=>{const o=st3S().odd;for(const q of k)if(!o.includes(q))o.push(q);};
 const st3Say=(m,t)=>{ST3.mine=true;try{toast(m,t||3);}finally{ST3.mine=false;}};
 const st3Near=(p,r)=>!!p&&Math.hypot(P.x-p.x,P.z-p.z)<r;
-const st3Obj=(room,...sp)=>{let b=null;for(const o of OBJ)if(o.room===room&&!o.hide&&sp.includes(o.spr))b=b||o;return b?{x:b.x,z:b.z}:null;};
+const st3Obj=(room,...sp)=>{let b=null;for(const o of OBJ)if(o.room===room&&!o.hide&&(sp.includes(o.spr)||o.as&&sp.includes(o.as)))b=b||o;return b?{x:b.x,z:b.z}:null;};
 const st3Rm=(k,x,z)=>({x:ROOMS[k].ox+x,z:ROOMS[k].oz+z});
 const st3Lit=()=>{try{if(v3Has('keep3')&&typeof kp3Lamp==='function')return !!(kp3Lamp()||{}).lit;}catch(e){}return !!st3S().f.lamp;};
 // how to do a thing, on what the player is holding
