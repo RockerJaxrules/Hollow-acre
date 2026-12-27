@@ -50,7 +50,7 @@ fishUpdate=function(dt){if(fish.state==='off'||MG.on)return;const now=performanc
 
 // ---------- the float at the water: nibbles twitch it, the take drags it under and a wake runs off. No pop-up mark; you watch.
 fishDraw=function(g,tip,X,Y,t){const now=performance.now();
-  if(F2.show&&now<F2.show.until){const im=fishIconCanvas(F2.show.sp);const bob=Math.round(Math.sin(t*4));g.drawImage(im,0,0,32,32,Math.round(X-11),Math.round(Y-76+bob),22,22);}
+  if(F2.show&&now<F2.show.until){const im=fishIconCanvas(F2.show.sp);const bob=Math.round(Math.sin(t*4));if(ITM3.cv['fish_'+F2.show.sp])g.drawImage(im,Math.round(X-16),Math.round(Y-80+bob));else g.drawImage(im,0,0,32,32,Math.round(X-11),Math.round(Y-76+bob),22,22);}
   if(fish.state==='off'&&!MG.on)return;const from=tip||[X+8,Y-36];
   if(fish.state==='power'){const bx=from[0],by=from[1]+9;fishLine(g,from,[bx,by-6],true,t);fishFloat(g,bx,by,0,true);fishMeter(g,X+16,Y-60,fish.power);return;}
   const tx=sx(fish.bx),ty=sz(fish.bz);const u=Math.min(1,(now-F2.cast)/560);
