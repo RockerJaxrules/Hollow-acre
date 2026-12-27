@@ -35,8 +35,8 @@ def bent(z0, z1, k, wide=None):
         P = P.copy()
         w = np.clip((P[..., 2] - z0) / (z1 - z0), 0, 1.15)
         P[..., 1] *= 1 - k * min(1, abs(cs) * 1.25) ** 2 * w
-        if wide and abs(cs) < FLAT:                                                          # (only where no side wheel is drawn: the game sets the wheels itself, and they don't bend)
-            far = np.clip(-np.sign(sn) * P[..., 0] / 12 - .6, 0, 1)
+        if wide and abs(cs) < FLAT:                                                          # (only where the body is closed over the wheels: the game sets the wheels itself, and they don't bend; and little by little)
+            far = np.clip(-np.sign(sn) * P[..., 0] / 12 - .6, 0, 1) * min(1, (FLAT - abs(cs)) / .12)
             y = np.abs(P[..., 1])
             P[..., 1] = np.sign(P[..., 1]) * (y - np.maximum(0, y - wide) * far)
         return P
@@ -47,10 +47,18 @@ def ring(w, sill, crease, top, sh=2.6, crown=1.2):
     return [(w * .90, sill), (w, crease - 4), (w + .4, crease), (w * .975, top - sh), (w * .90, top), (0, top + crown)]
 
 
-def sit(m, D, show, beside, up=(0, 0)):
-    """who is seen where (vehicles.py, spot and shown): the driver's place by turns, and whoever sits beside them the same seen in a mirror; up: how much higher that one is, before the windscreen and at the side"""
+def sit(m, D, show, beside, up=(0, 0), lone=None):
+    """who is seen where (vehicles.py, spot and shown): the driver's place by turns, and whoever sits beside them the same seen in a mirror; up: how much higher that one is, before the windscreen and at the side.
+    lone: (from, to, pane, place): from the driver's side, where no windscreen is to be seen, the one beside shows through the driver's window, but only while nobody sits at the wheel: further off, so further up, and darker"""
     m.at = dict(driver=D, beside={(180 - k) % 360: (x, -y, z + up[x < 15]) for k, (x, y, z) in D.items()})
     m.show = dict(driver=show, beside=beside)
+    if lone:
+        a, b, p, q = lone
+        e = m.at['beside'][180]
+        m.at['beside'] = {k: v for k, v in m.at['beside'].items() if not a - 4 < k < b + 4}
+        m.at['beside'].update({a - 4: e, a + 4: q, b - 4: q, b + 4: e})
+        m.show['beside'] = beside + [(a, b, p)]
+        m.lone = (a, b)
 
 
 def at_side(m, P, y0, z0, y1, z1, side, **k):
@@ -100,8 +108,8 @@ def redcar(door=None, K=CAR):
             m.lines([(-44, sg * 21, 31.6), (-58.5, sg * 20, 30.6)], None, -2, 1.2)
     m.line((55.5, 20, 26), (55.5, -20, 26), None, -2, 1.2)
     hood = lambda x: 30.8 - (x - 24) * .12 if x < 44 else 28.4 - (x - 44) * .2
-    for a, b, y, e in ((24, 43.5, -18.6, (0, -1, 0)), (43.5, 53.6, -18.4, (0, -1, 0)), (24, 43.5, 18.6, (0, 1, 0)), (43.5, 53.6, 18.4, (0, 1, 0))):
-        m.line((a, y, hood(a)), (b, y, hood(b)), None, 1, 1.4, lit=e)                         # the light along the edges of the bonnet and the boot that look at it
+    for e in (-1, 1):
+        m.lines([(a, e * y, hood(a)) for a, y in ((24, 18.6), (43.5, 18.6), (53.6, 18.4))], None, 1, 1.4, lit=(0, e, 0))                         # the light along the edges of the bonnet and the boot that look at it
     m.line((53.6, -18.4, 26.8), (53.6, 18.4, 26.8), None, 1, 1.4, lit=(1, 0, 0))
     for A, B, e in () if not K['boot'] else (((-45.5, -18.6, 31.8), (-56.6, -18, 30.9), (0, -1, 0)), ((-56.6, -18, 30.9), (-56.6, 18, 30.9), (-1, 0, 0)), ((-45.5, 18.6, 31.8), (-56.6, 18, 30.9), (0, 1, 0))):
         m.line(A, B, None, 1, 1.4, lit=e)
@@ -383,7 +391,7 @@ def coyle(load=None, door=None):
     m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 36))
     m.turns = (52.5, 127.5, 252, 288)
     sit(m, {0: (20, -10.4, 42.5), 45: (20, -10.4, 42.5), 90: (20, -11, 43), 120: (20.5, -10.6, 42), 134: (20, -9.8, 41), 154: (5, -4.5, 34), 172: (5, -3.5, 33), 180: (5.5, -2.5, 32.5), 195: (6, -6, 34.5), 210: (8, -11, 37), 225: (9, -15, 40), 245: (9.5, -18, 43)},
-        [(37, 139.5, 'paneF-1'), (149, 252, 'pane-1')], [(40.5, 143, 'paneF1'), (288, 30.5, 'pane1')], (3.5, 4.5))                    # (whoever rides along sits higher: Pip's face is low, and from the front he would be a head of hair)
+        [(37, 139.5, 'paneF-1'), (149, 252, 'pane-1')], [(40.5, 143, 'paneF1'), (288, 30.5, 'pane1')], (3.5, 4.5), (161, 211, 'pane-1', (10, 4, 34)))                    # (whoever rides along sits higher: Pip's face is low, and from the front he would be a head of hair)
 
     def wear(s):
         c = s.car

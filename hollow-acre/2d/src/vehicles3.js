@@ -12,41 +12,54 @@
                 one window and the hair in the next), and what covers them covers them. vehicles.py check refuses a sheet in which a head leaps or is split
    Its picture: the ground's shadow, the arches' dark, the wheels, the body over them with holes at the arches, then what lies on it, its lamps, its doors.
    ================= */
-const VEH3={ask:{},later:['cruiser','red_x'],d:null,im:{},sh:{},cv:{},lit:[],a:{}};
+const VEH3={ask:{},later:['cruiser','red_x'],d:null,im:{},sh:{},cv:{},lit:[],a:{},fine:{},shq:[],drv:{drive_in:[['red','in']],road_home:[['red','home']]}};
 const veh3Cv=(k,w,h)=>{let c=VEH3.cv[k];if(!c||c.width!==w||c.height!==h){c=VEH3.cv[k]=document.createElement('canvas');c.width=w;c.height=h;c.g=c.getContext('2d');c.g.imageSmoothingEnabled=false;}return c;};
 const veh3Turn=(M,yaw)=>((Math.round(yaw/360*M.n)%M.n)+M.n)%M.n;
 // the plan of it laid on the ground, a little to the lower right, dark, with a softer edge one step wide (vehicles.py, shadow: the same sum)
-function veh3Shadow(kind,t){const k=kind+t;if(VEH3.sh[k])return VEH3.sh[k];const M=VEH3.d[kind],[a,b,w]=M.plan,c=document.createElement('canvas');c.width=c.height=176;const g=c.getContext('2d'),I=g.createImageData(176,176),r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Math.sin(r);
+// (of the fine turns only the last few are kept)
+function veh3Shadow(kind,t,F){const k=kind+(F?F.p:'')+t;if(VEH3.sh[k])return VEH3.sh[k];const M=F||VEH3.d[kind],[a,b,w]=M.plan,c=F&&VEH3.shq.length>7?VEH3.sh[VEH3.shq[0]]:document.createElement('canvas');if(F){if(VEH3.shq.length>7)delete VEH3.sh[VEH3.shq.shift()];VEH3.shq.push(k);}c.width=c.height=176;const g=c.getContext('2d'),I=g.createImageData(176,176),r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Math.sin(r);
   for(let y=0;y<176;y++)for(let x=0;x<176;x++){const u=x+.5-93,v=(y+.5-111)/.75,p=Math.abs(u*C+v*S_-(a+b)/2)-(b-a)/2+9,q=Math.abs(v*C-u*S_)-w+9,d=g_=>Math.hypot(Math.max(0,p-g_),Math.max(0,q-g_))<=9;const A=d(-1)?.42:d(2)?.22:0;if(A){const o=(y*176+x)*4;I.data[o]=10;I.data[o+1]=14;I.data[o+2]=8;I.data[o+3]=Math.round(A*255);}}
   g.putImageData(I,0,0);return VEH3.sh[k]=c;}
 function veh3Cell(g,im,q,X,Y){if(q)g.drawImage(im,q[0],q[1],q[2],q[3],X+q[4],Y+q[5],q[2],q[3]);}
-function veh3Wheels(g,M,im,t,X,Y,o){const r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Math.sin(r);if(Math.abs(C)<.2)return;   // (seen from an end: its tyres are in the body's picture, under the bumper)
-  const st=Math.round((o.steer||0)/360*M.n);
-  for(const [x,y,R,f,P] of M.wh.map(w=>[...w]).sort((a,b)=>(a[0]*S_+a[1]*C)-(b[0]*S_+b[1]*C))){const n=((t+(f?st:0)+(y>0?0:M.n/2))%M.n+M.n)%M.n,k=Math.floor((o.dist||0)/P*4),j=(((y>0?k:-k)%4)+4)%4;
+function veh3Wheels(g,M,im,t,X,Y,o){const r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Math.sin(r);if(Math.abs(C)<.02)return;   // (seen from an end: its tyres are in the body's picture, under the bumper, and of a wheel only what stands out beside the body, which is closed there)
+  const N=M.wn||M.n,t0=t/M.n*N,st=(o.steer||0)/360*N;
+  for(const [x,y,R,f,P] of M.wh.map(w=>[...w]).sort((a,b)=>(a[0]*S_+a[1]*C)-(b[0]*S_+b[1]*C))){const n=(Math.round(t0+(f?st:0)+(y>0?0:N/2))%N+N)%N,k=Math.floor((o.dist||0)/P*4),j=(((y>0?k:-k)%4)+4)%4;
     veh3Cell(g,im,M.c['w'+j][n],X+Math.floor(x*C-y*S_),Y+Math.floor((x*S_+y*C)*.75-R));}}
 const veh3Dir=(M,t)=>M.face?M.face[t]:['E','S','W','N'][Math.floor((t/M.n*360+45)/90)%4];
 // the middle of the head from the feet in each of a figure's four pictures, hair left out (measured on the bare heads; all our people have it there): so it stays where it is when the picture changes
 const VEH3_HEAD={E:[1,-35],S:[0,-35],W:[1,-35],N:[0,-35]};
-function veh3Body(g,kind,X,Y,t,o){const M=VEH3.d[kind],im=VEH3.im[kind],c=M.c,up=Math.round(o.up||0),y=Y-up,ds=o.door&&o.door[1]>.02?(o.door[0]?'1':'0')+(o.door[1]>.6?1:0):'',dr=ds&&c['d'+ds]&&c['d'+ds][t]?ds:'';   // (a door on the far side stays hidden behind it)
+function veh3Body(g,kind,X,Y,t,o,F){const M=F||VEH3.d[kind],im=F?F.im:VEH3.im[kind],c=M.c,up=Math.round(o.up||0),y=Y-up,ds=o.door&&o.door[1]>.02?(o.door[0]?'1':'0')+(o.door[1]>.6?1:0):'',dr=ds&&c['d'+ds]&&c['d'+ds][t]?ds:'';   // (a door on the far side stays hidden behind it)
   if(up)veh3Cell(g,im,c.u[t],X,y);veh3Cell(g,im,c.u[t],X,Y);veh3Wheels(g,M,im,t,X,Y,o);veh3Cell(g,im,c.b[t],X,y);if(o.load&&c.l)veh3Cell(g,im,c.l[t],X,y);
   if(o.head)veh3Cell(g,im,c.h[t],X,y);if(o.brake)veh3Cell(g,im,c.r[t],X,y);if(dr)veh3Cell(g,im,c['d'+dr][t],X,y);
   if(o.beacon!==undefined&&(o.beacon*1.3)%1<.5){const r=t/M.n*Math.PI*2,bx=X+Math.floor(5*Math.cos(r)),by=y+Math.floor(5*Math.sin(r)*.75)-64;g.fillStyle='rgba(255,190,90,.28)';g.fillRect(bx-7,by-3,14,8);g.fillRect(bx-5,by-5,10,12);g.fillStyle='#ffcb62';g.fillRect(bx-3,by-2,6,6);g.fillStyle='#fff0ae';g.fillRect(bx-2,by-1,3,3);}
   if(o.who){const S_=Math.sin(t/M.n*Math.PI*2),C=Math.cos(t/M.n*Math.PI*2),L=[['driver',0],['beside',1]].filter(q=>o.who[q[0]]).sort((a,b)=>(a[1]*2-1)*C-(b[1]*2-1)*C);
-    for(const [n,i] of L){const e=M.seat[i][t],m=(dr?c['e'+i+dr]:c['g'+i])[t],d=veh3Dir(M,t),h=VEH3_HEAD[d];if(!e||!m)continue;const ex=e[0]-h[0]-56,ey=e[1]-h[1]-88,f=veh3Cv('f',112,112),G=f.g;   // (ex, ey: where the little picture's corner falls)
-      G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,88,d);G.globalCompositeOperation='source-atop';G.fillStyle=dr?'rgba(16,12,18,.22)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
+    for(const [n,i] of L){const e=M.seat[i][t],m=((dr?c['e'+i+dr]:c['g'+i])||{})[t],d=veh3Dir(M,t),h=VEH3_HEAD[d];if(!e||!m)continue;const far=i&&M.lone&&t>=M.lone[0]&&t<M.lone[1];if(far&&o.who.driver)continue;   // (across the empty seat of the driver, and only then)
+      const ex=e[0]-h[0]-56,ey=e[1]-h[1]-88,f=veh3Cv('f',112,112),G=f.g;   // (ex, ey: where the little picture's corner falls)
+      G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,88,d);G.globalCompositeOperation='source-atop';G.fillStyle=dr?'rgba(16,12,18,.22)':far?'rgba(18,28,42,.5)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
       G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],m[4]-ex,m[5]-ey,m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X+ex,y+ey);}}}
 // by night: the same thing in one piece, and the cold line of the moon along its upper left (the project's own rule: yard2_f.py, moon), for valley3.js's dark
-function veh3Night(kind,X,Y,t,o){const k=[kind,t,o.load?1:0,o.head?1:0,o.door?o.door[0]+':'+(o.door[1]>.02?1:0)+(o.door[1]>.6?1:0):''].join(),K=VEH3.a;let q=K[k];
-  if(!q){const ks=Object.keys(K);if(ks.length>14)delete K[ks[0]];const c=document.createElement('canvas'),e=document.createElement('canvas');c.width=c.height=e.width=e.height=176;const g=c.getContext('2d',{willReadFrequently:true}),G=e.getContext('2d');veh3Body(g,kind,88,110,t,Object.assign({},o,{who:null,up:0,steer:0,dist:0}));
+function veh3Night(kind,X,Y,t,o,F){const k=[kind,F?F.p:'',t,o.load?1:0,o.head?1:0,o.door?o.door[0]+':'+(o.door[1]>.02?1:0)+(o.door[1]>.6?1:0):''].join(),K=VEH3.a;let q=K[k];
+  if(!q){const ks=Object.keys(K);if(ks.length>14)delete K[ks[0]];const c=document.createElement('canvas'),e=document.createElement('canvas');c.width=c.height=e.width=e.height=176;const g=c.getContext('2d',{willReadFrequently:true}),G=e.getContext('2d');veh3Body(g,kind,88,110,t,Object.assign({},o,{who:null,up:0,steer:0,dist:0}),F);
     const A=g.getImageData(0,0,176,176).data,I=G.createImageData(176,176),on=(x,y)=>x>=0&&y>=0&&A[(y*176+x)*4+3]>0;for(let y=0;y<176;y++)for(let x=0;x<176;x++)if(on(x,y)){const a=!on(x,y-2)||!on(x,y-1)?105:!on(x-1,y)?58:0;if(a){const n=(y*176+x)*4;I.data[n]=96;I.data[n+1]=122;I.data[n+2]=176;I.data[n+3]=a;}}G.putImageData(I,0,0);q=K[k]={c,e};}
   V3N.L.push({im:q.c,u:0,v:0,fw:176,fh:176,X:X-88,Y:Y-110,w:176,h:176,c:1,f:0,e:q.e,a:1});}
-function veh3Draw(g,kind,X,Y,o){X=Math.round(X);Y=Math.round(Y);o=o||{};const M=VEH3.d&&VEH3.d[kind],im=VEH3.im[kind];if(!M||!im){if(M)veh3Load(kind);return false;}const t=veh3Turn(M,o.yaw||0);
-  if(o.shadow!==0)g.drawImage(veh3Shadow(kind,t),X-88,Y-110);veh3Body(g,kind,X,Y,t,o);if(typeof V3N!=='undefined'&&V3N.rec&&g===ctx2)veh3Night(kind,X,Y,t,o);if(o.head&&g===ctx2)VEH3.lit.push([X,Y,t/M.n*Math.PI*2,M]);return true;}
+// the arcs that are driven in a scene, degree by degree: a sheet and a table of their own (veh_<kind>_<part>.png and .json: vehicles.py, FINE), fetched as that scene is asked for and let go when another one is, or none.
+// Whoever needs what they don't hold (a lamp, a load, an open door), or an arc that isn't in them, gets the sheet of every day
+function veh3Fine(kind,o){const F=VEH3.fine[kind];if(!F||!F.im||!F.n||o.head&&!F.c.h||o.load||o.beacon!==undefined)return null;const t=veh3Turn(F,o.yaw||0),d=o.door&&o.door[1]>.02&&F.c['d'+(o.door[0]?1:0)+0];return F.c.b[t]&&(!(o.door&&o.door[1]>.02)||d&&d[t])?F:null;}
+function veh3Get(k,p){const o=VEH3.fine[k];if(o){if(o.p===p)return;veh3Drop(k);}const F=VEH3.fine[k]={p,t:performance.now()},f='spr/v3/veh_'+k+'_'+p,im=new Image();im.onload=()=>{F.im=im;};im.onerror=()=>{F.no=1;};im.src=f+'.png';fetch(f+'.json?b='+BUILD_ID).then(r=>r.ok?r.json():null).then(d=>{if(d)Object.assign(F,d);else F.no=1;}).catch(()=>{F.no=1;});}
+function veh3Drop(k){if(!VEH3.fine[k])return;delete VEH3.fine[k];for(const s of VEH3.shq.splice(0))delete VEH3.sh[s];}
+function veh3Drv(id){const L=VEH3.drv[id]||[];for(const k in VEH3.fine)if(!L.some(q=>q[0]===k))veh3Drop(k);for(const [k,p] of L)veh3Get(k,p);}
+// (a scene that drives waits for them under its black, four seconds at most)
+const veh3Wants=()=>Object.values(VEH3.fine).some(F=>!F.no&&!(F.im&&F.n)&&performance.now()-F.t<4000);
+function veh3Draw(g,kind,X,Y,o){X=Math.round(X);Y=Math.round(Y);o=o||{};const M=VEH3.d&&VEH3.d[kind],im=VEH3.im[kind];if(!M||!im){if(M)veh3Load(kind);return false;}const t=veh3Turn(M,o.yaw||0),F=veh3Fine(kind,o),u=F?veh3Turn(F,o.yaw||0):t;
+  if(o.shadow!==0)g.drawImage(veh3Shadow(kind,u,F),X-88,Y-110);veh3Body(g,kind,X,Y,u,o,F);if(typeof V3N!=='undefined'&&V3N.rec&&g===ctx2)veh3Night(kind,X,Y,u,o,F);if(o.head&&g===ctx2)VEH3.lit.push([X,Y,t/M.n*Math.PI*2,M]);return true;}
 // somebody gets in: b seconds since they stood at the door. It opens, they step up, sit down, it shuts (1.25 s: story3.js). id: their sheet
 const veh3Door=b=>b<.1||b>1.16?.3:b<1.2?1:0;
-function veh3Board(g,kind,X,Y,yaw,side,id,b){const M=VEH3.d&&VEH3.d[kind],im=VEH3.im[kind];if(!M||!im||b>1.1)return;const t=veh3Turn(M,yaw),m=M.c['o'+side]&&M.c['o'+side][t];if(!m)return;const q=Math.max(0,Math.min(1,(b-.2)/.4)),cx=X+m[4]+m[2]/2+(Math.cos(yaw*Math.PI/180)<0?3:-3),fy=Y+m[5]+m[3];
-  if(b<.6){drawSpr(id,Math.round(cx),Math.round(Y+28-q*11),b<.2?'idle':'walk','N',b<.2?0:frameOf(id,'walk',b),{ctx:g});return;}
-  const f=veh3Cv('b',176,176),G=f.g,s=Math.min(1,(b-.6)/.35);G.globalCompositeOperation='source-over';G.clearRect(0,0,176,176);drawSpr(id,88+Math.round(cx-X),110+Math.round(fy-Y+2+s*12),'idle',s<.4?'N':veh3Dir(M,t),0,{ctx:G});G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],88+m[4],110+m[5],m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X-88,Y-110);}
+function veh3Board(g,kind,X,Y,yaw,side,id,b,paint){const F=veh3Fine(kind,{yaw,door:[side,1]}),M=F||VEH3.d&&VEH3.d[kind],im=F?F.im:VEH3.im[kind];if(!M||!im||b>1.1)return;const t=veh3Turn(M,yaw),m=M.c['o'+side]&&M.c['o'+side][t];if(!m)return;const q=Math.max(0,Math.min(1,(b-.2)/.4)),cx=X+m[4]+m[2]/2+(Math.cos(yaw*Math.PI/180)<0?3:-3),fy=Y+m[5]+m[3];
+  const who=paint||((G,x,y,w,d)=>drawSpr(id,x,y,w?'walk':'idle',d,w?frameOf(id,'walk',b):0,{ctx:G}));   // (paint: getting out, the same backwards: they face us)
+  if(b<.6){who(g,Math.round(cx),Math.round(Y+28-q*11),b>=.2,paint?'S':'N');return;}
+  const f=veh3Cv('b',176,176),G=f.g,s=Math.min(1,(b-.6)/.35);G.globalCompositeOperation='source-over';G.clearRect(0,0,176,176);who(G,88+Math.round(cx-X),110+Math.round(fy-Y+2+s*(paint?4:12)),false,s<.4?paint?'S':'N':veh3Dir(M,t));G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],88+m[4],110+m[5],m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X-88,Y-110);}
+// where somebody stands who has just got out at that door, px from the car's own place
+function veh3Beside(kind,yaw,side){const F=veh3Fine(kind,{yaw,door:[side,1]}),M=F||VEH3.d&&VEH3.d[kind],m=M&&M.c['o'+side]&&M.c['o'+side][veh3Turn(M,yaw)],c=Math.cos(yaw*Math.PI/180)<0;return m?[Math.round(m[4]+m[2]/2+(c?3:-3)),28]:[c?-2:2,28];}
 // a thing that only stands there is a picture like any other for whoever asks how big it is and where its foot is (the map's rule, tools/v3/lint_valley.js; who walks behind it)
 function veh3Foot(kind){for(const n in VEH3.still||{}){const q=VEH3.still[n];if(q[0]!==kind||!SPR[n])continue;const c=document.createElement('canvas');c.width=c.height=176;const g=c.getContext('2d'),M=VEH3.d[kind];veh3Body(g,kind,88,110,veh3Turn(M,q[2]===undefined?180:q[2]),{});
   IMG['veh3:'+n]=c;Object.assign(SPR[n],{src:'veh3:'+n,fw:176,fh:176,ax:88,ay:110+q[1]});}}
@@ -61,7 +74,10 @@ function veh3Run(a,x,z,yaw,v){const q=a._v||(a._v={x,z,yaw,d:0,s:0,v,br:0});cons
 function veh3Car(g,x,y,t,C,a){const v=a.v||0,q=veh3Run(a,a.x,a.z/.75,a.yaw,v),b=v>.5&&Math.floor(t*11)%5===0?1:0,you=C.act&&C.act.you;if(you)a._you=you;const Y=a._you,inside=Y&&(!you||!you.vis);
   // the door on the side you get out at stands open while you rise from the seat or sit down into it, and a moment after
   if(you&&you.vis&&you.rise){a._dr=C.t;a._ds=(you.z-a.z)*Math.cos(a.yaw*Math.PI/180)>0?1:0;}const w=a._dr===undefined?9:C.t-a._dr,door=a.door||(w>=0&&w<.5?[a._ds,w<.32?1:.4]:null);
-  return veh3Draw(g,'red',x,y,{yaw:a.yaw,dist:q.d,steer:q.s,up:b-Math.round(a.by||0),brake:q.on||C.brk>0&&v>0,door,who:inside?{driver:(G,X,Y0,d)=>{const s=C.sh;cut3Who(G,Object.assign({},Y,{vis:true,dir:d,dd:null,rise:null,sh:false,pose:null,hold:null,walk:null}),X,Y0,C);}}:null});}
+  // a.out: since when he is getting out at his own door, on the side we see (road_home): it opens, he rises from the seat and steps down beside it, it shuts
+  const u=a.out===undefined?-1:C.t-a.out,man=(G,X,Y0,d,o)=>cut3Who(G,Object.assign({},Y,{vis:true,dir:d,dd:null,rise:null,sh:false,pose:null,hold:null,walk:null},o),X,Y0,C);
+  const ok=veh3Draw(g,'red',x,y,{yaw:a.yaw,dist:q.d,steer:q.s,up:b-Math.round(a.by||0),brake:q.on||C.brk>0&&v>0,door:u>=0&&u<2.1?[0,u<.12||u>1.95?.3:1]:door,who:inside&&u<.4?{driver:(G,X,Y0,d)=>man(G,X,Y0,d)}:null});
+  if(Y&&u>=.4&&!(you&&you.vis))veh3Board(g,'red',Math.round(x),Math.round(y),a.yaw,0,null,Math.max(0,1.1-(u-.4)),(G,X,Y0,w,d)=>man(G,X,Y0,d,w?{clip:'walk',st:u*9}:{clip:'idle'}));return ok;}
 // Caitlyn's truck in the yard (story3.js, st3TruckDraw): T.in who sits in it, T.brd who is getting in, T.v its pace, T.on its engine
 function veh3Truck(g,X,Y,T){X=Math.round(X);Y=Math.round(Y)-3;const v=T.v||0,yaw=T.yaw===undefined?180:T.yaw,q=T.x===undefined?{d:0,s:0}:veh3Run(T,T.x,T.z,yaw,v),I=T.in||{},B=Object.entries(T.brd||{})[0],up=T.on?(Math.sin(performance.now()/1000*30)>.3?1:0):0;
   const ok=veh3Draw(g,'coyle',X,Y,{yaw,dist:q.d,steer:q.s,up,load:T.load!==0,brake:q.on,head:typeof nightK!=='undefined'&&nightK>.3&&T.on,door:B?[0,veh3Door(B[1])]:null,who:{driver:I.mae?veh3Npc('mae'):null,beside:I.pip?veh3Npc('pip'):null}});
@@ -136,9 +152,10 @@ if(V3.on){
   {const _s=val3Street2;val3Street2=function(){const q=_s.apply(this,arguments);for(const [n,,,x,z,w,dp] of VEH3.park){val3Obj(n,x,z,{noCol:1});addRect(x-w,z-dp,x+w,z);}return q;};}
   // the van and the bread truck: their ground is kept clear when the valley is made, and is a wall only while they stand on it
   {const _s=val3Street2;val3Street2=function(){const q=_s.apply(this,arguments);for(const k in VAN3.k)van3Wall({k},true);return q;};}
-  {const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(typeof CUT3!=='undefined'&&CUT3.cur){VAN3.re=1;VAN3.act.length=0;}else if(S.mode==='play'&&!S.paused){VAN3.dt=dt;van3Tick(dt);}return r;};}
+  {const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(typeof CUT3!=='undefined'&&CUT3.cur){VAN3.re=1;VAN3.act.length=0;}else veh3Drop('red');if(typeof CUT3!=='undefined'&&CUT3.cur){}else if(S.mode==='play'&&!S.paused){VAN3.dt=dt;van3Tick(dt);}return r;};}
   {const _c=collide;collide=function(p,r){const q=_c.apply(this,arguments);if(VAN3.act.length&&!(p===P&&S.room)&&!(typeof CUT3!=='undefined'&&CUT3.cur))for(const V of VAN3.act)van3Out(V,p,r||.3,p.def?(VAN3.dt||.016)*1.3:0);return q;};}
-  if(typeof cut3Play==='function'){const _p=cut3Play;cut3Play=function(){VAN3.re=1;return _p.apply(this,arguments);};}
+  if(typeof cut3Play==='function'){const _p=cut3Play;cut3Play=function(id){VAN3.re=1;if(!CUT3.cur)veh3Drv(id);return _p.apply(this,arguments);};}
+  if(typeof cut3Open==='function'){const _o=cut3Open;cut3Open=function(C){if(CUT3.cur===C&&VEH3.drv[C.id]){veh3Drv(C.id);if(veh3Wants()&&(C.w3=(C.w3||0)+1)<240)return;}return _o.apply(this,arguments);};}   // (it is asked again at the next step: four seconds of the clock or of steps, whichever is over first)
   // in a scene out in the valley they stand where the scene's own hour has them, or not at all, from its first picture to its last
   {const _l=lifeDrawables;lifeDrawables=function(D){_l.apply(this,arguments);if(S.room||!VEH3.d||!st3Has())return;const C=typeof CUT3!=='undefined'&&CUT3.cur;
     for(const k in VAN3.v){const V=VAN3.v[k],K=VAN3.k[k];if(C&&(C.van3||C.phase==='play')){const w=C.van3||(C.van3={});if(w[k]===undefined)w[k]=K.on(S.hour);if(w[k]&&onScreen(K.x,K.z,150))D.push({z:K.z+.3,mind:1,draw(){veh3Draw(ctx2,k,sx(K.x),sz(K.z),{yaw:90});}});}

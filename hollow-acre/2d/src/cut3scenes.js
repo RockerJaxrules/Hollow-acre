@@ -391,8 +391,8 @@ CUT3.scenes.drive_in={set:'rim',light:'day',mus:'',fadeIn:1.6,cast:{car:cut3Car(
   {wide:null,from:[0,0],t:2.6,wait:'wide'},
   {dir:{you:'S'},wait:.35},{walk:{you:[[-1,-.66],[-2.6,-.72]]},sp:2.2,wait:.9},
   {card:'seat_card',sfx:[['engine',1],'latch'],wait:4.4},
-  {card:null,set:'ramp',gone:['you'],run(C){C.drv=null;C.act.car.v=7;C.ride={d:16,sp:7.4,p:CUT3_RAMP};cut3Ride(C,0);C.cam.x=C.act.car.x+3;C.cam.z=C.act.car.z+.4;},cam:{k:1.5,t:0,kp:1},wx:'leaves',wait:3.1},
-  {sfx:'bell1',run(C){C.ride.hold=1;},cam:{x:2.9,z:7.4,k:1.5,t:1.9,e:'io',kp:1},wait:3.4},
+  {card:null,set:'ramp',gone:['you'],run(C){C.drv=null;C.act.car.v=7;C.ride={d:16,sp:7.4,p:CUT3_RAMP};cut3Ride(C,0);C.cam.x=C.act.car.x+3;C.cam.z=C.act.car.z+.4;},cam:{k:1.5,t:0,kp:1},wx:'leaves',wait:3.7},
+  {sfx:'bell1',run(C){C.ride.hold=1;},cam:{x:2.9,z:7.4,k:1.5,t:2.5,e:'io',kp:1},wait:3.2},   // (the camera goes ahead to the sign, but never so far that the car is out of the picture)
   {fade:[1,1.2],sfx:[['engine',0]],wait:1.2}],
   tick(C,dt){const c=C.act.car;if(!c)return;if(C.drv){const q=C.drv,u=cut3Cl((C.t-q.t0)/q.T,0,1),w=C.t-q.t0-q.T;c.x=q.a+(q.b-q.a)*(1-Math.pow(1-u,2.1));c.v=u<1?7*(1-u):0;c.by=w>0?2.4*Math.exp(-w*5)*Math.sin(w*16):0;}
     if(C.ride)cut3Ride(C,dt);}};
@@ -560,7 +560,7 @@ CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day
   // the engine dies, and it rolls to a stop at the gate it left by
   {sfx:[['engine',0],'stall'],run(C){C.act.car.sput=C.t;C.brk=4.4;const p=CUT3_R9(cut3Tall()?-3.7:-2.2,6.5);cut3Cam(C,{x:p[0],z:p[1],k:1.5,t:2.2,e:'soft'});},wait:3},
   {sfx:'stall',run(C){C.act.car.sput=C.t;},wait:1.7},
-  {sfx:'latch',run(C){const c=C.act.car,y=C.act.you;C.free=1;y.vis=true;y.x=c.x-.2;y.z=c.z-1.15;y.dir='W';y.dd=null;y.rise={t:0,T:.7,up:1};},wait:2.6},
+  {sfx:'latch',run(C){C.free=1;C.act.car.out=C.t;},wait:3.2},
   {fade:[1,1.3],wait:1.45},
   {run(C){const c=C.act.car,y=C.act.you;y.x=c.x+.5;y.z=c.z+1.5;y.dir='W';cut3Actor(C,'hollis',{at:[c.x-3.7,c.z+.75,'E']});cut3Pose(C.act.hollis,'kneel');C.fx.push(Object.assign({t:0},cut3TowAt(c.x+(cut3Tall()?5.4:7.4),c.z+.15)));const T=cut3Tall(),p=[c.x-(T?1.5:.9),c.z-1.1];Object.assign(C.cam,{x:p[0],z:p[1],k:T?1.5:2});C.shot=null;},fade:[0,1.6],sfx:'clink',wait:1.7},
   {sfx:'clink',wait:.9},{pose:{hollis:null},dir:{hollis:'E'},wait:.6},
@@ -568,7 +568,9 @@ CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day
   {dir:{hollis:'W'},wait:1.5},   // he looks up the road, the way you were going
   {say:['hollis','“Road’s funny in October. It’ll let you go after the Harvest.”','sad']},
   {run(C){const c=C.act.car;cut3Cam(C,{x:c.x+2.1,z:c.z-1.9,k:cut3Tall()?.95:1,t:3.4,e:'io'});},wait:3.6}],
-  tick(C,dt){const c=C.act.car,y=C.act.you,r=C.ride;if(!c||!r)return;if(C.brk)r.sp=Math.max(0,r.sp-C.brk*dt);c.v=0;if(r.sp>0)cut3Ride(C,dt);if(c.sput!==undefined){const w=C.t-c.sput;c.by=w<1.1?Math.sin(w*34)*2.2*Math.exp(-w*2.6):0;}if(!C.free){y.x=c.x;y.z=c.z;}}};
+  tick(C,dt){const c=C.act.car,y=C.act.you,r=C.ride;if(!c||!r)return;if(C.brk)r.sp=Math.max(0,r.sp-C.brk*dt);c.v=0;if(r.sp>0)cut3Ride(C,dt);if(c.sput!==undefined){const w=C.t-c.sput;c.by=w<1.1?Math.sin(w*34)*2.2*Math.exp(-w*2.6):0;}if(!C.free){y.x=c.x;y.z=c.z;}
+    // he gets out at his own door, on the side he was seen on, and stands beside it (vehicles3.js, veh3Car: the part in between)
+    else if(c.out!==undefined&&!y.vis&&C.t-c.out>1.5){const p=veh3Beside('red',c.yaw,0);y.vis=true;y.x=c.x+p[0]/32;y.z=c.z+p[1]/32;y.dir='S';y.dd=null;}}};
 
 // ---------------------------------------------------------------- after the Harvest: the third to say it. Hollis has, and Caitlyn has; Agnes says the same words, and
 // goes on looking at you from her own open door. No music. [0,0]: her porch

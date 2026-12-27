@@ -12,6 +12,7 @@ const SNAP=`(()=>{const st=JSON.stringify(S,(k,v)=>k==='mode'||k==='flashlight'?
 // and looks at every person, animal and thing on every step. Only a cut (a new picture, a jump of the camera, a dark screen) lets anything change place at once.
 //   jump    further in one step than their pace can take them        slide   moving in a standing pose, or steps that don't match the ground
 //   appear, vanish   inside the picture, with no cut                  turn    right about in one step
+//   (whoever gets out of a car by its door, `out`, is drawn by the car until their feet are on the ground: vehicles3.js, veh3Car. The step in which they stand there themselves is no appearing)
 //   start, stop      at full pace in one step, or from it             sit     down or up in one step, with nothing between
 //   lift    their feet leave the line they stand on in one step       hand    a thing in the hand from nowhere, or gone from it (no give, reach or kneel)
 //   thing   a thing of the scene jumps, or is there or gone at once    walls   walking through something solid (on the real ground)
@@ -44,7 +45,7 @@ const WATCH=`(()=>{const M=document.createElement('canvas');M.width=M.height=8;c
         const vehicle=a.hw!==undefined&&!!a.draw,bx=a.draw&&!vehicle?(b[0]+b[2])/2:X,by=a.draw&&!vehicle?b[3]:Z;const hold=!a.draw&&a.hold?(L.length>(a.sh?2:1)?HN.get(a.hold)||'thing':null):null;
         const p=st[k],q={x:bx,z:by,see,sig,c:fr&&fr[0],d:fr?fr[1]:null,f:fr?fr[2]:0,lift:a.lift||0,hold,v:a.v||0,run:p?p.run:0,sx:p?p.sx:bx,sz:p?p.sz:by,same:p&&p.sig===sig?p.same+1:0,pose:a.pose&&a.pose.n||'',pt:a.pose?t:p?p.pt:-9,t,fd:0,gd:0,al:a.alpha,draw:!!a.draw,car:vehicle};
         if(/^(give|sitgive|reach|kneel|earth|raise|lift|both)$/.test(q.pose))q.gt=t;else q.gt=p?p.gt||-9:-9;
-        if(!p){if(!cut&&see&&last&&a.alpha>.5&&!(a.rise&&Object.values(C.act).some(o=>o.hw!==undefined&&Math.hypot(o.x-a.x,o.z-a.z)<2)))say('appear',k,t,'at '+a.x.toFixed(1)+','+a.z.toFixed(1));}
+        if(!p){if(!cut&&see&&last&&a.alpha>.5&&!Object.values(C.act).some(o=>(a.rise&&o.hw!==undefined||o.out!==undefined&&C.t-o.out<2)&&Math.hypot(o.x-a.x,o.z-a.z)<2))say('appear',k,t,'at '+a.x.toFixed(1)+','+a.z.toFixed(1));}
         else if(!cut&&!see&&!p.see){q.v=Math.hypot(q.x-p.x,q.z-p.z)/32/dt;q.sx=q.x;q.sz=q.z;}   /* (out of the picture: only their pace is kept) */
         else if(!cut){const d=Math.hypot(q.x-p.x,q.z-p.z),lim=vehicle?Math.max(4,Math.max(Math.abs(a.v||0),p.v)*dt*32*1.6+3):a.draw?14:Math.max(3,(a.sp||1.6)*dt*32*1.5+1.2);q.v=d/32/dt;
           if(d>lim)say('jump',k,t,(d/32).toFixed(2)+' m in one step');
