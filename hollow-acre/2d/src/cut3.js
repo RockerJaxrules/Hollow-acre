@@ -231,7 +231,7 @@ const cut3Wait=(C,dt)=>{const w=C.wide,D=CUT3.sets[C.setN],u=D&&D.wide&&!C.real&
 function cut3WideMake(W,ms){if(W.L)return true;if(!cut3Got(W))return false;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return true;}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return true;}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
 // a wide shot's (or a close-up's) own slow move while it holds: {pan:{x,y,z,t,e}}
 function cut3Card(C,b){if(!b.card){C.wide=null;return;}cut3Wide(C,{wide:b.card,t:0,w:b.w});}
-function cut3PanTo(C,q){const w=C.wide;if(!w)return;const b=Object.assign({},w.v,cut3Tall()&&q.p?q.p:q);b.z=cut3SnapW(b.z,w.W);w.pan={a:Object.assign({},w.v),b,t:0,T:q.t||3,e:cut3E[q.e||'soft']};}
+function cut3PanTo(C,q){const w=C.wide;if(!w)return;const b=Object.assign({},w.v,cut3Tall()&&q.p?q.p:q);b.z=cut3SnapW(b.z,w.W);w.pan={a:Object.assign({},w.v,{z:cut3SnapW(w.v.z,w.W)}),b,t:0,T:q.t||3,e:cut3E[q.e||'soft']};}
 function cut3Title(C,t){const U=CUT3.ui;if(!t){C.title.to=0;return;}U.title.innerHTML=t;C.title.to=1;}
 
 // ---------------------------------------------------------------- the words
@@ -564,7 +564,9 @@ function cut3WideDraw(C,G,w,V,sh,e){const F=C.frame,W=w.W,R=C.R;w.soft=false;if(
   const cx=W.rest.x,cy=W.rest.y,pn=w.pan,za=e<1?w.k0||V.z:pn?pn.a.z:V.z,zb=e<1?w.v.z||V.z:pn?pn.b.z:V.z,u=za===zb?1:cut3Cl(Math.log(V.z/za)/Math.log(zb/za),0,1);G.save();G.beginPath();G.rect(0,Math.round(F.Y*R),F.W*R,F.H*R);G.clip();
   // never past the painting's own edge
   if(W.w&&W.h){const n=R*V.z,hx=F.W/2*R/n+1/n,hy=F.H/2*R/n+1/n;V=Object.assign({},V,{x:W.w<2*hx?W.w/2:cut3Cl(V.x,hx,W.w-hx),y:W.h<2*hy?W.h/2:cut3Cl(V.y,hy,W.h-hy)});}
-  for(const L of W.L){const p=L.p,k=Math.pow(cut3LayK(R,za,p),1-u)*Math.pow(cut3LayK(R,zb,p),u),soft=!cut3Whole(k),n=soft?k:Math.round(k),X=cx+(V.x-cx)*p,Y=cy+(V.y-cy)*p,mx=F.W/2*R-X*n+sh[0],my=(F.Y+F.H/2)*R-Y*n+sh[1],tx=soft?mx:Math.round(mx),ty=soft?my:Math.round(my);if(soft||cut3LayK(R,za,p)!==cut3LayK(R,zb,p))w.soft=true;
+  // nor a plane that is as large as the painting past its own: a far one lies smaller and moves less
+  const fill=W.w&&W.h?Math.ceil(Math.max(R*F.W/W.w,R*F.H/W.h)-1e-6):1,own=W.own||(W.own=W.L.filter(L=>L.c&&L.c.width===W.w&&L.c.height===W.h&&!L.x&&!L.y&&!L.dx).map(L=>L.p)),in1=(v,f,l)=>l>=2*f?cut3Cl(v,f,l-f):l/2,lay=(z,p)=>Math.max(own.includes(p)?fill:1,cut3LayK(R,z,p));
+  for(const L of W.L){const p=L.p,k=Math.pow(lay(za,p),1-u)*Math.pow(lay(zb,p),u),soft=!cut3Whole(k),n=soft?k:Math.round(k),o=own.includes(p),X0=cx+(V.x-cx)*p,Y0=cy+(V.y-cy)*p,X=o?in1(X0,(F.W/2*R+1)/n,W.w):X0,Y=o?in1(Y0,(F.H/2*R+1)/n,W.h):Y0,mx=F.W/2*R-X*n+sh[0],my=(F.Y+F.H/2)*R-Y*n+sh[1],tx=soft?mx:Math.round(mx),ty=soft?my:Math.round(my);if(soft||lay(za,p)!==lay(zb,p))w.soft=true;
     // the part of it that is in the frame, in its own pixels
     const fx=Math.floor(-tx/n)-1,fy=Math.floor((F.Y*R-ty)/n)-1,fw=Math.ceil(F.W*R/n)+3,fh=Math.ceil(F.H*R/n)+3;G.globalAlpha=L.a===undefined?1:typeof L.a==='function'?L.a(C,w):L.a;if(L.add)G.globalCompositeOperation=L.add;
     if(L.c){const c=L.c,x=Math.round(L.x||0)+(L.dx?Math.round((L.dx*C.t)%c.width*n)/n:0),y=Math.round(L.y||0),put=b=>{for(const x1 of L.dx?[x,x-c.width,x+c.width]:[x])if(x1<fx+fw&&x1+c.width>fx)b.drawImage(c,x1,y);};

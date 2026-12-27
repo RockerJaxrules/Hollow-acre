@@ -90,10 +90,12 @@
    SH1_PART=<letters>: only those parts, each on a page of its own, so several short runs side by side make the whole test (none of them
    longer than a few minutes): a the flag off, the locks, the counts, the rows; e the fallback, the colours, the anchors, the friends; b the tools
    per frame against their locks, the metal; f the rows of the tools, the tip, the till; g the can's water, the rod, the swing's anchors; c the axe at
-   its stump; h the male player; d the default look and memory. Without it all of them, one after the other. */
+   its stump; h the male player; d the default look and memory. Without it all of them, one after the other.
+   SH1_SHARE=<i>/<n>: of the male player's cuts and costumes only every n-th, from the i-th on: 1/4, 2/4, 3/4 and 4/4 together are all of them. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const zlib=require('zlib');
 const url=(process.argv[2]||'http://localhost:8766/test2d_rel367.html').replace(/\?.*$/,''),OUT=process.argv[3]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
 const PART=process.env.SH1_PART||'',part=p=>!PART||PART.includes(p);
+const SHARE=(process.env.SH1_SHARE||'1/1').split('/').map(Number),mine=(_,i)=>i%SHARE[1]===SHARE[0]-1;if(!(SHARE[0]>=1&&SHARE[0]<=SHARE[1]))throw new Error('SH1_SHARE=<i>/<n>');
 let fails=0;const ok=(name,c,info)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+name+(info!==undefined?'  '+JSON.stringify(info).slice(0,700):''));};
 const skip=(name,why)=>console.log('SKIP '+name+'  '+why);
 const W=ms=>new Promise(r=>setTimeout(r,ms));
@@ -770,7 +772,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       ok('HIM: a rock on his side of the square, each side in turn, the hoe, the can on a crop and on bare soil: he walks at his own pace to the free side with the shortest way, the square stays marked and the tool lands on it',one.length===12&&!bad.length,bad.length?bad.slice(0,3):one.map(q=>[q.k,q.dir,q.way]));
       const b2=all.filter(q=>q.done||q.sw||q.spent||q.moved||q.said.length!==1||!/get there/.test(q.said[0]));ok('HIM: rocks on all four sides: no swing, nothing spent, and the game says he can\'t get there',all.length===3&&!b2.length,b2);}
     // his other cuts (him.py CUTS): each on all six sheets his own in every played frame, the frames and the swings the drawn ones
-    for(const cut of py(['cuts']).trim().split(' ').slice(1)){if(nth++%3===0)await fresh();
+    for(const cut of py(['cuts']).trim().split(' ').slice(1).filter(mine)){if(nth++%3===0)await fresh();
       py(['truth',tf,cut]);const TC=png(tf);fs.unlinkSync(tf);const tc=(row,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((row*64+y)*TC.w+col*48+x)*4;o.push(TC.d[i],TC.d[i+1],TC.d[i+2],TC.d[i+3]);}return o;};
       await H.ev(`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';__sh.set(w,'m');})()`);const rd=await H.ev('__sh.ready(true)'),bad=[];
       const fc=await H.ev(`${JSON.stringify(HC.map(c=>[c[0],c[1]]))}.map(([r,c])=>__sh.frame(IMG[SPR.farmer.src],r,c))`);HC.forEach(([row,col,n],i)=>{const d=cmp(fc[i],tc(row,col));if(d)bad.push([n,d]);});
@@ -786,7 +788,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       const FULL=[{}];if(has('outer','jacket'))FULL.push({top:'shirt',bottom:'worktrousers',outer:'jacket'},{top:'shirt',outer:'overalls'});else if(has('top','shirt'))FULL.push({top:'shirt'});
       const wear=(it,cut)=>`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';Object.assign(w.it,${JSON.stringify(it)});return w;})()`;
       // pixel by pixel: every cut in his own costume and fully dressed, and each garment alone
-      for(const [it,cut] of [...FULL.flatMap(it=>CU.map(c=>[it,c])),...G.map(([p,i])=>[{[p]:i},CU[0]])]){if(nth++%10===0)await fresh();
+      for(const [it,cut] of [...FULL.flatMap(it=>CU.map(c=>[it,c])),...G.map(([p,i])=>[{[p]:i},CU[0]])].filter(mine)){if(nth++%10===0)await fresh();
         await H.ev(`__sh.set(${wear(it,cut)},'m')`);const rd=await H.ev('__sh.ready(true)');
         const q=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
         ok(`HIM, hair ${cut}, ${Object.values(it).join(' and ')||'tee'}: on all six sheets the rows are his as in his own costume, none old, none mixed`,rd&&Object.entries(q).every(([k,o])=>{const N=[...new Set([...HR,...(TR[k]||[])])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed;}),q);}
@@ -858,7 +860,8 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       window.__held=()=>Object.keys(HD.img).filter(k=>k.startsWith('spr/sh/')).length+Object.keys(IMG).filter(k=>k.startsWith('spr/sh/')&&!HD.img[k]).length;return 1;})()`);
     // (the maker opens on the male body, in his own costume, so his sheets come first: they are let go, all of them, before she is picked, and
     // from there on the peak and the copies are hers alone. Before he had sheets nothing was decoded ahead of hers)
-    await M.begin();const his=await M.ev(`(async()=>{for(let k=0;k<100&&!(SH.pl&&SH.pl.bd==='m'&&!SH.pend);k++)await new Promise(r=>setTimeout(r,100));const most=__held();for(let k=0;k<150&&(__held()||SH.pend);k++)await new Promise(r=>setTimeout(r,100));
+    await M.begin();const his=await M.ev(`(async()=>{for(let k=0;k<100&&!(SH.pl&&SH.pl.bd==='m'&&!SH.pend);k++)await new Promise(r=>setTimeout(r,100));const most=__held();for(let k=0,q=0;k<300&&q<20;k++){q=__held()||SH.pend?0:q+1;await new Promise(r=>setTimeout(r,100));}   /* (all let go, and for two seconds: on a busy machine a late hair card of his fetched one more sheet after the first quiet moment) */
+      
       const o={most,held:__held(),got:HD.got};HD.peak=HD.got;return o;})()`);
     ok('memory: the maker opens on him in his own sheets, and each is let go once no compose has read it for a while',his.most>0&&his.held===0&&his.got===0,his);
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');

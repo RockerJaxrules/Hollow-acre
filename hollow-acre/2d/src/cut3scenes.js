@@ -261,7 +261,7 @@ CUT3.scenes.the_will={place:'farmhouse',mark:'step',hour:18.2,post:1,set:'yard',
   {dir:{hale:'E'},wait:.55},{dir:{hale:'S'},wait:.3},
   {say:['hale','“Then there are three lines by themselves.”']},
   // the first two are the things themselves. The third hasn't anything to show, and it's him
-  {flash:'#000',ft:.08,cam:{x:10.2,z:3.3,k:1.5,t:0},say:['hale','‘Keep the field.’','think']},
+  {flash:'#000',ft:.08,cam:{x:10.2,z:3.3,k:2,t:0,kp:1.5},say:['hale','‘Keep the field.’','think']},
   {flash:'#000',ft:.08,cam:{x:2.9,z:-3.6,k:3,t:0,kp:2.5},say:['hale','‘Keep the lamp lit.’','think']},
   {flash:'#000',ft:.08,cam:{x:1,z:-.85,k:3,t:0,kp:2.5},say:['hale','‘Never let it hear your name.’','sad']},
   {cam:{x:.6,z:-1.35,k:2,t:1.6},wait:.8},
@@ -616,9 +616,9 @@ const CUT3_LAID={key:'laid',x:6.6,z:1.24,dz:.02,life:1e9,draw(g,X,Y){for(const [
 // the calendar by the door: a leaf for each day, and whatever day it is, that one
 CUT3.wides.forge_day={w:760,h:560,rest:{x:380,y:262,z:1},vig:.35,pics:['forge_day'],make:()=>[{c:cut3Im('forge_day'),p:1}]};
 CUT3.scenes['ch2_10c_forge']={real:1,room:'shop_forge',mark:[0,0],mus:'',fadeIn:.8,cast:{you:{at:[6.55,2.35,'N']},gideon:{at:[3.2,4.55,'N']}},beats:[
-  {pre:['forge_day'],fx:[CUT3_IRON,CUT3_LAID],cam:{x:5.6,z:2.9,k:1,t:0,xp:4.8},sfx:['wood',['wood']],wait:.7},{run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:.48},{run:cut3Hammer,walk:{you:[[5.9,4.2],[5.3,5.35]]},sp:1.7,face:{you:'W'},wait:1.1},
+  {pre:['forge_day'],fx:[CUT3_IRON,CUT3_LAID],cam:{x:5.6,z:2.9,k:1,t:0,xp:4.8},sfx:['wood',['wood']],wait:.7},{run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:.48},{run:cut3Hammer,walk:{you:[[6.55,3.45],[5.9,4.2],[5.3,5.35]]},sp:1.7,face:{you:'W'},wait:1.1},
   {cam:{x:4.6,z:2.7,k:1.5,t:1.8,e:'io',xp:4.4},run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:'walk'},{wait:.3},{say:['gideon','“You’re in the light.”','neutral']},
-  {walk:{you:[[5.6,4.4],[6.55,2.35]]},sp:1.7,face:{you:'N'},cam:{x:4.7,z:2.4,k:1.5,t:1.6,e:'io'},run:cut3Hammer,wait:'walk'},
+  {walk:{you:[[5.6,4.4],[6.55,3.45],[6.55,2.35]]},sp:1.7,face:{you:'N'},cam:{x:4.7,z:2.4,k:1.5,t:1.6,e:'io'},run:cut3Hammer,wait:'walk'},
   {wait:.3},{run:cut3Hammer,wait:.8},{say:['gideon','“That’s his hoe.”','neutral']},{dir:{you:'W'},wait:.2},
   {ask:[['“How can you tell?”',[{run:cut3Hammer,wait:.6},{say:['gideon','“Rivet.”','neutral']}]],['“He asked you to sharpen them.”',[{run:cut3Hammer,wait:.6},{say:['gideon','“He asked in August.”','neutral']}]]]},
   {run:cut3Hammer,wait:.6},{say:['gideon','“Leave it. Tuesday.”','neutral']},{dir:{you:'E'},wait:.5},
@@ -654,7 +654,7 @@ CUT3.scenes['ch2_10d_kitchen/2']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HO
   {dir:{ida:'S'},say:['ida','“That’s bread. You can do that at home now, on that wicked stove.”','happy']},
   {dir:{ida:'N'},wait:.7},{walk:{ida:[[13.62,4.5],[13.62,2.7],[11.75,2.75]]},sp:1.8,face:{ida:'S'},wait:'walk'},
   // one of the twelve, by itself, on a plate; and then with a cloth over it. We never see it carried
-  {flash:'#000',ft:.12,run(C){C.loaves=11;C.pl=2;},dir:{you:'E'},sfx:'clink',cam:{x:11.6,z:2.8,k:2,t:0},wait:.6},{cam:{x:11.7,z:2.7,k:3,t:1.3,e:'io',kp:2.5},wait:1.9},{flash:'#000',ft:.2,run(C){C.pl=3;},sfx:'cloth',mus:'',mt:1.5,wait:1.5},
+  {flash:'#000',ft:.12,run(C){C.loaves=11;C.pl=2;},dir:{you:'E'},sfx:'clink',cam:{x:11.6,z:2.8,k:2,t:0},wait:.6},{cam:{x:11.7,z:2.62,k:3,t:1.3,e:'io',kp:2.5},wait:1.9},{flash:'#000',ft:.2,run(C){C.pl=3;},sfx:'cloth',mus:'',mt:1.5,wait:1.5},
   {say:['ida','“That one’s spoken for.”','neutral']},{wait:.7}]};
 
 // 10e. Nine turnips on Caitlyn's counter
@@ -778,13 +778,13 @@ CUT3.scenes['ch2_11_supper']={real:1,place:'square',mark:'view',hour:17,mus:'sup
   // Hale at the seating board, his back to us; then he stands aside from it, and one seat of all of them has a ring round it
   {flash:'#000',ft:.12,run(C){cut3Strs(C,[1,3,4,5]);},cam:{x:-5.05,z:-4.05,k:2,t:0},sfx:'chalk',wait:.75},{sfx:'chalk',wait:.75},{sfx:'chalk',wait:.7},{walk:{hale:[[-3.7,-3.45]]},sp:1.5,face:{hale:'W'},cam:{x:-4.95,z:-4.66,k:3,t:2,e:'io',zp:-4.4},wait:2.9},
   {flash:'#000',ft:.1,run(C){cut3Strs(C,[3,4,5]);},dir:{you:'W',pip:'S',mae:'W'},cam:{x:-1.2,z:1.5,k:3,t:0},wait:.5},{dir:{mae:'S'},run(C){C.fork=C.t;},emo:{mae:'!'},sfx:'clink',wait:1.1},
-  {flash:'#000',ft:.1,dir:{hale:'S'},run(C){cut3Strs(C,[1,3,4,5]);},cam:{x:-4.1,z:-3.2,k:1.5,t:0},wait:.5},{say:['hale','“There. Now we’re all down.”','happy']},
-  {flash:'#000',ft:.1,run(C){cut3Strs(C,[3,4,5]);const h=C.act.hale;h.x=-2.3;h.z=.5;h.dir='S';},walk:{hale:[[-2.25,1.66]]},sp:1.3,face:{hale:'E'},cam:{x:-1,z:1.65,k:2,t:0},wait:'walk'},
-  {ask:[['“Thank you for the place.”',[{say:['hale','“It was always going to be your place.”','happy']}]],['“You could just have said it.”',[{say:['hale','“I find it’s better written.”']}]]]},
-  {flash:'#000',ft:.1,run(C){const h=C.act.hale;h.x=6.95;h.z=3.1;h.dir='W';},dir:{you:'E',pip:'E'},cam:{x:1,z:1.7,k:2,t:0},walk:{ida:[[.62,1.6]]},sp:1.7,face:{ida:'W'},wait:'walk'},
+  {flash:'#000',ft:.1,dir:{hale:'S'},run(C){cut3Strs(C,[1,3,4,5]);},cam:{x:-4.1,z:-3.2,k:1.5,t:0},wait:.5},{say:['hale','“There. Now we’re all down.”','happy']},{walk:{hale:[[-2.6,-2.4],[-2.6,-.9],[-2.3,-.4],[-2.25,1.66]]},sp:2.2,face:{hale:'E'},wait:1.2},
+  {flash:'#000',ft:.1,run(C){cut3Strs(C,[3,4,5]);},cam:{x:-1,z:1.65,k:2,t:0},wait:'walk'},
+  {ask:[['“Thank you for the place.”',[{say:['hale','“It was always going to be your place.”','happy']}]],['“You could just have said it.”',[{say:['hale','“I find it’s better written.”']}]]]},{walk:{hale:[[-2.3,-.4],[-2.6,-.9],[-2.6,-2.4],[-3.4,-4.4]]},sp:2.2,wait:1},
+  {flash:'#000',ft:.1,dir:{you:'E',pip:'E'},cam:{x:1,z:1.7,k:2,t:0},walk:{ida:[[.62,1.6]]},sp:1.7,face:{ida:'W'},wait:'walk'},
   {say:['ida','“Eat, dear! There’s a great deal of it, and it won’t stay hot.”','happy']},
   // plate to plate, down the table to its head
-  {flash:'#000',ft:.1,run:cut3SitAll,dir:{agnes:'W',hollis:'E'},emo:{pip:'note'},cam:{x:1.6,z:2.3,k:2,t:0},wait:.2},{cam:{x:-5.9,z:2.4,k:3,t:5.6,e:'io'},wait:1.3},{emo:{silas:'note',agnes:'heart'},wait:1.7},{mus:'',mt:2.2,wait:2.4},{wait:1.2},
+  {flash:'#000',ft:.1,run(C){const h=C.act.hale;h.x=6.95;h.z=3.1;h.dir='W';h.path=null;cut3SitAll(C);},dir:{agnes:'W',hollis:'E'},emo:{pip:'note'},cam:{x:1.6,z:2.3,k:2,t:0},wait:.2},{cam:{x:-5.9,z:2.4,k:3,t:5.6,e:'io'},wait:1.3},{emo:{silas:'note',agnes:'heart'},wait:1.7},{mus:'',mt:2.2,wait:2.4},{wait:1.2},
   // the salt, hand to hand
   {flash:'#000',ft:.1,mus:'supper',dir:{agnes:'S',hollis:'S',you:'E',pip:'E',ida:'E'},cam:{x:2.6,z:1.95,k:1.5,t:0,xp:3,kp:1},run(C){for(const id of ['dunn','ezra','june'])C.act[id].dir='E';C.fx.push(Object.assign({t:0},cut3Pass([[6.5,6,.9],[5.7,0,.7],[4.56,0,.7],[3.4,0,1],[1.28,0,.8],[.22,0,1]])));},wait:1.6},
   {dir:{dunn:'W'},wait:.7},{dir:{ezra:'W',dunn:'S'},wait:.7},{dir:{june:'W',ezra:'S'},cam:{x:.6,z:1.75,k:2,t:1.8,e:'io'},wait:1},{dir:{pip:'W',june:'S'},wait:.9},
@@ -814,6 +814,7 @@ CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,mus
   {mus:'',mt:.05,flash:'#000',ft:.05,run(C){cut3AllTo(C,'you',['you']);for(const a of Object.values(C.act)){a.emo=null;if(CUT3_SEAT[a.id]&&!cut3Stands(a.id))cut3Pose(a,'sit');}},dir:{you:'S'},sfx:'heads',cam:{x:0,z:1,k:1,t:0},wait:1.8},
   {cam:{x:.1,z:1.75,k:2,t:4,e:'io'},wait:2.6},{say:['all','“The Keeper.”']},{wait:1},
   {ask:[['“I’m only here till the road opens.”',[{say:['hale','“Of course you are.”','happy']}]],['“I grow turnips.”',[{say:['hollis','“So did he.”']}]]]},
+  {flash:'#000',ft:.1,cam:{x:-6.2,z:2.5,k:3,t:0,kp:2},wait:1.5},   // (the chair: nobody says anything)
   {flash:'#000',ft:.1,mus:'supper',run(C){cut3Chat(C);const d=C.act.dunn;d.x=-5.06;d.z=-3.34;d.dir='N';d.pose=null;cut3Pose(d,'raise');cut3Strs(C,[1,3,4,5]);},cam:{x:-3.6,z:-3.2,k:1.5,t:0},wait:1.5},{pose:{dunn:null},dir:{dunn:'S'},wait:.3},
   {say:['dunn','“I’ll just get these down, before the rain.”']},
   {flash:'#000',ft:.1,card:'supper_sky',run(C){cut3PanTo(C,{x:380,y:575,z:1,t:3.4,e:'io'});},wait:4},
@@ -821,12 +822,12 @@ CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,mus
   {say:['cora','“Coats, children. I make it nineteen. I’ll make it nineteen at the door.”','happy']},{dir:{tobias:'E'},wait:.3},{say:['tobias','“But there’s pie.”','sad']},
   {say:['mae','“The pie’s going with you. Look. It’s got its own box.”','happy']},{sfx:'cloth',dir:{pip:'E'},wait:.6},{say:['pip','“It’s eight stones. Don’t lose count.”','think']},
   // two by two up Main Street, and in, while it is still light
-  {flash:'#000',ft:.15,run(C){C.kids=1;C.fx=C.fx.filter(f=>f.key!=='piebox');const p=(id,x,z,s,b)=>{const a=C.act[id]||cut3Actor(C,id,{at:[x,z,'W'],s,skin:b});a.x=x;a.z=z;a.dir='W';a.pose=null;};p('cora',-27.5,-18.4);p('tobias',-26.2,-18.9);p('pip',-26,-18.05);p('k3',-24.8,-18.9,'finn');p('bram',-24.6,-18.05);p('k5',-20.3,-18.9,'pip','black');p('k6',-20.1,-18.05,'finn','black');p('wes',-18.8,-18.4);cut3Go(C,-30.6,-22.4,1);S.hour=16.9;
+  {flash:'#000',ft:.15,run(C){C.kids=1;C.fx=C.fx.filter(f=>f.key!=='piebox');const p=(id,x,z,s,b)=>{const a=C.act[id]||cut3Actor(C,id,{at:[x,z,'W'],s,skin:b});a.x=x;a.z=z;a.dir='W';a.pose=null;};p('cora',-28.4,-18.4);p('tobias',-27.2,-18.9);p('pip',-27,-18.05);p('k3',-21.9,-18.9,'finn');p('bram',-21.7,-18.05);p('k5',-20.3,-18.9,'pip','black');p('k6',-20.1,-18.05,'finn','black');p('wes',-18.8,-18.4);cut3Go(C,-30.6,-22.4,1);S.hour=16.9;
       for(const f of [cut3Panes('v3_post',-22,-21.4,[[34,130,44,40,2.5],[174,130,28,34,3.1]]),cut3Panes('v3_store',-34,-22.4,[[34,146,72,64,5.2],[107,146,75,46,5.2],[183,146,72,64,5.7],[114,70,24,28,6.7]])])C.fx.push(Object.assign({t:0},f));},cam:{x:-30.6,z:-22.4,k:1,t:0,xp:-32,zp:-22},mus:'',mt:2.5,wait:.05},
   {walk:{cora:[[-32.6,-18.4]],tobias:[[-33.6,-18.9],[-34,-21.3],[-34,-22.2]],pip:[[-34.3,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k3:[[-33.8,-18.9],[-34,-21.3],[-34,-22.2]],bram:[[-34.4,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k5:[[-21.9,-18.9],[-22,-21.2]],k6:[[-21.8,-18.05],[-22,-21.2]],wes:[[-23.4,-18.4]]},exit:{k5:'latch',k6:1,tobias:'latch',pip:1,k3:1,bram:'latch'},sp:2.5,face:{cora:'N',wes:'N'},wait:'walk'},{wait:1.4},
   // and the plate from the empty place
   {flash:'#000',ft:.15,mus:'held',run(C){S.hour=17.75;for(const id of ['cora','wes'])delete C.act[id];const a=C.act.ida;a.x=-6.72;a.z=3.62;a.dir='E';a.pose=null;cut3Strs(C,[3,4,5]);cut3Go(C,-6.2,2.5,2);for(const [id,d] of [['hollis','E'],['agnes','E'],['silas','E']])if(C.act[id])C.act[id].dir=d;},cam:{x:-6.2,z:2.5,k:2,t:0},wait:1.2},
-  {flash:'#000',ft:.12,run(C){C.headGone=1;const a=C.act.ida;a.x=-8.2;a.z=5.2;a.dir='W';},sfx:'clink',walk:{ida:[[-15,5.4]]},sp:1.35,cam:{x:-7.6,z:2.9,k:1,t:0},wait:3.4},
+  {flash:'#000',ft:.12,run(C){C.headGone=1;},sfx:'clink',walk:{ida:[[-8,5.2],[-15,5.4]]},sp:1.5,cam:{x:-7.6,z:2.9,k:1,t:0},wait:3.4},
   {flash:'#000',ft:.15,light:'dusk',run(C){const p=(id,x,z,d)=>{const a=C.act[id];a.x=x;a.z=z;a.dir=d;a.pose=null;};p('mae',.95,5.5,'W');p('you',-.2,5.55,'E');},hold:{mae:CUT3_H.lantern},cam:{x:.35,z:4.7,k:3,t:0,kp:2},wait:1.2},
   // it changes hands while we look at the chair
   {flash:'#000',ft:.12,cam:{x:-6.2,z:2.5,k:3,t:0,kp:2},hold:{mae:null,you:CUT3_H.lantern},sfx:'latch',wait:1.4},{flash:'#000',ft:.12,cam:{x:.35,z:4.7,k:3,t:0,kp:2},wait:.8},
@@ -854,20 +855,20 @@ function cut3LanG(k,x,z,lit){return {key:'lan_'+k,x,z,life:1e9,on(C){const q=C.l
   draw(g,X,Y,t,C){if(C.lanOff&&C.lanOff[k])return;g.fillStyle='rgba(6,6,10,.34)';g.beginPath();g.ellipse(X+.5,Y,6,2,0,0,7);g.fill();cut3LanH(g,X,Y-10,10,this.on(C)>0);},glow(C,t){const n=this.on(C),f=cut3Flick(t+x),w=lit?1:2;if(!n)return;cut3Glow(C,x,z,6,lit?20:34,[255,214,150],.6*f*n);cut3Glow(C,x,z,4,118*w*(.97+.03*f)*(.5+.5*n),[255,176,92],.9*f*n);}};}
 CUT3_H.his=Object.assign({},CUT3_H.lantern,{glow(C,a,t){const f=cut3Flick(t),[hx,hy]=this.at(a);cut3Glow(C,a.x+hx/PPM,a.z,-hy-8,34,[255,220,160],.7*f);cut3Glow(C,a.x+hx/PPM,a.z,4,236*(.97+.03*f),[255,180,96],.95*f);}});   // his: twice as wide
 const cut3Row=()=>{const r={};['ezra','otto','ida','bram','gideon'].forEach((id,i)=>{r[id]={at:[-6+i*1.5,6.5+(i&1)*.5,'N'],hold:CUT3_H.lantern};});['hollis','june','dunn','nell','orla','maud','silas'].forEach((id,i)=>{r[id]={at:[7.6+i*1.4,6.5+(i&1)*.5,'N'],hold:CUT3_H.lantern};});return r;};
-CUT3.scenes['ch2_12_bounds']={real:1,place:'farm_lane',mark:'view',off:[-1,-1.4],hour:18.67,mus:'dread',fadeIn:1.2,cast:Object.assign(cut3Row(),{you:{at:[3.5,6.4,'W'],hold:CUT3_H.lantern},hale:{at:[2,6.45,'E'],hold:CUT3_H.lantern},mae:{at:[4.9,6.35,'W'],hold:CUT3_H.lantern},agnes:{at:[6.2,6.5,'W'],hold:CUT3_H.lantern},tuck:{at:[3,7.1,'E'],draw:cut3Tuck}}),beats:[
+CUT3.scenes['ch2_12_bounds']={real:1,place:'farm_lane',mark:'view',off:[-1,-1.4],hour:18.67,mus:'dread',fadeIn:1.2,cast:Object.assign(cut3Row(),{you:{at:[3.6,4.6,'S'],hold:CUT3_H.lantern},hale:{at:[2.6,6.45,'N'],hold:CUT3_H.lantern},mae:{at:[4.4,6.35,'N'],hold:CUT3_H.lantern},agnes:{at:[6,6.5,'N'],hold:CUT3_H.lantern},tuck:{at:[2.6,4.4,'E'],draw:cut3Tuck}}),beats:[
   {card:'bounds',run(C){if(!cut3HasTuck())delete C.act.tuck;cut3PanTo(C,cut3Tall()?{x:540,y:310,z:1,t:5,e:'io'}:{x:384,y:326,z:1.02,t:6,e:'lin'});},wait:cut3Tall()?4.6:3.4},
-  {flash:'#000',ft:.15,card:'',cam:{x:3.6,z:5.5,k:2,t:0},wait:.7},{say:['hale','“Eight stones, and touch your lamp to each. The post stays on your right hand.”','neutral']},{say:['hale','“Then back the way you came. We’ll be here.”','neutral']},
-  {dir:{you:'E'},wait:.3},{say:['mae','“You’ll see our lights the whole time. Just look over, and count us.”','worried'],emo:{mae:'look'}},{say:['agnes','“And if it goes quiet, look behind you.”','neutral']},
-  {dir:{you:'N',hale:'N',mae:'N',agnes:'N'},wait:.6},{walk:{you:[[3.9,4.6],[4.4,2.6],[4.7,1.3]],tuck:[[3.9,5.2],[4.1,3.3]]},sp:1.5,face:{tuck:'E'},cam:{x:4.6,z:2.2,k:1.5,t:3.4,e:'io'},wait:2.1},
+  {flash:'#000',ft:.15,card:'',cam:{x:4.3,z:5.05,k:1.5,t:0,up:0},wait:.7},{say:['hale','“Eight stones, and touch your lamp to each. The post stays on your right hand.”','neutral']},{say:['hale','“Then back the way you came. We’ll be here.”','neutral']},
+  {wait:.3},{say:['mae','“You’ll see our lights the whole time. Just look over, and count us.”','worried'],emo:{mae:'look'}},{say:['agnes','“And if it goes quiet, look behind you.”','neutral']},
+  {dir:{you:'N'},cam:{on:'you',x:-.1,z:.5,k:1.5,t:2.6,e:'io',up:0},wait:1},{walk:{you:[[3.9,3.9],[4.4,2.4],[4.7,1.4]],tuck:[[3.3,4],[4.1,3.1]]},sp:1.5,face:{tuck:'E'},wait:2.1},
   {mus:'dread',sfx:'cloth',wait:.5},{run(C){const a=C.act.tuck;if(a)a.sat=C.t;},wait:'walk'},{emo:{tuck:'...'},sfx:['cricket',['cricket']],wait:1.6}]};
-CUT3.scenes['ch2_12_bounds/2']={real:1,place:'farm_lane',mark:'view',off:[-1,-1.4],hour:19.5,mus:'dread',fadeIn:.8,cast:{you:{at:[4.7,2.6,'S'],hold:CUT3_H.lantern},agnes:{at:[2.9,6.4,'N']},tuck:{at:[4.2,3.4,'S'],draw:cut3Tuck}},beats:[
-  {fx:[cut3LanG('hers',2.42,6.45,1),cut3LanG('his',3.42,6.5,0)],pre:['last_night'],run(C){if(!cut3HasTuck())delete C.act.tuck;},cam:{x:3.6,z:4.4,k:1,t:0},walk:{you:[[4.4,4.8],[4.3,6.35]],tuck:[[4.7,4.6],[5.4,6.6]]},sp:1.5,face:{you:'W',tuck:'W'},wait:1.2},{mus:'',mt:1.2,cam:{x:3.6,z:5.6,k:2,t:2.2,e:'io'},wait:'walk'},{dir:{agnes:'E'},wait:1},
+CUT3.scenes['ch2_12_bounds/2']={real:1,place:'farm_lane',mark:'view',off:[-1,-1.4],hour:19.5,mus:'dread',fadeIn:.8,cast:{you:{at:[-1.2,6.3,'E'],hold:CUT3_H.lantern},agnes:{at:[2.9,6.4,'N']},tuck:{at:[-2.3,6.75,'E'],draw:cut3Tuck}},beats:[
+  {fx:[cut3LanG('hers',3.42,6.45,1),cut3LanG('his',2.42,6.5,0)],pre:['last_night'],run(C){if(!cut3HasTuck())delete C.act.tuck;},cam:{x:1.4,z:4.6,k:1,t:0},walk:{you:[[1.65,6.35]],tuck:[[.5,6.75]]},sp:1.5,face:{you:'E',tuck:'E'},wait:.9},{mus:'',mt:1.2,cam:{x:2.2,z:5.6,k:2,t:2.2,e:'io'},wait:'walk'},{dir:{agnes:'W'},wait:1},
   // hers, and his beside it, dark; then his takes, and its light goes twice as far
-  {flash:'#000',ft:.12,cam:{x:3.3,z:5.95,k:3,t:0},wait:1.3},{sfx:'flame',run(C){C.lanLit={his:C.t};},wait:2.6},
-  {flash:'#000',ft:.12,hold:{you:CUT3_H.his},run(C){C.lanOff={his:1};},cam:{x:3.6,z:5.6,k:2,t:0},wait:.6},
+  {flash:'#000',ft:.12,cam:{x:2.6,z:5.95,k:3,t:0},wait:1.3},{sfx:'flame',run(C){C.lanLit={his:C.t};},wait:2.6},
+  {flash:'#000',ft:.12,hold:{you:CUT3_H.his},run(C){C.lanOff={his:1};},cam:{x:2.2,z:5.6,k:2,t:0},wait:.6},
   {say:['agnes','“This was his. It was in the corn. It was standing up.”','neutral']},{say:['agnes','“Never let it go out. Not once.”','neutral']},{wait:.5},
   // she goes without looking at the hill; we hear her go
-  {flash:'#000',ft:.2,run(C){C.lanOff={his:1,hers:1};delete C.act.agnes;},cam:{x:4.4,z:5.7,k:1.5,t:0},sfx:'foot',wait:.6},{sfx:'foot',wait:.6},{sfx:'foot',wait:1.1},{dir:{you:'N',tuck:'E'},wait:.8},
+  {flash:'#000',ft:.2,run(C){C.lanOff={his:1,hers:1};delete C.act.agnes;},cam:{x:1.4,z:5.7,k:1.5,t:0},sfx:'foot',wait:.6},{sfx:'foot',wait:.6},{sfx:'foot',wait:1.1},{dir:{you:'N',tuck:'E'},wait:.8},
   {flash:'#000',ft:.15,card:'last_night',run(C){C.wide.w={alone:1,out:1,dim:.25,t0:C.t-60};Object.assign(C.wide.v,cut3Tall()?{x:366,y:470,z:1.4}:{x:330,y:470,z:1.4});cut3PanTo(C,cut3Tall()?{x:366,y:470,z:1.5,t:4}:{x:326,y:474,z:1.5,t:4});},wait:2.6}]};
 
 // ---------------------------------------------------------------- the back door, at first light and at noon. No words, no music, and nothing jumps
@@ -1001,13 +1002,13 @@ CUT3.wides.glass={full(g,C,w){cut3Glass(g,(w.w||{}).f?w.w.f(C):{});},rest:{x:0,y
 // ---- the same window, in the morning. The hill, and it on its post, its head down. o: {wax: what ran down the inside of the glass, burn: the lamp's still lit, corn: how far back the corn is}
 function* cut3DawnMake(N,o){const W=760,H=560,R=cut3Ras(W,H),X0=230,X1=544,Y0=38,Y1=330,SK=cut3Rmp('#7a90bc','#93a4c6','#b2b2c8','#d2bcc2','#ecc6b4','#fad4a6','#ffe6b6'),GR=cut3Rmp('#3c3a1e','#58502a','#7c6c34','#a48c42','#ccb058','#f0d680'),PL=cut3Rmp('#1c1214','#30201c','#4a3228','#684a38','#8a664a','#ac8660'),PN=cut3Rmp('#2a1c18','#54382a','#86603f','#b88c5c','#e4bc84','#ffe6b0');
   const hy=x=>238+Math.pow((x-470)/130,2)*24;
-  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const h=hy(x);if(y<h){let c=R.q(SK,cut3Cl(.02+(y-Y0)/212*.98+(cut3Fbm(x/70,y/14,3)-.5)*.26+Math.max(0,1-Math.hypot((x-318)/150,(y-226)/80))*.3,0,.99),x,y,1);const s=Math.hypot(x-318,y-222);if(s<15)c=[255,250,224];else if(s<19)c=[255,238,186];R.set(x,y,c);}else R.set(x,y,R.q(GR,cut3Cl(.8-(y-h)/110+(cut3Vn(x/5,y/6)-.5)*.4-(x-318)/900+(y-h<3?.3:0),0,.99),x,y,.9));}
-  for(let y=248;y<Y1;y++)for(let x=X0;x<X1;x++){const h=hy(x),v=250+cut3Vn(x/22,4)*5;if(y<v||y>=h)continue;const d=y-v;R.set(x,y,R.q(cut3Rmp('#8c8a90','#a89c90','#c0ac88','#d8c090','#eed6a0'),cut3Cl(.74-d/90+(cut3Vn(x/9,y/3)-.5)*.4+Math.max(0,1-Math.abs(x-318)/40)*.2,0,.99),x,y,1));}
+  for(let y=Y0-6;y<Y1+6;y++)for(let x=X0-6;x<X1+6;x++){const h=hy(x);if(y<h){let c=R.q(SK,cut3Cl(.02+(y-Y0)/212*.98+(cut3Fbm(x/70,y/14,3)-.5)*.26+Math.max(0,1-Math.hypot((x-318)/150,(y-226)/80))*.3,0,.99),x,y,1);const s=Math.hypot(x-318,y-222);if(s<15)c=[255,250,224];else if(s<19)c=[255,238,186];R.set(x,y,c);}else R.set(x,y,R.q(GR,cut3Cl(.8-(y-h)/110+(cut3Vn(x/5,y/6)-.5)*.4-(x-318)/900+(y-h<3?.3:0),0,.99),x,y,.9));}
+  for(let y=248;y<Y1+6;y++)for(let x=X0-6;x<X1+6;x++){const h=hy(x),v=250+cut3Vn(x/22,4)*5;if(y<v||y>=h)continue;const d=y-v;R.set(x,y,R.q(cut3Rmp('#8c8a90','#a89c90','#c0ac88','#d8c090','#eed6a0'),cut3Cl(.74-d/90+(cut3Vn(x/9,y/3)-.5)*.4+Math.max(0,1-Math.abs(x-318)/40)*.2,0,.99),x,y,1));}
   yield;
   // the town, away down to the left: a few roofs, and the smoke going straight up from every one
   for(const [x,y,w,c] of [[244,275,15,'#5a3a34'],[263,268,12,'#4a3a40'],[282,274,14,'#6a4438'],[302,266,10,'#503a3c']]){for(let j=0;j<7;j++)R.box(x,y-7+j,w,1,cut3Hx(c));for(let j=0;j<6;j++)R.box(x+4-j,y-13+j,w-8+j*2,1,cut3Hx(j?'#7a4e40':'#c08a68'));R.box(x+w-6,y-16,3,5,cut3Hx('#5a3c38'));R.box(x+3,y-3,2,3,[250,208,120]);}
   // the corn: a long way back. It stands along the foot of the sky, on the far side of the hill
-  for(let x=X0;x<X1;x++){const h=hy(x);if(x<330)continue;const b=h-1+(x<410||x>524?0:0),n=5+cut3Hn(x>>1,3)*5;for(let j=0;j<n;j++)R.set(x,Math.round(b-j),j>n-2?[214,180,110]:(x+j)&1?[122,104,58]:[92,82,48]);}
+  for(let x=X0-6;x<X1+6;x++){const h=hy(x);if(x<330)continue;const b=h-1+(x<410||x>524?0:0),n=5+cut3Hn(x>>1,3)*5;for(let j=0;j<n;j++)R.set(x,Math.round(b-j),j>n-2?[214,180,110]:(x+j)&1?[122,104,58]:[92,82,48]);}
   const out=R.done();yield;
   const F=cut3Ras(W,H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.max(X0-x,x-X1+1,Y0-y);if(e<=0&&y<Y1){const mx=Math.abs(x-387),my=Math.abs(y-126);if(mx<6||my<6){const q=mx<6?mx:my;F.set(x,y,F.q(PN,cut3Cl(.36+(q<2?.12:0)+(q>4?(mx<6&&x<387||my<6&&y>126?.4:-.24):0),0,.99),x,y,.5));}continue;}
