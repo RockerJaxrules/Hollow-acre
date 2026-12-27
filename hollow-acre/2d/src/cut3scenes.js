@@ -241,7 +241,7 @@ CUT3.scenes.his_chin={tick:cut3Leaving,place:'churchyard',mark:'grave',off:[0,1.
   {say:['mae','“Everett.”','angry'],dir:{mae:'E'},emo:{pip:'!'}},
   {say:['pip','“I was only asking.”','neutral'],dir:{pip:'S'}},
   {run(C){C.rest=C.t;},dir:{mae:'W'},ask:[['“He can ask.”',[{say:['mae','“Oh, he will. Give him a minute.”','happy'],dir:{pip:'W'}}]],['“It was good of you to come.”',[{say:['mae','“Everybody came. He’d have hidden in the barn.”','happy']}]]]},
-  {cam:{x:.2,z:1.5,k:1,t:2.2},say:['mae','“There’s a wake at mine. Hot food, warm stove. Follow me down.”','happy']},
+  {cam:{x:.2,z:1.5,k:1,t:0},say:['mae','“There’s a wake at mine. Hot food, warm stove. Follow me down.”','happy']},
   {wait:cut3Out},
   {walk:{mae:[[.5,2.3],[0,3],[0,5.4]],pip:[[1.2,2.3],[.1,3],[.1,5.2]]},sp:1.8,wait:1.4},{dir:{you:'S'},wait:.9}]};
 // ---------------------------------------------------------------- the farmhouse and its yard, laid out as the valley's is. [0,0]: the porch step

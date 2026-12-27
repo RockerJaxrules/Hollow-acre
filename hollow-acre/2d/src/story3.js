@@ -147,12 +147,14 @@ function st3Lane(tx,tz){const K=tx+','+tz;if(ST3_LN[K])return ST3_LN[K];const g=
 // inside the churchyard: the way to the gate from wherever they stand, round the stones, the grave, and whoever stands about (by: spots)
 function st3Yard(by){const G=ST3_P.grave(),g=st3At('churchyard','gate'),q=.25,w=120,h=50,x0=G.x-15,z0=G.z-5.5,M=new Uint8Array(w*h),D=new Float32Array(w*h).fill(1e9),N=new Int32Array(w*h).fill(-1),R=.3;
   const box=(a,b,c,d)=>{for(let j=Math.max(0,Math.ceil((b-z0)/q));j<h&&z0+j*q<=d;j++)for(let i=Math.max(0,Math.ceil((a-x0)/q));i<w&&x0+i*q<=c;i++)M[j*w+i]=2;},ring=(x,z,r,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(Math.hypot(x0+i*q-x,z0+j*q-z)<r)M[j*w+i]=Math.max(v,M[j*w+i]);};
-  for(const r of rects)if(r.x1>x0-1&&r.x0<x0+w*q+1&&r.z1>z0-1&&r.z0<z0+h*q+1)box(r.x0-R,r.z0-R,r.x1+R,r.z1+R);for(const c of circles)if(Math.abs(c.x-G.x)<17&&Math.abs(c.z-G.z)<9)ring(c.x,c.z,c.r+R,2);box(G.x-1.05,G.z-1.5,G.x+1.05,G.z+1.5);for(const [x,z] of by||[])ring(x,z,.62,1);
-  const at=(x,z)=>{const i=Math.round((x-x0)/q),j=Math.round((z-z0)/q);return i<0||j<0||i>=w||j>=h?-1:j*w+i;},s=at(g.x,g.z),Q=[s];D[s]=0;
+  for(const r of rects)if(r.x1>x0-1&&r.x0<x0+w*q+1&&r.z1>z0-1&&r.z0<z0+h*q+1)box(r.x0-R,r.z0-R,r.x1+R,r.z1+R);for(const c of circles)if(Math.abs(c.x-G.x)<17&&Math.abs(c.z-G.z)<9)ring(c.x,c.z,c.r+R,2);box(G.x-1.05,G.z-1.5,G.x+1.05,G.z+1.5);
+  for(const s of segs)if(Math.abs((s.x1+s.x2)/2-G.x)<30&&Math.abs((s.z1+s.z2)/2-G.z)<20){const n=Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)*5)||1,r=(s.r||.15)+R;for(let i=0;i<=n;i++){const x=s.x1+(s.x2-s.x1)*i/n,z=s.z1+(s.z2-s.z1)*i/n;box(x-r,z-r,x+r,z+r);}}   // the iron fence
+  for(const [x,z] of by||[])ring(x,z,.62,1);
+  const at=(x,z)=>{const i=Math.round((x-x0)/q),j=Math.round((z-z0)/q);return i<0||j<0||i>=w||j>=h?-1:j*w+i;},I0=[g.x,g.z-1.8],s=at(...I0),Q=[s];D[s]=0;   // (to a spot inside the gate, and from there straight out between its piers)
   while(Q.length){const k=Q.shift(),i=k%w,j=(k/w)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const I=i+a,J=j+b,n=J*w+I;if(!a&&!b||I<0||J<0||I>=w||J>=h||M[n]===2)continue;const d=D[k]+Math.hypot(a,b)*(M[n]?4:1);if(d<D[n]-1e-3){D[n]=d;N[n]=k;Q.push(n);}}}
   const see=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*9);for(let i=1;i<n;i++)if(M[at(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)])return false;return true;};
-  return (x,z)=>{let k=-1,b=1.6;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,d=Math.hypot(x0+i*q-x,z0+j*q-z);if(D[n]<1e8&&d<b){b=d;k=n;}}if(k<0)return null;const C=[];for(;k!==-1;k=N[k])C.push([x0+(k%w)*q,z0+((k/w)|0)*q]);C[C.length-1]=[g.x,g.z];
-    const L=[];let i=0;if(b>.2)L.push(C[0]);while(i<C.length-1){let j=C.length-1;while(j>i+1&&!see(C[i],C[j]))j--;L.push(C[j]);i=j;}return L;};}
+  return (x,z)=>{if(Math.abs(x-g.x)<.7&&z>I0[1]-.1)return [[g.x,g.z]];let k=-1,b=1.6;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,d=Math.hypot(x0+i*q-x,z0+j*q-z);if(D[n]<1e8&&d<b){b=d;k=n;}}if(k<0)return null;const C=[];for(;k!==-1;k=N[k])C.push([x0+(k%w)*q,z0+((k/w)|0)*q]);C[C.length-1]=I0;
+    const L=[];let i=0;if(b>.2)L.push(C[0]);while(i<C.length-1){let j=C.length-1;while(j>i+1&&!see(C[i],C[j]))j--;L.push(C[j]);i=j;}L.push([g.x,g.z]);return L;};}
 // the whole of it, from anywhere: out of the churchyard, or onto the road where it is nearest. null: no such way, ask routeTo
 function st3Road(x,z,tx,tz,yard){if(typeof val3Path!=='function'||typeof T3==='undefined'||!T3.ways||!st3Mark('churchyard','gate'))return null;const G=ST3_P.grave(),g=st3At('churchyard','gate'),L=st3Lane(tx,tz);if(!L)return null;
   if(Math.abs(x-G.x)<11&&z<g.z&&z>G.z-5){const r=(yard||st3Yard())(x,z);return r&&r.concat(L.slice(1));}
@@ -168,7 +170,7 @@ function st3Leaving(at,by){const G=ST3_P.grave(),S0=ST3_P.store(),st=st3Mark('co
   const free=(W,t)=>T0.every(q=>W.every((a,i)=>{const b=q.W[Math.max(0,Math.round((t-q.t)*10)+i)];return !b||Math.hypot(a[0]-b[0],(a[1]-b[1])*1.3)>.9;}));
   ST3_GO.forEach((g,k)=>{const late=k>=ST3_GO.length-3;if(late&&!w){w=1;A=0;T0.length=0;}g.forEach((id,i)=>{const p=at[id],r=p&&st3Road(p[0],p[1],st.x,st.z,Y);if(!r)return;const y=r.findIndex(q=>q[1]>gz-.01),s=i?.34:-.34;let x=p[0],z=p[1],T=0;
       for(const q of r.slice(0,y+1)){T+=Math.hypot(q[0]-x,q[1]-z)/st3Pace(id,2.4,dirOf(q[0]-x,q[1]-z));x=q[0];z=q[1];}
-      const go=r.map((q,j)=>j<y||j>=r.length-1?q:[q[0]+s,q[1]+(j>y?s*.6:0)]).concat([[S0.x,S0.z]]),W=way(id,p,go);A=Math.max(A+(i?.6:1.2),(late?0:p[0]>G.x?3.4:1)+T);while(A-T<60&&!free(W,A-T))A+=.1;T0.push({t:A-T,W});o[id]={t:A-T,w:late?1:0,go};});});return o;}
+      const go=r.map((q,j)=>j<y||j>=r.length-1?q:[q[0]+(j>y?s:s*.7),q[1]+(j>y?s*.6:0)]).concat([[S0.x,S0.z]]),W=way(id,p,go);A=Math.max(A+(i?.6:1.2),(late?0:p[0]>G.x?3.4:.85)+T);while(A-T<60&&!free(W,A-T))A+=.1;T0.push({t:A-T,W});o[id]={t:A-T,w:late?1:0,go};});});return o;}
 // and when you set off after them they are far ahead: so far that you can't be at the store before the last of them, running all the way as the crow flies. Each stands
 // where so many seconds of their own walk are left to the door; whoever has none left is inside. They go in one after another, and are gone in the doorway
 function st3Ahead(){if(S.room)return;const d=ST3_P.store(),st=st3Mark('coyle_store','step')?st3At('coyle_store','step'):d,L=typeof val3Path==='function'&&st3Mark('churchyard','gate')?st3Lane(st.x,st.z):null;if(!L)return;let T=Math.hypot(P.x-d.x,P.z-d.z)/PACE.run-2.5;
