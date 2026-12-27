@@ -732,8 +732,8 @@ def far(part):
 
 
 def parts(who, f, black=False):
-    """a man's parts at rest: Silas leaves his spade at home, and Hollis his spanner when he is in mourning"""
-    return EMPTY[who][f] if who in EMPTY and (black or who == 'silas') else P.parts(who, f)
+    """a man's parts at rest: Silas leaves his spade at home and Hollis his spanner at the car"""
+    return EMPTY[who][f] if who in EMPTY else P.parts(who, f)
 
 
 EMPTY = {'silas': G.without_spade(), 'hollis': G.without_spanner()}

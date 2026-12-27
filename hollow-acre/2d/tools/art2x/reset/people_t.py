@@ -382,6 +382,11 @@ EMPTY = {'gideon': {f: 'ARM_FAR BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM
          'wes': {'S': 'BODY ARM_P ARM_R HEAD', 'E': 'BODY ARM_P HEAD', 'N': 'BODY ARM_P ARM_R HEAD', 'W': 'BODY ARM HEAD'},
          'bram': {f: 'BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM_R HEAD' for f in 'SENW'}}
 EMPTY.update({w: {f: 'BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM_R HEAD' for f in 'SENW'} for w in ('finn', 'lyle', 'hob')})
+# by day too nobody has a thing in his hand as he stands and walks (OWNER_QUEUE 181, 183): it comes out where he works. LADEN: how he stood with it, for the pose that will have it
+EMPTY.update({w: {f: 'BODY ARM HEAD HAT' if f in 'EW' else 'BODY ARM_L ARM_R HEAD HAT' for f in 'SENW'} for w in ('ezra', 'corwin') if w not in EMPTY})
+FREE = ('abel', 'otto', 'wes', 'bram', 'finn', 'lyle', 'hob', 'ezra', 'corwin')
+LADEN = {w: REST[w] for w in FREE}
+REST.update({w: {f: v.replace('CROWN', 'HAT') for f, v in EMPTY[w].items()} for w in FREE})
 EMPTY['corwin'] = {'S': 'BODY ARM_P ARM_R HEAD CROWN', 'E': 'BODY ARM HEAD CROWN', 'N': 'BODY ARM_P ARM_R HEAD CROWN', 'W': 'BODY ARM HEAD CROWN'}
 EMPTY['moss'] = {f: 'BODY ARM HEAD CROWN' if f in 'EW' else 'BODY ARM_L ARM_R HEAD CROWN' for f in 'SENW'}
 EMPTY['ezra'] = {f: 'BODY ARM HEAD CROWN' if f in 'EW' else 'BODY ARM_L ARM_R HEAD CROWN' for f in 'SENW'}
@@ -759,6 +764,13 @@ WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEA
          'wes': {'S': 'BODY ARM_L TOOL ARM_R HEAD', 'N': 'BODY ARM_L TOOL ARM_R HEAD', 'E': 'TOOL BODY ARM HEAD', 'W': 'BODY TOOL ARM HEAD'}}      # his hand out of his pocket
 HIP = {'gideon': 49, 'abel': 52, 'otto': 52, 'dunn': 52, 'ezra': 47, 'wes': 47, 'tobias': 54, 'bram': 49, 'corwin': 50, 'finn': 54, 'lyle': 54, 'quinn': 52, 'hob': 53, 'moss': 52}      # the last row of the body that goes on over the legs
 DIM = str.maketrans('NZq', 'MYn')
+
+
+for _w in FREE:                                               # and they walk as they stand, both arms swinging
+    WALKS.pop(_w, None)
+    if _w == 'wes':                                           # (his hand comes out of the pocket when he walks)
+        WALKS[_w] = {f: 'BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM_R HEAD' for f in 'SENW'}
+    GAIT[_w].pop('both', None)
 
 
 def cut(p, a, b):
