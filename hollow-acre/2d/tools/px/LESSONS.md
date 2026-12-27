@@ -8193,3 +8193,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 small animals] Movement: run the step functions in node with stubs first (a minute for hundreds of runs), then once in the browser. Stopping only at a frame where a foot is down needs a slow speed first, or the animal halts dead.
 - [P4.9 animals, r16 and r17] Judge the frames between, not only the key poses: in every one you must still find the ears, the hind legs, the paws and the tail. What hides a leg (a tail, a belly) moves out of its way.
 - [P4.9 animals, r16] Keep the draft before a redraw and show the critics both. The horse's earlier one won.
+- [his hair, all cuts, the critics] **From behind: three or four unequal masses that run from the crown to the hem.** Equal cells make a boulder or a cauliflower, a zigzag seam reads as shaved in, a line right across makes a lid.
+  A seam starts at a notch in the outline and ends inside. Two bumps at one height are flaps.
+- [his hair, all cuts, the owner] **Nothing sticks out of the outline by a single pixel.** A tip is two or three pixels wide; an ear beside the hair shows two pixels wide or not at all; a one pixel pit beside the hair is closed.
+  reset/pop.py lays the finished sheets together and lists every such pixel in every row and frame; run it before the critics, not after the owner.
+- [his hair, side on] Parallel diagonal bands are a turban; an overhang of 3 px over the brow is a cap's peak; 1 to 2 px, broken into two locks, is hair. Combed back or tied up, the front leaves the skull by a pixel at most, else it is a visor.
+- [his hair, the ear] No straight red stroke in the ear: it reads as a scratch. A lit patch and a small hook in the bowl are enough. Behind the ear the hair needs no outline of its own, the ear's rim closes it.
+- [his hair, curls] No crossing creases: each clump is a lit patch with a short hook of shade under it, and the clumps differ in size. A round light facet in the middle of a mass is a bullseye: put it upper left.
+- [his hair, spikes and crests] Four clumps, one clearly the tallest, bases 6 to 8 px wide; equal heights are a crown or grass, 1 px twigs are noise.
+- [his hair, clipped] A nape has no outline at its lower edge, only a few unequal tips on the neck. A buzz hangs its strokes from the light plane in columns of unequal length; one crown in D, or the dark dyes melt.
+- [his hair, tied] A tail grows out of the head in strands, has a tie, tapers to a blunt end. Equal cells in it are a pinecone, two fat ovals at the jaw are earmuffs.
+- [drafts] Never draft in the shared tree while somebody builds sheets from it: work in an overlay, land by script. PYTHONDONTWRITEBYTECODE=1, or a file written twice in a second shows its old rows.
