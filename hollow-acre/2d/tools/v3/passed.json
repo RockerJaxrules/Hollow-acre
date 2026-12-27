@@ -23,6 +23,9 @@
   ["sh/pl/pl_bottom_worktrousers*_m", "His jeans", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["sh/pl/pl_outer_jacket*_m", "His jacket", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["sh/pl/pl_outer_overalls*_m", "His overalls", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
+  ["sh/pl/pl_shoes_sneakers*_m", "His sneakers", "all of it", "two blind critics (7 and 6.5); the one fix they asked for is still to come"],
+  ["sh/pl/pl_shoes_wellies*_m", "His wellies", "all of it", "two blind critics (7 and 6); the one fix they asked for is still to come"],
+  ["sh/pl/pl_shoes_ridingboots*_m", "His riding boots", "all of it", "two blind critics (6 and 5.5); the one fix they asked for is still to come"],
   ["", "Her jeans", "all of it", "the coordinator"],
   ["plants/crop_*", "the player's crops, nine kinds in four stages", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"]
  ]}

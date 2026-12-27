@@ -110,13 +110,13 @@ def check():
             if own - keyed or own - set(HC.PAL[i]):
                 print('FAULT', i, f, 'letters with no slot or colour', sorted((own - keyed) | (own - set(HC.PAL[i]))))
                 bad += 1
-    # his chest side on (him.py's test): one straight front line, no point; an outer over its own top, an open jacket by itself, a px wider
+    # his chest side on (him.py's test): one straight front line, no point; an outer over its own top, a coat a px wider
     for i in HC.ITEMS:
         for f in 'EW':
             if slot(i) == 'bottom':
                 continue
             ps = ([HC.OUTER_OVER[i]] if i in HC.OUTER_OVER else []) + [i]
-            for m in H.chest_faults(i, [(q,) + H.part(items_of(q, f)[0]) for q in ps], f, (12, 14) if i == 'jacket' else (12, 13)):
+            for m in H.chest_faults(i, [(q,) + H.part(items_of(q, f)[0]) for q in ps], f, (12, 14) if HC.SLOT[i][0] == 'outer' and i != 'overalls' else (12, 13)):
                 print('FAULT chest', f, m)
                 bad += 1
     for look in LOOKS:

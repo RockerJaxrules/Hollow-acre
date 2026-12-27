@@ -731,11 +731,17 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     }
     // every cut of his with every garment he has a sheet of, one at a time and all that go together: on all six sheets each row that is his in
     // his own costume is his here too, none is today's, none mixed
-    {const G=[['top','shirt'],['bottom','worktrousers'],['outer','jacket'],['outer','overalls']].filter(([p,i])=>IDX[`pl_${p}_${i}_m`]),SETS=[{},...G.map(([p,i])=>({[p]:i}))];if(G.length>2)SETS.push({top:'shirt',bottom:'worktrousers',outer:'jacket'},{top:'shirt',outer:'overalls'});
-      for(const it of SETS)for(const cut of py(['cuts']).trim().split(' ')){
-        await H.ev(`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';Object.assign(w.it,${JSON.stringify(it)});__sh.set(w,'m');})()`);const rd=await H.ev('__sh.ready(true)');
+    {const own=['tee','trousers','shoes'],G=Object.keys(IDX).map(n=>/^pl_(top|bottom|outer|shoes)_([a-z]+)_m$/.exec(n)).filter(m=>m&&!own.includes(m[2])).map(m=>[m[1],m[2]]),CU=py(['cuts']).trim().split(' '),has=(p,i)=>G.some(g=>g[0]===p&&g[1]===i);
+      const FULL=[{}];if(has('outer','jacket'))FULL.push({top:'shirt',bottom:'worktrousers',outer:'jacket'},{top:'shirt',outer:'overalls'});else if(has('top','shirt'))FULL.push({top:'shirt'});
+      const wear=(it,cut)=>`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';Object.assign(w.it,${JSON.stringify(it)});return w;})()`;
+      // pixel by pixel: every cut in his own costume and fully dressed, and each garment alone
+      for(const [it,cut] of [...FULL.flatMap(it=>CU.map(c=>[it,c])),...G.map(([p,i])=>[{[p]:i},CU[0]])]){
+        await H.ev(`__sh.set(${wear(it,cut)},'m')`);const rd=await H.ev('__sh.ready(true)');
         const q=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
-        ok(`HIM, hair ${cut}, ${Object.values(it).join(' and ')||'tee'}: on all six sheets the rows are his as in his own costume, none old, none mixed`,rd&&Object.entries(q).every(([k,o])=>{const N=[...new Set([...HR,...(TR[k]||[])])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed;}),q);}}
+        ok(`HIM, hair ${cut}, ${Object.values(it).join(' and ')||'tee'}: on all six sheets the rows are his as in his own costume, none old, none mixed`,rd&&Object.entries(q).every(([k,o])=>{const N=[...new Set([...HR,...(TR[k]||[])])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed;}),q);}
+      // and by the plan, every cut with every garment: the same rows and frames as his own costume
+      const pl=await H.ev(`(()=>{const J=w=>{const P=shPlan(w);return P&&JSON.stringify(P.per);},own=J(shSampleLook('m')),bad=[];let n=0;${JSON.stringify(G)}.forEach(([p,i])=>${JSON.stringify(CU)}.forEach(c=>{const w=shSampleLook('m');w.it.hair=c;w.it[p]=i;n++;if(J(w)!==own)bad.push([c,i]);}));return {n,bad};})()`);
+      ok(`HIM: each of his ${CU.length} cuts with each of his ${G.length} other garments is his own art in every frame of his own costume`,pl.n===CU.length*G.length&&!pl.bad.length,pl);}
     await H.ev(`(()=>{const w=shSampleLook('m');w.c.top='#8a3a30';__sh.set(w,'m');})()`);await H.ev('__sh.ready(true)');
     r=await H.ev(`({px:__sh.frame(IMG[SPR.farmer.src],10,0),top:SH.spr.pl_top_tee_m.keys.top.steps.map(x=>x[0])})`);
     {const a=tr(10,0);let ch=0,stray=0;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const p=hx(a,i),q=hx(r.px,i);if(p!==q){ch++;if(!r.top.includes(p))stray++;}}ok('HIM: another tee colour changes only the tee\'s keyed pixels',ch>40&&!stray,{changed:ch,stray});}

@@ -521,7 +521,7 @@ oUTTTTTTRUQQo
 oUTTTTTTRRRQo
 .oTTTTTRRRRQo
 .oTTTTRRRRQQo
-..oooooooooo.
+.ooooooooooo.
 """)
 _LONGTEE_W = (18, 37, """
 .ooooooooooo.
@@ -533,7 +533,7 @@ oTQUTTTTRRRQo
 oUTTTTTTRRRQo
 oTTTTTTRRRQo.
 oTTTTTRRRQQo.
-.oooooooooo..
+.ooooooooooo.
 """)
 _TURTLE_S = (14, 37, """
 .oooooo.......oooooo.
@@ -679,3 +679,83 @@ PAL['hoodie'] = {'Q': '#3a3c40', 'R': '#5a5c60', 'T': '#7e8082', 'U': '#a8a8a4',
 _TOP = ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})
 for _i in ('longtee', 'sweater', 'turtleneck', 'hoodie'):
     SLOT[_i] = ('top', 'pl_top_' + _i, dict({'top': _TOP}, **({'top2': ('top2', 'cloth', {'q': 4})} if _i == 'hoodie' else {})))
+
+# HIS BARN COAT: tan canvas to the hip, closed with dark buttons, a dark corduroy collar and cuffs, two patch pockets. What hangs below the belt goes with
+# his legs (him_clothes_m.skirt); the sleeves are laid along his arms (COVER).
+_BARN_S = (14, 37, """
+.oooooo.......oooooo.
+ouuumnno.....onmlssro
+ouuummnno...onnmlssro
+.ouutmmnnooonnmltsro.
+.ouuttmmnnonmmlttsro.
+..outttlmmnmlrttsro..
+..otttttlmmlrtttsro..
+..ottttttlrttttssro..
+..otttttttrttttssro..
+..ottttttlrttttssro..
+..otttttttrttttssro..
+.ourrrrrtlrttrrrrrro.
+.ouutttsttrttuttssro.
+.outtttstlrttttssrro.
+.ossssssssrsssssrrro.
+..ooooooooooooooooo..
+""")
+_BARN_N = (14, 36, """
+.......ooooooo.......
+.ooooonnnnnmmmlooooo.
+ouuutnnnnnnmmmmlttsro
+ouuutlllllllllllttsro
+.ouuttttttttttttssro.
+.ouutttttttttttsssro.
+..oussssssssssssrro..
+..outttttttttttssro..
+..outtttttttttsssro..
+..outtttttttttsssro..
+..otttttttttttsssro..
+..otttttttttttsssro..
+.outttttttrttttsssro.
+.outttttttrttttsssro.
+.ottttttttrttttssrro.
+.ossssssssrsssssrrro.
+..ooooooooooooooooo..
+""")
+_BARN_E = (18, 37, """
+..ooooooooooo.
+.ouutnnnnnnmo.
+ouutttllmnnmlo
+outttttttlmtro
+outttttttttrso
+outttttttttrlo
+outttttttttrso
+outttttttttrso
+outttttttttrlo
+outttttttttrso
+outttttttttrso
+outtrrrrrttrlo
+outtutttsttrso
+outtttttsttrso
+ossssssssssrro
+.oooooooooooo.
+""")
+_BARN_W = (18, 37, """
+.ooooooooooo..
+.onnnnnmttsso.
+onnnnmlltttsro
+ounmltttttssro
+ourttttttttsro
+olrttttttttsro
+ourttttttttsro
+ourttttttttsro
+olrttttttttsro
+ourttttttttsro
+ourttttttttsro
+olrttrrrrrtsro
+ourttuttttssro
+ourttttttstsro
+orsssssssssrro
+.oooooooooooo.
+""")
+ITEMS['barncoat'] = {'S': _BARN_S, 'E': _BARN_E, 'N': _BARN_N, 'W': _BARN_W}
+SLOT['barncoat'] = ('outer', 'pl_outer_barncoat', dict(SLOT['jacket'][2]))
+PAL['barncoat'] = {'r': '#3c2c1a', 's': '#624a2a', 't': '#8c6e42', 'u': '#b8986a', 'l': '#1e1612', 'm': '#34261e', 'n': '#4e3a2c', 'q': '#6e5642'}
+OUTER_OVER['barncoat'] = 'tee'
