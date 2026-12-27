@@ -178,4 +178,8 @@ const url=(process.argv[2]||'http://127.0.0.1:8921/test2d_rel367.html').replace(
   if(sv[0]&&/v3$/.test(sv[1])){await pg.goto(url+'?v3=1&sh=1',{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:90000});await pg.click('#cont');await pg.waitForTimeout(1200);
     const r=await ev(`[S.coins,+P.x.toFixed(1),+P.z.toFixed(1),S.mode,!!(S.v3&&S.v3.val)]`);say(r[0]===33&&Math.abs(r[1]-4)<1&&Math.abs(r[2]+7)<1&&r[4],'save and continue in the new valley',r);}
   else say(false,'save and continue in the new valley','this build keeps no farm of its own for the rebuild (save.js SAVE_KEY '+sv[1]+'), so nothing is saved: '+sv[0]+' '+wrote);
+  // the whole map looked over, thing by thing, patch by patch, in every state that moves something (lint_valley.js says what counts, and what is right as it is): not one plant, fence, sign, lamp or prop on a way,
+  // a bridge or a step, in or over water, on a drop, or in another thing
+  {await ev(`S.room=null;S.mode='play';S.paused=true;S.day=3;S.hour=11;1`);await ev(require('./lint_valley.js').LINT);const F=await ev(`(()=>{const R=__lint.run().concat(__lint.states());return R.filter(f=>__lint.HARD.includes(f.k)).map(f=>f.k+': '+f.s+' '+f.x+','+f.z+' '+f.why+(f.st?' ['+f.st+']':''));})()`),n=await ev('[__lint.n,__lint.np,__lint.ran.filter(x=>/!/.test(x))]');
+    say(!F.length&&!n[2].length&&n[1]>400,'nothing stands in the way, in the water or in another thing: '+n[0]+' things in '+n[1]+' patches',[F.length,F.slice(0,14),n[2]]);}
   say(errs.length===0,'no page error',errs.slice(0,4));console.log(bad?'FAIL '+bad:'OK');await b.close();process.exit(bad?1:0);})().catch(e=>{console.log('FAIL  '+(e.stack||e));process.exit(1);});

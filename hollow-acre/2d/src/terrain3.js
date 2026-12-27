@@ -49,18 +49,18 @@ function t3Plan(){const FL=t3Pl('56,140 100,96 170,84 214,98 236,120 290,126 350
     ['lane','278,303 276,310 278,316.6'],['path','282,312.6 290,314 298,312.6 300.4,307 298.4,301.4 290,299.9 285,300.6 281,303.6 280.4,308 282,312.6'],
     ['lane','262,320 256,300 264,262 300,240 326,200 360,184 380,170'],['lane','391,332 391,312 402,292 420,262 440,228 460,206'],['lane','320,322 330,380 360,420 400,440 440,424 462,420'],
     ['lane','230,352 200,400 190,450 200,500 240,520 300,528 380,530 440,520 470,540'],['lane','180,350 150,300 130,250 130,200'],['stair','380,170 392,156 398,140 402,126 396,114 400,100'],
-    ['path','400,100 380,86 350,74 330,60 320,44'],['path','350,74 300,80 270,92 300,112'],['road','476,333.4 480,336.6 485,340.8 489.8,342.4'],['bridge','489.8,342.4 501.2,344.2'],['lane','499.6,344 506,345 520,346 536,348 548,350'],['lane','530,346 534,320 540,303'],
-    ['board','526.4,304.6 525.4,299 520,270 530,244 518,220'],['lane','533,322 526,304 522,284 520,262'],['lane','548,350 556,330 560,300'],['stair','560,300 572,280 566,262 580,246'],
-    ['lane','412,334 412,352 420,364'],['lane','446,334 448,356 436,372'],['lane','428,334 429,310 431,294 433,289'],['stair','433,289 434,280'],['path','434,280 440,277.4 446,275.6 452,274.9 460.4,274.8 470.8,274.9'],['path','434,280 424,279.6'],
+    ['path','400,100 380,86 350,74 330,60 320,44'],['path','350,74 300,80 270,92 300,112'],['road','476,333.4 480,336.6 485,340.8 489.8,342.4'],['bridge','489.8,342.4 501.2,344.2'],['lane','499.6,344 506,345 520,346 536,348 548,350'],['lane','530,346 534,320 539.8,313 540,303'],
+    ['board','526.4,304.6 525.4,299 520,270 530,244 523,229 516.6,224.4 516,222.3'],['lane','533,322 526.4,304.6'],['lane','548,350 556,330 560,300'],['stair','560,300 572,280 566,262 580,246'],
+    ['lane','412,334 412,352 420,364 427,369 436,372'],['lane','446,334 448,356 436,372'],['lane','428,334 429,310 431,294 433,289'],['stair','433,289 434,280'],['path','434,280 440,277.4 446,275.6 452,274.9 460.4,274.8 470.8,274.9'],['path','434,280 424,279.6'],
     ['rail','30,120 80,60 160,40 230,30 300,20 380,22 450,30 520,40 575,80 586,160 584,260 586,360 588,460 582,560 540,618 460,626 380,622 300,628 210,624 120,620 50,590 16,500 12,420 14,330 12,240 16,170 30,120'],['rail','588,560 600,580'],
     // the farm's own: the yard to the field, the hen barn and the shed
-    ['lane','380,170 366,176 350,172 340,164 337,159'],['path','340,164 326,152 314,142'],['path','130,200 146,184 168,170 192,158 204,146'],['path','340,398 350,394 362,390'],['path','240,520 222,530 206,538 199,545'],['lane','530.4,308.4 534,310.6 540,310.4'],['path','180,350 172,342 170,336'],
-    ['path','277,301.6 268,297.4 262,291 256,288'],['path','284,301 296,299'],
+    ['lane','380,170 366,176 350,172 340,164 337,159'],['path','340,164 326,152 314,142'],['path','130,200 146,184 168,170 192,158 204,146'],['path','340,398 350,394 362,390'],['path','240,520 222,530 206,538 199,545'],['lane','530,309.8 534,311.6 540,311.6'],['path','180,350 172,342 170,336'],
+    ['path','277,301.6 270.5,298.8 261.6,297.8 258.2,292 256,288'],['path','290,299.9 296,299'],['path','571,575 563,573.4 545,570 527,567 513,566.6'],
     // two planks over the stream at the corn's edge, where the walk of the bounds goes along the hooks
     ['path','326.5,280 327.5,276 327.5,271 327,267']].map(q=>[q[0],Q(q[1])]);
   return {FL,LV,RV:Q(RV),ST:ST.map(Q),LK,IS,DI,WD,RD};}
 // a way goes over a stream in one straight run, so its planks lie side by side; each crossing is kept in T3.brs (a: where the planks begin, b: where they end)
-function t3Over(P,kd){if(kd!=='lane'&&kd!=='path')return P;const S=[];for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L*4));for(let j=0;j<n;j++)S.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,j===0]);}S.push([...P[P.length-1],true]);
+function t3Over(P,kd){if(kd!=='lane'&&kd!=='path'&&kd!=='stair')return P;const S=[];for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L*4));for(let j=0;j<n;j++)S.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,j===0]);}S.push([...P[P.length-1],true]);
   const wet=q=>{const w=t3At(T3.wat,q[0],q[1],0);return w===1||w===3;},R=[];for(let i=0;i<S.length;i++)if(wet(S[i])){let j=i;while(j+1<S.length&&(wet(S[j+1])||S.slice(j+1,j+9).some(wet)))j++;R.push([i,j]);i=j;}
   if(!R.length)return P;const o=[];let at=0;for(const [i,j] of R){const A=Math.max(0,i-9),B=Math.min(S.length-1,j+9);if(j-i>60){continue;}for(let k=at;k<A;k++)if(S[k][2])o.push([S[k][0],S[k][1]]);const a=S[A],b=S[B],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,hw=T3HW[kd]+.02;o.push([a[0],a[1]],[b[0],b[1]]);
     // the planks reach a step past the water on both banks, at the edges of the deck too
@@ -137,7 +137,8 @@ const t3Lc=(i,l)=>{const h=i<0?.5:Math.min(.5,T3.ld[i]/32);return k=>l>=k?.5+h:.
 function t3Lv(x,z){const x0=Math.floor(x),z0=Math.floor(z),u=x-x0,v=z-z0,a=t3Lev(x0,z0),b=t3Lev(x0+1,z0),c=t3Lev(x0,z0+1),d=t3Lev(x0+1,z0+1);if(a===b&&a===c&&a===d)return a;
   const e=(q,i,j)=>t3Lc(t3I(x0+i,z0+j),q);let r=-2;for(let k=-1;k<=3;k++){const m=e(a,0,0)(k)*(1-u)*(1-v)+e(b,1,0)(k)*u*(1-v)+e(c,0,1)(k)*(1-u)*v+e(d,1,1)(k)*u*v;if(m>=.5)r=k;}return r;}
 const t3Soft=(x,z)=>t3At(T3.soft,x,z,0)||t3At(T3.soft,x-1,z,0)||t3At(T3.soft,x+1,z,0)||t3At(T3.soft,x,z-1,0)||t3At(T3.soft,x,z-2,0)||t3At(T3.soft,x,z+1,0);
-function t3Face(x,z){const h=t3Lv(x,z);for(let k=.25;k<=T3.FACE*3+.1;k+=.5){const u=t3Lv(x,z-k);if(u>h&&k<=(u-h)*T3.FACE)return true;}return t3Lv(x-.35,z)!==h||t3Lv(x+.35,z)!==h||t3Lv(x,z+.35)!==h;}
+const t3Cn=(x,z)=>t3At(T3.can,x,z,0);   // (a ramp: no face hangs there, nor to be bumped into)
+function t3Face(x,z){const h=t3Lv(x,z);for(let k=.25;k<=T3.FACE*3+.1;k+=.5){const u=t3Lv(x,z-k);if(u>h&&k<=(u-h)*T3.FACE)return !(t3Cn(x,z-k)||t3Cn(x,z-k+.5));}return t3Lv(x-.35,z)!==h&&!t3Cn(x-.35,z)||t3Lv(x+.35,z)!==h&&!t3Cn(x+.35,z)||t3Lv(x,z+.35)!==h&&!t3Cn(x,z+.35);}
 function t3Rock(x,z){const k=t3I(x,z);if(k<0)return true;const a=T3.lev[k];   // (most of the valley is level: look closely only near a drop)
   let near=false;for(let dz=-5;dz<=1&&!near;dz++)for(let dx=-1;dx<=1;dx++){const q=t3I(x+dx,z+dz);if(q>=0&&T3.lev[q]!==a){near=true;break;}}
   return near&&!T3.can[k]&&!t3Soft(x,z)&&t3Face(x,z);}
@@ -293,7 +294,8 @@ function t3Relief(D,x0,z0,N,wm){let lo=9,hi=-9;for(let z=z0-6;z<=z0+N+2;z++)for(
           for(let q=0;q<4;q++){const y=sy+q;if(y>=0&&y<CH)mul(px,y,q===3?1.02:1.06);}}}
       if(b<a){const wx=x0+px/32,wz=Z0+py/32;sft=t3Soft(wx,wz-.5)?1:0;
         // (the edge wanders about the middle between two rows of paces: look up the row above it and the row below, or the answer flips from one column to the next)
-        const zu=wz-.5,zd=wz+.5,st8=(x,z)=>t3Way(x,z)===8,cn_=ramp(wx,wz);way=cn_?(st8(wx,zu)||st8(wx,zd)||st8(wx,zd+1)||st8(wx,zu-1)||st8(wx-1,zu)||st8(wx+1,zu)||st8(wx-1,zd)||st8(wx+1,zd)?2:1):0;
+        const zu=wz-.5,zd=wz+.5,st8=(x,z)=>t3Way(x,z)===8,cn_=ramp(wx,wz);way=0;if(cn_){way=1;for(let u=0;u<=1.5&&way===1;u+=.5)if([zu-1,zu,zd,zd+1].some(z=>st8(wx-u,z)||st8(wx+u,z)))way=2;}   // (steps over the whole width of the ramp)
+       
         if(sft&&way<2)way=0;len=Math.round((a-b)*(sft?.62:T3.FACE)*32);face=len;top=py;stp=0;rk=T3ROCK[t3Dist(wx,wz-1)]||[1,1,1];fall=t3At(T3.wat,wx,wz-1,0)&&t3At(T3.wat,wx,wz+len/32+.4,0)?1:0;
         if(way!==2&&!fall&&!wide(X,py)&&!kept(X,py))face=len=0;}   // (where the edge runs nearly straight down the picture there is no face to see, only its side)
       if(face>0){const k=py-top;face--;if(sy>=0&&sy<CH){FM[sy*CH+px]=1;const wx=x0*32+px,sc=((wx%64)+64)%64;
@@ -304,10 +306,11 @@ function t3Relief(D,x0,z0,N,wm){let lo=9,hi=-9;for(let z=z0-6;z<=z0+N+2;z++)for(
           else{let row=k<8?k:(face<52?60-1-face:8+((k-8)%36));row=Math.max(0,Math.min(59,row));const o=(row*64+sc)*4,lip=k<8;if(C[o+3]>40){const q=lip?[1,1,1]:rk;if(lip&&C[o+1]>C[o]+4&&T3N.ok&&T3N.at(wx/32,z0+sy/32)>.5){const l=(C[o]+C[o+1]*2+C[o+2])/4/104,g=T3N.G;P1(px,sy,Math.min(158,g[0]*l),Math.min(162,g[1]*l),Math.min(92,g[2]*l));wm[sy*CH+px]=0;continue;}P1(px,sy,Math.min(255,C[o]*q[0]),Math.min(255,C[o+1]*q[1]),Math.min(255,C[o+2]*q[2]));wm[sy*CH+px]=0;}}}
         if(face===0)stp=way===1||sft?3:9;}
       else if(stp>0){if(sy>=0&&sy<CH)mul(px,sy,1-.05*stp);stp--;}}}
-  // the sides: a lit lip where the high ground ends, and its shadow falling off over the low ground (longer to the east, away from the light)
-  for(let py=0;py<CH;py++){const Y=(py+UP)*W;for(let px=0;px<CH;px++){const X=px+MG,h=L[Y+X];if(FM[py*CH+px])continue;let v=0,lip=0;for(let q=1;q<=9&&!v;q++){if(L[Y+X-q]>h)v=1-q/10;else if(q<6&&L[Y+X+q]>h)v=.5-q/12;}
-      if(!v)for(let q=1;q<=3;q++)if(L[Y+X-q]<h||L[Y+X+q]<h){lip=q;break;}if(!v&&!lip)continue;const wx=x0+px/32,wz=z0+py/32;if(t3At(T3.can,wx,wz,0))continue;const s=t3Soft(wx,wz);
-      if(v>0)mul(px,py,1-(s?.1:.2)*v);else mul(px,py,lip===3?1.02:1.06);}}}
+  // the sides: a slope of turf half a pace wide. It lies in shade, deeper where it falls to the east, away from the light;
+  // the high ground ends in a lit lip. Its width wanders, a clump at a time
+  for(let py=0;py<CH;py++){const Y=(py+UP)*W,wy=z0*32+py;for(let px=0;px<CH;px++){const X=px+MG,h=L[Y+X];if(FM[py*CH+px])continue;const wx=x0*32+px,w=Math.min(24,15+t3Vn(wx/90+7,wy/21)*8+(t3Vn(wx/5,wy/4)-.5)*7);let e=0,o=0;for(let q=1;q<=w+2&&!e&&!o;q++){if(q<=w&&L[Y+X-q]>h)e=q;else if(L[Y+X+q]>h)o=q;}let lip=0;
+      if(!e&&!o)for(let q=1;q<=3;q++)if(L[Y+X-q]<h||L[Y+X+q]<h){lip=q;break;}if(!e&&!o&&!lip)continue;const X_=x0+px/32,Z_=z0+py/32;if(t3At(T3.can,X_,Z_,0))continue;const soft=t3Soft(X_,Z_)?.85:1;
+      let k=soft;for(const [d,m] of [[.35,.25],[.8,.5],[1.3,.75]])if(t3At(T3.can,X_,Z_+d,0)){k*=m;break;}if(e||o){const q=(e||o)+(hash(wx>>1,wy>>2)-.5)*3;mul(px,py,1-(q<w*.5?.27:q<w*.82?.17:.08)*(e?1.1:.85)*k);}else mul(px,py,lip===3?1.03:1.09);}}}
 // ---------------------------------------------------------------- one square of ground, with what lies on it
 let _t3Feet=null;
 function t3Chunk(cx,cz){const k=cx+','+cz;let c=chunks.get(k);if(c){if(c.used!==FRAME_NO){c.used=FRAME_NO;chunks.delete(k);chunks.set(k,c);}return c;}

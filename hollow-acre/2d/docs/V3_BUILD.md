@@ -79,6 +79,7 @@ Notices (`v3Tell` / `v3On`): `newgame`, `step` {id}, `scene` {id, phase}, `dusk`
 2. `node tools/smoke.js` with the switch off, and with `?v3=1&sh=1`: no page error in either.
 3. Flag off: the title, a new game's first minute and a save round trip are the same as the parent commit's.
 4. Your part's own test, `tools/v3/test_<part>.js`, driven through the real game (keys and clicks, not just calls).
+   The map: `node tools/v3/lint_valley.js <url>` looks at every thing on it, in every state, and ends with 1 (no release) if one tree, sign, post, pump, car or prop stands on a road, its gravel shoulder or a path, or is drawn over one. `test_valley.js` runs it too.
 5. Watch it play: look at your own screenshots, on a desktop and a phone size.
 
 **People use their own limbs (the owner, OWNER_QUEUE 87).** Never draw an arm, a hand or a sleeve over a person, and never put a thing beside a hand that

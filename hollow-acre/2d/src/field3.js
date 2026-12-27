@@ -17,8 +17,10 @@ function fd3Free(t){if(t3Way(t.x,t.z)!==FD3.soil)return false;const p={x:t.x,z:t
 const fd3Run=(M,q,f)=>Math.max(...[[1,0],[0,1]].map(([a,b])=>{let n=1;for(const s of[1,-1])for(let k=1;;k++){const o=M.get(tileAt(q.t.i+a*k*s,q.t.j+b*k*s));if(!o||!f(o))break;n++;}return n;}));
 const fd3Round=(M,q)=>{const r=[0,0];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const o=(a||b)&&M.get(tileAt(q.t.i+a,q.t.j+b));if(o&&o.k)r[o.k==='weeds'?1:0]++;}return r;};
 const fd3Off=(i,j)=>(hash(i,j)<.5?-1:1)*(2+hash(j+5,i+3)*3)/PPM;   // 2 to 5 pixels off the middle, one way or the other
+// (nor on the planks over the stream, or so near that it would hang over them)
+const fd3Dry=t=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(T3.deck.has(t3DK(t.x+a,t.z+b))||t3InWet(t.x+a*.7,t.z+b*.7))return false;return true;};
 function fd3Lay(){const L=[],W={},M=new Map();for(const t of tiles){const w=t3Way(t.x,t.z);W[w]=(W[w]||0)+1;}FD3.soil=+Object.keys(W).sort((a,b)=>W[b]-W[a])[0];   // (the ground counts the tilled soil as a way of its own: a path is what differs from it)
-  for(const t of tiles){if(t.parcel||t.gh||t.tilled||t.crop)continue;t.debris=null;const c=FD3.clear(t.x,t.z);if(c>1&&fd3Free(t)){const q={t,c};L.push(q);M.set(t,q);}}
+  for(const t of tiles){if(t.parcel||t.gh||t.tilled||t.crop)continue;t.debris=null;const c=FD3.clear(t.x,t.z);if(c>1&&fd3Free(t)&&fd3Dry(t)){const q={t,c};L.push(q);M.set(t,q);}}
   const far=Math.max(...L.map(q=>q.c)),N=Math.round(tiles.filter(t=>!t.parcel&&!t.gh).length*FD3.share);let n=0;
   // which squares: in clumps, thicker outward, with holes: never more than four full ones in a straight run
   for(const q of L){q.d=(q.c-1)/(far-1);q.s=FD3.wave(q.t.x,q.t.z,1,3.1)*1.6+hash(q.t.i*7,q.t.j*11)*.1+q.d*.3;q.o=hash(q.t.i*13,q.t.j*7)+q.d*.7;}
