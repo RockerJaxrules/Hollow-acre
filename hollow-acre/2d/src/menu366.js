@@ -146,7 +146,7 @@ function m66Busy(){try{if(typeof MG4!=='undefined'&&MG4.on)return true;if(typeof
   if(typeof STG!=='undefined'&&STG)return true;if(typeof SCENE!=='undefined'&&SCENE)return true;for(const id of ['shop','talk','craft','shipBin','lvlUp','saleSlip'])if($(id)&&!$(id).hidden)return true;
   for(const id of ['dispPick','sndPick','gpCtl'])if($(id)&&getComputedStyle($(id)).display!=='none')return true;if($('cheatBox')&&$('cheatBox').classList.contains('on'))return true;}catch(e){}return false;}
 function m66Open(){const bag=$('bag');return !!(bag&&!bag.hidden)||!!(M66.jr&&$('note')&&!$('note').hidden);}
-addEventListener('keydown',e=>{if(S.mode!=='play'||e.repeat||m66Typing(e))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;
+addEventListener('keydown',e=>{if(S.mode!=='play'||e.repeat||m66Typing(e)||typeof WAIT3!=='undefined'&&WAIT3.day)return;if(e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;   // (the new day's picture takes the key that ends it: src/wait3.js)
   if(!/^(KeyE|KeyI|KeyM|KeyJ|Tab|Escape)$/.test(c))return;
   const open=m66Open(),cur=m66Cur(),pad=!e.isTrusted&&m66Mode()==='pad';const note=$('note');const otherNote=note&&!note.hidden&&!M66.jr;
   const stop=()=>{e.preventDefault();e.stopImmediatePropagation();};

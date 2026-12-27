@@ -1,11 +1,11 @@
-/* ================= everything that lies on the screen in its new look (docs/UI_V3.md, decision 163), only with ?v3=1&ui3=1. The boxes, the
+/* ================= everything that lies on the screen in its new look (docs/UI_V3.md, decision 163), with ?v3=1 (?ui3=0 shows the old look, for comparing). The boxes, the
    words, the keys and what a press does are the game's own: this file lays a new skin over them. So far: play (clock, face, goal, coins, bars,
    hotbar, the thumb's buttons, the stick, notices), the bag's Items page, the shop, the talk box; the frame of the bag's other pages too, but
    not yet what stands on them.
    One kit pixel is a whole number of the screen's own (sk3Size), so no edge smears; the letters are fonts made of our own drawings at just the
    sizes where one pixel of a letter is one kit pixel: 16 px 'Acre Text', 20 px 'Acre Big' and 'Acre Sign'. The pictures: src/skin3art.js. ================= */
 const SK3={on:false,u:1,n:12,i:null,box:[]};
-try{SK3.on=V3.on&&(new URLSearchParams(location.search).get('ui3')==='1'||window.HOLLOW_UI3===1);}catch(e){}
+try{SK3.on=V3.on&&new URLSearchParams(location.search).get('ui3')!=='0';}catch(e){}
 if(SK3.on){
 const R=document.documentElement,B=document.body,A=SKIN3A.p;R.classList.add('ui3');
 const st=(id,t)=>{let s=document.getElementById(id);if(!s){s=document.createElement('style');s.id=id;}if(s.textContent!==t)s.textContent=t;document.head.appendChild(s);return s;};
@@ -147,7 +147,7 @@ const shop=document.getElementById('shp3');if(shop){const x=document.createEleme
     if(port){const cut=at<18?at:at-30;p.style.minHeight=p.offsetHeight+cut+'px';}else if(at>40)g.style.rowGap=8+Math.ceil((at-30)/k)+'px';}
   new ResizeObserver(()=>requestAnimationFrame(rows)).observe(shop);SK3.rows=rows;}
 // ---- the guard for windows taller than the screen (settings367.js) clips what it holds and hangs a button of its own on it: these three fit by themselves, and their boards stand outside
-if(typeof pop7Visible==='function'){const _v=pop7Visible;pop7Visible=function(e){return e&&(e.id==='tk3'||e.id==='shp3'||e.id==='bag'||SK3.box.includes(e.id))?false:_v.apply(this,arguments);};}
+if(typeof pop7Visible==='function'){const _v=pop7Visible;pop7Visible=function(e){return e&&(e.id==='tk3'||e.id==='shp3'||e.id==='bag'||e.id==='creator'||SK3.box.includes(e.id))?false:_v.apply(this,arguments);};}
 // ---- the full screen: one picture beside the coins, there and back; the game's own X over the ground is gone, so what is said about it changes
 try{if(FSX.told===false){FSX.told=true;document.addEventListener('fullscreenchange',()=>{if(fsOn()&&!SK3.fs&&!TOUCH()){SK3.fs=1;toast('Hold Esc down, or click the picture beside your coins, to leave the full screen.',3.6);}});}}catch(e){}
 // ---- one way of writing for every packet: "Corn seeds"

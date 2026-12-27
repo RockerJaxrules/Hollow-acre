@@ -10,6 +10,7 @@
     <div class="lb" aria-hidden="true"><i id="loadBar"></i></div>
   </div>
 </div>
+<!--LOAD3-->
 <script>
 /* The loading screen: a night on Hollow Acre while the valley loads. It is drawn small and scaled up by a whole number,
    so every pixel stays a pixel. The canvas takes the screen's shape (wide on a PC, tall on a phone) and the farm is laid
@@ -19,7 +20,7 @@
    - a split-rail fence across the front. Nine jack-o'-lanterns stand on its top rail and light one by one as the
      progress bar. */
 // (the scene is a function so the title screen can draw the same night behind its menu: window.HAScene(canvas,{host,pct,alive,paused}))
-window.HAScene=function(cv,opt){const scr=opt.host;if(!cv||!scr)return;const g=cv.getContext('2d');
+window.HAScene=function(cv,opt){if(window.LOAD3)return;const scr=opt.host;if(!cv||!scr)return;const g=cv.getContext('2d');
   let W=320,H=180,K=3,HZ=90,FY=156,seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
   let skyC,landC,stars,rows,flies,fogA,posts,pathC,pathW,crowsY;const L={};
   const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return [c,x];};

@@ -1,4 +1,4 @@
-/* ================= the bag's other pages in the new look (docs/UI_V3.md; ?v3=1&ui3=1, after skin3.js, whose pieces it uses): people, map, calendar,
+/* ================= the bag's other pages in the new look (docs/UI_V3.md; ?v3=1, after skin3.js, whose pieces it uses): people, map, calendar,
    the order book, together, settings. One frame and one place for all of them; on the left the field one picks from, on the right the paper that
    says what the picked thing is (under it on a phone). What is known, the words and what a press does stay the game's own. ================= */
 if(SK3.on){
@@ -88,6 +88,18 @@ function month(){const b=$('bagBody'),s=seasonNow(),now=dayOfMonth(),n=monthLen(
   L.innerHTML=`<h3>${odd?'October':SEASON_NAME[s]}</h3><p>${odd?'The stubs of the pages torn off before this one all say October.':`Year ${seasonYear()}`+(s==='winter'?'. The ground is frozen: only the greenhouse grows until spring.':'')}</p>`;const g=mk('div','sk3g7',WD.map(w=>`<u>${w.slice(0,3)}</u>`).join(''));L.appendChild(g);
   for(let d=1;d<=Math.max(n,odd?31:n);d++){const c=mk('button','sk3d'+(d===now?' now':d<now?' past':'')+(d>n?' not':''),`<b>${d}</b>`);c.dataset.d=d;c.setAttribute('aria-label','Day '+d);if(d<=n){const E=calEvents(d);if(E.length)c.insertAdjacentHTML('beforeend',`<span>${E.slice(0,2).map(e=>im(e[0])).join('')}</span>`);c.addEventListener('click',()=>{CAL.d=d;SFX.click&&SFX.click();show();});}g.appendChild(c);}
   two.append(L,P);b.replaceChildren(two);show();}
+// ---- the names on the map: the kit's letters, one kit pixel each (the paper tag and the halo stay). Once the letters are there; till then the old ones
+if(typeof m6Tag==='function'&&document.fonts){let ok=false;const C={},big=()=>Math.max(1,Math.round(SK3.u*(M6.dpr||1)));
+  Promise.all(['16px "Acre Text"','20px "Acre Sign"'].map(f=>document.fonts.load(f,'Marrow'))).then(()=>{ok=true;M6.ver++;M6.dirty=true;try{m6Kick();}catch(e){}},()=>{});
+  const _s=m6Scale;m6Scale=function(kk){const r=_s.apply(this,arguments);if(ok){const k=big(),far=(kk||M6.v.k)<.5;r.tx=16*k;r.rg=(far?16:20)*k;}return r;};
+  const _t=m6Tag;m6Tag=function(text,kind,fs,faint){if(!ok)return _t.apply(this,arguments);const k=big(),sign=kind==='region'&&fs===20*k,key=[kind,fs,faint?1:0,k,text].join('|');if(C[key])return C[key];
+    const c=document.createElement('canvas'),g=c.getContext('2d'),font=`${sign?20:16}px "${sign?'Acre Sign':'Acre Text'}"`,x=document.createElement('canvas').getContext('2d',{willReadFrequently:true});x.font=font;
+    // written once at the letters' own size, cut hard, then put on the map k times as large
+    const w=Math.ceil(x.measureText(text).width)+2,h=26;x.canvas.width=w;x.canvas.height=h;x.font=font;x.textBaseline='alphabetic';x.fillStyle='#000';x.fillText(text,1,19);const d=x.getImageData(0,0,w,h),q=d.data;let y0=h,y1=0;for(let i=0;i<w*h;i++){const on=q[i*4+3]>110;q[i*4+3]=on?255:0;if(on){const y=i/w|0;y0=Math.min(y0,y);y1=Math.max(y1,y);}}x.putImageData(d,0,0);if(y1<y0){y0=8;y1=19;}if(kind!=='region'){y0=Math.min(y0,8);y1=Math.max(y1,21);}
+    const H=y1-y0+1,ink=col=>{const o=document.createElement('canvas');o.width=w;o.height=H;const p=o.getContext('2d');p.drawImage(x.canvas,0,-y0);p.globalCompositeOperation='source-in';p.fillStyle=col;p.fillRect(0,0,w,H);return o;};
+    if(kind==='region'){c.width=(w+4)*k;c.height=(H+4)*k;g.imageSmoothingEnabled=false;const put=(o,dx,dy)=>g.drawImage(o,(2+dx)*k,(2+dy)*k,w*k,H*k);if(faint)g.globalAlpha=.55;const P=ink('#ecdcb2');for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])put(P,dx,dy);put(ink('#3a2210'),0,0);}
+    else{c.width=(w+6)*k;c.height=(H+4)*k;g.imageSmoothingEnabled=false;g.fillStyle='#3a2210';g.fillRect(0,0,c.width,c.height);g.fillStyle=kind==='pin'?'#f0dcf0':kind==='me'?'#f8e0d0':'#ecdcb2';g.fillRect(k,k,c.width-2*k,c.height-2*k);g.drawImage(ink('#2a1608'),3*k,2*k,w*k,H*k);}
+    return C[key]=c;};}
 // ---- together: the four signs have pictures of the kit, every box is one of the kit's trays
 const signs=()=>{for(const c of q$($('bagBody'),'.coE')){const [k,t]={wave:['wave','Wave'],nod:['nod','Nod'],heart:['heart','Heart'],laugh:['laugh','Laugh'],scared:['afraid','Afraid']}[c.dataset.e]||[];if(!k||c.querySelector('.sk3i'))continue;const im=mk('img','sk3i');im.alt='';im.src=A[k];c.replaceChildren(im,document.createTextNode(t));}};
 {const _r=renderCoop;renderCoop=function(){const r=_r.apply(this,arguments);try{const b=$('bagBody');for(const e of b.children)if(e.tagName==='DIV'&&!e.id&&!e.classList.contains('soc')&&/background|padding/.test(e.style.cssText))e.classList.add('sk3box');
