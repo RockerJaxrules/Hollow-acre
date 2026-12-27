@@ -501,10 +501,11 @@ CUT3.scenes.last_lamp={set:'black',light:'day',mus:'wind',fadeIn:1.8,cast:{},bea
 // ---------------------------------------------------------------- hoe, seed, water: the truck in the yard. Everett has seen something and says so; she
 // won't look, and changes the subject. [0,0] is the farmhouse step, as in the will
 const cut3TruckFx={key:'truck',x:-9.6,z:5.4,dz:.55,life:1e9,draw(g,X,Y){const C=CUT3.cur,k=C&&C.trk;veh3Truck(g,X,Y,k===undefined||k===null?{}:C.t-k>1.25?{in:{pip:1}}:{brd:{pip:Math.max(.001,C.t-k)}});}};
-// what she's brought, put down where you'll come: a crate of groceries, and the pie on top of it
+// what she's brought, put down where you'll come: a crate of groceries, and the pie on top of it. Its picture is on the items' sheet (groc_w,
+// tools/px/items3/items_i.py), with the bread, the pie, the pot and the turnips of the bag in it; the rows below only till the sheet is in
 const CUT3_GROC={P:{o:'#24140c',w:'#b98a58',m:'#94683e',d:'#6a4628',g:'#4e7a34',G:'#86b050',b:'#c07a38',B:'#e8b060',r:'#a83a2c',t:'#d4d8de',T:'#8a8e9a',c:'#efe4c8',C:'#c4b698',y:'#d89a4a',Y:'#f0c888'},
   L:['..ggG...G.................','.gGGgg.gGg.......ooooooo..','.ogGGggGgo.ooo.ooBbBbBbBoo','..ogGgGgoooYYYoBbrBrBrBrbo','.oocgGcooyYyyyooBbBbBbBbBo','oCcccccCoyyyyyotttttttttto','oCcccccCooyyyo.oTTTTTTTTo.','oooooooooooooooooooooooooo','owwwwwwwwwwwwwwwwwwwwwwwwo','ommmmmmmmmmmmmmmmmmmmmmmmo','oooooooooooooooooooooooooo','owowwwwwwwwwwwwwwwwwwwowwo','omdommmmmmmmmmmmmmmmmodmmo','oddddddddddddddddddddddddo','oooooooooooooooooooooooooo']};
-const cut3Groc={key:'groc',x:-5.5,z:6.5,life:1e9,draw(g,X,Y){cut3P(g,X-13,Y-1,28,4,'rgba(10,14,8,.34)');cut3Rows(g,X-13,Y-13,CUT3_GROC.L,CUT3_GROC.P);}};
+const cut3Groc={key:'groc',x:-5.5,z:6.5,life:1e9,draw(g,X,Y){cut3P(g,X-13,Y-1,28,4,'rgba(10,14,8,.34)');const c=typeof ITM3!=='undefined'&&ITM3.cv.groc_w;if(c)return void g.drawImage(c,X-16,Y-28);cut3Rows(g,X-13,Y-13,CUT3_GROC.L,CUT3_GROC.P);}};
 // (st3: the truck and its door are done here, so story3.js has nothing to put right in this one)
 CUT3.scenes.hoe_seed_water={st3:1,place:'farmhouse',mark:'step',hour:15.4,post:1,set:'yard',light:'day',mus:'valley',fadeIn:.9,cast:{you:{at:[-1.4,5.6,'W']},mae:{at:[-9.3,6.35,'S']},pip:{at:[-7.9,6.5,'E']}},beats:[
   {run(C){C.post='N';C.lampOff=1;},fx:[cut3TruckFx,cut3Post(8,5.4),cut3Groc],cam:{x:-6.2,z:4.6,k:1,t:0},walk:{you:[[-3,6.5],[-4.7,6.75]]},sp:2.2,face:{you:'W'},wait:.9},

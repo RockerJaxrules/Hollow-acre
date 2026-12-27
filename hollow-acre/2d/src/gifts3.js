@@ -37,7 +37,7 @@ const GF3_ART={
   marble:p=>{p(11,8,10,16,'#2a56a8');p(8,11,16,10,'#2a56a8');p(9,9,14,14,'#2a56a8');p(10,10,10,10,'#4a86d8');p(11,11,4,4,'#d8ecff');p(17,17,4,4,'#7ab0f0');p(12,17,3,4,'#1c3e80');},
   glasses:p=>{for(const x of [4,18]){p(x+1,11,9,1,'#c8a860');p(x+1,20,9,1,'#8a6c30');p(x,12,1,8,'#c8a860');p(x+10,12,1,8,'#8a6c30');p(x+1,12,9,8,'rgba(196,220,230,.62)');p(x+2,13,3,2,'#f4fcff');}p(14,13,5,1,'#c8a860');p(2,12,2,1,'#8a6c30');p(29,12,2,1,'#8a6c30');},
   key:p=>{p(6,10,8,1,'#c0a060');p(5,11,2,7,'#c0a060');p(13,11,2,7,'#8a6c38');p(6,18,8,2,'#8a6c38');p(14,13,13,3,'#c0a060');p(14,15,13,1,'#8a6c38');p(22,16,2,4,'#8a6c38');p(26,16,2,5,'#8a6c38');p(7,5,1,6,'#b0302a');p(12,5,1,6,'#b0302a');p(7,4,6,1,'#d85a48');}};
-function gf3Cv(i){return typeof CICO!=='undefined'?CICO['gf3_'+i]:null;}
+function gf3Cv(i){const c=typeof ITM3!=='undefined'&&ITM3.cv['gf3_'+i];if(c)return c;return typeof CICO!=='undefined'?CICO['gf3_'+i]:null;}
 
 // ================= left at dawn, after a kept night. The first after one; the rest after two more each. The bounds count for half a night
 function gf3Dawn(d){const g=gf3S();if(!d||!d.ok||kp3Ch()<3||!kp3Taught())return;g.cr+=d.all?1.5:1;const n=GF3_LIST[g.n];if(!n||g.cur||kp3Ch()<n.ch||g.cr<(g.n?2:1))return;g.cr=0;g.cur={i:g.n,day:S.day};g.n++;v3Tell('gift',{id:n.id,phase:'left'});}
@@ -100,7 +100,7 @@ function gf3Book(tab,mark){tab=tab||'tonight';const g=gf3S(),k=kp3S(),L=k.lamp,c
 
 // ================= on the step, by day: small, and it catches the light now and then
 function gf3Draws(D){const p=gf3Where(),c=p&&gf3Cur(),fold=!c&&gf3FoldOn();if(!p&&!fold)return;const q=p||{x:KP3P.door().x+.5,z:KP3P.door().z-.05,up:9};if(!onScreen(q.x,q.z,40))return;const t=performance.now()/1000;D.push({z:q.z+.6,mind:1,draw(){const X=Math.round(sx(q.x)),Y=Math.round(sz(q.z))-(q.up||0);ctx2.fillStyle='rgba(10,8,6,.35)';ctx2.fillRect(X-6,Y-1,12,2);
-  if(c){const im=gf3Cv(c.i);if(im){ctx2.imageSmoothingEnabled=false;ctx2.drawImage(im,X-8,Y-14,16,16);}}else{ctx2.fillStyle='#1a120c';ctx2.fillRect(X-6,Y-8,12,9);ctx2.fillStyle='#efe9d8';ctx2.fillRect(X-5,Y-7,10,7);ctx2.fillStyle='#b8b09a';ctx2.fillRect(X,Y-7,1,7);ctx2.fillRect(X-5,Y-4,10,1);}
+  if(c){const sm=typeof ITM3!=='undefined'&&ITM3.cv['gf3_'+c.i+'_s'],im=gf3Cv(c.i);if(sm)ctx2.drawImage(sm,X-8,Y-15);else if(im){ctx2.imageSmoothingEnabled=false;ctx2.drawImage(im,X-8,Y-14,16,16);}}else{ctx2.fillStyle='#1a120c';ctx2.fillRect(X-6,Y-8,12,9);ctx2.fillStyle='#efe9d8';ctx2.fillRect(X-5,Y-7,10,7);ctx2.fillStyle='#b8b09a';ctx2.fillRect(X,Y-7,1,7);ctx2.fillRect(X-5,Y-4,10,1);}
   const u=t%2.6;if(u<.42){const a=Math.sin(u/.42*Math.PI),s=Math.round(3*a);ctx2.fillStyle=`rgba(255,246,214,${a})`;ctx2.fillRect(X+3-s,Y-11,s*2+1,1);ctx2.fillRect(X+3,Y-11-s,1,s*2+1);}}});
   if(c&&GF3.told!==c.id&&Math.hypot(P.x-q.x,P.z-q.z)<4.6&&S.mode==='play'){GF3.told=c.id;if(gf3S().cur.said!==1){gf3S().cur.said=1;kp3Say(c.find,3.4);}}}
 let gf3FoldT=0,gf3FoldV=false;const gf3FoldOn=()=>{const n=performance.now();if(n-gf3FoldT>500){gf3FoldT=n;gf3FoldV=gf3Fold();}return gf3FoldV;};
