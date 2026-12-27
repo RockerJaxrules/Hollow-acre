@@ -209,6 +209,8 @@ class Shot:
         n = s.R @ f['n']
         if f.get('far') is not None and (s.R @ np.array([0, f['far'], 0.]))[1] < -.45:         # a mirror on the far side: nobody sees it over the roof
             return None
+        if f.get('low') is not None and abs(s.R[0, 0]) > .98 and f['low'] * s.R[0, 0] < .5:     # a bumper from the side: its near corner, never a board as long as the car is wide
+            return None
         if not f['two'] and n[1] + n[2] * KZ <= .02:
             return None
         Q = s.pt(f['P'])
@@ -251,7 +253,7 @@ class Shot:
             s.nrm[w][ok] = f['n']
 
     def stroke(s, l, off=(0, 0)):
-        if l['set'] and l['set'] not in s.sets:
+        if l['set'] and l['set'] not in s.sets or l.get('low') is not None and abs(s.R[0, 0]) > .98 and l['low'] * s.R[0, 0] < .5:
             return
         if l['n'] is not None:
             if abs(s.R[0, 0]) < .4 and abs(l['n'][1]) > .9 * np.linalg.norm(l['n']):            # a flank seen too narrow for lines: they would only be dashes
@@ -375,7 +377,7 @@ def render(model, yaw, steer=0, spin=0, sets=(), raw=False, wheels=True, lit=(),
         side = 1 if y > 0 else -1
         p = s.pt([x, y, r])
         off = (math.floor(p[0]) + .5 - p[0], math.floor(p[1]) + .5 - p[1])
-        wheel(k, (x, y, kind.get('z', r)), r, w, side, steer if front else 0, spin, plain(kind, cs), 'wheel%d%d' % (x > 0, side > 0))
+        wheel(k, (x, y, kind.get('z', r)), r, w, side, (steer if front else 0) + kind.get('cant', 0), spin, plain(kind, cs), 'wheel%d%d' % (x > 0, side > 0))
         s.draw(k.f, off)
     if not wheels and not flat and 'well' in model.names:                                    # whatever of the body lies behind a wheel is a hole too: the wheel is laid under it later
         g = Shot(model, yaw, sets=sets, **kw)
@@ -514,7 +516,7 @@ def spot(s, who):
 
 
 def seat(s, who, shut=None):
-    """who sits where ('driver', 'beside'): the pixels he can be seen at in this turn, and the middle of his head from the foot point. He is never moved to be seen better: every clear pane
+    """who sits where ('driver', 'beside'): the pixels he can be seen at in this turn, each with its opening (one() then picks one opening a turn), and the middle of his head from the foot point. He is never moved to be seen better: every clear pane
     (and the doorway, when a door is open) shows what is behind it, and what a roof, a pillar or the back of the seat covers is covered.
     shut: the same turn with the door shut: whatever lies deeper now is seen through the opening"""
     m = s.m
@@ -623,6 +625,14 @@ THIN = {'C': ('##', '#.', '#.', '#.', '##'), 'O': ('.#.', '#.#', '#.#', '#.#', '
         "'": ('#', '.', '.', '.', '.'), 'S': ('##', '#.', '##', '.#', '##'), 'P': ('##', '##', '#.', '#.', '#.'), 'R': ('##', '##', '#.', '##', '##'), 'U': ('##', '##', '##', '##', '##'),
         'I': ('#', '#', '#', '#', '#'), 'T': ('##', '.#', '.#', '.#', '.#')}
 
+GLYPH.update({'m': ('#...#', '##.##', '#####', '#.#.#', '#...#', '#...#', '#...#'),'a': ('.##.', '#..#', '#..#', '####', '#..#', '#..#', '#..#'),'i': ('#', '#', '#', '#', '#', '#', '#'),'l': ('#...', '#...', '#...', '#...', '#...', '#...', '####'),
+             'b': ('###.', '#..#', '#..#', '###.', '#..#', '#..#', '###.'),'r': ('###.', '#..#', '#..#', '###.', '##..', '#.#.', '#..#'),'e': ('####', '#...', '#...', '###.', '#...', '#...', '####'),'d': ('###.', '#..#', '#..#', '#..#', '#..#', '#..#', '###.'),
+             '*': ('....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.###.###.', '.#.....#.')})                                # small letters stand for tall ones, 7 px
+THIN.update({'m': ('#.#', '###', '###', '#.#', '#.#', '#.#', '#.#'),'a': ('.#.', '#.#', '#.#', '###', '#.#', '#.#', '#.#'),'i': ('#',)*7,'l': ('#.', '#.', '#.', '#.', '#.', '#.', '##'),
+             'b': ('##.', '#.#', '#.#', '##.', '#.#', '#.#', '##.'),'r': ('##.', '#.#', '#.#', '##.', '##.', '#.#', '#.#'),'e': ('##', '#.', '#.', '##', '#.', '#.', '##'),'d': ('##.', '#.#', '#.#', '#.#', '#.#', '#.#', '##.'),
+            '*': ('..#..', '#####', '.###.', '.#.#.', '.....')})
+SLIM = {'*': ('.#.', '###', '.#.', '#.#')}                                                      # what is left of a star on a flank fifteen degrees off straight
+
 
 def letters(s, word, c, half, side, mat):
     """a word on a door: each letter whole and upright, hung on the slant of the door; where the door is seen too narrow, thinner letters, and then none"""
@@ -630,7 +640,9 @@ def letters(s, word, c, half, side, mat):
     w = abs(s.R[0, 0]) * 2 * half
     if n[1] <= .05:
         return
-    for F, g in ((GLYPH, 1), (THIN, 1), (THIN, 0)):
+    for F, g in ((GLYPH, 1), (THIN, 1), (SLIM, 1), (THIN, 0)):
+        if any(ch not in F for ch in word):
+            continue
         W = sum(len(F[ch][0]) + g for ch in word) - g
         if W <= w + .6:
             break
@@ -642,11 +654,14 @@ def letters(s, word, c, half, side, mat):
     sl = (s.pt(np.add(c, getattr(s.m, 'along', (1, 0, 0)))) - m)
     k = sl[1] / sl[0] if abs(sl[0]) > 1e-6 else 0
     x = int(round(m[0] - W / 2))
+    if F is SLIM:                                                                            # pushed in from the edge until all of it is on the paint
+        on = lambda d: sum(0 <= x + d + i < s.W and s.part[int(m[1]), x + d + i] == s.part[int(m[1]), int(m[0])] for i in range(W))
+        x += max((0, -1, 1, -2, 2, -3, 3), key=lambda d: (on(d), -abs(d)))
     q = s.keys.index(mat)
     p0 = s.part[int(m[1]), int(m[0])]
     for ch in word:
         gl = F[ch]
-        y = int(math.floor(m[1] + k * (x + len(gl[0]) / 2 - m[0]) - 2))
+        y = int(math.floor(m[1] + k * (x + len(gl[0]) / 2 - m[0]) - len(gl) // 2))
         for j, r in enumerate(gl):
             for i, v in enumerate(r):
                 if v == '#' and 0 <= y + j < s.H and 0 <= x + i < s.W and s.part[y + j, x + i] == p0:
@@ -745,10 +760,10 @@ def rgb_(c):
     return tuple(c) + (255,)
 
 
-SHEETS = {'red': (48, None), 'coyle': (48, 'coyle_full'), 'tow': (24, None)}                                   # turns, and the same thing with its load on
+SHEETS = {'red': (48, None), 'coyle': (48, 'coyle_full'), 'tow': (24, None), 'van': (24, None), 'bread': (24, None), 'cruiser': (24, None)}                                   # turns, and the same thing with its load on
 
 
-STILL = {'sedan': 8, 'wagon': 8, 'coupe': 8, 'sedan_x': 8, 'wagon_x': 8, 'coupe_x': 8, 'tow_up': -2, 'tow_up_boots': -2}   # what only stands there: its turns (-2: the second of two, no other)
+STILL = {'sedan': 8, 'wagon': 8, 'coupe': 8, 'sedan_x': 8, 'wagon_x': 8, 'coupe_x': 8, 'tow_up': -2, 'tow_up_boots': -2, 'red_x': 8, 'cruiser_up': -2}   # what only stands there: its turns (-2: the second of two, no other)
 
 
 def still(make, N, grass):
@@ -855,7 +870,7 @@ def install(root, only=None):
     for k, (N, full) in SHEETS.items():
         if only and k not in only:
             continue
-        m, o, tab, seats, C = sheet(F.MAKE[k], N, load=full and F.MAKE[full], doors=() if k == 'tow' else (0, 90, 180, 270))
+        m, o, tab, seats, C = sheet(F.MAKE[k], N, load=full and F.MAKE[full], doors=(0, 90, 180, 270) if k in ('red', 'coyle') else ())
         T = {n: [c.get(t) or 0 for t in range(N)] for n, c in tab.items()}
         T.update({n: [0] * N for n in ('g0', 'g1') if n not in T})                               # (nobody is seen in it: its windows stay dark)
         far = 0
@@ -873,7 +888,7 @@ def install(root, only=None):
     for k, N in STILL.items():
         if only and k not in only:
             continue
-        m, C = still(F.MAKE[k], N, k.endswith('_x'))
+        m, C = still(F.MAKE[k], N, k.endswith('_x') and k != 'red_x')
         o, tab = pack(C)
         indexed(o).save(os.path.join(out, 'veh_%s.png' % k), optimize=True, transparency=0)
         n = abs(N)
@@ -918,7 +933,7 @@ def check(root=None):
         q = leaps(J, k)
         t(not q, k + ': whoever sits in it keeps their place in every turn, both seats' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
     for k, N in STILL.items():
-        A = list(still(F.MAKE[k], N, k.endswith('_x'))[1].values())
+        A = list(still(F.MAKE[k], N, k.endswith('_x') and k != 'red_x')[1].values())
         t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A) and all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing half clear, nothing cut off by its canvas')
     print('FAILED' if bad else '%d ok, 0 failed' % (7 * len(SHEETS) + len(STILL)))
     return not bad

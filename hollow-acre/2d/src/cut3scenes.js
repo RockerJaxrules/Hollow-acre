@@ -367,7 +367,7 @@ CUT3.scenes.drive_in={set:'rim',light:'day',mus:'',fadeIn:1.6,cast:{car:cut3Car(
     if(C.ride)cut3Ride(C,dt);}};
 // along a road: the car keeps to it, turning over its own length, and the camera comes after, with a little weight
 function cut3Ride(C,dt){const r=C.ride,c=C.act.car;r.d+=r.sp*dt;const at=d=>{let q=d;const P=r.p;for(let i=1;i<P.length;i++){const L=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(q<=L||i===P.length-1){const u=q/L;return [P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u];}q-=L;}};
-  const a=at(r.d-1.9),b=at(r.d+1.9);c.x=(a[0]+b[0])/2;c.z=(a[1]+b[1])/2;const y=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;r.y=r.y===undefined?y:r.y+(y-r.y)*Math.min(1,dt*7);c.yaw=r.y;
+  const a=at(r.d-1.9),b=at(r.d+1.9);c.x=(a[0]+b[0])/2;c.z=(a[1]+b[1])/2;const y=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;r.y=r.y===undefined?y:r.y+(((y-r.y+540)%360+360)%360-180)*Math.min(1,dt*7);c.yaw=r.y;
   if(!r.hold&&dt){const T=cut3Tall()?1.6:2.6,tx=c.x+Math.cos(y*Math.PI/180)*T,tz=c.z+Math.sin(y*Math.PI/180)*T,k=1-Math.exp(-dt*2.6);C.cam.x+=(tx-C.cam.x)*k;C.cam.z+=(tz-C.cam.z)*k;}}
 // ---------------------------------------------------------------- close-ups: solid things, painted twice, by the moon and by the flame, and shown through
 // the light the flame throws

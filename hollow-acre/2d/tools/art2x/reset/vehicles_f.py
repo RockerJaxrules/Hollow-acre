@@ -653,5 +653,507 @@ def dead(kind):
     return m
 
 
+# ---------------------------------------------------------------- June's van, the bread truck, the sheriff's car, the red car after the tree
+def ramp(L):
+    return [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in L]
+
+
+CREAM = ['#54452f', '#85714e', '#b39d70', '#d9c796', '#efe3bb', '#fffae0', '#f6edcb']
+
+
+def split(P, axis, v):
+    """a flat convex piece cut at v across one axis: the parts of it"""
+    d = P[:, axis] - v
+    if d.min() >= -1e-6 or d.max() <= 1e-6:
+        return [P]
+    A, B = [], []
+    for i in range(len(P)):
+        j = (i + 1) % len(P)
+        (A if d[i] >= 0 else B).append(P[i])
+        if d[i] == 0:
+            B.append(P[i])
+        if d[i] * d[j] < 0:
+            q = P[i] + (P[j] - P[i]) * d[i] / (d[i] - d[j])
+            A.append(q)
+            B.append(q)
+    return [np.array(q) for q in (A, B) if len(q) > 2]
+
+
+def lowbar(m, part, x0, x1, z0, z1):
+    """a bumper in three lengths, so that from the side only the near one is drawn"""
+    k = m.names.index(part)
+    o = []
+    for q in m.f:
+        if q['part'] != k:
+            o.append(q)
+            continue
+        P = [q['P']]
+        for y in (-13, 13):
+            P = [r for p in P for r in split(np.asarray(p, float), 1, y)]
+        o += [dict(q, P=p, low=int(np.sign(p[:, 1].mean())) if abs(p[:, 1].mean()) > 12 else 0) for p in P]
+    m.f = o
+    L_ = []
+    for l in m.l:
+        a, b = l['p'], l['q']
+        if not all(x0 <= p[0] <= x1 and z0 <= p[2] <= z1 for p in (a, b)):
+            L_.append(l)
+            continue
+        T = sorted([0, 1] + [t for y in (-13, 13) if abs(b[1] - a[1]) > 1e-6 for t in ((y - a[1]) / (b[1] - a[1]),) if 0 < t < 1])
+        for s_, e in zip(T, T[1:]):
+            y = a[1] + (b[1] - a[1]) * (s_ + e) / 2
+            L_.append(dict(l, p=a + (b - a) * s_, q=a + (b - a) * e, low=int(np.sign(y)) if abs(y) > 12 else 0))
+    m.l = L_
+    return m
+
+
+def shorter(w0, z0, d):
+    """straight from an end a long roof looks longer than from anywhere else: there its far end is drawn in by d"""
+    def f(P, cs, sn):
+        P = w0(P, cs, sn)
+        k = np.clip((abs(sn) - .88) / .08, 0, 1) * np.clip((P[..., 2] - z0) / 5, 0, 1)
+        P[..., 0] += np.sign(sn) * d * k * np.clip(-np.sign(sn) * P[..., 0] / 45, 0, 1)
+        return P
+    return f
+
+
+def shaded(w0, part):
+    """and toward that far end it lies a step darker, in two steps"""
+    def wear(s):
+        w0(s)
+        sn = s.R[1, 0]
+        if abs(sn) > .9:
+            far = -np.sign(sn) * s.car[..., 0]
+            q = (s.mat == s.keys.index('cream')) & (s.nrm[..., 2] > .9) & (s.part == s.m.names.index(part))
+            s.tone[q & (far > 14) & (s.tone > 4)] = 4
+            s.tone[q & (far > 36) & (s.tone == 4)] = 3
+    return wear
+
+
+def rear(m, x, w, zb, half, win, mat='cream', lamp=(20.5, 17, 25)):
+    """the back of a box: two doors that meet in the middle, a pane in each, lamps, a plate, a step"""
+    n = (-1, 0, 0)
+    m.line((x - .3, 0, 12), (x - .3, 0, half), None, -2, 2, n)
+    for sg in (1, -1):
+        m.lines([(x - .3, sg * w, 13), (x - .3, sg * w, half)], None, -2, 2, n)
+        a, b, c, d = win
+        m.face([(x - .2, sg * a, c), (x - .2, sg * b, c), (x - .2, sg * b, d), (x - .2, sg * a, d)], 'glass', 'paneB%d' % sg, n, lift=1)
+        y, z0, z1 = lamp
+        m.face([(x - .4, sg * y - 2, z0), (x - .4, sg * y + 2, z0), (x - .4, sg * y + 2, z1), (x - .4, sg * y - 2, z1)], 'tail', 'body', n, tone=3, lift=.8)
+        m.line((x - .5, sg * y - 1, z1 - 2), (x - .5, sg * y + 1, z1 - 2), 'tail', 4, 2.4, n)
+    m.line((x - .5, 2.4, zb), (x - .5, 2.4, zb - 4), 'chr', 5, 2.4, n)
+    m.face([(x - .3, -13.5, 14.5), (x - .3, -4.5, 14.5), (x - .3, -4.5, 19.5), (x - .3, -13.5, 19.5)], 'plate', 'body', n, tone=3, lift=.7)
+    m.line((x - .5, -11.5, 17), (x - .5, -6.5, 17), 'plate', 1, 2.4, n)
+    m.box((x - 4, -24, 8.5), (x + 1, 24, 11.5), 'chr', 'bumpR')
+
+
+def van():
+    """June's mail van: a small tall box with a short nose, post blue below, cream above, a mustard line between"""
+    m = Model(dict(COMMON, body=['#10192c', '#1c2e4c', '#2b4a70', '#406a92', '#6090b0', '#a4cad6', '#6c9cba'], cream=CREAM, band=['#4a2c10', '#86581c', '#bd8528', '#e0ab3c', '#f3cb66', '#fdeaa8']))
+    m.mats['ink'] = m.mats['body']
+    m.gap = 5
+    W, FX, RX, R = 25.5, 37, -37, 10.5
+    arch = lambda c: (np.abs(c[..., 1]) > 17) & ((np.hypot(c[..., 0] - FX, c[..., 2] - R) < 12.6) | (np.hypot(c[..., 0] - RX, c[..., 2] - R) < 12.6))
+    low = lambda w, t: [(w * .93, 9.5), (w, 15), (w + .3, t - 9), (w, t - 2.4), (w * .95, t), (0, t + .8)]
+    m.loft([(-57, low(W * .95, 33)), (-54.5, low(W, 33)), (40, low(W, 33)), (50, low(W * .97, 32)), (57, low(W * .90, 28.5)), (60.5, low(W * .80, 23.5))], [('body', 0)] * 5, 'body', ('body', 'body'), arch)
+    b, r, t, yb, yr = 33, 55, 59, 24.4, 22
+    BF, RF, BR, RR = 47, 37, -57, -55.5
+    B = [(BF, yb), (BR, yb), (BR, -yb), (BF, -yb)]
+    U = [(RF, yr), (RR, yr), (RR, -yr), (RF, -yr)]
+    T = [(RF - 4, yr - 4), (RR + 4, yr - 4), (RR + 4, -yr + 4), (RF - 4, -yr + 4)]
+    c = (-10, 0, 34)
+    for i in range(4):
+        j = (i + 1) % 4
+        m.face([B[i] + (b,), B[j] + (b,), U[j] + (r,), U[i] + (r,)], 'cream', 'cab', c=c)
+        m.face([U[i] + (r,), U[j] + (r,), T[j] + (t,), T[i] + (t,)], 'cream', 'cab', c=c)
+    m.face([p + (t,) for p in T], 'cream', 'cab', (0, 0, 1))
+    for i, e in enumerate(((0, 1, 0), (-1, 0, 0), (0, -1, 0), (1, 0, 0))):
+        m.line(T[i] + (t,), T[(i + 1) % 4] + (t,), None, 1, 1.3, lit=e)
+    for x in (-38, -14, 10):                                                                 # the ribs of its roof
+        m.line((x, -yr + 4, t), (x, yr - 4, t), 'cream', 3, 1.2)
+        m.line((x + 1, -yr + 4, t), (x + 1, yr - 4, t), 'cream', 5, 1.2)
+    m.box((17, -6.5, t), (28, 6.5, t + 5), 'wall', 'vent')
+    m.face([(18.4, -5, t + 5.1), (26.6, -5, t + 5.1), (26.6, 5, t + 5.1), (18.4, 5, t + 5.1)], 'wall', 'vent', (0, 0, 1), tone=3, lift=.4)
+    F1 = [(41.6, 35.2), (20, 35.2), (20, 51), (34.4, 51)]
+    for sg in (1, -1):
+        for X in (FX, RX):
+            m.face([(X - 13.5, sg * 14.5, 3), (X + 13.5, sg * 14.5, 3), (X + 13.5, sg * 14.5, 23.6), (X - 13.5, sg * 14.5, 23.6)], 'black', 'well', (0, sg, 0), tone=1)
+            m.wheels.append((X, sg * 26.4, R, 7.5, X > 0, dict(rim=6, mat='cream', ring='wall', rt=3, holes=5, at=4.4, hole=1, hub=2.4, hubmat='chr', ht=5)))
+        m.face([(-54, sg * 20, 5), (54, sg * 20, 5), (54, sg * 20, 11), (-54, sg * 20, 11)], 'black', 'well', (0, sg, 0), tone=1)
+        at_side(m, F1, yb, b, yr, r, sg, mat='glass', part='pane%d' % sg, lift=.4)
+        m.inside.append(dict(P=np.array([(x, sg * 22, z) for x, z in F1]), n=np.array([0, -sg, 0.]), mat='open', part=0, bias=0, lift=0, cut=None, two=True, tone=1, set=None))
+        for z, tn in ((31, 4), (30, 3), (29, 2)):                                             # the mustard line all along it, three px
+            m.lines([(-54, sg * (W + .1), z), (40, sg * (W + .1), z), (50, sg * W * .98, z - .6)], 'band', tn, 1.8, (0, sg, 0))
+        m.lines([(17, sg * yr, 53), (17, sg * yb, 33), (17, sg * W, 28), (17, sg * W, 11.5)], None, -2, 1.9, (0, sg, .1))      # the door slides: its two seams, and the rail behind it
+        m.lines([(43, sg * W, 28), (43, sg * W, 24)], None, -2, 1.9, (0, sg, .1))
+        m.line((16, sg * (yb - .2), 35), (-28, sg * (yb - .2), 35), 'chr', 2, 1.8, (0, sg, .1))
+        m.line((19, sg * (W + .2), 26.4), (22, sg * (W + .2), 26.4), 'chr', 5, 2, (0, sg, 0))
+        m.text.append(('mail', (-8, sg * 23.2, 45), 15, sg, 'body'))
+        y = lambda z: sg * (yb + (yr - yb) * (z - b) / (r - b))                               # a letter with its flap, in the paint of its foot
+        for d, (x0, x1, z0, z1), mt, tn in ((.4, (-46, -31, 39, 49.5), 'body', 2), (.8, (-45, -32, 40, 48.5), 'wall', 5)):
+            m.face([(x, y(z) , z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))], mt, 'cab', (0, sg, .1), lift=d, tone=tn)
+        m.lines([(-45, y(48), 48), (-38.5, y(43.5), 43.5), (-32, y(48), 48)], 'ink', 3, 2.4, (0, sg, .1))
+        m.far = sg
+        m.tube((42, sg * 23, 36), (43, sg * 27.5, 38.5), .8, 'chr', 'mirror%d' % sg, 5)
+        m.box((42.5, min(sg * 27, sg * 31), 38), (44, max(sg * 27, sg * 31), 41.6), 'chr', 'mirror%d' % sg)
+        m.far = None
+        for y0, z in ((16.5, 18.5),):                                                         # its face: round lamps far out, an orange one over each
+            m.tube((56, sg * y0, z), (61, sg * y0, z), 4.6, 'body', 'eye%d' % sg, 16)
+            m.disc((61, sg * y0, z), (1, 0, 0), 4.6, 'chr', 'eye%d' % sg, 18, tone=4)
+            m.disc((61.2, sg * y0, z), (1, 0, 0), 3.4, 'lamp', 'eye%d' % sg, 16, tone=3, lift=.4)
+            m.line((61.4, sg * y0 - 1, z + 1.6), (61.4, sg * y0 - 1, z + .6), 'lamp', 5, 3, (1, 0, 0))
+        for d, e, tn, mt in ((1.4, 0, 4, 'chr'), (1.8, 1, 4, 'lamp')):                        # and from the side it is there too, round the corner of the nose
+            m.face([(54.4 + e, sg * 22.6, 14.6 + e), (59.6 - e * .4, sg * 20.6, 14.6 + e), (59.6 - e * .4, sg * 20.6, 21.6 - e), (54.4 + e, sg * 22.6, 21.6 - e)], mt, 'body', (.3, sg, 0), tone=tn, lift=d)
+        m.face([(54.6, sg * 20.8, 24.4), (57.4, sg * 20, 23), (57.4, sg * 20, 25.6), (54.6, sg * 20.8, 27)], 'amber', 'body', (.3, sg, .2), tone=4, lift=1.6)
+    fx = lambda z: BF + (RF - BF) * (z - b) / (r - b)
+    for sg in (1, -1):
+        m.face([(fx(z), sg * y, z) for y, z in ((1, 35), (20.4, 35), (18.8, 51), (1, 51))], 'glass', 'paneF%d' % sg, (1, 0, .45), lift=.4)
+    m.face([(61, -9.5, 14.5), (61, 9.5, 14.5), (61, 9.5, 20.5), (61, -9.5, 20.5)], 'black', 'body', (1, 0, 0), tone=1, lift=1.2)
+    for z in (15.5, 17.5, 19.5):
+        m.line((61.3, -9, z), (61.3, 9, z), 'chr', 4, 3, (1, 0, 0), near=(.6, 1))
+    for z_, tn in ((25.4, 4), (24.6, 3), (23.8, 2)):                                          # the mustard line runs round the nose: light blue over it, dark under it
+        m.line((58.9 + (25.4 - z_) * .7, -20.6, z_), (58.9 + (25.4 - z_) * .7, 20.6, z_), 'band', tn, 2.2, (1, 0, .5))
+    m.face([(60.6, -20, 10.5), (60.6, 20, 10.5), (60.6, 20, 23), (60.6, -20, 23)], 'body', 'body', (1, 0, 0), tone=2, lift=.5)
+    nz = lambda x: 32 - (x - 50) * .5
+    for e, mt, tn, d in ((0, 'body', 1, .9), (1, 'wall', 5, 1.3)):                              # a letter on it
+        m.face([(50.2 + e, -6 + e, nz(50.2 + e)), (50.2 + e, 6 - e, nz(50.2 + e)), (57.4 - e, 6 - e, nz(57.4 - e)), (57.4 - e, -6 + e, nz(57.4 - e))], mt, 'body', (.45, 0, 1), lift=d, tone=tn)
+    m.lines([(51.4, -5, nz(51.4)), (54.6, 0, nz(54.6)), (51.4, 5, nz(51.4))], 'ink', 2, 3, (.45, 0, 1))
+    q = [(58, 23.5), (63, 21), (64.5, 14), (64.5, -14), (63, -21), (58, -23.5)]
+    for i in range(5):
+        m.face([q[i] + (8.5,), q[i + 1] + (8.5,), q[i + 1] + (12.5,), q[i] + (12.5,)], 'chr', 'bumpF', c=(0, 0, 11))
+    m.face([p + (12.5,) for p in q], 'chr', 'bumpF', (0, 0, 1))
+    m.lines([(a - .8, b_, 12.5) for a, b_ in q], 'chr', 5, 1.2)
+    rear(m, -57, 19, 33, 53, (3.4, 16.5, 38, 49.5), lamp=(21.4, 16, 25))
+    m.box((13, -18, 14), (17, -1, 44), 'seat', 'in', inside=True)
+    m.box((17, -18, 14), (28, -1, 28), 'seat', 'in', inside=True)
+    m.face([(BF, 22, 10), (BR, 22, 10), (BR, 22, 34), (BF, 22, 34)], 'black', 'in', (0, 1, 0), inside=True, two=True, tone=1)
+    m.face([(BF, -22, 10), (BR, -22, 10), (BR, -22, 34), (BF, -22, 34)], 'black', 'in', (0, 1, 0), inside=True, two=True, tone=1)
+    m.plan, m.ends = (-59, 62, 25), ((58.4, 45, 16, 25), (-56.5, -46, 16, 25))
+    lowbar(m, 'bumpR', -63, -55, 8, 13)
+    m.warp = shorter(bent(33, 55, .30), 33, 13)
+    m.soft = [('cream', 'cab', 0)]
+    m.seats = {}                                                                             # (nobody is ever seen in it, nor in the bread truck: June stands beside it. Its windows stay dark)
+    w0 = dust(5, 9, 5, 15)
+
+    def wear(s):
+        w0(s)
+        if abs(s.R[0, 0]) < .4:                                                              # the letter on a side seen this narrow would be a white splinter
+            q = (s.part == m.names.index('cab')) & np.isin(s.mat, [s.keys.index(k) for k in ('wall', 'ink', 'body')])
+            side = (s.part == m.names.index('cab')) & (s.mat == s.keys.index('cream')) & (abs(s.nrm[..., 1]) > .8)
+            s.mat[q] = s.keys.index('cream')
+            s.tone[q] = int(np.median(s.tone[side])) if side.any() else 3
+    m.wear = shaded(wear, 'cab')
+    m.mats['open'] = m.mats['glass']
+    return m
+
+
+def dust(k, z0, dz, top, mats=('body',)):
+    def wear(s):
+        c = s.car
+        b = np.isin(s.mat, [s.keys.index(q) for q in mats])
+        low = b & (c[..., 2] < z0 + dz * lumps(c[..., 0] / 6, np.sign(c[..., 1]) * 3 + c[..., 2] / 9, k)) & (c[..., 2] < top)
+        s.mat[low] = s.keys.index('mud')
+        s.tone[low] = np.clip(s.tone[low], 1, 3)
+    return wear
+
+
+def bread():
+    """the bread truck: the farm pickup's front and cab, behind it a tall round-topped box, butter yellow over brown wings, a loaf on its side"""
+    m = coyle()
+    gone = [i for i, n in enumerate(m.names) if n.startswith(('bed', 'board', 'post', 'floor'))]
+    m.f = [f for f in m.f if f['part'] not in gone]
+    m.l = [l for l in m.l if max(l['p'][0], l['q'][0]) > -12 or l['p'][2] < 24 and abs(l['p'][1]) > 25]
+    m.text = []
+    m.l = [l for l in m.l if not (min(l['p'][0], l['q'][0]) > 27 and abs(abs(l['p'][1]) - 13.4) < .1)]    # the edges of the bonnet: each only on the side that looks at us
+    for sg in (1, -1):
+        m.lines([(28, sg * 13.4, 40.4), (56, sg * 11.6, 37.8)], None, -2, 1.3, (0, sg, .6))
+    for l in m.l:
+        if l['near'] == (0, .9):                                                             # slats at every turn, never only a black mouth
+            l['near'] = (.25, .9)
+    m.mats.update(body=ramp(['#38210e', '#6a4316', '#a87426', '#d6a340', '#ecc768', '#fbe9ae', '#f1d27c']), choc=ramp(['#1c100c', '#38201a', '#573226', '#774834', '#986448', '#bd8c66', '#a06c50']))
+    for f in m.f:
+        if m.names[f['part']].startswith(('fen', 'step')) and f['mat'] in ('body', 'black'):
+            f['mat'] = 'choc'
+    RX = -44
+    arch = lambda c: (np.hypot(c[..., 0] - RX, c[..., 2] - 12) < 14) & (np.abs(c[..., 1]) > 18)
+    box = lambda w, t: [(w - .6, 11), (w, 18), (w, 32), (w * .985, 45), (w * .93, t - 6), (w * .74, t - 2), (w * .4, t - .3), (0, t)]
+    m.loft([(-67, box(22.4, 54)), (-64, box(24.4, 57)), (-58, box(25, 58.6)), (-16, box(25, 59.4)), (-11.5, box(24, 57.6))], [('body', 0)] * 4 + [('cream', 0)] * 3, 'box', ('body', 'body'), arch)
+    for x in (-52, -40, -28):
+        for sg in (1, -1):
+            m.lines([(x, 0, 59.6), (x, sg * 10, 59.2), (x, sg * 18, 57.4)], 'cream', 3, 1.4)
+            m.lines([(x + 1, 0, 59.6), (x + 1, sg * 10, 59.2), (x + 1, sg * 18, 57.4)], 'cream', 5, 1.4)
+    for sg in (1, -1):
+        for x0, x1 in ((-64, -12.5), (-9, 26)):
+            for z, tn in ((33.6, 3), (32.6, 2)):
+                m.line((x0, sg * 25.1, z), (x1, sg * 25.1, z), 'choc', tn, 2, (0, sg, 0))                # one brown line from the bonnet to the back
+        m.text.append(('bread', (-48, sg * 24.8, 43), 14, sg, 'choc'))
+        P = [(-22 + 8.2 * math.cos(a) * (1 - .12 * (math.sin(a) < 0)), 40.6 + (4.6 if math.sin(a) > 0 else 2.6) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
+        q = lambda x, z: (x, sg * (25.2 - max(0, z - 32) * .03), z)
+        m.face([q(x, z) for x, z in P], 'choc', 'box', (0, sg, .05), tone=4, lift=.6)                     # the loaf: its crust, three cuts, dark below
+        for x in (-27, -22, -17):
+            m.line(q(x, 40.6), q(x, 43.8), 'cream', 4, 2.6, (0, sg, .05))
+        m.lines([q(x, z) for x, z in P[9:16]], 'choc', 2, 2.6, (0, sg, .05))
+    m.box((-66, -21, 8), (-15, 21, 11.2), 'black', 'well', bias=-1)
+    rear(m, -67.2, 17.5, 33, 50, (3, 14.5, 36, 46), lamp=(19.6, 17, 25))
+    m.plan, m.ends = (-68, 63, 27), ((59.6, 49, 18, 28), (-65, -53, 15, 25))
+    m.soft = [('cream', 'cab', 0)]
+    lowbar(m, 'bumpR', -73, -65, 8, 13)
+    m.warp = shorter(m.warp, 36, 13)
+    w0 = shaded(dust(9, 10, 5, 15, ('body', 'choc')), 'box')
+
+    def wear(s):
+        w0(s)
+        if abs(s.R[0, 0]) > .96:                                                             # the windscreen from its edge: paint, not a blue strip
+            q = np.isin(s.part, [m.names.index('paneF1'), m.names.index('paneF-1')]) & np.isin(s.mat, [s.keys.index('glass'), s.keys.index('gum')])
+            s.mat[q], s.tone[q] = s.keys.index('body'), 2
+    m.wear = wear
+    return m
+
+
+CRUISER = dict(CAR, boot=0, body=['#141a26', '#26313f', '#3b4b5c', '#546879', '#718696', '#b4c6cc', '#7d92a0'], top='cream', gleam=None, grille=None)
+
+
+def cruiser():
+    """the sheriff's car: the same saloon in slate blue, its roof and its doors cream, a star on each, one red lamp on the roof"""
+    m = redcar(K=CRUISER)
+    m.l = [l for l in m.l if not (min(l['p'][0], l['q'][0]) > 23.5 and max(abs(l['p'][1]), abs(l['q'][1])) < 9 and l['p'][2] > 26)]      # a smooth bonnet, the same at every turn
+    m.line((-47.5, 20.5, 31.4), (-47.5, -20.5, 31.4), None, -1, 1.4)                          # the boot: one seam under the window, one light lip
+    m.line((-57.6, 20, 30.6), (-57.6, -20, 30.6), None, 1, 1.4)
+    W = 28.5
+    R_ = [(W * .902, 8.4), (W + .1, 16), (W + .5, 20), (W * .975 + .1, 27.4), (W * .905, 29.6)]
+    for sg in (1, -1):
+        for x0, x1 in ((-29.3, -13.1), (-12, 19.2)):
+            for (y0, z0), (y1, z1) in zip(R_, R_[1:]):
+                a = x0
+                if x0 < -20 and z1 < 21.5:                                                   # (over the wheel the back door stops)
+                    a = -24.6
+                m.face([(a, sg * y0, z0), (x1, sg * y0, z0), (x1, sg * y1, z1), (a, sg * y1, z1)], 'cream', 'body', (0, sg * (z1 - z0), y0 - y1), lift=.5)
+        m.text.append(('*', (3.5, sg * (W + .4), 19), 7, sg, 'star'))
+        for x in (-10, -28):
+            m.lines([(x, sg * (W + .4), 25), (x + 3, sg * (W + .4), 25)], 'chr', 2, 3, (0, sg, 0))
+        m.line((-51.5, sg * (W + .5), 20.2), (-29, sg * (W + .6), 20.2), 'chr', 4, 2.4, (0, sg, 0))
+    m.mats['star'] = ramp(['#141a26', '#1c2738', '#26364c', '#2f4460', '#3b5475', '#4c688c'])
+    m.mats['red'] = ramp(['#33080e', '#661019', '#9c1a20', '#cf2f28', '#f4604a', '#ffc0a0'])
+    t = 48.4                                                                                 # the lamp on its foot
+    m.box((-19, -9, t), (-12, 9, t + 2.4), 'chr', 'bar', bias=-1)
+    m.tube((-15.5, 0, t + 2.4), (-15.5, 0, t + 6.4), 4.4, 'red', 'lampR', 12)
+    m.ball((-15.5, 0, t + 6), 4.4, 'red', 'lampR', .8, 0, 12, 6)
+    for y in (-9, 9):                                                                        # a push bar before the grille
+        m.box((63, y - 1.3, 9), (67.4, y + 1.3, 22.4), 'black', 'push', bias=1)
+    for z in (13.5, 20.5):
+        m.box((65.6, -13, z), (67.6, 13, z + 2), 'black', 'push', bias=1)
+    lowbar(m, 'bumpR', -65.5, -56, 10, 18)
+    m.plan = (-61, 66, 27.5)
+    return m
+
+
+def red_x():
+    """the red car after it met a tree: its nose pushed in round the trunk, the bonnet folded up into a tent, the windscreen starred, one tyre flat, one lamp out and one hanging"""
+    m = redcar()
+    x0, xe, cy = 21, 62, -5
+
+    def D(p):
+        p = np.array(p, float)
+        x, y, z = p[..., 0], p[..., 1], p[..., 2]
+        t = np.clip((x - x0) / (xe - x0), 0, 1.1)
+        g = np.exp(-((y - cy) / 17.) ** 2)
+        return np.stack([x - t * (4 + 13 * g), y * (1 + .04 * t), z + t * (3.4 * g - 1) * np.clip((z - 12) / 10, 0, 1)], -1)
+    fl, fr = float(D((39, -28, 11))[0]), float(D((39, 28, 11))[0])
+    arch = lambda c: (np.abs(c[..., 1]) > 18) & ((np.hypot(c[..., 0] - np.where(c[..., 1] > 0, fr, fl), c[..., 2] - 11) < 13) | (np.hypot(c[..., 0] + 38, c[..., 2] - 11) < 13))
+    out = []
+    bonnet = lambda q: q['P'][:, 0].min() > 22 and q['P'][:, 0].max() < 58 and q['P'][:, 2].min() > 24.5
+    for f in m.f:
+        if f['P'][:, 0].max() <= 22:
+            f['P'] = D(f['P'])
+            f['cut'] = arch if f['cut'] else None
+            out.append(f)
+            continue
+        Q = [f['P']]
+        for ax, vs in ((0, (30, 37, 44, 51, 57)), (1, (-24, -16, -10, -5, 0, 6, 12, 20))):
+            for v in vs:
+                Q = [r for q in Q for r in split(q, ax, v)]
+        for q in Q:
+            for i in range(1, len(q) - 1):
+                T = q[[0, i, i + 1]]
+                E = D(T)
+                n0, n1 = np.cross(T[1] - T[0], T[2] - T[0]), np.cross(E[1] - E[0], E[2] - E[0])
+                if np.linalg.norm(n0) < 1e-6 or np.linalg.norm(n1) < 1e-6:
+                    continue
+                n = n1 if np.dot(n0, f['n']) > 0 else -n1
+                out.append(dict(f, P=E, n=n / np.linalg.norm(n), cut=arch if f['cut'] else None))
+    m.f = out
+    L_ = []
+    for l in m.l:
+        a, b = l['p'], l['q']
+        if max(a[0], b[0]) <= 22:
+            L_.append(dict(l, p=D(a), q=D(b)))
+            continue
+        if min(a[2], b[2]) > 25 and max(abs(a[1]), abs(b[1])) < 21.5 and min(a[0], b[0]) > 22:         # what was drawn on the bonnet lies in the fold now
+            continue
+        k = max(1, int(np.linalg.norm(b - a) / 5))
+        for i in range(k):
+            L_.append(dict(l, p=D(a + (b - a) * i / k), q=D(a + (b - a) * (i + 1) / k)))
+    m.l = L_
+    # the bonnet: hinged at the windscreen, one ridge across it, its front edge still on the nose; its two sides are dark, and closed
+    Y = (-18.6, -11, -5, 2, 10, 18.6)
+    A = [D((24.5, y, 31.2 + (1 if abs(y) < 12 else 0))) for y in Y]
+    R_ = [np.array([33.5 + .05 * y, y, 37.6 + .03 * y + (.8 if abs(y) < 12 else 0)]) for y in Y]
+    B = [D((54.5, y, 26.6)) + (0, 0, .5) for y in Y]
+    for P0, P1, e in ((A, R_, -1), (R_, B, 1)):
+        for i in range(len(Y) - 1):
+            for T in ((P0[i], P0[i + 1], P1[i + 1]), (P0[i], P1[i + 1], P1[i])):
+                n = np.cross(T[1] - T[0], T[2] - T[0])
+                m.face(T, 'body', 'lid', n if n[2] > 0 else -n)
+    for i, sg in ((0, -1), (-1, 1)):
+        for T in ((A[i], R_[i], B[i]),):
+            m.face(T, 'black', 'lid', (0, sg, 0), tone=2)
+            m.face([p - (0, 0, k) for p, k in zip(T, (0, 0, 0))] + [B[i] - (0, 0, 3), A[i] - (0, 0, 3)], 'black', 'lid', (0, sg, 0), tone=1, lift=-.5)
+    m.lines(R_, None, 1, 2, (0, 0, 1))
+    P = m.wheels
+    m.wheels = [((fr if q[1] > 0 else fl) if q[0] > 0 else q[0], q[1], q[2], q[3], 0, dict(q[5], cant=(8 if q[1] > 0 else -9)) if q[0] > 0 else q[5]) for q in P]
+    m.ends = ((D((59, 20, 5))[0], fr + 6, 18, 28), (-58, -46, 18, 28))
+    m.mats['metal'] = ramp(['#201c22', '#3a3840', '#5c5c66', '#83868e', '#aeb2b4', '#dcdedb'])
+    m.plan = (-61, 52, 27.5)
+    lowbar(m, 'bumpR', -65.5, -56, 10, 18)
+    for q in m.f + m.l:                                                                      # from the side the far half of its bent face would stand up behind the near one like a loose ring
+        P = q['P'] if 'P' in q else np.array([q['p'], q['q']])
+        if P[:, 0].min() > 34 and q['mat'] in ('chr', 'black', 'lamp', 'amber', 'plate') and m.names[q['part'] if 'part' in q else 0] != 'lid':
+            y = P[:, 1].mean()
+            q['low'] = int(np.sign(y)) if abs(y) > 12 else 0
+    w0 = m.wear
+
+    def wear(s):
+        w0(s)
+        c, K_ = s.car, s.keys.index
+        x, y, z = c[..., 0], c[..., 1], c[..., 2]
+        b = s.mat == K_('body')
+        q = b & False
+        for X, Y_, Z_, r in ((44, -6, 27, 5.2), (47, 20, 23, 3.4), (30, -27, 20, 3.6)):          # the paint is off in three places, where the bark went
+            q |= b & (np.hypot((x - X) * .8, np.hypot(y - Y_, z - Z_)) + 2.4 * lumps(x / 2.4, y / 2.4 + z / 2, 5) < r + .6)
+        s.mat[q], s.tone[q] = K_('metal'), np.clip(s.tone[q], 1, 4)
+        for sg, tn in ((-1, 1),):                                                               # her side's lamp is out
+            d = (s.mat == K_('lamp')) & (np.sign(y) == sg)
+            s.mat[d], s.tone[d] = K_('black'), tn
+        g = (s.mat == K_('glass')) & (s.pane == m.names.index('panefront'))
+        if g.sum() > 30:                                                                     # the star in the windscreen
+            c0 = np.array([17., -7., 38.])
+            keep = (s.mat.copy(), s.tone.copy())
+            for dy, dz in ((-13, 2), (-9, 6.5), (-3, 7.5), (5, 7), (13, 3), (15, -2.5), (6, -6.5), (-4, -6.5), (-11, -4.5)):
+                f_ = lambda y_, z_: np.array([25 - 24 * (z_ - 30) / 16.4 + .6, y_, z_])
+                s.stroke(dict(set=None, n=None, near=None, lit=None, p=D(f_(c0[1], c0[2])), q=D(f_(c0[1] + dy, c0[2] + dz)), mat='glass', tone=4, bias=3))
+            bad = (s.mat != keep[0]) & ~g | (s.mat == K_('glass')) & ~g & (s.tone != keep[1])
+            s.mat[bad], s.tone[bad] = keep[0][bad], keep[1][bad]
+            h = g & (np.hypot(y - c0[1], (z - c0[2]) * 1.1) < 2.6)
+            s.mat[h], s.tone[h] = K_('black'), 1
+    m.wear = wear
+    return m
+
+
+def raised(m, up):
+    """the whole of it stands so much higher"""
+    d = np.array([0, 0, up], float)
+    for f in m.f + m.inside:
+        f['P'] = f['P'] + d
+        f['cut'] = (lambda q: lambda c: q(c - d))(f['cut']) if f['cut'] else None
+    for l in m.l:
+        l['p'], l['q'] = l['p'] + d, l['q'] + d
+    m.text = [(t[0], tuple(np.add(t[1], d))) + tuple(t[2:]) for t in m.text]
+    b0, w0 = m.warp, m.wear
+    m.warp = lambda P, cs, sn: b0(P - d, cs, sn) + d
+
+    def wear(s):
+        k = s.car
+        s.car = k - d
+        w0(s)
+        s.car = k
+    m.wear = wear
+    return m
+
+
+def cruiser_up():
+    """the sheriff's car in Hollis's garage: up on four stacks of timber, its wheels off, its bonnet stood up, a trouble lamp hooked under it, a road map on the dashboard"""
+    m = cruiser()
+    m.wheels = []
+    m.f = [f for f in m.f if f['mat'] != 'plate' and m.names[f['part']] != 'push']
+    m.l = [l for l in m.l if l['mat'] != 'plate' and not (min(l['p'][0], l['q'][0]) > 23.5 and max(abs(l['p'][1]), abs(l['q'][1])) < 21.6 and l['p'][2] > 26)]      # (what is drawn on the bonnet goes up with it)
+    z = lambda x: 31 - (x - 24) * .12 if x < 44 else 28.6 - (x - 44) * .2
+    m.mats['iron'] = ramp(['#1a1c22', '#31353e', '#4e545e', '#757c86', '#a0a6aa', '#d2d6d2'])
+    m.mats['rust'] = ramp(['#24120f', '#43211a', '#663420', '#8a4c28', '#a96838', '#c48a54'])
+    m.mats['timber'] = ramp(['#2c1b13', '#54371f', '#7c5532', '#a47744', '#c79a62', '#e2c08c'])
+    m.mats['paper'] = ramp(['#6a5c4c', '#9a8a72', '#c8b994', '#e6dabb', '#f6efd8', '#fffbe8'])
+    m.face([(26, -19, z(26)), (54, -18, z(54)), (54, 18, z(54)), (26, 19, z(26))], 'black', 'bay', (0, 0, 1), tone=1, lift=.8)
+    a = math.radians(60)
+    H = lambda u, y, t=0: (26 + u * math.cos(a) + t * math.sin(a), y, 32 + u * math.sin(a) - t * math.cos(a))
+    m.face([H(0, -19), H(31, -18), H(31, 18), H(0, 19)], 'body', 'lid', (-math.sin(a), 0, math.cos(a)))
+    m.face([H(0, -19, 2), H(31, -18, 2), H(31, 18, 2), H(0, 19, 2)], 'body', 'lid', (math.sin(a), 0, -math.cos(a)), tone=1)
+    for sg in (1, -1):
+        m.face([H(0, sg * 19), H(31, sg * 18), H(31, sg * 18, 2.4), H(0, sg * 19, 2.4)], 'body', 'lid', (0, sg, 0), tone=2)
+        m.lines([H(2, sg * 7), H(29, sg * 7)], None, -1, 1.6, (-1, 0, .5))
+        m.lines([H(4, sg * 14, 2.2), H(27, sg * 13, 2.2), H(27, 0, 2.2)], None, 1, 1.8, (1, 0, -.4))
+    m.face([H(31, -18), H(31, 18), H(31, 18, 2.4), H(31, -18, 2.4)], 'body', 'lid', (.4, 0, 1), tone=5)
+    # what is under it: the block, two covers, the round tin of its filter, the radiator, a battery
+    m.box((31, -9, 24), (50, 9, 31.6), 'iron', 'eng', bias=-2)
+    for sg in (1, -1):
+        m.box((32, sg * 11 - 3, 24), (49, sg * 11 + 3, 33), 'iron', 'eng%d' % sg, bias=-1)
+        for x in (34, 39, 44):
+            m.line((x, sg * 9, 33.1), (x, sg * 13, 33.1), 'iron', 1, 1.6)
+            m.line((x + 1, sg * 14.1, 32), (x + 3, sg * 17, 29), 'black', 0, 3)
+    m.tube((40, 0, 31.6), (40, 0, 35.6), 6, 'cream', 'tin', 18, bias=-2)
+    m.face([(40 + 6 * math.cos(t), 6 * math.sin(t), 35.6) for t in np.linspace(0, 2 * math.pi, 18, endpoint=False)], 'cream', 'tin', (0, 0, 1), tone=3)
+    m.disc((40, 0, 35.7), (0, .01, 1), 1.4, 'iron', 'tin', 8, lift=.6, tone=2)
+    m.box((52.5, -15, 22), (55, 15, 30.4), 'black', 'rad', bias=1)
+    m.box((28, 12, 26), (35, 17.5, 33), 'black', 'bat', bias=1)
+    m.tube((49, 4, 31), (53, 8, 30), 1.3, 'black', 'hose', 6, bias=2)
+    # the lamp on its hook
+    q = H(28, -13, 3.4)
+    m.tube(q, np.subtract(q, (0, 0, 4)), .6, 'black', 'trouble', 5)
+    m.box(np.subtract(q, (2.6, 2.6, 11)), np.subtract(q, (-2.6, -2.6, 4)), 'lamp', 'trouble')
+    m.box(np.subtract(q, (2.8, 2.8, 5.4)), np.subtract(q, (-2.8, -2.8, 3)), 'black', 'trouble', bias=1)
+    for sg in (1, -1):                                                                       # drums where its wheels were, four nuts on each
+        for X in (39, -38):
+            m.tube((X, sg * 18, 11), (X, sg * 26.4, 11), 6.6, 'rust', 'drum%d%d' % (X, sg), 18)
+            m.disc((X, sg * 26.4, 11), (0, sg, 0), 6.6, 'rust', 'drum%d%d' % (X, sg), 18, tone=3)
+            m.disc((X, sg * 26.5, 11), (0, sg, 0), 2.2, 'iron', 'drum%d%d' % (X, sg), 10, lift=.5, tone=4)
+            for t in (.8, 2.4, 3.9, 5.5):
+                m.disc((X + 4.4 * math.cos(t), sg * 26.5, 11 + 4.4 * math.sin(t)), (0, sg, 0), .8, 'iron', 'drum%d%d' % (X, sg), 6, lift=.5, tone=5)
+    w0 = m.wear
+
+    def wear(s):
+        w0(s)
+        c, K = s.car, s.keys.index
+        x, zz = c[..., 0], c[..., 2]
+        b = np.isin(s.mat, [K('body'), K('cream'), K('mud')]) & (zz < 30)
+        n = lumps(x / 9, zz / 6, 5) * .7 + lumps(x / 3.5, zz / 3, 6) * .3
+        r = b & (n > .92 - .5 * np.clip((15 - zz) / 9, 0, 1)) & (zz < 17)
+        for _ in range(3):
+            w = sum(np.roll(r, e, q_).astype(int) for e in (1, -1) for q_ in (0, 1))
+            r = b & ((r & (w >= 2)) | (w >= 3))
+        s.mat[r], s.tone[r] = K('rust'), np.clip(s.tone[r], 1, 4)
+        g = (s.mat == K('glass')) & (s.tone >= 4) & (s.tone < 6)                              # dust on the glass, and the map lies against it, folded wrong
+        s.tone[g] = 3
+        g = (s.mat == K('glass')) & (np.abs(c[..., 1]) > 20) & (x > -5) & (x < 5) & (zz > 31) & (zz < 36.5 + .3 * x)
+        s.mat[g] = K('paper')
+        s.tone[g] = np.where(np.floor(x[g] / 2.5) % 2 == 0, 4, 3)
+        g &= np.abs(zz - 33.5) < .6
+        s.mat[g], s.tone[g] = K('red'), 3
+    m.wear = wear
+    U = 11
+    raised(m, U)
+    for sg in (1, -1):                                                                       # and what it stands on: end grain to us, a check in each
+        for k, X in enumerate((15, -18)):
+            for x0, x1, z0, z1 in ((X - 10, X + 10, 0, 9), (X - 7 + k, X + 8 + k, 9, U + 8.6)):
+                pt = 'pile%d%d%d' % (sg, k, z0 > 0)
+                m.box((x0, min(sg * 14, sg * 29), z0), (x1, max(sg * 14, sg * 29), z1), 'timber', pt)
+                cx, y = (x0 if (k + (z0 > 0)) % 2 else x1), sg * 29.1
+                for r_ in (4, 8, 12, 16):
+                    A = [(cx + r_ * math.cos(t) * (1 if cx == x0 else -1), y, z0 + r_ * .55 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 5)]
+                    m.lines([p for p in A if x0 < p[0] < x1 and p[2] < z1 - .5], 'timber', 2, 1.6, (0, sg, 0))
+                m.lines([((x0 + x1) / 2, y, z1 - .6), ((x0 + x1) / 2 + .8, y, z1 - 4)], 'timber', 0, 1.8, (0, sg, 0))
+    m.face([(-34, -24, .1), (32, -24, .1), (32, 20, .1), (-34, 20, .1)], 'black', 'under', (0, 0, 1), tone=1)
+    m.ends = None
+    m.plan = (-61, 63, 27.5)
+    return m
+
+
 MAKE = dict(red=redcar, sedan=lambda **k: redcar(K=SEDAN, **k), wagon=lambda **k: redcar(K=WAGON, **k), coupe=lambda **k: redcar(K=COUPE, **k), coyle=coyle, coyle_full=lambda **k: coyle('crates', **k), sedan_x=lambda: dead('sedan'), wagon_x=lambda: dead('wagon'), coupe_x=lambda: dead('coupe'),
-            tow=tow, tow_up=tow_up, tow_up_boots=lambda: tow_up(True))
+            tow=tow, tow_up=tow_up, tow_up_boots=lambda: tow_up(True),
+            van=van, bread=bread, cruiser=cruiser, cruiser_up=cruiser_up, red_x=red_x)
