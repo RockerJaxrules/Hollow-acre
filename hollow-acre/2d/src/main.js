@@ -102,6 +102,8 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
   cam.px=Math.round(cam.x*PPM);cam.pz=Math.round(cam.z*PPM);
   // while the view follows you, it steps with your own rounded place, so you never tremble a pixel against it
   if(S.mode==='play'&&!(cine&&cine.cam)){cam.px=Math.round(P.x*PPM)-Math.round((P.x-cam.x)*PPM);cam.pz=Math.round(P.z*PPM)-Math.round((P.z-cam.z)*PPM);}
+  // and a view that rests (a room that fits the screen, the end of a deep one) stays on its dot, wherever you walk: by the line above alone it would jump to and fro with your steps
+  if(cine&&cine.cam)cam.at=null;else{const q=cam.at,o=cam.at=[cam.x,cam.z,cam.px,cam.pz];if(q)for(const k of [0,1])if(Math.abs(q[k]-o[k])<1e-6&&Math.abs(q[k+2]-o[k]*PPM)<1){o[k+2]=q[k+2];if(k)cam.pz=o[3];else cam.px=o[2];}}
   if(cam.shake>0){cam.shake=Math.max(0,cam.shake-dt);const k=Math.round(cam.shake*10);cam.px+=((Math.random()*2-1)*k)|0;cam.pz+=((Math.random()*2-1)*k)|0;}
   if(cine&&cine.custom){cine.custom(ctx2,dt,t);return;}
   ctx2.fillStyle='#22301a';ctx2.fillRect(0,0,VW,VH);

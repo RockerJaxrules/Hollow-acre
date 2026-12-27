@@ -17,7 +17,7 @@ const part=process.argv[3]||'';
   const L=/^\/hollow-acre\/2d\/live\/ \d+ new$/,O=/^\/hollow-acre\/2d\/ \d+ old$/;let r;
   r=await at('/');is('the main address opens the new version',L.test(r),r);r=await at(G+'?golive=1');is('so does the old address, where the apps start',L.test(r),r);r=await at(G+'?golive=1&old=1');is('?old=1 opens the old game',O.test(r),r);
   GONE=true;r=await at(G+'?golive=1');GONE=false;is('without the new version (an app that has never been online) the old game opens',O.test(r),r);
-  const p=await ctx.newPage();await p.goto(U+G+'icon-192.png');await p.setContent('<iframe src="'+U+G+'?golive=1"></iframe>',{waitUntil:'commit'});await p.waitForTimeout(6000);is('in a frame the old game stays',p.frames().slice(1).every(f=>!/live/.test(f.url())),p.frames().map(f=>f.url()));await p.close();}
+  const p=await ctx.newPage();await p.goto(U+'/a-page-around-it');await p.setContent('<iframe src="'+U+G+'?golive=1"></iframe>',{waitUntil:'commit'});await p.waitForTimeout(6000);is('in a frame the old game stays',p.frames().slice(1).every(f=>!/\/live\//.test(f.url())),p.frames().map(f=>f.url()));await p.close();}
  if(part==='way'){is('no error',!errs.length,errs.slice(0,4));console.log(ok+' of '+(ok+bad)+' passed');await br.close();srv.close();process.exit(bad?1:0);}
  // the old game's drawer, filled by hand: a farm, the backup of it, and a setting
  await pg.goto(U+'/hollow-acre/2d/icon-192.png');const OLD='{"v":1,"t":5,"S":{"day":9}}';
