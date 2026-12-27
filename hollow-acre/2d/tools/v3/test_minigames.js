@@ -1,14 +1,15 @@
 /* The minigames that went and the ones that stayed (docs/MINIGAMES_V3.md), through the real screens of a new farm.
-   Usage: node tools/v3/test_minigames.js <url of the build, no query> [benches|stays|days|forge|old] [shots dir]     no part: all of them
+   Usage: node tools/v3/test_minigames.js <url of the build, no query> [benches|off|stays|days|forge|old] [shots dir]     no part: all of them
    benches: every bench makes one of every kind, by the button a player presses, and no game opens; stars come from practice
-   stays:   every game that stayed opens at its own place: the saw, the dough, Ezra's block (and Ezra instead), the errands' own, a fish on the line
+   off:     decision 176: until its new one is in, no game opens anywhere: the block, the errands' own, a fish on the line, all go on without one
+   stays:   with ?games=1, every game that stayed opens at its own place: the saw, the dough, Ezra's block (and Ezra instead), the errands' own, a fish on the line
    days:    the 7th, 14th, 21st and 28th: nothing of the old fair can be touched, and the dance is a dance
    forge:   Gideon's anvil and the errands' bellows (src/smith3.js), played by a simple hand
    old:     with the switch off, every recipe still has its own game, and the old booths open */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const [,,URL0,ONLY='',SHOTS='']=process.argv;let n=0,bad=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(t,v,got)=>{n++;if(!v)bad++;console.log((v?'ok   ':'FAIL ')+t+(v||got===undefined?'':'  got '+JSON.stringify(got).slice(0,600)));return v;};
-async function open(b,q){const c=await b.newContext({viewport:{width:1100,height:640}}),p=await c.newPage(),E=[];await c.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+async function open(b,q){const c=await b.newContext({viewport:{width:1100,height:640},serviceWorkers:'block'}),p=await c.newPage(),E=[];await c.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
   p.on('pageerror',e=>E.push(String(e.stack||e).slice(0,260)));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|net::ERR|favicon|WebSocket/.test(m.text()))E.push('console: '+m.text().slice(0,260));});
   await p.goto(URL0+q,{timeout:180000,waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:180000});
   const ev=s=>p.evaluate(s=>__game.ev(s),s),J=async s=>JSON.parse(await ev(`JSON.stringify(${s})`)),till=async(s,ms=9000)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(s).catch(()=>false))return true;await sleep(120);}return false;};
@@ -35,13 +36,31 @@ PART.benches=async b=>{const G=await open(b,'?v3=1&sh=1'),{ev,J}=G;await ev(FILL
     S.day=day0;S.hour=9;return JSON.stringify(out);})()`).then(JSON.parse);
   const wrong=out.filter(e=>e.bad),did=out.filter(e=>!e.bad&&!e.only&&e.words);ok(`every bench makes one of every kind (${did.length} of ${out.length})`,!wrong.length&&did.length>=out.length-3,wrong);
   ok('and no game opened for any of them',!(await J('__mg')).length&&!await ev('MG4.on||CG.on'),await J('__mg'));
-  const hand=out.filter(e=>e.hand).map(e=>e.key).sort();ok('"By hand" is there for the saw and the dough only','b_work:chest,b_work:plank,cook:carrot_cake,cook:cornbread,cook:pie'===hand.join(),hand);
+  const hand=out.filter(e=>e.hand).map(e=>e.key).sort();ok('"By hand" is nowhere: its games are off until the new ones are in (decision 176)',!hand.length,hand);
   ok('nowhere else does the bench speak of doing it by hand',!did.some(e=>!e.hand&&/by hand|do it well/i.test(e.words)),did.filter(e=>!e.hand&&/by hand|do it well/i.test(e.words)).map(e=>e.key));
   // practice
   const P=await J(`(()=>{const o=[];bn3S().made={};const go=n=>{__fill([['I:fiber',6*n]]);bn3Open('armor');BN3.el.querySelector('[data-k="b_sew:cloth"]').click();const w=$('bn3Side').querySelector('.big small').textContent;BN3.n=n;$('bn3Go').click();bn3Close();S.hour=9;S.day++;S.hour=20;bn3Use('armor');return [w.replace(/[^★]/g,'').length,(S.iq.cloth||[]).slice(),inv('cloth')];};o.push(go(1),go(4),go(1),go(14),go(1));S.day=${await ev('S.day')};return o;})()`);
   ok('the first five are one star, then two, from the twentieth three, and the card says so',JSON.stringify(P.map(x=>x[0]))==='[1,1,2,2,3]'&&P[0][1][1]===1&&P[1][1][1]===4&&P[2][1][2]===1&&P[3][1][2]===13&&P[3][1][3]===1&&P[4][1][3]===1,P);
   ok('no page error',!G.E.length,G.E);await G.c.close();};
-PART.stays=async b=>{const G=await open(b,'?v3=1&sh=1'),{p,ev,J,till}=G;await ev(FILL);
+PART.off=async b=>{const G=await open(b,'?v3=1&sh=1'),{p,ev,J,till}=G;await ev(FILL);const none=()=>ev("!MG4.on&&!CG.on&&!($('fishMG').offsetParent)&&!($('cgame').offsetParent)");
+  await ev("(()=>{SET7.butcher='self';SET7.butchAsked=true;S.coop=1;S.henN=3;henSync();bn3S().leg=1;S.benches.butcher=true;__fill([]);bn3Open('butcher');BN3.el.querySelector('[data-k=\"b_butcher:hen\"]').click();return 1;})()");await p.click('#bn3Hand');await sleep(250);if(await ev("!!$('bn3Self')"))await p.click('#bn3Self');
+  ok('the block: done without a game',await till('!BN3.busy',9000)&&await none()&&await ev("S.basket.length+Object.values(sto3S().bag).reduce((a,b)=>a+b,0)+Object.values(S.inv).reduce((a,b)=>a+b,0)>0"),await J('GAMES3.skipped'));await G.shot('off_block');await ev('BN3.open&&bn3Close()');
+  // every step of the script that was a game: touched once, and the errand has moved on
+  for(const f of fs.readdirSync(path.join(__dirname,'../../docs/script')).filter(f=>/^CH\d+\.q\.json$/.test(f))){const c=+f.slice(2,4);for(const q of JSON.parse(fs.readFileSync(path.join(__dirname,'../../docs/script',f))).quests)for(let i=0;i<q.steps.length;i++)if(q.steps[i].do==='game'){
+    await ev(`cp3Load(${c}),1`);if(!ok(`chapter ${c} is there`,await till(`!!CP3.D[${c}]`,15000)))continue;
+    await ev(`(()=>{const s=cp3S();s.ch=${c};s.q={};s.q['${q.id}']={i:${i},n:0,m:0,d:S.day,c:${c},b:cp3Base()};CP3.busy=false;CP3.gt=0;S.hour=10;S.mode='play';S.paused=false;const Q=CP3.D[${c}].q.find(x=>x.id==='${q.id}');window.__q=Q;const p=Q.steps[${i}],r=p.at&&p.at.r;if(r&&ROOMS[r]){S.room=r;const a=cp3Pos(cp3Spots(p)[0]);P.x=a.x;P.z=a.z;}__game.S;return 1;})()`);
+    await ev(`(cp3Touch(__q,__q.steps[${i}],0),1)`);await sleep(500);const during=await none(),anim=await ev('!!P.anim');let on=false;   // the scene and the talk that follow are pressed through, as a player does
+      for(let w=0;w<160&&!on;w++){on=await ev(`!cp3S().q['${q.id}']||cp3S().q['${q.id}'].i>${i}`);if(!on){await ev("(()=>{if(TK3.on){if(TK3.pick)tk3Pick(0);else tk3Next();}else if(CUT3.cur)cut3Skip();return 1;})()");await sleep(200);}}
+      for(let w=0;w<60&&await ev("CP3.busy||TK3.on||!!CUT3.cur");w++){await ev("(()=>{if(TK3.on){if(TK3.pick)tk3Pick(0);else tk3Next();}else if(CUT3.cur)cut3Skip();return 1;})()");await sleep(200);}
+      ok(`${q.steps[i].name} (${q.id}): your own hands, no game, and it goes on`,on&&during&&anim&&await none(),[on,during,anim]);
+    await sleep(400);await ev("(()=>{try{cp3Skip&&0}catch(e){}for(const e of document.querySelectorAll('.sheet:not([hidden])'))e.hidden=true;S.paused=false;S.mode='play';S.room=null;return 1;})()");}}
+  // a fish: thrown with one press, pulled in with one press
+  await ev(`(()=>{cp3S().q={};CP3.busy=false;st3S().tools.rod=1;S.rod=1;S.hour=10;S.room=null;__fill([]);for(const e of document.querySelectorAll('.sheet:not([hidden])'))e.hidden=true;S.paused=false;S.mode='play';return 1;})()`);
+  const w=await J(`(()=>{const c=[];for(let r=0;r<16;r+=.5)for(let a=0;a<24;a++){const x=fishSpot.x+Math.cos(a/24*6.283)*r,z=fishSpot.z+Math.sin(a/24*6.283)*r;if(waterAt(x,z))continue;const p={x,z};collide(p,.3);if(Math.hypot(p.x-x,p.z-z)>.05)continue;for(const [d,fx,fz] of [['E',1,0],['W',-1,0],['S',0,1],['N',0,-1]])if(waterAt(x+fx*2.4,z+fz*2.4)&&waterAt(x+fx*3.4,z+fz*3.4))return [x,z,d,fx,fz];}return null;})()`);
+  if(ok('there is water to stand by',!!w)){let got=0;for(let r=0;r<4;r++){await ev(`(P.x=${w[0]},P.z=${w[1]},P.dir='${w[2]}',P.fx=${w[3]},P.fz=${w[4]},P.anim=null,camT.x=P.x,camT.z=P.z,1)`);await sleep(400);await ev("fish.state==='off'&&fishAct()");if(!r)ok('one press and the line is out',await till("/wait|bite/.test(fish.state)",3000),await J('fish.state'));
+      const n0=await ev('S.basket.length');for(let k=0;k<160&&!await ev("fish.state==='bite'");k++)await sleep(100);await ev("fish.state==='bite'&&fishAct()");if(!r)ok('no game opens over the water',await none());await till("fish.state==='off'",6000);if(await ev('S.basket.length')>n0)got++;}ok(`the press at the bite lands it (${got} of 4 throws)`,got>=2,got);await G.shot('off_fish');}
+  ok('no page error',!G.E.length,G.E);await G.c.close();};
+PART.stays=async b=>{const G=await open(b,'?v3=1&sh=1&games=1'),{p,ev,J,till}=G;await ev(FILL);
   const byHand=async(what,bench,key,step)=>{await ev(`(()=>{S.hour=9;bn3S().q={};const [v,k]='${key}'.split(':');bn3S().leg=k==='leg'?0:1;__fill(bn3Needs(v,vendors[v].rows().find(r=>r.k===k)));bn3Open('${bench}');BN3.el.querySelector('[data-k="${key}"]').click();return 1;})()`);
     await p.click('#bn3Hand');const on=await till('MG4.on',6000),w=on&&await ev('CG2_NOW');await sleep(900);const s=await ev('document.getElementById("mg4T").textContent');if(what)await G.shot(what);await p.click('#mg4Skip');const end=await till('!BN3.busy&&!MG4.on',8000);
     ok(`${s}: its one step is ${step}, and it's made`,on&&end&&await ev(`(()=>{const d=MG4R['${key}'];return d.steps.length===1&&d.steps[0].k==='${step}';})()`),[on,w,end]);await ev('BN3.open&&bn3Close()');};
