@@ -28,7 +28,8 @@ class Model:
         s.names, s.cuts, s.on, s.far = [], [], None, None
         s.fix = {}                                                                           # the hand's own px: {yaw: [(x, y, material or None, step)]}, set after every build
         s.dash = None                                                                        # the dashboard: how high it stands in the windscreen, its paint, top and front
-        s.seats, s.turns = {}, (45, 135, 247.5, 315)                                          # the middle of each head; and where a figure's picture changes (E S W N)
+        s.seats, s.turns = {}, (45, 135, 247.5, 315)                                          # each cushion; and where a figure's picture changes (E S W N)
+        s.at, s.show = {}, {}                                                                # who is seen where, turn by turn: the middle of the head in the car, {yaw: (x, y, z)}, and the one opening it shows in, [(from, to, pane)]
 
     def face(s, P, mat, part, n=None, bias=0, lift=0, cut=None, inside=False, two=False, c=None, tone=None):
         P = np.asarray(P, float)
@@ -464,7 +465,7 @@ def render(model, yaw, steer=0, spin=0, sets=(), raw=False, wheels=True, lit=(),
     a[o] = model.out + (255,)
     s.on = on
     s.doorway = (s.part == model.names.index('inn')) & (s.mat >= 0) if 'inn' in model.names else np.zeros_like(on)
-    s.glass = glass & (s.mat != s.keys.index('gum')) & ~((s.mat == G) & (s.tone >= 3) & (s.tone < 6)) if glass.any() else glass
+    s.glass = glass & (s.mat == G)                                                            # (the sky in the pane too: it never lies across a face)
     return a, s
 
 
@@ -503,20 +504,34 @@ def lone(s, mats):
     s.tone[q] = np.min([shift(s.tone, *d) for d in D if not (d[0] and d[1])], 0)[q]
 
 
-LEAN = .75                                                                                  # from the side the seats lean in with the cabin (vehicles_f.py, bent), so that near and far window show the same head
+def along(K, yaw):
+    """a table by turns, {yaw: (x, y, z)}: softly from each entry to the next, all the way round"""
+    K = sorted((float(k), v) for k, v in K.items())
+    K = [(K[-1][0] - 360, K[-1][1])] + K + [(K[0][0] + 360, K[0][1])]
+    yaw %= 360
+    for (p, u), (q, v) in zip(K, K[1:]):
+        if p <= yaw <= q:
+            w = (yaw - p) / (q - p)
+            w = w * w * (3 - 2 * w)
+            return [i + (j - i) * w for i, j in zip(u, v)]
 
 
 def spot(s, who):
-    """where the middle of a head is on the picture: one point of the car, turned with it like every other part; and how far down the ground it sits"""
-    x, y, z = s.m.seats[who]
+    """where the middle of a head is on the picture, and how far down the ground it sits. A seat drawn at its true place reads wrong: it lies far behind the glass, and as the car turns the head wanders from
+    one side of the windscreen to the other. So everybody has a place for each turn (vehicles_f.py, m.at): close behind their own half of the windscreen, close behind their own side window, and never on the other side"""
+    x, y, z = along(s.m.at[who], s.yaw)
     cs, sn = s.R[0, 0], s.R[1, 0]
-    y = y * (1 - LEAN * min(1, abs(cs) * 1.25) ** 2)
     g = x * sn + y * cs
     return x * cs - y * sn, g * KZ - z, g
 
 
+def shown(m, who, yaw):
+    """the one opening a head shows in at this turn (an index of m.names), or None: nobody is seen. Never the face in one window and the hair in the next: that reads as two people"""
+    return next((m.names.index(p) for a, b, p in m.show[who] if (yaw - a) % 360 < (b - a) % 360), None)
+
+
 def seat(s, who, shut=None):
-    """who sits where ('driver', 'beside'): the pixels he can be seen at in this turn, each with its opening (one() then picks one opening a turn), and the middle of his head from the foot point. He is never moved to be seen better: every clear pane
+    """who sits where ('driver', 'beside'): the pixels he can be seen at in this turn, each with its opening (shown() says which of them counts), and the middle of his head from the foot point. He is never moved to be seen better: every clear pane
     (and the doorway, when a door is open) shows what is behind it, and what a roof, a pillar or the back of the seat covers is covered.
     shut: the same turn with the door shut: whatever lies deeper now is seen through the opening"""
     m = s.m
@@ -543,38 +558,64 @@ def shares(o, xy, d, ax=88, ay=110):
     return {int(k): (q == k).sum() / (13 * (b - a + 1)) for k in np.unique(q) if k >= 0}
 
 
-def one(L, cost=.3):
-    """a head shows in one opening alone, never the face in one window and the hair in the next: that reads as two people. Which opening, turn by turn, all round the car at once:
-    the one with most of the face, and it is left as seldom as can be; where only a sliver of it would show for longer, nobody is seen. L: shares() of every turn. None: nobody is seen"""
-    K = [None] + sorted({k for q in L for k in q})
-    val = lambda t, k: .15 if k is None else L[t].get(k, 0) if L[t].get(k, 0) >= SHOW else -9
-    best = None
-    for a in K:
-        P = {k: (val(0, k) if k == a else -99, [k]) for k in K}
-        for t in range(1, len(L)):
-            P = {k: max(((v + val(t, k) - (cost if j != k else 0), w + [k]) for j, (v, w) in P.items()), key=lambda c: c[0]) for k in K}
-        for k, (v, w) in P.items():
-            v -= cost if k != a else 0
-            if best is None or v > best[0] + 1e-9:
-                best = v, w
-    return best[1]
+def openings(J, k, im, S_, i):
+    """for one seat: which openings its head is seen in, turn by turn, read from the finished sheet"""
+    for t in range(J[k]['n']):
+        e, q = J[k]['seat'][i][t], J[k]['c'].get('g%d' % i, [0] * J[k]['n'])[t]
+        if not e or not q:
+            yield t, e, None, []
+            continue
+        g = np.zeros((S_[t].H, S_[t].W), bool)
+        g[110 + q[5]:110 + q[5] + q[3], 88 + q[4]:88 + q[4] + q[2]] = im[q[1]:q[1] + q[3], q[0]:q[0] + q[2], 3] > 0
+        o = np.where(g, S_[t].pane, -1)
+        b = o[max(0, 110 + e[1] - 11):110 + e[1] + 10, max(0, 88 + e[0] - 13):88 + e[0] + 14]
+        yield t, e, o, [int(v) for v in np.unique(b) if v >= 0]
+
+
+def side(J, k, im, S_):
+    """whoever sits in it stays on ONE side, the driver on the car's left, and is seen there: through his own half of the windscreen or his own front window, never the other half, never a window behind;
+    in the windscreen the middle of his head keeps to the same place in the pane (never past the pane's middle, never under the pillar), and where the opening changes he goes behind the pillar and comes out of it, he doesn't leap"""
+    m, N, bad = S_[0].m, J[k]['n'], []
+    front = [n for n in m.names if n in ('panefront', 'paneF1', 'paneF-1')]
+    W = np.ptp(np.concatenate([f['P'][:, 1] for f in m.f if m.names[f['part']] in front]))
+    for i, who in enumerate(m.seats):
+        sg, was, first = (-1, 1)[i], None, None
+        L = list(openings(J, k, im, S_, i))
+        for t, e, o, p in L + L[:1]:
+            if not p:
+                was = was and (was[0], was[1], was[2], was[3] + 1)
+                continue
+            n, u = m.names[p[0]], None
+            if n in front:                                                                   # how far across the glass, read from the car's own measure of the pane it is seen in
+                yy, xx = np.nonzero(o == p[0])
+                co = np.linalg.lstsq(np.c_[xx, yy, np.ones(len(xx))], S_[t].car[yy, xx, 1], rcond=None)[0]
+                u = .5 + sg * float(np.dot(co, (88 + e[0], 110 + e[1], 1))) / W
+                if n == 'paneF%d' % -sg and len(front) > 1:
+                    bad.append((who, t, 'is seen through the other half of the windscreen'))
+                elif not .5 <= round(u, 2) <= 1.05:
+                    bad.append((who, t, 'sits at .%02d of the windscreen towards their side' % round(max(0, u) * 100)))
+            elif n not in ('pane0%d' % sg, 'pane%d' % sg) or 'pane0%d' % sg in m.names and n != 'pane0%d' % sg:
+                bad.append((who, t, 'is seen through ' + n))
+            if was and was[3] * 360 / N < 30:                                                # (whoever was out of sight for longer comes back wherever it is)
+                if u is not None and was[1] is not None and abs(u - was[1]) > .06 * was[3] * 48 / N:
+                    bad.append((who, t, 'wanders across the windscreen by .%02d' % round(abs(u - was[1]) * 100)))
+                if n != was[0]:
+                    d = math.dist(e, was[2])
+                    if d > 4 * was[3]:
+                        bad.append((who, t, 'leaps %d px as the opening changes' % d))
+            was = (n, u, e, 1)
+    return bad
 
 
 def split(J, k, im, S_):
-    """what one() promises, measured on the finished sheet: no turn shows a head in two openings or hair without a face, and no opening is come back to. S_: every turn's Shot"""
+    """what shown() promises, measured on the finished sheet: no turn shows a head in two openings or hair without a face, and no opening is come back to. S_: every turn's Shot"""
     m, N, bad, F_ = S_[0].m, J[k]['n'], [], J[k]['face']
     for i, who in enumerate(('driver', 'beside')):
         run = []
-        for t in range(N):
-            e, q = J[k]['seat'][i][t], J[k]['c'].get('g%d' % i, [0] * N)[t]
-            if not e or not q:
+        for t, e, o, p in openings(J, k, im, S_, i):
+            if o is None:
                 run.append(None)
                 continue
-            g = np.zeros((S_[t].H, S_[t].W), bool)
-            g[110 + q[5]:110 + q[5] + q[3], 88 + q[4]:88 + q[4] + q[2]] = im[q[1]:q[1] + q[3], q[0]:q[0] + q[2], 3] > 0
-            o = np.where(g, S_[t].pane, -1)
-            b = o[max(0, 110 + e[1] - 11):110 + e[1] + 10, max(0, 88 + e[0] - 13):88 + e[0] + 14]
-            p = [int(v) for v in np.unique(b) if v >= 0]
             if len(p) > 1:
                 bad.append((who, t, 'shows in %d openings: %s' % (len(p), ', '.join(m.names[v] for v in p))))
             elif max(shares(o, e, F_[t]).values(), default=0) < SHOW:
@@ -737,8 +778,7 @@ def sheet(make, N=48, doors=(0, 90, 180, 270), load=None, turns=None):
                         C['o%d' % (sg > 0), t] = g
     fc = faces(m, N)
     for i in range(len(m.seats)):
-        L = {t: shares(O['g%d' % i, t], seats['%d,%d' % (t, i)], fc[t]) for t in T}
-        P = dict(zip(T, one([L[t] for t in T])))
+        P = {t: shown(m, list(m.seats)[i], t * 360 / N) for t in T}
         for (k, t), o in O.items():
             if k[1] != str(i):
                 continue
@@ -929,13 +969,15 @@ def check(root=None):
         t(q < min(w) * .7, k + ': no picture jumps out of the turn: at most %.1f in the hundred moves, and a wrong one put in anywhere would move %.1f or more' % (q, min(w)))
         q = split(J, k, np.array(Image.open(os.path.join(D, 'veh_%s.png' % k)).convert('RGBA')), S_)
         t(not q, k + ': every head in one opening alone, and none is come back to' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
+        q = side(J, k, np.array(Image.open(os.path.join(D, 'veh_%s.png' % k)).convert('RGBA')), S_)
+        t(not q, k + ': whoever sits in it stays on their own side of it, all the way round' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
     for k in SHEETS:
         q = leaps(J, k)
         t(not q, k + ': whoever sits in it keeps their place in every turn, both seats' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
     for k, N in STILL.items():
         A = list(still(F.MAKE[k], N, k.endswith('_x') and k != 'red_x')[1].values())
         t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A) and all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing half clear, nothing cut off by its canvas')
-    print('FAILED' if bad else '%d ok, 0 failed' % (7 * len(SHEETS) + len(STILL)))
+    print('FAILED' if bad else '%d ok, 0 failed' % (8 * len(SHEETS) + len(STILL)))
     return not bad
 
 

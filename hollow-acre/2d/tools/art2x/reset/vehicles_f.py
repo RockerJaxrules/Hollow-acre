@@ -47,6 +47,12 @@ def ring(w, sill, crease, top, sh=2.6, crown=1.2):
     return [(w * .90, sill), (w, crease - 4), (w + .4, crease), (w * .975, top - sh), (w * .90, top), (0, top + crown)]
 
 
+def sit(m, D, show, beside, up=(0, 0)):
+    """who is seen where (vehicles.py, spot and shown): the driver's place by turns, and whoever sits beside them the same seen in a mirror; up: how much higher that one is, before the windscreen and at the side"""
+    m.at = dict(driver=D, beside={(180 - k) % 360: (x, -y, z + up[x < 15]) for k, (x, y, z) in D.items()})
+    m.show = dict(driver=show, beside=beside)
+
+
 def at_side(m, P, y0, z0, y1, z1, side, **k):
     """a pane or a panel in the slanting side of a cabin: its corners as (x, z)"""
     m.face([(x, side * (y0 + (y1 - y0) * (z - z0) / (z1 - z0)), z) for x, z in P], n=(0, side * (z1 - z0), y0 - y1), **k)
@@ -210,7 +216,9 @@ def redcar(door=None, K=CAR):
     m.warp = bent(30, 46.4, .34)
     m.soft = [('body', 'cab', 0), ('body', 'body', 1), ('body', 'body', -1)]
     m.seats = dict(driver=(-3, -8.5, 24.5), beside=(-3, 8.5, 24.5))
-    m.turns = (52.5, 120, 247.5, 315)
+    m.turns = (52.5, 120, 250, 290)
+    sit(m, {0: (8, -15, 31.5), 15: (8, -13.5, 31.5), 45: (8, -10.5, 31.5), 138: (8, -10, 31.5), 158: (-3, -4.5, 26.5), 180: (-2, -2.5, 24.5), 195: (-1, -6, 28), 210: (2, -12, 32), 225: (5, -14, 33), 245: (9, -16, 34), 345: (8, -18, 31.5)},
+        [(345, 148, 'panefront'), (151.5, 250, 'pane0-1')], [(32, 195, 'panefront'), (290, 28.5, 'pane01')])
     m.dash = (32.8, 'seat', 5, 2) if K is CAR else None
 
     def wear(s):
@@ -372,8 +380,10 @@ def coyle(load=None, door=None):
     m.ends = ((59.6, 49, 18, 28), (-62.5, -51, 15, 25))
     m.warp = bent(36, 53, .34, 24.6)
     m.soft = [('cream', 'cab', 0)]
-    m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 36))                                  # (whoever rides along sits a little further forward: from the side both faces are seen; and higher, or from the front Pip would be a head of hair)
-    m.turns = (45, 135, 232.5, 315)
+    m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 36))
+    m.turns = (52.5, 127.5, 252, 288)
+    sit(m, {0: (20, -10.4, 42.5), 45: (20, -10.4, 42.5), 90: (20, -11, 43), 120: (20.5, -10.6, 42), 134: (20, -9.8, 41), 154: (5, -4.5, 34), 172: (5, -3.5, 33), 180: (5.5, -2.5, 32.5), 195: (6, -6, 34.5), 210: (8, -11, 37), 225: (9, -15, 40), 245: (9.5, -18, 43)},
+        [(37, 139.5, 'paneF-1'), (149, 252, 'pane-1')], [(40.5, 143, 'paneF1'), (288, 30.5, 'pane1')], (3.5, 4.5))                    # (whoever rides along sits higher: Pip's face is low, and from the front he would be a head of hair)
 
     def wear(s):
         c = s.car
@@ -515,7 +525,9 @@ def tow(load=None, door=None):
     m.warp = bent(39, 57, .34, 27.2)
     m.soft = [('cream', 'cab', 0), ('body', 'hood', 0)]
     m.seats = dict(driver=(5, -8.5, 33.5), beside=(11, 8.5, 33.5))
-    m.turns = (45, 135, 240, 315)
+    m.turns = (52.5, 127.5, 252, 288)
+    sit(m, {0: (20, -10.4, 48), 45: (20, -10.4, 48), 90: (20, -11, 48.5), 120: (20.5, -11, 47.5), 134: (19, -11, 46.5), 154: (5, -4.5, 35.5), 172: (5, -3.5, 34.5), 180: (5.5, -2.5, 34), 195: (6, -6, 36), 210: (8, -11, 38.5), 225: (9, -15, 41.5), 245: (9.5, -18, 44.5)},
+        [(37, 139.5, 'paneF1'), (149, 252, 'pane-1')], [(40.5, 143, 'paneF1'), (288, 30.5, 'pane1')])
 
     def wear(s):
         c = s.car
@@ -898,6 +910,7 @@ def bread():
     m.soft = [('cream', 'cab', 0)]
     lowbar(m, 'bumpR', -73, -65, 8, 13)
     m.warp = shorter(m.warp, 36, 13)
+    m.seats, m.at, m.show = {}, {}, {}                                                       # (nobody is seen in it)
     w0 = shaded(dust(9, 10, 5, 15, ('body', 'choc')), 'box')
 
     def wear(s):
