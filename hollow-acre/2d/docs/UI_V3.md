@@ -1,18 +1,20 @@
 # Everything that lies on the screen, drawn anew (decision 163)
 
 One kit for all of it: `tools/ui3/` (`kit.py` the frames, buttons, slots and bars; `icons.py` the small pictures; `letters.py` the two letters; `screens.py` the
-proofs over real pictures). Old farm joinery: walnut rails with iron straps (the fourth strap has gone), Coyle's green for the painted title board, brass pins, paper for
+proofs over real pictures). Old farm joinery: walnut rails with four iron straps, Coyle's green for the painted title board, brass pins, paper for
 whatever is read, and a lamp's light for the one thing that is chosen.
 
 **Rules of the kit**
 1. One kit pixel is one screen pixel at 1280x720 and at 390x844, and a whole number of them on every larger screen (never 1.16 or 1.25: that is what smears today's frames). The world's own pixel is the same size there.
-2. A thing to pick stands on paper, light, so that a dark tool can be read; an empty place is dark. The chosen one is lit amber. Red is for the one button that does the thing, or for danger.
-3. Letters: TEXT (capitals 10 px) for reading, SIGN (capitals 13) for titles and names, nothing smaller, nothing in between. Text stands on a flat ground: paper or dark, never on grain.
+2. A thing to pick stands on paper, light, so that a dark tool can be read; an empty place is dark. The chosen one is lit amber. Red is for the one button that does the thing, once a window; the open tab is paper; iron closes, always on the top right corner.
+3. Letters: TEXT (capitals 10 px) for reading, BIG (the same letter, capitals 12) for reading on a wide screen, SIGN (capitals 13) for titles, prices and numbers. Text stands on a flat ground: paper or dark, never on grain.
 4. In play the screen covers at most 11 % of the picture on a desktop and 20 % on a phone (the proofs: 7 and 19, 22 while a thumb is on the stick), and the middle stays free. The thumb's buttons never lie over a person, a prompt or a door (checks: S/hen).
 5. Kept as they are: O hides both marks, the gate sign's fade, the fear faces beside the clock, every touch area (44 px at least), all words and keys.
 
-**How it goes in:** the pieces become `border-image` (nine pieces, `image-rendering:pixelated`) in one style sheet, `src/skin3.js`, loaded last and only with `?v3=1`; the letters are
-built into two TrueType cuts by `tools/px/pixfont.py`'s builder. So "CSS" below means: the same boxes, a new skin. "Pixels" means a canvas or a picture that has to be drawn again.
+**How it goes in:** `tools/ui3/mkskin.py` writes the pieces and the three letters (TrueType, one pixel a square, right only at 16 and 20 px) into `src/skin3art.js`; `src/skin3.js`, loaded last, lays them
+over the game's own boxes as `border-image`. Both do nothing without `?v3=1&ui3=1`. The size is chosen in `sk3Size()`: the whole number of screen pixels nearest to the window. The face by the clock is the
+head of the figure that walks the valley, doubled with its steps cut finer. In it so far: play, the bag's Items page, the shop, the talk box; `tools/v3/test_ui3.js` opens them at eleven sizes. So "CSS" below
+means: the same boxes, a new skin. "Pixels" means a canvas or a picture that has to be drawn again.
 
 | Screen or piece | Drawn by | Today | Made new by |
 |---|---|---|---|
