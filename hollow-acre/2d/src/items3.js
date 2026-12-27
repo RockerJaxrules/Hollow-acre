@@ -5,7 +5,8 @@
    <key>_s is the same thing at the size it has lying about in the world (16 x 16, its foot at 8,15).
    ITM3.cv[key]  the picture as a canvas, once the sheet is in;  itm3Lie(key,X,Y) draws the small one on the ground, true if there is one ================= */
 const ITM3={cv:{},list:('turnip seed_turnip wood plank3 kindling stone fiber bread stew soup egg egg_fried pumpkin seed_pumpkin potato seed_potato '+
-  'copper iron coal mushroom fish watch3 nails3 oil3 turnip_s egg_s').split(' '),
+  'copper iron coal mushroom fish watch3 nails3 oil3 turnip_s egg_s '+
+  'carrot seed_carrot cabbage seed_cabbage corn seed_corn pie chowder hash fish_fried glowstew potato_soup milk bait candle3 cloth3 jack3 leg3 cbar ibar gem bonemeal lens3 it_flask').split(' '),
   // old names that showed another thing's picture: the debris in the field, the mine's rocks
   as:{twig:'wood',rock_0:'stone',rock_1:'stone',weeds_0:'fiber',weeds_1:'fiber',ore_copper:'copper',ore_iron:'iron',ore_coal:'coal',ore_gem:'gem'}};
 function itm3Lie(k,X,Y){const c=ITM3.cv[k+'_s'];if(!c)return false;ctx2.fillStyle='rgba(20,12,6,.34)';ctx2.fillRect(X-4,Y-1,9,2);ctx2.drawImage(c,X-8,Y-15);return true;}
