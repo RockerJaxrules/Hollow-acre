@@ -421,10 +421,10 @@ function val3Store(){const {x,z}=V3ST,w=z-32/PPM,at=(px,py)=>[x+px/PPM,z+py/PPM]
   addSeg(...at(-137,-3),...at(-44,-3),.06);addSeg(...at(44,-3),...at(137,-3),.06);for(const p of [-137,137])addSeg(...at(p,-32),...at(p,-3),.06);   // up by the steps, not over the edge
   // the goods out on the boards, against the front; they keep the door clear
   for(const [n,p,q,r] of [['barrel_apples',-92,-15,.34],['crate_apples',-60,-17,.42],['crate_potatoes',63,-17,.42],['pumpkins',88,-12,.5]]){val3Obj('v3_'+n,...at(p,q),{noCol:1});const [a,b]=at(p,q);addRect(a-r,b-.32,a+r,b);}
-  for(let [n,a,b,r] of [['sacks',110.91,20.63,.5],['hydrant',123.41,22.78,.2],['planter',121.41,21.2,.42]]){if(n==='hydrant')[a,b]=val3Firm('v3_hydrant',a,b);val3Obj('v3_'+n,a,b,{noCol:1});addRect(a-r,b-.34,a+r,b);}
+  for(let [n,a,b,r] of [['sacks',110.91,20.63,.5],['hydrant',123.41,22.78,.2],['planter',143.15,21.2,.42]]){if(n==='hydrant')[a,b]=val3Firm('v3_hydrant',a,b);val3Obj('v3_'+n,a,b,{noCol:1});addRect(a-r,b-.34,a+r,b);}
   // the two street lamps here are out at night: the store is the lit place
   val3Lamp3(125.31,22.51);val3Tree('v3_oak_4',109.12,19.29);val3Tree('v3_oak_7',123.88,18.98);
-  for(const [n,a,b] of [['gold_c',109.5,20.1],['gold_b',121.56,19.66],['green_c',126.62,19.85],['gold_a',106.38,19.79]]){val3Obj('v3_bush_'+n,a,b,{kind:'bush'});addRect(a-.5,b-.28,a+.5,b);}
+  for(const [n,a,b] of [['gold_c',109.5,20.1],['gold_b',142.7,18.9],['green_c',126.62,19.85],['gold_a',106.38,19.79]]){val3Obj('v3_bush_'+n,a,b,{kind:'bush'});addRect(a-.5,b-.28,a+.5,b);}
   // leaves in the gutter and blown up against the front
   T3N.leaf.push([109.25,23.4,3.75,.16,34,11],[122.1,23.4,2.8,.16,22,12],[116.4,23.5,1.9,.13,8,13],[109.6,20.3,2.8,.8,26,14],[123.6,20,3.1,.9,26,15],[112.4,21.5,1.9,.5,7,16],[125.5,21.9,1.9,.6,8,17],[120.5,20.75,.5,.16,9,18]);for(let k=0,a=131;a<192;k++,a+=5+hash(k,4)*7)T3N.leaf.push([a,hash(k,9)<.6?23.4:26.5,1.2+hash(k,5)*2.4,.17,8+(hash(k,6)*20|0),30+k]);}
 // Agnes's house, her porch light burning at every hour (val3AgLamp(false) puts it out, if a scene must), and the post office. The two street lamps by her are out: hers is
@@ -470,7 +470,7 @@ function val3St2Set(){if(!VAL3.garage)return;val3Clock();val3St3Set();const V=(S
   VAL3.garage.spr='v3_garage'+(n?'_lit':'');VAL3.pump.spr='v3_pump'+(n?'_lit':'');VAL3.feed.spr='v3_feed'+(n?'_lit':'');VAL3.truck.spr='v3_towtruck'+(work?'':'_alone');VAL3.cart.spr='v3_feedcart'+(V.cart?'_empty':'');VAL3.dogbed.spr='v3_dogbed'+(V.dogbed?'_empty':'');}
 const val3Cart=taken=>{val3St().cart=taken?1:0;},val3DogBed=empty=>{val3St().dogbed=empty?1:0;};   // the two sacks taken home; the bowl by the feed shop's door empty
 function val3PostOff(){const {x,z}=V3PO;VAL3.post=building('v3_post',x,z,{porch:false,lit:false,night:null,noSteps:1});val3Obj('v3_slabs',128,20.48,{kind:'flat'});
-  for(const [n,a,b,r] of [['mailbox',131.69,21.19,.36],['deadbox',130.06,21.01,.6],['trolley',123.94,20.98,.8]]){const e=val3Obj('v3_'+n,a,b,{noCol:1});addRect(a-r,b-.36,a+r,b);if(n==='deadbox')VAL3.deadbox=e;}
+  for(const [n,a,b,r] of [['mailbox',131.45,21.19,.36],['deadbox',130.06,21.01,.6],['trolley',123.94,20.98,.8]]){const e=val3Obj('v3_'+n,a,b,{noCol:1});addRect(a-r,b-.36,a+r,b);if(n==='deadbox')VAL3.deadbox=e;}
   val3Say(130.06,21.5,.8,'Read','UNSENT. The box is full. June has written the dates on them herself.');}
 // ---------------------------------------------------------------- the square: the dry fountain, six long tables under strings of lanterns, the seating board, the stalls.
 // The tables are bare planks until the 6th, laid from then by day, their candles lit from five, and bare again once the Supper is over; at the market, on the 7th, the end table is cleared for your own nine things. One place in the whole town is not laid: the
@@ -524,7 +524,7 @@ function val3FestSet(){if(!VAL3.feC)return;const f=fToday(),k=f?f.k:'';if(VAL3.f
   const q=k==='dance'?[206,108]:[150,46];F_SQ.x=q[0];F_SQ.z=q[1];PL.fest=k==='dance'?PL.lake_dance.slice():[150,44,4.6];}
 // ---------------------------------------------------------------- Marrow Hollow: Main Street, the square, the lanes, the pond
 function val3Town(){
-  val3Store();val3Agnes();val3PostOff();val3Put('trashcan',122.7,20.5,.22);for(const x of [133.4,144.2,160.4,176.6,190])val3Lamp3(x,22.5,1);for(const x of [128.6,140,157.4,169.6,182])val3Lamp3(x,27.2,1);
+  val3Store();val3Agnes();val3PostOff();val3Put('trashcan',141.95,20.4,.22);for(const x of [134.75,144.2,160.4,176.6,190])val3Lamp3(x,22.5,1);for(const x of [128.6,140,157.4,169.6,182])val3Lamp3(x,27.2,1);
   val3Put('trashcan',176,21.4,.22);for(const x of [150.6,157.4,164,176.4])val3Box('planter',x,21.4);val3Put('st_main',144.4,29.8,.12);val3Put('signpost',77.9,28.5,.2,{label:'MARROW HOLLOW'});
   // Agnes's step; the hall's lawn; the tavern's tables
   val3Rail(164.6,20.2,174.6,20.2,'b');val3Tree('maple_gold',167.4,14.6);val3Tree('oak_green',172.8,16.2);val3Box('cart',179.6,16.8);
@@ -907,7 +907,7 @@ if(V3.on){const _rs=readSave;readSave=function(){const d=_rs.apply(this,argument
 function val3To(x,z){for(const m of V3MOVE)if(Math.abs(x-m[0])<=m[4]&&z-m[1]>=-4.6&&z-m[1]<=2.6)return [x-m[0]+m[2],z-m[1]+m[3]];return null;}
 const V3PL={square:[150,44,3],graves:[178.4,-39.2,1.1],dock:[126,60.2,.2],board:[143.4,38.9,.8],booth:[119.3,22.2,.4],store:[113.4,22.1,1],farmgate:[-4,6.4,.6],road_w:[62,27.6,1.2],bake:[141,48,.5],courtyard:[136.8,42.4,2],corn:[99,12,1.4],farmlane:[-4.8,1.6,.8],bridge:[207,29.4,.6],pen:[190.6,21.4,1],lane:[146,12,1.6],orchard:[74,78,5],orchard_gate:[62,70,1],
   treetop:[80,86,3],mill:[139,4.4,1.2],mill_step:[139,4,.6],river:[203,8,1],quarry:[36,-162,3],quarry_road:[66,-134,1],pump:[-147,30.6,.8],lake_dock:[187,112.4,.5],tithe:[139,4,1],hollow:[99,14,1],millroad:[44,56,3],wk_square:[240,37.2,3],wk_ferry:[188,112.6,.6],wk_river:[222,41,.8],wk_lane:[246,39,5],wk_woods:[262,46,2],wk_gardens:[236,54,2],wk_board:[236,36.4,.6],wk_road:[257,39,2],
-  fest:[150,44,4.6],pond:[123,56.8,1.4],market:[141.6,41.8,.6],well_court:[150,39.8,1],trash:[122.4,21.4,.15],lap_a:[136,31,.4],lap_b:[166,31,.4],lap_c:[165.4,49.6,.4],lap_d:[136,49.6,.4],stall_shop:[141.8,40.4,.4],green_bench:[136.8,41.8,.4],farmporch:[1.7,-7.6,.4],farmfield:[-24,-26,1.6],
+  fest:[150,44,4.6],pond:[123,56.8,1.4],market:[141.6,41.8,.6],well_court:[150,39.8,1],trash:[141.95,21.45,.15],lap_a:[136,31,.4],lap_b:[166,31,.4],lap_c:[165.4,49.6,.4],lap_d:[136,49.6,.4],stall_shop:[141.8,40.4,.4],green_bench:[136.8,41.8,.4],farmporch:[1.7,-7.6,.4],farmfield:[-24,-26,1.6],
   rg_birches:[-150,-110,1],rg_greyfield:[256.4,.8,.8],rg_resdock:[187,112.4,.6],rg_marrow:[30,-232,1],rg_ridge:[216,-166,1.2],rg_fen:[238,-60,1],rg_county:[-244,18,1]};
 // ---- the map in the menu: the new valley's roads, names and places; each district in its own colour, a dark line under every drop
 function val3Map(){rgWeights=undefined;REGIONS.length=0;REGIONS.push(['HOLLOW ACRE',0,-20],['MARROW HOLLOW',146,56],['CHURCH HILL',170,-54],['THE DEEP CORN',84,-58],['ROUTE 9 WEST',-118,26],['THE COUNTY LINE',-252,6],['THE WEEPING BIRCHES',-170,-110],['THORNE’S QUARRY',46,-150],['PINE HEIGHTS',206,-182],['OLD MARROW',18,-258],
