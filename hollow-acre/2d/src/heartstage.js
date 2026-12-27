@@ -519,16 +519,16 @@ function hsBehindYou(done){const R=ROOMS.home_kerrigan||ROOMS.store,ox=R.ox,oz=R
     done(){done&&done();}});}
 
 // ---------- 11. Hob — "Who eats it": the inn's long table at three in the morning, and the guest nobody sees ----------
-function hsTheGuest(done){const R=ROOMS.home_harlow||ROOMS.store,ox=R.ox,oz=R.oz;
-  const tz=oz+4.6,you={x:ox+5.4,z:oz+6.0},hob={x:ox+3.2,z:oz+5.8};
-  let lean=0,eaten=0,fork=0;const CAM={x:ox+6,z:oz+5.0};
-  stage({room:ROOMS.home_harlow?'home_harlow':'store',hour:3.0,keepHour:true,player:{x:you.x,z:you.z,dir:'N'},cast:{hob:{x:hob.x,z:hob.z,dir:'E'}},cam:CAM,lead:850,
-    light(L){glowAt(sx(ox+6)+66,sz(tz)-18,50,[255,200,128],.5-.1*lean);hsVignette(.48);},
+function hsTheGuest(done){const R=ROOMS.home_harlow||ROOMS.store,ox=R.ox,oz=R.oz,N3=typeof RM3!=='undefined'&&V3.on&&!!RM3.home_harlow;   // N3: the new room has the long table itself, a place laid at its far end
+  const tz=oz+(N3?8.05:4.6),you=N3?{x:ox+8.05,z:oz+7.9}:{x:ox+5.4,z:oz+6.0},hob=N3?{x:ox+2.75,z:oz+7.9}:{x:ox+3.2,z:oz+5.8},gx=ox+(N3?5.4:6),gd=N3?'W':'N';
+  let lean=0,eaten=0,fork=0;const CAM={x:gx,z:N3?tz-.6:oz+5.0};
+  stage({room:ROOMS.home_harlow?'home_harlow':'store',hour:3.0,keepHour:true,player:{x:you.x,z:you.z,dir:gd},cast:{hob:{x:hob.x,z:hob.z,dir:'E'}},cam:CAM,lead:850,
+    light(L){glowAt(sx(gx)+(N3?62:66),sz(tz)-(N3?40:18),50,[255,200,128],.5-.1*lean);hsVignette(.48);},
     props:[{x:0,z:9e5,draw(){ctx2.fillStyle='rgba(5,5,9,.62)';ctx2.fillRect(0,0,VW,VH);}},   // the dead of night
-      {x:ox+6,z:tz,draw(X,Y,t){shadow(X,Y,28);drawSpr('in_goodstable',X,Y);const px=X+26,py=Y-26;hsPlate(px,py,eaten);hsCandle(px+14,py+1,lean,1);   // the real laden banquet table (grounded); the player's plate + candle sit ON the table top
+      {x:gx,z:tz+.01,draw(X,Y,t){if(!N3){shadow(X,Y,28);drawSpr('in_goodstable',X,Y);}const px=X+(N3?51:26),py=Y-(N3?38:26);hsPlate(px,py,eaten);hsCandle(px+(N3?11:14),py+1,lean,1);   // the real laden banquet table (grounded); the player's plate + candle sit ON the table top
         if(fork>0&&!eaten){ctx2.fillStyle='#b8b0a0';ctx2.fillRect(px-8+Math.round(fork*3),py-2,1,5);}}}],
     beats:[
-      {hold:1.0,face:{hob:'E',you:'N'},act(){stgTitle('Hob — Who eats it');}},
+      {hold:1.0,face:{hob:'E',you:gd},act(){stgTitle('Hob — Who eats it');}},
       {who:'hob',text:'Every night I set the best cut at the end of the table. For the guest. Don’t you sit there.',expr:'neutral'},
       {who:'hob',text:'Stay up with me. Just watch the candle. Three in the morning’s when he comes.',expr:'sad',wait:.4},
       {hold:2.2,update(dt){lean=Math.min(1,lean+dt*.5);},act(){SFX.breath&&SFX.breath();}},
