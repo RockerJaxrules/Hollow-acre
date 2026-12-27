@@ -352,11 +352,26 @@ CUT3.wides.valley_rain={w:900,h:640,anchor:[420,492],rest:{x:470,y:327,z:1},tall
 const cut3Car=o=>Object.assign({yaw:0,by:0,hw:0,sh:false,draw(g,x,y,t,C,a){const v=a.v||0;veh3Car(g,x,y,t,C,a);
   if(v>2)for(let i=0;i<14;i++){const u=(t*3.2+cut3Hn(i,3))%1,r=a.yaw*Math.PI/180,bx=-Math.cos(r)*58,bz=-Math.sin(r)*52;cut3P(g,Math.round(x+bx-Math.cos(r)*u*34+(cut3Hn(i,4)-.5)*26*Math.abs(Math.sin(r))),Math.round(y+16+bz-Math.sin(r)*u*30-Math.sin(u*3.14)*(5+cut3Hn(i,5)*9)),2,1,a.dry?(i&1?'rgba(196,170,130,.5)':'rgba(150,126,96,.45)'):i&1?'rgba(214,224,226,.8)':'rgba(168,182,190,.7)');}}},o);
 CUT3.sets.rim={wide:'valley_rain',x0:0,z0:0,bg:'#3c3e48'};   // (all of it is the painting, with the car and you in it: cut3RimCast)
-CUT3.sets.ramp={x0:-36,z0:-15,bg:'#2c3a26',road:[[-38,-5],[-9,-5],[-3.6,-4.3],[.6,-2.2],[3,1.2],[3.8,5],[3.9,30]],
+// a way that is driven: near the same points, without a corner in it. What lies flat is drawn three quarters as deep as it is long, so all of it is reckoned on the ground as it lies there (z / .75): how long
+// the way is, how it bends, where the nose points. Each of its points is the mean of the way about it, weighted like a bell, sg paces wide: so a bend grows and falls away evenly. q: a point every tenth of a pace; k: how
+// far it turns there, in a pace, the same way softened; p: the same line in the picture's own paces, as few points as will do, for whoever paints the road
+function cut3Curve(pts,sg){const st=.1,G=pts.map(p=>[p[0],p[1]/.75]),walk=P=>{const o=[P[0]];let r=0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;for(r+=L;r>=st;r-=st)o.push([b[0]-(b[0]-a[0])*(r-st)/L,b[1]-(b[1]-a[1])*(r-st)/L]);}return o;};
+  const soft=(A,s)=>{const n=Math.ceil(s*3/st),w=[];let W=0;for(let j=-n;j<=n;j++){const v=Math.exp(-j*j*st*st/2/s/s);w.push(v);W+=v;}const N=A.length-1,at=i=>i<0?A[0].map((v,c)=>2*v-A[Math.min(N,-i)][c]):i>N?A[N].map((v,c)=>2*v-A[Math.max(0,2*N-i)][c]):A[i];
+    return A.map((_,i)=>{const o=A[0].map(()=>0);for(let j=-n;j<=n;j++){const q=at(i+j),v=w[j+n]/W;for(let c=0;c<o.length;c++)o[c]+=q[c]*v;}return o;});};
+  const q=walk(soft(walk(G),sg)),k0=q.map((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]];return [Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))/st];}),k=soft(k0,2.4).map(v=>Math.max(0,v[0]));
+  const thin=(a,b)=>{let m=0,w=0;for(let i=a+1;i<b;i++){const d=cut3Seg(q[i][0],q[i][1],q[a],q[b]);if(d>m){m=d;w=i;}}return m>.02?thin(a,w).concat(thin(w,b).slice(1)):[q[a],q[b]];};
+  return {st,q,k,L:(q.length-1)*st,p:thin(0,q.length-1).map(p=>[p[0],p[1]*.75])};}
+const cut3On=(K,s)=>{const u=cut3Cl(s/K.st,0,K.q.length-1.001),i=Math.floor(u),f=u-i,a=K.q[i],b=K.q[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];};
+// how fast it is let into a bend: slower the more it bends, and that changes as softly as the bend does
+const cut3Slow=(K,s,sp)=>sp/Math.sqrt(1+sp*sp*K.k[cut3Cl(Math.round(s/K.st),0,K.k.length-1)]/6);
+// where along it this spot is nearest
+const cut3Near=(K,x,z)=>{let m=1e9,w=0;K.q.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-z/.75);if(d<m){m=d;w=i;}});return w*K.st;};
+const CUT3_RAMP=cut3Curve([[-38,-5],[-9,-5],[-3.6,-4.3],[.6,-2.2],[3,1.2],[3.8,5],[3.9,30]],2.2);
+CUT3.sets.ramp={x0:-36,z0:-15,bg:'#2c3a26',road:CUT3_RAMP.p,
   make(){const rd=cut3Way(this.road,2.05),wet=(x,z)=>rd(x,z)-1.1;return cut3Ground(62,42,-36,-15,'grass',[['forest',(x,z)=>rd(x,z)+2.1,2.8,1],['gravel',(x,z)=>rd(x,z)+.4,.7,1],['tar',rd,.05]],(g,X,Z)=>{cut3Dress(g,X,Z,[-36,-14,26,26],640,(x,z)=>rd(x,z)>-.6,.5);
       // the wet shining on it, its two lines, and the crack that crosses it
       for(let i=0;i<1100;i++){const x=-36+cut3Hn(i,1)*62,z=-15+cut3Hn(i,2)*42,q=rd(x,z);if(q<.25)continue;const n=cut3Fbm(x*.5,z*1.6,2);if(n<.5)continue;cut3P(g,X(x),Z(z),6+cut3Hn(i,3)*18|0,1+(i&1),i&3?'rgba(150,166,180,.26)':'rgba(206,216,220,.34)');}
-      const P=this.road;for(let i=1;i<P.length;i++){const [a,b]=[P[i-1],P[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<L;d+=.06){const u=d/L,x=a[0]+(b[0]-a[0])*u,z=a[1]+(b[1]-a[1])*u;if(((d+i*.3)%1.5)<.8)cut3P(g,X(x)-1,Z(z)-1,3,3,cut3Hn(d*40|0,i)>.2?'#c8b070':'#9a8a60');}}});},
+      for(let d=0;d<CUT3_RAMP.L;d+=.06){const [x,v]=cut3On(CUT3_RAMP,d);if(d%1.6<.86)cut3P(g,X(x)-1,Z(v*.75)-1,3,3,cut3Hn(d*40|0,4)>.2?'#c8b070':'#9a8a60');}});},
   // (nothing stands between you and the car: behind the road the trees, before it only what is lower than the road, and the inside of the bend is open)
   props:[...[[-34,-8.9,'oak_russet'],[-30.2,-9.3,'maple_gold'],[-26,-8.7,'maple_orange'],[-21.6,-9.2,'maple_red'],[-17.4,-8.6,'oak_russet'],[-13.4,-9.4,'maple_orange'],[-9.4,-8.6,'maple_gold'],[-5.4,-8.9,'maple_red'],[-1.2,-7.8,'oak_russet'],[3,-7.4,'spruce_0'],[5.6,-5.2,'maple_orange'],[9,-2.6,'maple_red'],[9.2,2.2,'oak_russet'],[9.8,6.6,'maple_gold'],[9.2,11.6,'maple_red'],[10.4,16.2,'spruce_0'],[12.6,-6.6,'maple_gold'],[13.6,0,'spruce_1'],[14.6,5,'maple_orange'],[15,11,'oak_russet'],
     [-33,3.4,'maple_red'],[-27.6,4.2,'oak_russet'],[-22,3.2,'maple_orange'],[-16.6,4,'maple_red'],[-11.4,3.6,'maple_gold'],[-6.6,5.6,'oak_russet'],[-3.4,9.6,'maple_red'],[-8,10.4,'spruce_1'],[-3.8,15.4,'maple_orange'],[-13,8.6,'oak_russet'],[-8.6,15,'maple_red']].map(([x,z,s])=>({s,x,z})),{s:'sign:MARROW HOLLOW',x:.5,z:9.2},{s:'bush_red',x:-.4,z:4.6},{s:'bush_gold',x:7,z:6.6},{s:'bush_green',x:6.8,z:-3.6}]};
@@ -376,15 +391,14 @@ CUT3.scenes.drive_in={set:'rim',light:'day',mus:'',fadeIn:1.6,cast:{car:cut3Car(
   {wide:null,from:[0,0],t:2.6,wait:'wide'},
   {dir:{you:'S'},wait:.35},{walk:{you:[[-1,-.66],[-2.6,-.72]]},sp:2.2,wait:.9},
   {card:'seat_card',sfx:[['engine',1],'latch'],wait:4.4},
-  {card:null,set:'ramp',gone:['you'],run(C){C.drv=null;C.act.car.v=7;C.ride={d:16,sp:6.2,p:CUT3.sets.ramp.road};cut3Ride(C,0);C.cam.x=C.act.car.x+3;C.cam.z=C.act.car.z+.4;},cam:{k:1.5,t:0,kp:1},wx:'leaves',wait:3.1},
+  {card:null,set:'ramp',gone:['you'],run(C){C.drv=null;C.act.car.v=7;C.ride={d:16,sp:7.4,p:CUT3_RAMP};cut3Ride(C,0);C.cam.x=C.act.car.x+3;C.cam.z=C.act.car.z+.4;},cam:{k:1.5,t:0,kp:1},wx:'leaves',wait:3.1},
   {sfx:'bell1',run(C){C.ride.hold=1;},cam:{x:2.9,z:7.4,k:1.5,t:1.9,e:'io',kp:1},wait:3.4},
   {fade:[1,1.2],sfx:[['engine',0]],wait:1.2}],
   tick(C,dt){const c=C.act.car;if(!c)return;if(C.drv){const q=C.drv,u=cut3Cl((C.t-q.t0)/q.T,0,1),w=C.t-q.t0-q.T;c.x=q.a+(q.b-q.a)*(1-Math.pow(1-u,2.1));c.v=u<1?7*(1-u):0;c.by=w>0?2.4*Math.exp(-w*5)*Math.sin(w*16):0;}
     if(C.ride)cut3Ride(C,dt);}};
-// along a road: the car keeps to it, turning over its own length, and the camera comes after, with a little weight
-function cut3Ride(C,dt){const r=C.ride,c=C.act.car;r.d+=r.sp*dt;const at=d=>{let q=d;const P=r.p;for(let i=1;i<P.length;i++){const L=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(q<=L||i===P.length-1){const u=q/L;return [P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u];}q-=L;}};
-  const a=at(r.d-1.9),b=at(r.d+1.9);c.x=(a[0]+b[0])/2;c.z=(a[1]+b[1])/2;const y=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;r.y=r.y===undefined?y:r.y+(((y-r.y+540)%360+360)%360-180)*Math.min(1,dt*7);c.yaw=r.y;
-  if(!r.hold&&dt){const T=cut3Tall()?1.6:2.6,tx=c.x+Math.cos(y*Math.PI/180)*T,tz=c.z+Math.sin(y*Math.PI/180)*T,k=1-Math.exp(-dt*2.6);C.cam.x+=(tx-C.cam.x)*k;C.cam.z+=(tz-C.cam.z)*k;}}
+// along a road (cut3Curve): both its axles stand on it, so its nose points where the road goes, and nothing trails behind; the camera comes after, with a little weight
+function cut3Ride(C,dt){const r=C.ride,c=C.act.car,K=r.p;r.v=cut3Slow(K,r.d,r.sp);r.d+=r.v*dt;c.v=r.v;const a=cut3On(K,r.d-1.2),b=cut3On(K,r.d+1.2),y=Math.atan2(b[1]-a[1],b[0]-a[0]);c.x=(a[0]+b[0])/2;c.z=(a[1]+b[1])/2*.75;c.yaw=y*180/Math.PI;
+  if(!r.hold&&dt){const T=cut3Tall()?1.6:2.6,tx=c.x+Math.cos(y)*T,tz=c.z+Math.sin(y)*T*.75,k=1-Math.exp(-dt*2.6);C.cam.x+=(tx-C.cam.x)*k;C.cam.z+=(tz-C.cam.z)*k;}}
 // ---------------------------------------------------------------- close-ups: solid things, painted twice, by the moon and by the flame, and shown through
 // the light the flame throws
 const CUT3_BR={warm:cut3Rmp('#24120a','#54300f','#8e5a1a','#c48a2c','#ecbc54','#ffe9a4'),cool:cut3Rmp('#06070e','#0b0d18','#121626','#1c2236','#2a344c','#465470')};
@@ -518,9 +532,12 @@ const cut3TowAt=(x,z,o)=>Object.assign({key:'tow',x,z,dz:.5,life:1e9,draw(g,X,Y,
   glow(C,t){const u=(t*1.3)%1;cut3Glow(C,x-.3,z,88,u<.5?70:20,[255,170,70],.5);}},o||{});
 // the places it goes by, in the world's own paces
 const CUT3_R9=(x,z)=>[x+252,z-15.4],CUT3_W9={garage:[[116,25],[111,25.6],[105,29.6],[97,34],[84,34],[70,29],[60,25]],motel:[[-140,35],[-180,37],[-214,43]],county:[[-224,21],[-232,15],[-240,9],[-256,19],[-284,21]],farm:[[60,25],[40,13],[20,8.4],[0,8],[-18,11],[-34,26]]};
-// one of them: the car comes to world x at the start of the shot, the ground there made ready under the black of the cut
-function cut3Leg(C,n,x,sp,cx,cz,k){const P=CUT3_W9[n].map(q=>CUT3_R9(q[0],q[1])),X=x+252;let d=0;for(let i=1;i<P.length;i++){const L=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if((P[i][0]-X)*(P[i-1][0]-X)<=0){d+=L*(P[i-1][0]-X)/(P[i-1][0]-P[i][0]);break;}d+=L;}
-  C.ride={d,sp,p:P,hold:1};C.brk=0;C.act.car.v=sp;cut3Ride(C,0);const c=CUT3_R9(cx,cz);C.cam.x=c[0];C.cam.z=c[1];C.cam.k=k||1.5;C.shot=null;
+// one of them: the car comes to world x at the start of the shot, the ground there made ready under the black of the cut. It drives on the valley's own road, down the middle of it (its corners taken as softly as the
+// tar is wide); the points above say only where a shot begins, and are the way itself where there is no such road
+let CUT3_K9=null;
+function cut3Leg(C,n,x,sp,cx,cz,k){const W=CUT3_W9[n],R=typeof T3!=='undefined'&&T3.ways&&T3.ways.find(w=>w[0]==='road'),K=R?CUT3_K9||(CUT3_K9=cut3Curve(R[1].slice().reverse().map(q=>CUT3_R9(q[0],q[1])),3)):cut3Curve(W.map(q=>CUT3_R9(q[0],q[1])),3);
+  let z=W[0][1];for(let i=1;i<W.length;i++)if((W[i][0]-x)*(W[i-1][0]-x)<=0){z=W[i-1][1]+(W[i][1]-W[i-1][1])*(x-W[i-1][0])/(W[i][0]-W[i-1][0]);break;}const d=cut3Near(K,...CUT3_R9(x,z));
+  C.ride={d,sp,p:K,hold:1};C.brk=0;C.act.car.v=sp;cut3Ride(C,0);const c=CUT3_R9(cx,cz);C.cam.x=c[0];C.cam.z=c[1];C.cam.k=k||1.5;C.shot=null;
   if(C.real&&typeof val3Near==='function'&&VAL3.built){cam.x=camT.x=cx;cam.z=camT.z=cz;val3Near(true);}}
 // the crack: one shape, drawn the same in both places, with the same weed in the same fork of it
 const CUT3_CRK=[[[-30,-7],[-24,-3],[-19,-4],[-13,1],[-6,0],[-1,5],[6,4],[12,9],[19,8],[27,12]],[[-6,0],[-2,-6],[3,-8],[6,-13],[13,-15]],[[6,4],[10,0],[16,-1],[20,-5]],[[-13,1],[-16,7],[-13,12]],[[12,9],[11,14],[14,18]]];
@@ -551,7 +568,7 @@ CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day
   {dir:{hollis:'W'},wait:1.5},   // he looks up the road, the way you were going
   {say:['hollis','“Road’s funny in October. It’ll let you go after the Harvest.”','sad']},
   {run(C){const c=C.act.car;cut3Cam(C,{x:c.x+2.1,z:c.z-1.9,k:cut3Tall()?.95:1,t:3.4,e:'io'});},wait:3.6}],
-  tick(C,dt){const c=C.act.car,y=C.act.you,r=C.ride;if(!c||!r)return;if(C.brk)r.sp=Math.max(0,r.sp-C.brk*dt);c.v=r.sp;if(r.sp>0||r.y===undefined)cut3Ride(C,dt);if(c.sput!==undefined){const w=C.t-c.sput;c.by=w<1.1?Math.sin(w*34)*2.2*Math.exp(-w*2.6):0;}if(!C.free){y.x=c.x;y.z=c.z;}}};
+  tick(C,dt){const c=C.act.car,y=C.act.you,r=C.ride;if(!c||!r)return;if(C.brk)r.sp=Math.max(0,r.sp-C.brk*dt);c.v=0;if(r.sp>0)cut3Ride(C,dt);if(c.sput!==undefined){const w=C.t-c.sput;c.by=w<1.1?Math.sin(w*34)*2.2*Math.exp(-w*2.6):0;}if(!C.free){y.x=c.x;y.z=c.z;}}};
 
 // ---------------------------------------------------------------- after the Harvest: the third to say it. Hollis has, and Caitlyn has; Agnes says the same words, and
 // goes on looking at you from her own open door. No music. [0,0]: her porch

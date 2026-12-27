@@ -58,7 +58,7 @@ function veh3Run(a,x,z,yaw,v){const q=a._v||(a._v={x,z,yaw,d:0,s:0,v,br:0});cons
   if(L>3){q.s=0;}else if(L>.004){const f=Math.cos(yaw*Math.PI/180)*dx+Math.sin(yaw*Math.PI/180)*dz;q.d+=(f<0?-L:L)*32;q.s+=(Math.max(-24,Math.min(24,Math.atan((f<0?-w:w)*Math.PI/180/L*2.4)*180/Math.PI))-q.s)*.2;}
   const T=performance.now();if(v<q.v-.004)q.br=T;q.x=x;q.z=z;q.yaw=yaw;q.v=v;q.on=T-q.br<260;return q;}
 // the red car in a scene (cut3scenes.js, cut3Car): a, the scene's own piece, with its place, its turn and its pace. You are at the wheel unless you have got out
-function veh3Car(g,x,y,t,C,a){const v=a.v||0,q=veh3Run(a,a.x,a.z,a.yaw,v),b=v>.5&&Math.floor(t*11)%5===0?1:0,you=C.act&&C.act.you;if(you)a._you=you;const Y=a._you,inside=Y&&(!you||!you.vis);
+function veh3Car(g,x,y,t,C,a){const v=a.v||0,q=veh3Run(a,a.x,a.z/.75,a.yaw,v),b=v>.5&&Math.floor(t*11)%5===0?1:0,you=C.act&&C.act.you;if(you)a._you=you;const Y=a._you,inside=Y&&(!you||!you.vis);
   // the door on the side you get out at stands open while you rise from the seat or sit down into it, and a moment after
   if(you&&you.vis&&you.rise){a._dr=C.t;a._ds=(you.z-a.z)*Math.cos(a.yaw*Math.PI/180)>0?1:0;}const w=a._dr===undefined?9:C.t-a._dr,door=a.door||(w>=0&&w<.5?[a._ds,w<.32?1:.4]:null);
   return veh3Draw(g,'red',x,y,{yaw:a.yaw,dist:q.d,steer:q.s,up:b-Math.round(a.by||0),brake:q.on||C.brk>0&&v>0,door,who:inside?{driver:(G,X,Y0,d)=>{const s=C.sh;cut3Who(G,Object.assign({},Y,{vis:true,dir:d,dd:null,rise:null,sh:false,pose:null,hold:null,walk:null}),X,Y0,C);}}:null});}
