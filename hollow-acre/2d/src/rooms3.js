@@ -131,6 +131,17 @@ const RM3={
   glow:[[9.85,4,58,165,[255,214,140],.74],[4.15,2.2,45,120,[140,226,190],.55],[11,.95,30,130,[255,146,72],.72],[6.2,5.6,0,290,[196,190,160],.26]],
   folk:{browse:[[1.4,1.2],[3.6,5.6],[9.7,6.8]],spots:{otto:[8.6,3]}},
   seat:{ot_chair:{f:'S',lift:2}}},
+ home_otto:{shell:['room_otto',408,368,12,100],size:[12,8,6],windows:[[5.45,0]],
+  art:{ol_clock:[46,124,23,116],ol_boxbed:[100,120,50,112],ol_stove:[66,140,33,132],ol_stove_n:[66,140,33,132],ol_cupboard:[92,118,46,110],ol_birch:[40,48,20,41],ol_wicker:[66,72,33,63],ol_table:[92,84,46,76],ol_table_n:[92,84,46,76],ol_chair:[44,64,21,56],ol_horse:[82,84,41,76],ol_wash:[62,96,31,88],ol_bed:[122,78,60,70],ol_bed_made:[122,78,60,70],ol_loom:[122,82,61,74],ol_stool:[38,46,19,39],ol_chest:[84,74,42,66],ol_keg:[44,54,22,47],ol_runner:[56,132,28,126]},
+  furn:[['ol_clock',.74,.7,[-.6,-.35,.6,0]],['ol_boxbed',2.98,.85,[-1.45,-.7,1.45,0]],['ol_stove',8.3,1.15,[-.95,-.55,.95,0]],['ol_cupboard',10.55,.62,[-1.3,-.4,1.3,0]],['ol_birch',6.72,.95,[-.55,-.35,.55,0]],['ol_wicker',5.45,2.15,[-.8,-.4,.85,0]],['ol_table',2.3,3.85,[-1.3,-.6,1.3,0]],['ol_chair',4.35,3.8,[-.5,-.35,.5,0]],['ol_horse',8.4,3.3,[-1.1,-.35,1.1,0]],['ol_wash',11.05,3.32,[-.8,-.4,.8,0]],['ol_keg',.8,5.45,[-.55,-.4,.55,0]],['ol_bed',2.1,7.45,[-1.75,-1.2,1.75,0]],['ol_loom',9.95,5.85,[-1.7,-.3,1.7,0]],['ol_stool',8,6.75,[-.45,-.35,.45,0]],['ol_chest',10.6,7.7,[-1.15,-.5,1.15,0]],['ol_runner',6,7.8,null,'flat']],
+  glow:[[1.68,3.85,62,165,[255,214,140],.76],[8.3,1.15,34,150,[255,150,76],.74],[5.73,-1.55,0,90,[255,206,124],.5],[6.2,5.4,0,290,[206,180,150],.24]],
+  home:{otto:[5.6,3.2]},seat:{ol_wicker:{f:'E',dx:.12,lift:4},ol_chair:{f:'W',dx:-.04}},
+  when:[['ol_bed','ol_bed_made',()=>typeof cp3Is==='function'&&cp3Is({since:['poles11',1]})]]},
+ home_silas:{shell:['room_silas',440,368,12,100],size:[13,8,6.5],windows:[[5.7,0]],
+  art:{sx_hearth:[124,140,62,132],sx_hearth_n:[124,140,62,132],sx_cup:[66,124,33,116],sx_spades:[96,112,48,104],sx_pew:[92,62,46,54],sx_bed:[78,116,39,108],sx_table:[126,78,62,70],sx_table_n:[126,78,62,70],sx_stump:[42,44,21,37],sx_chair:[74,76,37,68],sx_lamps:[104,92,52,84],sx_lamps_n:[104,92,52,84],sx_mums:[86,74,43,66],sx_turnips:[66,56,33,48],sx_coats:[62,116,31,108],sx_boots:[64,50,32,42],sx_fleece:[80,46,40,40]},
+  furn:[['sx_spades',1.55,.5,[-1.4,-.4,1.4,0]],['sx_pew',5.7,.95,[-1.35,-.4,1.35,0]],['sx_hearth',9.45,1.05,[-1.8,-.7,1.8,0]],['sx_cup',12.12,.8,[-.65,-.4,.75,0]],['sx_fleece',9.2,2.6,null,'flat'],['sx_chair',6.7,3.2,[-1,-.5,1,0]],['sx_table',3.75,4.3,[-1.65,-.55,1.65,0]],['sx_stump',4.5,5.42,[-.45,-.35,.45,0]],['sx_bed',11.72,5.35,[-1,-2.2,1,0]],['sx_lamps',1.95,7.55,[-1.5,-.45,1.5,0]],['sx_mums',9.4,7.7,[-1.2,-.45,1.2,0]],['sx_turnips',4.55,7.65,[-.9,-.4,.9,0]],['sx_coats',1,4.3,[-.7,-.35,.7,0]],['sx_boots',11.8,7.6,[-.8,-.35,.8,0]]],
+  glow:[[9.2,1.05,20,185,[255,150,76],.84],[3.65,4.3,58,150,[255,200,126],.66],[2.92,7.55,54,120,[255,204,130],.58],[6.8,5.4,0,290,[210,178,146],.24]],
+  home:{silas:[8.3,3.7]},seat:{sx_pew:{f:'S',at:[-.6,.5],lift:2},sx_chair:{f:'S',lift:3},sx_stump:{f:'N',dz:-.03,lift:4}}},
  //</rooms.py>
 };
 /* ================= his farmhouse: his room as you find it, as Nell mends it, and as it grows. The pictures are room_farmhouse*.png and cabin_*.png, drawn by
@@ -191,6 +202,9 @@ if(V3.on){for(const [k,q] of Object.entries(RM3))rm3Set(k,q);
   if(RM3.home_hale&&typeof MIMICS!=='undefined'){MIMICS.ida.spot=[13.3,1.7];const at=(i,x,z)=>Object.defineProperties(i,{x:{get:()=>ROOMS.home_hale.ox+x},z:{get:()=>ROOMS.home_hale.oz+z}}),n=interact.findIndex(i=>/The parsonage stove/.test(String(i.act)));
     if(n>=0){const {r,on,label,ok,act}=interact[n];interact[n]=at({r,on,label,ok,act},13.3,1.7);}
     interact.push(at({r:1,on:()=>S.room==='home_hale',label:()=>'Look',ok:()=>true,act(){toast(BACKS.home_hale.look[2],5.5,true);SFX.page&&SFX.page();}},5,1.6));}
+  // Otto's and Silas's houses, one room each: what lay in the bedrooms behind them (homes3.js) is looked at where it hangs now, and Otto's tins (homesdress.js) are in the painted cupboard
+  for(const [k,x,z] of [['home_otto',6.95,1.5],['home_silas',3.7,1.4]])if(RM3[k]&&typeof BACKS!=='undefined')interact.push({get x(){return ROOMS[k].ox+x;},get z(){return ROOMS[k].oz+z;},r:1,on:()=>S.room===k,label:()=>'Look',ok:()=>true,act(){toast(BACKS[k].look[2],5.5,true);SFX.page&&SFX.page();}});
+  if(RM3.home_otto&&typeof DRESS!=='undefined')Object.defineProperty(DRESS.home_otto,'cabX',{get:()=>10.55,set(){},configurable:true});
   if(typeof twApply==='function'){const _tw=twApply;twApply=function(){const r=_tw.apply(this,arguments);rm3Late();return r;};}
   const _bi=buildInteriors;buildInteriors=function(){
     for(const [k,q] of Object.entries(RM3))if(q.stands&&ROOMS[k])ROOMS[k].furn=q.stands;   // (world352.js and others hand some rooms the old furniture again)
