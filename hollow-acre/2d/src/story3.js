@@ -101,16 +101,18 @@ function st3Pose(clip,dur,fire){const C=SPR.farmer.clips.slash[P.dir];if(typeof 
 function st3Worn(dark){const w=S.look&&S.look.w;if(!dark||!w)return w;const k=JSON.parse(JSON.stringify(w));if(!k.body&&S.look.body)k.body=S.look.body;k.pat={};k.c=Object.assign(k.c||{},ST3_INK);return k;}   // (a copy has to carry its body: only the look itself is given S.look's)
 // she changes when the drawings for it are in, so her old art never shows between the two (sh1.js lets go of what no look has read for a while)
 function st3Dress(){const on=st3Dark();if(on===!!ST3.dark){ST3.dressT=0;return;}
-  if(typeof SH!=='undefined'&&SH.on&&SH.idx&&S.look&&S.look.w){let p=null;try{p=shPlan(st3Worn(on));}catch(e){}if(p&&!shReady(p)){const now=performance.now();if(!ST3.dressT)ST3.dressT=now;if(now-ST3.dressT<6000){if(!SH.pend)shFetch(p.srcs);return;}}}
+  if(typeof SH!=='undefined'&&SH.on&&SH.idx&&S.look&&S.look.w){let p=null;try{p=shPlan(st3Worn(on));}catch(e){}if(p&&!shReady(p)){const now=performance.now();if(!ST3.dressT)ST3.dressT=now;if(now-ST3.dressT<st3Limit()){if(!SH.pend)shFetch(p.srcs);return;}}}
   ST3.dressT=0;ST3.dark=on;applyLook();}
 // is she drawn in the look she's wearing? (no reset art, or none for this look: whatever today's art gives is right)
 function st3Drest(){try{if(typeof SH==='undefined'||!SH.on||!S.look||!S.look.w)return true;if(!SH.idx||!!ST3.dark!==st3Dark())return false;const w=st3Worn(ST3.dark);if(!shPlan(w))return true;const I=SH.inst[''];return !!I&&I.c===IMG[SPR.farmer.src]&&I.sig===wdSig(w)+'|'+SH.ver;}catch(e){return true;}}
-// the first look at her waits in the dark till she is, six seconds at most; a slow phone is told why
+// how long the new drawings are waited for: six seconds, or twenty while they're still arriving (a slow phone waits a little longer rather than see the old figure)
+const st3Limit=()=>typeof SH!=='undefined'&&SH.idx&&SH.pend?20000:6000;
+// the first look at her waits in the dark till she is, no longer than that; a slow phone is told why
 function st3Wait(go){const done=()=>{try{go&&go();}catch(e){console.error(e);}};st3Dress();if(st3Drest()){done();return;}
   const e=document.createElement('div'),t0=performance.now();let at=t0,off=false;e.id='st3wait';e.setAttribute('role','status');e.style.cssText='position:fixed;inset:0;z-index:70;background:#000;display:grid;place-items:center;color:#d6c8a8;font:18px "Hollow Pixel",monospace;letter-spacing:.06em;transition:opacity .35s';document.body.appendChild(e);
   const iv=setInterval(()=>{const now=performance.now();if(off)return;if(S.mode==='play')S.mode='trans';
-    if(now-t0>1200&&!e.textContent)e.textContent='Lacing your boots.';st3Dress();
-    if(!st3Drest()&&now-t0<6000&&S.mode==='trans'){if(now-at>900&&SH.idx&&!SH.pend){at=now;try{applyLook();}catch(x){}}return;}
+    if(now-t0>1200&&!e.textContent)e.textContent='Lacing your boots.';if(now-t0>6000&&e.textContent==='Lacing your boots.')e.textContent='Still lacing your boots.';st3Dress();
+    if(!st3Drest()&&now-t0<st3Limit()&&S.mode==='trans'){if(now-at>900&&SH.idx&&!SH.pend){at=now;try{applyLook();}catch(x){}}return;}
     off=true;clearInterval(iv);ST3.waited=[Math.round(now-t0),st3Drest()?'ready':'limit'];if(S.mode==='trans')S.mode='play';done();e.style.pointerEvents='none';e.style.opacity=0;setTimeout(()=>e.remove(),400);},50);
   if(S.mode==='play')S.mode='trans';}
 const st3Kid=id=>id==='pip'||id==='tobias';
