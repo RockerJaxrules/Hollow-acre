@@ -16,20 +16,35 @@ import os
 import sys
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bust_face as F  # noqa: E402
 from bust_face import both  # noqa: E402
 from bust_lady import Lady  # noqa: E402
-from bust_men import CH, CW, curve, oval, rgb, spline, tube  # noqa: E402,F401
+from scipy import ndimage  # noqa: E402
+from bust_men import CH, CW, along, curve, oval, rgb, spline, tube  # noqa: E402,F401
+
+
+def self_cover(outline):
+    im = Image.new('1', (CW, CH), 0)
+    ImageDraw.Draw(im).polygon([tuple(p) for p in spline(outline)], fill=1)
+    return np.array(im)
 
 
 class Man(Lady):
     matt = {}
+    crisp = ()                                                # cloths whose folds have a drawn crease
     cloth = 'soft'                                            # how his sleeves fall: soft, stiff, slack, thin, knit (each man his own)
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
         self.cuffs = {}
+
+    def night(self):
+        """the black clothes: their line is blue black, a brown one reads as piping"""
+        self.line = BLUEBLACK
+        return self
+
     turn = 0.0                                                # his face looks a little aside: the features move this far (px) toward that side
 
     slope = 0.0                                               # C. how much lower (px) the shoulder on the right of the picture hangs than the one on the left, halved
@@ -48,22 +63,66 @@ class Man(Lady):
         return [self._lean(p) for p in q] if k else q
 
     def glow(self, on, c, rx, ry, d, rot=0.0):
-        p, at, k, sl, sw = self._o([c])[0], self.at, self.lean, self.slope, self.sway
-        self.at, self.lean, self.slope, self.sway = (0.0, 0.0), 0.0, 0.0, 0.0
+        p, at, k, sl, sw, bd = self._o([c])[0], self.at, self.lean, self.slope, self.sway, self.build
+        self.at, self.lean, self.slope, self.sway, self.build = (0.0, 0.0), 0.0, 0.0, 0.0, None
         super().glow(on, p, rx, ry, d, rot + k)
-        self.at, self.lean, self.slope, self.sway = at, k, sl, sw
+        self.at, self.lean, self.slope, self.sway, self.build = at, k, sl, sw, bd
 
-    def px(self, text, pal, on=None, dx=0, dy=0, c=None):
-        """c: the middle of what is typed: it goes along with the leaning head as one piece, no pixel of it moved against the next"""
-        if c is None and (self.slope or self.sway):
+    # G. he stands a quarter turned: what is typed from the front goes round a chest, or a head, that has depth. deg > 0: his front looks to the right of
+    #    the picture, so the arm on the left is the near one: its shoulder comes out lower and wider, the other one shorter and higher
+    head_deg = 0.0
+    rough = 0.0                                               # how much his sleeves' outline goes in and out
+
+    def chest(self, torso, deg, depth=19.0):
+        m = self_cover(torso)
+        l, r = np.full(CH, 53.0), np.full(CH, 75.0)
+        for y in range(CH):
+            x = np.nonzero(m[y])[0]
+            if len(x) > 22:
+                l[y], r[y] = x[0], x[-1] + 1
+        l, r = (ndimage.gaussian_filter1d(v, 3.0, mode='nearest') for v in (l, r))
+        s, c = math.sin(math.radians(deg)), math.cos(math.radians(deg))
+
+        def go(x, y, z=None):
+            i = min(max(y, 0), CH - 1)
+            a, b = np.interp(i, range(CH), l), np.interp(i, range(CH), r)
+            m_, R = (a + b) / 2, (b - a) / 2
+            if z is None:
+                u = min(max((x - m_) / R, -1.0), 1.0)
+                z = np.interp(y, (80, 90, 100, 116, 150, 176, 200), (5, 8, 13, 19, 19, 17, 16)) * depth / 19.0 * math.sqrt(1 - u * u)
+            k = 1 - (x - m_) * s / 165.0
+            v = 0.75 * min(max((196.0 - y) / 50.0, 0.0), 1.0)
+            return m_ + ((x - m_) * c + z * s) * k, y + (y - 62.0) * (k - 1) * v
+        self.build = go
+        return go
+
+    def head(self, deg, R=20.0, D=17.0):
+        """the head by itself: R, D: half its width, how far the face stands out before its axis"""
+        s, c = math.sin(math.radians(deg)), math.cos(math.radians(deg))
+        self.head_deg, sd = deg, (1 if deg > 0 else -1)
+
+        def go(x, y):
+            u = min(max((x - 64.0) / R, -1.0), 1.0)
+            z = D * math.sqrt(1 - u * u)
+            if u * sd > 0.6:                                      # the far cheek is its outline: it does not go out
+                z *= max(1 - (u * sd - 0.6) / 0.3, 0.0)
+            return 64.0 + (x - 64.0) * c + z * s, y
+        self.build = go if deg else None
+        return go
+
+    def px(self, text, pal, on=None, dx=0, dy=0, c=None, lv=None):
+        """c: the middle of what is typed: it goes along with the leaning head as one piece, no pixel of it moved against the next.
+        lv: a point whose height counts for it: both eyes take the middle's, so a leaning head keeps them on one level"""
+        if c is None and (self.slope or self.sway or self.build):
             r = [ln.split() for ln in text.strip().split('\n') if ln.strip()]
             c = (float(np.mean([int(q[1]) + len(q[2]) / 2 for q in r])), float(np.mean([int(q[0].lstrip('-').split('-')[0]) for q in r])))
-        if c is not None and (self.lean or self.slope or self.sway):
-            a, keep = self._o([c])[0], (self.lean, self.slope, self.sway)
-            dx, dy = dx + int(round(a[0] - c[0] - self.at[0])), dy + int(round(a[1] - c[1] - self.at[1]))
+        if c is not None and (self.lean or self.slope or self.sway or self.build):
+            a, keep = self._o([c])[0], (self.lean, self.slope, self.sway, self.build)
+            dx, dy = dx + int(round(a[0] - c[0] - self.at[0])), dy + int(round((self._o([lv])[0][1] - lv[1] if lv else a[1] - c[1]) - self.at[1]))
             self.lean = self.slope = self.sway = 0.0
+            self.build = None
             self.px(text, pal, on, dx, dy)
-            self.lean, self.slope, self.sway = keep
+            self.lean, self.slope, self.sway, self.build = keep
             return
         ok, dx, dy = self.where(on), dx + int(round(self.at[0])), dy + int(round(self.at[1]))
         k = math.tan(math.radians(self.lean))
@@ -99,8 +158,17 @@ class Man(Lady):
 
     def creases(self, on, rows):
         """wedges of shadow and light: (points, half widths, how dark); < 0: a light one"""
+        names = [on] if isinstance(on, str) else on
+        crisp = False
+        for q in self.forms:
+            if q['name'] in names:
+                crisp = q['mat'] in self.crisp
         for p, w, d in rows:
             self.wedge(on, p, w, d)
+            if crisp and d >= 0.9 and max(w) >= 1.4:              # the crease itself: one dark pixel's line at its deep end, it runs out before the fold does
+                P = curve(self._o(p))
+                P = P[:max(3, int(len(P) * 0.72))]
+                self.val -= np.where(self.where(on), 0.9 * (self.cover([tube(P[::4] + [P[-1]], [0.62] * len(P[::4] + [P[-1]]))]) > 0.45), 0)
 
 
 def _u(a, b):
@@ -109,7 +177,7 @@ def _u(a, b):
     return v / n, n
 
 
-def limb(S, E, W, side, r):
+def limb(S, E, W, side, r, rough=0.0):
     """one outline over a bent arm; r: half widths at shoulder, upper arm, elbow, forearm, wrist. Returns it and its landmarks"""
     S, E, W = (np.array(p, float) for p in (S, E, W))
     (u1, l1), (u2, l2) = _u(S, E), _u(E, W)
@@ -126,6 +194,10 @@ def limb(S, E, W, side, r):
     pts = [S - o * r0 * 0.95 + (0, -r0 * 0.40), S - o * r0 * 0.2 + (0, -r0 * 0.76), S + o * r0 * 0.56 + (0, -r0 * 0.54), S + o * r0 * 0.96 + (0, r0 * 0.12),
            S + u1 * l1 * 0.46 + n1 * r1, S + u1 * l1 * 0.8 + n1 * r2, E - u1 * r2 * 0.25 + n1 * r2, K, E + u2 * r2 * 0.3 + n2 * r2, E + u2 * l2 * 0.3 + n2 * r3 * 1.03, E + u2 * l2 * 0.68 + n2 * (r3 + r4) / 2, W + n2 * r4, W + n2 * r4,
            W - n2 * r4, W - n2 * r4, E + u2 * t3 - n2 * (r3 + r4) / 2, E + u2 * t - n2 * r3, C, C, S + u1 * l1 * 0.6 - n1 * r1 * 0.96, S + u1 * l1 * 0.26 - n1 * r0 * 0.9]
+    if rough:                                                 # cloth, not a pipe: it goes in above the elbow, out at its corner, in behind it and out again over the cuff
+        for i, d in ((5, -1.0), (6, -0.4), (9, -1.1), (10, 1.2), (15, -1.2), (19, 1.2), (20, -0.3)):
+            n = n1 if i in (4, 5, 6) else n2 if i in (8, 9, 10) else -n2 if i in (15, 16) else -n1
+            pts[i] = pts[i] + n * d * rough
     if n1[0] * side < 0:                                      # it bends the other way: the outer line is the inner one
         raise ValueError('the elbow points inward')
     return [tuple(p) for p in pts], dict(S=S, E=E, W=W, K=K, C=C, u1=u1, u2=u2, n1=n1, n2=n2, l1=l1, l2=l2, r=r, A=S + u1 * l1 * 0.3 - n1 * r0 * 0.85)
@@ -133,7 +205,7 @@ def limb(S, E, W, side, r):
 
 def sleeve(f, name, S, E, W, side, mat, r=(10.6, 9.6, 9.0, 8.2, 6.6), on=None, lower=0.0, k=0.7, folds=1.0, cuff=None, group=None, body=None, kind=None):
     """one arm in cloth. folds: how deep; cuff: (length, mat) a band at the wrist"""
-    q, m = limb(S, E, W, side, r)
+    q, m = limb(S, E, W, side, r, f.rough)
     s = -side
     f.form(name, spline(q), mat, k=k, lower=lower, group=group or name, cast=((s, 1, 1.0), (s, 3, 0.7)) if on else (), cast_on=on, body=body)
     S, E, W, K, C, A_, u1, u2, n1, n2, l1, l2 = (m[x] for x in ('S', 'E', 'W', 'K', 'C', 'A', 'u1', 'u2', 'n1', 'n2', 'l1', 'l2'))
@@ -154,6 +226,14 @@ def sleeve(f, name, S, E, W, side, mat, r=(10.6, 9.6, 9.0, 8.2, 6.6), on=None, l
         # a thin arm in a wide sleeve: the elbow's bone pushes the cloth out, a long straight pull on either side of it
         'thin': [([C, C + (K - C) * 0.5, C + (K - C) * 0.9], (1.5, 1.1, 0), 1.3 * d), ([K - u1 * 4, K - u1 * 12 - n1 * 3, K - u1 * 22 - n1 * 6], (0.6, 1.4, 0), 1.1 * d), ([K + u2 * 5 - n2 * 1.6, K + u2 * 12 - n2 * 4, K + u2 * 19 - n2 * 6], (0.5, 1.3, 0), 1.0 * d),
                  ([A_, A_ + n1 * r0 * 0.6 + u1 * 6, A_ + n1 * r0 * 1.1 + u1 * 15], (1.8, 1.3, 0), 1.1 * d), ([K - n1 * 2.6 - u1 * 6, K - n1 * 2.4, K - n1 * 2.4 + u2 * 6], (0, 1.4, 0), -0.8 * d)],
+        # good cloth: few folds and long ones. One from the armpit down the arm, one from the elbow along the forearm, a short pinch in the crook
+        'long': [([C, C + (K - C) * 0.4 - u1, C + (K - C) * 0.72 - u1 * 3], (2.2, 1.7, 0), 1.5 * d), ([A_, A_ + n1 * r0 * 0.45 + u1 * l1 * 0.22, E - u1 * l1 * 0.26 + n1 * e * 0.5], (2.4, 1.9, 0), 1.3 * d), ([C + u2 * 3, C + u2 * l2 * 0.36 + n2 * e * 0.5, E + u2 * l2 * 0.78 + n2 * e * 0.2], (2.0, 1.7, 0), 1.2 * d),
+                 ([A_ + n1 * r0 * 0.7, S + u1 * l1 * 0.46 + n1 * r0 * 0.3, E - u1 * l1 * 0.16 + n1 * e * 0.8], (0, 2.0, 0), -0.9 * d), ([C + (K - C) * 0.3 + u2 * 3, E + u2 * l2 * 0.36 + n2 * e * 0.4, E + u2 * l2 * 0.66 + n2 * e * 0.55], (0, 1.7, 0), -0.8 * d)],
+        # cloth that pulls: two sharp folds out of the crook with a lit ridge between them, two from the shoulder, one behind the elbow
+        'pull': [([C - u1, C - u1 * 5 + n1 * e * 0.75, C - u1 * 8 + n1 * e * 1.45], (2.1, 1.5, 0), 1.6 * d), ([C + u2 * 1.5, C + u2 * 6 + n2 * e * 0.7, C + u2 * 9.5 + n2 * e * 1.35], (2.0, 1.4, 0), 1.5 * d),
+                 ([C + (K - C) * 0.25, C + (K - C) * 0.5, C + (K - C) * 0.85], (0, 1.9, 0), -1.0 * d), ([A_, A_ + n1 * r0 * 0.6 + u1 * 5, A_ + n1 * r0 * 1.2 + u1 * 13], (2.4, 1.7, 0), 1.5 * d),
+                 ([A_ + n1 * r0 * 0.35, A_ + n1 * r0 * 0.85 + u1 * 3, A_ + n1 * r0 * 1.3 + u1 * 9], (0, 1.5, 0), -0.9 * d), ([A_ + u1 * 7, A_ + n1 * r0 * 0.5 + u1 * 12, A_ + n1 * r0 * 0.9 + u1 * 19], (1.8, 1.3, 0), 1.2 * d),
+                 ([K + u2 * 3 - n2 * 2, K + u2 * 9 - n2 * 4.6, K + u2 * 16 - n2 * 5.4], (0.8, 1.4, 0), 1.2 * d)],
         # thick wool: two round rolls, nothing sharp
         'knit': [([C, C + (K - C) * 0.36, C + (K - C) * 0.66], (3.0, 2.2, 0), 1.0 * d), ([C - u1 * 8, C - u1 * 11 + n1 * e * 0.7, C - u1 * 10 + n1 * e * 1.3], (2.0, 2.0, 0), 0.8 * d), ([A_, A_ + n1 * r0 * 0.5 + u1 * 4, A_ + n1 * r0 * 0.9 + u1 * 9], (2.4, 1.8, 0), 0.9 * d),
                  ([C - u1 * 5 + n1 * 2, C - u1 * 6 + n1 * e * 0.8, C - u1 * 4 + n1 * e * 1.3], (0, 1.8, 0), -0.6 * d)]}[kind or f.cloth]
@@ -225,6 +305,34 @@ PALMS = {
         thumb=([(8.6, -5.2), (13.6, -9.0), (17.6, -12.4)], (2.9, 2.8, 2.3))),
     'bar': BAR,
 }
+
+
+# hands in one piece: the fingers lie together, short soft lines part them. 'lay': flat on a thing; 'cup': under an edge that runs on y = 0, the finger ends up in front of it
+MITTS = {
+    'lay': dict(back=[(-3, -4.4), (2, -5.2), (8, -6.6), (14, -6.6), (20, -5.4), (23.6, -3.8), (24.4, -2), (24.2, -0.8), (26.4, 0.4), (26.2, 2.2), (23.8, 3.2), (22.6, 5), (19, 6), (16.6, 7.6), (11, 7.6), (3, 6), (-3, 4.6)],
+                lines=[[(14, -2.8), (18.6, -2.4), (23.6, -1.2)], [(14, 0.6), (18.6, 1.4), (23.2, 2.6)], [(12.4, 3.8), (15.6, 4.8), (18.6, 5.4)]], thumb=([(2.6, -2.4), (8, -7.2), (13.8, -10)], (3.2, 2.8, 2.0)), knuckles=[(12.6, -4.4), (13, -1), (12, 2.4)]),
+    'cup': dict(back=[(-3, -3.4), (3, -3.6), (8, -1.6), (20, -1.4), (22.6, 0.6), (21, 4.4), (15, 7), (8, 7.6), (2, 6.6), (-3, 5)],
+                fingers=[[(6.6, 2.6), (6.4, -2.4), (6.8, -5)], [(11.2, 2.6), (11.2, -3.8), (11.4, -6.8)], [(15.8, 2.4), (16, -3.8), (16, -6.6)], [(20, 1.8), (20.4, -2.6), (20.2, -4.8)]], w=(2.4, 2.4, 1.8), lines=[], knuckles=[]),
+}
+
+
+def mitt(f, pose, side, at, deg=0.0, k=1.0, name=None, on=None, lower=0.0, skin='skin', cut=None, thumb=True):
+    n, r, on = name or ('handN' if side < 0 else 'handF'), f.ramps[skin], list(on or [])
+    d, P, cut = MITTS[pose], _place(side, at, deg, k), cut or r[0]
+    f.form(n, spline(P(d['back'])), skin, k=0.6, lower=lower, inner=cut, cast=((0, 1, 1.3), (1, 2, 0.8)), cast_on=on)
+    for q in d['lines']:
+        f.fold(n, P(q), w=2.2, d=0.7, lip=0.7, ends=(0.02, 0.02))
+        f.ink(P(q), [r[2], r[1], r[1]], on=n)
+    for i, q in enumerate(d.get('fingers', [])):
+        f.form('%s.f%d' % (n, i), tube(P(q), [v * k for v in d['w']]), skin, k=0.8, group='%s%d' % (n, i % 2), inner=r[1], lower=lower - 0.2, cast=((0, 1, 0.8), (1, 1, 0.8)), cast_on=on)
+    for q in d['knuckles']:
+        f.glow(n, P([q])[0], 1.7, 1.5, 0.7)
+    if thumb and d.get('thumb'):
+        p, w = d['thumb']
+        f.form(n + '.t', tube(P(p), [v * k for v in w]), skin, k=0.8, group=n + 't', inner=r[1], lower=lower, cast=((0, 1, 1.0),), cast_on=on + [n])
+        x, y = P(p)[0]
+        f.melt([(x - 5, y - 4), (x + 4, y - 4), (x + 4, y + 5), (x - 5, y + 5)])
+    return P
 
 
 def _place(side, at, deg, k):
@@ -602,26 +710,261 @@ BEARD = {
 MOUTHS['beard'] = BEARD
 
 
-def _put(f, txt, x0, y0, pal, on, flip=False, mid=False):
-    out, c = [], (x0 if mid else x0 + 5.5, y0)
-    for y, row in F._rows(txt):
-        r = (row[::-1] if flip else row).replace('.', '-')
+# afraid is not a comic's fright: the eye a row higher, white on both sides of the iris, the mouth only parted. Cold is not anger: a flat lid, a flat brow
+EYES['open']['afraid'] = """-5 ..2222222..
+                            -4 .bbbbbbbbb.
+                            -3 bbqqqqqqqbb
+                            -2 bwwqiiiqwwb
+                            -1 bwwikkkiwwb
+                             0 .wwikkkiww.
+                             1 .wwwjJjwww.
+                             2 ..1111111.."""
+EYES['open']['cold'] = """-4 ..1111111..
+                          -3 .222222222.
+                          -2 .333333333.
+                          -1 bbbbbbbbbbb
+                           0 bqqikkkiqqb
+                           1 .wwjJJJjww.
+                           2 ..1111111.."""
+EYES['heavy']['cold'] = """-3 ..1111111..
+                           -2 .333333333.
+                           -1 bbbbbbbbbbb
+                            0 bqqikkkiqqb
+                            1 .2wjJJJjw2.
+                            2 ..1111111.."""
+EYES['small']['cold'] = """-2 ..2222222..
+                           -1 .bbbbbbbbb.
+                            0 .bqikkkiqb.
+                            1 ..wjJJJjw..
+                            2 ...11111..."""
+EYES['child']['afraid'] = """-5 ..2222222..
+                             -4 ..bbbbbbb..
+                             -3 .bbqqqqqbb.
+                             -2 bbwwiiiwwbb
+                             -1 bwwikkkiwwb
+                              0 .wwikkkiww.
+                              1 .wwjkkkjww.
+                              2 .wwwJJJwww.
+                              3 ...11111..."""
+EYES['child']['cold'] = """-5 ..1111111..
+                           -4 ..2222222..
+                           -3 .333333333.
+                           -2 bbbbbbbbbbb
+                           -1 bqwikkkiwqb
+                            0 .wwikkkiww.
+                            1 .2wjJJJjw2.
+                            2 ...22222..."""
+EYES['young']['afraid'], EYES['young']['cold'] = EYES['open']['afraid'], EYES['open']['cold']
+for _k, _m in MOUTHS.items():
+    if _k not in ('child', 'beard'):
+        _m['afraid'] = """-1 ----mmmmmm----
+                           0 --mmuuuuuumm--
+                           1 -m-muuuuuum-m-
+                           2 ----mmmmmm----
+                           3 ----LLLLLL----
+                           4 -----llll-----"""
+        _m['cold'] = """0 --mmmmmmmmmm--
+                        1 ----LLLLLL----
+                        2 -----llll-----"""
+        _m['worried'] = """-1 ----mmmmmm----
+                            0 --mm------mm--
+                            1 -m--LLLLLL--m-
+                            2 -----llll-----"""
+MOUTHS['child']['afraid'] = """0 ---mmmm---
+                               1 -mmuuuumm-
+                               2 ---mmmm---
+                               3 ---LLLL---"""
+MOUTHS['child']['cold'] = """0 -mmmmmmmm-
+                             1 ---LLLL---"""
+BEARD['afraid'] = """1 ---mmmm---
+                     2 --muuuum--
+                     3 --mmmmmm--
+                     4 ---LLLL---"""
+# how the brow moves: (inner end, middle, outer end) px down and how far its inner end goes toward the nose. Worried: the whole brow comes down into sight
+# below a cap's peak, its inner ends up and pinched together; cold: level
+BROW = {'neutral': (0, 0, 0, 0), 'warm': (-0.6, -1.3, -0.4, 0), 'laughing': (-1.4, -2.4, -0.6, 0), 'worried': (-3.2, 0.8, 4.4, 2.2), 'afraid': (-4.2, -1.8, 1.6, 1.6), 'cold': (1.7, 1.8, 0.8, 0.4)}
+RIDE = {'laughing': -1, 'worried': -2, 'afraid': -2.6}         # a hat goes up with the brow
+
+
+def brows(f, H, mood):
+    b, d = H['brow'], H.get('brows', BROW)[mood]
+    cap = H.get('peak', 0) if mood in ('worried', 'afraid') else 0      # a cap hides his brow: how much lower it must come
+    pts = [(x + (d[3] if i == 0 else d[3] * 0.4 if i == 1 else 0), y + q * H.get('play', 0.8) + cap) for i, ((x, y), q) in enumerate(zip(b['pts'], d))]
+    co = H.get('cock', 0) if mood in ('neutral', 'warm') else 0       # one brow stands higher than the other
+    for n, p, li, low in (('browN', pts, b.get('light'), 0), ('browF', [(x, y - co * (i > 0) - co * 0.4) for i, (x, y) in enumerate(F.mir(pts))], b.get('far', b.get('light')), 0.3)):
+        f.lock(n, p, b['w'], b['mat'], light=li, lower=b.get('lower', 0) + low, cast=((0, 1, 0.7),), cast_on='face', group=b.get('group', H.get('group', 'face')), inner=b.get('inner'), clip=['face', 'nose', 'skull'] if f.head_deg else None)
+    if mood in ('worried', 'afraid'):                         # the pinch: two short upright lines between them
+        x, y = pts[0]
+        s = f.ramps['skin']
+        for sx, c in ((-1, s[2]), (1, s[1])):
+            f.ink([(64 + sx * 1.8, y - 0.6), (64 + sx * 1.5, y + 2.6)], c, on=['face', 'nose', 'skull'])
+
+
+def stubble(f, on, poly, mat, share=0.5, seed=3):
+    """a day's beard: scattered over the jaw, thick at its edge and thin toward the cheek; never a flat patch, that reads as a muzzle"""
+    m = f.cover([spline(f._o(poly))], 3.0)
+    q = f.where(on) & (np.random.RandomState(seed).rand(*m.shape) < m * share)
+    f.mat[q] = f.mats.index(mat)
+
+
+def knit(f, on, line, d=0.7, gauge=4.0, row=3.0):
+    """wool: small slanting stitches in columns along a typed line"""
+    P = curve(f._o(line))
+    dist, t, sd = along(P, f.X, f.Y)
+    L_ = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:]))
+    u = (dist * sd + 40 * gauge) % gauge
+    v = (t * L_ + np.abs(u - gauge / 2) * 1.1) % row
+    ok = f.where(on)
+    f.val -= np.where(ok & (v < 1.0), d, 0) + np.where(ok & (u < 0.9), d * 0.8, 0)
+
+
+def _put(f, txt, x0, y0, pal, on, flip=False, mid=False, lv=None, drop=()):
+    """drop: columns left out (the far eye of a turned head is narrower)"""
+    out, rows = [], [(y, (r[::-1] if flip else r).replace('.', '-')) for y, r in F._rows(txt)]
+    c = (x0 if mid else x0 + 5.5, y0)
+    for y, r in rows:
+        if drop:
+            r = ''.join(ch for i, ch in enumerate(r) if i not in drop)
         out.append('%d %d %s' % (y0 + y, x0 - (len(r) // 2 if mid else 0), r))
-    f.px('\n'.join(out), pal, on=on, c=c)
+    f.px('\n'.join(out), pal, on=on, c=c, lv=lv)
 
 
 def eyes(f, H, mood, pal):
     ex, ey, kind = H['ex'], H['ey'], EYES[H['lid']]
-    _put(f, kind[mood], ex, ey, pal, 'face')
-    _put(f, kind[mood], 127 - ex - 10, ey, pal, 'face', flip=True)
-    if mood == 'laughing':
-        return
-    y = min(q for q, r in F._rows(kind[mood]) if 'k' in r)
-    for x in (ex + 4, 127 - ex - 6):
-        c = ((ex if x < 64 else 117 - ex) + 5.5, ey)
-        f.px('%d %d W' % (ey + y, x), pal, on='face', c=c)
+    lv, sd = (64, ey), (f.head_deg > 0) - (f.head_deg < 0)
+    fx = 127 - ex - 10
+    for x, flip, side in ((ex, False, -1), (fx, True, 1)):
+        far = side == sd
+        d = ((1, 9) if abs(f.head_deg) > 8 else (9 if side > 0 else 1,)) if far else ()
+        x += (1 if side < 0 else 1 if abs(f.head_deg) > 8 else 0) if far else 0
+        rows, sh = kind[mood], H.get('look', 0) if mood in ('neutral', 'warm') else 0
+        if sh:                                                # a sidelong look: both go to the same side
+            import bust_trim as T
+            rows = T.look(rows, -sh if flip else sh)
+        _put(f, rows, x, ey, pal, 'face', flip=flip, lv=lv, drop=d)
+        if mood == 'laughing':
+            continue
+        x += sh
+        y = min(q for q, r in F._rows(kind[mood]) if 'k' in r)
+        n = len([q for q in d if q < 4])
+        c = (x + 5.5, ey)
+        f.px('%d %d W' % (ey + y, x + 4 - n), pal, on='face', c=c, lv=lv)
         if H['lid'] == 'child':
-            f.px('%d %d W\n%d %d W' % (ey + y, x - 1, ey + y + 1, x - 1), pal, on='face', c=c)
+            f.px('%d %d W\n%d %d W' % (ey + y, x + 3 - n, ey + y + 1, x + 3 - n), pal, on='face', c=c, lv=lv)
+
+
+def specs(f, H, rows, pal, on, frame, bow, mirror=lambda r: r[::-1]):
+    """his glasses on a turned head: each glass goes with its eye in one piece, the far one as much narrower as the eye; the bridge spans what is left
+    between them, the bow runs back to the near ear. rows: (y from the pupil, thirteen columns); frame: the bridge's two colours, bow: the bow's pixels"""
+    ex, ey, sd, far2 = H['ex'], H['ey'], (f.head_deg > 0) - (f.head_deg < 0), abs(f.head_deg) > 8
+    out, ends, at = [], {}, f.at
+    dy = int(round(f._o([(64, ey)])[0][1] - ey - at[1]))
+    for x, side in ((ex, -1), (127 - ex - 10, 1)):
+        drop = () if side != sd else (4, 8) if far2 else (4,)
+        if side == sd:
+            x += 1 if side < 0 or far2 else 0
+        x += int(round(f._o([(x + 5.5, ey)])[0][0] - x - 5.5 - at[0])) - 1
+        for y, r in rows:
+            r = r.replace('.', '-') if side < 0 else mirror(r).replace('.', '-')
+            out.append('%d %d %s' % (ey + y + dy, x, ''.join(ch for i, ch in enumerate(r) if i not in drop)))
+        ends[side] = (x, x + 12 - len(drop))
+    a, b = ends[-1][1] + 1, ends[1][0] - 1
+    a, b = a - 1, b + 1                                       # it grips the rims
+    out.append('%d %d %s' % (ey - 2 + dy, a, frame[0] + frame[1] * (b - a - 1) + frame[0]))
+    n = len(bow)
+    out.append('%d %d %s' % (ey - 2 + dy, ends[-1][0] - n if sd > 0 else ends[1][1] + 1, bow if sd < 0 else bow[::-1]))
+    keep = (f.lean, f.slope, f.sway, f.build)
+    f.lean, f.slope, f.sway, f.build = 0.0, 0.0, 0.0, None
+    f.px('\n'.join(out), pal, on=on)
+    f.lean, f.slope, f.sway, f.build = keep
+
+
+def bare(f, H, mood='neutral', skull=True, cast_on=(), group='face'):
+    """the head. Turned (f.head): its far side is an outline of brow, socket, cheekbone and jaw, its far ear is hidden, the near one stands in the side plane"""
+    sd = (f.head_deg > 0) - (f.head_deg < 0)
+    if not sd:
+        return F.bare(f, H, mood, skull, cast_on, group)
+    ey, ex, ch = H['ey'], H['ex'], H['chin']
+    if skull:                                                 # the crown lies over the axis of the head: it goes aside less than the brow does
+        b, y0 = f.build, min(p[1] for p in H['skull'])
+        f.build = lambda x, y: ((lambda t: x + (b(x, y)[0] - x) * t)(min(max((y - y0) / (ey - 12.0 - y0), 0.0), 1.0) * 0.7 + 0.3), y)
+        f.form('skull', spline(both(H['skull'])), 'skin', k=0.6, group=group)
+        f.build = b
+    q = spline(both(H['face']))
+    w = max(abs(x - 64) for x, y in q)
+    co = H.get('contour', 1.0)
+    q = [(x + sd * co * float(np.interp(y, (ey - 15, ey - 8, ey - 1, ey + 6, ey + 12, H['my'], ch - 5, ch), (0, 1.0, -1.0, 1.0, 0.2, -0.9, -1.0, 0))) if (x - 64) * sd > w * 0.5 else x, y) for x, y in q]
+    f.form('face', q, 'skin', k=H.get('k', 0.42), gain=H.get('gain', 2.7), group=group, cast=((0, 1, 1.6), (0, 2, 1.4), (1, 4, 1.0)), cast_on=cast_on)
+    if skull:
+        f.glow('skull', (54, min(p[1] for p in H['skull']) + 9), 9, 5, 0.7, rot=-20)
+    # the side plane from the temple to the corner of the jaw, on the near side; on the right it lies in the shade
+    X = (lambda x: x) if sd > 0 else (lambda x: 128 - x)
+    f.plane('face', [(X(64 - w - 3), ey - 14), (X(64 - w + 4.6), ey - 13), (X(64 - w + 6), ey + 1), (X(64 - w + 7.6), ey + 9), (X(64 - w + 9.6), H['my']), (X(64 - 9), ch - 3), (X(64 - 14), ch + 4), (X(64 - w - 4), ch - 6)], -0.45 if sd > 0 else -1.5, 1.0)
+    if sd > 0:
+        xr = 64 + w
+        f.plane('face', [(xr - 2.6, ey - 14), (xr + 3, ey - 14), (xr + 3, ey + 18), (74, ch + 2), (68, ch), (77, ch - 11), (xr - 2.4, ey + 10)], -0.9, 0.7)
+    F.pair(f.plane, 'face', [(ex - 0.4, ey - 5), (ex + 5, ey - 6), (ex + 12.4, ey - 4.6), (ex + 13, ey + 1), (ex, ey + 0.6)], -0.8, 0.7)
+    if H.get('flush'):
+        F.pair(f.dye, 'face', H['flush'], 'flush')
+    up = {'warm': 0.4, 'laughing': 0.7}.get(mood, 0)
+    c = (ex + 3.4, ey + 9.6 - up * 2)
+    f.glow('face', c, 6, 3.2, 1.0 + up, rot=10)
+    f.glow('face', (128 - c[0], c[1]), 5, 3, 0.7 + up, rot=-10)
+    if H.get('hollow'):
+        F.pair(f.plane, 'face', H['hollow'], -0.6, 1.2)
+    ear(f, H)
+
+
+def ear(f, H, name=None):
+    if H.get('typed'):
+        import bust_trim as T
+        return T.ear(f, H, name)
+    """the near ear, whole, over the edge of the side plane; called again when hair has gone over it"""
+    sd = 1 if f.head_deg > 0 else -1
+    X = (lambda x: x) if sd > 0 else (lambda x: 128 - x)
+    n, dx = ('earN', H.get('earin', 2.4)) if sd > 0 else ('earF', -H.get('earin', 2.4))
+    n = name or n
+    e = [(X(x) + dx, y) for x, y in H['ear']]
+    join = H.get('earjoin')                                   # it grows out of the cheek: no line at its front edge
+    f.form(n, spline(e), H.get('earmat', 'flush'), k=0.8, lower=0.0 if sd > 0 else 0.8, group='face' if join else 'ear', cast=((sd, 0, 0.8), (0, 1, 0.8)), cast_on=['face', 'hNear', 'hBack'])
+    x0, y0 = min(p[0] for p in H['ear']), sum(p[1] for p in H['ear']) / len(H['ear'])
+    f.fold(n, [(X(a) + dx, b) for a, b in ((x0 + 6.4, y0 - 5.4), (x0 + 3, y0 - 4), (x0 + 3, y0 + 2), (x0 + 5, y0 + 4.4))], w=2, d=1.6, lip=0.3, side=1 if sd > 0 else -1, ends=(0.1, 0.1))
+    if join:                                                  # the rim, the hollow inside it, the small knob before it, the lobe
+        r, k = f.ramps['skin'], max(p[1] for p in H['ear'])
+        t = min(p[1] for p in H['ear'])
+        f.ink([(X(a) + dx, b) for a, b in ((x0 + 5.6, t + 3), (x0 + 3, t + 2.6), (x0 + 2, y0 - 1), (x0 + 2.8, y0 + 3))], [r[2], r[1], r[1], r[1]], on=n)
+        f.ink([(X(a) + dx, b) for a, b in ((x0 + 5, y0 - 1.6), (x0 + 5, y0 + 1.6))], r[1], on=[n, 'face'])
+        f.ink([(X(x0 + 6.6) + dx, k - 3), (X(x0 + 5.4) + dx, k - 0.6)], r[1], on=[n, 'face'])
+
+
+def nose(f, H, ramp, cast_on=()):
+    """turned: it stands out past the turn of the face, its far wing is shorter"""
+    sd, b = (f.head_deg > 0) - (f.head_deg < 0), f.build
+    if sd:
+        n, m = H['nose'], abs(f.head_deg) / 16.0
+
+        def go(x, y):
+            t = min(max((y - n['top']) / (n['base'] - n['top']), 0.0), 1.1)
+            return b(64.0, y)[0] + sd * m * 2.2 * t + (x - 64.0) * ((1 - 0.36 * m) if (x - 64) * sd > 0 else 1.0), y
+        f.build = go
+    F.nose(f, H, ramp, cast_on)
+    if sd:                                                    # its far edge from the brow to the ball: the line that shows the turn
+        y0, y1, w = n['top'], n['base'], n['bridge']
+        X = lambda q: 64 + sd * q
+        f.ink([(X(w + 0.6), y0 - 1), (X(w + 0.2), y0 + (y1 - y0) * 0.3), (X(w + 1.0 + n.get('bump', 0)), y0 + (y1 - y0) * 0.58)], [ramp[n.get('edge', 1)]] * 3, on=['nose', 'face'])
+        f.plane('nose', [(X(-w - 1), y0 - 2), (X(w + 1), y0 - 2), (X(w + 1), y0 + (y1 - y0) * 0.5), (X(-w - 1), y0 + (y1 - y0) * 0.5)], -0.5, 1.0)
+    f.build = b
+
+
+def _trim(f, txt):
+    """the far half of a turned mouth is a column shorter"""
+    if not f.head_deg:
+        return txt
+    out = []
+    for y, r in F._rows(txt):
+        i = int(len(r) * (0.7 if f.head_deg > 0 else 0.3))
+        out.append('%d %s' % (y, r[:i] + r[i + 1:]))
+    return '\n'.join(out)
 
 
 def features(f, H, mood, pal, ramp, mouth_on='face'):
@@ -636,7 +979,7 @@ def features(f, H, mood, pal, ramp, mouth_on='face'):
             f.glow('face', (64 + sx * (64 - H['ex'] - 4.4), H['ey'] + 6.4), 5.6, 2.6, up, rot=-8 * sx)
             f.plane('face', [(64 + sx * 14, H['ey'] + 9.6), (64 + sx * 10, H['ey'] + 13), (64 + sx * 9, H['my'] - 1), (64 + sx * 13, H['my'] - 4)], -0.7, 0.6)
     if not H.get('stache'):
-        _put(f, MOUTHS[H.get('mouths', 'broad')][mood], 64, int(H['my']), pal, mouth_on, mid=True)
+        _put(f, _trim(f, MOUTHS[H.get('mouths', 'broad')][mood]), 64, int(H['my']), pal, mouth_on, mid=True)
     f.at = (x, y)
 
 
@@ -654,9 +997,10 @@ def stache(f, H, mood, on=()):
 
 def under(f, H, mood, pal, on='face'):
     """the mouth of a man with a moustache: drawn after beard and moustache"""
-    _put(f, MOUTHS[H.get('mouths', 'beard')][mood], 64, int(H['my']), pal, on, mid=True)
+    _put(f, _trim(f, MOUTHS[H.get('mouths', 'beard')][mood]), 64, int(H['my']), pal, on, mid=True)
 
 
+BLUEBLACK = '#12131d'
 GREY = ['#26252f', '#3b3a48', '#545362', '#6c6b7b', '#878696', '#a5a4b2']
 
 
@@ -684,6 +1028,6 @@ def bare_man(H, ramps, mid, inner, gain, pal, mood='neutral', arms=None, lean=0.
     features(f, dict(H, stache=None, mouths=H.get('mouths0', 'round') if s else H.get('mouths', 'round')), mood, pal, ramps['skin'])
     f.at = (x + turn, y)
     F.nose(f, H, ramps['skin'])
-    F.brows(f, H, mood)
+    brows(f, H, mood)
     f.at, f.lean = (0, 0), 0.0
     return f
