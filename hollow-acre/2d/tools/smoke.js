@@ -16,7 +16,8 @@ const nums=process.argv.slice(3).filter(a=>/^\d+$/.test(a)).map(Number),W=nums[0
   await pg.goto(url,{timeout:120000});
   await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});
   await pg.click('#begin');await pg.waitForTimeout(700);await pg.click('#cGo');await pg.waitForTimeout(900);
-  await pg.evaluate(()=>{try{__game.skip();}catch(e){}});await pg.waitForTimeout(2000);
-  const st=await pg.evaluate(()=>__game.ev(`(()=>{const d=ctx2.getImageData(0,0,view.width,view.height).data;const seen=new Set();for(let i=0;i<d.length;i+=4*97)seen.add(d[i]<<16|d[i+1]<<8|d[i+2]);
-    return [npcs.length,S.mode==='play',seen.size>20];})()`));
+  await pg.evaluate(()=>{try{__game.skip();}catch(e){}});
+  // (after the skip the fade takes as long as the machine needs: asked again until the game is in play and drawn, 25 s at most; what is printed is the last answer)
+  let st;for(let i=0;i<50;i++){await pg.waitForTimeout(500);st=await pg.evaluate(()=>__game.ev(`(()=>{const d=ctx2.getImageData(0,0,view.width,view.height).data;const seen=new Set();for(let i=0;i<d.length;i+=4*97)seen.add(d[i]<<16|d[i+1]<<8|d[i+2]);
+    return [npcs.length,S.mode==='play',seen.size>20];})()`));if(st[0]&&st[1]&&st[2]&&i>2)break;}
   console.log('state',JSON.stringify(st),'ERR',JSON.stringify(errs));await b.close();})();
