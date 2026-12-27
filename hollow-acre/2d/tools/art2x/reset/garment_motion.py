@@ -26,7 +26,7 @@ whole: its parts without the apron, split by letter (whole()), so they can be wo
 THE INSTALL lays over sheet.py's own (spr/sh): her base sheet with the bare arms and legs under her clothes, on the rows these
 garments draw; her blouse, trousers and boots whole on every row she has; and a sheet for each garment, with its five tool
 sheets, listing only the frames it draws. In her own costume every frame is still its lock, 0 px (check_zero, and
-test_sh1.js's lock check in the game). A row a garment does not draw is today's, whole (src/sh1.js, the complete-row rule).
+test_sh1.js's lock check in the game), but for the shafts of her riding boots, which she wears over her trousers now (tall()). A row a garment does not draw is today's, whole (src/sh1.js, the complete-row rule).
 
 The checks, on every frame of every look (LOOKS: each top with each bottom, with and without her apron, in her boots):
   - rest: at rest each garment is its lock folder's own PNG, 0 px (but for a part added since, garment_motion_f.STAND: the
@@ -55,6 +55,7 @@ import clothes_f as CF
 import clothes as CL
 import garment_motion_f as MF
 import garment_motion_run_f as MR
+import tallboot as TB
 
 B = 'f'
 FACINGS = 'SENW'
@@ -296,6 +297,17 @@ def whole_of(parts, sp, truth, name):
             if ch[y, x] == '.' and ap[y, x] != '.':
                 out['shoes'][y, x] = ch[y, x] = 'o'
     out['outer'] = ap
+    out['tall'] = tall(out['bottom'], out['shoes'], out['bare_of_apron'])
+    return out
+
+
+def tall(bottom, shoes, figure):
+    """her riding boots as she wears them, over the trousers: the boots of her passed frame and their shafts (tallboot.py)"""
+    at_ = lambda m: {(int(y), int(x)) for y, x in zip(*np.nonzero(m))}
+    boot = np.isin(shoes, list('WXYZez'))
+    out = shoes.copy()
+    for q, c in TB.shaft(at_(np.isin(bottom, list('GHMN'))), at_(boot), at_(np.isin(shoes, list('YZez'))), at_((bottom == 'o') | (shoes == 'o')), at_(figure != '.')).items():
+        out[q] = c
     return out
 
 
@@ -474,11 +486,16 @@ def base_layer(name):
     return _C[('base', name)]
 
 
-def layers_of(name, look):
-    """a look -> [(z, chars, palette, name)] by depth, as the game composes its sheets"""
+OVER_BOOTS = ('skirt',)        # a hem that hangs over a tall boot (src/clothes2.js OVERBOOT)
+
+
+def layers_of(name, look, passed=False):
+    """a look -> [(z, chars, palette, name)] by depth, as the game composes its sheets; passed: as her frames passed, her boots under the hem"""
     out = [(10, base_layer(name), CL.base_pal(), 'base')]
     for n in look:
-        if n in OWN:
+        if n == 'boots' and not passed:
+            out.append((SH.Z['shoes'] if set(look) & set(OVER_BOOTS) else SH.Z['bottom'] + 1, whole(name)['tall'], C.PAL[B], n))
+        elif n in OWN:
             out.append((SH.Z[OWN[n]], whole(name)[OWN[n]], C.PAL[B], n))
         else:
             out.append((CL.item_z(n), item_layer(n, name), CL.item_pal(n), n))
@@ -486,12 +503,12 @@ def layers_of(name, look):
     return sorted(out, key=lambda t: t[0])
 
 
-def look_rgba(name, look, hair=True):
-    return CL.compose_rgba([l[:3] for l in layers_of(name, look) if hair or l[3] != 'hair'])
+def look_rgba(name, look, hair=True, passed=False):
+    return CL.compose_rgba([l[:3] for l in layers_of(name, look, passed) if hair or l[3] != 'hair'])
 
 
-def look_chars(name, look, hair=True):
-    lay = [l for l in layers_of(name, look) if hair or l[3] != 'hair']
+def look_chars(name, look, hair=True, passed=False):
+    lay = [l for l in layers_of(name, look, passed) if hair or l[3] != 'hair']
     c, src = CL.compose_chars([l[:3] for l in lay])
     names = np.array([l[3] for l in lay] + [''], dtype='<U16')
     return c, names[src]
@@ -512,7 +529,7 @@ def check_rest():
     for iid, folder in LOCK.items():
         for f in FACINGS:
             want = SH.rgba_png(os.path.join(CL.LOCKED, folder, 'f_clothes_%s_look_%s.png' % (iid, f)))
-            d = (look_rgba('idle_' + f, CL.LOCK_LOOK[iid]) != want).any(-1)
+            d = (look_rgba('idle_' + f, CL.LOCK_LOOK[iid], passed=True) != want).any(-1)
             for x, y, r in MF.STAND.get((iid, f), []):         # a part added to the lock since: only its own pixels differ
                 d &= C.compose([(C.part(r), x, y)]) == '.'
             n = int(d.sum())
@@ -525,8 +542,8 @@ COSTUME = ('blouse', 'trousers', 'boots', 'apron')
 
 
 def check_zero(name):
-    d = (look_rgba(name, COSTUME) != own_rgba(name)).any(-1)
-    c, who = look_chars(name, COSTUME)
+    d = (look_rgba(name, COSTUME, passed=True) != own_rgba(name)).any(-1)
+    c, who = look_chars(name, COSTUME, passed=True)
     return ['zero: her costume over the base is %d px off her passed frame %s' % (
         d.sum(), [(x, y, str(c[y, x]), str(who[y, x])) for x, y in at(d, 14)])] if d.any() else []
 
@@ -792,7 +809,7 @@ def overlay(outdir):
         for t in SH.TOOLS:
             p = os.path.join(outdir, '%s%s_%s.png' % (SH.LAYERS[B][L][0], t, B))
             a = np.array(Image.open(p).convert('RGBA'))
-            put_cells(a, {c: w[L] for tt, c, _, w, _, _ in own_frames() if tt == t}, C.PAL[B] if L != 'base' else CL.base_pal(), 12 if t else 0)
+            put_cells(a, {c: w['tall' if L == 'shoes' else L] for tt, c, _, w, _, _ in own_frames() if tt == t}, C.PAL[B] if L != 'base' else CL.base_pal(), 12 if t else 0)
             Image.fromarray(a, 'RGBA').save(p, optimize=True)
             if L == 'base':                                    # her underclothes are drawn whole under the clothes now: colours no
                 under = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)): h for h in CL.CUR['under'].values()}    # slot recolours

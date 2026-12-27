@@ -255,7 +255,7 @@ def rgba_by_depth(base, w, hair):
     """the cell as the game composes it: each layer in its own palette, by depth"""
     import clothes as CL
     a = C.render(base, CL.base_pal())
-    for ch in [w[L] for L in COSTUME] + [hair]:
+    for ch in [w[L] for L in ('bottom', 'tall', 'top', 'outer')] + [hair]:      # (her riding boots over her trousers: garment_motion.tall)
         r = C.render(ch, C.PAL[B])
         m = r[..., 3] > 0
         a[m] = r[m]

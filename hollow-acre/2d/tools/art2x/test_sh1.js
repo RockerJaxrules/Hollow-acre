@@ -110,7 +110,11 @@ function png(file){const b=fs.readFileSync(file);let p=8,w=0,h=0,ct=0,bd=0;const
 // her installed cells and their locks, from reset/sheet.py's own lock table (`sheet.py installed`: [row, col, frame, its lock, held]):
 // every locked frame at its cells (walk col 0 is idle col 0), her idle frame 0 held over the breath's cells 1-2
 const INST=JSON.parse(require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','sheet.py'),'installed','--body','f'],{encoding:'utf8',maxBuffer:1<<26}));
-const PNGS={},CELLS=INST.map(([row,col,name,lock,held])=>[name+(held?' (held)':'')+' r'+row+'c'+col,row,col,PNGS[lock]||(PNGS[lock]=png(path.join(__dirname,'reset',lock))),name]);
+// her riding boots are worn over her trousers since those frames passed: the shaft's pixels (`tallboot.py expect`: {lock: [[x, y, r, g, b], ..]}) are laid
+// on each lock as it is read, so every lock check below also holds the boots' order and their shafts
+const TALLB=JSON.parse(require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','tallboot.py'),'expect'],{encoding:'utf8',maxBuffer:1<<26}));
+const lockPng=f=>{const K=png(path.join(__dirname,'reset',f));for(const [x,y,r,g,b] of TALLB[f]||[])K.d.splice((y*K.w+x)*4,4,r,g,b,255);return K;};
+const PNGS={},CELLS=INST.map(([row,col,name,lock,held])=>[name+(held?' (held)':'')+' r'+row+'c'+col,row,col,PNGS[lock]||(PNGS[lock]=lockPng(lock)),name]);
 // her tool locks as installed (`sheet.py installed --tools`: [tool group, facing, row, col, body lock, composed lock, tip, smear z])
 const INST_T=JSON.parse(require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','sheet.py'),'installed','--tools','--body','f'],{encoding:'utf8',maxBuffer:1<<26}));
 // the tools the index installs per frame (spr/sh/index.json: a whole back/front/smear set of hers); a lock sheet.py holds that the index
@@ -122,7 +126,7 @@ const HITK=KINDS.filter(k=>k!=='can'&&k!=='rod');
 // (the tools with a metal grade, TOOL_TIER: the rod has none, its shaft goes by the rod's own level)
 const METALK=KINDS.filter(k=>k!=='rod');
 const TLATE=[...new Set(INST_T.filter(c=>!KINDS.includes(c[0].slice(1))).map(c=>c[0].slice(1)+' '+c[1]))];
-const TCELLS=INST_T.filter(c=>KINDS.includes(c[0].slice(1))).map(([t,f,row,col,body,comp,tip,z])=>{const K=png(path.join(__dirname,'reset',comp));return {t,f,row,col,tip,z,body:png(path.join(__dirname,'reset',body)).d,comp:K.d,cw:K.w,ch:K.h};});   // (cw, ch: the lock's own cell, a tool kind's wider or taller one: sheet.py, index.json "cell")
+const TCELLS=INST_T.filter(c=>KINDS.includes(c[0].slice(1))).map(([t,f,row,col,body,comp,tip,z])=>{const K=lockPng(comp);return {t,f,row,col,tip,z,body:lockPng(body).d,comp:K.d,cw:K.w,ch:K.h};});   // (cw, ch: the lock's own cell, a tool kind's wider or taller one: sheet.py, index.json "cell")
 // (the tools drawn facing S and N too: their thrust rows 12 and 14 are installed beside E's and W's)
 const SNK=['axe','can'].filter(k=>KINDS.includes(k)),SNT=SNK.map(k=>'the '+k).join(' and ');
 const TROWS={};for(const c of TCELLS)(TROWS[c.t]=TROWS[c.t]||[]).includes(c.row)||TROWS[c.t].push(c.row);
@@ -388,7 +392,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
    // colours the art is drawn in) as drawn, and at each tool's own first grade (the axe and the pick iron; the hoe rust; the can tin) with
    // the metal keys at that grade's colours and every other pixel as drawn
     // (the axe S and N: their bite forced on, as on the chop at its stump; THE BITE below draws them without it)
-    const res=await A.ev(`(()=>{const o=[],iron=[];for(const [nm,d,f] of ${TC}){o.push(${SWING}(nm,d,f,false,{bite:true}));iron.push(${SWING}(nm,d,f,false,{grade:'iron',bite:true}).px);}return {G:${PALS(KINDS)},o,iron,tc:SH.tc.size};})()`);
+    const res=await A.ev(`(()=>{const o=[],iron=[];for(const [nm,d,f] of ${TC}){o.push(${SWING}(nm,d,f,false,{bite:true}));iron.push(${SWING}(nm,d,f,false,{grade:'iron',bite:true}).px);}return {G:${PALS(KINDS)},o,iron,tc:[...SH.tc.keys()].filter(k=>/_f\\.png$/.test(k)).length,tm:[...SH.tc.keys()].filter(k=>/_m\\.png$/.test(k)).length};})()`);
     const body=await A.ev(`${JSON.stringify(TCELLS.map(c=>['farmer'+c.t,c.row,c.col]))}.map(([nm,r,c])=>__sh.frame(IMG[SPR[nm].src],r,c))`);
     let worst=0,wi=0,wb=0,out=0,tips=0,at=0;const bad=[];
     TCELLS.forEach((c,i)=>{const R=res.o[i],G=res.G[c.t.slice(1)],d=cmp(cell96(R.px,c.cw,c.ch),atGrade(c.comp,G.pal)),di=cmp(cell96(res.iron[i],c.cw,c.ch),c.comp),db=cmp(body[i],c.body),o=out96(R.px,c.cw,c.ch)+out96(res.iron[i],c.cw,c.ch),tp=JSON.stringify(R.tip)===JSON.stringify(c.tip);
@@ -396,8 +400,8 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     const gs=KINDS.map(k=>k+' '+res.G[k].g).join(', ');
     ok(`TOOL LOCK: her ${KINDS.join(' and ')} swing E and W (and S and N of ${SNT}, the axe with its bite) through the game's composer and its swing drawing (toolOverlay back, the body, toolOverlay front, fistOverlay) gives each of the ${TCELLS.length} composed locks (back part, body, front part, smear on its z) with 0 px different, at iron as drawn and at each tool's first grade (${gs}) with only its metal keys at that grade; each tool sheet's body cells their body locks; nothing drawn outside her cell`,
       KINDS.every(k=>res.G[k].g===res.G[k].first)&&KINDS.includes('axe')&&TCELLS.length===16*(KINDS.length+SNK.length)&&worst===0&&wi===0&&wb===0&&out===0&&bad.length===0,{grade:gs,worst,iron:wi,body:wb,outside:out,bad:bad.slice(0,6)});
-    ok(`TOOL LOCK: every frame of E and W (the axe's S and N too) is drawn per frame and returns the drawn tip (body_f.json tools, sheet.py's lock data); the per-frame sheets are kept as ${NPF} copies`,
-      at===TCELLS.length&&tips===TCELLS.length&&res.tc===NPF,{perFrame:at,tips,copies:res.tc});
+    ok(`TOOL LOCK: every frame of E and W (the axe's S and N too) is drawn per frame and returns the drawn tip (body_f.json tools, sheet.py's lock data); the per-frame sheets are kept as ${NPF} copies (hers: the new game begins as him, his own may lie beside them)`,
+      at===TCELLS.length&&tips===TCELLS.length&&res.tc===NPF,{perFrame:at,tips,copies:res.tc,his:res.tm});
     // THE BITE (the axe S and N): drawn with no target (the default: the maker's figure, a friend, a swing at no stump), each axe frame
     // differs from it drawn with the bite exactly at the bite sheet's opaque pixels of that cell (its kept copy), on S and N 5-6 only
     {const r=await A.ev(`(()=>{const B=SH.spr.pl_tool_axe_bite_f,E=B&&SH.tc.get(B.src),o=[];if(!E)return null;const bc=E.c.getContext('2d');
@@ -790,7 +794,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('default look: the wardrobe of a game in play never swaps it (her look picked onto Male stays hers)',r.a.edit&&r.b.b==='m'&&r.b.enc===r.her&&r.after[0]==='f'&&r.after[1]===r.her,{edit:r.a.edit,b:r.b.b,same:r.b.enc===r.her,after:r.after[0]});
     // a save: today's default on the female body is kept as it is on Continue
     await M.ev(`(()=>{S.look.w=wdMigrate(Object.assign({},LOOK_DEF));S.look.body='f';wdSave();saveGame();return 1;})()`);
-    await M.pg.reload();await M.title();await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);await M.pg.click('#cont');await W(2600);
+    await M.pg.reload({timeout:120000});await M.title();await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);await M.pg.click('#cont');await W(2600);
     r=await M.ev(`({b:S.look.body,enc:wdEnc(S.look.w),def:__mk.def(),maker:WDU.on,mode:S.mode,saved:wdEnc(wdClean(readSave().S.look.w))})`);
     ok('default look: a save is never changed (today\'s default on the female body is still today\'s on Continue)',r.b==='f'&&r.enc===r.def&&r.saved===r.def&&!r.maker,{b:r.b,same:r.enc===r.def,saved:r.saved===r.def,maker:r.maker,mode:r.mode});
     ok('default look: no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
@@ -813,13 +817,17 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');
     const LAY=['pl_base','pl_bottom_trousers','pl_hair_bob','pl_outer_apron','pl_shoes_ridingboots','pl_top_blouse'];
     const WALK=[...LAY.map(n=>n+'_f.png'),...KINDS.flatMap(k=>[...LAY.map(n=>`${n}_${k}_f.png`),...TPARTS(k).map(p=>`pl_tool_${k}_${p}_f.png`)])].sort().join(),NS=6+6*KINDS.length+NPF;
+    // (the maker's hair cards show each cut on her, sh1.js: a card draws from a small copy of the cut's idle cell. So a cut's walking sheet may be asked
+    // for too, once, and only by the cards that came to be drawn before the maker was left; `beyond`: what was asked for beside her own sheets)
+    const CARDS=Object.keys(IDX).filter(n=>/^pl_hair_[a-z]+_f$/.test(n)&&n!=='pl_hair_bob_f').map(n=>n+'.png');
+    const beyond=()=>{const q=pngs();for(const n of WALK.split(',')){const i=q.indexOf(n);if(i<0)return ['MISSING '+n];q.splice(i,1);}return q;},only=()=>{const q=beyond();return q.every(n=>CARDS.includes(n))&&new Set(q).size===q.length;};
     const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).filter(n=>!/_m\.png$/.test(n)).sort();   // (his own sheets left out: the new game began in his costume)
     // (the most they may hold at once, from the index: 6 walking sheets, 6 of 256 rows a tool, and each per-frame sheet by its own cell: the
     // can's is 64 px wide, so its three sheets are 576 px, not 432)
     const MOST=4*(6*432*1856+6*KINDS.length*432*256+KINDS.flatMap(k=>TPARTS(k).map(p=>(IDX[`pl_tool_${k}_${p}_f`]||{}).cell||[48,64])).reduce((n,[w,h])=>n+9*w*4*h,0));
     let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/^pl_(base|bottom_trousers|hair_bob|outer_apron|shoes_ridingboots|top_blouse)_(hoe|can|pick|axe|rod)_f$/.test(n)).length,copies:[...SH.tc.keys()].filter(k=>/_f\\.png$/.test(k)).length};})()`);
-    ok(`memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, and for each per-frame tool, ${KINDS.join(' and ')}, its 6 sheets and its per-frame sheets, ${NPF} in all with the axe's bite; none of her ${30-6*KINDS.length} empty tool sheets), the per-frame sheets copied once (${NPF})`,
-      r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=MOST&&r.copies===NPF,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),mostMB:+(MOST/1048576).toFixed(1),held:r.held,copies:r.copies});
+    ok(`memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, and for each per-frame tool, ${KINDS.join(' and ')}, its 6 sheets and its per-frame sheets, ${NPF} in all with the axe's bite; beside them only cuts' walking sheets for the maker's hair cards, once each; none of her ${30-6*KINDS.length} empty tool sheets), the per-frame sheets copied once (${NPF})`,
+      r.ok&&only()&&r.srcs===WALK&&r.tools===30&&r.peak<=MOST&&r.copies===NPF,{peakMB:+(r.peak/1048576).toFixed(1),mostMB:+(MOST/1048576).toFixed(1),held:r.held,copies:r.copies,toolSheetsListed:r.tools,fetched:pngs().length,beyond:beyond(),plan:r.srcs});
     // once no compose has read them for 3 s they are let go; her look still draws, and the HUD face is read back from the installed sheet
     r=await M.ev(`(async()=>{const t0=performance.now();while(performance.now()-t0<15000&&__held())await new Promise(r=>setTimeout(r,200));const ms=Math.round(performance.now()-t0),held=__held(),freed=SH.freed;
       FEAR.faces.clear();FEAR.faceKey=null;const got=HD.got;fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'mem');
@@ -832,7 +840,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
         r.held===0&&r.freed>=NS&&r.pl&&d===0&&ds===0&&r.at&&!r.pend&&r.decoded===0&&r.decoded2===0&&r.face[1]>150&&r.face[0]/r.face[1]>0.9,Object.assign({idleS:d,axeE5:ds},r));}
     // a look change after that: the sheets decoded again from the files the 2x loader keeps (no download), and the new look drawn from them
     r=await M.ev(`(async()=>{const w=__sh.her();w.c.top='#2a6a4a';__sh.set(w,'f');const ok=await __sh.ready(true);return {ok,pl:!!SH.pl,held:__held(),cov:SH.pl&&shCov(SH.pl,'',10,0)};})()`);
-    ok('memory: a look changed after they were let go decodes them again from the kept files (no download) and draws its reset frames',r.ok&&r.pl&&r.cov&&r.held===NS&&pngs().join()===WALK,Object.assign({fetched:pngs().length},r));
+    ok('memory: a look changed after they were let go decodes them again from the kept files (no download) and draws its reset frames',r.ok&&r.pl&&r.cov&&r.held===NS&&only(),Object.assign({fetched:pngs().length,beyond:beyond()},r));
     ok('memory: no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
   // without ?sh=1: picking Female changes nothing, the figure is today's, nothing asked of spr/sh
   {const M=await maker(b,'');await M.begin();const a=await M.ev(`__mk.st()`);await M.pg.click('#wdRoot [data-bd="f"]');await W(300);

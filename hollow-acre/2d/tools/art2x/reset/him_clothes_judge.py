@@ -13,8 +13,11 @@ import core as C
 import him as H
 import him_clothes_m as M
 
-SETS = [('shirt', ('shirt',), {}), ('jeans', ('worktrousers',), {}), ('jacket', ('worktrousers', 'jacket'), {}), ('overalls', ('overalls',), {})]
-COLS = [('idle', 0), ('walk', 1), ('walk', 3), ('walk', 5), ('walk', 7), ('run', 1), ('run', 3), ('run', 5), ('hoe', 2), ('hoe', 5)]
+J = 'worktrousers'
+SETS = [('cardigan', ('cardigan', 'shirt', J), {}), ('openshirt', ('openshirt', J), {}), ('vest', ('vest', 'shirt', J), {}), ('longcoat', ('longcoat', J), {}),
+        ('raincoat', ('raincoat', J), {}), ('peacoat', ('peacoat', J), {}), ('puffer', ('puffer', J), {}), ('trench', ('trench', J), {}), ('apron', ('apron', J), {}),
+        ('turtleneck', ('turtleneck', J), {}), ('hoodie', ('hoodie', J), {})]
+COLS = [('idle', 0), ('walk', 1), ('walk', 3), ('walk', 5), ('walk', 7), ('run', 1), ('run', 3), ('run', 5), ('hoe', 2), ('hoe', 5), ('act', 3)]
 BOX = (2, 2, 46, 64)
 TODAY = {'shoes': 'pl_shoes_shoes', 'bottom': 'pl_bottom_trousers', 'top': 'pl_top_tee'}
 
@@ -25,7 +28,7 @@ def new(look, clip, f, k):
 
 def today(X, look, clip, f, k):
     s = dict(TODAY, **{M.SLOT[i]: M.HC.SLOT[i][1] for i in look})
-    r = {'idle': H.IDLE_ROW, 'walk': H.WALK_ROW, 'run': H.RUN_ROW}.get(clip, H.TOOL_ROW)[f]
+    r = {'idle': H.IDLE_ROW, 'walk': H.WALK_ROW, 'run': H.RUN_ROW, 'act': H.ACT_ROW}.get(clip, H.TOOL_ROW)[f]
     a = Image.new('RGBA', (C.FW, C.FH))
     for n in ['pl_base'] + [s[l] for l in ('shoes', 'bottom', 'top', 'outer') if l in s] + ['pl_hair_shaggy']:
         p = os.path.join(X, 'spr', 'lpc', 'pl', n + ('_' + clip if clip in H.IN_SHEETS else '') + '.png')

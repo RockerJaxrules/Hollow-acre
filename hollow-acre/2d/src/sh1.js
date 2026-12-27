@@ -244,6 +244,7 @@ function shDefLook(){if(!SH.on||!SH.idx||typeof WDU==='undefined'||!WDU.on||WDU.
   // nothing changed in the maker yet: it is the starting look (the body isn't an undo step either); else one more step to undo
   if(WDU.hist.length<2){WDU.start=wduSig();WDU.hist=[WDU.start];WDU.fut=[];}else wduPush();
   wduChanged(true);return true;}
+const SH_TALL={wellies:1,ridingboots:1},SH_OVERBOOT={skirt:1,pleated:1,longskirt:1,miniskirt:1};   // (the order of tall boots: wdLayers below)
 SH.base={};
 if(SH.on&&typeof WD!=='undefined'){
   // the composer's own functions, kept, each wrapped once
@@ -255,6 +256,10 @@ if(SH.on&&typeof WD!=='undefined'){
       let e=l.e;if(e&&e.flags&&e.flags.includes('hatTop'))e=Object.assign({},e,{flags:e.flags.filter(f=>f!=='hatTop')});r.push(Object.assign({},l,{e,name:nm,m:s,sh:s}));
       // (P1 B8) its under-hair part, a layer of its own just under the hair (a piece split by facing keeps its rows on both)
       const u=shUhOf(l,tool,P.bd);if(u)r.push(Object.assign({},l,{e,name:u,m:SH.spr[u],sh:SH.spr[u],z:WD_Z.hair-1}));}
+    // tall boots are worn over the trousers, the leg tucked in, and over the overalls' legs; a skirt's hem hangs over them (as src/clothes2.js
+    // lays the old art; the boots' reset sheets carry the shaft: reset/tallboot.py)
+    const tb=r.find(l=>l.kind==='shoes'&&l.e&&SH_TALL[l.e.id]),bt=tb&&r.find(l=>l.kind==='bottom');
+    if(bt&&!(bt.e&&SH_OVERBOOT[bt.e.id]))tb.z=(r.find(l=>l.kind==='outer'&&l.e&&l.e.id==='overalls')||bt).z+.5;
     r.sort((a,b)=>a.z-b.z);return r;};
   wdMaps=function(w,L,v2){return L&&L.sh?shMaps(w,L):SH.base.wdMaps(w,L,v2);};
   // the anchors: a reset frame's are its body's, while it is composed (SH.cur) and, for your own installed look, when it is drawn (SH.pl);

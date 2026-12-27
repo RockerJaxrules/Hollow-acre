@@ -15,7 +15,7 @@ A pose the rule can't dress well is typed by hand in SLEEVE (see there).
     python3 -I him_clothes_m.py view <out.png> <item,...> <clip:frames,...> [facings] [scale]     e.g. shirt walk:1,3,5;run:1,3;hoe:2,5 SENW 3
     python3 -I him_clothes_m.py write <outdir> [items] his sheets for the game: <sheet>_m, <sheet>_<tool>_m (.png, .json)
 """
-import os, re, sys
+import functools, json, os, re, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
@@ -30,8 +30,11 @@ try:
 except ImportError:
     HS = None
 import him_clothes_f as HC
+import tallboot as TB
 
-ITEMS = ('shirt', 'worktrousers', 'overalls', 'jacket', 'sneakers', 'wellies', 'ridingboots', 'longtee', 'sweater', 'turtleneck', 'hoodie', 'barncoat')
+ITEMS = ('shirt', 'worktrousers', 'overalls', 'jacket', 'sneakers', 'wellies', 'ridingboots', 'longtee', 'sweater', 'turtleneck', 'hoodie', 'barncoat', 'cardigan', 'openshirt', 'vest', 'longcoat', 'raincoat', 'peacoat',
+         'puffer', 'trench', 'apron', 'polo', 'raglan', 'western', 'uniform')
+SHORT = ('polo',)                 # his tee's own sleeves in another cloth
 SLOT = {i: HC.SLOT[i][0] for i in ITEMS}
 UPPER, LOWER = set('QRTU'), set('GHMN')
 SKIN = set('1234')
@@ -58,7 +61,8 @@ def code(rows, item):
 
 # ==================================================================================================================
 # SLEEVES
-UPSTEP, DOWNSTEP = {'Q': 'R', 'R': 'T', 'T': 'U', 'U': 'U'}, {'U': 'T', 'T': 'R', 'R': 'Q', 'Q': 'Q'}
+UPSTEP, DOWNSTEP = {'Q': 'R', 'R': 'T', 'T': 'U', 'U': 'U', 'r': 's', 's': 't', 't': 'u', 'u': 'u'}, {'U': 'T', 'T': 'R', 'R': 'Q', 'Q': 'Q', 'u': 't', 't': 's', 's': 'r', 'r': 'r',
+                    'q': 'n', 'n': 'm', 'm': 'l', 'l': 'l'}
 # typed: (item, facing, pose of him_t.ARM_T) -> rows in the item's letters and his skin's, on the arm's own place (the jacket's a pixel further out
 # all round). An arm raised beside his head bends at the shoulder, so its hem line runs up the forearm and the rule finds no elbow.
 SLEEVE = {
@@ -261,12 +265,23 @@ def shirt_sleeve(rows, side):
     return [''.join(r) for r in g]
 
 
+def short_sleeve(rows, item):
+    """his tee's sleeve in the item's cloth, a rib at its hem"""
+    rib = {q for d, cells in hems(rows) for r in along(rows, d, cells, -1, 1, UPPER) for q in r}
+    return code([''.join(DOWNSTEP[c] if (y, x) in rib else c for x, c in enumerate(r)) for y, r in enumerate(rows)], item)
+
+
 # the sleeves that go to the wrist: wide (a pixel wider on the outside), the cloth's letters from lit to dark on a lit, a turned and a far arm, the cuff
 _T = {'lit': 'UUTTRQ', 'mid': 'TTRRQQ', 'far': 'RRQQQQ'}
 _C = {'lit': 'uuttss', 'mid': 'ttssrr', 'far': 'ssrrrr'}
+_N = {'lit': 'qqnnmm', 'mid': 'nnmmll', 'far': 'mmllll'}
 COVER = {'jacket': dict(wide=1, tone=_C, cuff='pale'), 'barncoat': dict(wide=1, tone=_C, cuff='pale'),
+         'cardigan': dict(wide=1, tone=_C, cuff='rib'), 'openshirt': dict(wide=1, tone=_C, cuff='hem'), 'longcoat': dict(wide=1, tone=_C, cuff='hem'),
+         'raincoat': dict(wide=1, tone=_C, cuff='hem'), 'peacoat': dict(wide=1, tone=_C, cuff='hem'), 'trench': dict(wide=1, tone=_C, cuff='pale'),
+         'puffer': dict(wide=1, tone=_C, cuff='rib', quilt=4),
+         'raglan': dict(wide=0, tone=_N, cuff='body'), 'western': dict(wide=0, tone=_T, cuff='pale'), 'uniform': dict(wide=0, tone=_T, cuff='hem'),
          'longtee': dict(wide=0, tone=_T, cuff='hem'), 'turtleneck': dict(wide=0, tone=_T, cuff='hem'),
-         'sweater': dict(wide=1, tone=_T, cuff='rib'), 'hoodie': dict(wide=1, tone=_T, cuff='rib')}
+         'sweater': dict(wide=0, tone=_T, cuff='rib'), 'hoodie': dict(wide=1, tone=_T, cuff='rib')}
 
 
 def long_sleeve(rows, f, far=False, out=None, hair=(), item='jacket'):
@@ -331,12 +346,15 @@ def long_sleeve(rows, f, far=False, out=None, hair=(), item='jacket'):
             last = v == wrist - 1
             if K['cuff'] == 'pale':
                 g[y][x] = G['nnmmll'[min(5, c + last + (2 if far else 0))]]
+            elif K['cuff'] == 'body':                 # a cuff in the body's cloth
+                g[y][x] = G['UTTRRQ'[min(5, c + last + (2 if far else 0))]]
             elif K['cuff'] == 'hem':                  # a dark seam, then the hem in the light
                 g[y][x] = G[tone[c] if last else DOWNSTEP[tone[c]]]
             else:                                     # ribs
                 g[y][x] = G[tone[c] if (x + y * (n >= 6)) % 2 else DOWNSTEP[DOWNSTEP[tone[c]]]]
         else:
-            g[y][x] = G[tone[c]]
+            q = (wrist - 3 - v) % K['quilt'] if 'quilt' in K else 1      # (quilted: a seam round the arm)
+            g[y][x] = G[DOWNSTEP[tone[c]] if q == 0 else tone[c]]
     for y, x in ed:
         g[y][x] = 'o'
     pad = [['.'] * w] + g + [['.'] * w]
@@ -364,6 +382,11 @@ def broad(rows):
         if m:
             a, b = m.start() + 1, m.end() - 2           # the inner outlines of the two legs
             g[y][a], g[y][a + 1], g[y][b], g[y][b - 1] = 'G' if r[a - 1] in 'GH' else 'H', 'o', 'H' if r[b + 1] in 'NM' else 'G', 'o'
+    for y in range(1, len(g) - 1):                      # (no row stands out alone by that pixel)
+        for x, c in enumerate(g[y]):
+            if c == 'o' and rows[y][x] == '.' and g[y - 1][x] == '.' == g[y + 1][x]:
+                i = x - 1 if rows[y][x - 1] == 'o' else x + 1
+                g[y][x], g[y][i] = '.', 'o'
     h, w = len(g), len(g[0])
     for y in range(h):                                  # (closed again where a row above or below isn't filled out)
         for x in range(w):
@@ -450,6 +473,10 @@ def shoe(rows, f, item):
         if d != (1, 0):
             continue
         r0, r1, r2 = at_row(0), at_row(1), at_row(2)
+        if item == 'sneakers' and f == 'S' and max(y for y, _ in foot) - y0 < 3:      # (lifted, its toe toward us: red over it, the sole a dim line)
+            for y, x in foot:
+                g[y][x] = G[{'Z': 'n', 'Y': 'n', 'X': 'm', 'W': 'l'}[rows[y][x]] if (y, x) in sole else {'Z': 'Y'}.get(rows[y][x], rows[y][x])]
+            continue
         fwd = 1 if f == 'E' else -1
         if item == 'sneakers' and near:
             if f == 'S':
@@ -470,14 +497,53 @@ def shoe(rows, f, item):
         elif item == 'ridingboots':
             for i, x in enumerate(r1):
                 g[y0 + 1][x] = G['n' if i * 3 < len(r1) and near else 'm' if i * 3 < 2 * len(r1) and near else 'l']
+            for n in (0, 1):                          # drawn in at the ankle, on its shadow side
+                r = at_row(n)
+                if f in 'SN' and len(r) > 4 and cell(y0 + n, r[-1] + 2) in '.' and cell(y0 + n, r[-1] + 1) == 'o':      # (not where his other leg stands right beyond)
+                    g[y0 + n][r[-1]] = 'o'
             b = sorted(x for y, x in foot if y == max(y for y, _ in foot))
             if f in 'EW' and len(b) > 3:              # the heel stands off from the sole
                 g[max(y for y, _ in foot)][(b if fwd > 0 else b[::-1])[1 if len(b) < 5 else 2]] = 'o'
     return [''.join(r) for r in g]
 
 
+TALL = ('wellies', 'ridingboots')      # worn over the trousers, the leg tucked in (tallboot.py)
+
+
+def shaft(seq, f, item):
+    """the shaft of a tall boot over the trouser leg of this frame -> a part of the whole frame"""
+    ch = H.compose([p for p in seq if p[0] in LEGPARTS])[0]
+    legs_, boot, near, edge = set(), set(), set(), set()
+    for (y, x), c in np.ndenumerate(ch):
+        i, b = BACK.get(c, ('', ''))
+        if c in LOWER or i in ('worktrousers', 'overalls'):
+            legs_.add((y, x))
+        elif i == item:
+            boot.add((y, x))
+            if b in 'YZ':
+                near.add((y, x))
+        elif c == 'o':
+            edge.add((y, x))
+    g = [['.'] * ch.shape[1] for _ in range(ch.shape[0])]
+    for (y, x), c in TB.shaft(legs_, boot, near, edge, legs_ | boot | edge, item == 'wellies', 'nml' if item == 'ridingboots' else None, f in 'SN', 1).items():
+        g[y][x] = COD[item].get(c, c)
+    for y, r in enumerate(g):                         # (its mouth goes right across the leg: no crumb of the trousers at the shin)
+        for x in range(48):
+            for d in (1, -1):
+                if r[x] == 'o' and (y, x) in legs_:
+                    i = x + d
+                    while (y, i) in legs_ and r[i] == '.' and ((y + 1, i) not in legs_ or g[y + 1][i] != '.'):
+                        r[i] = 'o'
+                        i += d
+    return ('shaft', [''.join(r) for r in g], 0, 0)
+
+
 # ==================================================================================================================
 # A FRAME
+LEGPARTS = ('legs', 'boots', 'trousers', 'worktrousers', 'overalls')
+H.PART_LAYER['shaft'] = 'shoes'
+
+
 def body_piece(item, f, bands, dy):
     """the item's body in the frame's bands: [(first row on his tee, last, sideways)]"""
     x0, y0, rows = at(HC.ITEMS[item][f])
@@ -494,6 +560,13 @@ def body_piece(item, f, bands, dy):
 def skirt(parts, seq, f, dy):
     """what hangs below the belt: side on it widens a pixel a row with the thigh under it, so that no thigh cuts through the cloth"""
     item, rows, x0, y0 = parts[-1]
+    low = 62
+    if f in 'EW' and dy > 5 and y0 + len(rows) - dy < 54:      # he squats, seen from the side: a hip-length coat ends over the knee; shins and boots show
+        low = 58
+    deep = y0 + len(rows) - low                      # he squats: a long hem lies on the ground, it doesn't go through it
+    if deep > 0:
+        rows = rows[:-3 - deep] + rows[-3:]
+        parts = parts[:-1] + [(item, rows, x0, y0)]
     belt = 47 + dy                                   # the first row below his belt
     if y0 + len(rows) <= belt + 2 or f in 'SN':
         return parts
@@ -510,22 +583,64 @@ def skirt(parts, seq, f, dy):
     for j, q in enumerate(rows):
         y, n = y0 + j, len(q)
         xs = [i for i, c in enumerate(q) if c != '.']
+        if not xs:
+            out.append('.' * (n + 2 * pad))
+            continue
         a, b = xs[0], xs[-1]
+        if item == 'apron':                          # (its front only; what hangs behind him stays)
+            z = max(re.finditer(r'[^.]+', q), key=lambda z: len(z.group()))
+            a, b = z.start(), z.end() - 1
         if y < belt or j == len(rows) - 1:
             na, nb = (a, b) if L is None or y < belt else (L + 1, R - 1)
         else:
             t = ext.get(y, (99, -9))
             na, nb = max(min(a, t[0] - 1 - x0), L - 1), min(max(b, t[1] + 1 - x0), R + 1)
             na, nb = min(na, a), max(nb, b)
+            if item == 'apron':
+                na, nb = (a, nb) if f == 'E' else (na, b)
         L, R = (na, nb) if j < len(rows) - 1 else (L, R)
         if j == len(rows) - 1:
             r = 'o' * (nb - na + 1)
+        elif not (na < a or nb > b):
+            r = q[a:b + 1]
         else:
             m = q[a + 1:b]
-            k = len(m) // 2
-            r = q[a] + m[0] * (a - na) + m[:k] + m[k] * (nb - b) + m[k:] + q[b]
-        out.append('.' * (pad + na) + r + '.' * (n - 1 - nb + pad))
+            k = len(m) // 2                          # (it widens in the middle: its edges, buttons and light stay where they are)
+            r = q[a] + m[:k] + max(sorted(set(m)), key=m.count) * (a - na + nb - b) + m[k:] + q[b]
+        r = '.' * (pad + na) + r + '.' * (n - 1 - nb + pad)
+        out.append(''.join(q[i - pad] if c == '.' and 0 <= i - pad < n and not a <= i - pad <= b else c for i, c in enumerate(r)))
     return parts[:-1] + [(item, out, x0 - pad, y0)]
+
+
+# a long coat while he squats toward us: it falls over his thighs, a knee pushing up on either side, its front sagging between them (from col 14)
+LAP = """
+...tuuutt..ttuutss...
+..tuuuuts..stuuutssr.
+.ttuuutts..sttuuttssr
+.tttttssr..rsttttsssr
+"""
+
+
+def lap(parts, dy):
+    """the coat of `body_piece` laid over his lap: as it is down to his belt, then the thighs (LAP), further down its own rows, its own hem"""
+    item = parts[-1][0]
+    x0, y0, rows = at(HC.ITEMS[item]['S'])
+    below = y0 + len(rows) - 48                      # how far it hangs below his belt when he stands
+    if below < 3:
+        return None
+    end, top, G = min(52 + below, 60), 52, COD[item]      # the row its hem's line comes to; the first row of the lap
+    n = top - dy - y0
+    out = rows[:n]
+    mask = C.part(LAP)
+    for j in range(end - top - 1):
+        r = rows[min((n if len(rows) < 16 else 12) + j, len(rows) - 3)]      # (a belt stays round his waist)
+        a, b = (2, 18) if j == 0 or item == 'apron' else (1, 19) if j == 1 else (0, 20)
+        m = mask[min(j, len(mask) - 1)]
+        out.append(''.join('.' if i < a or i > b else 'o' if i in (a, b) else m[i] if m[i] in 'rstu' else r[i] if r[i] not in '.o' else 's' for i in range(21)))
+    h = rows[-2]
+    out.append('o' + ''.join(h[min(max(i, 2), 18)] if 1 < i < 19 else h[2] if i < 2 else h[18] for i in range(1, 20)) + 'o')
+    out.append('.' + 'o' * 19 + '.')
+    return [(item, code(out, item), x0, y0 + dy)]
 
 
 def standing(f, item):
@@ -549,7 +664,13 @@ def standing(f, item):
 def dress(seq, f, look):
     foot = next((i for i in look if SLOT.get(i) == 'shoes'), None)
     out = clothe(seq, f, [i for i in look if i != foot])
-    return [(n, shoe(r, f, foot), x, y) if n in ('legs', 'boots') else (n, r, x, y) for n, r, x, y in out] if foot else out
+    if not foot:
+        return out
+    out = [(n, shoe(r, f, foot), x, y) if n in ('legs', 'boots') else (n, r, x, y) for n, r, x, y in out]
+    if foot in TALL:
+        last = max(n for n, p in enumerate(out) if p[0] in LEGPARTS)
+        out.insert(last + 1, shaft([(n, broad(r) if n == 'legs' and f in 'EW' else r, x, y) for n, r, x, y in out], f, foot))
+    return out
 
 
 def clothe(seq, f, look):
@@ -572,19 +693,24 @@ def clothe(seq, f, look):
         arms.setdefault(tuple(t[1]), t[0])
     out = []
     hair = {(int(a), int(b)) for a, b in zip(*np.nonzero(H.compose(seq)[1] == 'hair'))} if {top, outer} & set(COVER) else ()
+    over = None                                       # (a long coat over his lap: after the legs)
     for n, p in enumerate(seq):
         name, rows, x, y = p
         if name == 'tee':
             if n == last:
                 out += body_piece(top, f, bands, dy) if top else tees
                 if outer:
-                    out += skirt(body_piece(outer, f, bands, dy), seq, f, dy)
+                    coat = body_piece(outer, f, bands, dy)
+                    over = lap(coat, dy) if f == 'S' and outer != 'overalls' and any(p[0] == 'legs' for p in seq[n:]) else None
+                    out += [] if over else skirt(coat, seq, f, dy)
         elif name == 'legs':
             if bottom:
                 rows = legs(rows, f, bottom)
             out.append((name, rows, x, y))
             if outer == 'overalls':
                 out.append((name, legs(p[1], f, 'overalls'), x, y))
+            if over:
+                out += over
         elif name == 'trousers':          # (a pose on his standing legs)
             for i in (bottom, outer if outer == 'overalls' else None):
                 if i:
@@ -600,6 +726,8 @@ def clothe(seq, f, look):
             cover = {(a - y, b - x) for a, b in hair}
             if not top:
                 out += [] if outer in COVER else [p]      # (his tee's sleeve would lie over the jacket's)
+            elif top in SHORT:
+                out.append((name, short_sleeve(rows, top), x, y))
             elif top == 'shirt':
                 key = ('shirt', f, nm)
                 out.append((name, code(C.part(SLEEVE[key]), 'shirt') if key in SLEEVE else shirt_sleeve(rows, f in 'EW'), x, y))
@@ -617,6 +745,9 @@ def collar(parts, f, top, dx, dy):
     if f not in HC.ITEM_NECK.get(top, {}):
         return parts
     x, y, rows = at(HC.ITEM_NECK[top][f])
+    if f == 'S':                                      # (down on his haunches his head sinks between his shoulders: the roll stays below the chin)
+        chin = max(q[3] + j for q in parts if q[0] in ('head', 'blink') for j, r in enumerate(q[1]) if len(r.replace('.', '')) > 9)
+        dy = max(dy, chin + 1 - y)
     n = max(n for n, p in enumerate(parts) if p[0] in ('head', 'blink')) + 1
     return parts[:n] + [(top, code(rows, top), x + dx, y + dy)] + parts[n:]
 
@@ -628,7 +759,9 @@ def covered(rows, f, name, far, side, hair, item):
     if key in SLEEVE:
         r = C.part(SLEEVE[key])
         if SLOT[item] == 'top':
-            r = [''.join({'u': 'U', 't': 'T', 's': 'R', 'r': 'Q', 'q': 'T', 'n': 'Q', 'm': 'R', 'l': 'Q'}.get(c, c) for c in q) for q in r]
+            r = [''.join(({'u': 'q', 't': 'n', 's': 'm', 'r': 'l', 'q': 'T', 'n': 'T', 'm': 'R', 'l': 'Q'} if item == 'raglan' else {'u': 'U', 't': 'T', 's': 'R', 'r': 'Q', 'q': 'T', 'n': 'Q', 'm': 'R', 'l': 'Q'}).get(c, c) for c in q) for q in r]
+        else:                                        # (a coat with no cuff of another cloth)
+            r = [''.join(c if c in COD[item] else {'q': 't', 'n': 's', 'm': 'r', 'l': 'r'}.get(c, c) for c in q) for q in r]
         return code(r, item)
     r, g = long_sleeve(rows, f, far, side, hair, item)
     return r if g and len(r) == len(rows) + 2 else [''.join('.' for _ in r[0])] + r + [''.join('.' for _ in r[0])]
@@ -702,19 +835,53 @@ def frames(clip, f='S'):
     return NUM.get(clip, range(8))
 
 
-def layered(clip, f, k, look):
-    """the frame as the game lays it: the plain look, over it each item's own layer -> (letters, layers, {item: letters of its sheet})"""
+def worn(look):
+    """the items in the order the game lays them: by depth, but a tall boot right over the trousers, and over the overalls' legs (src/sh1.js)"""
+    z = lambda i: LAYERS.index(SLOT[i]) if i not in TALL else LAYERS.index('outer' if 'overalls' in look else 'bottom') + .5
+    return sorted(look, key=z)
+
+
+CRUMBS = os.path.join(HERE, 'him_clothes_crumbs.json')
+_crumbs = {}
+
+
+@functools.lru_cache(None)
+def stamp(clip, f, k):
+    """his plain look in this frame in one number, from the neck down: another cut or face changes nothing about his clothes"""
+    return zlib.crc32(''.join(H.compose([p for p in plain(clip, f, k) if p[0] not in ('head', 'hair', 'brows', 'blink')])[0].flatten()).encode())
+
+
+def crumbs(item, clip, f, k):
+    """the cells where this item's own line closes over a crumb of what is worn under it: a patch of one or two pixels between two hems, a point
+    beside a sleeve (him_clothes_pop.py close writes the list). They hold for the pose they were found in and lapse when his plain frame changes"""
+    if not _crumbs:
+        _crumbs.update(json.load(open(CRUMBS)) if os.path.exists(CRUMBS) else {'': {}})
+    h, cells = _crumbs.get(item, {}).get('%s %s %d' % (clip, f, k), (None, ()))
+    return cells if cells and h == stamp(clip, f, k) else ()
+
+
+@functools.lru_cache(None)
+def laid(clip, f, k):
+    """a plain frame once: its parts, its letters, whose they are, his body under it"""
     p = plain(clip, f, k)
     ch, lay = H.compose(p)
+    return p, ch, lay, H.under(p)
+
+
+def layered(clip, f, k, look):
+    """the frame as the game lays it: the plain look, over it each item's own layer -> (letters, layers, {item: letters of its sheet})"""
+    p, ch, lay, un = laid(clip, f, k)
     sheets = {}
-    for i in sorted(look, key=lambda i: LAYERS.index(SLOT[i])):
+    for i in worn(look):
         c2, l2 = H.compose(dress(p, f, (i,)))
         m = (l2 == SLOT[i]) & (lay != 'hair')          # (his hair lies over everything he wears)
+        for y, x in crumbs(i, clip, f, k):
+            if lay[y, x] != 'hair':
+                c2[y, x], m[y, x] = 'o', True
         sheets[i] = np.where(m, c2, '.')
         # the wearer's other layers stay: his sheet goes over them, and what he wears instead of (tee for shirt, trousers for jeans) leaves
         if SLOT[i] != 'outer':
             gone = (lay == SLOT[i]) & ~m
-            un = H.under(p)
             ch = np.where(gone, un, ch)
             lay = np.where(gone, np.where(un == '.', '', 'base'), lay)
         ch, lay = np.where(m, c2, ch), np.where(m, SLOT[i], lay)
@@ -754,7 +921,30 @@ def write(out, items=ITEMS):
     print('%d sheets' % n)
 
 
-LOOKS = (('barncoat',), ('barncoat', 'turtleneck', 'worktrousers', 'ridingboots'), ('longtee',), ('sweater',), ('turtleneck',), ('hoodie',), ('hoodie', 'worktrousers', 'sneakers'), ('turtleneck', 'jacket'), ('longtee', 'overalls'), ('sneakers',), ('wellies',), ('ridingboots',), ('worktrousers', 'sneakers'), ('overalls', 'wellies'), ('shirt',), ('worktrousers',), ('overalls',), ('jacket',), ('shirt', 'worktrousers'), ('shirt', 'overalls'), ('worktrousers', 'jacket'), ('shirt', 'worktrousers', 'jacket'))
+LOOKS = (('polo',), ('polo', 'worktrousers', 'vest'), ('raglan', 'worktrousers', 'sneakers'), ('western', 'worktrousers', 'ridingboots'), ('uniform', 'ridingboots'), ('uniform', 'peacoat'), ('western', 'apron'), ('raincoat', 'wellies'), ('peacoat', 'worktrousers'), ('puffer', 'sweater'), ('trench', 'longtee', 'ridingboots'), ('apron',), ('apron', 'shirt', 'worktrousers', 'wellies'), ('apron', 'sweater'), ('cardigan', 'shirt'), ('openshirt',), ('openshirt', 'worktrousers', 'sneakers'), ('vest', 'shirt'), ('vest', 'sweater', 'worktrousers'), ('longcoat', 'turtleneck'), ('longcoat', 'worktrousers', 'wellies'), ('cardigan',), ('barncoat',), ('barncoat', 'turtleneck', 'worktrousers', 'ridingboots'), ('longtee',), ('sweater',), ('turtleneck',), ('hoodie',), ('hoodie', 'worktrousers', 'sneakers'), ('turtleneck', 'jacket'), ('longtee', 'overalls'), ('sneakers',), ('wellies',), ('ridingboots',), ('worktrousers', 'sneakers'), ('overalls', 'wellies'), ('worktrousers', 'wellies'), ('worktrousers', 'ridingboots'), ('shirt',), ('worktrousers',), ('overalls',), ('jacket',), ('shirt', 'worktrousers'), ('shirt', 'overalls'), ('worktrousers', 'jacket'), ('shirt', 'worktrousers', 'jacket'))
+
+
+def night(items):
+    """by moonlight, standing, as the game lays it: each piece 0.08 from his skin, an outer 0.08 from its own top where the two touch"""
+    import clothes as CL
+    luma = lambda a: (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255.0
+    out = []
+    for i in items:
+        own = HC.OUTER_OVER.get(i) if i != 'overalls' else None
+        for f in 'SENW':
+            ch, lay, _ = layered('idle', f, 0, tuple(q for q in (i, own) if q in COD))
+            v = luma(C.night(C.render(ch, HM.PAL)))
+            who = np.vectorize(lambda c: BACK.get(c, ('', ''))[0] or ('tee' if c in UPPER else ''))(ch)
+            skin = np.isin(ch, list(SKIN))
+            gap = abs(np.median(v[who == i]) - np.median(v[skin]))
+            if gap < 0.08:
+                out.append('%s %s %.3f from his skin' % (i, f, gap))
+            if own:
+                a, b = who == i, who == own
+                a, b = a & CL.dilate(b, 2), b & CL.dilate(a, 2)
+                if a.sum() >= 3 and b.sum() >= 3 and abs(np.median(v[a]) - np.median(v[b])) < 0.08:
+                    out.append('%s %s %.3f against %.3f of the %s where they touch' % (i, f, np.median(v[a]), np.median(v[b]), own))
+    return out
 
 
 def check(items=ITEMS):
@@ -763,6 +953,8 @@ def check(items=ITEMS):
 
     def fault(kind, where, what=''):
         said.setdefault(kind, []).append(where + (' ' + str(what) if what else ''))
+    for m in night(items):
+        fault('NIGHT', m)
     for look in [q for q in LOOKS if set(q) <= set(items)]:
         fr = {}
         for clip in CLIPS:
@@ -783,9 +975,9 @@ def check(items=ITEMS):
                     gone = set(ch.flatten()) & (UPPER if any(SLOT[i] == 'top' for i in look) else set()) | set(ch.flatten()) & (LOWER if {'worktrousers', 'overalls'} & set(look) else set())
                     if gone:
                         fault('OLD CLOTH of the plain look shows', where, [(int(x), int(y)) for y, x in zip(*np.nonzero(np.isin(ch, list(gone))))][:4])
-                    if set(look) & {'jacket', 'barncoat'}:         # its sleeve covers the top's: nothing of the top beside the opening
+                    if any(SLOT[i] == 'outer' and i in COVER for i in look):         # its sleeve covers the top's: nothing of the top beside the opening
                         p = [q for q in dress(plain(clip, f, k), f, look) if q[0] == 'darm' and any(SLOT.get(BACK.get(c, ('', ''))[0]) == 'top' or c in UPPER for r in q[1] for c in r)]
-                        if p and look in (('jacket',), ('barncoat',)):
+                        if p and len(look) == 1:
                             fault('SLEEVE of the top over the jacket', where)
                     # what he wears must not lose his hands: the skin a sleeve may cover is the arm's, never the hand's last rows
                     a, b = (np.isin(q, list('1234')).sum() for q in (H.compose(plain(clip, f, k))[0], ch))
