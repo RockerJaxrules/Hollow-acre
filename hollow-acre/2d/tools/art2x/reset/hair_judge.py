@@ -251,7 +251,8 @@ def new_piece(hid, f, hair=None, skin=None):
         D = H.dyed_pal(hair)
         for key in '1234':
             D[key] = P[key]
-        m = C.compose([H.item(hid, f)]) != '.'
+        # her brows lie in the style's own sheet, keyed as hair: they take the dye with it, as in the game
+        m = C.compose(([H.brows(f)] if hid != 'bob' and H.brows(f) else []) + [H.item(hid, f)]) != '.'
         a[m] = C.render(fr, D)[m]
     return a
 

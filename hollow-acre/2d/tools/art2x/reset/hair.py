@@ -476,7 +476,8 @@ def group_ids(which='b1', extra=True):
 # ---- locks: a style that has passed, one picture a facing: the skin part, the row of shade and the hair as head_layers lays
 # them, without the bald head and her brows (those are the body's). locked/hair_<maker id>_r<n>/hair_<maker id>_<F>.png
 HAIR_LOCKS = {'hair_curly_r2': 'curly', 'hair_ponytail_r2': 'ponytail', 'hair_buzz_r1': 'buzz_b1', 'hair_afro_r1': 'afro',
-              'hair_long_r1': 'long', 'hair_wavy_r1': 'wavy', 'hair_lob_r1': 'lob', 'hair_sidepart_r1': 'sidepart', 'hair_bun_r1': 'bun'}
+              'hair_long_r1': 'long', 'hair_wavy_r1': 'wavy', 'hair_lob_r1': 'lob', 'hair_sidepart_r1': 'sidepart', 'hair_bun_r1': 'bun',
+              'hair_braids_r1': 'braids', 'hair_swoop_r1': 'swoop', 'hair_bangs_r1': 'bangs', 'hair_pigtails_r1': 'pigtails'}
 
 
 def lock_rgba(hid, f):
