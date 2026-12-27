@@ -27,7 +27,7 @@ class Model:
         s.f, s.l, s.wheels, s.inside, s.glints, s.text, s.sets = [], [], [], [], [], [], {}
         s.names, s.cuts, s.on, s.far = [], [], None, None
         s.fix = {}                                                                           # the hand's own px: {yaw: [(x, y, material or None, step)]}, set after every build
-        s.bench, s.dash = True, None                                                         # does a cushion cover who sits on it; the dashboard: how high it stands in the windscreen, its paint, top and front
+        s.dash = None                                                                        # the dashboard: how high it stands in the windscreen, its paint, top and front
         s.seats, s.turns = {}, (45, 135, 247.5, 315)                                          # the middle of each head; and where a figure's picture changes (E S W N)
 
     def face(s, P, mat, part, n=None, bias=0, lift=0, cut=None, inside=False, two=False, c=None, tone=None):
@@ -327,7 +327,7 @@ def wheel(m, c, r, w, side, steer, spin, kind, part):
     m.disc(o, ax, k['hub'], k.get('hubmat', k['mat']), part, 12, lift=1.1, tone=k.get('ht'))
 
 
-FLAT = .33                                                                                   # nearer to straight up or down than this no side wheel is drawn (src/vehicles3.js: the same)
+FLAT = .2                                                                                    # nearer to straight up or down than this no side wheel is drawn (src/vehicles3.js: the same)
 
 
 def plain(kind, cs):
@@ -519,14 +519,68 @@ def seat(s, who, shut=None):
     shut: the same turn with the door shut: whatever lies deeper now is seen through the opening"""
     m = s.m
     x, y, g = spot(s, who)
-    x0 = 1e9 if m.bench else m.seats[who][0]                                                 # (bench False: through the glass only what stands behind him in the car can cover him, never the cushion he sits on)
+    x0 = m.seats[who][0]                                                                     # (through the glass only what stands behind him in the car can cover him, never the cushion he sits on)
     d = g + (g * KZ - (np.arange(s.H)[:, None] + .5 - s.ay)) * KZ                             # how near he is, standing upright at his place
     K = s.keys.index('seat') if 'seat' in s.keys else -9
     back = lambda i: (i.mat == K) & (i.z > d + 7)
     leaf = s.pane == m.names.index('paneleaf') if 'paneleaf' in m.names else np.zeros_like(s.glass)
     q = s.glass & ~leaf & ~(back(s.inn) & (s.inn.car[..., 0] < x0)) if s.glass.any() else np.zeros_like(s.doorway)
     way = s.doorway | (s.z < shut.z - 4) & (s.mat >= 0) & (s.part != m.names.index('leaf')) & ~leaf & ~s.glass if shut is not None else s.doorway
-    return q | way & ~back(s), (int(math.floor(x + .5)), int(math.floor(y + .5)))
+    return np.where(way & ~back(s), WAY, np.where(q, s.pane, -1)), (int(math.floor(x + .5)), int(math.floor(y + .5)))
+
+
+WAY = 9999                                                                                  # the open doorway, among the panes
+FACE = dict(E=(-1, 8), S=(-6, 6), W=(-8, 1), N=(-8, 8))                                      # the columns of the face (from behind: of the head) about the middle of the head; its rows are -4 to 8
+SHOW = .1                                                                                   # less of a face than this and nobody is seen at all
+
+
+def shares(o, xy, d, ax=88, ay=110):
+    """how much of the face each opening shows. o: seat()'s picture of the openings"""
+    a, b = FACE[d]
+    q = o[ay + xy[1] - 4:ay + xy[1] + 9, ax + xy[0] + a:ax + xy[0] + b + 1]
+    return {int(k): (q == k).sum() / (13 * (b - a + 1)) for k in np.unique(q) if k >= 0}
+
+
+def one(L, cost=.3):
+    """a head shows in one opening alone, never the face in one window and the hair in the next: that reads as two people. Which opening, turn by turn, all round the car at once:
+    the one with most of the face, and it is left as seldom as can be; where only a sliver of it would show for longer, nobody is seen. L: shares() of every turn. None: nobody is seen"""
+    K = [None] + sorted({k for q in L for k in q})
+    val = lambda t, k: .15 if k is None else L[t].get(k, 0) if L[t].get(k, 0) >= SHOW else -9
+    best = None
+    for a in K:
+        P = {k: (val(0, k) if k == a else -99, [k]) for k in K}
+        for t in range(1, len(L)):
+            P = {k: max(((v + val(t, k) - (cost if j != k else 0), w + [k]) for j, (v, w) in P.items()), key=lambda c: c[0]) for k in K}
+        for k, (v, w) in P.items():
+            v -= cost if k != a else 0
+            if best is None or v > best[0] + 1e-9:
+                best = v, w
+    return best[1]
+
+
+def split(J, k, im, S_):
+    """what one() promises, measured on the finished sheet: no turn shows a head in two openings or hair without a face, and no opening is come back to. S_: every turn's Shot"""
+    m, N, bad, F_ = S_[0].m, J[k]['n'], [], J[k]['face']
+    for i, who in enumerate(('driver', 'beside')):
+        run = []
+        for t in range(N):
+            e, q = J[k]['seat'][i][t], J[k]['c'].get('g%d' % i, [0] * N)[t]
+            if not e or not q:
+                run.append(None)
+                continue
+            g = np.zeros((S_[t].H, S_[t].W), bool)
+            g[110 + q[5]:110 + q[5] + q[3], 88 + q[4]:88 + q[4] + q[2]] = im[q[1]:q[1] + q[3], q[0]:q[0] + q[2], 3] > 0
+            o = np.where(g, S_[t].pane, -1)
+            b = o[max(0, 110 + e[1] - 11):110 + e[1] + 10, max(0, 88 + e[0] - 13):88 + e[0] + 14]
+            p = [int(v) for v in np.unique(b) if v >= 0]
+            if len(p) > 1:
+                bad.append((who, t, 'shows in %d openings: %s' % (len(p), ', '.join(m.names[v] for v in p))))
+            elif max(shares(o, e, F_[t]).values(), default=0) < SHOW:
+                bad.append((who, t, 'hair or a shoulder without a face'))
+            run.append(p[0] if p else None)
+        r = [v for t, v in enumerate(run) if v != run[t - 1]]
+        bad += [(who, run.index(v), 'comes back to ' + m.names[v]) for v in set(r) if v is not None and r.count(v) > 1]
+    return bad
 
 
 def faces(m, N):
@@ -539,7 +593,7 @@ def leaps(J, k):
     """a head must keep its place: from one turn to the next no further than its seat goes in the car itself, and never more than 1 px off it. J: veh.json"""
     import vehicles_f as F
     m, N, bad = F.MAKE[k](), J[k]['n'], []
-    for i, who in enumerate(('driver', 'beside')):
+    for i, who in enumerate(m.seats):
         P = [spot(Shot(m, t * 360 / N), who)[:2] for t in range(N)]
         for c in ((0, 2) if any(e and len(e) == 4 for e in J[k]['seat'][i]) else (0,)):        # (the first table had two places a turn)
             H = [e[c:c + 2] if e else None for e in J[k]['seat'][i]]
@@ -636,7 +690,7 @@ def wheel_cell(model, turn, spin, N, q):
 def sheet(make, N=48, doors=(0, 90, 180, 270), load=None, turns=None):
     """all of one vehicle on one picture and the table that says where: {k: [[sx, sy, w, h, x, y] a turn]}, x and y from its foot point"""
     m = make()
-    C, seats = {}, {}
+    C, seats, O = {}, {}, {}
     T = list(range(N)) if turns is None else list(turns)
     for t in T:
         y = t * 360 / N
@@ -649,12 +703,10 @@ def sheet(make, N=48, doors=(0, 90, 180, 270), load=None, turns=None):
         C['r', t] = patch(a, render(m, y, wheels=False, lit=('brake',))[0])
         if load:
             C['l', t] = patch(a, render(load(), y, wheels=False)[0])
-        for i, who in enumerate(('driver', 'beside')):
-            q = seat(s, who)
-            g = np.zeros_like(a)
-            g[q[0]] = (255, 255, 255, 255)
-            C['g%d' % i, t] = g
-            seats['%d,%d' % (t, i)] = list(q[1])
+        for i, who in enumerate(m.seats):
+            o, q = seat(s, who)
+            O['g%d' % i, t] = o
+            seats['%d,%d' % (t, i)] = list(q)
         if round(y) in doors:
             for sg in (1, -1):
                 if s.R[0, 0] * sg < -.3:                                                     # a door on the side away from us stays hidden behind the car: over the roof it would look like a flag
@@ -662,14 +714,26 @@ def sheet(make, N=48, doors=(0, 90, 180, 270), load=None, turns=None):
                 for j, d in enumerate((34, 66)):
                     b, z = render(make(door=(sg, d)), y, wheels=False)
                     C['d%d%d' % (sg > 0, j), t] = patch(a, b)
-                    for i, who in enumerate(('driver', 'beside')):
-                        g = np.zeros_like(a)
-                        g[seat(z, who, s)[0]] = (255, 255, 255, 255)
-                        C['e%d%d%d' % (i, sg > 0, j), t] = g
+                    for i, who in enumerate(m.seats):
+                        O['e%d%d%d' % (i, sg > 0, j), t] = seat(z, who, s)[0]
                     if j:
                         g = np.zeros_like(a)
                         g[z.doorway] = (255, 255, 255, 255)
                         C['o%d' % (sg > 0), t] = g
+    fc = faces(m, N)
+    for i in range(len(m.seats)):
+        L = {t: shares(O['g%d' % i, t], seats['%d,%d' % (t, i)], fc[t]) for t in T}
+        P = dict(zip(T, one([L[t] for t in T])))
+        for (k, t), o in O.items():
+            if k[1] != str(i):
+                continue
+            p = P[t]
+            if k[0] == 'e':                                                                  # a door is open: the doorway, if that shows more of the face than the pane he was behind
+                q = shares(o, seats['%d,%d' % (t, i)], fc[t])
+                p = WAY if q.get(WAY, 0) >= max(SHOW, q.get(p, 0)) else p if q.get(p, 0) >= SHOW else None
+            g = np.zeros(o.shape + (4,), np.uint8)
+            g[o == (-7 if p is None else p)] = (255, 255, 255, 255)
+            C[k, t] = g
     for t in range(N):
         for j in range(4):
             C['w%d' % j, t] = wheel_cell(m, t, j, N, m.wheels[0])
@@ -793,6 +857,7 @@ def install(root, only=None):
             continue
         m, o, tab, seats, C = sheet(F.MAKE[k], N, load=full and F.MAKE[full], doors=() if k == 'tow' else (0, 90, 180, 270))
         T = {n: [c.get(t) or 0 for t in range(N)] for n, c in tab.items()}
+        T.update({n: [0] * N for n in ('g0', 'g1') if n not in T})                               # (nobody is seen in it: its windows stay dark)
         far = 0
         for t in range(0, N, 5):                                                             # what the game puts together is what the model shows
             whole = render(F.MAKE[k](), t * 360 / N)[0]
@@ -822,6 +887,8 @@ def install(root, only=None):
 def check(root=None):
     import vehicles_f as F
     bad = []
+    D = os.path.join(root or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'), 'spr/v3')
+    J = json.load(open(os.path.join(D, 'veh.json')))
 
     def t(c, s):
         print(('ok    ' if c else 'FAIL  ') + s)
@@ -831,7 +898,8 @@ def check(root=None):
         M = [q[..., 3] > 0 for q in A]
         return max((M[i] ^ M[i - 1]).sum() / M[i].sum() * 100 for i in range(len(M)))
     for k, (N, full) in SHEETS.items():
-        A = [render(F.MAKE[full or k](), i * 360 / N)[0] for i in range(N)]
+        A, S_ = zip(*[render(F.MAKE[full or k](), i * 360 / N) for i in range(N)])
+        A = list(A)
         t(all((render(F.MAKE[full or k](), i * 360 / N)[0] == A[i]).all() for i in (0, 9, N * 5 // 8)), k + ': drawn twice, the same to the pixel')
         t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A), k + ': nothing half clear')
         t(all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing cut off by its canvas')
@@ -844,14 +912,15 @@ def check(root=None):
         q = kink(A)
         w = [kink(A[:j] + [A[(j + N // 8) % N]] + A[j + 1:]) for j in range(0, N, 5)]            # the control: a picture 45 degrees off put in at one turn
         t(q < min(w) * .7, k + ': no picture jumps out of the turn: at most %.1f in the hundred moves, and a wrong one put in anywhere would move %.1f or more' % (q, min(w)))
-    J = json.load(open(os.path.join(root or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'), 'spr/v3/veh.json')))
+        q = split(J, k, np.array(Image.open(os.path.join(D, 'veh_%s.png' % k)).convert('RGBA')), S_)
+        t(not q, k + ': every head in one opening alone, and none is come back to' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
     for k in SHEETS:
         q = leaps(J, k)
         t(not q, k + ': whoever sits in it keeps their place in every turn, both seats' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
     for k, N in STILL.items():
         A = list(still(F.MAKE[k], N, k.endswith('_x'))[1].values())
         t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A) and all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing half clear, nothing cut off by its canvas')
-    print('FAILED' if bad else '%d ok, 0 failed' % (6 * len(SHEETS) + len(STILL)))
+    print('FAILED' if bad else '%d ok, 0 failed' % (7 * len(SHEETS) + len(STILL)))
     return not bad
 
 
@@ -860,5 +929,5 @@ if __name__ == '__main__':
     sys.dont_write_bytecode = True
     sys.modules['vehicles'] = sys.modules['__main__']
     if sys.argv[1] == 'check':
-        sys.exit(0 if check() else 1)
+        sys.exit(0 if check(*sys.argv[2:3]) else 1)
     install(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')), sys.argv[2:])

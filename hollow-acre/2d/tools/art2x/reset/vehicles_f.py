@@ -210,7 +210,6 @@ def redcar(door=None, K=CAR):
     m.warp = bent(30, 46.4, .34)
     m.soft = [('body', 'cab', 0), ('body', 'body', 1), ('body', 'body', -1)]
     m.seats = dict(driver=(-3, -8.5, 24.5), beside=(-3, 8.5, 24.5))
-    m.bench = False
     m.turns = (52.5, 120, 247.5, 315)
     m.dash = (32.8, 'seat', 5, 2) if K is CAR else None
 
@@ -373,7 +372,7 @@ def coyle(load=None, door=None):
     m.ends = ((59.6, 49, 18, 28), (-62.5, -51, 15, 25))
     m.warp = bent(36, 53, .34, 24.6)
     m.soft = [('cream', 'cab', 0)]
-    m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 32))                                  # (whoever rides along sits a little further forward: from the side both faces are seen)
+    m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 36))                                  # (whoever rides along sits a little further forward: from the side both faces are seen; and higher, or from the front Pip would be a head of hair)
     m.turns = (45, 135, 232.5, 315)
 
     def wear(s):

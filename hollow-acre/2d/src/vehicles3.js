@@ -20,7 +20,7 @@ function veh3Shadow(kind,t){const k=kind+t;if(VEH3.sh[k])return VEH3.sh[k];const
   for(let y=0;y<176;y++)for(let x=0;x<176;x++){const u=x+.5-93,v=(y+.5-111)/.75,p=Math.abs(u*C+v*S_-(a+b)/2)-(b-a)/2+9,q=Math.abs(v*C-u*S_)-w+9,d=g_=>Math.hypot(Math.max(0,p-g_),Math.max(0,q-g_))<=9;const A=d(-1)?.42:d(2)?.22:0;if(A){const o=(y*176+x)*4;I.data[o]=10;I.data[o+1]=14;I.data[o+2]=8;I.data[o+3]=Math.round(A*255);}}
   g.putImageData(I,0,0);return VEH3.sh[k]=c;}
 function veh3Cell(g,im,q,X,Y){if(q)g.drawImage(im,q[0],q[1],q[2],q[3],X+q[4],Y+q[5],q[2],q[3]);}
-function veh3Wheels(g,M,im,t,X,Y,o){const r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Math.sin(r);if(Math.abs(C)<.33)return;   // (seen from an end: its tyres are in the body's picture, under the bumper)
+function veh3Wheels(g,M,im,t,X,Y,o){const r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Math.sin(r);if(Math.abs(C)<.2)return;   // (seen from an end: its tyres are in the body's picture, under the bumper)
   const st=Math.round((o.steer||0)/360*M.n);
   for(const [x,y,R,f,P] of M.wh.map(w=>[...w]).sort((a,b)=>(a[0]*S_+a[1]*C)-(b[0]*S_+b[1]*C))){const n=((t+(f?st:0)+(y>0?0:M.n/2))%M.n+M.n)%M.n,k=Math.floor((o.dist||0)/P*4),j=(((y>0?k:-k)%4)+4)%4;
     veh3Cell(g,im,M.c['w'+j][n],X+Math.floor(x*C-y*S_),Y+Math.floor((x*S_+y*C)*.75-R));}}
