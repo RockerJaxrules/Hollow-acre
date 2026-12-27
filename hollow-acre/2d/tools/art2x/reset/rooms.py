@@ -80,6 +80,10 @@ def check(C):
             S[s] = True
     for (a, b, e, f) in getattr(C, 'WALLS', ()):
         S[int(b * 32):int(f * 32), int(a * 32):int(e * 32)] = True
+    # (world.js, autoCollide) the game puts a solid in the middle of any standing piece whose middle no box covers: a door frame shuts its own door. Such a piece belongs in DECO
+    B = [(x + C.BOX[n][0], z + C.BOX[n][1], x + C.BOX[n][2], z + C.BOX[n][3]) for n, x, z in C.PLACE if C.BOX.get(n)] + list(getattr(C, 'WALLS', ()))
+    bare = [n for n, x, z in C.PLACE if n not in C.FLAT and n not in getattr(C, 'DECO', ()) and not any(a - .05 < x < e + .05 and b - .05 < z - .1 < f + .05 for a, b, e, f in B)]
+    say(not bare, 'no standing piece gets a solid from the game that nobody asked for: %s' % (bare or 'none'))
     d = int(C.DOOR * 32)
     say(not S[D - 40:, d - 28:d + 28].any(), 'nothing stands in the door')
     for r in (10,):

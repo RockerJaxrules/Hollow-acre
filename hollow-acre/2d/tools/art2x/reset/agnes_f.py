@@ -27,7 +27,7 @@ X0, Y0, W_, H_ = 12, 100, 408, 336
 WP, DP, DOOR, WIN = 12, 7, 4, (2.5, 7.6)
 PX, PZ = 5.6, 3.55                                                                          # the cut walls: one runs back from here, one runs right
 GAP = (6.02, 7.3)                                                                           # her door
-WALLS = [(5.44, 0, 5.8, 3.75), (5.44, 3.4, 6.02, 3.75), (7.3, 3.4, 12, 3.75)]
+WALLS = [(5.44, 0, 5.8, 3.75), (5.44, 3.4, 6.14, 3.9), (7.18, 3.4, 12, 3.9), (5.44, 5.9, 5.8, 7)]
 
 
 def px_(p):
@@ -205,24 +205,36 @@ gGgGgGg.
     c.r(zr - 2, top, zr - 1, zy + 4, TIM[1])
     for y in range(top + 9, zy, 26):
         c.r(wx, y, wx, y + 13, TIM[1])
-    for (a, z) in ((zl, px_(GAP[0])), (px_(GAP[1]), x1)):
-        c.r(a, zy - 5, z, zy + 12, OUT)
-        c.r(a + 1, zy - 4, z - (0 if z == x1 else 1), zy + 3, TIM[2])
-        c.r(a + 1, zy - 4, z - (0 if z == x1 else 1), zy - 3, TIM[4])
-        c.r(a + 1, zy + 3, z - (0 if z == x1 else 1), zy + 3, TIM[1])
-        c.r(a + 1, zy + 5, z - (0 if z == x1 else 1), zy + 11, WHT[2])                                  # its face, to us
-        c.r(a + 1, zy + 5, z - (0 if z == x1 else 1), zy + 5, WHT[4])
-        c.r(a + 1, zy + 11, z - (0 if z == x1 else 1), zy + 11, WHT[1])
+    for (a, z) in ((zl, px_(GAP[0])), (px_(GAP[1]), x1)):                                              # its top, and a white face high enough to be a wall
+        e = z - (0 if z == x1 else 1)
+        c.r(a, zy - 15, z, zy + 12, OUT)
+        c.r(a + 1, zy - 14, e, zy - 7, TIM[2])
+        c.r(a + 1, zy - 14, e, zy - 13, TIM[4])
+        c.r(a + 1, zy - 7, e, zy - 7, TIM[1])
+        c.r(a + 1, zy - 5, e, zy + 11, WHT[2])
+        c.r(a + 1, zy - 5, e, zy - 4, WHT[4])
+        c.r(a + 1, zy - 3, e, zy - 3, WHT[0])
         for x in range(a + 8, z - 2, 8):
-            c.r(x, zy + 6, x, zy + 11, WHT[1])
-            c.r(x + 1, zy + 6, x + 1, zy + 10, WHT[3])
+            c.r(x, zy - 2, x, zy + 7, WHT[1])
+            c.r(x + 1, zy - 2, x + 1, zy + 7, WHT[3])
+        c.r(a + 1, zy + 8, e, zy + 11, WHT[1])
+        c.r(a + 1, zy + 8, e, zy + 8, WHT[3])
         for x in range(a + 12, z - 14, 34):
-            c.r(x, zy, x + 14, zy, TIM[1])
-    c.r(zl + 1, zy - 4, zr - 1, zy - 3, TIM[2])
+            c.r(x, zy - 10, x + 14, zy - 10, TIM[1])
+    c.r(zl + 1, zy - 14, zr - 1, zy - 13, TIM[2])
     c.r(px_(GAP[0]) + 1, zy - 5, px_(GAP[1]) - 1, zy + 11, M(HNB[2], HNB[3], .4))                       # the sill of her door, worn on one side only
     c.r(px_(GAP[0]) + 1, zy - 5, px_(GAP[1]) - 1, zy - 5, HNB[4])
     c.r(px_(GAP[0]) + 1, zy + 11, px_(GAP[1]) - 1, zy + 11, HNB[0])
     c.r(px_(GAP[0]) + 6, zy, px_(GAP[1]) - 10, zy + 5, HNB[4])
+    # ---- the same wall again on this side of the opening, down to the front
+    q = Y0 + int(5.9 * 32)
+    c.r(zl, q - 15, zr, y1 + 1, OUT)
+    c.r(zl + 1, q - 14, zr - 1, y1, TIM[2])
+    c.r(zl + 1, q - 14, zl + 2, y1, TIM[4])
+    c.r(zr - 2, q - 14, zr - 1, y1, TIM[1])
+    c.r(zl + 1, q - 14, zr - 1, q - 13, TIM[4])
+    for y in range(q - 4, y1 - 8, 22):
+        c.r(wx, y, wx, y + 12, TIM[1])
     # ---- the beam, the side walls and the wall nearest us
     T_ = TIM
     c.r(0, 0, w - 1, 7, T_[2])
@@ -1060,40 +1072,45 @@ def curtain(kind=0):
     return c
 
 
-def jamb(marks=False):
-    """a post of her door. On the one with the marks a pencil line for every birthday, and the last of them isn't as high as the latch. Canvas 14 x 82, foot (7, 78)"""
-    w, h, F = 14, 82, 78
+def doorway():
+    """her door, one piece: two posts, the lintel over them, a worn sill. On the right post a pencil line for every birthday, and the last of them isn't as high as the latch.
+    Canvas 62 x 80, foot (31, 76): the posts stand on the foot of the cut wall and run into it"""
+    w, h, F = 62, 80, 76
     c = Cv(w, h)
-    c.box(3, 4, 10, F, WHT[3])
-    c.r(4, 5, 4, F - 1, WHT[4])
-    c.r(9, 5, 9, F - 1, WHT[1])
-    c.r(4, 5, 9, 6, TIM[3])
-    c.r(4, 7, 9, 7, TIM[0])
-    c.box(2, F - 6, 11, F, WHT[3])
-    c.r(3, F - 5, 3, F - 1, WHT[4])
-    if marks:
-        for i, y in enumerate((60, 57, 54, 50, 47, 44, 41, 39, 37)):
-            c.r(4, y, 7 + i % 2, y, '#4a4250')
-            c.px(9, y, '#8a5a60')
-        c.r(4, 36, 8, 36, WHT[4])
-    W.ring_out(c)
+    for a in (6, 46):
+        c.box(a, 8, a + 9, F, WHT[3])
+        c.r(a + 1, 9, a + 2, F - 1, WHT[4])
+        c.r(a + 8, 9, a + 8, F - 1, WHT[1])
+        c.box(a - 1, F - 7, a + 10, F, WHT[3])
+        c.r(a, F - 6, a, F - 1, WHT[4])
+    c.box(3, 4, 58, 12, WHT[3])                                                                       # the lintel, proud of the posts on both sides
+    c.r(4, 5, 57, 5, WHT[4])
+    c.r(4, 11, 57, 11, WHT[1])
+    c.r(16, 13, 45, 13, M(WHT[0], OUT, .4))
+    c.box(1, 1, 60, 4, TIM[3])
+    c.r(2, 2, 59, 2, TIM[4])
+    for i, y in enumerate((60, 57, 54, 50, 47, 44, 41, 39, 37)):
+        c.r(47, y, 51 + i % 2, y, '#4a4250')
+        c.px(53, y, '#8a5a60')
     return c
 
 
+
 FEET = {'stove': (28, 122), 'stove_n': (28, 122), 'sink': (33, 54), 'dresser': (35, 98), 'table': (34, 54), 'table_n': (34, 54), 'chair': (17, 48), 'chair_high': (17, 48), 'mat': (30, 24), 'bench': (38, 54), 'settle': (44, 58), 'armchair': (28, 60),
-        'bigrug': (66, 66), 'radio': (27, 68), 'fern': (23, 60), 'bed': (26, 88), 'shelf': (29, 78), 'coat': (15, 60), 'rug': (43, 42), 'curtain': (26, 86), 'pole': (26, 86), 'curtain_clean': (26, 86), 'jamb': (7, 78), 'jamb_ruth': (7, 78)}
+        'bigrug': (66, 66), 'radio': (27, 68), 'fern': (23, 60), 'bed': (26, 88), 'shelf': (29, 78), 'coat': (15, 60), 'rug': (43, 42), 'curtain': (26, 86), 'pole': (26, 86), 'curtain_clean': (26, 86), 'doorway': (31, 76)}
 MAKE = {'stove': stove, 'stove_n': lambda: stove(True), 'sink': sink, 'dresser': dresser, 'table': table, 'table_n': table_n, 'chair': chair, 'chair_high': lambda: chair('W', True), 'mat': mat, 'bench': bench, 'settle': settle, 'armchair': chairbig,
-        'bigrug': bigrug, 'radio': radio, 'fern': fern, 'bed': bed, 'shelf': shelf, 'coat': coat, 'rug': rug, 'curtain': curtain, 'pole': lambda: curtain(1), 'curtain_clean': lambda: curtain(2), 'jamb': jamb, 'jamb_ruth': lambda: jamb(True)}
+        'bigrug': bigrug, 'radio': radio, 'fern': fern, 'bed': bed, 'shelf': shelf, 'coat': coat, 'rug': rug, 'curtain': curtain, 'pole': lambda: curtain(1), 'curtain_clean': lambda: curtain(2), 'doorway': doorway}
 FLAT = ('mat', 'bigrug', 'coat', 'rug', 'curtain')
 BOX = {'stove': (-.75, -.5, .75, 0), 'sink': (-.85, -.4, .85, 0), 'dresser': (-1, -.4, 1, 0), 'table': (-.9, -.6, .9, 0), 'chair': (-.32, -.25, .32, 0), 'chair_high': (-.32, -.25, .32, 0), 'bench': (-1.05, -.45, 1.05, 0), 'settle': (-1.25, -.5, 1.25, 0),
-       'armchair': (-.75, -.5, .95, 0), 'radio': (-.72, -.4, .72, 0), 'fern': (-.35, -.3, .35, 0), 'bed': (-.7, -2.2, .7, 0), 'shelf': (-.78, -.4, .78, 0), 'jamb': (-.1, -.12, .1, 0), 'jamb_ruth': (-.1, -.12, .1, 0)}
+       'armchair': (-.75, -.5, .95, -.1), 'radio': (-.72, -.4, .72, 0), 'fern': (-.35, -.3, .35, 0), 'bed': (-.7, -2.2, .7, 0), 'shelf': (-.78, -.4, .78, 0)}
+DECO = ('doorway',)                                                                             # open in the middle, so no solid of its own: the walls beside it stop you
 PLACE = [('stove', .95, .95), ('sink', 2.55, .62), ('dresser', 4.42, .62), ('table', 2.35, 4.0), ('chair', .92, 4.02), ('chair_high', 3.78, 4.02), ('mat', 4, 6.8), ('bench', 1.25, 6.6),
-         ('curtain', 7.6, -.45), ('coat', 9.98, -.45), ('shelf', 9.0, .62), ('rug', 8.3, 2.75), ('bed', 11.05, 2.85), ('jamb', 6.02, 3.72), ('jamb_ruth', 7.3, 3.72),
-         ('settle', 9.2, 4.75), ('bigrug', 8.8, 6.45), ('armchair', 7.72, 5.75), ('radio', 11.2, 4.7), ('fern', 11.35, 6.6)]
+         ('curtain', 7.6, -.45), ('coat', 9.98, -.45), ('shelf', 9.0, .62), ('rug', 8.3, 2.75), ('bed', 11.05, 2.85), ('doorway', 6.66, 3.9),
+         ('settle', 9.2, 4.42), ('bigrug', 8.8, 6.45), ('armchair', 8.0, 6.36), ('radio', 11.2, 4.7), ('fern', 11.35, 6.6)]
 KEY, PIC, PRE, HER = 'home_agnes', 'room_agnes', 'ag_', (6.66, 4.6)
 WAKE = {'agnes': (6.4, 1.7), 'you': (7.6, 1.3), 'by the stove': (1.5, 2.1)}
 SPOTS = {'at the curtain': (7.6, 1.3), 'Agnes, chapter 4': (6.4, 1.7), "Ruth's door": (6.66, 3.5), 'the bed': (9.9, 2.4), 'the shelf': (9.0, 1.0), 'the coat': (9.98, 1.0), 'the stove': (.95, 1.4), 'the sink': (2.55, 1.1), 'the dresser': (4.42, 1.1),
-         'the table': (2.35, 4.4), 'the lanterns': (1.25, 5.75), 'the settle': (9.2, 5.2), 'the wireless': (11.2, 5.1), 'the chair': (7.72, 6.2), 'the front room': (5.2, 5.3)}
+         'the table': (2.35, 4.4), 'the lanterns': (1.25, 5.75), 'the settle': (9.2, 4.85), 'the wireless': (11.2, 5.1), 'the chair': (8.0, 6.62), 'the front room': (5.2, 5.3), 'the opening': (5.6, 4.9)}
 GLOW = [(.95, .95, 24, 110, (255, 150, 70), .6), (2.3, -1.3, 0, 100, (255, 206, 124), .55), (2.35, 4.0, 46, 170, (255, 206, 134), .62), (8.6, 5.4, 20, 190, (255, 190, 120), .34)]
 # what the game needs to know besides: who stands where, what you can sit on, the curtain's three states (chapter 4)
 EXTRA = """home:{agnes:[4.75,4.6]},gone:[[2.3,3.35]],seat:{ag_chair:{f:'E',dx:.04},ag_armchair:{f:'S',lift:2},ag_settle:{f:'S',at:[.1],lift:1}},

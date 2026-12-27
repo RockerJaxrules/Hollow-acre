@@ -2,7 +2,7 @@
 and a few things that stand on shelves. 1 art px = 1 game px, 32 px a pace; the floor's far left corner is at (12, 100); the picture is 32 w + 24 by 32 d + 112.
 The light comes from the upper left. A ramp is five colours, dark to light. rooms.py stands a room up, checks it and writes it out.
 
-A back wall can step forward: wall(...) takes x0, x1 in paces and z, how far its foot stands into the room; what's behind it is outside, and black.
+A back wall can step forward: wall(...) takes x0, x1 in paces and z, how far its foot stands into the room; over it the ceiling is boarded, with its joists.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -157,7 +157,14 @@ def wall(c, x0, x1, K, Kw, kind='boards', wains='bead', z=0, dado=64, motif=None
     """a stretch of back wall from x0 to x1 paces, its foot z paces into the room. K: the upper wall, Kw: under the rail"""
     a, b, t = px_(x0), px_(x1) - 1, int(z * 32)
     if z:
-        c.r(a, 0, b, t - 1, '#000000')
+        c.r(a, 0, b, t + 7, TIM[1])                                                                     # boarded over up to the room's own beam: never a black hole
+        for y in range(11, t - 2, 9):
+            c.r(a, y, b, y, OUT)
+            c.r(a, y + 1, b, y + 1, TIM[2])
+        for x in range(a + 22, b - 6, 46):
+            c.r(x, 8, x + 6, t - 1, OUT)
+            c.r(x + 1, 8, x + 5, t - 1, TIM[2])
+            c.r(x + 1, 8, x + 1, t - 1, TIM[3])
     r = lambda p, y, q, v, col: c.r(max(a, p), y + t, min(b, q), v + t, col)
     clip = rect(c.w, c.h, a, 8 + t, b, 99 + t)
     r(a, 8, b, 99, K[3])
@@ -221,7 +228,8 @@ def wall(c, x0, x1, K, Kw, kind='boards', wains='bead', z=0, dado=64, motif=None
     r(a, 99, b, 99, OUT)
     if z:                                                                                               # the beam over a wall that stands forward
         r(a, 0, b, 7, TIM[2])
-        r(a, 0, b, 1, TIM[1])
+        r(a, 0, b, 0, OUT)
+        r(a, 1, b, 1, TIM[3])
         r(a, 6, b, 6, TIM[4])
         r(a, 7, b, 7, OUT)
 
