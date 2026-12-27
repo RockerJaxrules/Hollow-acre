@@ -1030,3 +1030,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - phone and tablet: a small button with the O and the S at the top left. One tap hides every symbol and the button with it, in play and in a scene. The screen picture at the top (Display) brings them back.
   - controller: press both sticks in, anywhere; the same again brings them back. Each stick alone does what it did.
   - keyboard: O, as before. In Settings, Display, "Symbols on unfinished art" is the first row.
+- **167 (item bar):** the owner, Dec 27, playing the newest build: "I noticed you made the watering can green again which I'm fine with but the hot bar is still using the old textures", "For items", "For the tools", "That would be good except the can in the item bar isn't green why?". So:
+  - The first watering can is green everywhere: in the hand, in the bar, in the bag, on the ground. Upgrades keep their own colours (copper, steel, glass), the same in hand and bar.
+  - The five tools' new pictures go in first, then the items, the ones of the first week before the rest. An item in the bar is the same thing as in the hand and on the ground (151).
