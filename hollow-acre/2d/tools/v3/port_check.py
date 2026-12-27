@@ -4,6 +4,7 @@ sheets if a scene dresses them in black. Prints one line per person who lacks so
 import json,re,glob,os,struct,sys,collections
 R=os.path.dirname(os.path.abspath(__file__))+'/../../';P=R+'spr/v3/portraits/'
 NOBODY={'you','voice','crowd','?','all'}  # the player, a voice from the dark, many at once: no picture on purpose
+YOUNG={'pip','finn','ruth','tobias','edwin','bram','vera','wes'}
 MOOD=set('nwloca');L=collections.defaultdict(collections.Counter);BLACK=set()
 def line(o):return isinstance(o,list) and len(o)>=3 and all(isinstance(x,str) for x in o[:3]) and o[1] in MOOD and re.fullmatch(r'[a-z][a-z_]*',o[0])
 def walk(o,ch):
@@ -32,7 +33,8 @@ for w,k in have.items():
     for q in ['']+k:
         p=P+w+('_'+q if q else '')+'.png'
         if not os.path.exists(p):bad.append(f'{w}: index.json names {os.path.basename(p)}, no such file')
-        elif size(p)!=(768,200):bad.append(f'{os.path.basename(p)}: {size(p)}, not 768 x 200')
+        elif size(p)!=((512,200) if q=='wrong' else (768,200)):bad.append(f'{os.path.basename(p)}: {size(p)}, not '+('512 x 200' if q=='wrong' else '768 x 200'))
+    if 'wrong' in k and w in YOUNG:bad.append(f'{w}: a cursed face for somebody under eighteen')   # (OWNER_QUEUE 170, 177: grown people only)
     if 'night' not in k:bad.append(f'{w}: no night sheet')
     if w in BLACK and not {'mourning','mourning_night'}<=set(k):bad.append(f'{w}: in black in a scene, but no funeral sheets')
 for w,c in sorted(L.items(),key=lambda t:-sum(t[1].values())):
