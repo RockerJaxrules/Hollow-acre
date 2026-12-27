@@ -586,22 +586,21 @@ CUT3.scenes['ch2_10a_garage']={real:1,room:'garage',mark:[0,0],out:[['in_hoist']
   {sfx:'spanner',wait:1.1},{dir:{you:'W',wes:'E'},cam:{x:8.8,z:5.9,k:2,t:.9,kp:1.5},wait:.7},{dir:{wes:'S'},say:['wes','“You get used to it.”','neutral']},{wait:.5}]};
 
 // 10b. Ezra and the hen, two sacks with a name on them, and the dog who's waiting on someone
-const cut3Hen={key:'hen',x:12.35,z:4.42,life:1e9,draw(g,X,Y,t){const p=(t*.8)%3;drawSpr('chicken',X,Y-31-(p>2.6?1:0),null,null,0,{ctx:g,flip:true});}};
-const cut3Sack2={key:'sacks2',x:8.7,z:4.3,life:1e9,draw(g,X,Y,t,C){const s=Math.round(cut3Slid(C,'sacks')*26);for(const i of [-17,17]){g.fillStyle='rgba(8,6,10,.35)';g.beginPath();g.ellipse(X+i,Y+s,14,4,0,0,7);g.fill();drawSpr('in_feedsack',X+i,Y+s,null,null,0,{ctx:g});
-    cut3P(g,X+i-15,Y+s-17,30,11,'#2a1810');cut3P(g,X+i-14,Y+s-16,28,9,'#e8d8b0');g.font='8px "Hollow Pixel",monospace';g.fillStyle='#3a1c14';g.textAlign='center';g.fillText('HOLLOW',X+i,Y+s-9);g.textAlign='left';}}};
+const cut3Hen={key:'hen',x:12.35,z:4.42,life:1e9,draw(g,X,Y,t){const p=(t*.8)%3;drawSpr('chicken',X,Y-37-(p>2.6?1:0),null,null,0,{ctx:g,flip:true});}};
+const cut3Sack2={key:'sacks2',x:8.7,z:4.3,life:1e9,draw(g,X,Y,t,C){const s=Math.round(cut3Slid(C,'sacks')*26);for(const i of [-24,14]){g.fillStyle='rgba(8,6,10,.35)';g.beginPath();g.ellipse(X+i,Y+s,16,4,0,0,7);g.fill();drawSpr('v3_fe_sack',X+i,Y+s,null,null,0,{ctx:g});}}};   // (his name stands on the card in the picture)
 const cut3TuckLie=(g,x,y,t,C,a)=>{g.fillStyle='rgba(8,6,10,.35)';g.beginPath();g.ellipse(x,y,15,4,0,0,7);g.fill();const w=a.wag&&C.t-a.wag;if(typeof tuck3Has==='function'&&tuck3Has()){if(w>=0&&w<1.5)tuck3Draw(x,y,'thump','W',w,{ctx:g});else tuck3Draw(x,y,'lie','W',9+t*.7,{ctx:g});}else if(typeof cp3DogDraw==='function')cp3DogDraw(x,y,{d:-1,lie:1});else cut3Tuck(g,x,y,t,C,a);};
-const cut3Bowl=(x,z)=>({key:'bowl',x,z,life:1e9,draw(g,X,Y){cut3P(g,X-8,Y-6,16,6,'#14121a');cut3P(g,X-7,Y-5,14,4,'#7c8290');cut3P(g,X-7,Y-5,4,4,'#a8aebc');cut3P(g,X-6,Y-8,12,3,'#3a2014');cut3P(g,X-5,Y-9,9,3,'#8a5a30');cut3P(g,X-3,Y-9,3,1,'#c08a4c');}});
-CUT3.scenes['ch2_10b_feed']={real:1,room:'shop_feed',mark:[0,0],mus:'valley',fadeIn:.9,cast:{you:{at:[7.5,8.5,'N']},ezra:{at:[11.75,3.62,'E']},tuck:{at:[6.2,7.5,'W'],draw:cut3TuckLie}},beats:[
-  {fx:[cut3Hen,cut3Sack2,cut3Bowl(5.35,7.65)],cam:{x:9.4,z:5.2,k:1,t:0},walk:{you:[[8.4,7],[10.6,5.35]]},sp:1.7,face:{you:'N'},wait:.6},{pose:{ezra:'kneel'},wait:.8},
-  {cam:{x:11.2,z:3.95,k:2,t:1.7,e:'io',kp:1.5},wait:'walk'},{say:['ezra','“No. We’ve talked about this.”','neutral']},{sfx:['hens'],emo:{ezra:'...'},wait:.8},
+const cut3Bowl=(x,z)=>({key:'bowl',x,z,life:1e9,draw(g,X,Y){drawSpr('v3_fe_bowl',X,Y,null,null,0,{ctx:g});}});
+CUT3.scenes['ch2_10b_feed']={real:1,room:'shop_feed',mark:[0,0],mus:'valley',fadeIn:.9,cast:{you:{at:[7.5,8.5,'N']},ezra:{at:[11.75,3.15,'E']},tuck:{at:[6.2,7.45,'W'],draw:cut3TuckLie}},beats:[
+  {fx:[cut3Hen,cut3Sack2,cut3Bowl(5.05,8.2)],cam:{x:9.4,z:5.2,k:1,t:0},walk:{you:[[8.4,7],[10.6,5.1]]},sp:1.7,face:{you:'N'},wait:.6},{pose:{ezra:'kneel'},wait:.8},
+  {cam:{x:11.2,z:3.76,k:2,t:1.7,e:'io',kp:1.5},wait:'walk'},{say:['ezra','“No. We’ve talked about this.”','neutral']},{sfx:['hens'],emo:{ezra:'...'},wait:.8},
   {pose:{ezra:null},dir:{ezra:'S'},wait:.4},{say:['ezra','“Not you. You’re all right. Shut the gate behind you.”','neutral']},
   {ask:[['“I’ve come for the hens’ feed.”',[{say:['ezra','“Good. They’ve been asking.”','happy']}]],['“Is she in trouble?”',[{dir:{ezra:'E'},wait:.6},{say:['ezra','“She knows what she did.”','neutral']}]]]},
-  {cam:{x:9.6,z:4.6,k:1.5,t:1.6,e:'io'},walk:{ezra:[[11.2,3.4],[9.2,3.35],[8.7,3.75]],you:[[10.4,6]]},sp:2.1,face:{ezra:'S',you:'W'},wait:'walk'},
+  {cam:{x:9.6,z:4.6,k:1.5,t:1.6,e:'io'},walk:{ezra:[[11.2,3.4],[9.2,3.35],[8.7,3.75]]},sp:2.1,face:{ezra:'S'},wait:.7},{walk:{you:[[10.4,6]]},sp:2.1,face:{you:'W'},wait:'walk'},
   {pose:{ezra:'push'},run(C){cut3SlidTo(C,'sacks',0,1,.9);},sfx:'cloth',walk:{ezra:[[8.7,4.4]]},sp:.75,wait:1},{pose:{ezra:null},sfx:'earth',cam:{x:9.4,z:4.9,k:2,t:.9,kp:1.5},wait:.7},
   {dir:{ezra:'E'},say:['ezra','“Two sacks. He paid to the end of the month. He was always very exact about that.”','neutral']},
   {say:['ezra','“They’re shut up in your barn. I go up mornings. They’ll not come out for me.”','neutral']},
-  {cam:{x:6.6,z:7,k:2,t:1.5,e:'io',kp:1.5},dir:{ezra:'S',you:'W'},wait:2},{say:['ezra','“That’s his dog. He won’t eat. He’s waiting on someone.”','worried']},
-  {walk:{ezra:[[7.9,4.9],[7.75,6.6],[7.3,7.35]],you:[[8.7,7.3]]},sp:2.2,face:{ezra:'W',you:'W'},wait:.4},
+  {cam:{x:6.6,z:6.55,k:2,t:1.5,e:'io',kp:1.5},dir:{ezra:'S',you:'W'},wait:2},{say:['ezra','“That’s his dog. He won’t eat. He’s waiting on someone.”','worried']},
+  {walk:{ezra:[[7.9,4.9],[7.8,6.6],[7.75,7.35]],you:[[9.05,7.3]]},sp:2.2,face:{ezra:'W',you:'W'},wait:.4},
   {ask:[['“What’s his name?”',[{say:['ezra','“Tuck. He knows it’s his. He’s just not answering to it at the moment.”','happy']},{run(C){C.act.tuck.wag=C.t;},wait:.9}]],
     ['“He looks well fed.”',[{say:['ezra','“That’s fur.”','worried']},{pose:{ezra:'kneel'},wait:.7},{say:['ezra','“Isn’t it, Tuck. That’s all fur.”','worried']},{run(C){C.act.tuck.wag=C.t;},wait:.9},{pose:{ezra:null},wait:.2}]]]},
   {dir:{ezra:'E'},cam:{x:8,z:6.7,k:2,t:.9,kp:1.5},wait:.6},{say:['ezra','“Take the cart. Mind the wheel. It’s got opinions.”','neutral']},{wait:.4}]};
@@ -628,36 +627,32 @@ CUT3.scenes['ch2_10c_forge/2']={real:1,room:'shop_forge',mark:[0,0],mus:'',fadeI
   {pose:{you:null},run(C){C.heat=.4;},dir:{you:'S'},wait:.6},{run:cut3Hammer,wait:.5},{run:cut3Hammer,wait:.8}]};
 
 // 10d. Ida's kitchen: the rack fills, six pumpkins come in over the step, and one loaf of the twelve is put by
-const cut3Loaf=(g,X,Y,k)=>{cut3P(g,X-6,Y-6,13,7,'#2a1408');cut3P(g,X-5,Y-6,11,6,'#a8602a');cut3P(g,X-5,Y-7,11,1,'#2a1408');cut3P(g,X-4,Y-6,9,2,k?'#f0b868':'#d08c44');for(let i=0;i<3;i++)cut3P(g,X-3+i*3,Y-6,1,3,'#7a3e18');};
-// the parsonage's table with its candle taken off it, for the baking
+// the old table with its candle taken off it (his own, in the cabin: cut3Bare)
 let cut3TabC=null;
 const cut3Tab={key:'tab',x:2,z:3.9,life:1e9,draw(g,X,Y){const m=SPR.in_table;if(!cut3TabC){const c=cut3Mk(m.fw,m.fh);drawSpr('in_table',m.ax,m.ay,null,null,0,{ctx:c.g});const d=c.g.getImageData(33,0,6,24);c.g.putImageData(d,25,0);cut3TabC=c;}g.drawImage(cut3TabC,X-m.ax,Y-m.ay);}};
-const CUT3_KIT=[cut3Tab,{key:'rack',x:5.65,z:.98,life:1e9,draw(g,X,Y,t,C){const n=C.loaves===undefined?9:C.loaves;cut3P(g,X-26,Y-68,52,69,'#1c0e08');cut3P(g,X-24,Y-66,48,64,'#2e1a10');for(let r=0;r<4;r++){const y=Y-51+r*16;cut3P(g,X-26,y,52,4,'#1c0e08');cut3P(g,X-25,y,50,2,'#8a5a30');for(let i=0;i<3;i++)if((3-r)*3+i<n)cut3Loaf(g,X-16+i*16,y-1);}
-    for(const x of [-26,23]){cut3P(g,X+x,Y-68,3,69,'#1c0e08');cut3P(g,X+x+1,Y-67,1,67,'#7a4a26');}}},
-  {key:'dough',x:2,z:3.9,dz:.02,life:1e9,draw(g,X,Y,t,C){const p=C.pl||0;Y+=12;for(const [x,y,w] of [[-19,-37,9],[6,-33,12],[-8,-30,16],[12,-39,7]])cut3P(g,X+x,Y+y,w,1,'#efe6d4');
-      if(!p){const s=C.knead?Math.round(Math.sin(t*6)*2):0;cut3P(g,X-10-s,Y-41,21+s*2,10,'#4a3420');cut3P(g,X-9-s,Y-41,19+s*2,9,'#e4d2ac');cut3P(g,X-7-s,Y-41,13+s*2,3,'#f8ecd0');cut3P(g,X-8,Y-34,17,2,'#b89c70');return;}
-      cut3P(g,X-13,Y-34,27,5,'#1c1418');cut3P(g,X-12,Y-34,25,3,'#e8e4dc');cut3P(g,X-10,Y-33,21,1,'#a8a4a8');
-      if(p===2){cut3Loaf(g,X,Y-33,1);for(let i=0;i<4;i++){const u=(t*.45+i*.25)%1;cut3P(g,X-5+i*3+Math.round(Math.sin(t*2+i)*2),Y-43-Math.round(u*16),1,2,`rgba(255,246,228,${(.5*(1-u)).toFixed(2)})`);}}
-      if(p===3){cut3P(g,X-10,Y-41,21,9,'#2a2430');cut3P(g,X-9,Y-41,19,8,'#dcd8e0');cut3P(g,X-7,Y-42,15,2,'#f6f2f4');for(const i of [-6,0,6])cut3P(g,X+i,Y-41,1,8,'#8a5a78');for(const j of [-39,-36])cut3P(g,X-9,Y+j,19,1,'#8a5a78');cut3P(g,X-12,Y-34,3,3,'#dcd8e0');cut3P(g,X+10,Y-34,3,3,'#dcd8e0');}}},
-  {key:'motes',x:2.2,z:3.9,dz:.4,life:1e9,draw(g,X,Y,t){for(let i=0;i<26;i++){const u=(cut3Hn(i,7)+t*(.02+cut3Hn(i,9)*.03))%1,x=X-44+cut3Hn(i,3)*96+Math.sin(t*.7+i)*5,y=Y-104+u*92;cut3P(g,x,y,1,1,`rgba(255,244,214,${(.75*Math.sin(u*3.14)).toFixed(2)})`);}}}];
-const CUT3_SIXP=[[3.5,4.25],[4.25,4.45],[5,4.25],[3.9,5.15],[4.75,5.25],[5.5,5]],cut3SixP=n=>CUT3_SIXP.map(([x,z],i)=>cut3Thing(i%3===1?'pumpkin_b':'pumpkin',x,z,{key:'six'+i,draw(g,X,Y,t,C){if((C.pk||0)>i){g.fillStyle='rgba(8,6,10,.35)';g.beginPath();g.ellipse(X,Y,12,4,0,0,7);g.fill();drawSpr(i%3===1?'pumpkin_b':'pumpkin',X,Y,null,null,0,{ctx:g});}}}));
-const cut3Trip=n=>({flash:'#000',ft:.09,run(C){C.pk=n;},at:{you:[n===4?4.3:3.4,n===4?3.95:3.75,'S']},sfx:'wood',wait:.42});
-const CUT3_HOUT=[['in_table'],['in_chess'],['in_chair'],['in_chairE'],['in_kneeler'],['t_books'],['t_candle'],['in_papers']];
-CUT3.scenes['ch2_10d_kitchen']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HOUT,mus:'valley',fadeIn:.9,cast:{you:{at:[4.2,4.15,'W']},ida:{at:[2,2.95,'S']}},beats:[
-  {fx:CUT3_KIT.concat(cut3SixP()),run(C){C.knead=1;C.pk=1;cut3Pose(C.act.ida,'push');},sfx:['hum',['wood']],cam:{x:4.2,z:1.95,k:1.5,t:0,xp:3.6},wait:1.5},{sfx:'hum',wait:.8},
+// The room's own rack is left out meanwhile (out) and drawn here with as many loaves as there are; dough, plate, loaf and cloth are pictures that stand by the foot of her table (tools/art2x/reset/hale_f.py)
+const CUT3_KIT=[{key:'rack',x:14.85,z:4.35,life:1e9,draw(g,X,Y,t,C){const n=C.loaves||9;drawSpr('v3_ha_rack'+(n>9?'_'+n:''),X,Y,null,null,0,{ctx:g});}},
+  {key:'dough',x:11.7,z:3.75,dz:.02,life:1e9,draw(g,X,Y,t,C){const p=C.pl||0;drawSpr('v3_ha_'+(p?['','plate','plate_loaf','plate_cloth'][p]:C.knead&&Math.sin(t*6)>0?'dough2':'dough'),X,Y,null,null,0,{ctx:g});
+      if(p===2)for(let i=0;i<4;i++){const u=(t*.45+i*.25)%1;cut3P(g,X-5+i*3+Math.round(Math.sin(t*2+i)*2),Y-49-Math.round(u*16),1,2,`rgba(255,246,228,${(.5*(1-u)).toFixed(2)})`);}}},
+  {key:'motes',x:11.5,z:3.75,dz:.4,life:1e9,draw(g,X,Y,t){for(let i=0;i<26;i++){const u=(cut3Hn(i,7)+t*(.02+cut3Hn(i,9)*.03))%1,x=X-44+cut3Hn(i,3)*96+Math.sin(t*.7+i)*5,y=Y-104+u*92;cut3P(g,x,y,1,1,`rgba(255,244,214,${(.75*Math.sin(u*3.14)).toFixed(2)})`);}}}];
+const CUT3_SIXP=[[10.2,4.25],[9.45,4.45],[8.7,4.25],[9.8,5.15],[8.95,5.25],[8.2,5]],cut3SixP=n=>CUT3_SIXP.map(([x,z],i)=>cut3Thing(i%3===1?'pumpkin_b':'pumpkin',x,z,{key:'six'+i,draw(g,X,Y,t,C){if((C.pk||0)>i){g.fillStyle='rgba(8,6,10,.35)';g.beginPath();g.ellipse(X,Y,12,4,0,0,7);g.fill();drawSpr(i%3===1?'pumpkin_b':'pumpkin',X,Y,null,null,0,{ctx:g});}}}));
+const cut3Trip=n=>({flash:'#000',ft:.09,run(C){C.pk=n;},at:{you:[n===4?8.95:9.6,n===4?3.95:3.75,'S']},sfx:'wood',wait:.42});
+const CUT3_HOUT=[['v3_ha_rack']];
+CUT3.scenes['ch2_10d_kitchen']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HOUT,mus:'valley',fadeIn:.9,cast:{you:{at:[9.5,4.15,'E']},ida:{at:[11.7,2.75,'S']}},beats:[
+  {fx:CUT3_KIT.concat(cut3SixP()),run(C){C.knead=1;C.pk=1;cut3Pose(C.act.ida,'push');},sfx:['hum',['wood']],cam:{x:9.8,z:2.6,k:1.5,t:0,xp:10.4},wait:1.5},{sfx:'hum',wait:.8},
   {pose:{ida:null},run(C){C.knead=0;},emo:{ida:'heart'},say:['ida','“Mind the step, mind the pie, mind my elbows. Put them anywhere!”','happy']},{wait:.3},
-  cut3Trip(2),cut3Trip(4),cut3Trip(6),{walk:{you:[[3.25,3.6]]},sp:1.5,face:{you:'W'},cam:{x:3.6,z:2.4,k:1.5,t:1.2,e:'io',xp:3.2},wait:'walk'},
-  {dir:{ida:'E'},say:['ida','“Six! He’d bring me five and a story.”','happy']},
-  {ask:[['“What was the story?”',[{say:['ida','“Slugs, mostly.”','happy']}]],['“There was a seventh.”',[{mus:'',mt:.4,dir:{ida:'S'},wait:1.1},{say:['ida','“You left that one, dear. Didn’t you?”','neutral']},{wait:.5},{mus:'valley',mt:2,dir:{ida:'E'},wait:.3}]]]},
+  cut3Trip(2),cut3Trip(4),cut3Trip(6),{walk:{you:[[9.6,3.55]]},sp:1.5,face:{you:'E'},cam:{x:10.4,z:2.6,k:1.5,t:1.2,e:'io',xp:10.8},wait:'walk'},
+  {dir:{ida:'W'},say:['ida','“Six! He’d bring me five and a story.”','happy']},
+  {ask:[['“What was the story?”',[{say:['ida','“Slugs, mostly.”','happy']}]],['“There was a seventh.”',[{mus:'',mt:.4,dir:{ida:'S'},wait:1.1},{say:['ida','“You left that one, dear. Didn’t you?”','neutral']},{wait:.5},{mus:'valley',mt:2,dir:{ida:'W'},wait:.3}]]]},
   {say:['ida','“Well, you’ve arms. I need twelve loaves, and I’ve made nine.”','happy']},{dir:{ida:'S'},say:['ida','“Knead it like you’re angry.”','happy']},
-  {ask:[['“I’m not angry.”',[{dir:{ida:'E'},say:['ida','“You came for a funeral and you can’t get home. Give it a minute.”','happy']}]],['“I’ve been saving it up.”',[{dir:{ida:'E'},say:['ida','“There we are! Not the table, dear. Just the dough.”','happy']}]]]},{wait:.3}]};
-CUT3.scenes['ch2_10d_kitchen/2']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HOUT,mus:'valley',fadeIn:.5,cast:{you:{at:[1.35,4.6,'N']},ida:{at:[2.7,2.95,'S']}},beats:[
-  {fx:CUT3_KIT.concat(cut3SixP()),run(C){C.pk=6;C.knead=1;cut3Pose(C.act.you,'push');cut3Pose(C.act.ida,'push');},sfx:'hum',cam:{x:3.4,z:3,k:2,t:0,kp:1.5,xp:3},wait:2.2},
-  {fade:[1,.5],wait:.7},{sfx:['creak',['latch']],run(C){C.loaves=12;C.pl=1;C.knead=0;C.act.you.pose=C.act.ida.pose=null;},at:{you:[3.3,3.7,'N'],ida:[5.3,1.65,'N']},light:'gold',cam:{x:4.4,z:1.95,k:1.5,t:0},wait:.4},{fade:[0,.6],wait:.8},
+  {ask:[['“I’m not angry.”',[{dir:{ida:'W'},say:['ida','“You came for a funeral and you can’t get home. Give it a minute.”','happy']}]],['“I’ve been saving it up.”',[{dir:{ida:'W'},say:['ida','“There we are! Not the table, dear. Just the dough.”','happy']}]]]},{wait:.3}]};
+CUT3.scenes['ch2_10d_kitchen/2']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HOUT,mus:'valley',fadeIn:.5,cast:{you:{at:[12.35,4.5,'N']},ida:{at:[11,2.75,'S']}},beats:[
+  {fx:CUT3_KIT.concat(cut3SixP()),run(C){C.pk=6;C.knead=1;cut3Pose(C.act.you,'push');cut3Pose(C.act.ida,'push');},sfx:'hum',cam:{x:10.8,z:3,k:2,t:0,kp:1.5,xp:11.2},wait:2.2},
+  {fade:[1,.5],wait:.7},{sfx:['creak',['latch']],run(C){C.loaves=12;C.pl=1;C.knead=0;C.act.you.pose=C.act.ida.pose=null;},at:{you:[9.5,3.5,'E'],ida:[14.4,5,'N']},light:'gold',cam:{x:12.6,z:3.2,k:1.5,t:0,xp:13.1},wait:.4},{fade:[0,.6],wait:.8},
   {dir:{ida:'S'},say:['ida','“That’s bread. You can do that at home now, on that wicked stove.”','happy']},
-  {dir:{ida:'N'},wait:.7},{walk:{ida:[[4.6,2.2],[2.6,2.55],[2.05,3.12]]},sp:1.8,face:{ida:'S'},wait:'walk'},
+  {dir:{ida:'N'},wait:.7},{walk:{ida:[[13.62,4.5],[13.62,2.7],[11.75,2.75]]},sp:1.8,face:{ida:'S'},wait:'walk'},
   // one of the twelve, by itself, on a plate; and then with a cloth over it. We never see it carried
-  {flash:'#000',ft:.12,run(C){C.loaves=11;C.pl=2;},dir:{you:'W'},sfx:'clink',cam:{x:2.6,z:2.8,k:2,t:0},wait:.6},{cam:{x:2.1,z:2.88,k:3,t:1.3,e:'io',kp:2.5},wait:1.9},{flash:'#000',ft:.2,run(C){C.pl=3;},sfx:'cloth',mus:'',mt:1.5,wait:1.5},
+  {flash:'#000',ft:.12,run(C){C.loaves=11;C.pl=2;},dir:{you:'E'},sfx:'clink',cam:{x:11.6,z:2.8,k:2,t:0},wait:.6},{cam:{x:11.7,z:2.7,k:3,t:1.3,e:'io',kp:2.5},wait:1.9},{flash:'#000',ft:.2,run(C){C.pl=3;},sfx:'cloth',mus:'',mt:1.5,wait:1.5},
   {say:['ida','“That one’s spoken for.”','neutral']},{wait:.7}]};
 
 // 10e. Nine turnips on Caitlyn's counter

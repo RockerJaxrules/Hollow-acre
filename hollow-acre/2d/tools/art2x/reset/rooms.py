@@ -12,7 +12,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 _C = {}
-SHIPPED = {'coal': "whole, looked at: only the outline of the shovel's grip lies on the top row, the wood under it is closed on both sides"}
+SHIPPED = {'coal': "whole, looked at: only the outline of the shovel's grip lies on the top row, the wood under it is closed on both sides",
+           'bales': 'whole, looked at: the right end of the bale lies on its last column'}
 
 
 def art(C, n):
