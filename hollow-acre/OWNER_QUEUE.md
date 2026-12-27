@@ -1003,3 +1003,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - June does not drive it. She stands beside it and lifts the bag in and out; nobody is seen behind its dark windows, and nobody says who drives. Pictures of June in its seat stay out of the game.
   - The bread truck stands beside Coyle's store on Tuesday morning (Everett: "I saw them on Tuesday, from the bread truck"), nobody seen in it, gone by noon in the same way.
   - Both stand where the map check allows it (145), and neither blocks a door or a path.
+- **157 (light and dark; my calls):**
+  - Lamplight in the rooms never goes past 255,226,184, so where two lamps meet it stays amber and never turns green.
+  - Outdoors at night the lamp falls off smoothly, warm and amber, and beyond it is nearly as dark as today. A draft in hard, leaf-cut rings of light was turned down: on the whole screen it looked like camouflage and took the fear out of the night. Only so much light stays outside the lamp that grass is a very dark green instead of black. The red eyes stay exactly as they are.
+  - The new ground is shown to the owner before it goes in, by day and by night apart, and a phone must not get slower by it.
+- **158 (no flash of the old figure at the start; my call):** while the new drawings are still arriving the game waits for them, twenty seconds at most, and says so; only when nothing is arriving any more does it start after six.
+- **159 (new faces; my call, from decision 149):** no accepted portrait gets a new face, and no redrawn one goes into the game, before the owner has seen the draft and said yes. Hands, cloth and props may be mended without asking.
