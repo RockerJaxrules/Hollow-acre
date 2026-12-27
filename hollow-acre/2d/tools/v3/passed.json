@@ -31,5 +31,6 @@
   ["sh/pl/pl_outer_barncoat*_m", "His barn coat", "all of it", "two blind critics (6.5 and 6); the one fix they asked for is still to come"],
   ["sh/pl/pl_hair_sidepart*_m", "His hair: Side part", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["", "Her jeans", "all of it", "the coordinator"],
-  ["plants/crop_*", "the player's crops, nine kinds in four stages", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"]
+  ["plants/crop_*", "the player's crops, nine kinds in four stages", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["portraits/june*", "June's portrait, six faces", "all of it, by day, by night and in mourning; not to be changed", "the owner"]
  ]}
