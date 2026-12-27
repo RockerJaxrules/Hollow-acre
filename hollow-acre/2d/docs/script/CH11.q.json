@@ -104,7 +104,7 @@
  {"who": "ida", "at": {"r": "church", "x": 6, "z": 2.3}, "dir": "S", "hold": "chair", "if": {"step": ["ch11_chairs", 0, 1], "h": [6, 19]}},
  {"who": "hollis", "at": ["the_acre", "post", -4.6, 5.4], "dir": "N", "hold": "pole", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
  {"who": "nell", "at": ["the_acre", "post", -2.4, 6], "dir": "N", "hold": "tape", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
- {"who": "wes", "at": ["the_acre", "post", 2.4, 6], "dir": "N", "hold": "pole", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
+ {"who": "wes", "at": ["the_acre", "post", 1.3, 6.1], "dir": "N", "hold": "pole", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
  {"who": "gideon", "at": ["the_acre", "post", 4.6, 5.4], "dir": "N", "hold": "hook", "if": {"step": ["ch11_poles", 0, 3], "h": [7, 19]}},
  {"who": "agnes", "at": ["the_acre", "post", -0.4, 6.2], "dir": "N", "hold": "lamp", "if": {"step": ["ch11_poles", 3], "h": [7, 19]}},
  {"who": "agnes", "at": ["square", "view", 0.9, 0.6], "dir": "W", "hold": "wick", "if": {"step": ["ch11_oil", 0, 1], "h": [6.5, 19.4]}},
