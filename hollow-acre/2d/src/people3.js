@@ -24,8 +24,11 @@ const PEOPLE3={
   silas:pe3Row('silas',{h:48,fps:8,ns:16,v:.85,eye:[-32,-5,4,-5,3],bob:{walk:[[0,1,2,1,0,1,2,1,0]],sit:[[4,5,5,4],0,[2,2,2,2]]},hand:{S:[-10,-9],N:[9,-9],E:[-4,-9],W:[4,-9]},sit:1,
     use:{row:12,sit:16,row2:20,sit2:24,dy:3,hold:[[-5,-13],[6,-13,1],[5,-14],[-10,-15,1]],lift:[[-19,-31],[17,-31],[17,-31],[-18,-31]],raise:[[-19,-39],[17,-39],[19,-38],[-20,-38]],give:[[-3,-13],[13,-31,1],[14,-16],[-14,-16]],lamp:[[-21,-38],[19,-38],[19,-34],[-20,-34]],both:[[-1,-12],[-1,-12,1],[7,-13],[-7,-13]],hang:{hold:[[-5,-15,-9],[6,-15,-9,1],[5,-16,-10],[-10,-17,-11,1]],give:[[-3,-10,-7],[13,-34,-29,1],[13,-19,-13],[-14,-19,-13]],lamp:[[-21,-40,-35],[19,-40,-35],[19,-36,-31],[-20,-36,-31]]},pair:{both:[[-4,-12,2,-12],[2,-12,-4,-12,1],[4,-12,9,-14],[-5,-12,-10,-14]]}}}),
   gideon:pe3Row('gideon',{h:49,fps:8,ns:16,v:.95,eye:[-34,-7,6,-5,3],bob:{walk:[[0,0,1,0,0,0,1,0,0],[0,0,-1,-1,0,0,1,1,0]],sit:[[3,4,4,3]]},hand:{S:[-15,-12],N:[14,-12],E:[-4,-13],W:[4,-13]},sit:1,
-    use:{row:13,sit:17,row2:21,sit2:25,dy:3,hold:[[-9,-17],[7,-17,1],[7,-17],[-12,-17,1]],lift:[[-19,-30],[17,-30],[17,-30],[-18,-30]],raise:[[-18,-41],[16,-41],[16,-37],[-17,-37]],give:[[-2,-13],[15,-29,1],[18,-19],[-17,-19]],lamp:[[-20,-42],[18,-42],[18,-38],[-19,-38]],both:[[-1,-14],[-1,-14,1],[10,-15],[-10,-15]],hang:{hold:[[-9,-20,-13],[7,-20,-13,1],[7,-20,-13],[-12,-20,-13,1]],give:[[-4,-11,-8],[15,-33,-26,1],[17,-23,-16],[-17,-23,-16]],lamp:[[-20,-44,-38],[18,-44,-38],[18,-40,-34],[-19,-40,-34]]},pair:{both:[[-4,-14,3,-14],[3,-14,-4,-14,1],[7,-14,12,-17],[-8,-14,-13,-17]]}},
-    clips:{hammer:{N:[12,6],W:[5,1],S:[6,1],E:[7,1]}},poses:{blow:['hammer',[0,1,2,3,4,5],.075]}}),   // at the anvil, his back to us: the fourth lands, the last lies on the iron
+    use:{row:22,sit:26,row2:30,sit2:34,dy:3,hold:[[-9,-17],[7,-17,1],[7,-17],[-12,-17,1]],lift:[[-19,-30],[17,-30],[17,-30],[-18,-30]],raise:[[-18,-41],[16,-41],[16,-37],[-17,-37]],give:[[-2,-13],[15,-29,1],[18,-19],[-17,-19]],lamp:[[-20,-42],[18,-42],[18,-38],[-19,-38]],both:[[-1,-14],[-1,-14,1],[10,-15],[-10,-15]],hang:{hold:[[-9,-20,-13],[7,-20,-13,1],[7,-20,-13],[-12,-20,-13,1]],give:[[-4,-11,-8],[15,-33,-26,1],[17,-23,-16],[-17,-23,-16]],lamp:[[-20,-44,-38],[18,-44,-38],[18,-40,-34],[-19,-40,-34]]},pair:{both:[[-4,-14,3,-14],[3,-14,-4,-14,1],[7,-14,12,-17],[-8,-14,-13,-17]]}},
+    // at his anvil (smith_t.py): the swing, and the tap, the look, at rest. Each has its front half (F: the iron, the tongs, the hammer), laid over the anvil; hold is for
+    // the forge game: the iron in the tongs, 4 frames, and the tongs alone. In a scene the blow lands at .44 s
+    clips:{hammer:{S:[12,9],E:[16,9],N:[4,1],W:[5,1]},hammerF:{S:[13,9],E:[17,9]},smith:{S:[14,8],E:[18,8],N:[4,1],W:[5,1]},smithF:{S:[15,8],E:[19,8]},hold:{W:[20,8],N:[4,1],S:[6,1],E:[7,1]},holdF:{W:[21,8]}},
+    poses:{blow:['hammer',[0,0,1,1,2,2,3,3,3,4,5,6,7,7,8,8],.04]}}),
   abel:pe3Row('abel',{h:48,fps:9,ns:16,v:.95,eye:[-32,-6,5,-5,2,-31],bob:{walk:[[0,0,1,1,0,0,1,1,0],[0,-1,-2,-2,0,1,2,2,0]]},hand:{S:[-14,-9],N:[13,-9],E:[-2,-9],W:[2,-9]},fiddle:1,
     clips:{free:{N:[8,4],W:[9,4],S:[10,4],E:[11,4]},play:{S:[12,6],N:[8,1],W:[9,1],E:[11,1]}},   // without his sack; and with his own fiddle, four strokes, the bow still, the blink
     poses:{free:['free',[0,1,2,0,0,1,2,0,0,1,2,3],.33],play:['play',[0,1,2,3],.14],fiddle:['play',[4,4,4,4,4,4,4,4,4,5],.3]},
@@ -128,6 +131,35 @@ if(V3.on){
   {const _m=mindNPCOver;mindNPCOver=function(n,X,Y){const q=PE3.on[n.def.id];return _m.call(this,n,X,q?Y+q.eye[0]+34:Y);};}
   // a scene's book (or fiddle) isn't drawn over one their own sheet has in hand; Abel's is there while he plays it
   if(typeof CUT3_H!=='undefined')for(const k of ['book','fiddle'])if(CUT3_H[k]&&CUT3_H[k].front){const _b=CUT3_H[k].front;CUT3_H[k].front=function(g,x,y,C,a){const q=a&&PE3.on[a.id];if(!(q&&q[k]&&(k==='book'||a.pose&&q.poses[a.pose.n]&&q.poses[a.pose.n][0]==='play')))_b.apply(this,arguments);};}
+  // ---- at work (OWNER_QUEUE 181, 183). What somebody works with is in their hands at their work and nowhere else. A line of PE3_WORK: the job of their day (town.js), where
+  // they stand to it (at: from the room's corner, or in the valley, to the pixel, since their hands lie on the thing), z: the row the front half (clip + F) is laid over, beats:
+  // their round of [clip, frame, ms, sound]. bare: the thing they work on without what lies on it, meanwhile. till: where they go when you come to the counter
+  const S1=[['hammer',0,80],['hammer',1,80],['hammer',2,80],['hammer',3,120],['hammer',4,40],['hammer',5,40],['hammer',6,40,'blow'],['hammer',7,80],['hammer',8,80]],
+    TAP=[['smith',0,120],['smith',1,80,'tap'],['smith',2,120],['smith',3,480],['smith',4,480],['smith',3,600]],SMITH=[...S1,...S1,...TAP,...S1,...S1,...S1,...TAP];
+  PE3.work={gideon:{forge:{room:'shop_forge',at:[3+1/32,3.9-28/32],dir:'S',z:3.92,beats:SMITH,talk:['smith',[5,6]],till:[10.4,3.6],counter:[10.4,5.4],left:[[3+1/32,3.9-28/32],'smithF','S',5]},
+    forge_yard:{at:[125.81-25/32,44.19-26/32],dir:'E',z:44.21,beats:SMITH,talk:['smith',[5,6]],bare:['v3_anvil','v3_fo_anvil',1/32]}}};
+  const own=(id,k)=>{const W=PE3.work[id];return W&&W[k]||null;},xz=W=>{const R=W.room&&ROOMS[W.room];return R?[R.ox+W.at[0],R.oz+W.at[1]]:W.at;};
+  // the walk to their work ends at the work itself; at the counter while you're there
+  {const _s=wk3Spot;wk3Spot=function(n,w){const t=_s.apply(this,arguments),W=t&&own(n.def.id,w);if(!W||!PE3.on[n.def.id])return t;const q=W.room&&ROOMS[W.room];[t.x,t.z]=n.till&&W.till?[q.ox+W.till[0],q.oz+W.till[1]]:xz(W);return t;};}
+  const bare=(W,on)=>{const o=W.bare&&(W.o||(W.o=OBJ.find(o=>o.spr===W.bare[0]&&Math.hypot(o.x-W.at[0],o.z-W.at[1])<2)));if(!o||!!W.off===on)return;W.off=on;o.spr=W.bare[on?1:0];o.x+=on?W.bare[2]:-W.bare[2];};
+  const ring=v=>{PE3.rang=(PE3.rang||0)+1;try{if(typeof A!=='undefined'&&A.ok){A.tone(1760,.4,'triangle',.05*v,{verb:true,slide:1730});A.tone(2640,.25,'sine',.025*v,{verb:true});A.hiss(.04,.14*v,'bandpass',1900,{a:.002});}}catch(e){}};   // (as in the scenes)
+  function work(dt){for(const id in PE3.work){const n=npcById(id),J=PE3.work[id];if(!n||!PE3.on[id])continue;const k=n.loc==='in'?n.inWant:n.target,W=J[k],C=typeof CUT3!=='undefined'&&CUT3.cur;
+      if(W&&W.till){const R=ROOMS[W.room],d=S.room===W.room?Math.hypot(P.x-R.ox-W.counter[0],P.z-R.oz-W.counter[1]):99;n.tw=(n.till?d>3.6:d<2.2)?(n.tw||0)+dt:0;if(n.tw>(n.till?5:.25)){n.tw=0;n.till=!n.till;if(n.wk)n.wk.want=null,n.wk.ck=0;}}
+      const p=W&&xz(W),on=!!(W&&!C&&n.vis&&n.loc!=='v3'&&!n.till&&!(n.wk&&n.wk.way&&n.wk.way.length)&&Math.hypot(n.x-p[0],n.z-p[1])<.3&&(!n.pose||n.pose.work));
+      for(const q in J)if(J[q].bare)bare(J[q],on&&q===k);
+      if(!on){if(n.pose&&n.pose.work)n.pose=null;continue;}
+      n.x=p[0];n.z=p[1];n.dir=W.dir;const w=n.pose||(n.pose={work:1,i:0,ms:0,t0:0});w.W=W;
+      if(talkingTo===n){w.c=W.talk[0];w.f=W.talk[1][Math.floor(performance.now()/600)%W.talk[1].length];w.i=0;w.ms=0;continue;}
+      w.ms+=dt*1000;let b=W.beats[w.i];while(w.ms>=b[2]){w.ms-=b[2];w.i=(w.i+1)%W.beats.length;b=W.beats[w.i];if(b[3]&&(S.room||null)===(W.room||null)){const d=Math.hypot(P.x-n.x,P.z-n.z);if(d<11)ring((b[3]==='tap'?.35:.7)*(1-d/12));}}
+      w.c=b[0];w.f=b[1];}}
+  for(const k of ['townTick','wk3Town']){const _t=k==='townTick'?townTick:wk3Town,f=function(dt){const r=_t.apply(this,arguments);work(dt);return r;};if(k==='townTick')townTick=f;else wk3Town=f;}   // (in the story walk3.js has the day to itself)
+  {const _f=npcPoseFrame;npcPoseFrame=function(n){return n.pose.work?n.pose.f:_f.apply(this,arguments);};}
+  {const _l=lifeDrawables;lifeDrawables=function(D){_l.apply(this,arguments);if(S.mode==='title')return;for(const id in PE3.work){const n=npcById(id),p=n&&n.pose;if(!PE3.on[id])continue;
+      if(p&&p.work&&p.c&&SPR[id].clips[p.c+'F']&&onScreen(n.x,n.z,90)){const R=p.W.room&&ROOMS[p.W.room];D.push({z:(R?R.oz:0)+p.W.z,mind:1,draw(){drawSpr(id,sx(n.x),sz(n.z),p.c+'F',n.dir,p.f);}});}
+      else for(const k in PE3.work[id]){const W=PE3.work[id][k],L=W.left,R=ROOMS[W.room];   // what they've laid down, while they're away
+        if(L&&S.room===W.room&&!(typeof CUT3!=='undefined'&&CUT3.cur&&CUT3.cur.act&&CUT3.cur.act[id]))D.push({z:R.oz+W.z,mind:1,draw(){drawSpr(id,sx(R.ox+L[0][0]),sz(R.oz+L[0][1]),L[1],L[2],L[3]);}});}}};}
+  // a scene lays the front half over the thing itself: pe3Front(g, C, id, X, Y), the point his feet are at
   for(const id of Object.keys(PEOPLE3))pe3Load(id);
   v3Part('people3');
 }
+function pe3Front(g,C,id,X,Y){const a=C.act[id],own=a&&a.vis!==false&&cut3Person(id,a.skin==='black');if(!own)return;const [c,d,f]=cut3FrmOwn(a,own,C),F=SPR[own.use].clips;if(F[c+'F']&&F[c+'F'][d])drawSpr(own.use,X,Y,c+'F',d,f,{ctx:g});}

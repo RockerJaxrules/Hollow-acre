@@ -357,7 +357,7 @@ HAIRLINE = {'gideon': 16, 'abel': 21, 'otto': 27, 'dunn': 21, 'ezra': 24, 'wes':
 FLIP_HAT = set()
 # what is drawn at rest, back to front
 REST = {
-    'gideon': {'S': 'BODY ARM_L TOOL ARM_R HEAD', 'E': 'TOOL ARM_FAR BODY ARM HEAD', 'N': 'BODY ARM_L TOOL ARM_R HEAD', 'W': 'BODY TOOL ARM HEAD'},
+    'gideon': {f: 'BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM_R HEAD' for f in 'SENW'},      # his hands are empty: the hammer is at the anvil (smith_t.py)
     'abel': {'S': 'ARM_L BODY SACK ARM_UP HEAD HAT', 'E': 'SACK BODY ARM HEAD HAT', 'N': 'ARM_L ARM_UP BODY SACK HEAD HAT', 'W': 'BODY HEAD HAT SACK ARM_UP'},
     'otto': {'S': 'BODY STRAP ARM_L CREEL ARM_C HEAD HAT', 'E': 'CREEL ARM_FAR BODY STRAP ARM HEAD HAT', 'N': 'BODY STRAP ARM_L CREEL ARM_C HEAD HAT', 'W': 'BODY STRAP CREEL ARM_C HEAD HAT'},
     'dunn': {'S': 'BODY HEAD HAT', 'E': 'BODY ARM_X HEAD HAT', 'N': 'BODY HEAD HAT', 'W': 'BODY ARM_X HEAD HAT'},
@@ -686,27 +686,11 @@ def use(who, f, k, black=False, seat=False, page=0):
 
 
 # ---- what one scene asks of one man ------------------------------------------------------------------------------------------
-# more rows under his others, on the day's sheet: (clip, facing, frames). hammer: Gideon at the anvil with his back to us: the hammer leaves
-# the iron, goes up, hangs behind him, lands (the 4th), jumps, lies there. free: Abel without his sack. play: Abel's fiddle: four strokes of the
-# bow, the bow held still, the blink. In people3.js: clips:{hammer:{N:[row, frames],...}}
-ACTS = {'gideon': [('hammer', 'N', 6)], 'abel': [('free', f, 4) for f in 'NWSE'] + [('play', 'S', 6)]}
-
-
-def hammer(k):
-    who, up = 'gideon', (0, 0, -1, 1, 1, 0)[k]              # he stretches as it goes back and drops as it lands
-    body, arm = part(who, 'BODY', 'N'), {0: 'HIT', 1: 'RAISE', 2: 'COCK'}.get(k, 'HIT')
-    lift = {0: -3, 4: -2}.get(k, 0)
-    top = lambda p: shifted(p, 0, up)
-    right = join(cut(part(who, 'ARM_L', 'N'), 0, 41), g(who, 'TONGS', 'N'))
-    L = [('ARM', top(right)), ('BODY', body), ('BODY', top(cut(body, 0, HIP[who]))),
-         ('ARM', shifted(g(who, arm, 'N'), 0, up + lift)), ('HEAD', shifted(part(who, 'HEAD', 'N'), 0, up + (k == 3)))]
-    if k == 2:
-        L.append(('ARM', top(g(who, 'FIST', 'N'))))
-    out = []
-    for n, p in L:
-        p = G.ink(p)
-        out.append(G.seam(p, out) if n == 'ARM' and out else p)
-    return C.compose([(rows, x, y) for x, y, rows in out])
+# more rows under his others, on the day's sheet: (clip, facing, frames). Gideon at his anvil: smith_t.py, a row behind the anvil and a row
+# before it for each. free: Abel without his sack. play: Abel's fiddle: four strokes of the bow, the bow held still, the blink.
+# In people3.js: clips:{hammer:{S:[row, frames],...}}
+ACTS = {'gideon': [('smith_t', f, n) for f, n in (('S', 9), ('S', 9), ('S', 8), ('S', 8), ('E', 9), ('E', 9), ('E', 8), ('E', 8), ('W', 8), ('W', 8))],
+        'abel': [('free', f, 4) for f in 'NWSE'] + [('play', 'S', 6)]}
 
 
 def play(k):
@@ -725,7 +709,7 @@ def play(k):
 
 
 def act(who, clip, f, k):
-    return hammer(k) if clip == 'hammer' else play(k) if clip == 'play' else idle(who, f, k, bare=True)
+    return play(k) if clip == 'play' else idle(who, f, k, bare=True)
 
 
 # ---- the walk: one rig, eight steps, 3 px of ground a frame -------------------------------------------------------------
@@ -978,7 +962,7 @@ def frame(who, f, k, clip='walk', black=False):
 
 
 def framed(who, f, k, clip, black):
-    if clip in ('hammer', 'free', 'play'):
+    if clip in ('free', 'play'):
         return sealed(act(who, clip, f, k))
     if clip in CLIPS:
         ch = use(who, f, k, black, CLIPS[clip][1], CLIPS[clip][0])
@@ -1007,6 +991,12 @@ def sheet(who, black):
         for k in range(8):
             im.paste(Image.fromarray(rgba(who, f, k, clip, black)), (k * FW, (top + len(acts) + r) * FH))
     for r, (clip, f, n) in enumerate(acts):                  # (nobody hammers or fiddles at a funeral: there he stands)
+        if clip == 'smith_t':
+            import smith_t
+            if not black:
+                im.paste(smith_t.row(r), (0, (top + r) * FH))
+                continue
+            n *= smith_t.ROWS[r][2] == 0
         for k in range(n):
             im.paste(Image.fromarray(rgba(who, f, *((k % 4, 'idle', True) if black else (k, clip)))), (k * FW, (top + r) * FH))
     for r, f in enumerate('NWSE'):
@@ -1131,11 +1121,15 @@ def check(who, sheets=True):
     for w in who:
         pals = [P.palette(w, b) for b in (False, True)]
         size, firm = [], []
+        if w == 'gideon':                                    # (his work at the anvil is checked by its own measures)
+            import smith_t
+            for q in smith_t.check():
+                fail(*q)
         for f in 'SENW':
             rest = frame(w, f, 0)
             for black in (False, True):
                 for clip, k in [('idle', i) for i in range(4)] + [('walk', i) for i in range(1, 9)] + [('sit', i) for i in range(4 * (w in SITS))] + \
-                        [(c, i) for c, fc, n in ACTS.get(w, []) if fc == f and not black for i in range(n)]:
+                        [(c, i) for c, fc, n in ACTS.get(w, []) if fc == f and not black and c != 'smith_t' for i in range(n)]:
                     ch = frame(w, f, k, clip, black)
                     miss = set(ch.ravel()) - set(pals[black]) - {'.'}
                     if miss:

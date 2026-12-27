@@ -645,25 +645,27 @@ CUT3.scenes['ch2_10b_feed']={real:1,room:'shop_feed',mark:[0,0],mus:'valley',fad
   {dir:{ezra:'E'},cam:{x:8,z:6.7,k:2,t:.9,kp:1.5},wait:.6},{say:['ezra','“Take the cart. Mind the wheel. It’s got opinions.”','neutral']},{wait:.4}]};
 
 // 10c. Gideon, who never looks up. Before the bellows, and after
-const cut3Hammer=(C,n)=>{const a=C.act.gideon;if(!a)return;cut3Pose(a,'blow');C.hit=C.t+.26;cut3Sfx(C,'anvil');};
-const CUT3_IRON={key:'iron',x:3.2,z:3.95,dz:.02,life:1e9,draw(g,X,Y,t,C){cut3P(g,X-12,Y-32,15,3,'#5a1408');cut3P(g,X-11,Y-32,13,2,'#ff7a24');cut3P(g,X-9,Y-32,7,1,'#ffd890');const u=C.hit&&C.t-C.hit;if(u>=0&&u<.4)for(let i=0;i<9;i++){const a=i/9*6.28+C.hit,r=u*(50+i%3*26);cut3P(g,X-4+Math.cos(a)*r,Y-33+Math.sin(a)*r*.6+u*u*90,u<.2?2:1,u<.2?2:1,i&1?'#ffe9a8':'#ff9a3c');}},
+// (the hammer is on the iron at .44 s, and there it sounds; between the blows he holds the iron up and looks at it)
+const cut3Hammer=(C,n)=>{const a=C.act.gideon;if(!a)return;cut3Pose(a,'blow');a.pose.sp=.64/a.pose.f.length;C.hit=C.t+.44;C.rung=0;};
+const cut3Smith=C=>{const a=C.act.gideon;if(C.hit&&!C.rung&&C.t>=C.hit){C.rung=1;cut3Sfx(C,'anvil');}if(a&&!a.pose&&a.clip==='idle')cut3Pose(a,['smith',[3,3,3,4,4,3,3],.45]);};
+const CUT3_IRON={key:'iron',x:3,z:3.95,dz:.02,life:1e9,draw(g,X,Y,t,C){const a=C.act.gideon;if(a)pe3Front(g,C,'gideon',X+(a.x-3)*32,Y+(a.z-3.95)*32);},
   glow(C){const u=C.hit&&C.t-C.hit;cut3Glow(C,3.1,3.95,30,46+(u>=0&&u<.25?40:0),[255,150,60],.6);cut3Glow(C,2.2,1.5,34,150*cut3Flick(C.t)*(1+.35*(C.heat||0)),[255,130,50],.75);}};
 
 const CUT3_LAID={key:'laid',x:6.6,z:1.24,dz:.02,life:1e9,draw(g,X,Y){for(const [i,c] of [[0,'#a87040'],[4,'#7a4a26'],[8,'#8a5a30']]){cut3P(g,X-14+i,Y-31+i,34,3,'#1c100a');cut3P(g,X-13+i,Y-31+i,32,2,c);cut3P(g,X-18+i,Y-34+i,6,8,'#14121a');cut3P(g,X-17+i,Y-33+i,4,6,'#8a92a0');}}};
 // the calendar by the door: a leaf for each day, and whatever day it is, that one
 CUT3.wides.forge_day={w:760,h:560,rest:{x:380,y:262,z:1},vig:.35,pics:['forge_day'],make:()=>[{c:cut3Im('forge_day'),p:1}]};
-CUT3.scenes['ch2_10c_forge']={real:1,room:'shop_forge',mark:[0,0],mus:'',fadeIn:.8,cast:{you:{at:[6.55,2.35,'N']},gideon:{at:[3.2,4.55,'N']}},beats:[
-  {pre:['forge_day'],fx:[CUT3_IRON,CUT3_LAID],cam:{x:5.6,z:2.9,k:1,t:0,xp:4.8},sfx:['wood',['wood']],wait:.7},{run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:.48},{run:cut3Hammer,walk:{you:[[6.55,3.45],[5.9,4.2],[5.3,5.35]]},sp:1.7,face:{you:'W'},wait:1.1},
-  {cam:{x:4.6,z:2.7,k:1.5,t:1.8,e:'io',xp:4.4},run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:.48},{run:cut3Hammer,wait:'walk'},{wait:.3},{say:['gideon','“You’re in the light.”','neutral']},
+CUT3.scenes['ch2_10c_forge']={real:1,tick:cut3Smith,room:'shop_forge',mark:[0,0],mus:'',fadeIn:.8,cast:{you:{at:[6.55,2.35,'N']},gideon:{at:[3+1/32,3.9-28/32,'S']}},beats:[
+  {pre:['forge_day'],fx:[CUT3_IRON,CUT3_LAID],cam:{x:5.6,z:2.9,k:1,t:0,xp:4.8},sfx:['wood',['wood']],wait:.7},{run:cut3Hammer,wait:.64},{run:cut3Hammer,wait:.64},{run:cut3Hammer,walk:{you:[[6.55,3.45],[5.9,4.2],[5.3,5.35]]},sp:1.7,face:{you:'W'},wait:1.1},
+  {cam:{x:4.6,z:2.7,k:1.5,t:1.8,e:'io',xp:4.4},run:cut3Hammer,wait:.64},{run:cut3Hammer,wait:.64},{run:cut3Hammer,wait:'walk'},{wait:.3},{say:['gideon','“You’re in the light.”','neutral']},
   {walk:{you:[[5.6,4.4],[6.55,3.45],[6.55,2.35]]},sp:1.7,face:{you:'N'},cam:{x:4.7,z:2.4,k:1.5,t:1.6,e:'io'},run:cut3Hammer,wait:'walk'},
   {wait:.3},{run:cut3Hammer,wait:.8},{say:['gideon','“That’s his hoe.”','neutral']},{dir:{you:'W'},wait:.2},
-  {ask:[['“How can you tell?”',[{run:cut3Hammer,wait:.6},{say:['gideon','“Rivet.”','neutral']}]],['“He asked you to sharpen them.”',[{run:cut3Hammer,wait:.6},{say:['gideon','“He asked in August.”','neutral']}]]]},
-  {run:cut3Hammer,wait:.6},{say:['gideon','“Leave it. Tuesday.”','neutral']},{dir:{you:'E'},wait:.5},
+  {ask:[['“How can you tell?”',[{run:cut3Hammer,wait:.8},{say:['gideon','“Rivet.”','neutral']}]],['“He asked you to sharpen them.”',[{run:cut3Hammer,wait:.8},{say:['gideon','“He asked in August.”','neutral']}]]]},
+  {run:cut3Hammer,wait:.8},{say:['gideon','“Leave it. Tuesday.”','neutral']},{dir:{you:'E'},wait:.5},
   {flash:'#000',ft:.1,card:'forge_day',run(C){cut3PanTo(C,{x:380,y:268,z:1,t:3,e:'lin'});},wait:1.9},{flash:'#000',ft:.1,card:'',cam:{x:4.7,z:2.4,k:1.5,t:0},wait:.4},
-  {run:cut3Hammer,wait:.6},{say:['gideon','“Bellows.”','neutral']},{dir:{you:'E'},wait:.4},{dir:{you:'S'},wait:.4},{emo:{you:'?'},wait:.7},{run:cut3Hammer,wait:.6},{say:['gideon','“You.”','neutral']},{dir:{you:'W'},wait:.5}]};
-CUT3.scenes['ch2_10c_forge/2']={real:1,room:'shop_forge',mark:[0,0],mus:'',fadeIn:.5,cast:{you:{at:[3.5,1.95,'W']},gideon:{at:[3.2,4.55,'N']}},beats:[
+  {run:cut3Hammer,wait:.8},{say:['gideon','“Bellows.”','neutral']},{dir:{you:'E'},wait:.4},{dir:{you:'S'},wait:.4},{emo:{you:'?'},wait:.7},{run:cut3Hammer,wait:.8},{say:['gideon','“You.”','neutral']},{dir:{you:'W'},wait:.5}]};
+CUT3.scenes['ch2_10c_forge/2']={real:1,tick:cut3Smith,room:'shop_forge',mark:[0,0],mus:'',fadeIn:.5,cast:{you:{at:[3.5,1.95,'W']},gideon:{at:[3-26/32,3.9-26/32,'E']}},beats:[
   {fx:[CUT3_IRON,CUT3_LAID],run(C){C.heat=1;cut3Pose(C.act.you,['thrust',[1,2,3,4,3,2],.13]);},sfx:'bellows',cam:{x:4.2,z:2.4,k:1.5,t:0},wait:1.5},{sfx:'bellows',wait:.6},{say:['gideon','“Good. Stop. Good.”','neutral']},
-  {pose:{you:null},run(C){C.heat=.4;},dir:{you:'S'},wait:.6},{run:cut3Hammer,wait:.5},{run:cut3Hammer,wait:.8}]};
+  {pose:{you:null},run(C){C.heat=.4;},dir:{you:'S'},wait:.6},{run:cut3Hammer,wait:.64},{run:cut3Hammer,wait:.8}]};
 
 // 10d. Ida's kitchen: the rack fills, six pumpkins come in over the step, and one loaf of the twelve is put by
 // the old table with its candle taken off it (his own, in the cabin: cut3Bare)
