@@ -330,9 +330,8 @@ function cut3Smokes(g,t){for(const [X,Z,s] of [[.16,1.06,1],[.5,1.12,2],[.78,.97
 // the car on the pull-off and you at the edge, the same as on the set behind it
 function cut3RimCast(g,t,C){if(C.setN!=='rim')return;const [ax,ay]=CUT3.wides.valley_rain.anchor;for(const a of Object.values(C.act)){if(!a.vis)continue;cut3Who(g,a,Math.round(ax+a.x*PPM),Math.round(ay+a.z*PPM),C);}}
 CUT3.wides.valley_rain={w:900,h:640,anchor:[420,492],rest:{x:450,y:316,z:1},tall:{x:470,y:330,z:1},z0:2,vig:.35,pics:CUT3_VALLEY_PICS,make:cut3ValleyMake};
-// ---------------------------------------------------------------- the drive in. The car: its fifteen turns (one every nine degrees from up and to the right
-// round to straight down the page), a little lift and settle over the bumps, and spray off the wet
-const cut3Car=o=>Object.assign({yaw:0,by:0,hw:0,sh:false,draw(g,x,y,t,C,a){const f=cut3Cl(Math.round(4+a.yaw/9),0,14),v=a.v||0,b=v>.5?(Math.floor(t*11)%5===0?1:0):0;{const W=Math.cos(a.yaw*Math.PI/180)<-.05,q=W?180-((a.yaw%360)+360)%360:a.yaw;drawSpr('car_east',x,y-b+Math.round(a.by||0),'yaw','S',W?cut3Cl(Math.round(4+q/9),0,14):f,{ctx:g,flip:W});}
+// ---------------------------------------------------------------- the drive in. The car: vehicles3.js draws it, in whatever turn it is; here only the spray off the wet
+const cut3Car=o=>Object.assign({yaw:0,by:0,hw:0,sh:false,draw(g,x,y,t,C,a){const v=a.v||0;veh3Car(g,x,y,t,C,a);
   if(v>2)for(let i=0;i<14;i++){const u=(t*3.2+cut3Hn(i,3))%1,r=a.yaw*Math.PI/180,bx=-Math.cos(r)*58,bz=-Math.sin(r)*52;cut3P(g,Math.round(x+bx-Math.cos(r)*u*34+(cut3Hn(i,4)-.5)*26*Math.abs(Math.sin(r))),Math.round(y+16+bz-Math.sin(r)*u*30-Math.sin(u*3.14)*(5+cut3Hn(i,5)*9)),2,1,a.dry?(i&1?'rgba(196,170,130,.5)':'rgba(150,126,96,.45)'):i&1?'rgba(214,224,226,.8)':'rgba(168,182,190,.7)');}}},o);
 CUT3.sets.rim={wide:'valley_rain',x0:0,z0:0,bg:'#3c3e48',under(g,C,t){const W=CUT3.wides.valley_rain,[ax,ay]=W.anchor,k=C.vk||1,cx=W.rest.x,cy=W.rest.y,VX=ax+C.vx,VY=ay+C.vy,bx=Math.round(C.vx)-C.bx,by=Math.round(C.vy)-C.by;if(!cut3WideMake(W))return;
     for(const L of W.L){if(L.draw===cut3RimCast||L.p>1.2)continue;const s=(1+(k-1)*Math.min(1.6,L.p))/k,X=cx+(VX-cx)*L.p,Y=cy+(VY-cy)*L.p;g.save();g.setTransform(s,0,0,s,Math.round(bx-X*s),Math.round(by-Y*s));if(L.c){if(L.add)g.globalCompositeOperation=L.add;if(L.a!==undefined)g.globalAlpha=typeof L.a==='function'?L.a(C,{}):L.a;g.drawImage(L.c,(L.x||0)+(L.dx?Math.round(L.dx*t):0),L.y||0);if(L.dx)g.drawImage(L.c,(L.x||0)+Math.round(L.dx*t)-L.c.width*Math.sign(L.dx),L.y||0);}else L.draw(g,t,C,{});g.restore();}}};
@@ -467,7 +466,7 @@ CUT3.scenes.last_lamp={set:'black',light:'day',mus:'wind',fadeIn:1.8,cast:{},bea
   tick(C,dt){if(C.step===undefined||C.step===null)return;C.step+=dt;if(C.step>.43){C.step=0;cut3Sfx(C,'foot');}}};
 // ---------------------------------------------------------------- hoe, seed, water: the truck in the yard. Everett has seen something and says so; she
 // won't look, and changes the subject. [0,0] is the farmhouse step, as in the will
-const cut3TruckFx={key:'truck',x:-9.6,z:5.4,dz:.55,life:1e9,draw(g,X,Y){const C=CUT3.cur,k=C&&C.trk;if(typeof st3TruckDraw==='function'){st3TruckDraw(g,X,Y,k===undefined||k===null?{}:C.t-k>1.25?{in:{pip:1}}:{brd:{pip:Math.max(.001,C.t-k)}});return;}const im=typeof st3TruckArt==='function'?st3TruckArt():null;g.fillStyle='rgba(10,14,8,.34)';g.beginPath();g.ellipse(X,Y+16,66,8,0,0,7);g.fill();if(im)g.drawImage(im,X-66,Y-42);}};
+const cut3TruckFx={key:'truck',x:-9.6,z:5.4,dz:.55,life:1e9,draw(g,X,Y){const C=CUT3.cur,k=C&&C.trk;veh3Truck(g,X,Y,k===undefined||k===null?{}:C.t-k>1.25?{in:{pip:1}}:{brd:{pip:Math.max(.001,C.t-k)}});}};
 // what she's brought, put down where you'll come: a crate of groceries, and the pie on top of it
 const CUT3_GROC={P:{o:'#24140c',w:'#b98a58',m:'#94683e',d:'#6a4628',g:'#4e7a34',G:'#86b050',b:'#c07a38',B:'#e8b060',r:'#a83a2c',t:'#d4d8de',T:'#8a8e9a',c:'#efe4c8',C:'#c4b698',y:'#d89a4a',Y:'#f0c888'},
   L:['..ggG...G.................','.gGGgg.gGg.......ooooooo..','.ogGGggGgo.ooo.ooBbBbBbBoo','..ogGgGgoooYYYoBbrBrBrBrbo','.oocgGcooyYyyyooBbBbBbBbBo','oCcccccCoyyyyyotttttttttto','oCcccccCooyyyo.oTTTTTTTTo.','oooooooooooooooooooooooooo','owwwwwwwwwwwwwwwwwwwwwwwwo','ommmmmmmmmmmmmmmmmmmmmmmmo','oooooooooooooooooooooooooo','owowwwwwwwwwwwwwwwwwwwowwo','omdommmmmmmmmmmmmmmmmodmmo','oddddddddddddddddddddddddo','oooooooooooooooooooooooooo']};
@@ -490,7 +489,7 @@ CUT3.scenes.hoe_seed_water={st3:1,place:'farmhouse',mark:'step',hour:15.4,post:1
   {say:['mae','“Everett. Truck.”','angry']},   // she doesn't look where he's pointing
   {pose:{pip:null},wait:.5},{dir:{pip:'W'},wait:.5},{dir:{pip:'E'},wait:.7},
   // round to the door on our side, and in: from there on the truck draws him
-  {walk:{pip:[[-8.1,6.3],[-9.3,6.18]]},sp:1.7,face:{pip:'N'},wait:'walk'},{run(C){const a=C.act.pip;if(typeof st3TruckDraw==='function'){C.trk=C.t;delete C.act.pip;}else cut3Fade(a,0,.28);},sfx:'latch',wait:1.5},
+  {walk:{pip:[[-8.1,6.42],[-9.62,6.26]]},sp:1.7,face:{pip:'N'},wait:'walk'},{run(C){C.trk=C.t;delete C.act.pip;},sfx:'latch',wait:1.5},
   {dir:{mae:'E'},wait:.5},{mus:'valley',mt:2,wait:.3},
   {say:['mae','“His tools are in the shed. I’ll lean on the truck and be no help at all.”','happy']},
   {walk:{mae:[[-8.2,7.05],[-9.5,6.35]]},sp:1.8,face:{mae:'S'},wait:'walk'},{pose:{mae:'clasp'},cam:{x:-6.2,z:4.6,k:1,t:2.6,e:'io'},wait:1.9}]};

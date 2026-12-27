@@ -222,39 +222,24 @@ function st3Resume(){const s=st3S();ST3.begun=true;st3Quiet();ST3.cast={};ST3.ne
 
 // ---- the truck: Caitlyn's, drawn here until the new art has one. It stands nose to the west, the way it leaves, so it never has to turn in front of
 // you; the driver's door is on your side. T.in: who sits in it; T.brd: who is climbing in (seconds); T.st: board, start, roll
-const ST3_DOOR={mae:-.36,pip:.3},ST3_TS=.78;   // (the two doors, paces from its middle, and how far in front of it you stand to get in)
+const ST3_DOOR={mae:-.02,pip:-.02},ST3_TS=.86;   // (the door on our side, paces from its middle, and how far in front of it you stand to get in: he slides across, she drives)
 function st3TruckIn(re){if(ST3.truck&&!re)return;const s=st3S(),t=ST3_P.truck();ST3.truck=null;st3Clear(true);const T=ST3.truck={x:t.x,z:t.z,v:0,in:{},brd:{},t:0};
   st3Put('mae',t.x+.3,t.z+.95,'S',{});if(s.f.cut_hoe_seed_water)T.in.pip=1;else st3Put('pip',t.x+1.7,t.z+1.1,'E',{});}   // (he was sent into it: he stays there)
 // a walk that goes round the truck and not through it
 function st3Round(id,x,z,o){const c=ST3.cast[id],T=ST3.truck;if(!c)return;const f=T&&T.z+.3;if(T&&(c.z>f)!==(z>f)&&Math.min(c.x,x)<T.x+2.6&&Math.max(c.x,x)>T.x-2.6){const e=T.x+((c.x+x)/2<T.x-3?-2.7:2.7);st3Walk(id,e,c.z>f?T.z+1.1:T.z-.6,{sp:o&&o.sp||c.sp,then:()=>st3Walk(id,e,c.z>f?T.z-.6:T.z+1.1,{then:()=>st3Walk(id,x,z,o)})});}
   else st3Walk(id,x,z,o);}
 // they walk to the cab, each to a door, climb in, the doors shut, the engine turns over, and only then it goes
-function st3TruckOut(){const T=ST3.truck;if(!T)return;T.st='board';for(const id of ['pip','mae']){const c=ST3.cast[id];if(!c)continue;c.board=1;c.heel=c.trail=null;st3Round(id,T.x+ST3_DOOR[id],T.z+ST3_TS,{sp:2.9,face:'N',then:()=>{st3Off(id);T.brd[id]=.001;SFX.click&&SFX.click();}});}}
+function st3TruckOut(){const T=ST3.truck;if(!T)return;T.st='board';for(const id of ['pip','mae']){const c=ST3.cast[id];if(!c)continue;c.board=1;c.heel=c.trail=null;if(id==='mae'&&ST3.cast.pip)st3Round(id,T.x+1.1,T.z+1.3,{sp:2.9,face:'W',then:()=>{T.next=1;}});else st3GetIn(id);}}   // one door: she waits behind him
+function st3GetIn(id){const T=ST3.truck;if(T)st3Round(id,T.x+ST3_DOOR[id],T.z+ST3_TS,{sp:2.9,face:'N',then:()=>{st3Off(id);T.brd[id]=.001;SFX.click&&SFX.click();}});}
 const st3Groc=()=>{if(S.room||typeof cut3Groc==='undefined'||!st3Has()||!(st3Is('lesson')||st3Is('kindling')||st3Is('will')||st3Is('night1')))return null;const o=st3At('farmhouse','step');return {x:o.x+cut3Groc.x,z:o.z+cut3Groc.z};};   // the crate of groceries stays where the scene showed it, till the night (you've had it in by then)
 function st3TruckTick(dt){const T=ST3.truck;if(!T||!T.st)return;T.t+=dt;
-  if(T.st==='board'){for(const id in T.brd){T.brd[id]+=dt;if(T.brd[id]>1.25){delete T.brd[id];T.in[id]=1;SFX.thud&&SFX.thud(0,.16);}}if(T.in.mae&&!Object.keys(T.brd).length&&!ST3.cast.pip){T.st='start';T.t=0;}return;}
+  if(T.st==='board'){for(const id in T.brd){T.brd[id]+=dt;if(T.brd[id]>1.25){delete T.brd[id];T.in[id]=1;SFX.thud&&SFX.thud(0,.16);}}if(T.next&&T.in.pip&&ST3.cast.mae){T.next=0;st3GetIn('mae');}if(T.in.mae&&!Object.keys(T.brd).length&&!ST3.cast.pip){T.st='start';T.t=0;}return;}
   if(T.st==='start'){if(T.t>.6&&!T.on){T.on=1;SFX.engineStart&&SFX.engineStart();}if(T.t>2.1){T.st='roll';T.t=0;}return;}
   const way=!S.room&&P.x<T.x+1&&P.x>T.x-3.6-T.v*.5&&Math.abs(P.z-T.z-.2)<.9;   // you're standing in its way: it waits, and says so
   if(way){T.v=Math.max(0,T.v-dt*11);if(!T.v&&performance.now()-(T.hn||0)>4000){T.hn=performance.now();SFX.horn&&SFX.horn();}}else T.v=Math.min(7,T.v+dt*1.9);
   T.x-=T.v*dt;if(S.room||!onScreen(T.x,T.z,150))ST3.truck=null;}
-let ST3_TR=null;
-function st3TruckArt(){if(ST3_TR)return ST3_TR;const c=document.createElement('canvas');c.width=132;c.height=62;const g=c.getContext('2d'),r=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(132-x-w,y,w,h);};const O='#1a1410',G='#4a6a5a',D='#33503f',L='#6d9179',C='#c8c4b4';
-  r(3,26,126,24,O);r(5,28,122,20,G);r(5,28,122,3,L);r(5,42,122,6,D);                                  // the body
-  r(44,5,46,24,O);r(46,7,42,22,G);r(46,7,42,2,L);r(48,10,17,15,O);r(49,11,15,13,'#9fc0c8');r(68,10,18,15,O);r(69,11,16,13,'#9fc0c8');r(50,12,4,11,'#c8dfe2');r(70,12,3,11,'#c8dfe2');   // the cab
-  r(90,22,38,6,O);r(92,24,34,5,G);r(92,24,34,2,L);r(4,20,40,8,O);r(6,22,37,5,D);r(6,22,37,2,L);for(let i=0;i<4;i++)r(10+i*9,16,7,7,i%2?'#b8894a':'#8a5a2a');r(10,16,7,2,'#d8b070');r(28,16,7,2,'#d8b070');   // bonnet, bed, crates
-  r(87,28,1,18,D);r(66,28,1,18,D);r(46,28,1,18,D);r(48,32,4,2,C);r(69,32,4,2,C);r(1,40,7,5,C);r(124,40,7,5,C);r(124,31,4,6,'#ffe9a0');r(4,32,3,6,'#b83a2a');
-  g.font='8px "Hollow Pixel",monospace';g.fillStyle='#efe4cc';g.fillText('COYLE’S',45,43);
-  for(const x of [26,108]){g.fillStyle=O;g.beginPath();g.arc(x,49,11,0,7);g.fill();g.fillStyle='#33302c';g.beginPath();g.arc(x,49,9,0,7);g.fill();g.fillStyle=C;g.beginPath();g.arc(x,49,4,0,7);g.fill();g.fillStyle=O;g.fillRect(x-1,48,2,2);}return ST3_TR=c;}
-// the truck with who is in it, seen through its windows, and who is getting in: the door stands open, they step up and are inside, it shuts
-const ST3_CAB={mae:{x:44,w:20,win:[47,16]},pip:{x:66,w:19,win:[68,15]}};
-function st3TruckDraw(g,X,Y,T){const x0=X-66,y0=Y-42,R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x0+x,y0+y,w,h);};g.fillStyle='rgba(10,14,8,.34)';g.beginPath();g.ellipse(X,Y+16,66,8,0,0,7);g.fill();g.drawImage(st3TruckArt(),x0,y0);
-  const who=(id,cx,fy,clip,dir,f)=>drawSpr(id,x0+cx,y0+fy,clip,dir,f,{ctx:g}),box=(x,y,w,h,fn)=>{g.save();g.beginPath();g.rect(x0+x,y0+y,w,h);g.clip();try{fn();}finally{g.restore();}};
-  for(const id in ST3_CAB){const c=ST3_CAB[id],tall=id==='pip'?41:45,m=c.x+c.w/2,b=T.brd&&T.brd[id];
-    if(T.in&&T.in[id])box(c.win[0],11,c.win[1],13,()=>{R(c.win[0],11,c.win[1],13,'#5f7f86');who(id,m+1,12+tall,'idle','W',0);g.globalAlpha=.34;R(c.win[0],11,c.win[1],13,'#9fc0c8');g.globalAlpha=1;});
-    if(!b)continue;const o=Math.min(1,b/.18)*Math.min(1,Math.max(0,(1.25-b)/.15)),q=Math.max(0,Math.min(1,(b-.2)/.42)),f=frameOf(id,'walk',b);
-    R(c.x,8,c.w,38,'#1a1410');R(c.x+2,10,c.w-3,34,'#241b15');R(c.x+4,30,c.w-6,5,'#5a3a26');   // the doorway, and the seat
-    const lf=Math.round(9*o);if(lf>1){R(c.x-lf,7,lf,42,'#1a1410');R(c.x-lf+1,8,lf-1,39,'#33503f');R(c.x-lf+1,11,lf-1,12,'#7fa0a8');}
-    if(b<.66)who(id,m,42+24-q*9,b<.2?'idle':'walk','N',f);else{const d=(b-.66)/.4;box(c.x+2,9,c.w-3,37,()=>who(id,m+1,57+Math.min(1,d)*(tall-45),'idle',d<.35?'N':'W',0));}}}
+// the truck: vehicles3.js draws it, with who sits in it and who is getting in
+const st3TruckDraw=(g,X,Y,T)=>veh3Truck(g,X,Y,T);
 function st3HaleGoes(){ST3.near.left=1;const c=ST3.cast.hale;if(!c)return;const a=ST3_P.lane();st3Walk('hale',a.x,a.z+9,{sp:4.2,away:true,fix:1});}
 function st3CrowsUp(){const p=ST3_P.post();for(let i=0;i<5;i++)setTimeout(()=>SFX.caw&&SFX.caw(i%2?.3:-.3),i*130);setTimeout(()=>{ST3.crows=[];for(let i=0;i<14;i++)ST3.crows.push({x:p.x+(Math.random()-.5)*3,z:p.z+(Math.random()-.5)*1.4,h:30+Math.random()*30,vx:(Math.random()-.5)*7,vz:-2-Math.random()*3,vh:50+Math.random()*50,t:0,ph:Math.random()*6});},350);}
 
@@ -457,7 +442,7 @@ if(V3.on){
       if(!S.room){const T=ST3.truck;if(T&&onScreen(T.x,T.z,160))D.push({z:T.z+.55,mind:1,draw(){st3TruckDraw(ctx2,Math.round(sx(T.x)),Math.round(sz(T.z))+(T.on?Math.round(Math.sin(t*30)*(T.v?1:.6)):0),T);}});
         const gr=st3Groc();if(gr&&onScreen(gr.x,gr.z,40)&&!(typeof CUT3!=='undefined'&&CUT3.cur&&CUT3.cur.id==='hoe_seed_water'))D.push({z:gr.z,mind:1,draw(){cut3Groc.draw(ctx2,Math.round(sx(gr.x)),Math.round(sz(gr.z)));}});
         const q=ST3_P.stump(),bl=v3Has('valley');if(bl)q.z-=.69;if(s.tools.axe&&!s.f.tied&&onScreen(q.x,q.z,60))D.push({z:q.z,mind:1,draw(){const X=sx(q.x),Y=sz(q.z);if(!bl){shadow(X,Y,13);drawSpr('stump_oak',X,Y);}const n=s.f.logs||0;if(n<5){px(X-3,Y-23,7,13,'#6a4426');px(X-3,Y-23,7,3,'#d8b078');px(X-2,Y-22,5,1,'#b88a50');}for(let i=0;i<n;i++){px(X+17+(i%3)*6,Y-3-((i/3)|0)*4,9,3,'#c89a5c');px(X+17+(i%3)*6,Y-3-((i/3)|0)*4,9,1,'#e8c88c');}}});
-        if(b&&b.id==='car'||b&&(b.id==='towed'||b.id==='prints')){const c=ST3_P.car();if(onScreen(c.x,c.z,130))D.push({z:c.z+.6,mind:1,draw(){drawSpr('st37_car_clean',sx(c.x),sz(c.z)+18);}});}
+        if(b&&b.id==='car'||b&&(b.id==='towed'||b.id==='prints')){const c=ST3_P.car();if(onScreen(c.x,c.z,130))D.push({z:c.z+.6,mind:1,draw(){veh3Draw(ctx2,'red',sx(c.x),sz(c.z)+22,{yaw:0});}});}
         if(ST3.pit){const h=CUT3.sets.churchyard.props.find(q=>q.draw&&q.x>6),p=st3By(5.4,-2.7);if(h&&s.step==='funeral'&&onScreen(p.x,p.z,90))D.push({z:p.z,mind:1,draw(){h.draw(ctx2,Math.round(sx(p.x)),Math.round(sz(p.z)));}});}
         for(const k of ST3.crows)D.push({z:k.z+40,mind:1,draw(){const X=Math.round(sx(k.x)),Y=Math.round(sz(k.z)-k.h),u=Math.floor(t*12+k.ph)%2;px(X-1,Y,4,2,'#0c0a10');px(X-(u?5:4),Y-(u?3:-1),4,2,'#0c0a10');px(X+3,Y-(u?3:-1),4,2,'#0c0a10');}});}
       const dt=1/60;for(let i=ST3.crows.length-1;i>=0;i--){const k=ST3.crows[i];k.x+=k.vx*dt;k.z+=k.vz*dt;k.h+=k.vh*dt;if((k.t+=dt)>5)ST3.crows.splice(i,1);}

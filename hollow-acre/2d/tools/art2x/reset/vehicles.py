@@ -1,0 +1,826 @@
+#!/usr/bin/env python3
+"""vehicles.py: every vehicle of the valley is one solid model (vehicles_f.py), seen by the game's own camera and set down in game pixels.
+A pace is 32 px along the page; what lies flat is drawn KZ as deep as it is long, what stands is drawn at its full height; light from the upper left.
+No smoothing anywhere: a pixel is one step of one material's ramp, a line is one pixel, the outline lies outside.
+Car space: x to the front, y to its right side, z up, in px. Yaw: 0 the nose to the right of the page, 90 down the page, 180 left, 270 up."""
+import json
+import math
+import os
+import sys
+import numpy as np
+from PIL import Image
+
+KZ = .75
+L = np.array([-.5, .38, .78])
+STEPS = (-.2, .25, .66, .9)                                                                  # where the light goes from one step of the ramp to the next
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+class Model:
+    """faces: convex, flat, seen from outside anticlockwise or not, no matter (n says which way they look)"""
+    def __init__(s, mats, out='#1c0f14'):
+        s.mats = {k: [rgb(c) for c in v] for k, v in mats.items()}
+        s.out = rgb(out)
+        s.f, s.l, s.wheels, s.inside, s.glints, s.text, s.sets = [], [], [], [], [], [], {}
+        s.names, s.cuts, s.on, s.far = [], [], None, None
+        s.fix = {}                                                                           # the hand's own px: {yaw: [(x, y, material or None, step)]}, set after every build
+        s.eyes = [[-9, 11], [9, 11]]
+
+    def face(s, P, mat, part, n=None, bias=0, lift=0, cut=None, inside=False, two=False, c=None, tone=None):
+        P = np.asarray(P, float)
+        if n is None:
+            n = np.zeros(3)
+            for i in range(len(P)):
+                n += np.cross(P[i], P[(i + 1) % len(P)])
+        n = np.asarray(n, float)
+        k = np.linalg.norm(n)
+        if k < 1e-9:
+            return
+        n = n / k
+        if c is not None and np.dot(P.mean(0) - np.asarray(c, float), n) < 0:                # c: a point inside the body: the face looks away from it
+            n = -n
+        if part not in s.names:
+            s.names.append(part)
+        (s.inside if inside else s.f).append(dict(P=P, n=n, mat=mat, part=s.names.index(part), bias=bias, lift=lift, cut=cut, two=two, tone=tone, set=s.on, far=s.far))
+
+    def name(s, part):
+        if part not in s.names:
+            s.names.append(part)
+        return s.names.index(part)
+
+    def line(s, p, q, mat, tone, bias=1.4, n=None, lit=None, near=None):
+        s.l.append(dict(lit=lit, near=near, p=np.array(p, float), q=np.array(q, float), mat=mat, tone=tone, bias=bias, n=None if n is None else np.array(n, float), set=s.on))
+
+    def lines(s, P, mat, tone, bias=1.4, n=None, shut=False, **k):
+        P = list(P)
+        for a, b in zip(P, P[1:] + (P[:1] if shut else [])):
+            s.line(a, b, mat, tone, bias, n, **k)
+
+    def loft(s, rings, strips, part, caps=('', ''), cut=None, both=True):
+        """rings: [(x, [(y, z)...])], the right half from the sill up to the middle; strips: (mat, bias) for each step of the ring"""
+        c = np.array([np.mean([r[0] for r in rings]), 0 if both else np.mean([p[0] for r in rings for p in r[1]]), np.mean([p[1] for r in rings for p in r[1]])])
+        for sg in ((1, -1) if both else (1,)):
+            R = [[(x, sg * y, z) for y, z in q] for x, q in rings]
+            for i in range(len(R) - 1):
+                for j in range(len(R[0]) - 1):
+                    st = strips[j]
+                    if st is None:
+                        continue
+                    A = [R[i][j], R[i + 1][j], R[i + 1][j + 1], R[i][j + 1]]
+                    n = np.cross(np.subtract(A[2], A[0]), np.subtract(A[3], A[1]))
+                    m = np.mean(A, 0)
+                    if np.dot(n, m - np.array([m[0], c[1], c[2] - 6 if both else c[2]])) < 0:
+                        n = -n
+                    ct = cut if len(st) < 3 else st[2]
+                    s.face([A[0], A[1], A[2]], st[0], part, n, st[1], cut=ct)
+                    s.face([A[0], A[2], A[3]], st[0], part, n, st[1], cut=ct)
+            for e, w in ((0, caps[0]), (-1, caps[1])):
+                if w:
+                    x = rings[e][0]
+                    q = rings[e][1]
+                    zz = min(p[1] for p in q)
+                    for j in range(len(q) - 1):
+                        s.face([(x, sg * q[j][0], q[j][1]), (x, sg * q[j + 1][0], q[j + 1][1]), (x, 0 if both else q[0][0], q[j + 1][1]), (x, 0 if both else q[0][0], max(zz, q[j][1]))],
+                               w, part, (1 if (rings[e][0] > c[0]) else -1, 0, 0))
+
+    def box(s, a, b, mat, part, bias=0, top=None, inside=False, no=''):
+        (x0, y0, z0), (x1, y1, z1) = a, b
+        for k, P, n in (('N', [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], (0, -1, 0)), ('S', [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0)),
+                        ('W', [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], (-1, 0, 0)), ('E', [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], (1, 0, 0)),
+                        ('T', [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1))):
+            if k not in no:
+                s.face(P, top if k == 'T' and top else mat, part, n, bias, inside=inside)
+
+    def ball(s, c, r, mat, part, sq=.8, ribs=0, N=14, M=7):
+        c = np.asarray(c, float)
+
+        def at(i, j):
+            a, b = 2 * math.pi * i / N, -math.pi / 2 + math.pi * j / M
+            k = 1 - (.1 if ribs and i % 2 else 0)
+            return np.array([math.cos(a) * math.cos(b) * r * k, math.sin(a) * math.cos(b) * r * k, math.sin(b) * r * sq])
+        for i in range(N):
+            for j in range(M):
+                Q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
+                n = np.mean(Q, 0)
+                for T in ((0, 1, 2), (0, 2, 3)):
+                    s.face([c + Q[t] for t in T], mat, part, n / np.array([1, 1, sq]))
+
+    def disc(s, c, ax, r, mat, part, n=20, r0=0, bias=0, lift=0, tone=None, both=False):
+        """a round plate standing across the axis ax"""
+        c, ax = np.asarray(c, float), np.asarray(ax, float)
+        u = np.cross(ax, (0, 0, 1.))
+        u /= np.linalg.norm(u)
+        v = np.cross(u, ax)
+        P = [c + r * (math.cos(2 * math.pi * (i + .5) / n) * u + math.sin(2 * math.pi * (i + .5) / n) * v) for i in range(n)]   # it stands on a flat, not on a point
+        s.face(P, mat, part, ax, bias, lift, tone=tone, two=both)
+
+    def tube(s, a, b, r, mat, part, n=14, r1=None, bias=0):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        ax = (b - a) / np.linalg.norm(b - a)
+        u = np.cross(ax, (0, 0, 1.) if abs(ax[2]) < .9 else (1., 0, 0))
+        u /= np.linalg.norm(u)
+        v = np.cross(u, ax)
+        r1 = r if r1 is None else r1
+        for i in range(n):
+            t, w = 2 * math.pi * (i + .5) / n, 2 * math.pi * (i + 1.5) / n
+            d, e = math.cos(t) * u + math.sin(t) * v, math.cos(w) * u + math.sin(w) * v
+            s.face([a + r * d, b + r1 * d, b + r1 * e, a + r * e], mat, part, d + e, bias)
+
+
+def open_door(m, sg, deg, x0, x1, z0, zb, zr, y0, yr, xr, parts, win, skin):
+    """the door on the side sg (1 right, -1 left) stands open by deg: x0..x1 along the side (its hinge at x1, in front), z0 the sill, zb the belt, zr under the roof;
+    y0 how far out the side is, yr at the roof; xr where the leaf's front edge is at the roof; win its window as (x, z); skin(m, f, part): what is painted on it"""
+    front = lambda z: np.where(z < zb, x1, x1 + (xr - x1) * (z - zb) / (zr - zb))
+    hole = lambda c: (c[..., 1] * sg > yr - 6) & (c[..., 0] > x0) & (c[..., 0] < front(c[..., 2])) & (c[..., 2] > z0) & (c[..., 2] < zr)
+    ids = [m.names.index(p) for p in parts]
+    for f in m.f:
+        if f['part'] in ids:
+            f['cut'] = (lambda a: (lambda c: hole(c) | a(c)))(f['cut']) if f['cut'] is not None else hole
+    keep = []
+    for l in m.l:                                                                            # and the lines that were drawn on it
+        c = (l['p'] + l['q']) / 2
+        if not (c[1] * sg > yr - 6 and x0 - 1 <= c[0] <= x1 + 1 and z0 - .5 <= c[2] <= zr + 1.2 and max(l['p'][0], l['q'][0]) <= x1 + 1.5 and min(l['p'][0], l['q'][0]) >= x0 - 1.5):
+            keep.append(l)
+    m.l = keep
+    m.text = [t for t in m.text if t[3] != sg]
+    m.f = [f for f in m.f if f['part'] not in [m.names.index(p) for p in parts if p.startswith('pane')]]
+    a = math.radians(deg)
+
+    def T(P):
+        P = np.asarray(P, float) - (x1, sg * y0, 0)
+        c, q = math.cos(a), math.sin(a) * sg
+        return np.stack([P[..., 0] * c + P[..., 1] * q, -P[..., 0] * q + P[..., 1] * c, P[..., 2]], -1) + (x1, sg * y0, 0)
+    n0 = T([(x1, sg * (y0 + 1), 0)])[0] - T([(x1, sg * y0, 0)])[0]
+    yz = lambda z: y0 if z < zb else y0 + (yr - y0) * (z - zb) / (zr - zb)
+    for f in m.inside:                                                                       # what is seen in the opening
+        if f['mat'] != 'open' and not (f['mat'] == 'black' and abs(f['n'][1]) > .5 and f['P'][0][1] * sg > 0):
+            m.f.append(dict(f, part=m.name('inn'), cut=lambda c: c[..., 2] > zb + 9))
+    q = lambda P, d=0: T([(x, sg * (yz(z) - d), z) for x, z in P])
+    m.face(q([(x0, z0), (x1, z0), (x1, zb), (x0, zb)]), 'body', 'leaf', n0)
+    m.face(q([(x0, z0), (x1, z0), (x1, zb), (x0, zb)], 2.2), skin, 'leaf', -n0, bias=0)
+    m.face(np.array([T((x0, sg * y0, z0)), T((x0, sg * (y0 - 2.2), z0)), T((x0, sg * (y0 - 2.2), zb)), T((x0, sg * y0, zb))]), 'body', 'leaf', T((x0 - 1, sg * y0, 0)) - T((x0, sg * y0, 0)), two=True)
+    m.face(np.array([T((x0, sg * y0, zb)), T((x0, sg * (y0 - 2.2), zb)), T((x1, sg * (y0 - 2.2), zb)), T((x1, sg * y0, zb))]), 'body', 'leaf', (0, 0, 1), bias=1)
+    F = [(x0 + 1, zb), (x0 + 1, zr - .5), (float(front(np.array(zr))), zr - .5), (x1 - 1, zb)]
+    m.face(q(F, 1), 'glass', 'paneleaf', n0, two=True)
+    for i in range(3):
+        P = q([F[i], F[i + 1]], 1)
+        m.line(P[0], P[1], 'body', 3, 2)
+        m.line(P[0] + (0, 0, -1), P[1] + (0, 0, -1), 'body', 2, 2)
+    return q, n0
+
+
+# ---------------------------------------------------------------- the camera
+class Shot:
+    def __init__(s, model, yaw, W=176, H=176, ax=88, ay=110, steer=0, spin=0, sets=(), only=None):
+        s.m, s.yaw, s.W, s.H, s.ax, s.ay, s.sets = model, yaw, W, H, ax, ay, sets
+        a = math.radians(yaw)
+        s.R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+        s.steer, s.spin = steer, spin
+        s.clear()
+
+    def clear(s):
+        s.z = np.full((s.H, s.W), -1e9)
+        s.mat = np.full((s.H, s.W), -1, int)
+        s.tone = np.zeros((s.H, s.W), int)
+        s.part = np.full((s.H, s.W), -1, int)
+        s.car = np.zeros((s.H, s.W, 3))
+        s.nrm = np.zeros((s.H, s.W, 3))
+        s.keys = list(s.m.mats)
+
+    def pt(s, P):
+        P = np.asarray(P, float)
+        w = getattr(s.m, 'warp', None)                                                       # what a hand bends: vehicles_f.py, bent
+        q = (w(P, s.R[0, 0], s.R[1, 0]) if w else P) @ s.R.T
+        return np.stack([q[..., 0] + s.ax, q[..., 1] * KZ - q[..., 2] + s.ay, q[..., 1] + q[..., 2] * KZ], -1)
+
+    def shade(s, n, bias, tone=None):
+        if tone is not None:
+            return tone
+        d = float(np.dot(s.R @ n, L))
+        return int(np.clip(1 + sum(d > t for t in STEPS) + bias, 1, 5))
+
+    def poly(s, f, off=(0, 0)):
+        if f.get('set') and f['set'] not in s.sets:
+            return None
+        n = s.R @ f['n']
+        if f.get('far') is not None and (s.R @ np.array([0, f['far'], 0.]))[1] < -.45:         # a mirror on the far side: nobody sees it over the roof
+            return None
+        if not f['two'] and n[1] + n[2] * KZ <= .02:
+            return None
+        Q = s.pt(f['P'])
+        Q[:, 0] += off[0]
+        Q[:, 1] += off[1]
+        x0, x1 = max(0, int(Q[:, 0].min()) - 1), min(s.W, int(Q[:, 0].max()) + 2)
+        y0, y1 = max(0, int(Q[:, 1].min()) - 1), min(s.H, int(Q[:, 1].max()) + 2)
+        if x0 >= x1 or y0 >= y1:
+            return None
+        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
+        area = sum(Q[i, 0] * Q[(i + 1) % len(Q), 1] - Q[(i + 1) % len(Q), 0] * Q[i, 1] for i in range(len(Q)))
+        if abs(area) < .05:
+            return None
+        sg = 1 if area > 0 else -1
+        ok = np.ones(X.shape, bool)
+        for i in range(len(Q)):
+            a, b = Q[i], Q[(i + 1) % len(Q)]
+            ok &= sg * ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) >= -1e-6
+        if not ok.any():
+            return None
+        A = np.c_[Q[:, :2], np.ones(len(Q))]
+        co = np.linalg.lstsq(A, np.c_[Q[:, 2], f['P']], rcond=None)[0]                        # depth and car space, both flat over a flat face
+        V = X[..., None] * co[0] + Y[..., None] * co[1] + co[2]
+        return (slice(y0, y1), slice(x0, x1)), ok, V[..., 0] + f['lift'], V[..., 1:]
+
+    def draw(s, faces, off=(0, 0)):
+        for f in faces:
+            r = s.poly(f, off)
+            if r is None:
+                continue
+            w, ok, d, c = r
+            if f['cut'] is not None:
+                ok = ok & ~f['cut'](c)
+            ok = ok & (d > s.z[w])
+            s.z[w][ok] = d[ok]
+            s.mat[w][ok] = s.keys.index(f['mat'])
+            s.tone[w][ok] = s.shade(f['n'], f['bias'], f['tone'])
+            s.part[w][ok] = f['part']
+            s.car[w][ok] = c[ok]
+            s.nrm[w][ok] = f['n']
+
+    def stroke(s, l, off=(0, 0)):
+        if l['set'] and l['set'] not in s.sets:
+            return
+        if l['n'] is not None:
+            if abs(s.R[0, 0]) < .4 and abs(l['n'][1]) > .9 * np.linalg.norm(l['n']):            # a flank seen too narrow for lines: they would only be dashes
+                return
+            n = s.R @ l['n']
+            if n[1] + n[2] * KZ <= .02:
+                return
+            if l['near'] and not l['near'][0] <= n[1] / math.hypot(n[0], n[1]) <= l['near'][1]:   # how squarely the face looks at us: fine bars only where there is room for them
+                return
+        if l['lit'] is not None and np.dot(s.R @ np.asarray(l['lit'], float), (-.55, -.83, 0)) < .25:      # an edge that looks up and left, into the light
+            return
+        a, b = s.pt(l['p']), s.pt(l['q'])
+        a[:2] += off
+        b[:2] += off
+        k = int(max(abs(math.floor(b[0]) - math.floor(a[0])), abs(math.floor(b[1]) - math.floor(a[1])), 0))
+        for i in range(k + 1):
+            t = i / k if k else .5
+            p = a + (b - a) * t
+            x, y = int(math.floor(p[0])), int(math.floor(p[1]))
+            if 0 <= x < s.W and 0 <= y < s.H and p[2] + l['bias'] >= s.z[y, x] and s.mat[y, x] >= 0:
+                if l['mat']:
+                    s.mat[y, x] = s.keys.index(l['mat'])
+                    s.tone[y, x] = l['tone'] if l['tone'] < 9 else 0
+                else:                                                                        # no material: the paint that is there, so many steps lighter or darker
+                    if not hasattr(s, 'plain'):
+                        s.plain = s.tone.copy()
+                    s.tone[y, x] = int(np.clip(min(s.plain[y, x], 4) + l['tone'], 0, 5))      # (from the plain paint: where two seams meet it is no darker)
+
+    def image(s):
+        a = np.zeros((s.H, s.W, 4), np.uint8)
+        for i, k in enumerate(s.keys):
+            r = np.array(s.m.mats[k], np.uint8)
+            q = s.mat == i
+            a[q, :3] = r[np.clip(s.tone[q], 0, len(r) - 1)]
+            a[q, 3] = 255
+        return a
+
+
+def dil(m):
+    p = np.pad(m, 1)
+    return p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+
+
+def shift(m, dx, dy, fill=0):
+    o = np.full_like(m, fill)
+    H, W = m.shape[:2]
+    o[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)] = m[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)]
+    return o
+
+
+def wheel(m, c, r, w, side, steer, spin, kind, part):
+    """a wheel standing on the ground at c, its outer face to the side (1 right, -1 left)"""
+    c = np.asarray(c, float)
+    a = math.radians(steer)
+    ax = np.array([-math.sin(a), math.cos(a), 0]) * side
+    fw = np.array([math.cos(a), math.sin(a), 0])
+    i, o = c - ax * w, c
+    m.tube(i, o, r, 'tyre', part, 28)
+    m.disc(o, ax, r, 'tyre', part, 28, bias=0)
+    m.disc(i, -ax, r, 'tyre', part, 28, bias=-1)
+    k = kind
+    m.disc(o, ax, r - 1.6, 'tyre', part, 28, lift=.2, bias=-1)
+    if not k.get('bare'):
+        m.disc(o, ax, k['rim'] + 1.2, k.get('ring', k['mat']), part, 26, lift=.4, tone=k.get('rt', 2))
+    m.disc(o, ax, k['rim'] + (.6 if k.get('bare') else 0), k['mat'], part, 24, lift=.7, tone=3 if k.get('bare') else None)
+    n = k['holes']
+    up = np.array([0, 0, 1.])
+    for j in range(n):
+        t = 2 * math.pi * (j - spin) / n + .4
+        d, e = math.cos(t) * fw + math.sin(t) * up, -math.sin(t) * fw + math.cos(t) * up
+        q = k['hole']
+        m.face([o + d * (k['at'] - q) - e * q * .7, o + d * (k['at'] - q) + e * q * .7, o + d * (k['at'] + q) + e * q * 1.2, o + d * (k['at'] + q) - e * q * 1.2], k['mat'], part, ax, lift=.9, tone=1)
+    m.disc(o, ax, k['hub'], k.get('hubmat', k['mat']), part, 12, lift=1.1, tone=k.get('ht'))
+
+
+FLAT = .33                                                                                   # nearer to straight up or down than this no side wheel is drawn (src/vehicles3.js: the same)
+
+
+def plain(kind, cs):
+    """a wheel seen narrow: tyre, rim and hub, no holes"""
+    return dict(kind, holes=0, bare=1) if abs(cs) < .62 else kind
+
+
+def treads(m, cs, sn):
+    """seen from an end: the two tyres under that end of it, dark, down on the ground. On the side we don't see it stays as long as the end is seen"""
+    k = Model({})
+    k.mats, k.names = m.mats, m.names
+    e, n = (m.ends[0], 1) if sn > 0 else (m.ends[1], -1)
+    X, ax, y0, y1 = e
+    for sg in (1, -1):
+        if abs(cs) < FLAT:
+            t = 1.
+        elif sg * cs > 0:
+            continue
+        else:
+            t = min(1, max(0, (abs(sn) - .70) / .16))
+        if t <= 0:
+            continue
+        x = ax + (X - ax) * t
+        P = [(y0, 13), (y0, 1.4), (y0 + 1.4, 0), (y1 - 1.4, 0), (y1, 1.4), (y1, 13)]
+        k.face([(x, sg * y, z) for y, z in P], 'tyre', 'tread%d' % sg, (n, 0, 0), tone=2)
+        k.face([(x + .2 * n, sg * y, z) for y, z in ((y0, 13), (y0, 1.4), (y0 + 1.6, 0), (y0 + 2.4, 0), (y0 + 2.4, 13))], 'tyre', 'tread%d' % sg, (n, 0, 0), tone=1 if sg * n < 0 else 3, lift=.3)
+        k.face([(x + .2 * n, sg * y, z) for y, z in ((y1, 13), (y1, 1.4), (y1 - 1.6, 0), (y1 - 2.4, 0), (y1 - 2.4, 13))], 'tyre', 'tread%d' % sg, (n, 0, 0), tone=3 if sg * n < 0 else 1, lift=.3)
+        k.face([(x - 12 * n, sg * y1, 1.4), (x, sg * y1, 1.4), (x, sg * y1, 13), (x - 12 * n, sg * y1, 13)], 'tyre', 'tread%d' % sg, (0, sg, 0), tone=1)
+        k.face([(x - 12 * n, sg * y0, 1.4), (x, sg * y0, 1.4), (x, sg * y0, 13), (x - 12 * n, sg * y0, 13)], 'tyre', 'tread%d' % sg, (0, -sg, 0), tone=1)
+    return k.f
+
+
+def render(model, yaw, steer=0, spin=0, sets=(), raw=False, wheels=True, lit=(), **kw):
+    """one picture: (H, W, 4), and the shot with all it knows of each pixel"""
+    s = Shot(model, yaw, sets=sets, **kw)
+    cs, sn = s.R[0, 0], s.R[1, 0]
+    flat = abs(cs) < FLAT
+    s.draw([dict(f, cut=None) for f in model.f] if flat else model.f)                          # (no wheel to be seen: no arch)
+    if getattr(model, 'ends', None):
+        s.draw(treads(model, cs, sn))
+    k = Model({}, '#000000')
+    k.mats, k.names = model.mats, model.names
+    for (x, y, r, w, front, kind) in (model.wheels if wheels and not flat else ()):                                           # each wheel is set down so that its middle falls on the middle of a pixel: all of them the same circle
+        k.f = []
+        side = 1 if y > 0 else -1
+        p = s.pt([x, y, r])
+        off = (math.floor(p[0]) + .5 - p[0], math.floor(p[1]) + .5 - p[1])
+        wheel(k, (x, y, kind.get('z', r)), r, w, side, steer if front else 0, spin, plain(kind, cs), 'wheel%d%d' % (x > 0, side > 0))
+        s.draw(k.f, off)
+    if not wheels and not flat and 'well' in model.names:                                    # whatever of the body lies behind a wheel is a hole too: the wheel is laid under it later
+        g = Shot(model, yaw, sets=sets, **kw)
+        k.f = []
+        for (x, y, r, w, front, kind) in model.wheels:
+            wheel(k, (x, y, kind.get('z', r)), r + .5, w, 1 if y > 0 else -1, 0, 0, kind, 'ghost')
+        g.draw(k.f)
+        q = (s.mat >= 0) & (g.z > s.z) & (s.car[..., 2] < 2 * model.wheels[0][2] + .8)       # (never a floor or a bonnet above it)
+        s.mat[q], s.tone[q], s.part[q] = s.keys.index('black'), 1, model.names.index('well')
+    base = s.part.copy()
+    for mt, pn, e in getattr(model, 'soft', ()):                                             # a large plain top: the half of it toward the upper left one soft step lighter
+        q = (s.mat == s.keys.index(mt)) & (s.tone == 4) & (s.part == model.names.index(pn)) & (s.nrm[..., 2] > .96) & (e * s.car[..., 0] >= 0)
+        if q.sum() > 60:
+            yy, xx = np.nonzero(q)
+            u = (xx - xx.min()) / (xx.max() - xx.min()) + (yy - yy.min()) / (yy.max() - yy.min())
+            o = u < .82
+            s.tone[yy[o], xx[o]] = 6
+    for l in model.l:
+        s.stroke(l)
+    G = s.keys.index('glass') if 'glass' in s.keys else -9
+    s.lens = s.part != -7
+    glass = s.mat == G
+    s.pane = np.where(glass, base, -1)
+    if glass.any():
+        i = Shot(model, yaw, sets=sets, **kw)
+        i.draw(model.inside)
+        s.inn = i
+        hit = i.mat >= 0
+        seat = hit & np.isin(i.mat, [s.keys.index(q) for q in ('seat', 'who') if q in s.keys])
+        s.tone[glass] = 1                                                                    # one navy in every pane at every turn, and in it, half a step lighter, the back of a seat
+        s.tone[glass & seat] = 6
+        thin = np.zeros_like(glass)
+        for pt in np.unique(base[glass]):                                                    # the sky in each pane: one slanting bar, two px and one
+            q = glass & (base == pt)
+            yy, xx = np.nonzero(q)
+            w, h = xx.max() - xx.min() + 1, yy.max() - yy.min() + 1
+            if min(w, h) < 7 or q.sum() < 44:                                                # a pane seen from its edge: glass, no rubber, no bar
+                s.tone[q] = 2
+                thin |= q
+                continue
+            u = (xx - xx.min()) + (yy - yy.min()) * .5
+            f0 = (w + h * .5) * (.3 if w > 34 else .16)
+            for lo, hi, tn in ((0, 3, 4), (4, 5, 3)) if w > 19 else ((0, 2, 4),):
+                o = (u >= f0 + lo) & (u < f0 + hi)
+                s.mat[yy[o], xx[o]] = G
+                s.tone[yy[o], xx[o]] = tn
+        out = glass & ~(shift(glass, 1, 0) & shift(glass, -1, 0) & shift(glass, 0, 1) & shift(glass, 0, -1)) & ~thin
+        s.mat[out] = s.keys.index('gum')                                                     # its rubber: one px, dark, at every turn the same
+        s.tone[out] = 1
+    # a softer line where one thing stands in front of another: the thing behind takes the dark of its own paint
+    on = s.mat >= 0
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        z2, m2, p2 = shift(s.z, dx, dy, -1e9), shift(on, dx, dy, False), shift(s.part, dx, dy, -1)
+        e = on & m2 & (p2 != s.part) & (z2 > s.z + model.gap)
+        s.tone[e] = 0
+    model.wear and model.wear(s)
+    clean(s, base)
+    lone(s, ('body',))
+    q = lambda m: s.mat == s.keys.index(m)
+    if 'head' in lit:                                                                        # lamps by night, and the red ones when it brakes
+        s.tone[q('lamp')] = np.where(s.tone[q('lamp')] >= 4, 5, 4)
+        s.tone[q('tail') & s.lens] = 3
+    if 'brake' in lit:
+        s.tone[q('tail') & s.lens] = np.where(s.tone[q('tail') & s.lens] >= 4, 5, 4)
+    for t in model.text:
+        letters(s, *t)
+    for x, y, mt, tn in model.fix.get(int(round(yaw)) % 360, ()):                             # the hand's own px at this turn (vehicles_f.py)
+        s.mat[y, x], s.tone[y, x] = (s.keys.index(mt), tn) if mt else (-1, 0)
+    on = s.mat >= 0
+    if raw:
+        return s
+    s.well = np.zeros_like(on)
+    if not wheels and 'well' in model.names:                                                 # without its wheels the arches are holes: the wheels are laid under
+        s.well = on & (base == model.names.index('well'))
+        on = on & ~s.well
+        s.mat[s.well] = -1
+    a = s.image()
+    o = dil(on) & ~on
+    a[o] = model.out + (255,)
+    s.on = on
+    s.doorway = (s.part == model.names.index('inn')) & (s.mat >= 0) if 'inn' in model.names else np.zeros_like(on)
+    s.glass = glass & (s.mat != s.keys.index('gum')) & ~((s.mat == G) & (s.tone >= 3) & (s.tone < 6)) if glass.any() else glass
+    return a, s
+
+
+def clean(s, base):
+    """what a hand would rub out: a px that sticks out of the shape alone, a notch one px wide in its edge, a lone px in a plain plane"""
+    nb = lambda m, f=0: [shift(m, dx, dy, f) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    for _ in range(2):
+        on = s.mat >= 0
+        n = sum(q.astype(int) for q in nb(on, False))
+        s.mat[on & (n <= 1)] = -1
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            f = ~on & (n >= 3) & shift(on, dx, dy, False) & (s.mat < 0)
+            s.mat[f], s.tone[f], base[f] = shift(s.mat, dx, dy, -1)[f], shift(s.tone, dx, dy)[f], shift(base, dx, dy, -1)[f]
+    while True:
+        on = s.mat >= 0
+        q = on & (sum(q.astype(int) for q in nb(on, False)) <= 1)
+        if not q.any():
+            break
+        s.mat[q] = -1
+    v = s.mat * 10 + s.tone
+    N = nb(v, -99)
+    q = (N[0] == N[1]) & (N[1] == N[2]) & (N[2] == N[3]) & (N[0] != v) & (N[0] >= 0) & (N[0] // 10 == s.mat) & ~np.any([shift(v, x, y, -99) == v for x in (1, -1) for y in (1, -1)], 0) & np.isin(s.mat, [s.keys.index(k) for k in ('body', 'cream', 'wood', 'chr', 'mud') if k in s.keys])
+    s.mat[q], s.tone[q] = N[0][q] // 10, N[0][q] % 10
+
+
+def lone(s, mats):
+    """one px of the paint among four of something else (between a lamp and its rim): it takes theirs"""
+    for k in mats:
+        i = s.keys.index(k)
+        N = [shift(s.mat, dx, dy, -1) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        T = [shift(s.tone, dx, dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        q = (s.mat == i) & np.all([(n != i) & (n >= 0) for n in N], 0) & (N[0] == N[1])
+        s.mat[q], s.tone[q] = N[0][q], T[0][q]
+    D = [(x, y) for x in (-1, 0, 1) for y in (-1, 0, 1) if x or y]                           # and a line one px long is no line
+    q = (s.mat >= 0) & (s.tone == 0) & np.all([(shift(s.mat, *d, -1) >= 0) & (shift(s.tone, *d) > 0) for d in D], 0) & np.all([shift(s.mat, *d, -1) == s.mat for d in D if not (d[0] and d[1])], 0)
+    s.tone[q] = np.min([shift(s.tone, *d) for d in D if not (d[0] and d[1])], 0)[q]
+
+
+def seat(s, who, alone=False):
+    """who sits where ('driver', 'beside'): the pane he is seen in at this turn, its clear pixels, and the point his eyes fall on. The camera looks down, so a true line
+    of sight through a side window ends in a lap; a face is hung in the pane instead, as every picture book does it. None: nobody can be seen from here"""
+    m = s.m
+    x, y, z = m.seats[who]
+    n = s.m.names
+    sn, cs = s.R[1, 0], s.R[0, 0]
+    if sn > .42:
+        P = m.panes['front']
+    elif abs(cs) > .3:
+        P = [m.panes['right'] if cs > 0 else m.panes['left']]
+    else:
+        P = m.panes['back']
+    if sn > .42 and len(P) == 2:
+        P = [P[0] if y > 0 else P[1]]
+    q = np.isin(s.pane, [n.index(p) for p in P if p in n])
+    if q.sum() < 12:
+        return None
+    yy, xx = np.nonzero(q)
+    cx, cy = (xx.min() + xx.max()) / 2, (yy.min() + yy.max()) / 2
+    if P in ([m.panes['right']], [m.panes['left']]):                                         # two in one side window: the near one a little back, the far one before him
+        near = (y > 0) == (cs > 0)
+        k = (-2 if alone else -3 if near else 6) * (1 if cs > 0 else -1)
+        cx, cy = cx + k, cy + (0 if near or alone else -1) + k * s.R[1, 0] * KZ * (1 if cs > 0 else -1)
+    elif len(P) == 1 and len(m.panes['front']) != 2 or P == m.panes['back']:
+        d = s.pt(np.array([0, y * .8, 0.])) - s.pt(np.zeros(3))
+        cx, cy = cx + d[0], cy + d[1]
+    return q & s.glass, (int(round(cx)), int(round(cy)))
+
+
+def patch(a, b):
+    """what is different in b: laid over a it gives b"""
+    o = b.copy()
+    o[(a == b).all(-1)] = 0
+    return o
+
+
+GLYPH = {'C': ('.##', '#..', '#..', '#..', '.##'), 'O': ('.#.', '#.#', '#.#', '#.#', '.#.'), 'Y': ('#.#', '#.#', '.#.', '.#.', '.#.'), 'L': ('#..', '#..', '#..', '#..', '###'),
+         'E': ('###', '#..', '##.', '#..', '###'), "'": ('#', '#', '.', '.', '.'), 'S': ('.##', '#..', '.#.', '..#', '##.'), 'P': ('##.', '#.#', '##.', '#..', '#..'),
+         'R': ('##.', '#.#', '##.', '#.#', '#.#'), 'U': ('#.#', '#.#', '#.#', '#.#', '###'), 'I': ('#', '#', '#', '#', '#'), 'T': ('###', '.#.', '.#.', '.#.', '.#.')}
+THIN = {'C': ('##', '#.', '#.', '#.', '##'), 'O': ('.#.', '#.#', '#.#', '#.#', '.#.'), 'Y': ('#.#', '#.#', '.#.', '.#.', '.#.'), 'L': ('#.', '#.', '#.', '#.', '##'), 'E': ('##', '#.', '##', '#.', '##'),
+        "'": ('#', '.', '.', '.', '.'), 'S': ('##', '#.', '##', '.#', '##'), 'P': ('##', '##', '#.', '#.', '#.'), 'R': ('##', '##', '#.', '##', '##'), 'U': ('##', '##', '##', '##', '##'),
+        'I': ('#', '#', '#', '#', '#'), 'T': ('##', '.#', '.#', '.#', '.#')}
+
+
+def letters(s, word, c, half, side, mat):
+    """a word on a door: each letter whole and upright, hung on the slant of the door; where the door is seen too narrow, thinner letters, and then none"""
+    n = s.R @ np.array([0, side, 0])
+    w = abs(s.R[0, 0]) * 2 * half
+    if n[1] <= .05:
+        return
+    for F, g in ((GLYPH, 1), (THIN, 1), (THIN, 0)):
+        W = sum(len(F[ch][0]) + g for ch in word) - g
+        if W <= w + .6:
+            break
+    else:
+        return
+    if (THIN, 0) == (F, g):
+        return
+    m = s.pt(c)
+    sl = (s.pt(np.add(c, getattr(s.m, 'along', (1, 0, 0)))) - m)
+    k = sl[1] / sl[0] if abs(sl[0]) > 1e-6 else 0
+    x = int(round(m[0] - W / 2))
+    q = s.keys.index(mat)
+    p0 = s.part[int(m[1]), int(m[0])]
+    for ch in word:
+        gl = F[ch]
+        y = int(math.floor(m[1] + k * (x + len(gl[0]) / 2 - m[0]) - 2))
+        for j, r in enumerate(gl):
+            for i, v in enumerate(r):
+                if v == '#' and 0 <= y + j < s.H and 0 <= x + i < s.W and s.part[y + j, x + i] == p0:
+                    s.mat[y + j, x + i] = q
+                    s.tone[y + j, x + i] = 3
+        x += len(gl[0]) + g
+
+
+def shadow(model, yaw, W=176, H=176, ax=88, ay=110, dx=5, dy=1):
+    """the ground under it: the plan of the car, a little to the lower right of it, its corners round; 2 the dark, 1 its softer edge. src/vehicles3.js reckons the same"""
+    x0, x1, w = model.plan
+    X, Y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5)
+    u, v = X - ax - dx, (Y - ay - dy) / KZ
+    a = math.radians(yaw)
+    p, q = u * math.cos(a) + v * math.sin(a), -u * math.sin(a) + v * math.cos(a)
+    m = np.zeros((H, W), int)
+    for g, t in ((2, 1), (-1, 2)):
+        ex = np.maximum(np.abs(p - (x0 + x1) / 2) - (x1 - x0) / 2 - g + 9, 0)
+        ey = np.maximum(np.abs(q) - w - g + 9, 0)
+        m[np.hypot(ex, ey) <= 9] = t
+    return m
+
+
+# ---------------------------------------------------------------- the sheet
+def wheel_cell(model, turn, spin, N, q):
+    """one wheel alone, its face to the right of the way it rolls; the same picture serves the left side, half a turn on"""
+    k = Model({})
+    k.mats, k.names = model.mats, []
+    s = Shot(k, turn * 360 / N, 40, 40, 20, 20)
+    x, y, r, w, f, kind = q
+    p = s.pt([0, 0, r])
+    wheel(k, (0, 0, r), r, w, 1, 0, spin / 4, plain(kind, s.R[0, 0]), 'w')
+    s.draw(k.f, (20.5 - p[0], 20.5 - p[1]))
+    clean(s, s.part.copy())
+    on = s.mat >= 0
+    a = s.image()
+    a[dil(on) & ~on] = model.out + (255,)
+    return a
+
+
+def sheet(make, N=48, doors=(0, 90, 180, 270), load=None, turns=None):
+    """all of one vehicle on one picture and the table that says where: {k: [[sx, sy, w, h, x, y] a turn]}, x and y from its foot point"""
+    m = make()
+    C, seats = {}, {}
+    T = list(range(N)) if turns is None else list(turns)
+    for t in T:
+        y = t * 360 / N
+        a, s = render(m, y, wheels=False)
+        C['b', t] = a
+        w = np.zeros_like(a)
+        w[s.well] = rgb_(m.mats['black'][1])
+        C['u', t] = w
+        C['h', t] = patch(a, render(m, y, wheels=False, lit=('head',))[0])
+        C['r', t] = patch(a, render(m, y, wheels=False, lit=('brake',))[0])
+        if load:
+            C['l', t] = patch(a, render(load(), y, wheels=False)[0])
+        for i, who in enumerate(('driver', 'beside')):
+            q, o = seat(s, who), seat(s, who, True)
+            if q is None:
+                continue
+            g = np.zeros_like(a)
+            g[q[0]] = (255, 255, 255, 255)
+            C['g%d' % i, t] = g
+            seats['%d,%d' % (t, i)] = [q[1][0] - 88, q[1][1] - 110, o[1][0] - 88, o[1][1] - 110]
+        if round(y) in doors:
+            for sg in (1, -1):
+                for j, d in enumerate((34, 66)):
+                    b, z = render(make(door=(sg, d)), y, wheels=False)
+                    C['d%d%d' % (sg > 0, j), t] = patch(a, b)
+                    if j:
+                        g = np.zeros_like(a)
+                        g[z.doorway] = (255, 255, 255, 255)
+                        C['o%d' % (sg > 0), t] = g
+    for t in range(N):
+        for j in range(4):
+            C['w%d' % j, t] = wheel_cell(m, t, j, N, m.wheels[0])
+    out, tab = pack(C)
+    return m, out, tab, seats, C
+
+
+def rgb_(c):
+    return tuple(c) + (255,)
+
+
+SHEETS = {'red': (48, None), 'coyle': (48, 'coyle_full')}                                   # turns, and the same thing with its load on
+
+
+STILL = {}   # what only stands there: its turns (-2: the second of two, no other)
+
+
+def still(make, N, grass):
+    """a thing that stands: one whole picture a turn, and nothing that moves"""
+    C = {}
+    for t in range(abs(N)):
+        if N < 0 and t != 1:
+            continue
+        m = make()
+        a, s = render(m, t * 360 / abs(N))
+        if grass:                                                                            # up through it and round it: blades of two or three px along its foot
+            on = a[..., 3] > 0
+            for x in range(4, 172):
+                yy = np.nonzero(on[:, x])[0]
+                h = float(F_hsh(x * 1.7, t * 9.1, 4))
+                if len(yy) and h > .58 and yy.max() > 90:
+                    y0, n = yy.max() + 1, 2 + int((h - .58) * 11)
+                    for j in range(n):
+                        a[y0 - j, x] = rgb_(rgb(GRASS[min(3, j * 4 // n)]))
+        C['b', t] = a
+    return m, C
+
+
+GRASS = ['#2c3a1c', '#465a26', '#6a7c34', '#93984a']
+
+
+def F_hsh(a, b, k=0):
+    import vehicles_f as F
+    return F.hsh(a, b, k)
+
+
+def pack(C):
+    """pictures side by side on one sheet, each once, and where each lies"""
+    box, tab = [], {}
+    for k, a in C.items():
+        yy, xx = np.nonzero(a[..., 3])
+        o = (20, 20) if k[0][0] == 'w' else (88, 110)
+        if len(yy):
+            box.append((yy.max() - yy.min() + 1, xx.max() - xx.min() + 1, k, a[yy.min():yy.max() + 1, xx.min():xx.max() + 1], xx.min() - o[0], yy.min() - o[1]))
+    box.sort(key=lambda b: (-b[0], -b[1], str(b[2])))
+    W, x, y, h, seen = 1200, 0, 0, 0, {}
+    out = np.zeros((4000, W, 4), np.uint8)
+    for bh, bw, k, a, dx, dy in box:
+        key = (bh, bw, a.tobytes())
+        if key not in seen:
+            if x + bw > W:
+                x, y, h = 0, y + h, 0
+            h = max(h, bh)
+            out[y:y + bh, x:x + bw] = a
+            seen[key] = (x, y)
+            x += bw
+        tab.setdefault(k[0], {})[k[1]] = [int(v) for v in seen[key] + (bw, bh, dx, dy)]
+    out = out[:y + h]
+    return out[:, :np.nonzero(out[..., 3].any(0))[0].max() + 1], tab
+
+
+def indexed(o):
+    """a sheet as a picture of few colours, each kept exactly"""
+    v = (o[..., 0].astype(int) << 16) | (o[..., 1].astype(int) << 8) | o[..., 2]
+    v[o[..., 3] == 0] = -1
+    u, ix = np.unique(v, return_inverse=True)
+    assert len(u) <= 256 and u[0] == -1
+    im = Image.fromarray(ix.reshape(v.shape).astype(np.uint8), 'P')
+    im.putpalette([0, 0, 0] + [int(c) for q in u[1:] for c in (q >> 16, q >> 8 & 255, q & 255)])
+    return im
+
+
+def lay(T, C_, k, t, W=176, H=176):
+    """a cell of the table set back on an empty picture, as the game sets it"""
+    out = np.zeros((H, W, 4), np.uint8)
+    q = T[k][t]
+    if q:
+        x, y, w, h, dx, dy = q
+        out[110 + dy:110 + dy + h, 88 + dx:88 + dx + w] = C_[y:y + h, x:x + w]
+    return out
+
+
+def over(*L):
+    a = L[0].copy()
+    for b in L[1:]:
+        m = b[..., 3] > 0
+        a[m] = b[m]
+    return a
+
+
+def rolling(m, T, o, t, N):
+    """its wheels as src/vehicles3.js lays them, straight and at rest"""
+    a = t / N * 2 * math.pi
+    c, q = math.cos(a), math.sin(a)
+    for x, y, r, w, f, kind in () if abs(c) < FLAT else sorted(m.wheels, key=lambda w: w[0] * q + w[1] * c):
+        L = np.zeros((176, 176, 4), np.uint8)
+        sx, sy, w_, h, dx, dy = T['w0'][(t + (0 if y > 0 else N // 2)) % N]
+        X, Y = 88 + math.floor(x * c - y * q) + dx, 110 + math.floor((x * q + y * c) * KZ - r) + dy
+        L[Y:Y + h, X:X + w_] = o[sy:sy + h, sx:sx + w_]
+        yield L
+
+
+def install(root, only=None):
+    import vehicles_f as F
+    out, J = os.path.join(root, 'spr/v3'), {}
+    f = os.path.join(out, 'veh.json')
+    if os.path.exists(f):
+        J = json.load(open(f))
+    for k, (N, full) in SHEETS.items():
+        if only and k not in only:
+            continue
+        m, o, tab, seats, C = sheet(F.MAKE[k], N, load=full and F.MAKE[full], doors=(0, 90, 180, 270))
+        T = {n: [c.get(t) or 0 for t in range(N)] for n, c in tab.items()}
+        far = 0
+        for t in range(0, N, 5):                                                             # what the game puts together is what the model shows
+            whole = render(F.MAKE[k](), t * 360 / N)[0]
+            a = over(lay(T, o, 'u', t), *rolling(m, T, o, t, N), lay(T, o, 'b', t))
+            d = (a != whole).any(-1).sum() / (whole[..., 3] > 0).sum() * 100
+            far = max(far, d)
+            assert d < 4, (k, t, d)
+        print(k, 'put together from its sheet it is the model with its wheels on: at most %.1f px in the hundred differ' % far, flush=True)
+        indexed(o).save(os.path.join(out, 'veh_%s.png' % k), optimize=True, transparency=0)
+        J[k] = dict(n=N, plan=m.plan, wh=[[x, y, r, int(f), round(2 * math.pi * r / q['holes'], 2)] for x, y, r, w, f, q in m.wheels], c=T,
+                    seat=[[seats.get('%d,%d' % (t, i), 0) for t in range(N)] for i in (0, 1)], eye=m.eyes)
+        json.dump(J, open(f, 'w'), separators=(',', ':'))                                    # (with its sheet, never later)
+    for k, N in STILL.items():
+        if only and k not in only:
+            continue
+        m, C = still(F.MAKE[k], N, k.endswith('_x'))
+        o, tab = pack(C)
+        indexed(o).save(os.path.join(out, 'veh_%s.png' % k), optimize=True, transparency=0)
+        n = abs(N)
+        J[k] = dict(n=n, plan=m.plan, wh=[], c=dict(b=[tab['b'].get(t) or 0 for t in range(n)], u=[0] * n), seat=[[0] * n] * 2, eye=m.eyes, still=1)
+        json.dump(J, open(f, 'w'), separators=(',', ':'))
+    for n in ['veh_%s.png' % k for k in list(SHEETS) + list(STILL)] + ['veh.json']:
+        p = os.path.join(out, n)
+        os.path.exists(p) and print(n, os.path.getsize(p) // 1024, 'KB')
+
+
+def check():
+    import vehicles_f as F
+    bad = []
+
+    def t(c, s):
+        print(('ok    ' if c else 'FAIL  ') + s)
+        c or bad.append(s)
+    def kink(A):
+        """how much of the shape's edge moves from one turn to the next, at most, in the hundred of its ground: a picture that doesn't belong between its neighbours moves far more"""
+        M = [q[..., 3] > 0 for q in A]
+        return max((M[i] ^ M[i - 1]).sum() / M[i].sum() * 100 for i in range(len(M)))
+    for k, (N, full) in SHEETS.items():
+        A = [render(F.MAKE[full or k](), i * 360 / N)[0] for i in range(N)]
+        t(all((render(F.MAKE[full or k](), i * 360 / N)[0] == A[i]).all() for i in (0, 9, N * 5 // 8)), k + ': drawn twice, the same to the pixel')
+        t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A), k + ': nothing half clear')
+        t(all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing cut off by its canvas')
+        out = tuple(F.MAKE[k]().out)
+        n = 0
+        for a in A:                                                                          # the shape inside its outline
+            m = (a[..., 3] > 0) & dil((a[..., 3] > 0) & (a[..., :3] != out).any(-1)) & (a[..., :3] != out).any(-1)
+            n += int((m & (sum(shift(a[..., 3] > 0, x, y, False).astype(int) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))) <= 1)).sum())
+        t(n == 0, k + ': no px sticks out of it alone (%d)' % n)
+        q = kink(A)
+        w = [kink(A[:j] + [A[(j + N // 8) % N]] + A[j + 1:]) for j in range(0, N, 5)]            # the control: a picture 45 degrees off put in at one turn
+        t(q < min(w) * .7, k + ': no picture jumps out of the turn: at most %.1f in the hundred moves, and a wrong one put in anywhere would move %.1f or more' % (q, min(w)))
+    for k, N in STILL.items():
+        A = list(still(F.MAKE[k], N, k.endswith('_x'))[1].values())
+        t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A) and all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing half clear, nothing cut off by its canvas')
+    print('FAILED' if bad else '%d ok, 0 failed' % (5 * len(SHEETS) + len(STILL)))
+    return not bad
+
+
+if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.dont_write_bytecode = True
+    sys.modules['vehicles'] = sys.modules['__main__']
+    if sys.argv[1] == 'check':
+        sys.exit(0 if check() else 1)
+    install(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')), sys.argv[2:])
