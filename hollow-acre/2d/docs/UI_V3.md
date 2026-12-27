@@ -8,7 +8,7 @@ whatever is read, and a lamp's light for the one thing that is chosen.
 1. One kit pixel is one screen pixel at 1280x720 and at 390x844, and a whole number of them on every larger screen (never 1.16 or 1.25: that is what smears today's frames). The world's own pixel is the same size there.
 2. A thing to pick stands on paper, light, so that a dark tool can be read; an empty place is dark. The chosen one is lit amber. Red is for the one button that does the thing, or for danger.
 3. Letters: TEXT (capitals 10 px) for reading, SIGN (capitals 13) for titles and names, nothing smaller, nothing in between. Text stands on a flat ground: paper or dark, never on grain.
-4. In play the screen covers at most 11 % of the picture on a desktop and 20 % on a phone, and the middle stays free. The thumb's buttons never lie over a person, a prompt or a door (checks: S/hen).
+4. In play the screen covers at most 11 % of the picture on a desktop and 20 % on a phone (the proofs: 7 and 19, 22 while a thumb is on the stick), and the middle stays free. The thumb's buttons never lie over a person, a prompt or a door (checks: S/hen).
 5. Kept as they are: O hides both marks, the gate sign's fade, the fear faces beside the clock, every touch area (44 px at least), all words and keys.
 
 **How it goes in:** the pieces become `border-image` (nine pieces, `image-rendering:pixelated`) in one style sheet, `src/skin3.js`, loaded last and only with `?v3=1`; the letters are
@@ -56,5 +56,9 @@ built into two TrueType cuts by `tools/px/pixfont.py`'s builder. So "CSS" below 
 | Pause, "Go on, Skip" in scenes | `cut3.js` (`cut3Pause`, `cut3Ctl`) | CSS | small panel, `button` |
 | Asking twice, updates, errors | `save.js` (`askShade`), `update.js`, `account.js` | CSS | small panel, `go` and `button` |
 | Small games' frames and gauges | `mg4core.js`, `mgpolish363.js`, `craftgames3.js`, `fish3.js` | CSS and canvas | `panel`, bars; the games themselves are another order |
+
+**What is wrong today** (seen in the finished page): one box style for everything, so a goal, a shop and a warning look alike; frames of 6 to 8 px in one orange with no material; letters at 12, 13, 14, 15 and
+17 px out of a letter made for 10 and 20, so their strokes come out uneven; dark tools on dark slots; a strip across the whole top of the picture; four sizes of icon pixel in one row; the phone's bag needs
+three lines for eight tabs; Skills is still among them.
 
 **Not part of the kit:** pictures of goods (they are being drawn as items), portraits, the map's drawing, the title's picture.

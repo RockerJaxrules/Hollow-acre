@@ -168,10 +168,10 @@ def slot(st):
         for y0, sl, c in ((9, 3, 0), (25, -4, 1)):
             for x in range(1, n - 1):
                 y = y0 + (x * sl) // n
-                for k, t in enumerate(('o', '5', '4', '3', '3', '3', '3', '2', 'o')): dot(im, t, (x, y + k))
+                for k, t in enumerate(('o', '4', '3', '2', '2', '2', '2', '1', 'o')): dot(im, t, (x, y + k))
             for x in (1, n - 2): v(im, 'o', x, y0 + (x * sl) // n, 9)
-            h(im, '2', 12 + 5 * c, y0 + (14 * sl) // n + 4, 9); h(im, '4', 24, y0 + (26 * sl) // n + 3, 6)
-            for x in (5, n - 7): y = y0 + (x * sl) // n + 3; dot(im, 'E', (x, y)); dot(im, 'B', (x + 1, y), (x, y + 1)); dot(im, 'o', (x + 1, y + 1))
+            h(im, '1', 12 + 5 * c, y0 + (14 * sl) // n + 4, 9); h(im, '3', 24, y0 + (26 * sl) // n + 3, 6)
+            for x in (5, n - 7): y = y0 + (x * sl) // n + 3; dot(im, 'D', (x, y)); dot(im, 'B', (x + 1, y), (x, y + 1)); dot(im, 'o', (x + 1, y + 1))
         dot(im, '7', (20, 9), (21, 9), (20, 10)); dot(im, 'o', (19, 9), (22, 10), (21, 10))
     return im
 for s in ('rest', 'on', 'empty', 'locked'): K['slot_' + s] = slot(s); NINE['slot_' + s] = (8, 8, 8, 8)
@@ -214,11 +214,13 @@ K['slider'] = slider(110, .6)
 MARK = {'close': ['##....##', '###..###', '.######.', '..####..', '..####..', '.######.', '###..###', '##....##'], 'left': ['....##..', '...###..', '..####..', '.#####..', '.#####..', '..####..', '...###..', '....##..'],
         'right': ['..##....', '..###...', '..####..', '..#####.', '..#####.', '..####..', '..###...', '..##....'], 'up': ['........', '...##...', '..####..', '.######.', '########', '########', '........', '........'],
         'down': ['........', '........', '########', '########', '.######.', '..####..', '...##...', '........'], 'more': ['...##...', '...##...', '...##...', '########', '########', '...##...', '...##...', '...##...'], 'less': ['........'] * 3 + ['########'] * 2 + ['........'] * 3}
-for k, g in MARK.items():
-    im = nine('stop' if k == 'close' else 'block', 28, 28)
+def mark(k, n=28):
+    """a mark on a block of n px (28 for the mouse, 44 for a thumb)"""
+    im = nine('stop' if k == 'close' else 'block', n, n); o = n // 2 - 4
     for dx, dy, c in ((1, 1, 'm' if k == 'close' else '1'), (0, 0, 'y')):
-        for j, r in enumerate(g): dot(im, c, *[(10 + i + dx, 9 + j + dy) for i, q in enumerate(r) if q == '#'])
-    K[k] = im
+        for j, r in enumerate(MARK[k]): dot(im, c, *[(o + i + dx, o - 1 + j + dy) for i, q in enumerate(r) if q == '#'])
+    return im
+for k in MARK: K[k] = mark(k)
 
 # ---------------------------------------------------------------- a key to press; a page of a letter
 def key(s):
@@ -260,7 +262,9 @@ def shelf():
     return im
 K['shelf'] = shelf()
 def tag(s, bad=False):
-    w = width(s) + 12; im = new(w, 20); box(im, 'o', 1, 4, w - 2, 16); box(im, 'o', 0, 5, w, 14); box(im, 'x', 1, 5, w - 2, 14); h(im, 'y', 1, 5, w - 2); h(im, 'v', 1, 18, w - 2); v(im, 'w', w - 2, 6, 12); v(im, 'w', w // 2, 0, 5); dot(im, 'o', (w // 2, 5), (w // 2, 6)); draw(im, 6, 8, s, C['N' if bad else '1']); return im
+    w = width(s) + 23; im = new(w, 20); box(im, 'o', 1, 4, w - 2, 16); box(im, 'o', 0, 5, w, 14); box(im, 'x', 1, 5, w - 2, 14); h(im, 'y', 1, 5, w - 2); h(im, 'v', 1, 18, w - 2); v(im, 'w', w - 2, 6, 12); v(im, 'w', w // 2, 0, 5); dot(im, 'o', (w // 2, 5), (w // 2, 6)); draw(im, 17, 7, s, C['N' if bad else '1'])
+    for y, r in enumerate(('..ooo..', '.ottso.', 'otssrqo', 'ossrsqo', 'osrssqo', '.osrqo.', '..ooo..')): [dot(im, q, (5 + x, 8 + y)) for x, q in enumerate(r) if q != '.']
+    return im
 def stick():
     n = 116; im = new(n, n); r = n / 2 - .5
     for y in range(n):
