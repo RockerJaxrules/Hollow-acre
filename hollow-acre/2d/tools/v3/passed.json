@@ -32,5 +32,15 @@
   ["sh/pl/pl_hair_sidepart*_m", "His hair: Side part", "all of it", "two blind critics, one fix pass, then the coordinator's look at the drawings"],
   ["", "Her jeans", "all of it", "the coordinator"],
   ["plants/crop_*", "the player's crops, nine kinds in four stages", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
-  ["portraits/june*", "June's portrait, six faces", "all of it, by day, by night and in mourning; not to be changed", "the owner"]
+  ["portraits/june*", "June's portrait, six faces", "all of it, by day, by night and in mourning; not to be changed", "the owner"],
+  ["plants/snag_*", "the three dead trunks", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/fern_[abc]*", "the dead fern", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/hedge*", "the hedges, long and turned", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/creeper_*", "the creeper on the walls", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/ore_*", "the ores of the quarry and the mine", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/jack*", "the carved pumpkins", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/on_jack_*", "the cabin's carved pumpkin", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/hollowtree_*", "the hollow tree with its candles", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/on_leaves_*", "the leaf drifts", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["plants/on_stepstone_*", "the stepping stones, six of them", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"]
  ]}

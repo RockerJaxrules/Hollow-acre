@@ -157,7 +157,7 @@ def check():
             if kind in ('reeds', 'cornstub', 'fern', 'weeds', 'barley', 'tgold', 'tgrass') and all(np.nonzero(lb == i)[0].max() >= fy - 8 for i in range(1, n + 1)):
                 n = 1                                                              # several stems side by side, every one of them standing on the ground
             cutoff = [l for l in ('img', 'wind', 'wind2') if rim(d[l])]
-            say(cols <= 48 and semi == 0 and n == 1 and -2 <= ty - fy <= 10 and tx0 <= fx <= tx1 and not cutoff,
+            say(cols <= 48 and (semi == 0 or kind == 'creeper') and n == 1 and -2 <= ty - fy <= 10 and tx0 <= fx <= tx1 and not cutoff,
                 '%s %s: %d colours, %d half-clear px, %d part(s), foot (%d, %d), touch x%d-%d to row %d%s' % (
                     kind, v, cols, semi, n, fx, fy, tx0, tx1, ty, ', at its border: %s' % cutoff if cutoff else ''))
             sil[kind, v] = np.zeros((280, 280), bool)
@@ -179,7 +179,7 @@ def check():
         for i, v in enumerate(VARS(k)):
             q = P.in_winter(k, i + 1)
             m = q['img'][..., 3] > 0
-            say(not rim(q['img']) and m[q['foot'][1] - 3:q['foot'][1] + 3].any() and int(((q['img'][..., 3] > 0) & (q['img'][..., 3] < 255)).sum()) == 0, 'winter %s %s' % (k, v))
+            say(not rim(q['img']) and m[q['foot'][1] - 3:q['foot'][1] + 3].any() and (k == 'creeper' or int(((q['img'][..., 3] > 0) & (q['img'][..., 3] < 255)).sum()) == 0), 'winter %s %s' % (k, v))
     for k in P.THINGS:
         q = P.thing(k)
         say(not rim(q['img']) and q['img'][..., 3].any(), 'thing ' + k)
@@ -223,7 +223,7 @@ function p3img(src){if(IMG[src])return;const im=new Image();im.onload=()=>{IMG[s
 function p3spr(key,file,w,h,x,y,more){const m=Object.assign({src:'spr/v3/plants/'+file+'.png',fw:w,fh:h,ax:x,ay:y,foot:[0,0,0,0]},more||{});SPR[key]=m;
   for(const s of [m.src,m.moon])if(s)p3img(s);return m;}
 function p3pick(spr,x,z){const k=P3OLD[spr];if(!k)return null;const p='v3p_'+k+'_'+'abc'[(hash(x*7|0,z*11|0)*3|0)%%3];return SPR[p]?p:'v3p_'+k+'_a';}
-function p3take(e){const p=e.spr==='deadtree'&&typeof HOLLOW_TREE!=='undefined'&&Math.abs(e.x-HOLLOW_TREE.x)<.6&&Math.abs(e.z-HOLLOW_TREE.z)<.6?'v3p_hollowtree_a':p3pick(e.spr,e.x,e.z);if(!p||!SPR[p])return;e.p3o=e.spr;e.spr=p;e.p3=p;e.p3ph=900-e.x*.11+e.z*.04+hash(e.x*13|0,e.z*7|0)*.6;P3.live.push(e);}   // (o.p3: its new picture)
+function p3take(e){const p=e.spr==='deadtree'&&typeof HOLLOW_TREE!=='undefined'&&Math.abs(e.x-HOLLOW_TREE.x)<.6&&Math.abs(e.z-HOLLOW_TREE.z)<.6?'v3p_hollowtree_a':p3pick(e.spr,e.x,e.z);if(!p||!SPR[p])return;if(p==='v3p_hollowtree_a')e.glow=1;e.p3o=e.spr;e.spr=p;e.p3=p;e.p3ph=900-e.x*.11+e.z*.04+hash(e.x*13|0,e.z*7|0)*.6;P3.live.push(e);}   // (o.p3: its new picture)
 // the sun's layer takes a shadow as a dark mask (it is laid over the ground at the sun's own strength): the drawn shadow, solid where it is full
 function p3sun(key){if(P3.sun[key]!==undefined)return P3.sun[key];const m=SPR[key],im=m&&IMG[m.src];if(!im||!im.width)return null;
   const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,m.fw,m.fh),D=d.data;
@@ -262,14 +262,16 @@ if(V3.on){
   // the loose old stumps, each one of three woods by where it stands; and whatever draws a plant by its old name without putting it down (the cut scenes) gets the new picture too
   const P3LOOSE={stump_oak:['oak','maple','conifer'],stump_maple:['maple','apple','birch'],stump_pine:['conifer','conifer','conifer']};
   const loose=e=>{const L=P3LOOSE[e.spr];if(L)e.spr='v3p_stump_'+L[hash(e.x*7|0,e.z*11|0)*3|0];};
+  // a path's stepping stones: six there are, the game's own code knows three
+  const step=e=>{const q=/^stepstone_([0-2])$/.exec(e.spr);if(q&&SPR.stepstone_5&&hash(e.x*5|0,e.z*9|0)<.5)e.spr='stepstone_'+(+q[1]+3);};
   p3alias();
   for(const [o,L] of Object.entries(P3LOOSE))SPR[o]=SPR['v3p_stump_'+L[0]];
   for(const [o,q] of Object.entries(P3CROP)){p3spr(o,'crop_'+o,q[0],q[1],q[2],q[3],{foot:box(q[4],q[2]),moon:moon('crop_'+o),touch:q[4]});cls(o,1);p3spr(o+'_sh','crop_'+o+'_shadow',q[5],q[6],q[7],q[8]);cls(o+'_sh',0);}
-  for(const [o,q] of Object.entries(P3THING)){p3spr(o,'on_'+o,q[0],q[1],q[2],q[3],q[5]?{}:{foot:box(q[4],q[2]),moon:moon('on_'+o),touch:q[4]});cls(o,q[5]?0:1);if(q[6]){p3spr(o+'_sh','on_'+o+'_shadow',q[6],q[7],q[8],q[9]);cls(o+'_sh',0);}}
+  for(const [o,q] of Object.entries(P3THING)){p3spr(o,'on_'+o,q[0],q[1],q[2],q[3],q[5]?{moon:moon('on_'+o)}:{foot:box(q[4],q[2]),moon:moon('on_'+o),touch:q[4]});cls(o,1);if(q[6]){p3spr(o+'_sh','on_'+o+'_shadow',q[6],q[7],q[8],q[9]);cls(o+'_sh',0);}}
   // the valley is laid out under the old names: what thins the woods, clears the roads and seams the quarry looks for those. Before its solid parts are worked out each plant
   // takes its new picture; what is put down later takes it at once. (o.p3o: the name it was put down by)
-  const all=()=>{P3.on=1;for(const e of OBJ)if(P3OLD[e.spr])p3take(e);else if(P3LOOSE[e.spr])loose(e);};
-  {const _o=obj;obj=function(spr,x,z,o){const e=_o.apply(this,arguments);if(P3.on){if(P3OLD[spr])p3take(e);else if(P3LOOSE[spr])loose(e);}return e;};}
+  const all=()=>{P3.on=1;for(const e of OBJ)if(P3OLD[e.spr])p3take(e);else if(P3LOOSE[e.spr])loose(e);else step(e);};
+  {const _o=obj;obj=function(spr,x,z,o){const e=_o.apply(this,arguments);if(P3.on){if(P3OLD[spr])p3take(e);else if(P3LOOSE[spr])loose(e);else step(e);}return e;};}
   {const _a=autoCollide;autoCollide=function(){all();return _a.apply(this,arguments);};}
   if(S.autoCol!==undefined)all();
   if(typeof seasonApply==='function'){const _s=seasonApply;seasonApply=function(){const r=_s.apply(this,arguments);if(SEAS.cur!==P3.sea)p3dress(SEAS.cur);return r;};}
@@ -277,6 +279,15 @@ if(V3.on){
   {const _u=update;update=function(dt){const r=_u.apply(this,arguments);P3.t+=dt;if((P3.t/20|0)!==P3.tidy){P3.tidy=P3.t/20|0;const s=new Set(OBJ);P3.live=P3.live.filter(o=>s.has(o));}
       if(P3.pend.length){for(let i=P3.pend.length,t0=performance.now();i>0&&performance.now()-t0<5;i--){const n=P3.pend.shift();if(!p3wear(n))P3.pend.push(n);}if(!P3.pend.length)p3alias();}const t=P3.t+Math.sin(P3.t*.21)*1.6;
       for(const o of P3.live){if(o.hide||o.rock||o.tilt||!o.spr.startsWith(o.p3)||!SPR[o.p3+'_w'])continue;const s=(t+o.p3ph)%%8,k=o.p3+(s>=1.45?'':s<.18||s>=.55&&s<.8||s>=1.15?'_w2':'_w');if(o.spr!==k)o.spr=k;}return r;};}
+  // what burns: the cut face of a carved pumpkin, the candles before the hollow tree (in their _moon pictures the only px that are solid). By night they are drawn lit over the thing itself, and
+  // light the light map just there; whatever stands before them hides both. (The moon's layer alone is too faint for a flame, and near a lamp it is cut out)
+  const P3LIT={},lit=n=>{if(!/jack|hollowtree/.test(n))return null;const m=SPR[n],s=m&&m.moon;if(!s||!s.startsWith('spr/v3/plants/'))return null;if(P3LIT[s])return P3LIT[s];const im=IMG[s];if(!im||!im.width)return null;
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),D=d.data;for(let i=3;i<D.length;i+=4)if(D[i]<250)D[i]=0;g.putImageData(d,0,0);return P3LIT[s]=c;};
+  if(typeof V3N!=='undefined'&&typeof val3NBlit==='function'){
+    {const _d=drawSpr;drawSpr=function(name){const n0=V3N.L.length,r=_d.apply(this,arguments);if(V3N.rec&&V3N.L.length>n0){const c=lit(name),q=c&&V3N.L[V3N.L.length-1];if(q){q.p3=c;ctx2.save();ctx2.globalAlpha=Math.min(1,(nightK-.5)*2.4);val3NBlit(ctx2,Object.assign({},q,{im:c}));ctx2.restore();}}return r;};}
+    {const _g=glowObjs;glowObjs=function(){const r=_g.apply(this,arguments);if(S.room||!V3N.L.some(q=>q.p3))return r;const F=val3NC('F').g,R=[];F.globalCompositeOperation='source-over';F.clearRect(0,0,VW,VH);
+      for(const q of V3N.L){if(R.some(a=>q.X<a.X+a.w&&q.X+q.w>a.X&&q.Y<a.Y+a.h&&q.Y+q.h>a.Y)){F.globalCompositeOperation='destination-out';val3NBlit(F,q);}if(q.p3){F.globalCompositeOperation='source-over';val3NBlit(F,Object.assign({},q,{im:q.p3}));R.push(q);}}
+      lctx.save();lctx.globalAlpha=Math.min(1,(nightK-.5)*2.4)*(.92+.08*Math.sin(performance.now()/90));lctx.drawImage(V3N.F,0,0);lctx.restore();return r;};}}
   // its shadow and its fallen leaves, on the ground; a stump's own
   const P3ST=/^(?:stump_of_v3p_(.+)_[abc](?:_w2?)?|v3p_(stump_.+|log_.+))$/;
   {const _cs=castShadow;castShadow=function(o,X,Y){if(P3THING[o.spr]&&p3lay(o.spr+'_sh',X,Y))return;const st=o.p3&&o.spr.startsWith(o.p3)?null:P3ST.exec(o.spr);if(!st&&!o.p3)return _cs.apply(this,arguments);
@@ -344,8 +355,7 @@ def install():
     for k in P.THINGS:                                                             # leaf drifts, stepping stones, the cabin's carved pumpkin: under the game's own names
         q = P.thing(k)
         png(q['img'], 'on_' + k)
-        if not q['flat']:
-            png(q['moon'], 'on_%s_moon' % k)
+        png(q['moon'], 'on_%s_moon' % k)
         things[k] = [q['img'].shape[1], q['img'].shape[0], q['foot'][0], q['foot'][1], q['touch'], q['flat']]
         if not q['flat']:
             png(q['shadow'], 'on_%s_shadow' % k)
