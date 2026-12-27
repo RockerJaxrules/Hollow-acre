@@ -16,6 +16,7 @@ Head, hair and feet stay as they stand but for a pixel of shift.
   - STAND: his feet from the square's middle, px, worked out from where the model lands. The game walks him there first (src/sh1.js shFarm). MS:
     the frames' times. HIT: when the square changes, ms into the swing. POUR: the rose's mouth; the water goes from it to the square's middle
     (src/sh1.js shPour), FLOW ms after the start and how long.
+  - WHO: the same swings in her hands (farm_her.py loads this file a second time with WHO = 'her'): her shoulders, her arms, her top.
 him_t.py takes the tables (use), him.py draws them into the sheets and body_m.json carries STAND, MS, HIT, POUR and FLOW to the game."""
 import functools, math
 import numpy as np
@@ -26,6 +27,12 @@ import tools_f as TF
 import him_f as HM
 import him_w as HW
 
+WHO = globals().get('WHO', 'him')
+# where the shoulders are (E: the near and the far one; S, N: the screen's left and right one); an arm's own radii: sleeve, forearm, fist
+ARMS = {'him': {'E': ((25, 39.5), (28, 40)), 'S': ((15, 40), (33, 40)), 'N': ((15, 40), (33, 40))},
+        'her': {'E': ((24.5, 39.5), (28, 40)), 'S': ((16, 40), (32, 40)), 'N': ((16, 40), (32, 40))}}[WHO]
+THICK = {'him': {}, 'her': dict(rs=1.6, rf=1.3, fist=1.9)}[WHO]
+TOP = {'him': HM.ITEMS['tee'], 'her': globals().get('HER_TOP')}[WHO]
 TOOLS = ('hoe', 'can', 'axe', 'axe_low', 'axe_tall', 'pick', 'pick_low')       # the swings whose sheets are cut from here (axe, pick: what lies on the ground)
 MS = {'hoe': [0, 133, 67, 50, 67, 83, 167, 60], 'axe': [0, 167, 117, 50, 33, 267, 133, 60], 'pick': [0, 183, 83, 50, 50, 117, 133, 60], 'can': [0, 240, 150, 150, 150, 150, 60, 0]}
 MS.update(axe_low=MS['axe'], axe_tall=[0, 167, 117, 50, 33, 267, 133, 60], pick_low=MS['pick'])
@@ -61,7 +68,7 @@ def put(*what):
 
 
 def tee(f, dx=0, dy=0, bow=0):
-    x0, y0, g = HM.ITEMS['tee'][f]
+    x0, y0, g = TOP[f]
     return {(x0 + dx + i, y0 + dy + j + (bow if j < 5 else 0)) for j, r in enumerate(g.strip('\n').split('\n')) for i, c in enumerate(r) if c != '.'}
 
 
@@ -108,12 +115,13 @@ def sweep(pts, u0=0., u1=1., thick=5.5, inner=1):
 
 def arm(*a, **k):
     """(an arm's pixels, its fist's, the arm in a long sleeve's)"""
-    return B.limb(*a, **k) + (B.limb(*a, long=True, **k)[0],)
+    k = dict(THICK, **k)
+    return B.limb(*a, **k) + (B.limb(*a, long=True, **k)[0] if WHO == 'him' else dict(k, pts=a[0]),)
 
 
 def reach(sh, hand, way, sleeve=4., short=1., **k):
     """an arm from its shoulder to its fist, the elbow where his own arm's lengths put it"""
-    e = Z.bend(sh, hand, way, 'him', short)
+    e = Z.bend(sh, hand, way, WHO, short)
     return arm([sh, e, hand], sleeve, **k)
 
 
@@ -134,8 +142,8 @@ def side(tool, f, q):
     s = state(legs, dy, (-hd[0], hd[1]) if W else hd, tuple(-v for v in lean) if W else lean)
     fx = lambda L: put(*[(g, 50 - x - max(map(len, g.split('\n'))) if W else x, y) for g, x, y in L])
     d = look(tool, f, q)
-    near = reach(m((25 + lean[0], 39.5 + dy)), m(q['G']), (0, 1), short=.9, soft=tee(f, s['lean'][0], dy))
-    far = reach(m((28 + lean[0], 40 + dy)), d['at'](q['F']), (0, 1), short=.9, far=True) if 'F' in q else None
+    near = reach(m((ARMS['E'][0][0] + lean[0], ARMS['E'][0][1] + dy)), m(q['G']), (0, 1), short=.9, soft=tee(f, s['lean'][0], dy))
+    far = reach(m((ARMS['E'][1][0] + lean[0], 40 + dy)), d['at'](q['F']), (0, 1), short=.9, far=True) if 'F' in q else None
     t = {} if 'arc' in q and q['arc'][0] == 0 and tool != 'rod' else {p: c for p, c in d['px'].items() if p[1] <= q.get('cut', 999)}
     own = set(near[0]) | (set(far[1]) if far else set())
     front = {p: c for p, c in t.items() if p not in own}
@@ -151,7 +159,7 @@ def hands(f, s, l, r, hang=False):
     the ribs. Facing N the forearms go before his chest: what they pass behind is left out here (hang: not an arm held out at his side)"""
     a, dy, w0 = s['lean'][0], s['dy'], s['bow']
     body = tee(f, a, dy, w0) | {(x, y) for x in range(16 + a, 33 + a) for y in range(46 + dy, 62)} if f == 'N' else None
-    return tuple(h and reach((x + a, 40 + dy + w0), h, (w, 1.2), 4. if f == 'S' else 6., .9, soft=tee(f, a, dy, w0), gone=None if hang else body, flow=f) for x, h, w in ((15, l, -1), (33, r, 1)))
+    return tuple(h and reach((x + a, 40 + dy + w0), h, (w, 1.2), 4. if f == 'S' else 6., .9, soft=tee(f, a, dy, w0), gone=None if hang else body, flow=f) for x, h, w in ((ARMS[f][0][0], l, -1), (ARMS[f][1][0], r, 1)))
 
 
 def back_of(s):
@@ -162,7 +170,7 @@ def back_of(s):
 
 def held(tool, f, q):
     """(the tool of a two-handed frame facing S or N, the hands swapped?): the grip as near G as lets both hands hold it within their arms' own length"""
-    s = q['s']; h = TM.scr(TM.axes(f, q['el'], q.get('az', 0))[0]); L, R = ((x + s['lean'][0], 40 + s['dy']) for x in (15, 33)); best = None
+    s = q['s']; h = TM.scr(TM.axes(f, q['el'], q.get('az', 0))[0]); L, R = ((x + s['lean'][0], 40 + s['dy']) for x in (ARMS[f][0][0], ARMS[f][1][0])); best = None
     for i in range(-9, 10):
         for j in range(-9, 10):
             G = (q['G'][0] + i * .3, q['G'][1] + j * .3); H = (G[0] + h[0] * q['F'], G[1] + h[1] * q['F'])
@@ -238,6 +246,8 @@ SWING = {
     'pick': [_m(_lift, el=24, az=70), _top, _way, _flat, _m(_flat, el=-12), _m(_flat, at=(8, 0, 15), el=-9, bow=1)],
     'pick_low': [_m(_lift, el=24, az=70), _top, _way, _rock, _m(_rock, el=12), _m(_rock, at=(8, 0, 17.5), el=14, bow=1)],
 }
+if WHO == 'her':          # (her shoulders are a pixel closer together: facing us the stone throws the pick back as far as his)
+    SWING['pick'][4]['S'], SWING['pick_low'][4]['S'] = dict(el=4), dict(el=18)
 AX = {'E': 26, 'S': 24, 'N': 24}            # the column of his own middle
 
 
@@ -266,9 +276,6 @@ def blow(tool):
             L.append(dict(s=s, at=scr(g, q['at']), el=q['el'], az=q.get('az', 0) * (-1 if f == 'S' else 1), R=q.get('az', 0), roll=q.get('roll', 0), grip=q['grip'], F=q['far'], p=q['at'], up=q.get('up', 0)))
         out[f] = L + [None]
     return out
-
-
-ARMS = {'E': ((25, 39.5), (28, 40)), 'S': ((15, 40), (33, 40)), 'N': ((15, 40), (33, 40))}        # his shoulders
 
 
 def shoulders(f, q):
@@ -302,7 +309,7 @@ def fit(tool, f, k):
         for i, j in sorted(((i * .4, j * .4) for i in range(-6, 7) for j in range(-6, 7)), key=lambda p: p[0] ** 2 + p[1] ** 2):
             G = (gx + i, gy + j); H = (G[0] + h[0] * q['F'], G[1] + h[1] * q['F'])
             if math.dist(G, (ax, ay)) <= 9.95 and math.dist(H, (bx, by)) <= 9.95 and not any(
-                    Z.over(HM.C.part(B.rows_of(a[0])[2]) if hasattr(HM, 'C') else B.rows_of(a[0])[2].strip('\n').split('\n')) for a in (reach((25 + e, 39.5 + y), G, (-1, .3) if q['up'] else (0, 1), short=.9, soft=soft), reach((28 + e, 40 + y), H, (0, 1), short=.9, far=True))):
+                    Z.over(HM.C.part(B.rows_of(a[0])[2]) if hasattr(HM, 'C') else B.rows_of(a[0])[2].strip('\n').split('\n'), WHO) for a in (reach((ax, ay), G, (-1, .3) if q['up'] else (0, 1), short=.9, soft=soft), reach((bx, by), H, (0, 1), short=.9, far=True))):
                 return G, 0, el, az
     return best[1:]
 
@@ -328,8 +335,8 @@ def struck(tool, f, k):
     if f in 'EW':
         m2 = lambda q: ((1 if W else -1), .3) if q['up'] else (0, 1)
         e = -a if W else a; soft = tee(f, a, s['dy'], s['bow'])
-        b = reach(m((28 + e, 40 + y)), H, (0, 1), short=.9, far=True)
-        an = (reach(m((25 + e, 39.5 + y)), d['G'], m2(q), short=.9, soft=soft), b); own = set(an[0][0]) | set(an[1][1])
+        b = reach(m((ARMS['E'][1][0] + e, 40 + y)), H, (0, 1), short=.9, far=True)
+        an = (reach(m((ARMS['E'][0][0] + e, ARMS['E'][0][1] + y)), d['G'], m2(q), short=.9, soft=soft), b); own = set(an[0][0]) | set(an[1][1])
     else:
         l, r_ = (H, G) if sw else (G, H)
         if not q['up']:
@@ -419,8 +426,12 @@ def pour(f):
         lvl = dict(b=('stand', 0, (0, 0), (0, 0, 0)), G=(33, 44.5), el=0); tip = dict(b=('stand', 0, (1, 0), (1, 0, 0)), G=(35, 42.6), el=-24)
     elif f == 'S':
         lvl = dict(s=BODY, G=(10.5, 45.5), el=0, az=42); tip = dict(s=NOD, G=(10.5, 45), el=-28, az=42)
+        if WHO == 'her':        # (it hangs from her arm)
+            lvl['G'], tip['G'] = (11.4, 47.6), (11.2, 46.4)
     else:
         lvl = dict(s=BODY, G=(37.5, 46), el=0, az=40); tip = dict(s=NOD, G=(38, 44), el=-20, az=40)
+        if WHO == 'her':
+            lvl['G'], tip['G'] = (36.6, 47.6), (37, 46)
     return [None, lvl, tip, tip, tip, tip, lvl, None]
 
 
@@ -442,10 +453,10 @@ for _t in SWING:
         TIP[(_t, _f)] = tuple(round(v) for v in struck_tool(_t, _f, 4)['foot'])
 # what each swing is for: how high over the thing's own foot in the picture the head goes in (S and N: the edge of its top nearest to him), and how
 # far in from its side; the hoe a little past the square's middle, so that the pull ends before it
-TOP = {'hoe': {'E': (-3, 0), 'W': (3, 0), 'S': (-2, -3), 'N': (3, 3)}, 'axe': {f: (0, -3) for f in 'SENW'}, 'pick': {f: (0, -1) for f in 'SENW'},
+LAND = {'hoe': {'E': (-3, 0), 'W': (3, 0), 'S': (-2, -3), 'N': (3, 3)}, 'axe': {f: (0, -3) for f in 'SENW'}, 'pick': {f: (0, -1) for f in 'SENW'},
        'axe_low': {'E': (-4, -13), 'W': (4, -13), 'S': (0, -17), 'N': (0, -9)}, 'pick_low': {'E': (-4, -13), 'W': (4, -13), 'S': (0, -16), 'N': (0, -10)},
        'axe_tall': {'E': (-6, -14), 'W': (6, -14), 'S': (-6, -17), 'N': (6, -17)}}
-STAND = {t: {f: (24 - TIP[(t, f)][0] + TOP[t][f][0], 60 - TIP[(t, f)][1] + TOP[t][f][1]) for f in 'SENW'} for t in SWING}
+STAND = {t: {f: (24 - TIP[(t, f)][0] + LAND[t][f][0], 60 - TIP[(t, f)][1] + LAND[t][f][1]) for f in 'SENW'} for t in SWING}
 POUR = {f: tuple(round(v) for v in look('can', f, PLAN['can'][f][3])['foot']) for f in 'SENW'}
 FALL = {'S': (0, 22), 'N': (-5, -9), 'E': (10, 8), 'W': (-10, 8)}            # the water from the rose to the plant's middle, px
 STAND['can'] = {f: (24 - POUR[f][0] - FALL[f][0], 60 - POUR[f][1] - FALL[f][1]) for f in 'SENW'}
