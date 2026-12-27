@@ -8204,3 +8204,8 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [his hair, clipped] A nape has no outline at its lower edge, only a few unequal tips on the neck. A buzz hangs its strokes from the light plane in columns of unequal length; one crown in D, or the dark dyes melt.
 - [his hair, tied] A tail grows out of the head in strands, has a tie, tapers to a blunt end. Equal cells in it are a pinecone, two fat ovals at the jaw are earmuffs.
 - [drafts] Never draft in the shared tree while somebody builds sheets from it: work in an overlay, land by script. PYTHONDONTWRITEBYTECODE=1, or a file written twice in a second shows its old rows.
+- [a landscape from above] Build the land first, as a height map on the game's own plan, and look at it in one perspective; then stand houses, trees and fences at their places on the plan. Size, order and light agree by themselves, and a fault is one number.
+- [woods on a slope] Trees sprinkled evenly read as wallpaper. Whole woods, dark inside, lit along the upper left edge, and bare rock between them.
+- [rock] Big blocks with a lit and a shaded side, cracks only where blocks meet. Haze steps and cast shadows follow the blocks too; cut at one height they draw a ruled line across the face.
+- [a river from above] It needs bends, a cut bank on the far side, a grass lip on the near one, gravel inside the bends. A straight strip is a ramp.
+- [landmarks] Search the chapters for a landmark before you draw it: how much of it may be seen is often part of the story (the church in the lake: only the ball on its steeple).
