@@ -44,7 +44,7 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
     get in_view(){const R=ROOMS.store;return R?[R.ox+(R.w||13)/2,R.oz+(R.d||8)/2]:null;},get in_window(){const R=ROOMS.store;return R?[R.ox+(R.w||13)*.5,R.oz+.9]:null;},get in_board(){const R=ROOMS.store;return R?[R.ox+(R.door||6.5)+2,R.oz+(R.d||8)-1]:null;}});
   v3Marks('coyle_home',{door:[116,19.95],step:[116,21.4]});
   v3Marks('square',{plan:[150,42],view:[150,42],fountain:[150,38.9],board:[144.91,38.7],unlaid:[149.4,46],table1:[145.5,42.2],table2:[150,42.2],table3:[154.5,42.2],table4:[145.5,45.4],table5:[150,45.4],table6:[154.5,45.4],stage:[150,47.6]});
-  v3Marks('farm_lane',{sign:[-6.6,5.4],gate:[-3.9,5.7],start:[-3.9,8.4],road:[-3.9,8.4],view:[1,1.4],post_view:[2.2,1.2],mailbox:[-2.2,5.5],in:[-5.2,3.4]});
+  v3Marks('farm_lane',{sign:[-2.2,4.4],gate:[-3.9,5.7],start:[-3.9,8.4],road:[-3.9,8.4],view:[1,1.4],post_view:[2.2,1.2],mailbox:[-3.3,4.3],in:[-5.2,3.4]});
   v3Marks('farmhouse',{door:[0,-10.1],step:[0,-8.8],porch:[1.06,-9.96],porch1:[-2.16,-9.96],porch2:[1.06,-9.96],porch3:[-.53,-9.96],porch4:[.31,-9.96],chair:[-1.23,-9.9],window:[2.85,-9.4],lamp:[2.85,-9.4],view:[1,-8],prints:[2.85,-8.6],
     get in_door(){const R=ROOMS.cabin;return R?[R.ox+(R.door||3),R.oz+(R.d||6)-.7]:null;},get in_stove(){return val3Furn('cabin',/stove/);},get in_table(){return val3Furn('cabin',/table|desk/);},get in_bed(){return val3Furn('cabin',/bed/,1.3,-.2);},
     get in_window(){const R=ROOMS.cabin;return R?[R.ox+(R.w||6)*.5,R.oz+.85]:null;},get in_hook(){const R=ROOMS.cabin;return R?[R.ox+.8,R.oz+(R.d||6)-1.1]:null;},get in_view(){const R=ROOMS.cabin;return R?[R.ox+(R.w||6)/2,R.oz+(R.d||6)/2]:null;}});
@@ -54,7 +54,7 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   v3Marks('bounds_path',{stone1:[10,-8],stone2:[13.7,-6.4],stone3:[16,-2.4],stone4:[13.7,1.6],stone5:[8,3.2],stone6:[2.3,1.6],stone7:[0,-2.4],stone8:[2.3,-6.4],view:[8,-2.4]});
   // the rest of the town and beyond: a door and a step at least, so a scene or an errand can always find its feet
   v3Marks('agnes_house',{plan:[104,20.6],door:[104,19.98],step:[104,21.4],porch:[103,21.7],light:[105.6,20.9],boards:[105.4,20.02],chair:[106.45,19.95],porch_lamp:[105.75,20,66],porch_stand:[105.75,20.02],rail:[105.75,21.1]});v3Marks('post',{door:[128,21],step:[128,21.7]});v3Marks('sheriff',{door:[138,21],step:[138,21.7]});
-  v3Marks('garage',{door:[90,31],step:[91.4,31.5],pump:[96.7,31.5],truck:[84,31.9]});v3Marks('feed',{door:[184,21],step:[184,21.7],pen:[190.4,18],cart:[188.4,21.5],dogbed:[186.2,21.5]});v3Marks('forge',{door:[122,43],step:[122,43.8],hearth:[122.2,42.6],anvil:[125.8,45],anvil_foot:[125.81,44.19]});
+  v3Marks('garage',{door:[90,30],step:[91.4,30.5],pump:[97.3,29.3],truck:[84,30.9]});v3Marks('feed',{door:[184,21],step:[184,21.7],pen:[190.4,18],cart:[188.4,21.5],dogbed:[186.2,21.5]});v3Marks('forge',{door:[122,43],step:[122,43.8],hearth:[122.2,42.6],anvil:[125.8,45],anvil_foot:[125.81,44.19]});
   v3Marks('school',{door:[178,53],step:[178,53.8]});v3Marks('nell_yard',{door:[164,65],step:[164,65.8],lumber:[159,65.4]});v3Marks('route9_w',{sign:[-253.4,11],road:[-252,15.4],loop:[-258,18.6],view:[-250,14.4]});v3Marks('pine_rest',{door:[-182,31],step:[-182,31.7],sign:[-168.8,33.4],lot:[-180,33.4],truck:[-179.4,34.4],road:[-180,37],view:[-178,33.6]});
   v3Marks('bridge',{west:[203.4,32.6],east:[222.6,35.4],mid:[213,34],last:[213,34],far1:[223.4,34.4],far2:[224.4,35.6],far3:[223.6,36.8],nell:[202.4,31.6],lumber:[199.6,29.6],view:[213,34]});
   v3Marks('wickham',{inn:[230,31],inn_step:[230,31.7],inn_garden:[225.4,27],surgery:[241,31],surgery_step:[241,31.7],chapel:[238,11],chapel_step:[238,11.8],bell:[230.6,12],board:[243.6,11.9],ferry:[219.6,45.4],last_lamp:[219,41.2],print:[257.4,31.7],step:[250,51.7],table:[252.6,52],stand1:[234,37],stand2:[236.8,38],stand3:[240,37.4],stand4:[243,38.4],stand5:[232,36],view:[236,36]});
@@ -66,13 +66,13 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   v3Marks('orchard',{door:[74,83],step:[74,83.7],scale:[80,85.2],gate:[58,88.6],view:[74,84]});
   // what the scripts of chapters 2 to 5 ask for besides
   v3Marks('farmhouse',{back:[-1.2,-12.2]});v3Marks('the_acre',{stile:[2.6,-1.4]});v3Marks('farm_yard',Object.assign({patch7:[-9.6,-14.4],scaffold:[-19.8,-14]},val3Named('patch',[[-18.6,-19.4],[-16.4,-20],[-14.2,-19.2],[-17.6,-21.2],[-15.2,-21.4],[-12.8,-20.8]])));
-  v3Marks('farm_lane',val3Named('stand',[...Array(15)].map((_,i)=>[-6+i*1.5,6.5+(i&1)*.5])));v3Marks('square',{head:[143.2,42.4],head2:[143.2,45.6],clock:[156.2,20.5],vane:[179.7,18.3]});v3Marks('garage',{car:[87.6,32.7]});   // (the town hall's clock is looked up at from its foot; the vane on the feed shop's roof, its arrow to the west and your hill, from the yard beside it)
+  v3Marks('farm_lane',val3Named('stand',[...Array(15)].map((_,i)=>[-6+i*1.5,6.5+(i&1)*.5])));v3Marks('square',{head:[143.2,42.4],head2:[143.2,45.6],clock:[156.2,20.5],vane:[179.7,18.3]});v3Marks('garage',{car:[87.6,31.9]});   // (the town hall's clock is looked up at from its foot; the vane on the feed shop's roof, its arrow to the west and your hill, from the yard beside it)
   Object.assign(PLACES,{mill:[139,2.6],della_house:[139,2.6]});for(const k of ['mill','della_house'])v3Marks(k,{door:[139,3],step:[139,3.7],view:[139,5]});   // the mill house on the lane: Abel's, and Della's (one house, one porch)
   v3Marks('pond',{dock:[126,60.4],dock_end:[126,61.8],shop:[114.6,56.4],step:[114.6,57.1],view:[126,61]});
 }
 // ---------------------------------------------------------------- where each old front stands now: [old x, old z, new x, new z, half width]
 const V3MOVE=[[0,-9.4,0,-9.4,3.4],[28,-9.6,116,20.6,5.4],[38,-9.2,128,20.6,3.2],[57.4,-10.8,154,19.6,5.2],[68,-11.4,170,20.6,5.2],[38.5,-28.4,142,-31.4,3.2],[50,-28.2,164.962,-42.95,5.2],[61.5,-27.4,126,2.6,3.7],[25.5,22.2,188,40.6,2.8],
-  [33,21.2,100,45.6,3.2],[46.4,25.6,178,52.6,4.2],[58.5,24.8,138,20.6,3.7],[31.6,9.8,122,42.6,3.2],[68.4,8.6,164,64.6,3.2],[24.6,8.8,114.6,56,2.8],[50.5,44,184,20.6,3.2],[-36,-10.6,90,30.6,4.2],[-46,-9.6,104,20.6,3.2],
+  [33,21.2,100,45.6,3.2],[46.4,25.6,178,52.6,4.2],[58.5,24.8,138,20.6,3.7],[31.6,9.8,122,42.6,3.2],[68.4,8.6,164,64.6,3.2],[24.6,8.8,114.6,56,2.8],[50.5,44,184,20.6,3.2],[-36,-10.6,90,29.6,4.2],[-46,-9.6,104,20.6,3.2],
   [40,44,66,83.6,2.8],[6,96,139,2.6,3.2],[156,-26,35,-168.8,3.6],[203.13,-9.6,-150,29,5],[106.5,43.4,230,30.6,5],[115.4,43.4,241,30.6,3.2],[132.6,43.4,257.4,30.6,3.2],[140,43.4,250,50.6,3.2],[103.5,57.4,186,110.6,2.8],[124,35.4,238,10.6,5],[111,57.4,233,50.6,3.2],
   [-138,-16.6,-182,30.6,5.4],[-205,52.6,258,-7.4,6.6],[-200.25,193.4,234,-87.4,2.6],[168,-138.6,218,-169.4,2.8]];
 // the buildings: [sprite, x, front z, options]
@@ -328,7 +328,7 @@ function val3Rail(x1,z1,x2,z2,b){addSeg(x1,z1,x2,z2,.14);fenceDefs.push([x1,z1,x
 // ---------------------------------------------------------------- Hollow Acre: the house, its yard, the Acre, the field, the lane
 function val3Farm(){val3Slab();
   // the shipping box at the gate, the sign, the mailbox, the gate itself
-  obj('v3_shipping_box',-7.8,4,{kind:'bin',noCol:1});addRect(-8.55,3.6,-7.05,4);put('signpost',-6.6,5.4,.2,{label:'HOLLOW ACRE'});put(SPR.v3_mailbox?'v3_mailbox':'mailbox',-2.2,5.5,.15);
+  obj('v3_shipping_box',-7.8,4,{kind:'bin',noCol:1});addRect(-8.55,3.6,-7.05,4);put('signpost',-2.2,4.4,.2,{label:'HOLLOW ACRE'});put(SPR.v3_mailbox?'v3_mailbox':'mailbox',-3.3,4.3,.15);
   val3Rail(-19.4,5.3,-7.4,5.3);val3Rail(-2.6,5.3,-.6,5.3);
   // the yard: the well, the tool shed, the woodpile and its stump, the hen barn
   obj('v3_well',-8,-7.4,{kind:'prop',noCol:1});addRect(-8.875,-7.96,-7.125,-7.4);val3House();put('barrel',-4.1,-9.55,.33);put('barrel',-4.75,-9.95,.33);put('sacks',-5.35,-8.9);obj('v3_woodpile',6.6,-9.3,{kind:'prop',noCol:1});addRect(5.6,-9.65,7.6,-9.3);obj('v3_chopping_block',5.7,-7.6,{kind:'prop',noCol:1});addRect(5.25,-7.9,6.15,-7.6);
@@ -346,7 +346,7 @@ function val3Farm(){val3Slab();
   const F=FIELD,x0=F.x0-.8,x1=x0+28,z0=F.z0-.8,z1=z0+14;val3Rail(x0,z0,x0+18,z0);val3Rail(x0,z0,x0,z1);val3Rail(x1,z0+2,x1,z1);obj('v3_fence_end',x1,z0+2,{kind:'fence',noCol:1});val3Rail(x0,z1,x0+20,z1,'b');val3Rail(x0+22,z1,x1,z1);
   put('windpump',-16.4,-23.4,.45);obj('blades',-16.4,-23.38,{kind:'anim',fps:6,yoff:135});val3Box('barrel',-18.4,-23.2);val3Obj('bucket',-18.95,-22.95);val3Box('l35_plough',-16.4,-27);put('hay',-47.6,-26,0);addRect(-48.3,-27.2,-46.9,-26);
   interact.push({x:-18.5,z:-22.8,r:1.3,label:()=>S.water>=S.waterMax?'Full':'Refill',ok:()=>S.water<S.waterMax,act(){S.water=S.waterMax;SFX.refill();toast('The can is full.',1.6);}});
-  val3Say(-6.6,5.9,1.3,'Read','HOLLOW ACRE. E. Hollow, prop. Somebody has scratched a tally into the post.');
+  val3Say(-2.2,4.9,1.6,'Read','HOLLOW ACRE. E. Hollow, prop. Somebody has scratched a tally into the post.');
 }
 // what is written on a thing, read up close: this family's name, never the old valley's
 function val3Words(){{const _g=ruGraveWords;ruGraveWords=function(o){const w=_g.apply(this,arguments);return Object.assign({},w,{lines:w.lines.map(l=>l==='MARSH'?'THORNE':l)});};}
@@ -420,11 +420,19 @@ function val3Agnes(){const {x,z}=V3AG,at=(px,py)=>[x+px/PPM,z+py/PPM],box=(a,b,c
   val3Lamp3(99,22.51);val3Lamp3(108.7,22.51);}
 // Pruitt's garage at the street's west end and Bell's feed shop at the other. By day the bay and the feed doors stand open; from dusk both are shut: a lamp over Hollis's board and somebody standing behind
 // his doors, a light in Ezra's seed window. The boots under the truck are Hollis's: they're there in working hours while he's at the garage, never while he's out in the valley
-const V3GA={x:90,z:30.6},V3FE={x:184,z:20.6};
+const V3GA={x:90,z:29.6},V3FE={x:184,z:20.6};
+const V3PU=[97.3,28.3];   // the petrol pump
+// its island: a raised slab with a kerb, wide enough to stand on; gravel round it runs out to the road
+function val3Island(){const [x,z]=V3PU;if(!SPR.v3_island){const W=88,H=40,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),px=(a,b,q)=>{g.fillStyle=q;g.fillRect(a,b,1,1);},L=['#7d7672','#8b847d','#978f86'],K=['#a89f92','#b9af9f'],F=['#5c5654','#4a4648'];
+    const cut=(a,b)=>{const u=Math.min(a,W-1-a),v=Math.min(b,H-7-b);return v<0?0:u+v<5?0:u+v<8||u<3||v<3?1:2;};
+    for(let b=0;b<H;b++)for(let a=0;a<W;a++){const k=cut(a,b);if(k===2){const n=vnoise(a*.16,b*.22)+(hash(a,b)-.5)*.3;px(a,b,L[n<.38?0:n<.72?1:2]);}else if(k===1)px(a,b,K[(b<4?1:0)^(hash(a>>1,b>>1)<.2?1:0)]);else if(b>H/2)for(let d=1;d<=6;d++)if(cut(a,b-d)){px(a,b,d>4?'#332f35':F[d>2?1:0]);break;}}
+    for(const a of [29,58]){for(let b=3;b<H-10;b++)if(hash(a,b)<.86)px(a,b,'#615b5a');px(a,H-5,'#3b373b');px(a,H-4,'#3b373b');}   // (its two joints, a stain, a chipped corner)
+    g.fillStyle='rgba(52,44,48,.35)';for(const [a,b,w] of [[52,18,14],[50,20,18],[54,22,11],[20,9,6],[18,10,9]])g.fillRect(a,b,w,2);IMG['mem:v3_island']=c;SPR.v3_island={src:'mem:v3_island',fw:W,fh:H,ax:W/2,ay:22,foot:[0,0,0,0]};}
+  t3Patch(x-1.7,z-1.2,x+3.4,z+2.6,T3W.gravel,.5);t3Patch(x-1.3,z-.62,x+1.4,z+.5,T3W.walk);val3Obj('v3_island',x,z,{kind:'flat'});}
 function val3Street2(){const O={porch:false,lit:false,night:null,noSteps:1},put3=(n,x,z,a,b,c,d,o)=>{const e=val3Obj('v3_'+n,x,z,Object.assign({noCol:1},o));addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);return e;};
-  VAL3.garage=building('v3_garage',V3GA.x,V3GA.z,O);VAL3.truck=put3('towtruck_alone',82.94,31.41,-88,-18,84,0);put3('drums',88.88,30.94,-22,-10,21,0);put3('tyres',95.19,30.51,-26,-12,26,0);VAL3.pump=put3('pump',96.69,31.01,-16,-8,18,0);val3Obj('v3_slabs',90,30.48,{kind:'flat'});
+  VAL3.garage=building('v3_garage',V3GA.x,V3GA.z,O);VAL3.truck=put3('towtruck_alone',82.94,30.41,-88,-18,84,0);put3('drums',88.88,29.94,-22,-10,21,0);put3('tyres',94.62,29.3,-26,-12,26,0);val3Island();VAL3.pump=put3('pump',V3PU[0],V3PU[1],-16,-8,18,0);val3Obj('v3_slabs',90,29.48,{kind:'flat'});
   VAL3.feed=building('v3_feed',V3FE.x,V3FE.z,O);VAL3.cart=put3('feedcart',188.38,21.04,-26,-10,24,0);VAL3.dogbed=put3('dogbed',186.22,21.01,-50,-16,40,0);put3('bales',189.91,16.41,-31,-20,34,0);put3('bale',192.59,17.41,-16,-14,18,0);put3('trough',191.41,19.29,-28,-14,29,0);
-  for(const [n,a,b] of [['green_a',95.95,29.5],['gold_a',79.4,29.7],['green_b',179.05,19.95],['gold_c',177.85,19.4]]){val3Obj('v3_bush_'+n,a,b,{kind:'bush'});addRect(a-.5,b-.28,a+.5,b);}
+  for(const [n,a,b] of [['green_a',95.6,27.1],['gold_a',79.4,29.7],['green_b',179.05,19.95],['gold_c',177.85,19.4]]){val3Obj('v3_bush_'+n,a,b,{kind:'bush'});addRect(a-.5,b-.28,a+.5,b);}
   T3N.leaf.push([84,32.9,3.4,.2,22,61],[95.6,32.8,2.6,.2,16,62],[180.6,21,1.6,.4,10,63],[190.8,15.6,2.4,.8,12,64]);}
 // ---------------------------------------------------------------- the parsonage on the way up to the church, and Brannock's forge by the square
 const V3PA={x:142,z:-30.2},V3FO={x:122,z:43};
@@ -857,7 +865,7 @@ if(V3.on){
     const g=DX.sg;g.setTransform(1,0,0,1,0,0);g.drawImage(sil,Math.round(X)-m.ax,Math.round(Y)-m.ay);};}
   VAL3.old={well:Object.assign({},wellPos),bin:Object.assign({},binPos)};
   // the farm's own spots, and the old valley's marks out of the way (they are looked at every frame by today's code)
-  Object.assign(wellPos,{x:-8,z:-7.4});Object.assign(binPos,{x:-7.8,z:4});Object.assign(farmSignPos,{x:-6.6,z:5.4});Object.assign(squarePos,{x:150,z:42.6});Object.assign(boardPos,{x:143.4,z:37.8});
+  Object.assign(wellPos,{x:-8,z:-7.4});Object.assign(binPos,{x:-7.8,z:4});Object.assign(farmSignPos,{x:-2.2,z:4.4});Object.assign(squarePos,{x:150,z:42.6});Object.assign(boardPos,{x:143.4,z:37.8});
   for(const q of [pond,carPos,pumpPos,boothPos,crossPos,tsPos,fishSpot])Object.assign(q,{x:9000,z:9000});Object.assign(CORN,{x0:8990,x1:9010,z0:8990,z1:9010});for(const q of [typeof CREEK!=='undefined'?CREEK:[],typeof RIVER!=='undefined'?RIVER:[]])for(const p of q){p[0]=9000;p[1]=9000;}
   // the field: the plan's own size, behind the house
   FIELD.x0=-45;FIELD.z0=-35;FIELD.w=26;FIELD.h=12;tiles.length=0;for(let i=0;i<FIELD.w;i++)for(let j=0;j<FIELD.h;j++)tiles.push({i,j,x:FIELD.x0+i+.5,z:FIELD.z0+j+.5,tilled:false,crop:null});
