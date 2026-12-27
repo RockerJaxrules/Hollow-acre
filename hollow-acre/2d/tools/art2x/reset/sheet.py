@@ -328,6 +328,10 @@ TOOL_LOCKS['f'].update({('rod', 'W'): 'thrust_rod_W_r3'})
 # 17 px north of her feet) after a fresh render matched judge/her_axe_N_r5 (every file, 0 px). Round 4 is kept as AXE_N_R4F /
 # THRUST_AXE_N_R4F. The axe's four facings are now locked; its S and N rows are installed by the S/N install below
 TOOL_LOCKS['f'].update({('axe', 'S'): 'thrust_axe_S_r4', ('axe', 'N'): 'thrust_axe_N_r5'})
+# Her frames facing N opened and locked again for ONE reason, the bob from behind (grids_f.HEAD_N and the HEM_N_ blocks: the
+# old hem left her neck bare; passed after two blind critics, judge/her_bob_N_r1): her_r22_idle_N, walk_N_r7, run_N_r8 and
+# the axe N's body at round 6 (its tool and data as round 5's). Only the hair's rows (from y28 down at rest) differ from the locks before
+TOOL_LOCKS['f'].update({('axe', 'N'): 'thrust_axe_N_r6'})
 # P1 B4: her WATERING CAN facing S and N as a STAND-IN (pixel round 3, the fix pass on round 2's two critics: new S 6/7 and 7/6,
 # new N 8/6 and 7/5 for read and finish, against today's 3/4, 4/4 and 2/3, 2/3; not passed, so spr/v3/standin.json names it), so the
 # old player is gone from those rows: locked/thrust_can_S_r3 and thrust_can_N_r3, written by can_judge.py lock: the bodies from grids_f THRUST_CAN_S/N with the can's own arm
@@ -795,20 +799,20 @@ def tool_staging(T, tool):
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 3, slash S
+    frame 3 is frame 0; all that faces N relocked for the bob from behind, her_bob_N_r1), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 3, slash S
     and N (stand-ins) at round 1"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
-        return os.path.join(L, 'her_r21_idle_N.png')
+        return os.path.join(L, 'her_r22_idle_N.png')
     if name.startswith('idle') and name.endswith('_3'):
         return os.path.join(L, 'her_blink_r4h' if f == 'E' else 'her_blink_r2', 'f_%s.png' % name)
     if name.startswith('idle'):
-        return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
+        return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_%s_idle_%s.png' % ('r22' if f == 'N' else 'r21', f))
     if name.startswith('run'):
-        return os.path.join(L, 'run_%s_r7' % f, 'f_%s.png' % name)
+        return os.path.join(L, 'run_%s_%s' % (f, 'r8' if f == 'N' else 'r7'), 'f_%s.png' % name)
     if name.startswith('slash'):
         return os.path.join(L, 'slash_%s_r%d' % (f, 3 if f in 'EW' else 1), 'f_%s.png' % name)
-    return os.path.join(L, {'E': 'walk_E_r8', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r8'}[f], 'f_%s.png' % name)
+    return os.path.join(L, {'E': 'walk_E_r8', 'S': 'walk_S_r21', 'N': 'walk_N_r7', 'W': 'walk_W_r8'}[f], 'f_%s.png' % name)
 
 
 def locks(b):

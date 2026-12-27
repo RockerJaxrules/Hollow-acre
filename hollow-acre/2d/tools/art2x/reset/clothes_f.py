@@ -4174,7 +4174,7 @@ _POLO8_FRONT_N0 = (12, 37, """
 ...ooo.
 ..oUUTo
 ..oUUTo
-..oUTRo
+.oUUTRo
 oUUUUTo
 .oooooo
 """)
