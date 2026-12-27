@@ -1,5 +1,5 @@
 /* The mark on every placeholder (src/mark3.js), checked in the running game.
-   Usage: node tools/v3/test_mark.js <url of the build, no query> [part] [shots dir]     parts: trace, play, phone, off; default all, one after another
+   Usage: node tools/v3/test_mark.js <url of the build, no query> [part] [shots dir]     parts: trace, field, key, play, phone, off; default all, one after another
    trace: a picture's age follows it through copies, recolours, sheets and data URLs. play and phone: badges in the yard, at night, in a room and in the
    bag, and the switch in Settings by real clicks. off: with ?mark=0, and without ?v3=1, nothing of it is there. */
 const {chromium}=require('playwright');const BASE=process.argv[2]||'http://127.0.0.1:8925/bld/test2d_rel367.html',ONLY=process.argv[3]||'',SHOTS=process.argv[4]||'';
@@ -12,6 +12,16 @@ async function open(b,q,mob){const c=await b.newContext(mob?{viewport:{width:390
     start:async()=>{const hit=s=>mob?p.locator(s).tap():p.click(s);await hit('#begin');await sleep(700);await hit('#cGo');await sleep(900);for(let k=0;k<16;k++){if(await G.ev("S.mode==='play'&&!STG"))break;await G.ev('STG&&stgEnd()');await p.evaluate(()=>{try{__game.skip();}catch(e){}});await sleep(400);}
       await G.calm(2,-5.5,10);await sleep(500);await G.calm(2,-5.5,10);await sleep(600);}};return G;}
 const PART={};
+// one mark a thing, in the wild field and in the yard: no shadow has one, and no two of one family stand within 20 px of each other
+PART.key=async b=>{const G=await open(b,'?v3=1&sh=1');await G.start();   // the owner: one key hides both signs, the yellow S and the pink O, wherever they are
+  const both=async w=>{const a=await seen(G);await G.p.keyboard.press('KeyO');await sleep(700);const h=await seen(G);await G.p.keyboard.press('KeyO');await sleep(700);const c=await seen(G);
+    ok('key, '+w+': there first, both gone after O, both back after O again',a[0]+a[1]>40&&h[0]+h[1]===0&&c[0]+c[1]>40,[a,h,c]);return a;};
+  await G.calm(2,-5.5,12);await sleep(900);const y=await both('yard');await G.ev("enterRoom('store')");await sleep(1500);const r=await both('room');
+  await G.ev("(addInv('wood',5),syncSlots(),renderHotbar(),1)");await G.p.click('#btnBag');await sleep(900);const m=await both('bag');ok('key: the pink O and the yellow S were both among them',y[0]+r[0]+m[0]>40&&y[1]+r[1]+m[1]>40,[y,r,m]);
+  ok('key: no errors',!G.E.length,G.E);await G.c.close();};
+PART.field=async b=>{const G=await open(b,'?v3=1&sh=1');await G.start();for(const [w,x,z] of [['field',-32,-23.4],['yard',2,-5.5]]){await G.calm(x,z,12);await sleep(1500);await G.ev("(MK3.hook=p=>{MK3.p=p;},1)");await sleep(500);
+  const r=JSON.parse(await G.ev(`(()=>{const p=MK3.p||[],two=[];for(let i=0;i<p.length;i++)for(let j=0;j<i;j++)if(p[i][2]===p[j][2]&&p[i][5]===p[j][5]&&Math.abs(p[i][0]-p[j][0])<20&&Math.abs(p[i][1]-p[j][1])<20)two.push(p[i][3]+' '+p[j][3]);return JSON.stringify({n:p.length,shade:p.filter(q=>/_shadow/.test(q[3])).map(q=>q[3]),two});})()`));
+  ok(w+': marks, one a thing, none on a shadow',r.n>3&&!r.shade.length&&!r.two.length,r);await G.shot(w);}ok('field: no errors',!G.E.length,G.E);await G.c.close();};
 PART.trace=async b=>{const G=await open(b,'?v3=1&sh=1');await G.till('!!MK3.stand');
   const r=JSON.parse(await G.ev(`(()=>{const T={},c=(w,h)=>{const q=document.createElement('canvas');q.width=w;q.height=h;return q;},k=q=>{const L=MK3.of(q);return L&&L.length?L[0].k:'';},load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s;});
     window.__t=(async()=>{const nw=await load('spr/v3/well.png'),st=await load('spr/v3/creatures/goat.png'),ol=await load('spr/lpc/abel.png');T.nw=k(nw);T.st=k(st);T.ol=k(ol);
@@ -26,7 +36,7 @@ PART.trace=async b=>{const G=await open(b,'?v3=1&sh=1');await G.till('!!MK3.stan
 // is the badge's own magenta or yellow on the screen, and the same at night?
 const seen=async G=>{const png=(await G.p.screenshot()).toString('base64');return G.p.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let o=0,y=0;for(let k=0;k<d.length;k+=4){if(d[k]===255&&d[k+1]===31&&d[k+2]===200)o++;if(d[k]===255&&d[k+1]===216&&d[k+2]===0)y++;}return [o,y];},png);};
 const play=mob=>async b=>{const T=mob?'phone: ':'desktop: ',s=mob?'_phone':'_desk',G=await open(b,'?v3=1&sh=1',mob);await G.start();const hit=q=>mob?G.p.locator(q).first().tap({timeout:6000}):G.p.locator(q).first().click({timeout:6000});
-  const day=await seen(G);ok(T+'badges in the yard by day',await G.ev('MK3.n')>0&&day[0]>40,[day,await G.ev('MK3.n')]);await G.shot('yard'+s);await G.calm(2,-5.5,22.5);await sleep(900);const nt=await seen(G);ok(T+'as bright at night, over the dark and the fog',nt[0]>40,nt);await G.shot('night'+s);
+  const day=await seen(G);ok(T+'badges in the yard by day',await G.ev('MK3.n')>0&&day[0]+day[1]>40,[day,await G.ev('MK3.n')]);await G.shot('yard'+s);await G.calm(2,-5.5,22.5);await sleep(900);const nt=await seen(G);ok(T+'as bright at night, over the dark and the fog',nt[0]+nt[1]>40,nt);await G.shot('night'+s);
   await G.ev("enterRoom('cabin')");await sleep(1200);ok(T+'badges in a room',await G.ev('MK3.n')>0);await G.shot('room'+s);
   await G.ev("(addInv('wood',5),addInv('turnip',2),syncSlots(),renderHotbar(),1)");await hit('#btnBag').catch(async()=>{await G.p.keyboard.press('KeyE');});await sleep(900);ok(T+'badges on the old icons in the menu',await G.ev('MK3.dom')>0,await G.ev('MK3.dom'));await G.shot('menu'+s);
   await hit('#bag [data-tab="settings"], #bag button:has-text("Settings")').catch(e=>ok('the Settings tab',false,String(e).slice(0,160)));await sleep(400);await hit('#s7G [data-g="display"]').catch(e=>ok('Display',false,String(e).slice(0,160)));await sleep(400);const row=G.p.locator('#s7R button:has-text("Mark old art")').first();

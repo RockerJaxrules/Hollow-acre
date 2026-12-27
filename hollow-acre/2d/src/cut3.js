@@ -382,13 +382,13 @@ function cut3Stage(C,G,k,sh,an,from){const F=C.frame,z=k,bw=Math.ceil(F.W/z)+4,b
   // the buffer's top left corner on the set, in game pixels
   let X0=C.cam.x*PPM-F.W/2/z,Y0=(C.cam.z+C.up)*PPM-F.H*cut3Mid()/z;if(an){X0=from[0]*PPM-an[0]/z;Y0=from[1]*PPM-an[1]/z;}C.vk=z;C.vx=X0+F.W/2/z;C.vy=Y0+F.H/2/z;
   const ix=Math.floor(X0)-1,iy=Math.floor(Y0)-1,t=C.t;C.bx=ix;C.by=iy;C.bw=bw;C.bh=bh;
-  g.fillStyle=D&&D.bg||'#0a090c';g.fillRect(0,0,bw,bh);const px=x=>Math.round(x*PPM)-ix,py=y=>Math.round(y*PPM)-iy;C.px=px;C.py=py;
+  g.fillStyle=D&&D.bg||'#0a090c';g.fillRect(0,0,bw,bh);CUT3.dry=[];const px=x=>Math.round(x*PPM)-ix,py=y=>Math.round(y*PPM)-iy;C.px=px;C.py=py;
   if(D&&D.c)g.drawImage(D.c,px(D.x0),py(D.z0));if(D&&D.under)D.under(g,C,t);
   for(const f of C.fx)if(f.ground)f.draw(g,px(f.x||0),py(f.z||0),t,C,f);
   const L=[];for(const p of C.props||[]){if(p.if&&!p.if(C))continue;const x=px(p.x);if(x<-420||x>bw+420)continue;L.push([p.z+(p.dz||0),0,p]);}
   for(const a of Object.values(C.act))if(a.vis)L.push([a.z+(a.dz||0),1,a]);for(const f of C.fx)if(f.draw&&!f.ground&&!f.over)L.push([(f.z||0)+(f.dz||0),2,f]);
-  L.sort((a,b)=>a[0]-b[0]);
-  for(const [,k2,o] of L){const x=px(o.x||0),y=py(o.z||0);if(k2===0){if(o.draw)o.draw(g,x,y,t,C,o);else{drawSpr(o.s,x,y-(o.lift||0),o.clip,o.dir||'S',o.f||0,{ctx:g,flip:o.flip,scale:o.scale,alpha:o.alpha});if(o.n&&SPR[o.n])drawSpr(o.n,x,y-(o.lift||0),null,null,0,{ctx:g,flip:o.flip,scale:o.scale,alpha:typeof o.na==='function'?o.na(C):o.na===undefined?1:o.na});}}
+  cut3Wx(g,C,bw,bh,t,ix,iy,2);L.sort((a,b)=>a[0]-b[0]);
+  for(const [,k2,o] of L){if(k2===1)CUT3.dry.push(cut3Dry(px(o.x||0),py(o.z||0)));const x=px(o.x||0),y=py(o.z||0);if(k2===0){if(o.draw)o.draw(g,x,y,t,C,o);else{drawSpr(o.s,x,y-(o.lift||0),o.clip,o.dir||'S',o.f||0,{ctx:g,flip:o.flip,scale:o.scale,alpha:o.alpha});if(o.n&&SPR[o.n])drawSpr(o.n,x,y-(o.lift||0),null,null,0,{ctx:g,flip:o.flip,scale:o.scale,alpha:typeof o.na==='function'?o.na(C):o.na===undefined?1:o.na});}}
     else if(k2===1)cut3Who(g,o,x,y,C);else o.draw(g,x,y,t,C,o);}
   cut3Wx(g,C,bw,bh,t,ix,iy,0);
   // the light: the hour's own, with every lamp in it
@@ -487,10 +487,13 @@ const CUT3_ICO={'!':['.##.','.##.','.##.','.##.','....','.##.','#a02818'],'?':['
 function cut3Ico(g,k,x,y){const q=CUT3_ICO[k];if(!q)return;const w=q.reduce((m,r)=>Math.max(m,r[0]==='#'&&r.length===7&&/[0-9a-f]{6}/.test(r)?0:r.length),0);g.fillStyle=q[6];for(let j=0;j<6;j++)for(let i=0;i<q[j].length;i++)if(q[j][i]==='#')g.fillRect(x-(w>>1)+i,y-3+j,1,1);}
 
 // ---- the weather over the set: pass 0 under the light, pass 1 over it
+// passes: 2 on the ground, under everybody (where the drops land), 0 under the light, 1 over it. A drop in the air is not painted across a person: a pale
+// fleck on black clothes looks like something under them poking through. CUT3.dry: the people's boxes this frame, in this canvas's pixels
+const cut3Dry=(x,y)=>[x-13,y-60,x+13,y+1];
 function cut3Wx(g,C,w,h,t,ix,iy,pass){const k=C.wx;if(!k)return;
-  if((k==='drizzle'||k==='rain')&&pass===1){const n=Math.round(w*h/(k==='rain'?1100:2300)),H2=h+60;g.fillStyle=k==='rain'?'rgba(190,206,230,.5)':'rgba(206,216,232,.36)';
-    for(let i=0;i<n;i++){const s=300+hash(i,3)*160,wx=hash(i,11)*w*3,y=((hash(i,7)*H2*4+t*s)%H2)-30,x=((wx-ix-y*.22+t*9)%w+w)%w;g.fillRect(Math.round(x),Math.round(y),1,k==='rain'?7:5);}
-    g.fillStyle='rgba(210,220,236,.4)';for(let i=0;i<n*.7;i++){const c=Math.floor(t*2.2+hash(i,5)),p=(t*2.2+hash(i,5))%1,X=((hash(i*3+c,17)*w*2-ix)%w+w)%w,Y=((hash(i*7+c,23)*h*2-iy)%h+h)%h,r=1+Math.floor(p*3);if(p>.5)continue;g.fillRect(Math.round(X)-r,Math.round(Y),1,1);g.fillRect(Math.round(X)+r,Math.round(Y),1,1);g.fillRect(Math.round(X),Math.round(Y)-1,1,1);}}
+  if((k==='drizzle'||k==='rain')&&pass>0){const wet=CUT3.dry||[],n=Math.round(w*h/(k==='rain'?1100:2300)),H2=h+60,len=k==='rain'?7:5;g.fillStyle=k==='rain'?'rgba(190,206,230,.5)':'rgba(206,216,232,.36)';
+    if(pass===1)for(let i=0;i<n;i++){const s=300+hash(i,3)*160,wx=hash(i,11)*w*3,y=((hash(i,7)*H2*4+t*s)%H2)-30,x=((wx-ix-y*.22+t*9)%w+w)%w,X=Math.round(x),Y=Math.round(y);if(wet.some(b=>X>=b[0]&&X<=b[2]&&Y+len>b[1]&&Y<=b[3]))continue;g.fillRect(X,Y,1,len);}
+    if(pass===2)g.fillStyle='rgba(210,220,236,.4)';if(pass===2)for(let i=0;i<n*.7;i++){const c=Math.floor(t*2.2+hash(i,5)),p=(t*2.2+hash(i,5))%1,X=((hash(i*3+c,17)*w*2-ix)%w+w)%w,Y=((hash(i*7+c,23)*h*2-iy)%h+h)%h,r=1+Math.floor(p*3);if(p>.5)continue;g.fillRect(Math.round(X)-r,Math.round(Y),1,1);g.fillRect(Math.round(X)+r,Math.round(Y),1,1);g.fillRect(Math.round(X),Math.round(Y)-1,1,1);}}
   if(k==='leaves'&&pass===0)for(let i=0;i<Math.round(w*h/14000);i++){const sp=16+hash(i,3)*18,y=((hash(i,7)*(h+40)+t*sp-iy)%(h+40)+h+40)%(h+40)-20,x=((hash(i,11)*w*2+Math.sin(t*1.3+i)*14+t*11-ix)%w+w)%w;g.fillStyle=['#b8521c','#d88a30','#8a3a1a','#c8a040'][i&3];g.fillRect(Math.round(x),Math.round(y),Math.sin(t*4+i)>0?3:2,2);}
   if((k==='mist'||k==='drizzle')&&pass===1&&fogTex){g.globalAlpha=k==='mist'?.55:.28;const ox=((-ix-t*7)%256+256)%256,oy=((-iy)%256+256)%256;for(let y=oy-256;y<h;y+=256)for(let x=ox-256;x<w;x+=256)g.drawImage(fogTex,Math.round(x),Math.round(y));g.globalAlpha=1;}}
 
@@ -501,6 +504,7 @@ function cut3Drawables(C,D){const o=C.o,t=C.t;C.px=x=>Math.round(sx(o.x+x));C.py
   D.push({z:1.1e6,mind:1,draw(){nightUI(()=>{for(const a of Object.values(C.act))if(a.vis)cut3Sign(ctx2,a,C.px(a.x),C.py(a.z)-a.lift,C);});}});
   const wet=typeof ST3!=='undefined'&&ST3.wet>.75;   // (on the day of the funeral the story lays the grey and the drizzle over everything itself)
   if(C.def.look==='grey'&&!wet)D.push({z:8.9e5,mind:1,draw(){ctx2.globalCompositeOperation='multiply';ctx2.fillStyle='rgb(176,188,204)';ctx2.fillRect(0,0,VW,VH);ctx2.globalCompositeOperation='source-over';}});
+  if(C.wx&&C.wx!=='mist'&&!wet){D.push({z:-1e6,mind:1,draw(){cut3Wx(ctx2,C,VW,VH,t,cam.px,cam.pz,2);}});CUT3.dry=Object.values(C.act).filter(a=>a.vis).map(a=>cut3Dry(C.px(a.x),C.py(a.z)));}
   if(C.wx&&C.wx!=='mist'&&!wet)D.push({z:9e5,mind:1,draw(){cut3Wx(ctx2,C,VW,VH,t,cam.px,cam.pz,1);}});}
 function cut3RealLight(C){C.lg=lctx;for(const f of C.fx)if(f.glow)f.glow(C,C.t,f);for(const a of Object.values(C.act))if(a.vis&&a.hold&&a.hold.glow)a.hold.glow(C,a,C.t);}
 

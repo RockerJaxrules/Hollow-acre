@@ -7,7 +7,9 @@
    to, so a recolour, a composed sheet or a baked piece of ground still knows which old pictures are in it, and where. A canvas nobody drew
    a picture into is code: its age is the age of the file that asked for its context (the line in the page: the rebuild's files come last).
    The badges go on at the very end of the frame, over the light and the fog. In the menus they lie over each old <img> and <canvas>.
-   MK3.log, when a Map, keeps the register: what was old, how often, where (tools/v3/oldart.js reads it). ================= */
+   MK3.log, when a Map, keeps the register: what was old, how often, where, and which new pictures were drawn (k 'n'). MK3.fresh(id,piece)
+   is called the first time each is met; MK3.hook(badges,pieces) after each frame's badges; MK3.bare keeps them off the picture (all three
+   for tools/v3/oldart.js). ================= */
 const MK3={on:false,list:[],now:0,log:null,tag:'',err:0,n:0,stand:null};
 if(V3.on){try{MK3.on=new URLSearchParams(location.search).get('mark')!=='0';}catch(e){MK3.on=true;}}
 if(MK3.on){
@@ -60,7 +62,7 @@ const thin=new WeakMap();function sheer(im){let v=thin.get(im);if(v!==undefined)
 P2.drawImage=function(im,a,b,c,d,e,f,g,h){R0.di.apply(this,arguments);if(this===lctx||this===fctx)return;
   try{const cv=this.canvas,n=arguments.length,W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;let sx0=0,sy0=0,sw=W,sh=H,dx=a,dy=b,dw=W,dh=H;if(n===5){dw=c;dh=d;}else if(n===9){sx0=a;sy0=b;sw=c;sh=d;dx=e;dy=f;dw=g;dh=h;}
     const main=cv===view;if(main&&dw>=VW&&dh>=VH&&dx<=0&&dy<=0&&this.globalAlpha>.98&&this.globalCompositeOperation==='source-over'&&opaque(im))MK3.list.length=0;
-    const L=regs(im);if(!L){if(!main)rec(cv).nw=true;return;}
+    const L=regs(im);if(MK3.log&&!L&&im.tagName==='IMG')met(im);if(!L){if(!main)rec(cv).nw=true;return;}
     if(!L.length||this.globalAlpha<.12||SKIP.test(this.globalCompositeOperation))return;if(!sw||!sh)return;
     const T=this.getTransform(),kx=dw/sw,ky=dh/sh,r=main?null:rec(cv);if(main&&Math.abs(T.b)+Math.abs(T.c)>.02)return;   // (leaning: a shadow on the ground)
     for(const q of L){const x0=Math.max(q.x,sx0),y0=Math.max(q.y,sy0),x1=Math.min(q.x+q.w,sx0+sw),y1=Math.min(q.y+q.h,sy0+sh);if(x1-x0<1||y1-y0<1)continue;
@@ -82,6 +84,11 @@ P2.putImageData=function(d,x,y){R0.pi.apply(this,arguments);try{if(this.canvas==
 // the player's layers are read through one function, in the whole sheet's own rows (wardrobe378.js)
 if(typeof wdRaw==='function'){const _r=wdRaw;wdRaw=function(im,x,y,w,h,ov){quiet++;let d;try{d=_r.apply(this,arguments);}finally{quiet--;}
   try{if(d&&!ov){const L=regs(im),off=im.height<WD_FH*29?12*WD_FH:0,g=[];if(L)for(const q of L){const x0=Math.max(q.x,x),y0=Math.max(q.y+off,y),x1=Math.min(q.x+q.w,x+w),y1=Math.min(q.y+off+q.h,y+h);if(x1-x0>=1&&y1-y0>=1)g.push({x:x0,y:y0,w:x1-x0,h:y1-y0,k:q.k,id:q.id});}note({g,abs:1});}}catch(e){oops(e);}return d;};}
+// the maker's figure: a row is put together from today's sheets first and then, if the look has it drawn anew, painted over whole (sh1.js, shOverRow). Then only
+// the new sheets' own notes count
+if(typeof wdComposeRows==='function'&&typeof shPlan==='function'&&SH.on){const _c=wdComposeRows;wdComposeRows=function(w,tool,r0,r1){const fresh=last,n=last.used?0:last.L.length,r=_c.apply(this,arguments);
+  try{if(!SH.cur&&SH.pv&&r1===r0+1){const P=shPlan(w),need=shNeed(r0);let all=!!P&&shReady(P);for(let c=0;c<9&&all;c++)if(need>>c&1&&!shCov(P,tool||'',r0,c))all=false;
+    if(all)last.L=last.L.filter((e,i)=>last===fresh&&i<n||e.g.every(q=>/^sh\//.test(q.id)));}}catch(e){oops(e);}return r;};}
 CP.toDataURL=function(){const s=R0.tu.apply(this,arguments);try{const L=regs(this);if(strs.size>6000)strs.clear();strs.set(skey(s),L&&L.length?{k:(L.find(q=>q.k==='o')||L[0]).k,id:(L.find(q=>q.k==='o')||L[0]).id}:null);}catch(e){oops(e);}return s;};
 // ---------------------------------------------------------------- the badges, 9 x 9
 const badge=k=>{const c=document.createElement('canvas');c.width=c.height=9;const g=R0.gc.call(c,'2d');rec(c).f=A;g.fillStyle='#1a0010';g.fillRect(0,0,9,9);g.fillStyle=k==='o'?'#ff1fc8':'#ffd800';g.fillRect(1,1,7,7);g.fillStyle=k==='o'?'#fff':'#1a0e00';
@@ -95,16 +102,20 @@ function corner(q){if(q.sw*q.sh>250000)return [0,0];let m=boxes.get(q.im);if(!m)
   if(m.size>900)m.clear();m.set(key,c);return c;}
 const shown=()=>SET7.markOld!==false;
 const where=()=>MK3.tag||(typeof CUT3!=='undefined'&&CUT3.cur?'scene '+(CUT3.cur.id||''):S.room?'room '+S.room:S.mode==='title'?'title':'valley');
-function logged(q,dom){const L=MK3.log,id=q.id==='data'||!q.code?q.id:q.id+'|'+(()=>{for(const k in IMG)if(IMG[k]===q.code)return k;return '';})();let e=L.get(id);if(!e)L.set(id,e={k:q.k,n:0,at:{},w:Math.round(q.w),h:Math.round(q.h),dom:dom?1:0});e.n++;const w=where();e.at[w]=(e.at[w]||0)+1;}
-function draw(){const K=HD.k||1,L=MK3.list;MK3.n=0;if(MK3.log&&FRAME_NO%6===0)for(const q of L)if(!(q.code&&q.w>=VW*K&&q.h>=VH*K))logged(q);if(!L.length||!shown())return;
+const paths=new WeakMap();function met(im){let id=paths.get(im);if(id===undefined)paths.set(im,id=(/^spr\/(?:v3\/)?(.*?)(\.png)?$/.exec(pathOf(im))||[])[1]||'');if(!id)return;let e=MK3.log.get(id);if(!e)MK3.log.set(id,e={k:'n',n:0,at:{}});e.n++;e.at[where()]=1;}
+function logged(q,dom){const L=MK3.log,id=q.id==='data'||!q.code?q.id:q.id+'|'+(()=>{for(const k in IMG)if(IMG[k]===q.code)return k;return '';})();let e=L.get(id);if(!e)L.set(id,e={k:q.k,n:0,at:{},w:Math.round(q.w),h:Math.round(q.h),dom:dom?1:0});if(!e.n&&MK3.fresh)MK3.fresh(id,q,dom);e.n++;const w=where();e.at[w]=(e.at[w]||0)+1;}
+// one mark a thing: its shadow on the ground gets none, nor do its leaves drawn over it; and no two of one picture's family (by night, in the wind) within 20 px
+const FAM=new Map(),fam=id=>{let f=FAM.get(id);if(!f)FAM.set(id,f=id.replace(/(_(moon|night|shadow|leaves|w2?))+$/,''));return f;},SHADE=/_shadow(_(moon|night|w2?))*$/,OVER=/_leaves(_(moon|night|w2?))*$/;MK3.fam=fam;
+function draw(){const K=HD.k||1,L=MK3.list;MK3.n=0;if(MK3.log&&FRAME_NO%6===0)for(const q of L)if(!(q.code&&q.w>=VW*K&&q.h>=VH*K))logged(q);if(!L.length||!shown()){if(MK3.hook)MK3.hook([],L);return;}
   left=4;const put=[],seen=new Set(),cx=Math.round(cam.px||0),cz=Math.round(cam.pz||0);
   // (the bars at the top of the screen would hide a badge: a tall picture's goes under them)
   const under=X=>S.mode==='play'?(X<VW*.17||X>VW*.83?46:16):1;
-  for(const q of L.length>1?L.slice().sort((a,b)=>b.w*b.h-a.w*a.h):L){if(put.length>170)break;const x=q.x/K,y=q.y/K,w=q.w/K,h=q.h/K;if(w<6||(q.code&&w>=VW&&h>=VH))continue;   // (a wash over the whole view, made in code, is the weather's or the light's)
-    const small=w<=40&&h<=40;if(small){const P=q.big?128:64,key=q.k+q.id+P+','+Math.floor((x+w/2+cx)/P)+','+Math.floor((y+h/2+cz)/P);if(seen.has(key))continue;seen.add(key);}
+  for(const q of L.length>1?L.slice().sort((a,b)=>b.w*b.h-a.w*a.h):L){if(put.length>170)break;const x=q.x/K,y=q.y/K,w=q.w/K,h=q.h/K,F=fam(q.id);if(w<6||(q.code&&w>=VW&&h>=VH)||SHADE.test(q.id))continue;   // (a wash over the whole view, made in code, is the weather's or the light's)
+    if(OVER.test(q.id)&&L.some(p=>p!==q&&p.k===q.k&&!OVER.test(p.id)&&!SHADE.test(p.id)&&fam(p.id)===F&&p.x<q.x+q.w&&p.y<q.y+q.h&&p.x+p.w>q.x&&p.y+p.h>q.y))continue;
+    const small=w<=40&&h<=40;if(small){const P=q.big?128:64,key=q.k+F+P+','+Math.floor((x+w/2+cx)/P)+','+Math.floor((y+h/2+cz)/P);if(seen.has(key))continue;seen.add(key);}
     const c=corner(q);if(!c||c[0]<0)continue;const sx1=w/q.sw,sy1=h/q.sh;let X=q.fl&&c.length>2?x+w-(c[2]+1)*sx1:x+c[0]*sx1,Y=y+c[1]*sy1;X=Math.round(clamp(X-1,1,VW-10));Y=Math.round(clamp(Y-1,1,VH-10));
-    const u=under(X);if(Y<u&&y+h>u+14)Y=u;if(put.some(p=>Math.abs(p[0]-X)<10&&Math.abs(p[1]-Y)<10||!small&&p[3]===q.id&&Math.abs(p[0]-X)<20&&Math.abs(p[1]-Y)<h+30))continue;put.push([X,Y,q.k,q.id]);}
-  ctx2.save();ctx2.setTransform(K,0,0,K,0,0);ctx2.globalAlpha=1;ctx2.globalCompositeOperation='source-over';ctx2.filter='none';ctx2.imageSmoothingEnabled=false;for(const [X,Y,k] of put)R0.di.call(ctx2,BG[k],X,Y);ctx2.restore();MK3.n=put.length;}
+    const u=under(X);if(Y<u&&y+h>u+14)Y=u;if(put.some(p=>Math.abs(p[0]-X)<10&&Math.abs(p[1]-Y)<10||p[5]===F&&p[2]===q.k&&Math.abs(p[0]-X)<20&&Math.abs(p[1]-Y)<20||!small&&p[3]===q.id&&Math.abs(p[0]-X)<20&&Math.abs(p[1]-Y)<h+30))continue;put.push([X,Y,q.k,q.id,q,F]);}
+  if(!MK3.bare){ctx2.save();ctx2.setTransform(K,0,0,K,0,0);ctx2.globalAlpha=1;ctx2.globalCompositeOperation='source-over';ctx2.filter='none';ctx2.imageSmoothingEnabled=false;for(const [X,Y,k] of put)R0.di.call(ctx2,BG[k],X,Y);ctx2.restore();}MK3.n=put.length;if(MK3.hook)MK3.hook(put,L);}
 {const _l=loop;loop=function(now){MK3.now=performance.now();MK3.list.length=0;const r=_l.apply(this,arguments);try{draw();}catch(e){oops(e);}return r;};}
 // a plain wash that hides the whole view hides what was under it
 {const _f=P2.fillRect;ctx2.fillRect=function(x,y,w,h){_f.call(this,x,y,w,h);if(w>=VW&&h>=VH&&x<=0&&y<=0&&MK3.list.length&&this.globalAlpha>.98&&this.globalCompositeOperation==='source-over'&&/^#/.test(this.fillStyle))MK3.list.length=0;};}
@@ -114,20 +125,24 @@ const lay=document.createElement('div');lay.id='mk3';{const c=document.createEle
 document.body.appendChild(lay);const pool=[],srcs=new WeakMap();
 function domOld(el,r){if(el.tagName==='IMG'){const s=el.getAttribute('src')||'';if(!s||/^data:image\/svg/.test(s))return null;let o=srcs.get(el);if(!o||o.s!==s||!o.v){const L=el.naturalWidth?regs2(el,s):undefined;if(L===undefined)return null;o={s,L,v:!!MK3.stand};srcs.set(el,o);}return o.L&&o.L.length?[{x:r.left,y:r.top,k:o.L[0].k,id:o.L[0].id,w:o.L[0].w,h:o.L[0].h}]:null;}
   const c=cvs.get(el);if(!c)return null;const kx=r.width/(el.width||1),ky=r.height/(el.height||1);if(!c.g.length){if(c.nw||c.f>=A||c.f<=0)return null;return [{x:r.left,y:r.top,k:'o',id:'code:'+c.f,w:el.width,h:el.height}];}
-  let t=0;for(const q of c.g)if(q.t>t)t=q.t;const out=[],seen=new Set();for(const q of c.g){if(q.t<t-400)continue;const x=r.left+q.x*kx,y=r.top+q.y*ky,P=r.width<170?170:128,key=q.k+Math.floor((x-r.left)/P)+','+Math.floor((y-r.top)/P);if(seen.has(key)&&!MK3.log)continue;out.push({x:Math.max(x,r.left),y:Math.max(y,r.top),k:q.k,id:q.id,w:q.w,h:q.h,dup:seen.has(key)});seen.add(key);}return out;}
+  let t=0;for(const q of c.g)if(q.t>t)t=q.t;const out=[],seen=new Set();for(const q of c.g){if(q.t<t-400)continue;const x=r.left+q.x*kx,y=r.top+q.y*ky,P=r.width<170?170:128,key=q.k+Math.floor((x-r.left)/P)+','+Math.floor((y-r.top)/P);if(seen.has(key)&&!MK3.log)continue;out.push({x:Math.max(x,r.left),y:Math.max(y,r.top),x1:x+q.w*kx,y1:y+q.h*ky,k:q.k,id:q.id,w:q.w,h:q.h,dup:seen.has(key)});seen.add(key);}return out;}
 function regs2(el,s){if(!/^data:/.test(s))return kindOf((p=>{const i=p.indexOf('spr/');return i>=0?p.slice(i):p.split('/').pop();})(s.split('?')[0]),el.naturalWidth,el.naturalHeight);
   const k=strs.get(skey(s));if(k!==undefined)return k&&[{k:k.k,id:k.id,w:el.naturalWidth,h:el.naturalHeight}];for(const q in IMG)if(IMG[q]&&IMG[q].src===s)return kindOf(q,el.naturalWidth,el.naturalHeight);return [{k:'o',id:'data',w:el.naturalWidth,h:el.naturalHeight}];}
+// (a scene's picture is larger than its frame: what lies off the screen or under the bars gets no mark, and none piles up at the edge)
+const band=el=>{const C=typeof CUT3!=='undefined'&&CUT3.cur,F=C&&C.frame;if(!F||!CUT3.ui||!CUT3.ui.r.contains(el))return [0,innerHeight];const q=innerHeight/VH;return [F.Y*q,(F.Y+F.H)*q];};
 function scan(){let n=0;const on=shown();if(on||MK3.log)for(const el of document.querySelectorAll('img,canvas')){if(el===view||n>220)continue;const r=el.getBoundingClientRect();if(r.width<10||r.height<10||r.right<4||r.bottom<4||r.left>innerWidth-4||r.top>innerHeight-4)continue;
     if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const L=domOld(el,r);if(!L)continue;
-    for(const q of L){const x=clamp(q.x,0,innerWidth-12),y=clamp(q.y,0,innerHeight-12),top=document.elementFromPoint(x+4,y+4);if(top&&top!==el&&!top.contains(el)&&!el.parentElement.contains(top))continue;   // (something lies over it)
-      if(MK3.log)logged(q,1);if(!on||q.dup)continue;let b=pool[n];if(!b){b=document.createElement('i');pool.push(b);lay.appendChild(b);}n++;const cl=q.k==='s'?'s':'';if(b.className!==cl||!b.textContent){b.className=cl;b.textContent=q.k==='s'?'S':'O';}b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px';b.hidden=false;b.style.display='';}}
+    const [y0,y2]=band(el);for(const q of L){if(q.x>innerWidth-8||q.y>y2-8||q.x1<8||q.y1<y0+8)continue;const x=clamp(q.x,0,innerWidth-12),y=clamp(q.y,y0,y2-12),top=document.elementFromPoint(x+4,y+4);if(top&&top!==el&&!top.contains(el)&&!el.parentElement.contains(top))continue;   // (something lies over it)
+      if(MK3.log)logged(q,el);if(!on||q.dup)continue;let b=pool[n];if(!b){b=document.createElement('i');pool.push(b);lay.appendChild(b);}n++;const cl=q.k==='s'?'s':'';if(b.className!==cl||!b.textContent){b.className=cl;b.textContent=q.k==='s'?'S':'O';}b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px';b.hidden=false;b.style.display='';}}
   for(let i=n;i<pool.length;i++)if(pool[i].style.display!=='none')pool[i].style.display='none';MK3.dom=n;}
 let due=0;const soon=()=>{if(due)return;due=1;requestAnimationFrame(()=>{due=0;try{scan();}catch(e){oops(e);}});};
 setInterval(soon,280);addEventListener('scroll',soon,true);
 // ---------------------------------------------------------------- the switch, Settings, Display
 SET7_DEF.markOld=true;if(SET7.markOld===undefined)SET7.markOld=true;SET7_GK.display.push('markOld');
-{const _r=set7Rows;set7Rows=function(g){const R=_r.apply(this,arguments);if(g==='display')R.splice(R.length-1,0,{k:'markOld',type:'toggle',label:'Mark old art',sub:'O: a picture from the old game. S: a stand-in, not finished'});return R;};}
-MK3.of=im=>regs(im);   // (what is old in a picture or a canvas, for the tests and the register)
+// the key O takes the marks off and puts them back; kept like the switch in the settings
+addEventListener('keydown',e=>{if(e.code!=='KeyO'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||typing(e))return;SET7.markOld=!shown();try{set7Save();}catch(x){oops(x);}soon();toast(shown()?'Symbols on. <b>O</b> hides them.':'Symbols off. <b>O</b> shows them again.',2);});
+{const _r=set7Rows;set7Rows=function(g){const R=_r.apply(this,arguments);if(g==='display')R.splice(R.length-1,0,{k:'markOld',type:'toggle',label:'Mark old art',sub:'O: a picture from the old game. S: a stand-in, not finished. Key: O'});return R;};}
+MK3.path=im=>pathOf(im);MK3.of=im=>regs(im);   // (what is old in a picture or a canvas, for the tests and the register)
 MK3.lines=[A,0];Z=lines()[0]||A;MK3.lines[1]=Z;
 }
 v3Part('mark');

@@ -984,3 +984,5 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   145. THE ROAD IS CLEAR: no sign, pump, post, tree or bench on asphalt, gravel shoulder or a path's tread. Signs stand beside the road, the pump on its own
        island beside the garage. The map tool stops the build on it.
   146. ROOMS: no old room stays. The farmhouse, Coyle's store and the church first, then in the order a player walks into them.
+
+- **Open, set aside by the owner ("Nevermind than. Focus on the other stuff"):** the male player's clothes on the funeral day. Owner's words: "the black clothes get put on top though and the other clothes are kind of still poling through", after picking a green top, "most noticeable inside the store". Tried and clean: tee, shirt, jacket, overalls with a green top, at the grave and in the store (his own walk, all directions). Not tried inside the wake: the garments still in the old art, and the wardrobe opened during that day. Certain and small: buttons, bags, gloves and glasses keep their picked colour (story3.js ST3_INK lacks those slots).

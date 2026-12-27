@@ -100,6 +100,8 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
   camT.x=lerp(camT.x,fx,1-Math.exp(-dt*9));camT.z=lerp(camT.z,fz,1-Math.exp(-dt*9));if(Math.abs(camT.x-fx)<.02)camT.x=fx;if(Math.abs(camT.z-fz)<.02)camT.z=fz;
   if(S.mode==='play'&&!(cine&&cine.cam)){camT.x=fx;camT.z=fz;}cam.x=camT.x;cam.z=camT.z;
   cam.px=Math.round(cam.x*PPM);cam.pz=Math.round(cam.z*PPM);
+  // while the view follows you, it steps with your own rounded place, so you never tremble a pixel against it
+  if(S.mode==='play'&&!(cine&&cine.cam)){cam.px=Math.round(P.x*PPM)-Math.round((P.x-cam.x)*PPM);cam.pz=Math.round(P.z*PPM)-Math.round((P.z-cam.z)*PPM);}
   if(cam.shake>0){cam.shake=Math.max(0,cam.shake-dt);const k=Math.round(cam.shake*10);cam.px+=((Math.random()*2-1)*k)|0;cam.pz+=((Math.random()*2-1)*k)|0;}
   if(cine&&cine.custom){cine.custom(ctx2,dt,t);return;}
   ctx2.fillStyle='#22301a';ctx2.fillRect(0,0,VW,VH);
