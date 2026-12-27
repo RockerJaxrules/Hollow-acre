@@ -92,5 +92,6 @@
   ["portraits/edwin*", "Edwin's portrait, six faces", "all of it, by day and by night", "two blind critics on round one, then the coordinator's look after round 2"],
   ["portraits/bram*", "Bram's portrait, six faces", "all of it, by day, by night and in black", "two blind critics on round one, then the coordinator's look after round 2"],
   ["portraits/vera*", "Vera's portrait, six faces", "all of it, by day and by night", "two blind critics on round one, then the coordinator's look after round 2"],
-  ["portraits/wes*", "Wes's portrait, six faces", "all of it, by day, by night and in black", "two blind critics on round one, then the coordinator's look after round 2"]
+  ["portraits/wes*", "Wes's portrait, six faces", "all of it, by day, by night and in black", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["items", "The items' pictures in bar, bag, chest, shop, hand and on the ground (src/items3.js, spr/v3/items.png)", "every one on the sheet", "in on the coordinator's order for decision 167 after their maker's own two looks; no blind critic yet, the coordinator's look still to come"]
  ]}

@@ -112,7 +112,7 @@ if(V3.on){
   // ---- the lamps on the porches, the egg, the hat on its hook
   {const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);if(S.mode==='title'||cp3Ch()<3||(typeof CUT3!=='undefined'&&CUT3.cur))return;
       if(!S.room)for(const id in LM3_P){const p=lm3At(id);if(!p||lm3Pic(id)||!onScreen(p.x,p.z,60))continue;D.push({z:p.z+.02,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z))-(p.h||37)+7;ctx2.fillStyle='#1a1210';ctx2.fillRect(X-1,Y-19,2,6);ctx2.fillRect(X-1,Y-20,7,2);ctx2.drawImage(kp3TinCv(lm3Lit(id)&&(S.hour>=16||S.hour<8)?1:0),X-5,Y-14);}});}
-      if(lm3EggOn()){const p=lm3Egg();D.push({z:p.z,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z));ctx2.fillStyle='rgba(10,8,6,.3)';ctx2.fillRect(X-3,Y-1,7,2);ctx2.fillStyle='#3a2a20';ctx2.fillRect(X-3,Y-7,7,7);ctx2.fillRect(X-2,Y-8,5,9);ctx2.fillStyle='#f0e4cc';ctx2.fillRect(X-2,Y-7,5,7);ctx2.fillStyle='#fffaf0';ctx2.fillRect(X-1,Y-6,2,2);}});}};}
+      if(lm3EggOn()){const p=lm3Egg();D.push({z:p.z,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z));if(itm3Lie('egg',X,Y))return;ctx2.fillStyle='rgba(10,8,6,.3)';ctx2.fillRect(X-3,Y-1,7,2);ctx2.fillStyle='#3a2a20';ctx2.fillRect(X-3,Y-7,7,7);ctx2.fillRect(X-2,Y-8,5,9);ctx2.fillStyle='#f0e4cc';ctx2.fillRect(X-2,Y-7,5,7);ctx2.fillStyle='#fffaf0';ctx2.fillRect(X-1,Y-6,2,2);}});}};}
   // the flame is the one in the lantern you're already carrying, in your own hand: run, or walk on into a gust, and it lies flat and its light with it
   // (the lantern's in your hand for as long as the flame is, dark yet or not)
   {const _s=lanternShown;lanternShown=function(){return (S.mode==='play'&&!!S.v3&&!!S.v3.porch&&!!S.v3.porch.fl)||_s.apply(this,arguments);};}

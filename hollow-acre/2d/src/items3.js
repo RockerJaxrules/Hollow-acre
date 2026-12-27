@@ -1,0 +1,22 @@
+/* ================= the items' new pictures, behind ?v3=1 (the owner's decisions 151 and 167). One sheet, spr/v3/items.png: cells of 32, eight in a
+   row, in the order of ITM3.list; tools/px/items3/make.py draws it and reads the order from here, so a new picture is a name at the end of the
+   list and a function there. A picture takes the old one's name (icon32_<key>, what iconOf is asked for), so bar, bag, chest, shop, bench, bin and
+   gift show it, and so does whatever is drawn from the sprite: the thing held up after a harvest, the thing laid on the stone.
+   <key>_s is the same thing at the size it has lying about in the world (16 x 16, its foot at 8,15).
+   ITM3.cv[key]  the picture as a canvas, once the sheet is in;  itm3Lie(key,X,Y) draws the small one on the ground, true if there is one ================= */
+const ITM3={cv:{},list:('turnip seed_turnip wood plank3 kindling stone fiber bread stew soup egg egg_fried pumpkin seed_pumpkin potato seed_potato '+
+  'copper iron coal mushroom fish watch3 nails3 oil3 turnip_s egg_s').split(' '),
+  // old names that showed another thing's picture: the debris in the field, the mine's rocks
+  as:{twig:'wood',rock_0:'stone',rock_1:'stone',weeds_0:'fiber',weeds_1:'fiber',ore_copper:'copper',ore_iron:'iron',ore_coal:'coal',ore_gem:'gem'}};
+function itm3Lie(k,X,Y){const c=ITM3.cv[k+'_s'];if(!c)return false;ctx2.fillStyle='rgba(20,12,6,.34)';ctx2.fillRect(X-4,Y-1,9,2);ctx2.drawImage(c,X-8,Y-15);return true;}
+if(V3.on){
+  for(const k of ['kindling','watch3'])if(ITEMS[k]&&ITM3.list.includes(k))ITEMS[k].icon=k;   // they borrowed the wood's and the iron's
+  img3('spr/v3/items.png',im=>{ITM3.list.forEach((k,i)=>{const s=/_s$/.test(k),n=s?16:32,c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(im,i%8*32,(i>>3)*32,n,n,0,0,n,n);
+      const id='mem:item3_'+k,q=s?'icon_'+k.slice(0,-2):'icon32_'+k;ITM3.cv[k]=IMG[id]=c;
+      SPR[q]=Object.assign({foot:[0,0,0,0]},SPR[q]||{},s?{src:id,fw:16,fh:16,ax:8,ay:15}:{src:id,fw:32,fh:32,ax:16,ay:32});if(!s)ICON[k]=c.toDataURL();});
+    for(const o in ITM3.as)if(ITM3.cv[ITM3.as[o]])ICON[o]=ICON[ITM3.as[o]];
+    try{if(S.mode==='play')renderHotbar();}catch(e){}});
+  // held up after the harvest: the very thing that goes into the bag, at its own size and not the plant shrunk down
+  const _h=holdDraw;holdDraw=function(){const h=P.hold,k=h&&h.t>0?String(h.spr).replace(/^icon32_/,'').replace(/_3$/,''):'';if(!ITM3.cv[k])return _h.apply(this,arguments);
+    drawSpr('icon32_'+k,Math.round(sx(P.x)),Math.round(sz(P.z))-46+Math.round(Math.sin(h.t*9)),null,null,0);};
+}
