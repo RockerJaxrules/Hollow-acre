@@ -1,7 +1,7 @@
 /* The minigames that went and the ones that stayed (docs/MINIGAMES_V3.md), through the real screens of a new farm.
    Usage: node tools/v3/test_minigames.js <url of the build, no query> [benches|off|stays|days|forge|old] [shots dir]     no part: all of them
    benches: every bench makes one of every kind, by the button a player presses, and no game opens; stars come from practice
-   off:     decision 176: until its new one is in, no game opens anywhere: the block, the errands' own, a fish on the line, all go on without one
+   off:     decision 176: until its new one is in, no game opens anywhere: the block and the errands' own go on without one; fishing stays on (decision 184)
    stays:   with ?games=1, every game that stayed opens at its own place: the saw, the dough, Ezra's block (and Ezra instead), the errands' own, a fish on the line
    days:    the 7th, 14th, 21st and 28th: nothing of the old fair can be touched, and the dance is a dance
    forge:   Gideon's anvil and the errands' bellows (src/smith3.js), played by a simple hand
@@ -54,11 +54,11 @@ PART.off=async b=>{const G=await open(b,'?v3=1&sh=1'),{p,ev,J,till}=G;await ev(F
       for(let w=0;w<60&&await ev("CP3.busy||TK3.on||!!CUT3.cur");w++){await ev("(()=>{if(TK3.on){if(TK3.pick)tk3Pick(0);else tk3Next();}else if(CUT3.cur)cut3Skip();return 1;})()");await sleep(200);}
       ok(`${q.steps[i].name} (${q.id}): your own hands, no game, and it goes on`,on&&during&&anim&&await none(),[on,during,anim]);
     await sleep(400);await ev("(()=>{try{cp3Skip&&0}catch(e){}for(const e of document.querySelectorAll('.sheet:not([hidden])'))e.hidden=true;S.paused=false;S.mode='play';S.room=null;return 1;})()");}}
-  // a fish: thrown with one press, pulled in with one press
+  // a fish: the throw has its bar, and the bite opens the old game until the new one is in (decision 184)
   await ev(`(()=>{cp3S().q={};CP3.busy=false;st3S().tools.rod=1;S.rod=1;S.hour=10;S.room=null;__fill([]);for(const e of document.querySelectorAll('.sheet:not([hidden])'))e.hidden=true;S.paused=false;S.mode='play';return 1;})()`);
   const w=await J(`(()=>{const c=[];for(let r=0;r<16;r+=.5)for(let a=0;a<24;a++){const x=fishSpot.x+Math.cos(a/24*6.283)*r,z=fishSpot.z+Math.sin(a/24*6.283)*r;if(waterAt(x,z))continue;const p={x,z};collide(p,.3);if(Math.hypot(p.x-x,p.z-z)>.05)continue;for(const [d,fx,fz] of [['E',1,0],['W',-1,0],['S',0,1],['N',0,-1]])if(waterAt(x+fx*2.4,z+fz*2.4)&&waterAt(x+fx*3.4,z+fz*3.4))return [x,z,d,fx,fz];}return null;})()`);
-  if(ok('there is water to stand by',!!w)){let got=0;for(let r=0;r<4;r++){await ev(`(P.x=${w[0]},P.z=${w[1]},P.dir='${w[2]}',P.fx=${w[3]},P.fz=${w[4]},P.anim=null,camT.x=P.x,camT.z=P.z,1)`);await sleep(400);await ev("fish.state==='off'&&fishAct()");if(!r)ok('one press and the line is out',await till("/wait|bite/.test(fish.state)",3000),await J('fish.state'));
-      const n0=await ev('S.basket.length');for(let k=0;k<160&&!await ev("fish.state==='bite'");k++)await sleep(100);await ev("fish.state==='bite'&&fishAct()");if(!r)ok('no game opens over the water',await none());await till("fish.state==='off'",6000);if(await ev('S.basket.length')>n0)got++;}ok(`the press at the bite lands it (${got} of 4 throws)`,got>=2,got);await G.shot('off_fish');}
+  if(ok('there is water to stand by',!!w)){let got=0;for(let r=0;r<4;r++){await ev(`(P.x=${w[0]},P.z=${w[1]},P.dir='${w[2]}',P.fx=${w[3]},P.fz=${w[4]},P.anim=null,camT.x=P.x,camT.z=P.z,1)`);await sleep(400);await ev("fish.state==='off'&&fishAct()");if(!r)ok('the throw has its bar',await ev("fish.state==='power'"),await J('fish.state'));await sleep(500);await ev("fish.state==='power'&&fishAct()");if(!r)ok('and the line goes out',await till("/wait|bite/.test(fish.state)",4000),await J('fish.state'));
+      const n0=await ev('S.basket.length');for(let k=0;k<160&&!await ev("fish.state==='bite'");k++)await sleep(100);await ev("fish.state==='bite'&&fishAct()");if(!r){ok('the fish fights: the game is on',await till("MG.on&&!!$('fishMG').offsetParent",3000),await J('[fish.state,MG.on]'));await G.shot('on_fish');}await ev('MG.on&&(MG.prog=1,1)');await till("fish.state==='off'&&!MG.on",9000);if(await ev('S.basket.length')>n0)got++;}ok(`and what you win is in the basket (${got} of 4 throws)`,got>=1,got);await G.shot('off_fish');}
   ok('no page error',!G.E.length,G.E);await G.c.close();};
 PART.stays=async b=>{const G=await open(b,'?v3=1&sh=1&games=1'),{p,ev,J,till}=G;await ev(FILL);
   const byHand=async(what,bench,key,step)=>{await ev(`(()=>{S.hour=9;bn3S().q={};const [v,k]='${key}'.split(':');bn3S().leg=k==='leg'?0:1;__fill(bn3Needs(v,vendors[v].rows().find(r=>r.k===k)));bn3Open('${bench}');BN3.el.querySelector('[data-k="${key}"]').click();return 1;})()`);

@@ -4,7 +4,7 @@ The ruling is decision 162: a minigame stays only where a person of the new stor
 
 Found by reading every bench, booth and touch of the running game (a new farm, the first evening behind it, the 2nd to the 28th) and the script, chapters 1 to 12. Before this, 104 of the 106 recipes on the benches opened a game, out of 40 kinds of step, all in the old close-up with painted hands.
 
-**Switched off for now (decision 176).** Until its new one is in, no game in the old look opens anywhere: `src/games3.js`. The bench makes the thing, Ezra's block is done, the bellows and the dough are three movements of your own hands, a fish is one press to throw and one at the bite. A new game takes itself out of that list. `?games=1` shows the old ones, for a look.
+**Switched off for now (decision 176).** Until its new one is in, no game in the old look opens anywhere: `src/games3.js`. The bench makes the thing, Ezra's block is done, the bellows and the dough are three movements of your own hands. Fishing is the exception: it stays on in its old look until the new one is drawn (decision 184). A new game takes itself out of that list. `?games=1` shows the old ones, for a look.
 
 ## What stays
 
