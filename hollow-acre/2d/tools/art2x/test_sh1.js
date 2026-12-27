@@ -795,6 +795,12 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       // and by the plan, every cut with every garment: the same rows and frames as his own costume
       const pl=await H.ev(`(()=>{const J=w=>{const P=shPlan(w);return P&&JSON.stringify(P.per);},own=J(shSampleLook('m')),bad=[];let n=0;${JSON.stringify(G)}.forEach(([p,i])=>${JSON.stringify(CU)}.forEach(c=>{const w=shSampleLook('m');w.it.hair=c;w.it[p]=i;n++;if(J(w)!==own)bad.push([c,i]);}));return {n,bad};})()`);
       ok(`HIM: each of his ${CU.length} cuts with each of his ${G.length} other garments is his own art in every frame of his own costume`,pl.n===CU.length*G.length&&!pl.bad.length,pl);}
+    // his shirt's own colours are new (the sheet's `was` holds the old): a saved game that wears it in its brick, or with no colour of its own, is brick again
+    // out of the save, to the letter; only a look that asks for the new colour has it
+    {const K=await H.ev("SH.spr.pl_top_shirt_m.keys.top"),old=K.was||[],now=K.steps.map(q=>q[0]),got={};for(const [n,c] of [['brick',old[now.indexOf(K.first)]],['none',null],['new',K.first]]){
+      await H.ev(`(()=>{const w=shSampleLook('m');w.it.top='shirt';${c?`w.c.top='${c}'`:'delete w.c.top'};__sh.set(w,'m');saveGame();const L=readSave().S.look;window.__sv=wdEnc(wdClean(L.w))===wdEnc(w);S.look=L;__sh.set(L.w,L.body);})()`);
+      await H.ev('__sh.ready(true)');const q=await H.ev(`({px:__sh.frame(IMG[SPR.farmer.src],10,0),same:window.__sv})`),m=[0,0];for(let i=0;i<q.px.length;i+=4)if(q.px[i+3]){const h=hx(q.px,i);if(old.includes(h))m[0]++;if(now.includes(h))m[1]++;}got[n]=[...m,q.same];}
+      const v=Object.values(got);ok('HIM: a saved game that wears the shirt in its old brick, or with no colour, keeps the brick; the new colour comes only when it is asked for',old.length===4&&v.length===3&&v.every(q=>q[2])&&v[0][0]>40&&!v[0][1]&&v[1][0]===v[0][0]&&!v[1][1]&&v[2][1]>40&&!v[2][0],got);}
     await H.ev(`(()=>{const w=shSampleLook('m');w.c.top='#8a3a30';__sh.set(w,'m');})()`);await H.ev('__sh.ready(true)');
     r=await H.ev(`({px:__sh.frame(IMG[SPR.farmer.src],10,0),top:SH.spr.pl_top_tee_m.keys.top.steps.map(x=>x[0])})`);
     {const a=tr(10,0);let ch=0,stray=0;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const p=hx(a,i),q=hx(r.px,i);if(p!==q){ch++;if(!r.top.includes(p))stray++;}}ok('HIM: another tee colour changes only the tee\'s keyed pixels',ch>40&&!stray,{changed:ch,stray});}

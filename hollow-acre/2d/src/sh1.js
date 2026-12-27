@@ -281,7 +281,10 @@ function shRelax(C){const c=C.o.col;if(!c)return;const d=Math.hypot(C.x-c.x,C.z-
 // (the blush, the lip) is mixed again from its slot's new step
 const shMix=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
 function shMaps(w,L){const s=L.sh,ks=Object.keys(s.keys),cs=ks.map(k=>wdCol(w,s.keys[k].look)||''),sig=L.name+'|'+cs.join(',');let r=SH.maps.get(sig);if(r)return r;
-  const M=new Map();ks.forEach((k,i)=>{const K=s.keys[k],v=cs[i];if(!v||v===K.first)return;const R=wdRamp2(v,K.kind==='skin'?'skin':K.kind==='hair'?'hair':'cloth');
+  const M=new Map();ks.forEach((k,i)=>{const K=s.keys[k],v=cs[i],W=K.was;
+    // (a sheet whose own colours are new, his shirt: a look saved in the old ones, or with none of its own, stays as it was)
+    if(W&&(!v||v===W[K.steps.findIndex(q=>q[0]===K.first)])){K.steps.forEach((q,j)=>M.set(wdKey(hexRGB(q[0])),hexRGB(W[j])));return;}
+    if(!v||v===K.first)return;const R=wdRamp2(v,K.kind==='skin'?'skin':K.kind==='hair'?'hair':'cloth');
     for(const [hex,st] of K.steps)M.set(wdKey(hexRGB(hex)),R[Math.max(1,Math.min(5,st|0))]||R[3]);
     for(const d of s.derive)if(d[1]===k)M.set(wdKey(hexRGB(d[0])),shMix(R[d[2]]||R[3],hexRGB(d[3]),+d[4]||0));});
   r={M,D:new Map()};if(SH.maps.size>200)SH.maps.clear();SH.maps.set(sig,r);return r;}

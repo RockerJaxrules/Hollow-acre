@@ -17,10 +17,10 @@
 }
 ],
 "palette": {
-"Q": "#4a201c",
-"R": "#7a3a30",
-"T": "#a65a48",
-"U": "#d08a70"
+"Q": "#3a4252",
+"R": "#667080",
+"T": "#98a2b0",
+"U": "#c8d1d8"
 },
 "facings": {
 "S": [
@@ -48,7 +48,7 @@
 [
 "oUUTo",
 "oUTTo",
-"oRRQo",
+"oUTTo",
 "oUUTo",
 "oTTRo",
 "ooooo"
@@ -60,7 +60,7 @@
 [
 "oTRQo.",
 "oTRQo.",
-"oRQQo.",
+"oTRQo.",
 "oUTTRo",
 "oTRRQo",
 "oooooo"
@@ -92,7 +92,7 @@
 [
 "oUUTo",
 "oUTTo",
-"oRRQo",
+"oUTTo",
 "oUUTo",
 "oTTRo",
 "ooooo"
@@ -124,7 +124,7 @@
 [
 ".oUUTo",
 ".oUTTo",
-".oRRQo",
+".oUTTo",
 "oUUUTo",
 "oTTTRo",
 "oooooo"
@@ -136,7 +136,7 @@
 [
 "oTRQo",
 "oTRQo",
-"oRQQo",
+"oTRQo",
 "oUTTo",
 "oTRRo",
 "ooooo"
@@ -168,7 +168,7 @@
 [
 "oUUTo",
 "oUTTo",
-"oRRQo",
+"oUTTo",
 "oUUTo",
 "oTTRo",
 "ooooo"

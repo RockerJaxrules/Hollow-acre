@@ -2,7 +2,7 @@
 """him_clothes_judge.py: the critics' folder for the male player's clothes in motion (him_clothes_m.py), each piece twice: as he wears it and as the
 game's present sheets draw it, called A and B by lot. The key goes to a file outside the folder. The folder is never committed.
 
-    python3 -I him_clothes_judge.py <judge folder> <key file> <seed> <2d folder with the present sheets>
+    python3 -I him_clothes_judge.py <judge folder> <key file> <seed> <2d folder with the present sheets> [pieces,]
 """
 import os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,7 +16,8 @@ import him_clothes_m as M
 J = 'worktrousers'
 SETS = [('cardigan', ('cardigan', 'shirt', J), {}), ('openshirt', ('openshirt', J), {}), ('vest', ('vest', 'shirt', J), {}), ('longcoat', ('longcoat', J), {}),
         ('raincoat', ('raincoat', J), {}), ('peacoat', ('peacoat', J), {}), ('puffer', ('puffer', J), {}), ('trench', ('trench', J), {}), ('apron', ('apron', J), {}),
-        ('turtleneck', ('turtleneck', J), {}), ('hoodie', ('hoodie', J), {})]
+        ('turtleneck', ('turtleneck', J), {}), ('hoodie', ('hoodie', J), {}),
+        ('polo', ('polo', J), {}), ('raglan', ('raglan', J), {}), ('western', ('western', J), {}), ('uniform', ('uniform', J), {})]
 COLS = [('idle', 0), ('walk', 1), ('walk', 3), ('walk', 5), ('walk', 7), ('run', 1), ('run', 3), ('run', 5), ('hoe', 2), ('hoe', 5), ('act', 3)]
 BOX = (2, 2, 46, 64)
 TODAY = {'shoes': 'pl_shoes_shoes', 'bottom': 'pl_bottom_trousers', 'top': 'pl_top_tee'}
@@ -47,10 +48,10 @@ def board(rows, sc, night=False):
     return o.resize((o.width * sc, o.height * sc), 0).convert('RGB')
 
 
-def main(out, key, seed, X):
+def main(out, key, seed, X, only=''):
     os.makedirs(out, exist_ok=True)
     rnd, said = random.Random(int(seed)), []
-    for n, (name, look, _) in enumerate(SETS, 1):
+    for n, (name, look, _) in enumerate([q for q in SETS if not only or q[0] in only.split(',')], 1):
         draw = [('new', lambda *q: new(look, *q)), ('present', lambda *q: today(X, look, *q))]
         rnd.shuffle(draw)
         for letter, (who, fn) in zip('AB', draw):
@@ -69,4 +70,4 @@ def main(out, key, seed, X):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])

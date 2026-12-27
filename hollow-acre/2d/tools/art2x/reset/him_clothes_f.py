@@ -68,7 +68,7 @@ oTTTTTRRRRQo.
 _SHIRT_FRONT_S0 = (13, 40, """
 oUUTo
 oUTTo
-oRRQo
+oUTTo
 oUUTo
 oTTRo
 ooooo
@@ -76,7 +76,7 @@ ooooo
 _SHIRT_FRONT_S1 = (31, 40, """
 oTRQo.
 oTRQo.
-oRQQo.
+oTRQo.
 oUTTRo
 oTRRQo
 oooooo
@@ -84,7 +84,7 @@ oooooo
 _SHIRT_FRONT_E0 = (23, 38, """
 oUUTo
 oUTTo
-oRRQo
+oUTTo
 oUUTo
 oTTRo
 ooooo
@@ -92,7 +92,7 @@ ooooo
 _SHIRT_FRONT_N0 = (12, 40, """
 .oUUTo
 .oUTTo
-.oRRQo
+.oUTTo
 oUUUTo
 oTTTRo
 oooooo
@@ -100,7 +100,7 @@ oooooo
 _SHIRT_FRONT_N1 = (31, 40, """
 oTRQo
 oTRQo
-oRQQo
+oTRQo
 oUTTo
 oTRRo
 ooooo
@@ -108,7 +108,7 @@ ooooo
 _SHIRT_FRONT_W0 = (22, 38, """
 oUUTo
 oUTTo
-oRRQo
+oUTTo
 oUUTo
 oTTRo
 ooooo
@@ -413,7 +413,7 @@ SLOT = {
     'jacket': ('outer', 'pl_outer_jacket', {'outer': ('outer', 'cloth', {'r': 1, 's': 2, 't': 3, 'u': 4}), 'outer2': ('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})}),
 }
 PAL = {
-    'shirt': {'Q': '#4a201c', 'R': '#7a3a30', 'T': '#a65a48', 'U': '#d08a70'},
+    'shirt': {'Q': '#3a4252', 'R': '#667080', 'T': '#98a2b0', 'U': '#c8d1d8'},
     'worktrousers': {'G': '#1a2438', 'H': '#2a3a56', 'M': '#3c5478', 'N': '#6680a8'},
     'overalls': {'r': '#3a2614', 's': '#583a20', 't': '#7c5632', 'u': '#a98350', 'l': '#6a5836', 'n': '#dcc490'},
     'jacket': {'r': '#2a1812', 's': '#4a2c1e', 't': '#70442c', 'u': '#9c6844', 'l': '#85765c', 'm': '#aa9a7a', 'n': '#d0c29e', 'q': '#e8dec2'},
@@ -548,7 +548,7 @@ oooooooooooo.
 _TURTLE_S = (14, 37, """
 .oooooo.......oooooo.
 oUUUUUTQQQQQQQTTRRRQo
-oUUUUUTTTTTTTTTTRRRQo
+oUUUUURRRRRRRRRTRRRQo
 .oUUTTTTTTTTTTTRRRQo.
 .oUTTTTTTTTTTTRRRRQo.
 ..oUTTTTTTTTRRRRQQo..
@@ -576,7 +576,7 @@ oUUUUUTTTTTTTTTTRRRQo
 _TURTLE_E = (19, 37, """
 .oooooooooo..
 oUUQQQQQQTRo.
-oUUTTTTTTTRRo
+oUURRRRRRTRRo
 oUTTTTTTTRRQo
 oUTTTTTTTRRQo
 oUTTTTTTRRRQo
@@ -590,7 +590,7 @@ oUTTTTTTRRRQo
 _TURTLE_W = (18, 37, """
 ..oooooooooo.
 .oUQQQQQQTRo.
-oUUTTTTTTTRQo
+oUURRRRRRTRQo
 oUTTTTTTTRRQo
 oUTTTTTTRRRQo
 oUTTTTTTRRRQo
@@ -602,21 +602,24 @@ oRRRRRRQQQQo.
 .oooooooooo..
 """)
 _TURTLE_NECK_S = (20, 36, """
-oUUTTTRRo
-oTTTRRRQo
+oUUUTTTRo
+oRRRRQQQo
+oUTTTTRRo
 """)
 _TURTLE_NECK_N = (20, 35, """
-oUUTTTRRo
+oUUUTTTRo
+oRRRRQQQo
 oUTTTTRRo
-oTTTRRRQo
 """)
 _TURTLE_NECK_E = (21, 36, """
+oUUTTTRo
+oRRRQQQo
 oUTTTRRo
-oTTTRRQo
 """)
 _TURTLE_NECK_W = (21, 36, """
+oUUTTTRo
+oRRRQQQo
 oUTTTRRo
-oTTTRRQo
 """)
 _HOODIE_S = (14, 37, """
 .oooooUo.....oTooooo.
@@ -627,20 +630,20 @@ oUUTTQUUToooTTRQRRRQo
 ..oUTTTTqTTTqTTRRQo..
 ...oTTTTqTTTTTRRQo...
 ...oTTQQQQQQQTRRQo...
-...oTQTTTTTRRQRRQo...
-...oQTTTTTTRRRQRQo...
+...oTQUUUUTTRQRRQo...
+...oQUTTTTTRRRQRQo...
 ...oRQTQTQRQRQRQQo...
 ....ooooooooooooo....
 """)
 _HOODIE_N = (14, 36, """
 ......ooooooooo......
-.oooooUUUTTTTTRooooo.
-oUUUQUUTTTTTTRRQRRRQo
-oUUTTQUTTTTTTTRQRRRQo
-.oUTTTQUTTTTTRRQRRQo.
-.oUTTTTQTTTTTRQTRRQo.
-..oUTTTQQQQQQTTRRQo..
-...oTTTTTTTTTRRRQo...
+.oooooUUUUUTTTRooooo.
+oUUUQURRRRRRRRRQRRRQo
+oUUTQUUUTTTTTTRQRRRQo
+.oUTTQUUTTTTTRQTRRQo.
+.oUTTRQUTTTTRQRTRRQo.
+..oUTTRQQQQQQRTRRQo..
+...oTTTRRRRRRTRRQo...
 ...oTTTTTTTTTRRRQo...
 ...oUTTTTTTTRRRRQo...
 ...oTTTTTTTRRRRRQo...
@@ -797,10 +800,10 @@ ouuuttsu.....usttssro
 .ouutttsu...ustttsro.
 ..outttttsu.ustttsro.
 ..outttttsurttttsro..
-..outtsttsrrttsttro..
 ..outtsttsurttsttro..
-..outtttttsrttttsro..
-..ouuttttsrrtttssro..
+..outtsttsuuttsttro..
+..outttttsurttttsro..
+..ouuttttsuutttssro..
 ..osrtrtrsurtrtrsro..
 ...ooooooooooooooo...
 """)
@@ -885,44 +888,103 @@ ouuuttttttttttttttsro
 """)
 _OPENSHIRT_E = (18, 37, """
 ..oooooooooo..
-.ouuuuuuuttso.
-ouuttrrruuuuso
-outttttttrruto
-outttttttttruo
-outttttttttruo
-outttttttttruo
-outttttttttruo
-outttttttttruo
-outttttttttruo
-outttttttttruo
-outttttttttrso
-ostttttttsssro
-.osssssssooooo
-..oooooooo....
+.ouuuuuuur....
+ouuttttttr....
+outttttttr....
+outtttttur....
+outtttttur....
+outtttttur....
+outtttttur....
+outtttttur....
+outtttttur....
+outtttttur....
+outttttssr....
+osttttssso....
+.osssssso.....
+..oooooo......
 """)
 
 _OPENSHIRT_W = (18, 37, """
 ..oooooooooo..
-.ouuuuuutttso.
-ouuuuurrrttsro
-otuurrtttttsro
-ourtttttttttro
-ourtttttttttro
-ourtttttttttro
-ourtttttttttro
-ourtttttttttro
-ourtttttttttro
-ourtttttttttro
-osrttttttttsro
-ossttttttttsro
-ooooosssssssro
-....ooooooooo.
+....ruuuuttso.
+....rttttttsso
+....rttttttsso
+....rutttttsso
+....rutttttsso
+....rutttttsso
+....rutttttsso
+....rutttttsso
+....rutttttsso
+....rutttttsso
+....rstttttsso
+....osstttttso
+.....osssssro.
+......oooooo..
 """)
+# the colours an item was drawn in before: a look saved in them, or with none of its own, keeps them (src/sh1.js shMaps)
+WAS = {'shirt': {'Q': '#4a201c', 'R': '#7a3a30', 'T': '#a65a48', 'U': '#d08a70'}}
+
+# what stands round his neck on an outer: a collar, a padded roll, the hood on his back
+ITEM_NECK['openshirt'] = {'E': (20, 35, """
+.oo.......
+ouuoo.....
+ouuuuooo..
+orrruuuuo.
+...rrruuo.
+....rruuo.
+.....ruuo.
+"""), 'W': (20, 35, """
+.......oo.
+.....oouuo
+..ooouuuuo
+.ouuuurrro
+.ouurrr...
+.ouurr....
+.ourr.....
+""")}
+ITEM_NECK['puffer'] = {'S': (19, 36, """
+ouuuurttsso
+outttrsssro
+orrrrrrrrro
+"""), 'N': (19, 35, """
+ouuuuuttsso
+outttttssro
+orrrrrrrrro
+"""), 'E': (20, 36, """
+ouuuuttsso
+outttsssro
+orrrrrrrro
+"""), 'W': (20, 36, """
+ouuuuttsso
+outttsssro
+orrrrrrrro
+""")}
+ITEM_NECK['raincoat'] = {'E': (16, 35, """
+...oooo.......
+..ouuuuoo.....
+.ouuuttttoooo.
+ouuutttttruuto
+ouuttttssrrrro
+outtttssrooo..
+otttsssro.....
+.osssrro......
+..ooooo.......
+"""), 'W': (20, 35, """
+.......oooo...
+.....oouuuuo..
+.oooouuttttso.
+otuuruutttttso
+orrrrsuuttttso
+..ooorsstttsro
+.....orsssssro
+......orrssso.
+.......ooooo..
+""")}
 
 _VEST_S = (14, 37, """
-.oooooo.......oooooo.
-ouuuuutr.....rtttssro
-oooouutr.....rttroooo
+....ooo.......ooo....
+....outr.....rtro....
+...ouutr.....rttro...
 ...ouuttr...rtttro...
 ...outttr...rtttro...
 ...outtttr.rttttro...
@@ -936,9 +998,9 @@ oooouutr.....rttroooo
 ......oooo.oooo......
 """)
 _VEST_N = (14, 37, """
-.ooooooooooooooooooo.
-ouuttuttttttttttssrro
-ooootutttrtttssrooooo
+....ooooooooooooo....
+....outtttttttsro....
+...otutttrtttssro....
 ...otutttrtttssro....
 ...outtttrtttssro....
 ...outtttrtttssro....
@@ -953,12 +1015,12 @@ ooootutttrtttssrooooo
 _VEST_E = (18, 37, """
 ....oooooooo..
 ..ouutttttrro.
-.ouuttttttttro
-.outtttttttsro
-.outttttttturo
-.outtttttttsro
-.outtttttttsro
-.outttttttturo
+.ourttttttrtro
+.ourttttttrsro
+.ourttttttruro
+.ourttttttrsro
+.ourttttttrsro
+.outrrrrrrturo
 .outrrrrtttsro
 .outtttttttsro
 .outttttttturo
@@ -969,12 +1031,12 @@ _VEST_E = (18, 37, """
 _VEST_W = (18, 37, """
 ..oooooooo....
 .orruttttsro..
-orutttttttsro.
-orutttttttsro.
-ouuttttttssro.
-orutttttttsro.
-orutttttttsro.
-ouuttttttssro.
+orurttttttrro.
+orurttttttrro.
+ouurtttttsrro.
+orurttttttrro.
+orurttttttrro.
+ouuttrrrrrsro.
 oruttrrrrtsro.
 orutttttttsro.
 ouuttttttssro.
@@ -991,16 +1053,16 @@ ouuutuuur...ruuttssro
 ..outttruuuurttttsro.
 ..outtturrurtttttsro.
 ..outtttttrrttttssro.
-..outttttttrtttttsro.
+..outttttturtttttsro.
 ..outttttturttttssro.
 ..ourrrrttrrtrrrrsro.
-..outttttttrtttttsro.
+..outttttturtttttsro.
 ..outttttturttttssro.
-..outtsttttrttsttsro.
-.ouuttsttttrttsttssro
-.outttstttsorttsttsro
-.outttstttsorttsttsro
-.outttttttsorttttssro
+..outtsttturttsttsro.
+.ouuttsttturttsttssro
+.outttstttuorttsttsro
+.outttstttuorttsttsro
+.ouuutsuuuuorttttssro
 .osssssssssorssssssro
 ..ooooooooo.oooooooo.
 """)
@@ -1023,7 +1085,7 @@ ouuurrrrrrrrrrrrrtsro
 .ouuttstttttttsttssro
 .outttsttsttttsttssro
 .outttsttrttttsttssro
-.outtttttrttttttsssro
+.ouuutsuurtttttttssro
 .osssssssrssssssssrro
 ..ooooooooooooooooooo
 """)
@@ -1033,19 +1095,19 @@ _LONGCOAT_E = (18, 37, """
 ouuttrruuuutso
 outttttrruuuro
 outttttttrruro
-outttttttttrso
-outtttttttttro
-outttttttttrso
-outtttttttttro
-outttttttttuso
-ourrrrrrrrttro
-outttttttttrso
-outttttttttrso
-outtttstttttro
-outtttstttttro
-outtttstttttro
-outtttstttttro
-outttttttttsro
+outttttttttruo
+outttttttttruo
+outttttttttruo
+outttttttttruo
+outttttttttruo
+ourrrrrrrrtruo
+outttttttttruo
+outttttttttruo
+outtttsttttruo
+outtttsttttruo
+outtttsttttruo
+outtttsttttruo
+ouuutsuuuttruo
 osssssssssssro
 .oooooooooooo.
 """)
@@ -1055,19 +1117,19 @@ _LONGCOAT_W = (18, 37, """
 ouuuuurrrttsro
 oruuurrttttsro
 oruurttttttsro
-osrttttttttsro
-orttttttttssro
-osrttttttttsro
-ortttttttttsro
-osuttttttttsro
-orttrrrrrrrrro
-osrtttttttssro
-osrtttttttssro
-orttttstttssro
-orttttstttssro
-orttttstttssro
-orttttstttssro
-orttttttttssro
+ourttttttttsro
+ourtttttttssro
+ourttttttttsro
+ourttttttttsro
+ourttttttttsro
+ourtrrrrrrrrro
+ourtttttttssro
+ourtttttttssro
+ourtttstttssro
+ourtttstttssro
+ourtttstttssro
+ourtttstttssro
+ouruttuuusttso
 orsssssssssrro
 .oooooooooooo.
 """)
@@ -1078,12 +1140,12 @@ for _i in ('cardigan', 'openshirt', 'vest', 'longcoat'):
 PAL['cardigan'] = {'r': '#2a2c14', 's': '#464a22', 't': '#666a36', 'u': '#929858'}
 PAL['openshirt'] = {'r': '#574d3c', 's': '#8d8168', 't': '#ada184', 'u': '#d6ccb0'}
 PAL['vest'] = {'r': '#2a1420', 's': '#4a1e2c', 't': '#6e2e3a', 'u': '#9a4c4e'}
-PAL['longcoat'] = {'r': '#1c1512', 's': '#33271f', 't': '#4d3d31', 'u': '#74604e'}
+PAL['longcoat'] = {'r': '#1c1512', 's': '#382b22', 't': '#544235', 'u': '#947c64'}
 # THE SECOND FIVE. THE RAINCOAT a yellow slicker, its hood lying on his back, a streak of gloss; THE PEACOAT navy, a broad collar and two rows of brass
 # buttons; THE PUFFER quilted across in five rolls, a stand-up collar; THE TRENCH its cape over the shoulders behind, a belt with a buckle; THE WORK APRON
 # leather, straps crossed over his back, tied behind with a bow, over any top's own sleeves.
 _RAINCOAT_S = (14, 37, """
-.oooooo.......oooooo.
+.ooooouo.....ouooooo.
 ouuuuuuo.....outtssro
 ouuuttuuoooooutttssro
 .ouutttuuuuuutttssro.
@@ -1210,11 +1272,11 @@ outttttruuuuro
 outttttttrruro
 outttttttttrso
 outttttttttrso
-outttttttytrso
+outttttttttyso
 outttttttttrso
-outttttttytrso
+outttttttttyso
 outttttttttrso
-outttttttytrso
+outttttttttyso
 outttttttttrso
 ossssssssssrro
 .oooooooooooo.
@@ -1227,11 +1289,11 @@ oruuuurttttsro
 orurrttttttsro
 osrttttttttsro
 osrttttttttsro
-osrtyttttttsro
+osyttttttttsro
 osrttttttttsro
-osrtyttttttsro
+osyttttttttsro
 osrttttttttsro
-osrtyttttttsro
+osyttttttttsro
 osrttttttttsro
 orsssssssssrro
 .oooooooooooo.
@@ -1324,12 +1386,12 @@ _TRENCH_N = (14, 36, """
 .ooooouuuuuutttooooo.
 ouuuuuuuuuuttttttssro
 ouuuruuuuuuttttrttsro
-.ouutrrrrrrrrrrttsro.
+.ouuttssssssssttssro.
 ..outtttttttttttsro..
 ..outtttttttttttsro..
+..orrtttttttttttrro..
+..outrrrrrrrrrrtsro..
 ..outtttttttttttsro..
-..orrrrrrrrrrrrrrro..
-..ouuuttttttttttsro..
 ..outtttttttttttsro..
 ..onnmmmmmmmmmmmllo..
 ..olllllllllllllllo..
@@ -1349,14 +1411,14 @@ ouuuttruuuutso
 outttttruuuuro
 outttttttrruro
 outttttttttrso
-outttttttytrso
+outttttttttyso
 orrrrrrttttrso
-outttttttytrso
+outttttttttyso
 outttttttttrso
 onmmmmmmmmyvmo
 olllllllllyllo
 outttttttttrso
-outttttttytrso
+outttttttttyso
 outttstttttrso
 outttstttttrso
 outttstttttrso
@@ -1371,14 +1433,14 @@ ouuuuurtttttso
 oruuuurttttsro
 orurrttttttsro
 osrttttttttsro
-osrtyttttttsro
+osyttttttttsro
 osrttttrrrrrro
-osrtyttttttsro
+osyttttttttsro
 osrttttttttsro
 omvymmmmmmmmlo
 ollylllllllllo
 osrttttttttsro
-osrtyttttttsro
+osyttttttttsro
 osrtttttsttsro
 osrtttttsttsro
 osrtttttsttsro
@@ -1418,11 +1480,11 @@ _APRON_N = (14, 37, """
 ......tr.....tr......
 .....tr.......tr.....
 ..orrrruutruutrrrro..
-..outo..ts.st..otro..
-..outo..t...t..otro..
-..outo.........otro..
-..outo.........otro..
-..outo.........otro..
+..oto...ts.st...oro..
+..oto...t...t...oro..
+..oto...........oro..
+..oto...........oro..
+..oto...........oro..
 ..osso.........osro..
 ..oooo.........oooo..
 """)
@@ -1436,11 +1498,11 @@ _APRON_E = (18, 37, """
 .......outttso
 .......outttso
 .......outttso
-.o..ooouttttso
-orrrrrrrrrrrro
-oto..ouuttttso
-oro..outttttso
-.o...outttttso
+....ooouttttso
+.orrrrrrrrrrro
+.oo..ouuttttso
+.....outttttso
+.....outttttso
 .....outttttso
 .....outttttso
 .....osssssrro
@@ -1449,18 +1511,18 @@ oro..outttttso
 _APRON_W = (18, 37, """
 ..............
 .ouut.........
-ouut..........
+ouur..........
 ooooooo.......
 ouurtro.......
 outrtro.......
 outrtro.......
 outttro.......
 outttro.......
-outtttsooo..o.
-orrrrrrrrrrrro
-outttttro..oto
-outttttro..oro
-outttttro...o.
+outtttsooo....
+orrrrrrrrrrro.
+outttttro..oo.
+outttttro.....
+outttttro.....
 outttttso.....
 outttttso.....
 osssssrro.....

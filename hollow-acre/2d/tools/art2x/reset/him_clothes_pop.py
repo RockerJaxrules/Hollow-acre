@@ -7,7 +7,7 @@ every frame of his sheets, laid the way the game lays them. Reads only the writt
            him_clothes_crumbs.json: the line of the garment on top closes over them (him_clothes_m.py write lays it; then close and write once more)
 
   STRIP    what shows of a top beside the coat over it shows in every step of a walk or run, or in none: its area never falls under half of its
-           largest. (A strip that an arm covers in one step and frees in the next pops, side on most of all.)
+           largest. (A strip that an arm covers in one step and frees in the next pops, side on most of all; not the open front of an open shirt, FRONT.)
   JUMP     no cell of an under-layer that shows in one step is gone in the next, unless an arm lies there: more than SLACK px of it is a fault.
   SPECK    no patch of one garment, or of his skin, smaller than 3 px stands alone.
   OUTSIDE  no cloth of an under-layer lies outside the outline of the coat over it (a longer top may hang out below the hem), and none shows through a
@@ -25,6 +25,7 @@ import him_clothes_m as M
 
 OPEN = ('overalls', 'jacket', 'openshirt', 'cardigan', 'vest', 'apron')     # what is worn under these may show in the front, seen from the front
 BARE = ('overalls', 'apron', 'vest')                                        # no sleeves: the top's arms are its own
+FRONT = ('openshirt',)       # worn open: side on two or three pixels of the top show down the whole front in every step; the arm that swings across them hides them, they don't pop
 SLACK = 4
 OWN = {'top': ('tee', 'pl_top_tee'), 'bottom': ('trousers', 'pl_bottom_trousers'), 'shoes': ('boots', 'pl_shoes_shoes')}
 SKIN, HAIR = 5, 6
@@ -186,6 +187,9 @@ def check(d, only=(), say=False, close=None):
             if clip == 'idle':
                 continue
             v = (show & (Y <= hem))[q].sum((1, 2))
+            if o in FRONT and f in 'EW':                  # (his own arm over them counts as them: what the other steps show there)
+                s = (show & (Y <= hem))[q]
+                v = v + (s.any(0)[None] & A[q] & ~s).sum((1, 2))
             if clip in GAIT and o not in BARE and v.min() * 2 < v.max() and v.max() > SLACK:
                 fault('STRIP', '%s under %s' % (t, o), '%s %s %s' % (clip, f, v.tolist()))
             w = q[1:] + q[:1] if clip in GAIT else q[1:]
@@ -199,6 +203,11 @@ def check(d, only=(), say=False, close=None):
         first = dy[:, None, None]                         # (the row of his shoulders)
         if o not in BARE:
             m = show & (Y > first + 2) & (Y <= hem) & near_air(who)
+            if o in FRONT:                                # (side on the top is his front line: only what sticks out behind the shirt's edge counts)
+                body = (who == 4) & ~A
+                for a, (_, f, _) in enumerate(names):
+                    if f in 'EW':
+                        m[a] &= np.maximum.accumulate(body[a][:, ::-1], 1)[:, ::-1] if f == 'E' else np.maximum.accumulate(body[a], 1)
             for a in np.nonzero(m.any((1, 2)))[0]:
                 y, x = [int(z[0]) for z in np.nonzero(m[a])]
                 if close is not None and names[a][0] not in WAIT:
