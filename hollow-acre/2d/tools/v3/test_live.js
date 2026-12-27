@@ -2,8 +2,10 @@
 // way: every way in leads to the new version, and only ?old=1, a frame and an app without a connection get the old one. play: it starts, plays and saves; the old
 // game's saves and its own never touch; an open page goes over to a newer version by itself and carries on; it opens without a connection
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const SITE=path.resolve(process.argv[2]||'.');
-const T={html:'text/html',js:'text/javascript',json:'application/json',png:'image/png',webmanifest:'application/manifest+json'};let NEW=null,GONE=false;const miss=[];
+const T={html:'text/html',js:'text/javascript',json:'application/json',png:'image/png',webmanifest:'application/manifest+json'};let NEW=null,GONE=false,shy=0;const SHY=new Map();const miss=[];
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);let f=path.join(SITE,u);if(!f.startsWith(SITE)){r.writeHead(403);return r.end();}if(f.endsWith('/'))f+='index.html';
+  // the page's server is shy now and then: every 25th file asked for under a build's name is turned away, twice
+  if(/[?&]b=\d/.test(q.url)&&/\/live\//.test(u)){if(!SHY.has(u))SHY.set(u,++shy%25?0:2);const k=SHY.get(u);if(k>0){SHY.set(u,k-1);r.writeHead(503);return r.end();}}
   fs.readFile(f,(e,d)=>{if(e||GONE&&/\/live\//.test(u)){miss.push(u);r.writeHead(404);return r.end();}if(NEW&&u.startsWith('/hollow-acre/2d/live/')&&/(\/|index\.html|version\.json|packs\.json)$/.test(u))d=Buffer.from(d.toString().split(NEW[0]).join(NEW[1]));
     r.writeHead(200,{'Content-Type':T[f.split('.').pop()]||'application/octet-stream'});r.end(d);});});
 let ok=0,bad=0;const is=(n,v,x)=>{v?ok++:bad++;console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  got '+JSON.stringify(x)));};
@@ -31,6 +33,7 @@ const part=process.argv[3]||'';
  is("the old game's three things lie untouched",R['hollowSave1']===OLD&&R['hollowSave1|v3']===OLD&&R.hollowFS==='old');
  const own=Object.keys(R).filter(k=>!['hollowSave1','hollowSave1|v3','hollowFS'].includes(k));is('everything else kept wears its own word',own.length>0&&own.every(k=>k.startsWith('new:')),own);
  const dbs=await pg.evaluate(async()=>(await indexedDB.databases()).map(d=>d.name).sort());is('so do its databases',dbs.includes('new:hollowKeep')&&dbs.filter(n=>!n.startsWith('new:')).join()==='hollowKeep',dbs);
+ const turned=[...SHY].filter(([,k],i)=>(i+1)%25===0);is('what the server turned away was asked for again until it came ('+turned.length+' files)',turned.length>2&&turned.every(([,k])=>k===0),turned.filter(([,k])=>k).slice(0,5));
  is('nothing it asked for is missing',!miss.filter(m=>m!=='/favicon.ico').length,miss.slice(0,8));
  // a newer version comes out while the page is open
  const id=await ev('BUILD_ID');NEW=[id,String(+id+7)];await pg.evaluate(()=>dispatchEvent(new Event('focus')));
