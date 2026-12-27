@@ -163,12 +163,16 @@ function small3Turn(a,dt,s){if(a.turn>0){a.turn-=dt;if(a.turn<=0){a.turn=0;a.d=a
 // a step over the ground, with the ground's leave: up, down: how fast its speed may change; to stop it goes on until the clip is at the frame `end`, where a foot is down
 // what is running looks ahead as far as it needs to stop: round what stands there, and if there is no way round, slowly up to it
 const small3Free=(a,s,l,hz)=>[l,l/2].every(q=>{const x=a.x+s*q,z=a.z+hz*q,p={x,z};if(LAYERS.water(x,z))return false;collide(p,.2);return Math.hypot(p.x-x,p.z-z)<.05;});
+const small3Wet=(x,z,s)=>LAYERS.water(x+s*.7,z-.2)&&LAYERS.water(x+s*.7,z+.3)&&LAYERS.water(x,z+.3)&&LAYERS.water(x,z);   // room for a duck that swims this way
 function small3Go(a,dt,goal,up,down,clip,end){const T=CRT3_T[a.who],q=T.clip[clip],px=clip==='walk'?T.px:q.px,was=a.v;if(a.to!==a.d)goal=0;
   if(goal>1.1&&a.kind!=='duck3'){const s=a.d==='E'?1:-1,l=.6+was*was/(2*down);if(!small3Free(a,s,l,a.hz)){const z=[.35,-.35,.7,-.7,1.05,-1.05].map(k=>a.hz+k).find(k=>Math.abs(k)<1.3&&small3Free(a,s,l,k));if(z===undefined)goal=1.1;else a.hz=z;}}
+  // a duck sees the bank coming: it bears off along it while there is water that way, and is slow by the time it is there if there isn't (it used to stop dead against it)
+  if(goal&&a.kind==='duck3'&&was>.4){const s=a.d==='E'?1:-1,l=.5+was*was/(2*down),free=h=>{for(let q=.08;q<l;q+=.24)if(!small3Wet(a.x+s*q,a.z+h*q,s))return false;return true;};
+    if(!free(a.hz)){const z=[.3,-.3,.6,-.6,.9,-.9].map(k=>a.hz+k).find(k=>Math.abs(k)<.9&&free(k));if(z===undefined)goal=.3;else a.hz=z;}}
   a.v+=clamp(goal-a.v,-down*dt,up*dt);
   if(!goal&&was&&end!==undefined){const low=clip==='run'?1.6:a.kind==='fox3'?.95:.6,n=q.row.E[1];a.v=Math.max(a.v,Math.min(was,low));if(was<=low&&Math.floor(a.g*PPM/px)%(a.kind==='fox3'?n/2:n)===end)a.v=0;}else if(!goal&&a.v<.03)a.v=0;
   if(!a.v)return true;const wet=a.kind==='duck3',s=a.d==='E'?1:-1,c=a.v*dt/Math.hypot(1,a.hz),nx=a.x+s*c,nz=a.z+a.hz*c,p={x:nx,z:nz};
-  let ok=wet?LAYERS.water(nx+s*.7,nz-.2)&&LAYERS.water(nx+s*.7,nz+.3)&&LAYERS.water(nx,nz+.3):!LAYERS.water(nx,nz);if(ok&&!wet){collide(p,.2);ok=Math.hypot(p.x-nx,p.z-nz)<c*.6;}
+  let ok=wet?small3Wet(nx,nz,s):!LAYERS.water(nx,nz);if(ok&&!wet){collide(p,.2);ok=Math.hypot(p.x-nx,p.z-nz)<c*.6;}
   if(ok){a.stuck=0;a.g+=Math.abs(p.x-a.x);a.x=p.x;a.z=p.z;return true;}
   a.stuck+=dt;if(a.stuck>.08){a.stuck=0;a.hz=a.hz>0?-.6:.6;if(++a.tries>2){a.tries=0;a.v=0;a.to=a.d==='E'?'W':'E';}}return false;}
 // away from you: which way, and how much up or down the screen
