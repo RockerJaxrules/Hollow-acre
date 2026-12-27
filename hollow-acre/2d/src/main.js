@@ -255,7 +255,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       if(S.flashlight&&DK<1)lanternPool(lp.gx+P.fx*3*PPM,lp.gy+P.fz*2.4*PPM,4.2*PPM,[255,206,140],.42*k*(1-DK));
       // the flame and the glass
       glowAt(lp.x,lp.y,18+2*fk,[255,232,170],.95*k);glowAt(lp.x,lp.y,46,[255,170,80],.55*k*(.85+.15*fk));}
-    lifeLight(t,L);if(cine&&cine.light)cine.light(L);interiorLight(L);
+    lifeLight(t,L);if(cine&&cine.light)cine.light(L);interiorLight(L);if(typeof rm3Cap==='function')rm3Cap(L);
     if(H.vis&&H.dir!=='N'&&(typeof hzEyesOn!=='function'||hzEyesOn())){const cl=H.clip,side=H.dir==='E'?1:H.dir==='W'?-1:0;const eh=cl==='crawl'?(side?46:34):cl==='lunge'?128:146;glowAt(sx(H.x)+side*9,sz(H.z)+(1-H.rise)*40-eh,10,[255,90,20],.9*H.alpha);}   // the eyes of the new, taller Hollow
     for(const g of ghosts)if(g.t>0)glowAt(sx(g.x),sz(g.z)-146,8,[255,90,20],g.t*2);}
   if(flashT>0){lctx.globalCompositeOperation='lighter';lctx.fillStyle=`rgba(210,220,255,${clamp(flashT,0,1)})`;lctx.fillRect(0,0,VW,VH);}

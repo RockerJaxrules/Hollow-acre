@@ -166,6 +166,8 @@ const CAB3=(()=>{const his=[
         ['in_kcounter',10.86,.95,[-1.02,-.45,1.02,0]],['v3_cabin_wallshelf',11.45,-.45,null,'flat'],['v3_cabin_corner',11,5.45,[-.85,-.45,.85,0]]],[
         ['v3_cabin_rug',5.85,2.2,null,'flat'],['in_hearth',5.87,.85,[-.9,-.4,.9,0]],['v3_cabin_woodbox',7.31,.7,[-.5,-.4,.5,0]],['v3_cabin_bench',11.2,2.3,[-.7,-.3,.7,0]]])},
     rooms:{room_cabin0:['room_farmhouse0',6,3,[1.4,4.6]],room_cabin0m:['room_farmhouse1',6,3,[1.4,4.6]],room_cabin1:['room_farmhouse3',12,3,[1.4,4.6,7.22,10.5]],room_cabin2:['room_farmhouse3',12,3,[1.4,4.6,7.22,10.5]]},was:null,look:''};})();
+// where the glows of two lamps lie over each other red stops at 255 and green goes on rising: the amber went yellow-green on the floor between them. Held here, last of all the lights of a room (light3.js does the same at a post)
+function rm3Cap(L){if(!V3.on||!S.room||typeof n9nHere==='function'&&n9nHere())return;const q=v=>Math.round(255-(255-v)*L);lctx.save();lctx.globalCompositeOperation='darken';lctx.fillStyle=`rgb(255,${q(226)},${q(184)})`;lctx.fillRect(0,0,VW,VH);lctx.restore();}
 function rm3Set(k,q){const R=ROOMS[k];if(!R)return;const was=(SPR[R.shell||'room_'+k]||{}).room,[sh,w,h,side,top]=q.shell,[W,D,door]=q.size,room=Object.assign({},was,{w:W,d:D,door,windows:q.windows||[]});
   for(const n of [sh,sh+'_n'])art3(n,[w,h,0,0],{side,top,room});for(const [n,a] of Object.entries(q.art))art3(n,a);
   for(const [n,l] of Object.entries(q.lights||{}))ROOM_LIGHTS['v3_'+n]=l;ROOM_SHADE_OK.add(k);
