@@ -890,7 +890,8 @@ function val3Path(x,z,tx,tz,far){const s=val3Spot(x,z),e=val3Spot(tx,tz);if(!s||
     for(let d=0;d<4;d++){const a=i+DX[d],b=j+DZ[d];if(a<0||b<0||a>=W||b>=Hh)continue;const n=b*W+a;if(done[n]||!val3Clr(a+x0,b+z0))continue;if(!val3Pace(Math.min(i,a)+x0,Math.min(j,b)+z0,d&1))continue;const g=gs[k]+(t3Way(a+x0,b+z0)?1:2.4)+(dir[k]>=0&&dir[k]!==d?.8:0);if(g<gs[n]){gs[n]=g;from[n]=k;dir[n]=d;push(n,g+Math.abs(a+x0-e[0])+Math.abs(b+z0-e[1]));}}}
   if(!ok)return far?null:val3Path(x,z,tx,tz,1);const c=[];   // (first near at hand, then a wider look: the bridge may be well south of both ends)
   for(let k=E0;k!==-1;k=from[k])c.push([k%W+x0,((k/W)|0)+z0]);c.reverse();const o=[];for(let i=1;i<c.length;i++){const p=c[i-1],q=c[i],r=c[i+1];if(!r||(q[0]-p[0])*(r[1]-q[1])!==(q[1]-p[1])*(r[0]-q[0]))o.push(q.slice());}
-  if(Math.hypot(tx-e[0],tz-e[1])<1.6)o.push([tx,tz]);return o.length?o:[[tx,tz]];}
+  // the last run ends level with the spot itself, not on the whole pace behind it: nobody goes past, turns and comes back (at Caitlyn's truck that pace lies inside the truck)
+  if(Math.hypot(tx-e[0],tz-e[1])<1.6){const q=o[o.length-1],p=o[o.length-2]||c[0];if(q){const a=q[0]===p[0]?1:0,t=[tx,tz],w=Math.sign(q[a]-p[a]);if((q[a]-t[a])*w>0&&(t[a]-p[a])*w>0)q[a]=t[a];if(Math.abs(t[1-a]-q[1-a])<.45&&Math.abs(q[a]-p[a])>=1&&(t[a]-q[a])*w>=0)o.pop();}o.push([tx,tz]);}return o.length?o:[[tx,tz]];}
 // ---- the river has no bridge: until it's mended nobody goes to work, to market or home across it. Where somebody's day would take them over, they do the same thing on their own side.
 // What the chapter itself asks for goes before this
 const val3Over=(x,z)=>x>215&&x<290&&z>-25&&z<100,V3BANK={w:{square:'wk_square',fest:'wk_square',board:'wk_board',wk_ferry:'wk_river',rg_resdock:'wk_river',church:'wk_chapel',store:'wk_inn'},t:{wk_square:'square',wk_board:'board',wk_river:'river'}};
