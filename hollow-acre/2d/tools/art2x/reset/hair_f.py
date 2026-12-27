@@ -2173,7 +2173,7 @@ RELIT_FOR = {'crop_b1': 'SENW', 'short_b1': 'SW', 'buzz_b1': 'SENW', 'ponytail':
              'bun': 'SENW', 'curly': 'SEW'}
 
 # the styles installed behind ?sh=1 (hair_install.py writes a sheet for each, under its maker's id)
-INSTALL = ('long', 'crop_b1', 'short_b1', 'curly', 'ponytail', 'afro', 'buzz_b1')
+INSTALL = ('long', 'crop_b1', 'short_b1', 'curly', 'ponytail', 'afro', 'buzz_b1', 'bare')
 
 # her bald head at a head key whose FACE is not its facing's rest key's: E_up (her hair flung up facing E: slash E 1-2
 # and the tools' swings), where grids_f.HEM_E_UP types row y30 (the eye's lower row and the cheek) one pixel left of

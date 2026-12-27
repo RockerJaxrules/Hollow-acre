@@ -1,5 +1,5 @@
 /* Her hairstyles in the game (P1 B6, ?sh=1): hair_install.py's sheets through the game's own composer.
-   - each installed style (hair_f.INSTALL, under its maker's id), her bob and no hair at all (bald), on her sample costume in the colours
+   - each installed style (hair_f.INSTALL, under its maker's id), her bob and no hair at all (her bald head's sheet held back), on her sample costume in the colours
      they are drawn in: every installed cell of the walking sheet and of the five tool sheets is the cell hair_install.py composes from
      the installed layers by depth, 0 px; the look takes the reset path;
    - every other row is today's, whole (the complete-row rule);
@@ -28,14 +28,17 @@ const want=z=>cell(zlib.inflateSync(Buffer.from(z,'base64')),48,0,0);
   await pg.goto(url+'?sh=1',{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});
   await pg.click('#begin');await W(900);
   await ev(`window.__ht={
-    async look(hair,c){const w=shSampleLook('f');w.it.hair=hair;Object.assign(w.c,c||{});S.look.w=w;S.look.body='f';applyLook();
+    // 'none': no hair at all, what every style is laid over. Bald has a sheet of its own (her brows, her head without her bob's shadow), so that one is
+    // held back for it (a look without a hair id would be Swept), and the composed sheets kept by the look's name are dropped on the way in and out
+    async look(hair,c){const w=shSampleLook('f'),none=hair==='none',k='pl_hair_bald_f';w.it.hair=none?'bald':hair;
+      if(none!==!!this.held){if(none){this.held=SH.spr[k]||1;delete SH.spr[k];}else{if(this.held!==1)SH.spr[k]=this.held;this.held=null;}SH.ver++;SH.plans.clear();WD.sheets.clear();WD.applied=null;}Object.assign(w.c,c||{});S.look.w=w;S.look.body='f';applyLook();
       for(let k=0;k<300;k++){await new Promise(r=>setTimeout(r,60));const im=IMG[SPR.farmer.src];if(im&&im.getContext&&WD.applied===wdSig(S.look.w)&&!wdNeed(S.look.w,WD_TOOLS).length&&!SH.pend)return !!SH.pl;}return null;},
     b64(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s='';for(let i=0;i<d.length;i+=32768)s+=String.fromCharCode.apply(null,d.subarray(i,i+32768));return [c.width,btoa(s)];},
     sheet(t){return this.b64(IMG[SPR['farmer'+t].src]);},
     today(t){return this.b64(SH.base.wdSheets(S.look.w,[t])[t].c);}};1`);
   for(let k=0;k<100&&!(await ev('!!SH.idx'));k++)await W(100);
   const buf=r=>[r[0],Buffer.from(r[1],'base64')];
-  const LOOKS=[['bob',EX.bob],['bald',EX.bald]].concat(EX.styles.map(s=>[s.id,s.cells]));
+  const LOOKS=[['bob',EX.bob],['none',EX.bald]].concat(EX.styles.map(s=>[s.id,s.cells]));
   const drawn={},notpl=[],off=[],back=[];let cells=0,rows=0;
   for(const [id,C] of LOOKS){const pl=await ev(`__ht.look('${id}')`);if(!pl)notpl.push([id,pl]);drawn[id]={};
     let walk=null;
@@ -51,7 +54,7 @@ const want=z=>cell(zlib.inflateSync(Buffer.from(z,'base64')),48,0,0);
   // every hair colour the maker offers
   const cols=JSON.parse(await ev('JSON.stringify(LOOK_OPTS.hair)'));let gain=0,moved=0,out=0;const split=[],same=[];
   for(const S_ of EX.styles){const id=S_.id;for(const col of cols){await ev(`__ht.look('${id}',{hair:'${col}'})`);const [w,s]=buf(await ev(`__ht.sheet('')`));const M=new Map();let mv=0;
-      for(const c of Object.keys(S_.cells[''])){const [r,q]=c.split('_').map(Number),got=cell(s,w,r,q),d=drawn[id][c],bd=drawn.bald[c];
+      for(const c of Object.keys(S_.cells[''])){const [r,q]=c.split('_').map(Number),got=cell(s,w,r,q),d=drawn[id][c],bd=drawn.none[c];
         for(let j=0;j<3072;j++){if((d[j]<0)!==(got[j]<0))gain++;if(d[j]<0)continue;if(d[j]!==got[j]){mv++;if(d[j]===bd[j])out++;}if(d[j]!==bd[j]){let m=M.get(d[j]);if(!m)M.set(d[j],m=new Map());m.set(got[j],(m.get(got[j])||0)+1);}}}
       moved+=mv;if(!mv)same.push(id+' '+col);for(const [a,m] of M)if(m.size>1)split.push([id,col,'#'+a.toString(16).padStart(6,'0'),[...m].map(([v,x])=>'#'+v.toString(16).padStart(6,'0')+' '+x)]);
       if(OUT){const u=await ev(`IMG[SPR.farmer.src].toDataURL()`);fs.writeFileSync(path.join(OUT,`colour_${id}_${col.slice(1)}.png`),Buffer.from(u.split(',')[1],'base64'));}}}
@@ -65,10 +68,10 @@ const want=z=>cell(zlib.inflateSync(Buffer.from(z,'base64')),48,0,0);
     else{const pl=await ev(`__ht.look('${old}')`),[w,s]=buf(await ev(`__ht.sheet('')`)),[tw,td]=buf(await ev(`__ht.today('')`));ok(`a style with no reset sheet (${old}) drops the whole look to today's`,pl===false&&s.equals(td)&&w===tw,pl);}}
   // the skin a style lays over what her bob shaded (hair_f.UNDER_SKIN, in the style's own sheet under a skin key) follows the skin colour as the base's skin does
   {const STEPS=[0x85383a,0xde7e6e,0xfcc49c,0xfedca7];let n=0,bad=0;
-    for(const sk of ['#f6d8c0','#5e3a26']){await ev(`__ht.look('bald',{skin:'${sk}'})`);const [bw,bs]=buf(await ev(`__ht.sheet('')`));const M=new Map();
-      for(const c of Object.keys(EX.bald[''])){const [r,q]=c.split('_').map(Number),got=cell(bs,bw,r,q),bd=drawn.bald[c];for(let j=0;j<3072;j++)if(STEPS.includes(bd[j]))M.set(bd[j],got[j]);}
+    for(const sk of ['#f6d8c0','#5e3a26']){await ev(`__ht.look('none',{skin:'${sk}'})`);const [bw,bs]=buf(await ev(`__ht.sheet('')`));const M=new Map();
+      for(const c of Object.keys(EX.bald[''])){const [r,q]=c.split('_').map(Number),got=cell(bs,bw,r,q),bd=drawn.none[c];for(let j=0;j<3072;j++)if(STEPS.includes(bd[j]))M.set(bd[j],got[j]);}
       for(const S_ of EX.styles){const id=S_.id;await ev(`__ht.look('${id}',{skin:'${sk}'})`);const [w,s]=buf(await ev(`__ht.sheet('')`));
-        for(const c of Object.keys(S_.cells[''])){const [r,q]=c.split('_').map(Number),got=cell(s,w,r,q),d=drawn[id][c],bd=drawn.bald[c];
+        for(const c of Object.keys(S_.cells[''])){const [r,q]=c.split('_').map(Number),got=cell(s,w,r,q),d=drawn[id][c],bd=drawn.none[c];
           for(let j=0;j<3072;j++)if(d[j]!==bd[j]&&STEPS.includes(d[j])){n++;if(got[j]!==M.get(d[j]))bad++;}}}}
     ok('the skin a short style lays over what her bob shaded takes the skin colour as the base does (the palest and the deepest skin)',n>0&&bad===0,{pixels:n,bad});}
   // the maker's figure: every clip it offers, every facing

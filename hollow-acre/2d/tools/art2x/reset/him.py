@@ -49,7 +49,7 @@ FACINGS = [f for f in 'SENW' if f in HM.BODY]
 LOOK = ('tee', 'trousers', 'boots')
 HAIR = 'tousled'
 import hair_m
-CUTS = {'shaggy': 'tousled', 'crop': 'crop', 'short': 'short', 'long': 'long'}   # the maker's hair (src/custom.js) -> his drawing of it (him_f.HAIR, hair_m.HAIR); the first is his own costume's
+CUTS = {'shaggy': 'tousled', 'crop': 'crop', 'short': 'short', 'long': 'long', 'bald': 'bald'}   # the maker's hair (src/custom.js) -> his drawing of it (him_f.HAIR, hair_m.HAIR); the first is his own costume's
 HM.HAIR.update({k: v for k, v in hair_m.HAIR.items() if k not in HM.HAIR})
 BG = (92, 110, 84)
 
