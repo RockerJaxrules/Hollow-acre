@@ -15,7 +15,7 @@ A pose the rule can't dress well is typed by hand in SLEEVE (see there).
     python3 -I him_clothes_m.py view <out.png> <item,...> <clip:frames,...> [facings] [scale]     e.g. shirt walk:1,3,5;run:1,3;hoe:2,5 SENW 3
     python3 -I him_clothes_m.py write <outdir> [items] his sheets for the game: <sheet>_m, <sheet>_<tool>_m (.png, .json)
 """
-import functools, json, os, re, sys, zlib
+import functools, json, math, os, re, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
@@ -25,6 +25,7 @@ import him as H
 import him_f as HM
 import him_a as HA
 import him_t as HT
+import limb
 try:
     import him_s as HS          # sitting, the fright, the hands at his head, the push
 except ImportError:
@@ -188,6 +189,21 @@ oooooo........
 SLEEVE.update({('jacket', f, n): g for (f, n), g in HT.farm_m.SLEEVES.items()})       # (the hoe's and the can's arms: from their joints, limb.py)
 
 
+# HIS RUN's arms stand at every slant: how far along the arm each cell lies is told by the joints (him_r.JOINTS), not read from the hem line
+RUN = {(f, tuple(C.part(g[2]))): (g[0], g[1], H.HR.JOINTS[f][w][k], H.HR.SLEEVE_END[f]) for f, A in H.HR.ARMS.items() for w, gs in A.items() for k, g in enumerate(gs)}
+
+
+def reach(rows, f):
+    """an arm of the run: {cell of cloth, hem or skin: rows along the arm from the tee's hem line, which is 0}, and whether his hand is seen; else None"""
+    if (f, tuple(rows)) not in RUN:
+        return None
+    x0, y0, pts, end = RUN[(f, tuple(rows))]
+    d = {(y, x): math.floor(limb.near((x0 + x, y0 + y), pts)[1] - end) for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
+    n = lambda y, x: sum((y + a, x + b) in d for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    return {q: 0 if rows[q[0]][q[1]] == 'o' else min(v, -1) if rows[q[0]][q[1]] in UPPER else max(v, 1) for q, v in d.items()
+            if rows[q[0]][q[1]] in UPPER | SKIN or v == 0 and rows[q[0]][q[1]] == 'o' and n(*q) == 4}, len(pts) > 2
+
+
 def hems(g):
     """the hem lines of an arm grid: [(way the arm goes on (dy, dx), {cell: its cloth neighbour})], one per arm in the grid"""
     h, w = len(g), len(g[0])
@@ -244,12 +260,20 @@ def meets(rows):
         cell(y + a, x + b) in SKIN or cell(y + a, x + b) == 'o' and cell(y + 2 * a, x + 2 * b) in SKIN for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
 
 
-def shirt_sleeve(rows, side):
+def shirt_sleeve(rows, side, f=''):
     """an arm in the shirt: the roll at the elbow (a lit fold, no dark bar over it), the forearm bare. side on the tee's sleeve is a row longer than facing S and N"""
     g = [list(r) for r in rows]
     G = COD['shirt']
-    new = {}
-    for d, cells in hems(rows):
+    new, run = {}, reach(rows, f)
+    if run:                                           # (the lit fold, its second row where the hem line lay, then the line)
+        cloth = [(q, rows[q[0]][q[1]]) for q in run[0] if rows[q[0]][q[1]] in UPPER]
+        for (y, x), v in run[0].items():
+            if v == 1:
+                new[(y, x)] = 'o'
+            elif v in (-1, 0):
+                c = min(cloth, key=lambda t: abs(t[0][0] - y) + abs(t[0][1] - x))[1]
+                new[(y, x)] = G[UPSTEP[c] if v else c]
+    for d, cells in [] if run else hems(rows):
         up = along(rows, d, cells, -1, 3, UPPER)
         dn = along(rows, d, cells, 1, 6, SKIN)
         long = 1 if side or len(dn) < 5 else 2
@@ -264,7 +288,7 @@ def shirt_sleeve(rows, side):
                 new[q] = G[UPSTEP[c] if n == 0 else c]
         for q in (dn[long - 1] if len(dn) >= long else []):
             new[q] = 'o'
-    if not hems(rows):
+    if not run and not hems(rows):
         new.update({(y, x): G[UPSTEP[rows[y][x]]] for y, x in meets(rows)})
     for y, r in enumerate(g):
         for x, c in enumerate(r):
@@ -272,9 +296,10 @@ def shirt_sleeve(rows, side):
     return [''.join(r) for r in g]
 
 
-def short_sleeve(rows, item):
+def short_sleeve(rows, item, f=''):
     """his tee's sleeve in the item's cloth, a rib at its hem"""
-    rib = {q for d, cells in hems(rows) for r in along(rows, d, cells, -1, 1, UPPER) for q in r} or meets(rows)
+    run = reach(rows, f)
+    rib = {q for q, v in run[0].items() if v == -1} if run else {q for d, cells in hems(rows) for r in along(rows, d, cells, -1, 1, UPPER) for q in r} or meets(rows)
     return code([''.join(DOWNSTEP[c] if (y, x) in rib else c for x, c in enumerate(r)) for y, r in enumerate(rows)], item)
 
 
@@ -296,7 +321,8 @@ def long_sleeve(rows, f, far=False, out=None, hair=(), item='jacket'):
     """an arm in a long sleeve: cloth to the wrist (COVER: how wide, which tones), two rows of cuff, the hand bare -> (rows, how far the grid grew left).
     hair: the cells of the arm's grid his hair shows in; the sleeve doesn't widen there, the game lays his hair over every coat"""
     G, K = COD[item], COVER[item]
-    hs = hems(rows)
+    run = reach(rows, f)
+    hs = [] if run else hems(rows)
     rows = ['.' + r + '.' for r in rows]
     hs = [(d, {(y, x + 1): (a, b + 1) for (y, x), (a, b) in cells.items()}) for d, cells in hs]
     h, w = len(rows), len(rows[0])
@@ -318,8 +344,12 @@ def long_sleeve(rows, f, far=False, out=None, hair=(), item='jacket'):
             if d == (-1, 0) and len(hs) == 1:
                 y0 = min(y for y, _ in cells)
                 dist = {q: y0 - q[0] if v > 0 else v for q, v in dist.items()}
+    if run:
+        dist = {(y, x + 1): v for (y, x), v in run[0].items()}
     D = max(dist.values(), default=0)
     wrist = max(D - (3 if D >= 7 else 2), 0)      # the row where the cuff's outline runs; beyond it the hand
+    if run and not run[1]:                        # (his forearm is out of sight: cloth to the elbow, no cuff)
+        wrist = 99
     F = {q: dist.get(q, -9) for q in cloth | {q for q, v in dist.items() if v < wrist}}
     if not F:
         return rows, 1
@@ -761,10 +791,10 @@ def clothe(seq, f, look):
             if not top:
                 out += [] if outer in COVER else [p]      # (his tee's sleeve would lie over the jacket's)
             elif top in SHORT:
-                out.append((name, short_sleeve(rows, top), x, y))
+                out.append((name, short_sleeve(rows, top, f), x, y))
             elif top == 'shirt':
                 key = ('shirt', f, nm)
-                out.append((name, code(C.part(SLEEVE[key]), 'shirt') if key in SLEEVE else shirt_sleeve(rows, f in 'EW'), x, y))
+                out.append((name, code(C.part(SLEEVE[key]), 'shirt') if key in SLEEVE else shirt_sleeve(rows, f in 'EW', f), x, y))
             else:
                 out.append((name, covered(rows, f, nm, far, side, cover, top), x - 1, y - 1))
             if outer in COVER:

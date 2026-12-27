@@ -337,22 +337,17 @@ def run(f, k, hair=HAIR):
     legs = ('legs', C.part(HR.LEGS_RUN[f][k]), lx, ly + dy)
     tee = HM.ITEMS['tee'][f]
 
-    def arm(A, pose, dx=0):
-        x, y, rows = A[pose]
+    def arm(side, dx=0):
+        x, y, rows = HR.ARMS[f][side][k]
         return ('darm', C.part(rows), x + dx, y + dy)
     if f in 'SN':
         sx = (HW.SWAY_S if f == 'S' else HW.SWAY_N)[k]
-        AL, AR, T = (HR.ARM_RUN_SR, HR.ARM_RUN_SL, HR.ARMS_S) if f == 'S' else (HR.ARM_RUN_NL, HR.ARM_RUN_NR, HR.ARMS_N)
         seq = [legs, cut('body', HM.BODY[f], sx, dy, 0, 6), cut('body', HM.BODY[f], 0, dy, 6, 9),
-               cut('tee', tee, sx, dy, 0, 6), cut('tee', tee, 0, dy, 6), arm(AL, T[k][0], sx), arm(AR, T[k][1], sx)]
+               cut('tee', tee, sx, dy, 0, 6), cut('tee', tee, 0, dy, 6), arm('L', sx), arm('R', sx)]
         return seq + head_parts(f, sx, dy, hair)
-    near, far = HW.ARMS_E[k]
     sg = 1 if f == 'E' else -1
-    A, FAR = (HR.ARM_RUN_E, HR.FAR_RUN_E) if f == 'E' else (HR.ARM_RUN_W, HR.FAR_RUN_W)
-    lean = sg * HR.LEAN[0][2]
-    seq = [arm(FAR, far, lean)] if far in FAR else []
-    seq += [legs] + leaned('body', (HM.BODY[f][0], HM.BODY[f][1], '\n'.join(C.part(HM.BODY[f][2])[:9])), dy, sg) + leaned('tee', tee, dy, sg)
-    return seq + [arm(A, near, lean)] + head_parts(f, sg * HR.HEAD_LEAN, dy, hair)
+    seq = [arm('far'), legs] + leaned('body', (HM.BODY[f][0], HM.BODY[f][1], '\n'.join(C.part(HM.BODY[f][2])[:9])), dy, sg) + leaned('tee', tee, dy, sg)
+    return seq + [arm('near')] + head_parts(f, sg * HR.HEAD_LEAN, dy, hair)
 
 
 def idle(f, k=0, hair=HAIR):
@@ -768,6 +763,12 @@ def hold():
     out = {}
     for r, c, n in cs:
         f = n.split('_')[1]
+        if n.startswith('run_'):              # (the run's arms by their joints; from behind the hand swung forward is before him: where it is)
+            k = int(n.split('_')[2]) - 1
+            pts, dx, dy = HR.JOINTS[f][{'S': 'R', 'N': 'L'}.get(f, 'near')][k], {'S': HW.SWAY_S, 'N': HW.SWAY_N}.get(f, [0] * 8)[k], HR.BOB[k]
+            hx, hy = [int(v + .5) for v in pts[-1]]
+            out.setdefault(r, {})[c] = [hx + dx - 2, hy + dy - 2, hx + dx + 2, hy + dy + 2] if len(pts) > 2 else [19 + dx, 44 + dy]
+            continue
         arms = [p for p in fr[n] if p[0] in ('arm', 'darm')]
         name, rows, x0, y0 = arms[0] if f == 'N' else arms[-1]
         q = [(x0 + i, y0 + j) for j in range(len(rows) - 4, len(rows)) for i, ch in enumerate(rows[j]) if ch != '.']
