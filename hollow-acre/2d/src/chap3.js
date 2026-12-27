@@ -278,11 +278,19 @@ function cp3Knock(){const D=cp3D(),s=cp3S(),K=CP3.kn;if(K){if(K.gone||!s.q[K.q.i
 function cp3Knocks(){if(S.room==='cabin')for(let i=0;i<3;i++)setTimeout(()=>SFX.thud(0,.22),i*230);}
 function cp3Knocked(){const K=CP3.kn,s=cp3S();if(!K||K.gone)return;K.gone=1;cp3Play(K.k.play,()=>{s.seen['K_'+K.q.id]=S.day;cp3Fx(K.k.fx,K.q);if(K.k.to!==undefined&&s.q[K.q.id])cp3At(K.q,K.k.to);CP3.gt=0;});}
 
-// ---------------------------------------------------------------- Tuck: six paces behind you, never in the corn, nor over the low fence by dark
+// ---------------------------------------------------------------- Tuck: a few paces behind you, never in the corn, nor over the low fence by dark
+// He goes in your own steps, at your pace: how far he is behind sets how fast he goes, and that changes gently, so he never stops and starts while you walk
 function cp3Dog(dt){if(!cp3F('tuck')){CP3.dog=null;return;}let d=CP3.dog;const room=S.room||null,stay=!!d&&!room&&!d.room&&((typeof KP3!=='undefined'&&!!KP3.walk)||t3Dist(P.x,P.z)==='corn');
-  if(stay){d.tr.length=0;d.mv=0;d.s=Math.min(9,Math.max(1.5,d.s+dt));d.d=P.x<d.x?-1:1;return;}   // he sits down on this side of it, and waits
-  if(!d||d.room!==room||Math.hypot(d.x-P.x,d.z-P.z)>26)d=CP3.dog={x:P.x-P.fx*1.2,z:P.z-P.fz*1.2,room,tr:[],d:1,s:0,mv:0};
-  const l=d.tr[d.tr.length-1];if(!l||Math.hypot(l[0]-P.x,l[1]-P.z)>.4)d.tr.push([P.x,P.z]);const keep=room?4:9;d.mv=0;while(d.tr.length>keep){const q=d.tr[0],dx=q[0]-d.x,dz=q[1]-d.z,D=Math.hypot(dx,dz),st=Math.min(D,dt*(d.tr.length>keep+4?7.5:4.6));if(D>.05){d.x+=dx/D*st;d.z+=dz/D*st;if(Math.abs(dx)>.05)d.d=dx<0?-1:1;d.f=Math.abs(dx)>=Math.abs(dz)?(dx<0?'W':'E'):dz<0?'N':'S';d.fast=d.tr.length>keep+4;d.mv=1;d.s=0;d.w=(d.w||0)+st;}if(D-st>.06)break;d.tr.shift();}if(!d.mv)d.s+=dt;}
+  if(stay){d.tr.length=0;d.mv=0;d.v=0;d.s=Math.min(9,Math.max(1.5,d.s+dt));d.d=P.x<d.x?-1:1;return;}   // he sits down on this side of it, and waits
+  if(!d||d.room!==room||Math.hypot(d.x-P.x,d.z-P.z)>26)d=CP3.dog={x:P.x-P.fx*1.2,z:P.z-P.fz*1.2,room,tr:[],d:1,s:0,mv:0,v:0,hx:0,hz:0};
+  const T=d.tr,H=Math.hypot,l=T[T.length-1];if(!l||H(l[0]-P.x,l[1]-P.z)>.4)T.push([P.x,P.z]);
+  for(let i=T.length-1;i>0;i--)if(H(T[i][0]-d.x,T[i][1]-d.z)<.5){T.splice(0,i);break;}   // you came back past him: he turns round, and doesn't walk the loop
+  let L=0,x=d.x,z=d.z;for(const q of T){L+=H(q[0]-x,q[1]-z);x=q[0];z=q[1];}L+=H(P.x-x,P.z-z);
+  const F=room?1.3:2.7,on=d.v>0,want=L>F+(on?0:.45)?Math.min(8,Math.max(1.1,(L-F)*(room?3.4:2.6))):0;
+  d.v+=(want-d.v)*Math.min(1,dt*(want>d.v?6:9));if(!want&&d.v<.6)d.v=0;
+  let r=d.v*dt,mx=0,mz=0;while(r>1e-6&&T.length){const q=T[0],dx=q[0]-d.x,dz=q[1]-d.z,D=H(dx,dz),k=D<=r?1:r/D;d.x+=dx*k;d.z+=dz*k;mx+=dx*k;mz+=dz*k;r-=D*k;if(k===1)T.shift();else break;}
+  if(d.v>0){const k=Math.min(1,dt*12);d.hx=(d.hx||0)+(mx/dt-(d.hx||0))*k;d.hz=(d.hz||0)+(mz/dt-(d.hz||0))*k;const ax=Math.abs(d.hx),az=Math.abs(d.hz),side=d.f==='E'||d.f==='W'||!d.f;   // he looks another way only once he goes another way
+    if(ax+az>.2){if(ax>=az*(side?.75:1.3)){d.f=d.hx<0?'W':'E';d.d=d.hx<0?-1:1;}else d.f=d.hz<0?'N':'S';}d.fast=d.v>(d.fast?3.1:3.9);d.w=(d.w||0)+H(mx,mz);d.s=0;}else{d.hx=d.hz=0;d.s+=dt;}d.mv=d.v>0?1:0;}
 // his own pictures come from creatures3.js (tuck3Draw); until they're in, a plain dog of a few boxes
 function cp3DogDraw(X,Y,o){if(typeof tuck3Has==='function'&&tuck3Has()){const side=o.d<0?'W':'E',a=o.act&&(performance.now()-o.act[1])/1000;if(a>=0&&a<3&&!o.mv)tuck3Draw(X,Y,o.act[0],'S',a,{ctx:ctx2});else if(o.mv)tuck3Draw(X,Y,o.fast?'trot':'walk',o.f||side,o.w||0,{ctx:ctx2});else if(o.lie)tuck3Draw(X,Y,'lie',side,o.s===undefined?99:o.s-14,{ctx:ctx2});
     else if(o.sit)tuck3Draw(X,Y,'sit',o.f||side,o.s-1.4,{ctx:ctx2});else tuck3Draw(X,Y,'stand',o.f||side,performance.now()/1000,{ctx:ctx2});return;}
@@ -361,7 +369,8 @@ if(V3.on){
   // ---- what the chapter puts in the world, the dog, the float on the water, and the lanterns people have stood on the ground beside them
   {const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);if(!cp3Ch()||S.mode==='title')return;
       for(const p of CP3.props){const o=p.o;if(o.beast){cp3Beast(p,o,D);continue;}if(!SPR[o.spr]||!onScreen(p.x,p.z,120)||(S.room||null)!==cp3Room(o.at))continue;D.push({z:p.z,mind:1,draw(){const X=sx(p.x),Y=sz(p.z);if(!o.dy)shadow(X,Y,8);drawSpr(o.spr,X,Y+(o.dy||0));if(o.bed){const x=Math.round(X),y=Math.round(Y);ctx2.fillStyle='#2a1a2a';ctx2.fillRect(x-10,y-7,20,8);ctx2.fillStyle='#8a4a52';ctx2.fillRect(x-9,y-6,18,6);ctx2.fillStyle='#b8747a';for(let i=0;i<4;i++)ctx2.fillRect(x-8+i*5,y-6,2,6);}}});}
-      const d=!CUT3.cur&&CP3.dog;if(d&&onScreen(d.x,d.z,30))D.push({z:d.z,mind:1,draw(){shadow(sx(d.x),sz(d.z),9);cp3DogDraw(sx(d.x),sz(d.z),{act:d.act,d:d.d,f:d.f,fast:d.fast,s:d.s,mv:d.mv,w:d.w||0,sit:d.s>1.4&&d.s<14,lie:d.s>=14});}});
+      const d=!CUT3.cur&&CP3.dog;if(d&&onScreen(d.x,d.z,30))D.push({z:d.z,mind:1,draw(){const m=d.mv&&d.room===(S.room||null),X=m?sx(P.x)+Math.round((d.x-P.x)*PPM):sx(d.x),Z=m?sz(P.z)+Math.round((d.z-P.z)*PPM):sz(d.z);   // on the move he is placed from you, as the view is: two roundings against each other would make him tremble
+        shadow(X,Z,9);cp3DogDraw(X,Z,{act:d.act,d:d.d,f:d.f,fast:d.fast,s:d.s,mv:d.mv,w:d.w||0,sit:d.s>1.4&&d.s<14,lie:d.s>=14});}});
       const D2=cp3D();if(D2&&D2.dog&&S.room===cp3Room(D2.dog)&&!cp3F('tuck')&&!CUT3.cur){const p=cp3Pos(D2.dog);D.push({z:p.z-.3,mind:1,draw(){cp3DogDraw(sx(p.x),sz(p.z)-8,{d:-1,lie:1});}});}
       if(S.room==='cabin'&&D2){const p=CP3_AT.backdoor();if(cp3Open().some(e=>e.p.at&&e.p.at.is==='backdoor'))D.push({z:p.z-1.2,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z-.75));ctx2.fillStyle='#140c08';ctx2.fillRect(X-14,Y-52,28,53);ctx2.fillStyle='#5a3a22';ctx2.fillRect(X-12,Y-50,24,50);ctx2.fillStyle='#3e2716';for(let i=0;i<3;i++)ctx2.fillRect(X-6+i*6,Y-50,1,50);ctx2.fillStyle='#c8a050';ctx2.fillRect(X+7,Y-26,3,3);ctx2.fillStyle='#d8dce0';ctx2.fillRect(X-12,Y-1,24,2);ctx2.fillStyle='#140c08';ctx2.fillRect(X-6,Y-1,3,2);ctx2.fillRect(X+3,Y-1,3,2);}});}
       const T=CP3.tug;if(T){T.dip=Math.max(0,(T.dip||0)-1/60);D.push({z:T.z,mind:1,draw(){const X=Math.round(sx(T.x)),Y=Math.round(sz(T.z)+(T.dip>0?3:Math.sin(t*3)));ctx2.fillStyle='#e8e0d0';ctx2.fillRect(X-2,Y-2,4,3);ctx2.fillStyle='#c03a2a';ctx2.fillRect(X-2,Y-5,4,3);}});}
