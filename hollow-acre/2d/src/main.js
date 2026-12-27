@@ -57,7 +57,7 @@ function frameOf(name,clip,t,dur){const m=SPR[name];if(!m||!m.clips)return 0;con
   if(clip==='idle'||clip==='sit'){const k=Math.floor(t*f[2]),fr=k%nf;return (fr===nf-1&&Math.floor(k/nf)%3)?0:fr;}return a+Math.floor(t*f[2])%(b-a+1);}
 function charSprite(e,name){const clip=e.clip||'idle';return [name,clip];}
 // shadows: light from the upper left, so everything that stands up throws its shadow down and to the right
-function castShadow(o,X,Y){if(sunShadow(o,X,Y)){if(o.kind==='tree'||o.kind==='pine'){ctx2.fillStyle='rgba(8,16,6,.22)';ctx2.beginPath();ctx2.ellipse(X+2,Y+1,9,3,0,0,Math.PI*2);ctx2.fill();}return;}const m=SPR[o.spr];if(!m||o.kind==='fence'||o.kind==='furn')return;
+function castShadow(o,X,Y){if(sunShadow(o,X,Y)){if(o.kind==='tree'||o.kind==='pine'){ctx2.fillStyle='rgba(8,16,6,.22)';ctx2.beginPath();ctx2.ellipse(X+2,Y+1,9,3,0,0,Math.PI*2);ctx2.fill();}return;}const m=SPR[o.spr];if(!m||o.kind==='fence'||o.kind==='furn')return;if(V3.on&&!S.room&&typeof t3Cast==='function'&&t3Cast(o,m,X,Y))return;
   // no sun (night, or the sun hidden): everything that stands still sits in a soft shadow of its own, reeds and grass and bushes too
   if(o.kind==='anim'){if(!o.grass&&!/^(reeds|fern)/.test(o.spr))return;ctx2.fillStyle='rgba(8,16,6,.2)';ctx2.beginPath();ctx2.ellipse(X+1,Y,6,2,0,0,Math.PI*2);ctx2.fill();return;}
   if(o.kind==='corn'){ctx2.fillStyle='rgba(8,16,6,.24)';ctx2.beginPath();ctx2.ellipse(X+2,Y,8,2.6,0,0,Math.PI*2);ctx2.fill();return;}
@@ -262,7 +262,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
   ctx2.globalCompositeOperation='multiply';if(lightC.width===VW&&lightC.height===VH)ctx2.drawImage(lightC,0,0);else{ctx2.imageSmoothingEnabled=true;ctx2.imageSmoothingQuality='low';ctx2.drawImage(lightC,0,0,lightC.width,lightC.height,0,0,VW,VH);ctx2.imageSmoothingEnabled=false;lctx.setTransform(1,0,0,1,0,0);}ctx2.globalCompositeOperation='source-over';
   if(DK>0)nightMoonAdd(DK);   // (t362) the moonlit grade over what no light reaches
   // vignette + danger pulse + grain
-  {const va=S.room&&!isNight()?.36:.55;if(!vig||vig.w!==VW||vig.h!==VH||vig.a!==va)makeVig(va);}ctx2.drawImage(vig.c,0,0);   /* (b47: indoors by day the side walls sank to near-black and a day room read as dusk) a lighter vignette inside by day */
+  {const va=S.room&&!isNight()?.36:!S.room&&typeof t3Vig==='function'?t3Vig():.55;if(!vig||vig.w!==VW||vig.h!==VH||vig.a!==va)makeVig(va);}ctx2.drawImage(vig.c,0,0);   /* (b47: indoors by day the side walls sank to near-black and a day room read as dusk) a lighter vignette inside by day */
   if(danger>.3&&!S.bound){ctx2.fillStyle=`rgba(120,0,0,${(danger-.3)*.25*(typeof SET7!=='undefined'&&SET7.lessFlash?.7:(.6+.4*Math.sin(t*6)))})`;ctx2.fillRect(0,0,VW,VH);}
   mindScreen(t);
   nightUIFlush();

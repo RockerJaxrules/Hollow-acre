@@ -48,7 +48,7 @@ function cloudTex(){if(DX.cloud)return DX.cloud;const N=256,c=document.createEle
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const F=(X,Y)=>fbm(X/60,Y/60)*.75+fbm(X/22+9,Y/22)*.25,u=x/N,w=y/N;const v=F(x,y)*(1-u)*(1-w)+F(x-N,y)*u*(1-w)+F(x,y-N)*(1-u)*w+F(x-N,y-N)*u*w;V[y*N+x]=v;lo=Math.min(lo,v);hi=Math.max(hi,v);}
   for(let i=0;i<N*N;i++){const v=(V[i]-lo)/(hi-lo);const a=clamp((v-.55)*6,0,1);id.data[i*4]=12;id.data[i*4+1]=20;id.data[i*4+2]=34;id.data[i*4+3]=Math.round(a*255);}g.putImageData(id,0,0);DX.cloud=c;return c;}
 function depthOver(t){if(DX.off||S.room)return;const day=clamp(1-nightK*1.6,0,1);
-  if(day>0){if(!DX.cloudBig){const ct=cloudTex();const b=document.createElement('canvas');b.width=b.height=ct.width*4;const q=b.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(ct,0,0,b.width,b.height);DX.cloudBig=b;}
+  if(day>0&&!DX.still){if(!DX.cloudBig){const ct=cloudTex();const b=document.createElement('canvas');b.width=b.height=ct.width*4;const q=b.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(ct,0,0,b.width,b.height);DX.cloudBig=b;}
     const T=DX.cloudBig.width;ctx2.globalAlpha=.3*day;
     const ox=((-(cam.px)+t*9)%T+T)%T-T,oy=((-(cam.pz)+t*4)%T+T)%T-T;for(let y=oy;y<VH;y+=T)for(let x=ox;x<VW;x+=T)ctx2.drawImage(DX.cloudBig,Math.round(x),Math.round(y));
     ctx2.globalAlpha=1;}

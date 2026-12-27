@@ -15,12 +15,13 @@ function cut3Ground(w,h,x0,z0,base,layers,after){const W=w*PPM,Hh=h*PPM,c=cut3Mk
   for(let y=0;y<Hh;y++){const j=y>>3,v=(y&7)/8,ty=md(bz+y);for(let x=0;x<W;x++){const i=x>>3,u=(x&7)/8,ti=(ty*TP+md(bx+x))*4;let q=B,k=1;const n=(jnoise(bx+x,bz+y)-.5)*.62;
       for(let l=0;l<V.length;l++){const a=V[l],o=j*gw+i,f=(a[o]*(1-u)+a[o+1]*u)*(1-v)+(a[o+gw]*(1-u)+a[o+gw+1]*u)*v+(layers[l][2]===0?0:n*(layers[l][2]||1));if(f>0){q=T[l]||q;k=f<.05?.62:f<.12?.84:1;}else if(f>-.05&&k===1&&layers[l][3])k=.8;}
       const o=(y*W+x)*4;D[o]=q[ti]*k;D[o+1]=q[ti+1]*k;D[o+2]=q[ti+2]*k;D[o+3]=255;}}
+  if(V3.on&&typeof t3Set==='function')t3Set(D,W,Hh,bx,bz,base,layers,V,gw);   // the valley's own ground art, wherever it has a picture for what lies there (terrain3.js)
   c.g.putImageData(id,0,0);if(after)after(c.g,x=>Math.round((x-x0)*PPM),z=>Math.round((z-z0)*PPM));return c;}
 const cut3Seg=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=cut3Cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);};
 const cut3Way=(pts,w)=>(x,z)=>{let d=99;for(let i=1;i<pts.length;i++)d=Math.min(d,cut3Seg(x,z,pts[i-1],pts[i]));return w-d;};
 // tufts, flowers and fallen leaves over the grass
 function cut3Dress(g,X,Z,box,n,not,leaves){for(let i=0;i<n;i++){const x=box[0]+hash(i,41)*(box[2]-box[0]),z=box[1]+hash(i,43)*(box[3]-box[1]);if(not&&not(x,z))continue;const r=hash(i,47);
-    if(leaves&&r<leaves)drawSpr('leaves_'+((hash(i,53)*4)|0),X(x),Z(z),null,null,0,{ctx:g});else{const v=r<.72?(hash(i,59)*3)|0:3+((hash(i,61)*5)|0),im=IMG[SPR.decor.src];if(im)g.drawImage(im,v*16,0,16,16,X(x)-8,Z(z)-8,16,16);}}}
+    if(leaves&&r<leaves)drawSpr('leaves_'+((hash(i,53)*4)|0),X(x),Z(z),null,null,0,{ctx:g});else if(V3.on&&typeof t3Pic==='function'&&t3Pic('sprig',0)){const p=r<.8?t3Pic('sprig',(hash(i,59)*(r<.06?18:14))|0):r<.93?t3Pic('comma',(hash(i,61)*20)|0):t3Pic('leaf',(hash(i,61)*9)|0);g.drawImage(p[0],X(x)-p[1],Z(z)-p[2]);}else{const v=r<.72?(hash(i,59)*3)|0:3+((hash(i,61)*5)|0),im=IMG[SPR.decor.src];if(im)g.drawImage(im,v*16,0,16,16,X(x)-8,Z(z)-8,16,16);}}}
 const cut3P=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
 // where the hand is, on today's figures: [x,y] from the feet, by the way they face
 const CUT3_HAND={S:[8,-17],N:[8,-18],E:[4,-17],W:[-4,-17]};

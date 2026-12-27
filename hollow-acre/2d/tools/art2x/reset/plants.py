@@ -59,14 +59,13 @@ def moonview(day, ground, moon, k=.27, full=1.5):
     return Image.fromarray(np.dstack([np.clip(o * 255, 0, 255), np.full(o.shape[:2], 255.)]).astype(np.uint8), 'RGBA')
 
 
-def grass(w, h, seed=3):
-    g = Image.new('RGBA', (w, h), (128, 132, 63, 255))
-    cl = Image.open(os.path.join(ROOT, 'spr', 'v3', 'clumps.png')).convert('RGBA')
-    rng = np.random.default_rng(seed)
-    for _ in range(int(w * h / 900)):
-        x, y = int(rng.integers(0, max(1, w - 40))), int(rng.integers(0, max(1, h - 26)))
-        z, d = int(rng.integers(0, 3)), int(rng.integers(0, 16))
-        g.alpha_composite(cl.crop((d * 40, z * 26, d * 40 + 40, z * 26 + 26)), (x, y))
+def grass(w, h, seed=3):   # the game's own ground, cut out at a place the seed picks
+    g = Image.new('RGBA', (w, h))
+    t = Image.open(os.path.join(ROOT, 'spr', 'v3', 'g_grass.png')).convert('RGBA')
+    x0, y0 = (int(v) for v in np.random.default_rng(seed).integers(0, t.width, 2))
+    for y in range(-y0, h, t.height):
+        for x in range(-x0, w, t.width):
+            g.paste(t, (x, y))
     return g
 
 
