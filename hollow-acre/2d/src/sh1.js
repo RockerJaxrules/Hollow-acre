@@ -266,6 +266,35 @@ if(SH.on&&typeof WD!=='undefined'){
     return r;};
   if(typeof fearRestMouth==='function'){const _rm=fearRestMouth;fearRestMouth=function(){if(SH.cur)return;return _rm.apply(this,arguments);};}
   if(typeof fearSprFace==='function'){const _sf=fearSprFace;fearSprFace=function(nm,row,f){if(SH.pl&&typeof nm==='string'&&nm.startsWith('farmer')&&shCov(SH.pl,nm.slice(6),row,f))return null;return _sf.apply(this,arguments);};}
+  // ---- (P1 B8) the maker's cards. A card draws its item on you (wduThumb: your look with it on, idle, facing you) through wdFrame with a source
+  // table of its own, and the reset path leaves such a call to today's art: the figure showed the reset art and every card today's. Here a
+  // card whose look has reset art for the idle row (the same complete-row rule, shPlan) is composed from the reset sheets, else today's as
+  // before. Not from the decoded sheets (3.2 MB each and let go after a few seconds: a tab of cards would decode them all again at every
+  // colour picked) but from a 48x64 copy of each sheet's idle frame facing you (SH.cell), made when the sheet is first decoded and kept.
+  // A card whose sheets are still coming keeps its picture and is drawn when they are in. Her reset face sits higher in the frame than
+  // today's: a face card's cut moves up by as much (SH_CARD_UP). SH.cards notes each card drawn, 1 the reset art and 0 today's (a look
+  // with a piece that has no reset sheet yet), for the register of old art still shown
+  SH.cell=new Map();SH.cellW=new Set();SH.cards=new Map();
+  const SH_CARD_UP={glasses:3,ear:2,beard:3,brows:3,eyes:3,liner:3,shadow:3,lips:4,blush:3,freckles:3,mole:3,scar:3,paint:3,tattoo:2,pnose:3,pbrow:3,plip:4};
+  const shCell=s=>{let c=SH.cell.get(s);if(c)return c;const im=IMG[s];if(!im||!im.width)return null;c=wdCanvas(WD_FW,WD_FH);c.getContext('2d').drawImage(im,0,10*WD_FH,WD_FW,WD_FH,0,0,WD_FW,WD_FH);SH.cell.set(s,c);return c;};
+  const shCellFetch=need=>{need=need.filter(s=>!SH.cellW.has(s)&&!(HD.bad&&HD.bad[s]));if(!need.length)return;for(const s of need)SH.cellW.add(s);
+    hdNeed(need).then(()=>{const now=performance.now();for(const s of need){SH.cellW.delete(s);if(HD.img[s]){if(!(IMG[s]&&IMG[s].width)){IMG[s]=HD.img[s];SH.use.set(s,now);}shCell(s);}}
+      if(typeof wduThumbsAll==='function')try{wduThumbsAll();}catch(e){}});};
+  if(typeof wduThumb==='function'){const _th=wduThumb;SH.base.wduThumb=_th;wduThumb=function(cv){const t=cv.dataset.th;if(!t||!SH.idx||!S.look||!S.look.w||(typeof pl2D==='function'&&pl2D()))return _th.apply(this,arguments);
+      const old=()=>{const r=_th.apply(this,arguments);if(r)SH.cards.set(t,0);return r;};
+      // the look the card shows, as wduThumb builds it
+      const Q=t.split(':'),w0=S.look.w,w={v:1,it:Object.assign({},w0.it),pat:Object.assign({},w0.pat),c:Object.assign({},w0.c),body:S.look.body};let crop;
+      if(Q[0]==='pat'){w.pat[Q[1]]=Q[2];if(!Q[2])delete w.pat[Q[1]];crop=WDU_CROP.pat;}
+      else{const pos=Q[0],id=Q[1],e=id?wdItem(pos,id):null;if(id)w.it[pos]=id;else delete w.it[pos];if(pos==='socks'&&!wdLegacyBody(w)&&wdItem('bottom','shorts'))w.it.bottom='shorts';if(e&&e.def)for(const k in e.def)w.c[k]=e.def[k];
+        crop=WDU_CROP[pos]||WDU_CROP.hair;const up=SH_CARD_UP[pos];if(up)crop=[crop[0],crop[1]-up,crop[2],crop[3]];}
+      let P=null;try{P=shPlan(w);}catch(e){}if(!P||!shCov(P,'',10,0))return old();
+      let L;SH.cur=P;try{L=wdLayers(w,'');}finally{SH.cur=null;}
+      const src={},need=[];for(const l of L){const c=shCell(l.m.src);if(c)src[l.name]={im:c,sx:0,sy:0};else need.push(l.m.src);}
+      if(need.length){shCellFetch(need);return false;}
+      let d;SH.cur=P;try{d=SH.base.wdFrame(w,'',10,0,src);}finally{SH.cur=null;}
+      const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.putImageData(d,-crop[0],-crop[1],crop[0],crop[1],crop[2],crop[3]);
+      const k=Math.max(1,Math.floor(Math.min(96/crop[2],80/crop[3]))),ws=crop[2]*k+'px',hs=crop[3]*k+'px';if(cv.dataset.ws!==ws){cv.dataset.ws=ws;cv.style.setProperty('width',ws,'important');cv.style.setProperty('height',hs,'important');}
+      cv.dataset.ok=wduSig();SH.cards.set(t,1);return true;};}
   // compose one reset frame (or a whole row) of a look into rgba out
   const shCompose=(P,w,tool,row,c0,n,out)=>{SH.cur=P;try{SH.base.wdComposeRows(w,tool,row,row+1,out,null,{x0:c0*WD_FW,w:n*WD_FW});}finally{SH.cur=null;}};
   // the maker's and the wardrobe's figure (wardui378's wduPreview composes the one row it shows, 9 frames wide, with wdComposeRows): each of
@@ -278,7 +307,11 @@ if(SH.on&&typeof WD!=='undefined'){
     else for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,row,c,1,d.data);for(let y=0;y<WD_FH;y++)out.set(d.data.subarray(y*WD_FW*4,(y+1)*WD_FW*4),(y*W+c*WD_FW)*4);}
     if(tool&&P.tl[tool]){for(const p of shParts(P.tl[tool]))shToolCopy(P.tl[tool][p]);if(fout&&fout.length===out.length)for(let c=0;c<9;c++)if(m>>c&1)for(let y=0;y<WD_FH;y++)fout.fill(0,(y*W+c*WD_FW)*4,(y*W+(c+1)*WD_FW)*4);
       SH.pvc={t:tool,row,P};}};
-  if(typeof wduPreview==='function'){const _pv=wduPreview;wduPreview=function(){SH.pv=true;try{return _pv.apply(this,arguments);}finally{SH.pv=false;}};}
+  // While the look's new sheets are still on their way the figure keeps its last picture: today's old one is never put in for a moment (decision 102)
+  const shPvWait=()=>{if(!WDU.on||!S.look||!S.look.w)return false;const [,t,c]=WDU_ANIM[WDU.anim],m=SPR['farmer'+t];if(!m)return false;const C=m.clips[c]||m.clips.walk,row=(C[WDU_DIRS[WDU.dir]]||C.S)[0];
+    if(WDU.pvKey===wduSig()+'|'+t+'|'+row)return false;let P=null;try{P=shPlan(S.look.w);}catch(e){}if(!P||shReady(P)||(HD.bad&&P.srcs.some(s=>HD.bad[s])))return false;
+    if(!SH.pend)shFetch(P.srcs);SH.pvWaits=(SH.pvWaits|0)+1;return true;};
+  if(typeof wduPreview==='function'){const _pv=wduPreview;wduPreview=function(){if(shPvWait()){requestAnimationFrame(wduPreview);return;}SH.pv=true;try{return _pv.apply(this,arguments);}finally{SH.pv=false;}};}
   // the default look in a new game's maker (shDefLook): when it opens, and each time the body is picked
   if(typeof wduOpen==='function'&&typeof wduIdMark==='function'){
     const _op=wduOpen;wduOpen=function(){SH.opening=true;let r;try{r=_op.apply(this,arguments);}finally{SH.opening=false;}try{shDefLook();}catch(e){console.error&&console.error('reset art',e);}return r;};

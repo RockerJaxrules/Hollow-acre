@@ -6,7 +6,10 @@
    no list to keep: when a sheet comes into spr/sh/index.json, its piece comes alive.
    In the maker and the wardrobe a piece that isn't drawn stays, grey, with "Not drawn yet", and can't be picked; "Random" leaves it out.
    A look that already wears one (an old save, a saved outfit, the other body) is drawn with the body's starting piece in its place, in the look's own colour
-   (sh1Drawn). The look itself, and so the save, is never changed. ================= */
+   (sh1Drawn). The look itself, and so the save, is never changed.
+   Makeup and marks have no sheet of their own, they are painted on the face. D3_BLANK names the ones that leave not one pixel on the new face yet: they are grey as
+   well. When a mark of its own comes for the new face (SH.face) its piece comes alive; tools/v3/test_drawn.js checks that every one offered shows. ================= */
+const D3_BLANK=/^(shadow|blush|mole|scar|tattoo):|^brows:none$|^paint:(grin|tears|mask|half)$/;
 const D3={ver:-1,has:new Map(),look:new Map(),raw:0,rnd:false,at:'',words:'Not drawn yet'};
 let sh1Has=()=>true,sh1Miss=()=>[],sh1Rows=()=>[],sh1Drawn=w=>w;
 if(V3.on&&typeof SH!=='undefined'&&SH.on&&SH.base&&SH.base.wdLayers){
@@ -19,6 +22,7 @@ sh1Rows=function(bd){D3.fresh();const k='rows|'+bd;let R=D3.has.get(k);if(R)retu
   if(P){for(const [n,r0] of D3_ROWS)for(let i=0;i<4;i++)if(P.per[''][r0+i])R.push([n,'',r0+i,D3_DIR[i]]);for(const t of SH_TOOLS)if(t)for(let i=0;i<4;i++)if(P.per[t][12+i])R.push([t.slice(1),t,12+i,D3_DIR[i]]);}
   D3.has.set(k,R);return R;};
 sh1Miss=function(bd,pos,id){if(!D3.fresh()||!id)return [];const k=bd+'|'+pos+'|'+id;let m=D3.has.get(k);if(m)return m;m=[];const s=D3.start(bd),R=sh1Rows(bd);
+  if(D3_BLANK.test(pos+':'+id)&&!(SH.face&&SH.face[pos+':'+id])){m.push('face');D3.has.set(k,m);return m;}
   if(s&&R.length){if(pos.startsWith('pat:'))s.pat[pos.slice(4)]=id;else s.it[pos]=id;const P=D3.plan(s);for(const [n,t,r,d] of R)if(!(P&&P.per[t]&&P.per[t][r]))m.push(n+' '+d);}
   D3.has.set(k,m);return m;};
 sh1Has=function(bd,pos,id){return !sh1Miss(bd,pos,id).length;};
