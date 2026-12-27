@@ -184,9 +184,10 @@ const HELP=`window.__sh=window.__sh||{
 // a swing frame drawn as the game draws it (src/main.js d.player: toolOverlay back, the body, toolOverlay front, fistOverlay), on a 96x96
 // canvas with the cell at (24,16) so today's stamps' reach past the cell shows; base: today's own toolOverlay and fistOverlay (sh1's kept ones)
 // (o: toolOverlay's options, {grade} to draw at a grade other than the tool's own)
-const SWING=`((nm,d,f,base,o)=>{const c=document.createElement('canvas');c.width=96;c.height=96;const g=c.getContext('2d');const m=SPR[nm],row=m.clips.thrust[d][0],ox=24,oy=16;
+const SWING=`((nm,d,f,base,o)=>{const c=document.createElement('canvas');c.width=96;c.height=96;const g=c.getContext('2d');const m=SPR[nm],cl=o&&o.clip,row=m.clips[cl||'thrust'][d][0],ox=24,oy=16;   // (o.clip: 'low' or 'tall', his axe's and pick's other swings)
+   
     const TO=base?SH.base.toolOverlay:toolOverlay,FO=base?SH.base.fistOverlay:fistOverlay;const t1=TO(g,nm,d,f,ox,oy,'back',o);g.drawImage(IMG[m.src],f*48,row*64,48,64,ox,oy,48,64);
-    const t2=TO(g,nm,d,f,ox,oy,'front',o);FO(g,nm,d,f,ox,oy);const tip=t2||t1;return {px:Array.from(g.getImageData(0,0,96,96).data),tip:tip&&[tip[0]-ox,tip[1]-oy],at:!!shToolAt(nm,d,f)};})`;
+    const t2=TO(g,nm,d,f,ox,oy,'front',o);FO(g,nm,d,f,ox,oy,cl);const tip=t2||t1;return {px:Array.from(g.getImageData(0,0,96,96).data),tip:tip&&[tip[0]-ox,tip[1]-oy],at:!!shToolAt(nm,d,f,cl)};})`;
 const cell96=(px,cw=48,ch=64)=>{const o=[],x0=24-((cw-48)>>1);for(let y=16;y<16+ch;y++)for(let x=x0;x<x0+cw;x++){const i=(y*96+x)*4;o.push(px[i],px[i+1],px[i+2],px[i+3]);}return o;};   // (cw, ch: a tool kind's own cell, the same columns more on each side, rows more at the bottom)
 const out96=(px,cw=48,ch=64)=>{let n=0;const x0=24-((cw-48)>>1);for(let y=0;y<96;y++)for(let x=0;x<96;x++)if((x<x0||x>=x0+cw||y<16||y>=16+ch)&&px[(y*96+x)*4+3])n++;return n;};
 const hx=(d,i)=>'#'+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -232,9 +233,9 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
 (async()=>{const b=await chromium.launch();
   const ROWS=`((w,tools)=>{const res={};for(const t of tools){const T=__sh.today(w,t),I=IMG[SPR['farmer'+t].src],o=res[t||'walk']={newRows:[],todayRows:[],mixed:[],unplayed:0};
       const fr=(c,row,col)=>c.getContext('2d').getImageData(col*48,row*64,48,64).data;
-      for(let row=0;row<29;row++){const need=shNeed(row);let cov=0,diff=0,n=0;
+      for(let row=0;row<29;row++){const own=SH.pl&&shOwnIn(SH.pl,t,row),need=shNeed(own?12+row%4:row),extra=own&&(row<12||row>=16);let cov=0,diff=0,n=0;
         for(let col=0;col<9;col++){const a=fr(I,row,col),b=fr(T,row,col);let d=false;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d=true;break;}
-          if(!(need>>col&1)){if(d)o.unplayed++;continue;}n++;if(SH.pl&&shCov(SH.pl,t,row,col))cov++;if(d)diff++;}
+          if(!(need>>col&1)){if(extra?a.some(v=>v):d)o.unplayed++;continue;}n++;if(SH.pl&&shCov(SH.pl,t,row,col))cov++;if(d)diff++;}
         if(cov===n&&diff===n)o.newRows.push(row);else if(cov===0&&diff===0)o.todayRows.push(row);else o.mixed.push([row,cov,diff,n]);}}return res;})`;
   // ---- flag off
   if(part('a')){const A=await page(b,'');const r=await A.ev(`({on:SH.on,wrapped:!!(SH.base.wdLayers||SH.base.toolOverlay||SH.base.fistOverlay||SH.base.startAnim||SH.base.collide),idx:SH.idx,spr:Object.keys(SH.spr).length})`);
@@ -714,14 +715,15 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     {const bad=[];HC.forEach(([row,col,n],i)=>{const d=cmp(fr[i],tr(row,col));if(d)bad.push([n,d]);});ok(`HIM: each of the ${HC.length} frames his sheets draw, through the game's composer, is the drawn frame (0 px)`,rd&&!bad.length&&HC.length>=52,bad.slice(0,8));}
     // his swings: every frame of the five tools, four facings, through the game's composer and its swing drawing, is the drawn frame at iron
     // (his cells are SH_H rows tall: the hoe facing us reaches below his soles; his can gives the engine no tip, its water is shPour's)
-    const SH_H=88,SWH=SWING.replace('c.height=96','c.height=104').replace('0,0,96,96','0,0,96,104'),cut96=px=>px.slice(16*96*4,(16+SH_H)*96*4);
+    const SH_H=88,SWH=SWING.replace('c.height=96','c.height=104').replace('0,0,96,96','0,0,96,104'),cut96=px=>px.slice(16*96*4,(16+SH_H)*96*4),
+      some=async L=>{const o=[];for(let i=0;i<L.length;i+=64)o.push(...await H.ev(`${JSON.stringify(L.slice(i,i+64))}.map(([nm,d,f,clip])=>${SWH}(nm,d,f,false,{grade:'iron',bite:true,clip:clip||undefined}))`));return o;};   // (256 pictures at once are more than a page gives back)
     const HT=await H.ev(`Object.fromEntries(Object.entries(SH.body.m.tools).map(([k,T])=>[k.slice(1),{ms:!!T.ms,pour:!!T.pour}]))`),POURS=HT.can.pour,FARM=['hoe','can'].filter(k=>HT[k].ms);
     {const sf=path.join(require('os').tmpdir(),'him_swings_'+process.pid+'.png'),SW=JSON.parse(py(['swings',sf])),TS=png(sf);fs.unlinkSync(sf);
-      const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.replace(/^_/,''),f,row,n,k,tip}))),got=await H.ev(`${JSON.stringify(C.map(c=>['farmer'+c.t,c.f,c.k]))}.map(([nm,d,f])=>${SWH}(nm,d,f,false,{grade:'iron',bite:true}))`),bad=[];
+      const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.split('_')[0],cl:t.split('_')[1],f,row,n,k,tip}))),got=await some(C.map(c=>['farmer'+c.t,c.f,c.k,c.cl])),bad=[];
       C.forEach((c,i)=>{const o=[];for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((c.n*SH_H+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
-        const px=got[i].px,d=cmp(cut96(px),o),out=px.filter((v,q)=>q%4===3&&v&&q<16*96*4).length,tp=POURS&&c.t==='_can'?got[i].tip===null:JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||out||!tp||!got[i].at)bad.push([c.t+' '+c.f+c.k,d,out,got[i].tip,c.tip]);});
+        const px=got[i].px,d=cmp(cut96(px),o),out=px.filter((v,q)=>q%4===3&&v&&q<16*96*4).length,tp=POURS&&c.t==='_can'?got[i].tip===null:JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||out||!tp||!got[i].at)bad.push([c.t+(c.cl||'')+' '+c.f+c.k,d,out,got[i].tip,c.tip]);});
       for(const c of C)(TR[c.t]=TR[c.t]||new Set()).add(c.row);
-      ok(`HIM: his ${SW.length} swings (${[...new Set(SW.map(q=>q[0]))].join(', ')}, a row a facing) are the drawn frames, the tool in his own hands: ${C.length} frames, 0 px, the tips the drawn ones, nothing outside the cell`,!bad.length&&SW.length===20&&C.length===160,bad.slice(0,8));}
+      ok(`HIM: his ${SW.length} swings (${[...new Set(SW.map(q=>q[0]))].join(', ')}, a row a facing) are the drawn frames, the tool in his own hands: ${C.length} frames, 0 px, the tips the drawn ones, nothing outside the cell`,!bad.length&&SW.length===32&&C.length===256,bad.slice(0,8));}
     r=await H.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
     ok('HIM: on all six sheets every row is his own in every played frame or today\'s in every frame, none mixed; new: '+HR.map(x=>ROWOF[x]).join(', ')+', and the four rows of each of his tools',
       Object.entries(r).every(([k,o])=>{const N=[...new Set([...HR,...(TR[k]||[])])].sort((a,b)=>a-b);return JSON.stringify(o.newRows)===JSON.stringify(N)&&!o.mixed.length&&!o.unplayed&&o.todayRows.length===29-N.length;}),r);
@@ -771,16 +773,48 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     {const one=r.filter(q=>!/all$/.test(q.k)),all=r.filter(q=>/all$/.test(q.k)),bad=one.filter(q=>{const L=q.lens.filter(l=>l[1]!=null),m=Math.min(...L.map(l=>l[1])),me=(L.find(l=>l[0]===q.dir)||[])[1];return !q.done||q.dir===q.k.slice(-1)||me==null||me>m+.02||q.fast>3.05||!q.mark||!q.same||q.said.length||Math.abs(q.off[0])>.6||Math.abs(q.off[1])>.6||Math.abs(q.land[0])>5.4||Math.abs(q.land[1])>5.4;});
       ok('HIM: a rock on his side of the square, each side in turn, the hoe, the can on a crop and on bare soil: he walks at his own pace to the free side with the shortest way, the square stays marked and the tool lands on it',one.length===12&&!bad.length,bad.length?bad.slice(0,3):one.map(q=>[q.k,q.dir,q.way]));
       const b2=all.filter(q=>q.done||q.sw||q.spent||q.moved||q.said.length!==1||!/get there/.test(q.said[0]));ok('HIM: rocks on all four sides: no swing, nothing spent, and the game says he can\'t get there',all.length===3&&!b2.length,b2);}
+    // THE AXE AND THE PICK AT WHAT THEY STRIKE (OWNER_QUEUE 142, 148, 152): the game's own acts at a standing tree, a stump, the chopping block, a
+    // twig, a rock, an ore and a tilled square; from the side he faces, then with a rock on that side, then with rocks on all four. He goes to the
+    // spot the swing is drawn for (a tree: by its trunk's width), swings the row of the thing's height, the head's edge is on the thing's own drawn
+    // pixels at the blow, the chips start there and fly back from the edge, and the energy is spent once, or not at all when no side is free
+    await fresh();await H.ev(`__sh.set(shSampleLook('m'),'m')`);await H.ev('__sh.ready(true)');
+    r=await H.ev(`(async()=>{const K=Object.assign({},keys),keep=[P.x,P.z,P.dir,S.energy,P.fx,P.fz],out=[],px=v=>Math.round(v*PPM*10)/10,_to=toast,_hk=heldKind;let said=[],hold='axe';for(const k in keys)keys[k]=false;P.walkTo=null;toast=function(m){said.push(m);return _to.apply(this,arguments);};heldKind=()=>hold;
+      const t0=tiles.find(q=>q.i===4&&q.j===4),was=[t0.tilled,t0.crop],ALL=circles.splice(0),RE=rects.splice(0),IT=interact.splice(0),OB=OBJ.splice(0),X=t0.x,Z=t0.z,V={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]};
+      const DIRTY=()=>{if(typeof CGRID!=='undefined'&&CGRID)CGRID.dirty=true;},BL='spr/v3/chopping_block.png';if(!IMG[BL])await new Promise(r=>{const im=new Image();im.onload=()=>{IMG[BL]=im;r();};im.onerror=r;im.src=BL;});   // (its picture comes with the valley, ?v3=1)
+      const MK={tree:()=>{circles.push({x:X,z:Z-.1,r:.35});const o=obj('maple_green',X,Z,{kind:'tree'});treeChop();return o;},stump:()=>{const o=makeDebris('stump_maple',X,Z,null);o.spr=makeStump('maple_green');return o;},rock:()=>makeDebris('rock_0',X,Z,null),twig:()=>makeDebris('twig',X,Z,null),
+        ore:()=>{const o=makeDebris('rock_0',X,Z,null);o.spr='ore_iron';return o;},block:()=>{SPR.v3_chopping_block=SPR.v3_chopping_block||{src:BL,fw:56,fh:50,ax:22,ay:45};const o=obj('v3_chopping_block',X,Z,{kind:'prop'});o.block=1;interact.push({x:X,z:Z,r:1,hew:o,label:()=>'Chop',act:function(){if(shGo('axe',o,()=>this.act(),0))return;startAnim('axe',.72,null,()=>burst(o.x,o.z-.2,12,'#d8a860',1.4,.9,2));}});return o;},tile:()=>{t0.tilled=true;t0.crop=null;return t0;}};
+      const SWN={tree:['axe','tall',16],stump:['axe','low',4],block:['axe','low',4],twig:['axe','',12],rock:['pick','low',4],ore:['pick','low',4],tile:['pick','',12]},RI={N:0,W:1,S:2,E:3};
+      try{for(const k in MK)for(const [d,bl] of [...'SNEW'].flatMap(d=>[[d,''],[d,'own']]).concat([['S','all']])){if(k==='twig'&&typeof F3C==='undefined'&&0)continue;
+        circles.length=interact.length=OBJ.length=0;parts.length=0;const o=MK[k](),[tool,sw,b0]=SWN[k],F=q=>shFarmT('farmer_'+tool,q,sw),T=SH.body.m.tools['_'+tool],sp=q=>shSpot(F(q),o,q);hold=tool;SH.at=null;SH.work=null;SH.went=null;P.anim=null;
+        const it=interact[interact.length-1];if(k==='twig')it.act=function(){if(P.anim||shGo('axe',o,()=>it.act(),axeCost())||!spend(axeCost()))return;faceTo(o.x,o.z);startAnim('axe',.5,null,()=>{burst(o.x,o.z,8,'#8a6a45',1,.45,2);o.hide=true;});};
+        const act=k==='tile'?()=>untill(o):()=>it.act(),bs=(bl==='all'?[...'SNEW']:bl?[d]:[]).map(q=>{const s=sp(q);return {x:o.x+(s.x-o.x)*1.25,z:o.z+(s.z-o.z)*1.25,r:.3};});circles.push(...bs);DIRTY();
+        const [vx,vz]=V[d],s=sp(d);P.dir=d;P.fx=vx;P.fz=vz;P.x=s.x-vx*(bl?1.1:.25)+vz*.05;P.z=s.z-vz*(bl?1.1:.25)+vx*.05;S.energy=100;said=[];const e0=S.energy,x0=P.x,z0=P.z;let ms=0,hit=0,st=0,fast=0,sws=0,chips=null,n0=0,row=null,own=1;
+        act();for(let i=0;i<500&&(P.anim||P.walkTo);i++){const x=P.x,z=P.z,an=P.anim,pn=parts.length;update(1/60);const m=Math.hypot(P.x-x,P.z-z);if(!an)fast=Math.max(fast,m*60);
+          if(an){sws=1;const q=shTimes('farmer_'+tool,P.dir,an);if(q&&q[0]!=='walk'){if(!st)st=ms;row=SPR['farmer_'+tool].clips[q[0]][P.dir][0];}ms+=1000/60;const N=chips?[]:parts.slice(pn).filter(p=>p.size<=2&&Math.hypot(p.x-P.x,p.z-P.z)<2.5);if(N.length){hit=ms;chips=[N.length,Math.max(...N.map(p=>Math.abs(p.x-N[0].x))),px(N[0].x-P.x),px(N[0].z-P.z-(N[0].y||0)),N.map(p=>p.vx)];}}}
+        const fx=px(P.x-o.x),fz=px(P.z-o.z),tip=T.tip[b0+RI[P.dir]][4],lx=Math.round(fx+tip[0]-24),lz=Math.round(fz+tip[1]-60);
+        // (how far the edge is from the nearest pixel the thing itself draws; the square: from its middle)
+        let gap=0;if(k==='tile')gap=Math.max(Math.abs(lx),Math.abs(lz));else{const m=SPR[o.spr],c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(IMG[m.src],0,0,m.fw,m.fh,0,0,m.fw,m.fh);const D=g.getImageData(0,0,m.fw,m.fh).data;gap=99;
+          for(let y=0;y<m.fh;y++)for(let x=0;x<m.fw;x++)if(D[(y*m.fw+x)*4+3]>128)gap=Math.min(gap,Math.hypot(x-m.ax-lx,y-m.ay-lz));}
+        const sq=sp(P.dir);out.push({k:k+' '+d+(bl?' '+bl:''),dir:P.dir,off:[px(P.x-sq.x),px(P.z-sq.z)],row,want:b0+RI[P.dir],gap:Math.round(gap*10)/10,land:[lx,lz],sws,spent:e0-S.energy,cost:k==='block'?0:k==='tile'?null:tool==='axe'?axeCost():pickCost(),hit:Math.round(hit-st),at:T.hit,fast:Math.round(fast*100)/100,chips,tip:[tip[0]-24,tip[1]-60],said:said.slice(),moved:px(Math.hypot(P.x-x0,P.z-z0)),again:k==='tile'||o.hide?null:!!(shSame()&&frontTarget()&&frontTarget().it===it)});}}
+      finally{toast=_to;heldKind=_hk;for(const [A,B] of [[circles,ALL],[rects,RE],[interact,IT],[OBJ,OB]]){A.length=0;A.push(...B);}DIRTY();Object.assign(keys,K);t0.tilled=was[0];t0.crop=was[1];P.anim=null;P.walkTo=null;SH.work=null;SH.at=null;parts.length=0;[P.x,P.z,P.dir,S.energy,P.fx,P.fz]=keep;}return out;})()`);
+    {const all=r.filter(q=>/ all$/.test(q.k)),one=r.filter(q=>!/ all$/.test(q.k)),sh=q=>[q.k,q.dir,q.off,q.row,q.want,q.gap,q.land,q.spent,q.hit,q.said],F=(L,f)=>L.filter(f).slice(0,5).map(sh);
+      const b1=F(one,q=>!q.sws||q.row!==q.want||Math.abs(q.off[0])>.6||Math.abs(q.off[1])>.6||q.said.length||(/own$/.test(q.k)?q.dir===q.k.split(' ')[1]:q.dir!==q.k.split(' ')[1])||q.fast>3.05);
+      ok('HIM: the axe and the pick at a tree, a stump, the chopping block, a twig, a rock, an ore and a tilled square, from every side, and with a rock on that side: he walks at his own pace to a free side, stands where the swing is drawn for and swings the row of its height',one.length===56&&!b1.length,b1);
+      const b2=F(one,q=>q.gap>(/^tile/.test(q.k)?5.4:/^rock/.test(q.k)?3:1.5));ok('HIM: at the blow the edge is on the thing\'s own drawn pixels (1.5 px; the smallest rock, 13 px high: 3 px; the square: its middle third)',!b2.length,b2.length?b2:one.filter(q=>!/own/.test(q.k)).map(q=>[q.k,q.gap]));
+      const b3=F(one,q=>q.cost!=null&&q.spent!==q.cost||q.cost==null&&q.spent>10||Math.abs(q.hit-q.at)>34);ok('HIM: the energy is spent once, and the thing is struck when the drawing strikes it',!b3.length,b3);
+      const b4=one.filter(q=>q.chips&&(!q.chips[0]||q.chips[1]>.01||Math.abs(q.chips[2]-q.tip[0])>.6||Math.abs(q.chips[3]-q.tip[1])>1.2||/[EW]/.test(q.dir)&&q.chips[4].filter(v=>v*(q.dir==='E'?-1:1)>0).length<q.chips[4].length*.6)).map(q=>[q.k,q.dir,q.chips.slice(0,4),q.tip]);ok('HIM: the chips start at the edge and fly back from it',one.filter(q=>q.chips).length>=48&&!b4.length,b4.length?b4.slice(0,4):one.filter(q=>!q.chips).map(q=>q.k));
+      const b5=one.filter(q=>q.again===false).map(q=>[q.k,q.dir]);ok('HIM: after the blow the same thing is still the one in front of him',!b5.length,b5.slice(0,6));
+      const b6=all.filter(q=>q.sws||q.spent||q.moved||q.said.length!==1||!/get there/.test(q.said[0]));ok('HIM: rocks on all four sides of it: no swing, nothing spent, and the game says he can\'t get there',all.length===7&&!b6.length,b6.map(sh));}
     // his other cuts (him.py CUTS): each on all six sheets his own in every played frame, the frames and the swings the drawn ones
     for(const cut of py(['cuts']).trim().split(' ').slice(1).filter(mine)){if(nth++%3===0)await fresh();
       py(['truth',tf,cut]);const TC=png(tf);fs.unlinkSync(tf);const tc=(row,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((row*64+y)*TC.w+col*48+x)*4;o.push(TC.d[i],TC.d[i+1],TC.d[i+2],TC.d[i+3]);}return o;};
       await H.ev(`(()=>{const w=shSampleLook('m');w.it.hair='${cut}';__sh.set(w,'m');})()`);const rd=await H.ev('__sh.ready(true)'),bad=[];
       const fc=await H.ev(`${JSON.stringify(HC.map(c=>[c[0],c[1]]))}.map(([r,c])=>__sh.frame(IMG[SPR.farmer.src],r,c))`);HC.forEach(([row,col,n],i)=>{const d=cmp(fc[i],tc(row,col));if(d)bad.push([n,d]);});
       ok(`HIM, hair ${cut}: each of the ${HC.length} frames through the game's composer is the drawn frame (0 px)`,rd&&!bad.length,bad.slice(0,8));
-      {py(['swings',tf,cut]);const TS=png(tf);fs.unlinkSync(tf);const sb=[];let n=0;const C=[];for(const t of ['hoe','can','axe','pick','rod'])for(const f of 'NWSE'){for(let k=0;k<8;k++)C.push([t,f,k,n]);n++;}
-        const got=await H.ev(`${JSON.stringify(C)}.map(([t,d,f])=>${SWH}('farmer_'+t,d,f,false,{grade:'iron',bite:true}))`);
+      {py(['swings',tf,cut]);const TS=png(tf);fs.unlinkSync(tf);const sb=[];let n=0;const C=[];for(const t of ['hoe','can','axe','axe_low','axe_tall','pick','pick_low','rod'])for(const f of 'NWSE'){for(let k=0;k<8;k++)C.push([t,f,k,n]);n++;}
+        const got=await some(C.map(([t,d,f])=>['farmer_'+t.split('_')[0],d,f,t.split('_')[1]]));
         C.forEach(([t,f,k,j],i)=>{const o=[];for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((j*SH_H+y)*TS.w+k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}const d=cmp(cut96(got[i].px),o);if(d||!got[i].at)sb.push([t+' '+f+k,d]);});
-        ok(`HIM, hair ${cut}: his ${C.length} working frames with the tool are the drawn ones (0 px)`,!sb.length&&C.length===160&&TS.h===20*SH_H,sb.slice(0,8));}
+        ok(`HIM, hair ${cut}: his ${C.length} working frames with the tool are the drawn ones (0 px)`,!sb.length&&C.length===256&&TS.h===32*SH_H,sb.slice(0,8));}
     }
     // every cut of his with every garment he has a sheet of, one at a time and all that go together: on all six sheets each row that is his in
     // his own costume is his here too, none is today's, none mixed

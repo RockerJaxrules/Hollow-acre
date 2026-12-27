@@ -74,7 +74,7 @@ function peerStep(p,dt){const q=p.presence,now=performance.now();let r=PEER_RS[p
   const age=Math.min(.35,(now-r.at)/1000),vx=isFinite(q.vx)?q.vx:0,vz=isFinite(q.vz)?q.vz:0;
   const gx=r.tx+vx*age,gz=r.tz+vz*age,k=1-Math.exp(-dt*12);const ox=r.x,oz=r.z;r.x+=(gx-r.x)*k;r.z+=(gz-r.z)*k;
   r.spd=r.spd+((Math.hypot(r.x-ox,r.z-oz)/(dt||1/60))-r.spd)*Math.min(1,dt*8);r.wt+=dt*Math.max(1,r.spd/2.6);
-  if(q.an&&q.an.s!==r.anS){r.anS=q.an.s;r.anim={clip:String(q.an.c||''),dur:Math.max(.2,Math.min(3,+q.an.d||.6)),t:0,dir:q.an.dir||q.d};}
+  if(q.an&&q.an.s!==r.anS){r.anS=q.an.s;r.anim={clip:String(q.an.c||''),dur:Math.max(.2,Math.min(3,+q.an.d||.6)),t:0,dir:q.an.dir||q.d,sw:q.an.h==='low'||q.an.h==='tall'?q.an.h:''};}
   if(r.anim){r.anim.t+=dt;if(r.anim.t>=r.anim.dur)r.anim=null;}return r;}
 function coopUpdate(dt){mpTrack(dt);coopSend(false);const live=new Set();for(const p of others()){live.add(p.peer);peerStep(p,dt);const q=p.presence;const s=q.st||0;if(q.s&&s>(coopSeen[p.peer]||0)){coopSeen[p.peer]=s;CO.chat.push({n:clean(q.n),t:String(q.s).slice(0,120)});if(CO.chat.length>40)CO.chat.shift();
     if(GM_TAB==='coop'&&!$('bag').hidden)renderCoop();}if(q.lk&&typeof q.lk==='object')peerSprite(q.lk);}
@@ -97,12 +97,12 @@ function drawPeer(x,z,look,dir,clip,t,label,bubble,alpha,rs,rf){dir=dir||'S';con
   else if(SPR[nm].clips&&SPR[nm].clips.idle){cl='idle';f=frameOf(nm,'idle',performance.now()/1000+(String(label||'').length*.37));}else{cl='walk';f=0;}
   if(!(typeof pl2DrawPeer==='function'&&HD.pl2&&pl2DrawPeer(X,Y,x,z,look,dir,clip,t,label,alpha,rs))){   // (the player sheet v2, ?hd=1 only: pl2.js)
   const fr=[nm,cl,dir,f|0];if(typeof footShadow==='function')footShadow(fr,X,Y);else shadow(X,Y,9);
-  const tm=cl==='thrust'&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;
+  const sw=cl==='low'||cl==='tall'?{clip:cl}:undefined,tm=(cl==='thrust'||sw)&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;
   const pour=tm&&tm.toolKind==='can'&&f>=3&&f<=6;const v=DIRV[dir]||DIRV.S;const wto=pour?(dir==='N'?[sx(x+v[0]*.9)+9,sz(z+v[1]*.9+.1)+12]:[sx(x+v[0]*.9),sz(z+v[1]*.9+.1)+4]):null;
   const op=alpha!=null?{alpha}:undefined;
-  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'back');if(tip&&pour)waterStream(ctx2,tip,wto,t);}
+  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'back',sw);if(tip&&pour)waterStream(ctx2,tip,wto,t);}
   drawSpr(nm,X,Y,cl,dir,f|0,op);
-  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front');if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy);if(tm.toolKind==='can'&&typeof shPourPeer==='function')shPourPeer(nm,dir,a,X,Y);}}
+  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front',sw);if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy,sw&&cl);if(tm.toolKind==='can'&&typeof shPourPeer==='function')shPourPeer(nm,dir,a,X,Y);}}
   nightUI(()=>{   // (t362) a friend's name and words are drawn over the dark, not in it
   if(label){const pr=typeof prTag==='function'?prTag(look):'',lb=pr?label+' · '+pr:label;ctx2.font='10px monospace';ctx2.textAlign='center';const w=ctx2.measureText(lb).width+8;ctx2.fillStyle='rgba(20,12,6,.75)';ctx2.fillRect(Math.round(X-w/2),Math.round(Y-78),Math.round(w),13);ctx2.fillStyle='#f4e6c8';ctx2.fillText(lb,Math.round(X),Math.round(Y-68));}
   if(bubble){ctx2.font='11px monospace';const lines=[];let cur='';for(const w of bubble.split(' ')){if((cur+' '+w).length>22){lines.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}lines.push(cur);

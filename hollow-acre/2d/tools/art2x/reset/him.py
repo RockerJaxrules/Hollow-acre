@@ -502,6 +502,15 @@ RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
 ACT_ROW = {'N': 16, 'W': 17, 'S': 18, 'E': 19}       # (the game's slash clip, six frames: sowing, picking up, setting down; him_a.py)
 TOOL_ROW = {'N': 12, 'W': 13, 'S': 14, 'E': 15}
+# a tool's other swings, by the height of what is struck: in the same sheet's rows that nothing plays there (the walking sheet's run and act are
+# never drawn from a tool's sheet): the low one on 4-7, the tall one on 16-19. The file holds the rows it has art for, block after block
+SWING_ROW = {'low': 4, 'tall': 16}
+SWINGS = {'axe': ('axe', 'axe_low', 'axe_tall'), 'pick': ('pick', 'pick_low')}
+swings_of = lambda tool: SWINGS.get(tool, (tool,))
+base_of = lambda clip: SWING_ROW.get(clip.partition('_')[2], 12)              # the first row of a swing
+row_of = lambda clip: {f: r - 12 + base_of(clip) for f, r in TOOL_ROW.items()}
+blocks = lambda tool: [r for c in swings_of(tool) for r in (base_of(c), base_of(c) + 4)]      # a tool sheet's rows as its JSON gives them: [12, 16, 4, 8, 16, 20]
+rows_in = lambda tool: [r for c in swings_of(tool) for r in range(base_of(c), base_of(c) + 4)]  # the sheet's rows in the file's order
 SWING_H = 88                         # (swings: every tool's cell fits)
 POSE_ROW = {'push': TOOL_ROW, 'hurt': {'S': 20}, 'head': {'N': 21, 'W': 22, 'S': 23, 'E': 24}, 'sit': {'N': 25, 'W': 26, 'S': 27, 'E': 28}}   # (him_s.py)
 IN_SHEETS = ('hoe', 'can', 'axe', 'pick', 'rod')          # the tools of him_t.py whose rows `write` puts into the game's sheets (the others stay today's, whole rows)
@@ -572,9 +581,9 @@ def face_anchor(seq, f):
     return a, int(np.nonzero((ch != '.').any(1))[0].min())
 
 
-def lay_out(cs, fr, r0, nrows):
-    """({layer: the sheet's pixels}, {row: its frames}, the anchors, the head tops) of the cells [(row, col, name)] from row r0"""
-    full = {L: np.zeros((nrows * C.FH, 9 * C.FW, 4), np.uint8) for L in SHEETS}
+def lay_out(cs, fr, rows):
+    """({layer: the sheet's pixels}, {row: its frames}, the anchors, the head tops) of the cells [(row, col, name)]; rows: the file's rows in order"""
+    full = {L: np.zeros((len(rows) * C.FH, 9 * C.FW, 4), np.uint8) for L in SHEETS}
     mask, anc, top = {}, {}, {}
     for r, c, n in cs:
         ch, lay = compose(fr[n])
@@ -586,7 +595,8 @@ def lay_out(cs, fr, r0, nrows):
                 g = np.where(g == '.', np.where(ch == '.', '.', under(fr[n])), g)
             elif L != 'hair':      # (and his clothes run on under the hair: a cut that hangs less far shows them)
                 g = np.where((g == '.') & (lay == 'hair') & (blay == L), bch, g)
-            full[L][(r - r0) * C.FH:(r - r0 + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = C.render(g, HM.PAL)
+            y = rows.index(r) * C.FH
+            full[L][y:y + C.FH, c * C.FW:(c + 1) * C.FW] = C.render(g, HM.PAL)
         a, t = face_anchor(fr[n], n.split('_')[1])
         anc.setdefault(str(r), {})[str(c)] = a
         top.setdefault(str(r), {})[str(c)] = t
@@ -594,9 +604,32 @@ def lay_out(cs, fr, r0, nrows):
 
 
 def tool_cells(tool, hair=HAIR):
-    """[(row, col, name)] and the frames of a tool's rows 12-15 (him_t.py), the facings drawn"""
-    fr = {'%s_%s_%d' % (tool, f, k): HT.tool_frame(tool, f, k, hair) for f in HT.SWING[tool] for k in range(8)}
-    return [(TOOL_ROW[f], k, '%s_%s_%d' % (tool, f, k)) for f in 'NWSE' if f in HT.SWING[tool] for k in range(8)], fr
+    """[(row, col, name)] and the frames of a tool's rows (him_t.py): all its swings, the facings drawn"""
+    cs, fr = [], {}
+    for t in swings_of(tool):
+        for f in 'NWSE':
+            for k in range(8 if f in HT.SWING[t] else 0):
+                n = '%s_%s_%d' % (t.replace('_', ''), f, k)
+                fr[n] = HT.tool_frame(t, f, k, hair)
+                cs.append((row_of(t)[f], k, n))
+    return cs, fr
+
+
+def tool_parts(tool, T):
+    """sheet.py's sheets of a tool's own drawing for all its swings: {part: [the pixels, {row: frames}, {row: z} or None]}, the rows as in the file. T:
+    {(swing, facing): the frames as tool_sheets takes them}"""
+    import sheet as SH
+    out = {}
+    for t in swings_of(tool):
+        for (_, p), (a, frs, z) in SH.tool_sheets({(tool, f): v for (c, f), v in T.items() if c == t})[0].items():
+            if p == 'bite' and not a.any():       # (hers alone: his axe has no drawn bite)
+                continue
+            to, o = (lambda r: r - 12 + base_of(t)), out.setdefault(p, [[], {}, None if z is None else {}])
+            o[0].append(a)
+            o[1].update({to(r): m for r, m in frs.items()})
+            if z is not None:
+                o[2].update({to(r): v for r, v in z.items()})
+    return {p: (np.concatenate(o[0]), o[1], o[2]) for p, o in out.items()}
 
 
 def write(out):
@@ -607,7 +640,7 @@ def write(out):
         sys.exit(1)
     os.makedirs(out, exist_ok=True)
     cs, fr = cells()
-    full, mask, anc, top = lay_out(cs, fr, 0, 29)
+    full, mask, anc, top = lay_out(cs, fr, range(29))
     names, tools, T = [], {}, {}
     dump = lambda o, p: json.dump(o, open(os.path.join(out, p), 'w'), separators=(',', ':'), sort_keys=True)
     png = lambda a, n: Image.fromarray(a, 'RGBA').save(os.path.join(out, n + '.png'), optimize=True)
@@ -620,28 +653,33 @@ def write(out):
     for t in TOOLS:
         tool = t[1:]
         tcs, tfr = tool_cells(tool) if tool in IN_SHEETS else ([], {})
-        tf, tm, ta, tt = lay_out(tcs, tfr, 12, 4)
+        tf, tm, ta, tt = lay_out(tcs, tfr, rows_in(tool))
         for L, (sheet, _, _) in SHEETS.items():
             png(tf[L], sheet + t + '_m')
-            dump(dict(meta[L], frames=tm, rows=[12, 16]), sheet + t + '_m.json')
+            dump(dict(meta[L], frames=tm, rows=blocks(tool)), sheet + t + '_m.json')
             names.append(sheet + t + '_m')
         if not tcs:
             continue
         # the tool itself, her drawing of it in his hands (him_t.tool_entry), on sheets of its own as hers (sheet.py tool_sheets)
         cell = HT.CELL.get(tool, (C.FW, C.FH))
         SH._CELLS['him/' + tool] = cell
-        ents = {f: [HT.tool_entry(tool, f, k) for k in range(8)] for f in HT.SWING[tool]}
-        T.update({(tool, f): [(e, 'him/%s/body' % tool, '') for e in es] for f, es in ents.items()})
-        tools[t] = dict({'anc': ta, 'headTop': tt, 'tip': {str(TOOL_ROW[f]): [list(e['tip']) for e in es] for f, es in ents.items()}},
-                        **HT.staging(tool))
+        ents = {(c, f): [HT.tool_entry(c, f, k) for k in range(8)] for c in swings_of(tool) for f in HT.SWING[c]}
+        T.update({q: [(e, 'him/%s/body' % tool, '') for e in es] for q, es in ents.items()})
+        tools[t] = {'anc': ta, 'headTop': tt, 'tip': {str(row_of(c)[f]): [list(e['tip']) for e in es] for (c, f), es in ents.items()}}
+        for c in swings_of(tool):       # (where he stands and what is drawn over the thing, a row each; the times are the tool's own)
+            for key, v in HT.staging(c).items():
+                if isinstance(v, dict):
+                    tools[t].setdefault(key, {}).update(v)
+                elif tools[t].setdefault(key, v) != v:
+                    sys.exit('%s: its swings have not one %s' % (tool, key))
     for e in (e for v in T.values() for e, _, _ in v):      # (colours of hers sheet.py doesn't know yet, the pick's stone chips facing S and N: fixed)
         for ch in set(''.join((e['back'] or []) + (e['front'] or []) + ((e['smear'] or [0, 0, []])[2]))) - set(SH.TOOL_HEX) - {'.'}:
             SH.TOOL_FIXED[ch] = SH.TOOL_HEX[ch] = TF.PAL[ch]
-    sheets, _ = SH.tool_sheets(T)
+    sheets = {(tool, p): v for tool in IN_SHEETS for p, v in tool_parts(tool, T).items()}
     for (tool, p), (a, frs, z) in sorted(sheets.items()):
         n = 'pl_tool_%s_%s_m' % (tool, p)
-        js = {'rows': [12, 16], 'frames': {str(r): m for r, m in frs.items()}, 'tool': tool, 'part': p, 'keys': SH.TOOL_KEYS,
-              'outline': C.OUTLINE, 'fixed': SH.tool_fixed(T, tool)}
+        js = {'rows': blocks(tool), 'frames': {str(r): m for r, m in frs.items()}, 'tool': tool, 'part': p, 'keys': SH.TOOL_KEYS,
+              'outline': C.OUTLINE, 'fixed': SH.tool_fixed({(tool, c + f): v for (c, f), v in T.items() if c in swings_of(tool)}, tool)}
         if HT.CELL.get(tool):
             js['cell'] = list(HT.CELL[tool])
         if tool in SH.SHAFT_TOOLS:
@@ -664,9 +702,9 @@ def write(out):
         ccs, cfr = cells(hid)
         for t in ('',) + TOOLS:
             tcs, tfr = (ccs, cfr) if not t else tool_cells(t[1:], hid) if t[1:] in IN_SHEETS else ([], {})
-            cf, cm, _, _ = lay_out(tcs, tfr, 12 if t else 0, 4 if t else 29)
+            cf, cm, _, _ = lay_out(tcs, tfr, rows_in(t[1:]) if t else range(29))
             png(cf['hair'], sheet + t + '_m')
-            dump(dict(meta['hair'], frames=cm, **({'rows': [12, 16]} if t else {})), sheet + t + '_m.json')
+            dump(dict(meta['hair'], frames=cm, **({'rows': blocks(t[1:])} if t else {})), sheet + t + '_m.json')
             names.append(sheet + t + '_m')
 
     # the sheets laid over each other give every frame, and with the tool's sheets every working frame
@@ -685,14 +723,16 @@ def write(out):
         for tool in IN_SHEETS:
             a, (tcs, tfr) = laid('_' + tool, cut_id), tool_cells(tool, hid)
             for r, c, m in tcs:
-                d += int((a[(r - 12) * C.FH:(r - 11) * C.FH, c * C.FW:(c + 1) * C.FW] != frame_rgba(tfr[m])).any(2).sum())
+                y = rows_in(tool).index(r) * C.FH
+                d += int((a[y:y + C.FH, c * C.FW:(c + 1) * C.FW] != frame_rgba(tfr[m])).any(2).sum())
                 n += 1
-    for (tool, f), fr3 in sorted(T.items()):
-        a, r, (cw, chh) = laid('_' + tool), TOOL_ROW[f] - 12, HT.CELL.get(tool, (C.FW, C.FH))
+    for clip, f in sorted(T):
+        tool, row = clip.split('_')[0], row_of(clip)[f]
+        a, r, (cw, chh) = laid('_' + tool), rows_in(tool).index(row), HT.CELL.get(tool, (C.FW, C.FH))
         for k in range(8):
             g = np.zeros((chh, 96, 4), np.uint8)
             P = {p: sheets[(tool, p)][0][r * chh:(r + 1) * chh, k * cw:(k + 1) * cw] for t2, p in sheets if t2 == tool}
-            z = {p: sheets[(tool, p)][2].get(TOOL_ROW[f], [None] * 8)[k] for p in P if p in ('smear', 'bite')}
+            z = {p: sheets[(tool, p)][2].get(row, [None] * 8)[k] for p in P if p in ('smear', 'bite')}
             x = 48 - cw // 2
             at = lambda p, *q: [(P[p], x, cw)] if p in P and z.get(p) in q else []
             for b, x0, w in (at('smear', 'back') + [(P['back'], x, cw)] + at('bite', 'back') + [(a[r * C.FH:(r + 1) * C.FH, k * C.FW:(k + 1) * C.FW], 24, C.FW),
@@ -700,7 +740,7 @@ def write(out):
                 v = g[:b.shape[0], x0:x0 + w]
                 v[b[..., 3] > 0] = b[b[..., 3] > 0]
             want = np.zeros_like(g)
-            wt = HT.with_tool(tool, f, k)[0]
+            wt = HT.with_tool(clip, f, k)[0]
             want[:wt.shape[0]] = wt
             d += int((g != want).any(2).sum())
             n += 1
@@ -710,15 +750,15 @@ def write(out):
 
 def swings(out, hair=HAIR):
     """for the test: every working frame with the tool in his hands (him_t.with_tool, at iron, the axe's bite with it) on one sheet, cells
-    96 wide and SWING_H tall, a column per frame 0-7, a row per tool and facing; returns [[tool, facing, sheet row, [the 8 tips]], ...] in the rows' order"""
-    rows = [(t, f) for t in IN_SHEETS or HT.SWING for f in 'NWSE' if f in HT.SWING[t]]
+    96 wide and SWING_H tall, a column per frame 0-7, a row per swing and facing; returns [[swing, facing, sheet row, [the 8 tips]], ...] in the rows' order"""
+    rows = [(c, f) for t in IN_SHEETS or HT.SWING for c in swings_of(t) for f in 'NWSE' if f in HT.SWING[c]]
     a = np.zeros((len(rows) * SWING_H, 8 * 96, 4), np.uint8)
     for j, (t, f) in enumerate(rows):
         for k in range(8):
             q = HT.with_tool(t, f, k, hair)[0]
             a[j * SWING_H:j * SWING_H + q.shape[0], k * 96:(k + 1) * 96] = q
     Image.fromarray(a, 'RGBA').save(out)
-    return [[t, f, TOOL_ROW[f], [HT.tool_entry(t, f, k)['tip'] for k in range(8)]] for t, f in rows]
+    return [[t, f, row_of(t)[f], [HT.tool_entry(t, f, k)['tip'] for k in range(8)]] for t, f in rows]
 
 
 def hold():

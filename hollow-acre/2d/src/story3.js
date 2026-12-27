@@ -416,8 +416,10 @@ if(V3.on){
     const g=st3Goal()[2];if(!g||Math.hypot(wx-g.x,(wz-g.z)*.7)>1||npcs.some(n=>n.vis&&Math.hypot(n.x-g.x,n.z-g.z)<.05))return T;   // (the goal is a person: a word it is)
     let it=null,bd=.9;for(const q of interact){if(q.npc!==undefined||!q.label||(q.on&&!q.on()))continue;const d=Math.hypot(q.x-g.x,q.z-g.z);if(d<bd){bd=d;it=q;}}
     return it?{kind:'item',it,x:it.x,z:it.z,r:Math.min(1.1,(it.r||1)*.8),reach:(it.r||1)+.3}:T;};}
+  // (the block he strikes: where it stands and is drawn, one and the same thing each time)
+  const ST3_BLOCK={block:1,x:0,z:0},st3Block=()=>{const p=ST3_P.stump();ST3_BLOCK.x=p.x;ST3_BLOCK.z=p.z-(v3Has('valley')?.69:0);return ST3_BLOCK;};
   const chop=()=>st3Has()&&!S.room&&!!st3S().tools.axe&&!st3S().f.tied&&!ST3.busy&&ST3.b&&ST3.b.i>=ST3_BY.split.i;
-  st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)<5,label:()=>'Chop a log',act(){const p=ST3_P.stump(),f=st3S().f;faceTo(p.x,p.z);startAnim('axe',.72,null,()=>{f.logs=(f.logs||0)+1;ST3.chop=performance.now();SFX.thud(0,.4);burst(p.x,p.z-.2,12,'#d8a860',1.4,.9,2);if(f.logs>=5)st3Save();});}});
+  st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)<5,label:()=>'Chop a log',act(){const p=st3Block(),f=st3S().f;if(typeof shGo==='function'&&shGo('axe',p,()=>this.act(),0))return;faceTo(p.x,p.z);startAnim('axe',.72,null,()=>{f.logs=(f.logs||0)+1;ST3.chop=performance.now();SFX.thud(0,.4);burst(p.x,p.z-.2,12,'#d8a860',1.4,.9,2);if(f.logs>=5)st3Save();});}});
   st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)>=5,label:()=>'Tie the kindling',act(){st3S().f.tied=1;addInv('kindling',1);SFX.plant&&SFX.plant();st3Say('A bundle of kindling, for Agnes.',2.6);if(ST3.b.id==='split')st3Go('dusk');else st3Save();}});
   st3Use({at:()=>st3PrintEnd(),r:1.7,on:beat('prints'),label:()=>'Look',act(){tk3Say([{t:'They go all the way round the house. They’re about your size.'},{t:'They stop here, under the window, side by side. The lamp is still lit.'},{t:'Nothing leads up to the house. Nothing leads away.'}],()=>{st3Odd('prints');SFX.page&&SFX.page();ST3.busy=true;
     openNote(tk3BookHtml(st3S(),''),'Close the book',()=>{ST3.busy=false;st3Go('car');});const b=$('noteText');if(b)setTimeout(()=>{const h=[...b.querySelectorAll('h4')].pop();if(h)h.scrollIntoView({block:'start'});},60);});}});

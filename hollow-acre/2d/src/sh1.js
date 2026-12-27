@@ -48,7 +48,7 @@ function shLoad(){if(!SH.on)return Promise.resolve();
       const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};
       if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null,shaft:Array.isArray(e.shaft)&&e.shaft.length===2?e.shaft:null,cell:Array.isArray(e.cell)&&e.cell.length===2?e.cell:null});}   // (a per-frame tool sheet: its kind, its part, the smear's z, the rod's shaft, a kind's own cell)
     return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
-      .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;shIcons();SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
+      .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;shClips();shIcons();SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
       if(typeof WDU!=='undefined')WDU.pvKey='';try{shDefLook();}catch(e){}});}
 // ---- which reset sheet a layer of today's wears: its own name plus the tool and the body. Head items use their own hoe and rod
 // sheets where they exist (today's head layers have none: they read the plain rows), else the plain sheet's rows 12-15
@@ -77,6 +77,14 @@ const shParts=T=>T&&T.bite?SH_TPARTS4:SH_TPARTS;
 // that went new rest, today's breath, new blink). A row's frames are the clip table's (farmer.json: its frame count from col 0), but the
 // run's col 0, which nothing plays: the run loops 1-8 in the world and in the maker's figure, and today's sheet keeps an unused frame there
 const SH_NEED=new Map();
+// ---- (OWNER_QUEUE 152) the axe and the pick swing by the height of what they strike. The swing at the ground is a tool sheet's rows 12-15; the low one (a
+// stump, a rock) lies on rows 4-7 and the tall one (a standing tree) on 16-19, which nothing ever drew from a tool's sheet (they held the walking sheet's
+// run and act). A file holds the blocks it has art for one after the other (index.json "rows": [12,16,4,8,16,20]); each is a clip of the tool's
+// sprite, 'low' and 'tall' beside 'thrust'. A body whose sheets have no such rows (hers) swings the one it has
+const SH_CLIP={low:4,tall:16},SH_OWN={_axe:[12,4,16],_pick:[12,4]};
+const shOwn=(t,r)=>!!t&&(SH_OWN[t]||[12]).some(b=>r>=b&&r<b+4),shOwnRows=t=>(SH_OWN[t]||[12]).flatMap(b=>[b,b+1,b+2,b+3]);
+const shRowAt=(s,r)=>{let n=0;for(let i=0;i+1<s.rows.length;i+=2){if(r>=s.rows[i]&&r<s.rows[i+1])return n+r-s.rows[i];n+=s.rows[i+1]-s.rows[i];}return -1;};
+function shClips(){for(const t in SH_OWN){const C=SPR['farmer'+t]&&SPR['farmer'+t].clips;if(C&&!C.low)for(const [k,b] of Object.entries(SH_CLIP))if(SH_OWN[t].includes(b))C[k]={N:[b,8],W:[b+1,8],S:[b+2,8],E:[b+3,8]};}}
 function shNeed(r){let m=SH_NEED.get(r);if(m!==undefined)return m;m=0;const C=SPR.farmer&&SPR.farmer.clips;
   if(C)for(const [clip,F] of Object.entries(C))for(const v of Object.values(F))if(Array.isArray(v)&&v[0]===r)m|=((1<<v[1])-1)&~(clip==='run'?1:0);
   if(!m)m=511;if(C)SH_NEED.set(r,m);return m;}
@@ -95,18 +103,19 @@ function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',
   for(const t of SH_TOOLS){const L=shBald(SH.base.wdLayers(w,t),w,bd),cover={},own=[];let first=true,n=0;
     for(const l of L){if(l.kind==='toolf')continue;const nm=shNameOf(l,t,bd),s=nm&&SH.spr[nm];
       if(!s){if(SH.force)continue;P=null;break;}own.push(s.src);n++;{const u=shUhOf(l,t,bd);if(u)own.push(SH.spr[u].src);}   // (its under-hair part, fetched with it)
-      const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
+      const rows=[];for(let r=0;r<29;r++)if(!t||shOwn(t,r))rows.push(r);
       for(const r of rows){const m=s.frames[r]|0;cover[r]=first?m:(cover[r]&m);}first=false;}
     if(!P)break;if(!n){for(const r in cover)cover[r]=0;}
-    if(t){const T=shToolSet(t,bd);if(T){for(const p of shParts(T)){for(let r=12;r<16;r++)cover[r]=(cover[r]|0)&(T[p].frames[r]|0);own.push(T[p].src);}P.tl[t]=T;}
+    if(t){const T=shToolSet(t,bd);if(T){for(const p of shParts(T)){for(const r of shOwnRows(t))cover[r]=(cover[r]|0)&(T[p].frames[r]|0);own.push(T[p].src);}P.tl[t]=T;}
       else if(!SH.force)for(const r in cover)cover[r]=0;}
-    for(const r in cover){const need=shNeed(+r);if(((cover[r]|0)&need)!==need)cover[r]=0;}   // (the complete-row rule)
+    for(const r in cover){const need=shNeed(t?12+r%4:+r);if(((cover[r]|0)&need)!==need)cover[r]=0;}   // (the complete-row rule)
     P.per[t]=cover;
     if(Object.values(cover).some(m=>m))for(const s of own)srcs.add(s);}
   if(P){P.srcs=[...srcs];let any=0;for(const t in P.per)for(const r in P.per[t])any|=P.per[t][r];if(!any)P=null;}
   if(SH.plans.size>40)SH.plans.clear();SH.plans.set(sig,P);return P;}
-// is (tool, row, col) a reset frame for this plan? (a tool sheet's own rows are 12-15; its others are the walking sheet's)
-function shCov(P,tool,row,col){const t=tool&&row>=12&&row<16?tool:'',c=P&&P.per[t];return !!c&&!!((c[row]|0)>>col&1);}
+// is (tool, row, col) a reset frame for this plan? (a tool sheet's own rows are 12-15, the axe's and the pick's shOwn's; its others are the walking sheet's)
+const shOwnIn=(P,t,r)=>shOwn(t,r)&&(r>=12&&r<16||!!(P&&P.per[t]&&P.per[t][r]));   // (rows 4-7 and 16-19 only where this look has them)
+function shCov(P,tool,row,col){const t=shOwnIn(P,tool,row)?tool:'',c=P&&P.per[t];return !!c&&!!((c[row]|0)>>col&1);}
 const shReady=P=>P.srcs.every(s=>IMG[s]&&IMG[s].width);
 // fetch a plan's sheets (decoded once, through the 2x loader), then build the looks again
 function shFetch(srcs){const need=srcs.filter(s=>!(IMG[s]&&IMG[s].width)&&!(HD.bad&&HD.bad[s]));if(!need.length)return;
@@ -146,7 +155,8 @@ function shToolCv(s,grade,lvl){const E=shToolCopy(s);if(!E)return null;const pal
 // is this frame of a tool sprite (the player's 'farmer_axe', a friend's, the maker's figure) a row drawn per frame? The sheet drawn for it
 // knows the plan it was composed with (SH.cvP: wdSheets notes it; the maker's figure: SH.pvc, the row it composed last); a row is drawn per
 // frame only where that plan covers it with the tool's set. -> {S: the set, row, f, tip} or null (today's stamp)
-function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.clips.thrust)return null;const C=m.clips.thrust[dir];if(!C)return null;
+// (clip: 'low' or 'tall', the swing at what stands higher than the ground; none: thrust)
+function shToolAt(nm,dir,f,clip){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.clips.thrust)return null;const C=(m.clips[clip||'thrust']||{})[dir];if(!C)return null;
   const row=C[0],t='_'+m.toolKind;f=f|0;let P=null;
   if(SH.pv){const V=SH.pvc;if(V&&V.t===t&&V.row===row)P=V.P;}else{const im=IMG[m.src];P=im&&typeof im==='object'&&SH.cvP.get(im)||null;}
   if(!P||!P.tl||!P.tl[t]||!shCov(P,t,row,f))return null;
@@ -160,12 +170,15 @@ function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.cli
 // changes, ms), the can's "pour" (per row: the rose's mouth in the frame) and "flow" (when the water starts and how long it runs, ms). He goes to
 // that spot in a step of at most .18 s, walking (to a thing further off he walks first, as ever), faces it and swings: the tool then lands on it
 const SH_STEP=.18,SH_NEAR=.55,SH_REACH=.95,SH_FARM={hoe:'farmer_hoe',water:'farmer_can',axe:'farmer_axe',pick:'farmer_pick'};
-const shFarmT=(nm,dir)=>{const R=shToolAt(nm,dir,0),T=R&&R.T;return T&&Array.isArray(T.ms)&&T.stand&&T.stand[R.row]?{R,T,st:T.stand[R.row],all:T.ms.reduce((a,b)=>a+b,0)/1000}:null;};
+const shFarmT=(nm,dir,sw)=>{const R=shToolAt(nm,dir,0,sw),T=R&&R.T;return T&&Array.isArray(T.ms)&&T.stand&&T.stand[R.row]?{R,T,sw:sw||'',st:T.stand[R.row],all:T.ms.reduce((a,b)=>a+b,0)/1000}:null;};
 // where he stands for it, and whether he can: a rock on the next square would push him off it, and the tool would land beside its mark
-const shSpot=(F,o)=>({x:o.x+F.st[0]/PPM,z:o.z+F.st[1]/PPM}),shFree=p=>{const q={x:p.x,z:p.z};collide(q,.3);return Math.hypot(q.x-p.x,q.z-p.z)<.02&&(!!S.room||typeof waterAt!=='function'||!waterAt(p.x,p.z));};
+// (a tall swing bites into the trunk's side: drawn for a trunk 12 px wide, so he stands further off by what this one is wider)
+const shTrunk=o=>{if(!o.trunkW){const k=typeof makeStump==='function'&&makeStump(o.spr);o.trunkW=k?Math.round((SPR[k].foot[2]||.2)*PPM)-1:6;}return o.trunkW;};
+const shWide=(F,dir,o)=>F.sw==='tall'?(shTrunk(o)-6)*(dir==='E'||dir==='S'?-1:1):0;
+const shSpot=(F,o,dir)=>({x:o.x+(F.st[0]+shWide(F,dir,o))/PPM,z:o.z+F.st[1]/PPM}),shFree=p=>{const q={x:p.x,z:p.z};collide(q,.3);return Math.hypot(q.x-p.x,q.z-p.z)<.045&&(!!S.room||typeof waterAt!=='function'||!waterAt(p.x,p.z));};
 // the side he works from: the one he is on; if something stands there, the free one with the shortest way to it (`path`, round what is between)
-function shSide(nm,dir,o){let best=null,bd=1e9;for(const d of [dir,...['S','E','N','W'].filter(q=>q!==dir)]){const F=shFarmT(nm,d);if(!F)continue;const at=shSpot(F,o);if(!shFree(at))continue;
-  const n0=Math.hypot(at.x-P.x,at.z-P.z);if(d===dir&&n0<=SH_REACH)return {dir:d,F,at,path:null};
+function shSide(nm,dir,o,sw,near){let best=null,bd=1e9;for(const d of [dir,...['S','E','N','W'].filter(q=>q!==dir)]){const F=shFarmT(nm,d,sw);if(!F)continue;const at=shSpot(F,o,d);if(!shFree(at))continue;
+  const n0=Math.hypot(at.x-P.x,at.z-P.z);if(d===dir&&n0<=(near||SH_REACH))return {dir:d,F,at,path:null};
   const path=tapRoute(P.x,P.z,at.x,at.z);if(!path)continue;let n=0,x=P.x,z=P.z;for(const q of path){n+=Math.hypot(q[0]-x,q[1]-z);[x,z]=q;}
   if(d===dir)return {dir:d,F,at,path};if(n<bd){best={dir:d,F,at,path};bd=n;}}return best;}
 // the hoe and the can at a square (round doTill, doWater, waterSoil): if his own side is not free he walks to the one that is, at his own
@@ -175,7 +188,8 @@ function shWork(_f,self,args,nm){const t=args[0],go=()=>_f.apply(self,args),W=SH
   if(!t||P.anim||P.walkTo||!SH.pl)return go();const dx=t.x-P.x,dz=t.z-P.z,dir=Math.hypot(dx,dz)>=.3?dirOf(dx,dz):P.dir;if(!shFarmT(nm,dir))return go();
   const q=shSide(nm,dir,t),no=()=>{SH.work=null;faceTo(t.x,t.z);TAP.mark=null;tSay('Can’t get there from here.',1);};if(!q)return no();
   const swing=()=>{SH.work={t,w:null};SH.went={o:t,dir:q.dir};SH.spot={t,x:q.at.x,z:q.at.z,dir:q.dir};try{return go();}finally{SH.went=null;}};if(!q.path)return swing();
-  const K=SH.work={t,w:null},step=i=>{const c=q.path[i];if(!c)return Math.hypot(q.at.x-P.x,q.at.z-P.z)<.12?swing():no();K.w=P.walkTo={x:c[0],z:c[1],t:0,then:()=>step(i+1)};};step(0);}
+  shRound(q,SH.work={t,w:null},swing,no);}
+function shRound(q,K,swing,no){const step=i=>{const c=q.path[i];if(!c)return Math.hypot(q.at.x-P.x,q.at.z-P.z)<.12?swing():no();K.w=P.walkTo={x:c[0],z:c[1],t:0,then:()=>step(i+1)};};step(0);}
 // ---- the five tools' icons (OWNER_QUEUE 151): drawn from the same models as what he holds (tools/art2x/reset/tool_icons.py), in the grade's
 // colours, the rod in its level's. Every place that shows a tool's picture asks iconOf, and that asks gradeIcon (toolfx.js)
 const SH_ICONS='spr/sh/icons.png',SH_ICON=['hoe','can','axe','pick','rod'];
@@ -186,29 +200,60 @@ function shIcon(k){const i=SH_ICON.indexOf(k),im=IMG[SH_ICONS];if(i<0||!SH.on||!
   g.putImageData(d,0,0);return GRADE_ICON[key]=c.toDataURL();}
 function shIcons(){const im=new Image();im.onload=()=>{IMG[SH_ICONS]=im;const hb=$('hotbar');if(hb)for(const q of hb.querySelectorAll('img[data-ic]'))q.removeAttribute('src');try{renderHotbar();}catch(e){}};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[SH_ICONS]&&im.src!==PACK[SH_ICONS])im.src=PACK[SH_ICONS];};im.src=SH_ICONS+'?b='+BUILD_ID;
   const _g=gradeIcon;gradeIcon=function(k){return shIcon(k)||_g.apply(this,arguments);};}
+// ---- what an axe or a pick strikes (OWNER_QUEUE 152): how high it stands ('': on the ground, 'low': up to his knee, 'tall': above his belt) and what
+// it is made of, which gives the colours of what flies from the edge
+const SH_WHAT=[[o=>o.choppable||o.kind==='tree'||o.kind==='pine','tall','wood'],[o=>o.debris==='stump'||o.block,'low','wood'],
+  [(o,clip)=>clip==='pick'&&!!(o.col||o.debris==='rock'),'low','stone'],[o=>o.debris==='twig','','wood'],[()=>true,'','earth']];
+const SH_CHIP={wood:['#d8b478','#8a5c34'],stone:['#ceccd4','#8a8690'],earth:['#7a563a','#543a2a']};
+const shWhat=(o,clip)=>{const w=SH_WHAT.find(q=>q[0](o,clip));return {h:w[1],m:w[2]};};
+// the game's own act at a tree, a stump, a rock (econ.js, regen.js, quarry.js, field3.js, story3.js) asks this before it spends anything. false: go on as
+// ever (no sheets for it, or he is there and this is the act's own second call); true: taken over. He goes to a free side of it, his own first,
+// round what is between, and there the act runs. With no free side nothing is swung or spent
+function shGo(clip,o,act,cost){const nm=SH_FARM[clip],W=SH.went;if(W&&W.o===o)return false;
+  if(!SH.on||!SH.pl||!o||P.anim||P.weaponSwing&&performance.now()<(P.weaponSwingT||0)||cost&&S.energy<cost)return false;
+  const K=SH.work;if(K&&P.walkTo&&P.walkTo===K.w)return true;SH.work=null;
+  const dx=o.x-P.x,dz=o.z-P.z,sw=shWhat(o,clip).h,A=SH.at,F=shFarmT(nm,P.dir,sw);if(!F)return false;
+  // (the side he faces, if its place is a step away: a trunk's is beside it, so the way to the trunk itself says less; else the side he comes from)
+  const s=shSpot(F,o,P.dir),dir=shHere(o)?A.dir:Math.hypot(s.x-P.x,s.z-P.z)<.8||Math.hypot(dx,dz)<.3?P.dir:dirOf(dx,dz);if(!shFarmT(nm,dir,sw))return false;
+  const q=shSide(nm,dir,o,sw,SH_NEAR),no=()=>{SH.work=null;faceTo(o.x,o.z);TAP.mark=null;tSay('Can’t get there from here.',1);};if(!q){no();return true;}
+  const swing=()=>{SH.work=null;SH.went={o,dir:q.dir};SH.at={o,x:q.at.x,z:q.at.z,dir:q.dir};try{act();}finally{SH.went=null;}};
+  if(q.path)shRound(q,SH.work={t:null,w:null},swing,no);else swing();return true;}
+// he stands where he has just struck it from (a tree's side is further off than the game's own reach): the next blow is at the same thing, or at the
+// stump it left, till he moves or turns
+const shHere=o=>{const A=SH.at;return !!A&&P.dir===A.dir&&Math.hypot(P.x-A.x,P.z-A.z)<.04&&(!o||A.o===o||A.o.stump===o);};
+// (the axe that stands in the yard's chopping block is his own: while he has the axe in his hands, or someone in the same game swings one there, the block is bare)
+function shBlock(){const o=typeof VAL3!=='undefined'&&VAL3.block;if(!o||!SPR.v3_chopping_block_bare)return;const m=P.anim,near=p=>Math.hypot(p.x-o.x,p.z-o.z)<2.2;
+  const out=heldKind()==='axe'||m&&m.clip==='axe'&&near(P)||typeof PEER_RS!=='undefined'&&Object.values(PEER_RS).some(p=>p.anim&&p.anim.clip==='axe'&&performance.now()-p.at<4000&&near(p));o.spr=out?'v3_chopping_block_bare':'v3_chopping_block';}
+function shSame(){const A=SH.at;if(!A||!shHere())return null;const o=A.o.hide?A.o.stump:A.o;return o&&!o.hide&&interact.find(i=>i.hew===o&&(!i.on||i.on()))||null;}
 // what an axe or a pick will strike: the game's own choice (game.js's walk-in)
 function shAhead(){let best=null,bd=1.8;for(const o of OBJ){if(!o.col||o.hide)continue;const dx=o.col.x-P.x,dz=o.col.z-P.z,d=Math.hypot(dx,dz);if(d>bd||d<.01)continue;
   if((dx*P.fx+dz*P.fz)/d<.6)continue;best=o;bd=d;}return best;}
 function shFarm(a,F,dir,at){let pre=0;
   if(at){const dx=at.x-P.x,dz=at.z-P.z,d=Math.hypot(dx,dz);if(d>2/PPM)pre=Math.min(SH_STEP,Math.max(.06,d/PACE.run));a.step={dx,dz,sh:Math.max(pre,.06)/(pre+F.all)};}
-  P.dir=dir;P.fx=dir==='E'?1:dir==='W'?-1:0;P.fz=dir==='S'?1:dir==='N'?-1:0;a.pre=pre;a.dur=pre+F.all;a.fireAt=(pre+F.T.hit/1000)/a.dur;
-  if(typeof MPV!=='undefined'&&MPV.an&&MPV.an.c===a.clip){MPV.an.d=+a.dur.toFixed(2);MPV.an.dir=dir;}}
+  P.dir=dir;P.fx=dir==='E'?1:dir==='W'?-1:0;P.fz=dir==='S'?1:dir==='N'?-1:0;a.pre=pre;a.sw=F.sw;a.dur=pre+F.all;a.fireAt=(pre+F.T.hit/1000)/a.dur;
+  if(typeof MPV!=='undefined'&&MPV.an&&MPV.an.c===a.clip){MPV.an.d=+a.dur.toFixed(2);MPV.an.dir=dir;MPV.an.h=F.sw||undefined;}}
+// what the blow throws up starts where the head went in, and flies back from the edge, up and to both sides: the game's own bits (`burst`, the tree's
+// chips), moved there, in the colours of what was struck
+function shBits(a,F,dir,m){const f=a.fire,C=SH_CHIP[m],tip=F.T.tip[F.R.row][4];if(!f)return;
+  a.fire=function(){const n0=parts.length,r=f.apply(this,arguments),x=P.x+(tip[0]-24)/PPM,z=P.z,h=(60-tip[1])/PPM,sx=dir==='E'?-1:dir==='W'?1:0;
+    for(let i=n0;i<parts.length;i++){const p=parts[i];if(p.size>2)continue;const u=Math.random();Object.assign(p,{x,z:z+.02,y:h,vx:sx*(.2+u*.9)+(Math.random()-.5)*(sx?.9:2.2),vz:0,vy:.9+Math.random()*1.3,col:C[i%3?0:1],size:i%4?1:2});
+      if(h<0){p.z=z-h+.02;p.y=0;}}return r;};}
 // the swing itself, round the game's startAnim
 function shSwing(_sa,self,args){const clip=args[0],nm=SH_FARM[clip],go=()=>_sa.apply(self,args);
   if(!nm||P.anim||P.walkTo||!SH.pl||P.weaponSwing&&performance.now()<(P.weaponSwingT||0))return go();   // (a weapon's swing in the mine: as ever)
-  const t=args[2],hew=clip==='axe'||clip==='pick',was=P.dir,W=SH.went;let o=t||null;SH.went=null;
-  if(hew)o=t?(t.col?t:{x:t.x,z:t.z,col:{x:t.x,z:t.z,r:.25}}):typeof OBJ!=='undefined'?shAhead():null;
-  const dx=o?o.x-P.x:0,dz=o?o.z-P.z:0,dir0=W&&o&&W.o===o?W.dir:o&&Math.hypot(dx,dz)>=.3?dirOf(dx,dz):was,F0=shFarmT(nm,dir0);if(!F0)return go();
-  const dir=dir0,F=F0;let at=o?shSpot(F,o):null;const d=at?Math.hypot(at.x-P.x,at.z-P.z):0;
+  const t=args[2],hew=clip==='axe'||clip==='pick',was=P.dir,W=SH.went;let o=W?W.o:t||null;SH.went=null;
+  if(hew&&!o)o=typeof OBJ!=='undefined'?shAhead():null;const what=hew&&o?t?{h:'',m:'earth'}:shWhat(o,clip):null,sw=what?what.h:'';
+  const dx=o?o.x-P.x:0,dz=o?o.z-P.z:0,dir0=W&&o&&W.o===o?W.dir:o&&Math.hypot(dx,dz)>=.3?dirOf(dx,dz):was,F0=shFarmT(nm,dir0,sw);if(!F0)return go();
+  const dir=dir0,F=F0;let at=o?shSpot(F,o,dir):null;const d=at?Math.hypot(at.x-P.x,at.z-P.z):0;
   if(d>(hew?SH_NEAR:SH_REACH)){if(!W&&hew){P.walkTo={x:at.x,z:at.z,t:0,then(){faceTo(o.x,o.z);SH.went={o,dir};startAnim.apply(self,args);}};return;}at=null;}
   let r;if(hew){const K={x:P.x,z:P.z};P.walkTo=K;try{r=go();}finally{if(P.walkTo===K)P.walkTo=null;}}else r=go();   // (game.js's walk-in passed over)
-  const a=P.anim;if(!a||a.clip!==clip)return r;shFarm(a,F,dir,at);
+  const a=P.anim;if(!a||a.clip!==clip)return r;shFarm(a,F,dir,at);if(hew&&at)shBits(a,F,dir,what.m);
   if(hew&&at&&F.T.over)SH.chop={o,dir,row:F.R.row,at:[Math.round(o.x*PPM)-Math.round(at.x*PPM),Math.round(o.z*PPM)-Math.round(at.z*PPM)],over:F.T.over[F.R.row]||null,bite:false,anim:a};
   return r;}
 // the frame such a swing shows now (main.js, coop.js): [clip, frame], the step's as walking; null: any other row, by the caller's own times
-function shTimes(nm,dir,a){if(!a||!SH_FARM[a.clip]||a===P.anim&&a.pre===undefined)return null;const F=shFarmT(nm,dir);if(!F)return null;
+function shTimes(nm,dir,a){if(!a||!SH_FARM[a.clip]||a===P.anim&&a.pre===undefined)return null;const F=shFarmT(nm,dir,a.sw);if(!F)return null;const cl=F.sw||'thrust';
   let x=(a.t-(a.pre!==undefined?a.pre:Math.max(0,a.dur-F.all)))*1000;if(x<0)return ['walk',1+Math.floor(a.t*1000/60)%8];
-  for(let k=0;k<8;k++){if(x<F.T.ms[k])return ['thrust',k];x-=F.T.ms[k];}return ['thrust',F.T.ms.findLastIndex(m=>m>0)];}
+  for(let k=0;k<8;k++){if(x<F.T.ms[k])return [cl,k];x-=F.T.ms[k];}return [cl,F.T.ms.findLastIndex(m=>m>0)];}
 // the pour: strands from the rose's mouth on a bow to the plant's middle, bright runs moving down them, broken on the leaves with drops
 // hopping off, and the soil going dark under it (patch: that alone). X, Y his feet on the screen, tx, ty the square's middle
 function shPour(g,nm,dir,a,X,Y,tx,ty,patch){const F=shFarmT(nm,dir),R=F&&F.R,m=F&&F.T.pour&&F.T.pour[R.row],W=F&&F.T.flow;if(!m||!W)return;
@@ -246,10 +291,11 @@ function shToolDraw(g,R,ox,oy,layer,o,bite){const S=R.S,gr=o&&o.grade||toolGrade
   const br=bite&&S.bite&&S.bite.z&&S.bite.z[R.row],bz=br&&br[R.f]||null;
   // a tool kind's own cell (the sheet's "cell":[w,h] in index.json, absent = 48x64; read here and nowhere else): wider by the same number
   // of columns on each side of her 48, taller by rows at the bottom, so her anchor stays where it is
-  const put=s=>{const c=shToolCv(s,gr,lv),cw=s.cell?s.cell[0]:WD_FW,ch=s.cell?s.cell[1]:WD_FH;if(c)g.drawImage(c,R.f*cw,(R.row-12)*ch,cw,ch,ox-((cw-WD_FW)>>1),oy,cw,ch);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
+  const put=s=>{const c=shToolCv(s,gr,lv),cw=s.cell?s.cell[0]:WD_FW,ch=s.cell?s.cell[1]:WD_FH;if(c)g.drawImage(c,R.f*cw,shRowAt(s,R.row)*ch,cw,ch,ox-((cw-WD_FW)>>1),oy,cw,ch);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);if(bz==='back')put(S.bite);}else{put(S.front);if(bz==='front')put(S.bite);if(z==='top')put(S.smear);}
   if(R.T&&R.T.pour)return null;   // (its water is shPour's)
-  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz)SH.own.add(tip);if(R.stream)tip.sh={d:R.stream,ph:R.water};return tip;}
+  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz||R.T&&R.T.stand)SH.own.add(tip);   // (stand: the swing's own bits fly, shBits)
+  if(R.stream)tip.sh={d:R.stream,ph:R.water};return tip;}
 // (P1 B4 can S and N) the stream of a row that has its own water table (the tip carries it, .sh): it ends where the art says from the tip, and has
 // weight: 'first' its upper half only, nothing landed yet; 'full' the engine's own stream to that end; 'last' one short piece still falling over
 // the wet patch and the puddle it left, no hopping drops; a pour frame the table leaves out draws none. The dabs, their path and their colours are
@@ -300,7 +346,7 @@ function shMaps(w,L){const s=L.sh,ks=Object.keys(s.keys),cs=ks.map(k=>wdCol(w,s.
   r={M,D:new Map()};if(SH.maps.size>200)SH.maps.clear();SH.maps.set(sig,r);return r;}
 // the body's face anchors for a reset frame ([cx, eye row, flags, torso top], as WD_ANC's)
 // (a tool's rows 12-15: its own, body_<f|m>.json tools[tool].anc, as WD_ANC keeps 4 rows a tool; else the body's plain rows)
-function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.body[P.bd];if(!B)return null;const T=tool&&row>=12&&row<16&&B.tools&&B.tools[tool]&&B.tools[tool].anc;
+function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.body[P.bd];if(!B)return null;const T=shOwnIn(P,tool,row)&&B.tools&&B.tools[tool]&&B.tools[tool].anc;
   const R=T&&T[row]||B.anc&&B.anc[row],A=R&&R[col];return Array.isArray(A)&&A.length===4?A:null;}
 // the reset sample's costume for a body, at its first picks (P1_ROLLOUT §5.6), for the creator and the tests
 function shSampleLook(bd){const B=SH.body[bd];return B&&B.look?JSON.parse(JSON.stringify(B.look)):null;}
@@ -386,7 +432,9 @@ if(SH.on&&typeof WD!=='undefined'){
       const k=Math.max(1,Math.floor(Math.min(96/crop[2],80/crop[3]))),ws=crop[2]*k+'px',hs=crop[3]*k+'px';if(cv.dataset.ws!==ws){cv.dataset.ws=ws;cv.style.setProperty('width',ws,'important');cv.style.setProperty('height',hs,'important');}
       cv.dataset.ok=wduSig();SH.cards.set(t,1);return true;};}
   // compose one reset frame (or a whole row) of a look into rgba out
-  const shCompose=(P,w,tool,row,c0,n,out)=>{SH.cur=P;try{SH.base.wdComposeRows(w,tool,row,row+1,out,null,{x0:c0*WD_FW,w:n*WD_FW});}finally{SH.cur=null;}};
+  // (a low or a tall swing's row: from where the file has it)
+  const shCompose=(P,w,tool,row,c0,n,out)=>{SH.cur=P;try{let src;if(shOwn(tool,row)&&(row<12||row>=16)){src={};for(const l of wdLayers(w,tool)){const im=IMG[l.m.src],at=shRowAt(l.m,row);if(im&&im.width&&at>=0)src[l.name]={im,sx:c0*WD_FW,sy:at*WD_FH};}}
+    SH.base.wdComposeRows(w,tool,row,row+1,out,null,{x0:c0*WD_FW,w:n*WD_FW,src});}finally{SH.cur=null;}};
   // the maker's and the wardrobe's figure (wardui378's wduPreview composes the one row it shows, 9 frames wide, with wdComposeRows): each of
   // the look's reset frames in that row composed as wdSheets composes it and put in its place, so the figure is what the world draws after
   // Drive. Its sheets are fetched the first time (the figure is composed again when they're in); the fists over a tool stay today's
@@ -414,10 +462,10 @@ if(SH.on&&typeof WD!=='undefined'){
         for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,r,c,1,d.data);out.push([c*WD_FW,r*WD_FH,d]);}return out;};
       const walk=[];for(let r=0;r<29;r++){const m=P.per[''][r]|0;if(m)walk.push([r,comp('',r,m)]);}
       for(const t of tools){const s=res[t];if(!s||!s.c)continue;const g=s.c.getContext('2d');for(const [r,L] of walk)if(!t||r<12||r>=16)for(const [x,y,d] of L)g.putImageData(d,x,y);
-        if(t)for(let r=12;r<16;r++){const m=P.per[t][r]|0;if(m)for(const [x,y,d] of comp(t,r,m))g.putImageData(d,x,y);}
+        if(t)for(const r of shOwnRows(t)){const m=P.per[t][r]|0;if(m){if(r<12||r>=16)g.clearRect(0,r*WD_FH,WD_FW*9,WD_FH);for(const [x,y,d] of comp(t,r,m))g.putImageData(d,x,y);}}
         // (P1 B4) a tool row drawn per frame: no fists over it (the drawn fists hold the drawn haft), its tool sheets copied; the sheet
         // notes its plan, so toolOverlay knows its rows wherever it is drawn (your sprite, a friend's)
-        if(t&&P.tl[t]){let any=0;for(let r=12;r<16;r++){const m=P.per[t][r]|0;any|=m;if(m&&s.f){const gf=s.f.getContext('2d');for(let c=0;c<9;c++)if(m>>c&1)gf.clearRect(c*WD_FW,r*WD_FH,WD_FW,WD_FH);}}
+        if(t&&P.tl[t]){let any=0;for(const r of shOwnRows(t)){const m=P.per[t][r]|0;any|=m;if(m&&s.f){const gf=s.f.getContext('2d');for(let c=0;c<9;c++)if(m>>c&1)gf.clearRect(c*WD_FW,r*WD_FH,WD_FW,WD_FH);}}
           if(any)for(const p of shParts(P.tl[t]))shToolCopy(P.tl[t][p]);}
         SH.cvP.set(s.c,P);}
       Object.defineProperty(res,'__sh',{value:P,enumerable:true,configurable:true});}catch(e){console.error&&console.error('reset art',e);}
@@ -444,14 +492,14 @@ if(SH.on&&typeof WD!=='undefined'){
     waterStream=function(g,from,to,t){const W=from&&from.sh;if(!W)return _ws.apply(this,arguments);
       const end=[from[0]+W.d[0],W.d[1]==null?to[1]:from[1]+W.d[1]];if(W.ph==='full')return _ws.call(this,g,from,end,t);if(W.ph==='first'||W.ph==='last')shWater(g,from,end,t,W.ph);};}
   if(typeof toolOverlay==='function'){const _to=toolOverlay;SH.base.toolOverlay=_to;
-    toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(!R)return _to.apply(this,arguments);
+    toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f,o&&o.clip);}catch(e){}if(!R)return _to.apply(this,arguments);
       // (P1 B4 axe S and N) the bite: o.bite forces it (the tests), else only on the chop at a stump it fits; her front part in the world is
       // noted for the draw over the stump (below)
       let bite=false;try{bite=o&&o.bite!==undefined?!!o.bite:shBiteNow(g,nm,R);}catch(e){}
       if(g===ctx2&&layer==='front'&&!SH.pv&&nm==='farmer_'+R.S.kind)SH.last={st:SH.stamp,R,ox,oy,o,bite};
       return shToolDraw(g,R,ox,oy,layer,o,bite);};}
   if(typeof fistOverlay==='function'){const _fo=fistOverlay;SH.base.fistOverlay=_fo;
-    fistOverlay=function(g,nm,dir,f){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(R)return;return _fo.apply(this,arguments);};}
+    fistOverlay=function(g,nm,dir,f,ox,oy,clip){let R=null;try{R=shToolAt(nm,dir,f,clip);}catch(e){}if(R)return;return _fo.apply(this,arguments);};}
   // (P1 B4 hoe) hitFx: no clods from the tip of a row whose drawn frames carry their own (SH_OWNHIT); every other tip as before
   if(typeof hitFx==='function'){const _hf=hitFx;SH.base.hitFx=_hf;
     hitFx=function(g,kind,tip,f){if(tip&&SH.own.has(tip))return;return _hf.apply(this,arguments);};}
@@ -475,7 +523,15 @@ if(SH.on&&typeof WD!=='undefined'){
   // the free side of the square, and the square marked till the swing is over (shWork)
   {const _t=doTill,_w=doWater,_s=waterSoil,_cc=computeContext;doTill=function(){return shWork(_t,this,arguments,'farmer_hoe');};doWater=function(){return shWork(_w,this,arguments,'farmer_can');};
     waterSoil=function(){return shWork(_s,this,arguments,'farmer_can');};
-    computeContext=function(){const c=_cc.apply(this,arguments),K=SH.work;if(K){if(K.w?P.walkTo===K.w:P.anim){if(S.mode==='play'&&!S.paused&&/^(hoe|can)$/.test(heldKind())){hlTile=K.t;TAP.hlCol='rgba(255,240,200,.8)';}}else SH.work=null;}return c;};
+    // (the pick at a tilled square, and at a sprinkler: the same way round to a free side)
+    if(typeof untill==='function'){const _u=untill;untill=function(){return shWork(_u,this,arguments,'farmer_pick');};}
+    if(typeof sprPick==='function'){const _p=sprPick;sprPick=function(t){if(!S.sprPlaced.some(p=>p[0]===t.i&&p[1]===t.j))return false;return shWork(_p,this,arguments,'farmer_pick')!==false;};}
+    // (he stands by the thing he has just struck: the button, a held key and a tap go on with it; a tap from further off lets shGo find the side)
+    const hewing=k=>k==='axe'||k==='pick';
+    if(typeof frontTarget==='function'){const _f=frontTarget;frontTarget=function(){const it=hewing(heldKind())&&shSame();return it&&toolNeed(it)===heldKind()?{kind:'item',it,x:it.x,z:it.z,r:it.r||1}:_f.apply(this,arguments);};}
+    if(typeof tapGo==='function'){const _g=tapGo;tapGo=function(T){const it=T&&T.kind==='item'&&T.it,k=heldKind();if(it&&it.hew&&hewing(k)&&T.mode==='tool'&&toolNeed(it)===k&&SH.pl&&shFarmT(SH_FARM[k],P.dir,shWhat(it.hew,k).h)&&Math.hypot(T.x-P.x,T.z-P.z)<9){tapDo(T);return;}return _g.apply(this,arguments);};}
+    computeContext=function(){shBlock();let c=_cc.apply(this,arguments);const K=SH.work,I=SH.at&&S.mode==='play'&&!S.paused&&(!c||!c.act||hewing(heldKind()))&&shSame();if(I)c={label:I.label(),ok:I.ok?I.ok():true,act:()=>I.act()};
+      if(K){if(K.w?P.walkTo===K.w:P.anim){if(K.t&&S.mode==='play'&&!S.paused&&/^(hoe|can|pick)$/.test(heldKind())){hlTile=K.t;TAP.hlCol='rgba(255,240,200,.8)';}}else SH.work=null;}return c;};
     // (he stands beside it: while he hasn't moved or turned, the square in front of him is the one he has just worked at)
     const _tt=targetTile;targetTile=function(){const q=SH.spot;if(q&&P.dir===q.dir&&Math.hypot(P.x-q.x,P.z-q.z)<.01)return q.t;return _tt.apply(this,arguments);};}
   if(typeof actStepE==='function'){const _ae=actStepE;actStepE=function(st,k){return st.sh?Math.min(1,k/st.sh):_ae.apply(this,arguments);};}

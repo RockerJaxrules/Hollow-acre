@@ -100,7 +100,8 @@ vendors.cook={name:'Grandpa’s stove',sub:'The recipe cards are in his handwrit
 {const st=interact.find(it=>it.on&&ROOMS.cabin&&Math.abs(it.x-(ROOMS.cabin.ox+7.9))<.01);if(st){st.label=()=>'Cook';st.act=()=>openShop('cook');}}
 // ---- farm debris now gives materials and costs energy; stumps need the axe
 {const add=farmDebris;farmDebris=function(){add();for(const it of interact){if(!it.act||!it.label)continue;const o=OBJ.find(q=>q.debris&&Math.abs(q.x-it.x)<.001&&Math.abs(q.z-it.z)<.001);if(!o)continue;const orig=it.act;
-    it.act=function(){if(P.anim)return;const cost=o.debris==='rock'?(pickCost()):o.debris==='weeds'?1:0;if(cost&&!spend(cost))return;faceTo(o.x,o.z);startAnim(o.debris==='rock'?'pick':'grab',o.debris==='rock'?.55:.45,null,()=>{orig.call(it);
+    if(o.debris==='rock')it.hew=o;
+    it.act=function(){if(P.anim)return;const cost=o.debris==='rock'?(pickCost()):o.debris==='weeds'?1:0;if(o.debris==='rock'&&typeof shGo==='function'&&shGo('pick',o,()=>it.act(),cost))return;if(cost&&!spend(cost))return;faceTo(o.x,o.z);startAnim(o.debris==='rock'?'pick':'grab',o.debris==='rock'?.55:.45,null,()=>{orig.call(it);
       if(o.debris==='rock')addInv('stone',1+(rand()<.3?1:0));if(o.debris==='weeds')addInv('fiber');if(o.debris==='twig')addInv('wood');});};}
   fieldDebris();};}
 // ---- the old Marrow mine, cut into the cliff behind the farm
@@ -128,7 +129,7 @@ function mineFloor(f){S.mineFloor=f;S.mineDeep=Math.max(S.mineDeep,f);const R=RO
   toast(f===1?'The old Marrow mine. The air is cold and smells of pennies.':`Floor ${f}.${f%5===0?' Somebody has scratched tally marks into the wall. They stop at your age.':''}`,2.4,f>=8);}
 function mineTarget(){if(S.room!=='mine')return null;let best=null,bd=1.3;for(const o of MINE.ores){if(o.hide)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);const dot=((o.x-P.x)*P.fx+(o.z-P.z)*P.fz)/(d||1);if(d<bd&&(d<.8||dot>.3)){bd=d;best=o;}}return best;}
 {const _cc=computeContext;computeContext=function(){if(S.room==='mine'){const L=MINE.ladder;if(L&&!L.hide&&Math.hypot(L.x-P.x,L.z-P.z)<1.1)return {label:'Climb down',ok:true,act(){fade(1);SFX.thud(0,.3);setTimeout(()=>{P.x=ROOMS.mine.ox+ROOMS.mine.door;P.z=ROOMS.mine.oz+ROOMS.mine.d-1;mineFloor(S.mineFloor+1);fade(0);},350);}};
-    const o=mineTarget();if(o)return {label:'Mine',ok:true,act(){if(!spend(pickCost()))return;faceTo(o.x,o.z);startAnim('pick',.55,null,()=>{o.hits++;SFX.thud(0,.35);burst(o.x,o.z,10,'#8a8690',1.4,.7,2);
+    const o=mineTarget();if(o)return {label:'Mine',ok:true,act(){if(typeof shGo==='function'&&shGo('pick',o,()=>this.act(),pickCost()))return;if(!spend(pickCost()))return;faceTo(o.x,o.z);startAnim('pick',.55,null,()=>{o.hits++;SFX.thud(0,.35);burst(o.x,o.z,10,'#8a8690',1.4,.7,2);
       const need=Math.max(1,ORE_HITS[o.ore]-(toolLv('pick')-1))+(o.ore==='iron'&&S.tools.pick<2?1:0);if(o.ore==='iron'&&S.tools.pick<2&&o.hits===1&&!S.first.ironSlow){S.first.ironSlow=1;toast('Iron is tough. Keep swinging: Grandpa’s old pick breaks it in four.',3);}
       if(o.hits<need&&need>2)toast(`${ITEMS[o.ore].name}: cracking ${o.hits}/${need}`,.7);
       if(o.hits>=need){o.hide=true;const k=circles.indexOf(o.col);if(k>=0)circles.splice(k,1);addInv('stone');if(o.ore!=='stone')addInv(o.ore,1+(rand()<.35?1:0));toast(`+${ITEMS[o.ore].name.toLowerCase()}`,1);
@@ -165,7 +166,7 @@ function econBoot(){placeMine();
 function makeDebris(spr,x,z,tile){const kind=spr.split('_')[0];const o=obj(spr,x,z,{kind:'prop',debris:kind});if(tile)tile.debris=o;
   if(kind==='rock'||kind==='stump'){o.col={x,z:z-.1,r:kind==='stump'?.36:.3};circles.push(o.col);}
   const verb={rock:'Break',stump:'Chop',weeds:'Pull',twig:'Pick up'}[kind];
-  interact.push({x,z,r:.75,on:()=>!o.hide,label:()=>verb,ok:()=>true,act(){if(P.anim)return;const cost={rock:pickCost(),stump:axeCost(),weeds:1,twig:0}[kind];if(cost&&!spend(cost))return;faceTo(o.x,o.z);
+  interact.push({x,z,r:.75,hew:kind==='weeds'?undefined:o,on:()=>!o.hide,label:()=>verb,ok:()=>true,act(){if(P.anim)return;const cost={rock:pickCost(),stump:axeCost(),weeds:1,twig:0}[kind];if((kind==='rock'||kind==='stump')&&typeof shGo==='function'&&shGo(kind==='rock'?'pick':'axe',o,()=>this.act(),cost))return;if(cost&&!spend(cost))return;faceTo(o.x,o.z);
     startAnim(kind==='rock'?'pick':kind==='stump'?'axe':'grab',.5,null,()=>{o.hits=(o.hits||0)+1;const need=kind==='stump'?(S.tools.axe>1?1:2):1;SFX.thud(0,kind==='rock'?.35:.2);
       burst(o.x,o.z,kind==='rock'?14:9,kind==='rock'?'#8a8690':kind==='weeds'?'#4a8a32':'#7d5636',1.3,.6,2);if(o.hits<need)return;
       o.hide=true;o.goneDay=S.day;if(o.col){const k=circles.indexOf(o.col);if(k>=0)circles.splice(k,1);}
@@ -201,11 +202,12 @@ setInterval(()=>{const hb=$('hotbar');if(!hb)return;hb.style.display=(S.mode!=='
 const TREE_COL={maple_orange:['#a8441a','#ec9a34'],maple_red:['#8c2222','#d8623a'],maple_gold:['#9c7818','#e4c84a'],maple_green:['#235a26','#52983a']};
 function treeChop(){for(const o of OBJ){if(o.hide||(o.kind!=='tree'&&o.kind!=='pine'))continue;if(o.room||o.x>=250)continue;if((o.p3o||o.spr)==='deadtree')continue;o.choppable=1;
   o.col=circles.find(c=>Math.hypot(c.x-o.x,c.z-(o.z-.1))<.35)||null;
-  interact.push({x:o.x,z:o.z+.2,r:1.2,on:()=>!o.hide,label:()=>'Chop',ok:()=>true,act(){if(P.anim)return;if(!spend(axeCost()))return;
-    {if(!o.trunkW){const sk=makeStump(o.spr);o.trunkW=sk?Math.round((SPR[sk].foot[2]||.2)*PPM)-1:6;}const vert=Math.abs(P.z-o.z)>Math.abs(P.x-o.x)*1.1;if(vert){P.x=o.x+.04;P.z=P.z>o.z?o.z+.55:o.z-.62;}else{const side=P.x<o.x?-1:1,d=(15+o.trunkW)/PPM;P.x=o.x+side*d;P.z=o.z+.06;}}faceTo(o.x,o.z);
+  interact.push({x:o.x,z:o.z+.2,r:1.2,hew:o,on:()=>!o.hide,label:()=>'Chop',ok:()=>true,act(){if(P.anim)return;if(typeof shGo==='function'&&shGo('axe',o,()=>this.act(),axeCost()))return;if(!spend(axeCost()))return;
+    if(!(typeof SH!=='undefined'&&SH.went&&SH.went.o===o)){if(!o.trunkW){const sk=makeStump(o.spr);o.trunkW=sk?Math.round((SPR[sk].foot[2]||.2)*PPM)-1:6;}const vert=Math.abs(P.z-o.z)>Math.abs(P.x-o.x)*1.1;if(vert){P.x=o.x+.04;P.z=P.z>o.z?o.z+.55:o.z-.62;}else{const side=P.x<o.x?-1:1,d=(15+o.trunkW)/PPM;P.x=o.x+side*d;P.z=o.z+.06;}}faceTo(o.x,o.z);
     startAnim('axe',.55,null,()=>{o.hits=(o.hits||0)+1;SFX.thud(0,.45);cam.shake=Math.max(cam.shake,.14);const cc=TREE_COL[o.spr]||['#1d4129','#356538'];
       // the trunk takes a bite on your side, the tree rocks away from you on its base, chips fly from the cut, a few leaves come down
-      o.notch=o.hits;o.notchSide=P.x<o.x?-1:1;if(!o.trunkW){const sk=makeStump(o.spr);o.trunkW=sk?Math.round((SPR[sk].foot[2]||.2)*PPM)-1:6;}o.rock={t:0,dir:P.x<o.x?1:-1};ROCKING.add(o);
+      o.notch=o.hits;o.notchSide=P.x<o.x?-1:1;   /* (his axe: sh1.js stands him on the side he bites) */
+      if(!o.trunkW){const sk=makeStump(o.spr);o.trunkW=sk?Math.round((SPR[sk].foot[2]||.2)*PPM)-1:6;}o.rock={t:0,dir:P.x<o.x?1:-1};ROCKING.add(o);
       for(let i=0;i<9;i++)parts.push({x:o.x+o.notchSide*o.trunkW/PPM,z:o.z+.02,y:.38,vx:o.notchSide*(.8+Math.random()*1.6),vz:(Math.random()-.5)*.6,vy:1.2+Math.random()*1.4,t:0,life:.5+Math.random()*.3,col:i%3?'#d8b478':'#8a5c34',size:i%2?2:1});
       if(typeof LEAVES!=='undefined'&&typeof LEAF_COL!=='undefined'&&LEAF_COL[o.spr]){const C=LEAF_COL[o.spr];for(let i=0;i<3;i++)LEAVES.push({x:o.x+(Math.random()-.5)*2.2,z:o.z+(Math.random()-.3)*.6,h:60+Math.random()*30,t:0,ph:Math.random()*6,col:C,land:0});}
       if(o.hits<[5,3,2][Math.min(3,toolLv('axe'))-1])return;
@@ -214,7 +216,7 @@ function treeChop(){for(const o of OBJ){if(o.hide||(o.kind!=='tree'&&o.kind!=='p
       const w=o.kind==='pine'?6:8;addInv('wood',w);toast(`Timber. +${w} wood.`,1.6);updateHud();
       if(rand()<.08)setTimeout(()=>toast('Carved into the heartwood, where no one could have reached it: your initials.',3,true),900);
       const sk=makeStump(o.spr)||'stump_maple';const st=obj(sk,o.x,o.z,{kind:'prop',debris:'stump',stumpOf:o});o.stump=st;st.col={x:o.x,z:o.z-.1,r:Math.max(.3,(SPR[sk].foot[2]||.4)*.85)};circles.push(st.col);
-      interact.push({x:o.x,z:o.z+.2,r:.85,on:()=>!st.hide,label:()=>'Chop',ok:()=>true,act(){if(P.anim)return;if(!spend(axeCost()))return;faceTo(st.x,st.z);
+      interact.push({x:o.x,z:o.z+.2,r:.85,hew:st,on:()=>!st.hide,label:()=>'Chop',ok:()=>true,act(){if(P.anim)return;if(typeof shGo==='function'&&shGo('axe',st,()=>this.act(),axeCost()))return;if(!spend(axeCost()))return;faceTo(st.x,st.z);
         startAnim('axe',.55,null,()=>{st.hits=(st.hits||0)+1;SFX.thud(0,.4);burst(st.x,st.z,10,'#7d5636',1.4,.7,2);if(st.hits<(S.tools.axe>1?1:2))return;
           st.hide=true;st.goneDay=S.day;const k=circles.indexOf(st.col);if(k>=0)circles.splice(k,1);addInv('wood',3);toast('The stump comes out. +3 wood.',1.4);});}});});}});}}
 // trees shake when hit

@@ -38,7 +38,7 @@ if(V3.on){
   const TW={a:[34,22,17,17],b:[32,22,16,17],c:[34,22,16,15],d:[30,20,15,13]};for(const k in TW)p3spr('v3p_twig_'+k,'twig_'+k,...TW[k]);
   {const _m=makeDebris;makeDebris=function(spr,x,z,t){const o=_m.apply(this,arguments),it=interact[interact.length-1];o.fd0=spr;if(!it||it.x!==x||it.z!==z)return o;const on=it.on;it.on=()=>!FD3.skip&&on();
     if(o.debris==='twig'){o.spr='v3p_twig_'+'abcd'[hash(x*7|0,z*11|0)*4|0];o.flip=hash(x*3|0,z*5|0)<.5;
-      it.label=()=>'Chop';it.act=()=>{if(P.anim||!spend(axeCost()))return;faceTo(o.x,o.z);startAnim('axe',.5,null,()=>{SFX.thud(0,.25);burst(o.x,o.z,9,'#7d5636',1.3,.6,2);off(o);addInv('wood',2);updateHud();});};}
+      it.label=()=>'Chop';it.act=()=>{if(P.anim||typeof shGo==='function'&&shGo('axe',o,()=>it.act(),axeCost())||!spend(axeCost()))return;faceTo(o.x,o.z);startAnim('axe',.5,null,()=>{SFX.thud(0,.25);burst(o.x,o.z,9,'#7d5636',1.3,.6,2);off(o);addInv('wood',2);updateHud();});};}
     if(o.debris==='weeds'){const a=it.act;it.act=function(){const free=!P.anim;a.apply(this,arguments);const r=S.gear&&REACH[S.gear.weapon];if(!free||!P.anim||!r)return;
       setTimeout(()=>{for(const s of tiles){const q=s.debris;if(!q||q===o||q.hide||q.debris!=='weeds'||Math.hypot(q.x-o.x,q.z-o.z)>=r)continue;off(q);addInv('fiber');burst(q.x,q.z,8,'#4a8a32',1.2,.6,2);}updateHud();},470);};}
     return o;};}

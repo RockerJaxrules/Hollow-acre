@@ -26,7 +26,7 @@ import tools_f as TF
 import him_f as HM
 import him_w as HW
 
-TOOLS = ('hoe', 'can')       # the swings whose sheets are cut from here (axe, pick: what lies on the ground)
+TOOLS = ('hoe', 'can', 'axe', 'axe_low', 'axe_tall', 'pick', 'pick_low')       # the swings whose sheets are cut from here (axe, pick: what lies on the ground)
 MS = {'hoe': [0, 133, 67, 50, 67, 83, 167, 60], 'axe': [0, 167, 117, 50, 33, 267, 133, 60], 'pick': [0, 183, 83, 50, 50, 117, 133, 60], 'can': [0, 240, 150, 150, 150, 150, 60, 0]}
 MS.update(axe_low=MS['axe'], axe_tall=[0, 167, 117, 50, 33, 267, 133, 60], pick_low=MS['pick'])
 FLOW = [240, 600]        # the can's water: when it starts, how long it runs, ms
@@ -472,7 +472,9 @@ def entry(back, front, smear, z, tip):
 
 
 # a pixel of his sleeve left alone between dark lines where an arm crosses it: closed (`lone` finds them)
-CLOSE = {('axe_low', 'E', 4): [(33, 44)],
+CLOSE = {('axe', 'S', 1): [(29, 45), (30, 45)],
+         ('axe_low', 'S', 1): [(29, 45), (30, 45)],
+         ('axe_low', 'E', 4): [(33, 44)],
          ('axe_low', 'E', 5): [(33, 44)],
          ('axe_low', 'E', 6): [(32, 43)],
          ('axe_low', 'W', 4): [(16, 44)],
@@ -480,7 +482,7 @@ CLOSE = {('axe_low', 'E', 4): [(33, 44)],
          ('axe_low', 'W', 6): [(17, 43)],
          ('axe_tall', 'E', 4): [(32, 44)],
          ('axe_tall', 'E', 5): [(32, 44)],
-         ('axe_tall', 'N', 2): [(18, 45)],
+         ('axe_tall', 'N', 2): [(18, 45), (32, 43), (33, 44), (33, 45)],
          ('axe_tall', 'S', 1): [(30, 45)],
          ('axe_tall', 'S', 2): [(30, 45)],
          ('axe_tall', 'S', 3): [(30, 45)],
@@ -503,7 +505,8 @@ CLOSE = {('axe_low', 'E', 4): [(33, 44)],
          ('rod', 'S', 6): [(30, 45)],
          ('rod', 'S', 7): [(30, 45)]}
 # a long sleeve's cloth at its edge with no line outside it: the line
-EDGE = {('hoe', 'E', 4): [(32, 44)], ('hoe', 'E', 5): [(32, 44)], ('hoe', 'W', 4): [(17, 44)], ('hoe', 'W', 5): [(17, 44)]}
+EDGE = {('hoe', 'E', 4): [(32, 44)], ('hoe', 'E', 5): [(32, 44)], ('hoe', 'W', 4): [(17, 44)], ('hoe', 'W', 5): [(17, 44)],
+        ('axe_tall', 'S', 2): [(16, 45)], ('pick', 'E', 6): [(31, 44)], ('pick', 'W', 6): [(18, 44)]}
 SLEEVES = {}            # (facing, pose) -> the arm in a long sleeve, on its grid a pixel larger all round
 
 

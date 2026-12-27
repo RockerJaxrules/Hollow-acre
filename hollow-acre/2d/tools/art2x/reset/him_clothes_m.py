@@ -875,7 +875,8 @@ def rest(seq, f, look):
 
 ARM_NAMES = {f: [(n, C.part(v[2])) for n, v in list(HT.ARM_T[f].items()) + [q for q in HT.FAR_T[f].items() if q[0].startswith('farm_')]] for f in 'SENW'}
 QUIET = tuple(HS.POSE) if HS else ()
-CLIPS = ('idle', 'walk', 'run', 'act') + QUIET + H.IN_SHEETS
+SWINGS = tuple(c for t in H.IN_SHEETS for c in H.swings_of(t))        # every tool's swings (the axe and the pick: one for each height)
+CLIPS = ('idle', 'walk', 'run', 'act') + QUIET + SWINGS
 
 
 def plain(clip, f, k):
@@ -938,6 +939,8 @@ def layered(clip, f, k, look):
     for i in worn(look):
         c2, l2 = H.compose(dress(p, f, (i,)))
         m = (l2 == SLOT[i]) & (lay != 'hair')          # (his hair lies over everything he wears)
+        if SLOT[i] != 'outer':                         # (the line of the fist in a long sleeve where his own frame shows cloth: his bare body has nothing there)
+            m |= (l2 == 'base') & (c2 != '.') & (lay == SLOT[i]) & (un == '.')
         for y, x in crumbs(i, clip, f, k):
             if lay[y, x] != 'hair':
                 c2[y, x], m[y, x] = 'o', True
@@ -953,11 +956,11 @@ def layered(clip, f, k, look):
 
 # ==================================================================================================================
 def cells(rows='body'):
-    """[(row, column, clip, facing, frame)] of the sheets: the body's 29 rows, or a tool's four"""
+    """[(row, column, clip, facing, frame)] of the sheets: the body's 29 rows, or a tool's: four for each of its swings"""
     R = {'walk': H.WALK_ROW, 'run': H.RUN_ROW, 'idle': H.IDLE_ROW, 'act': H.ACT_ROW}
     R.update({c: H.POSE_ROW[c] for c in QUIET})
     if rows != 'body':
-        return [(H.TOOL_ROW[f], k, rows, f, k) for f in 'NWSE' for k in range(8)]
+        return [(H.row_of(c)[f], k, c, f, k) for c in H.swings_of(rows) for f in 'NWSE' for k in range(8)]
     return [(R['walk'][f], 0, 'idle', f, 0) for f in 'NWSE'] + [(R[c][f], k, c, f, k) for c in R for f in 'NWSE' for k in frames(c, f) if f in R[c]]
 
 
@@ -975,14 +978,15 @@ def write(out, items=ITEMS):
             for k in meta['keys'].values():
                 k['was'] = [{P[c]: w for c, w in HC.WAS[i].items()}[h] for h, _ in k['steps']]
         for t in ('',) + tuple('_' + t for t in H.IN_SHEETS):
-            r0, nr = (12, 4) if t else (0, 29)
-            a, mask = np.zeros((nr * C.FH, 9 * C.FW, 4), np.uint8), {}
+            at = H.rows_in(t[1:]) if t else range(29)
+            a, mask = np.zeros((len(at) * C.FH, 9 * C.FW, 4), np.uint8), {}
             for r, c, clip, f, k in cells(t[1:] or 'body'):
                 g = layered(clip, f, k, (i,))[2][i]
-                a[(r - r0) * C.FH:(r - r0 + 1) * C.FH, c * C.FW:(c + 1) * C.FW] = C.render(g, HM.PAL)
+                y = at.index(r) * C.FH
+                a[y:y + C.FH, c * C.FW:(c + 1) * C.FW] = C.render(g, HM.PAL)
                 mask[str(r)] = mask.get(str(r), 0) | 1 << c
             Image.fromarray(a, 'RGBA').save(os.path.join(out, sheet + t + '_m.png'), optimize=True)
-            json.dump(dict(meta, frames=mask, **({'rows': [12, 16]} if t else {})), open(os.path.join(out, sheet + t + '_m.json'), 'w'), separators=(',', ':'), sort_keys=True)
+            json.dump(dict(meta, frames=mask, **({'rows': H.blocks(t[1:])} if t else {})), open(os.path.join(out, sheet + t + '_m.json'), 'w'), separators=(',', ':'), sort_keys=True)
             n += 1
     print('%d sheets' % n)
 
@@ -1074,7 +1078,7 @@ def view(out, items, clips, facings='SENW', sc=3):
                 a = C.render(layered(c, f, k, [i for i in look if i in ITEMS])[0], HM.PAL)
                 t = Image.fromarray(a).crop((0, 4, 48, 64))
                 x, y = (n, j * len(facings) + m) if len(facings) > 2 else (m * len(want) + n, j)
-                if c in H.IN_SHEETS:      # the tool in his hands, where the game lays it
+                if c in SWINGS:      # the tool in his hands, where the game lays it
                     t = with_tool(c, f, k, a).crop((24, 4, 72, 64))
                 img.paste(t, (x * W, y * HH), t)
     img.resize((img.width * sc, img.height * sc), Image.NEAREST).save(out)

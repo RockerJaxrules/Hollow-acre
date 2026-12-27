@@ -172,7 +172,8 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       if(!P.anim&&S.mode!=='scare'&&typeof rodFrame==='function'){const rf=rodFrame();if(rf>=0){nm='farmer_rod';clip='thrust';f=rf;}}
       if(S.mode==='scare')clip='hurt';P._fr=[nm,clip,clip==='hurt'?'S':P.dir,f||0];footShadow(P._fr,X,Y);
       if(typeof pl2DrawPlayer==='function'&&HD.pl2&&pl2DrawPlayer(X,Y,t,nm,clip,f))continue;   // (the player sheet v2, ?hd=1 only: pl2.js)
-      const tm=clip==='thrust'&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;let tip=null;
+      const sw=clip==='low'||clip==='tall'?{clip}:undefined;   /* (the axe and the pick at a thing that stands: sh1.js SH_CLIP) */
+      const tm=(clip==='thrust'||sw)&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;let tip=null;
       // water from the can lands on the square you're watering
       const pour=tm&&tm.toolKind==='can'&&f>=3&&f<=6;const wto=pour?(()=>{const a=P.anim,tg=a&&a.tgt;const wx=tg?tg.x:P.x+P.fx*.9,wz=tg?tg.z:P.z+P.fz*.9+.1;return P.dir==='N'?[sx(P.x)+15,sz(P.z)-36]:P.dir==='S'?[sx(wx)+3,sz(wz)-3]:[sx(wx),sz(wz)+4];})():null;   /* motion judge r2: facing down it watered his boots, facing away it was a stub on his hip */
       const wt=t+(f|0)*.15;   /* the stream shifts a third of its pattern each frame, so the pour flows even frame by frame */   /* the stream flows with the pour itself too, so every frame of it differs */
@@ -182,12 +183,12 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
          water seemed to spring upward like a fountain. Now it falls from the rose, in front, beside his right shoulder, to a
          splash on the ground ~30 px above his feet (the square in front of him, as the camera sees it) */
       let nst=null;if(tm&&!window.NO_TOOL_DRAW&&pour&&P.dir==='N'){const dc=WSTREAM_DUMMY||(WSTREAM_DUMMY=document.createElement('canvas').getContext('2d'));nst=toolOverlay(dc,nm,P.dir,f|0,ox,oy,'front')||toolOverlay(dc,nm,P.dir,f|0,ox,oy,'back');}
-      if(tm&&!window.NO_TOOL_DRAW){tip=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'back')||tip;if(tip&&pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}
+      if(tm&&!window.NO_TOOL_DRAW){tip=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'back',sw)||tip;if(tip&&pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}
       grabSet(X,Y,f|0,false);plantFx(X,Y,f|0,false);   /* the parts behind his body */   // facing away, the thing set down in front of him is behind his body
       drawSpr(nm,X,Y,clip,clip==='hurt'?'S':P.dir,clip==='hurt'?Math.min(5,Math.floor((performance.now()/120)%6)):f);
       grabSet(X,Y,f|0,true);plantFx(X,Y,f|0,true);
       if(typeof lanternDraw==='function')lanternDraw(ctx2,clip,t);
-      if(tm&&!window.NO_TOOL_DRAW){const t2=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'front');if(t2){tip=t2;if(pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}fistOverlay(ctx2,nm,P.dir,f|0,ox,oy);if(nst)waterStream(ctx2,nst,[nst[0]+3,nst[1]+6],wt);   /* judge r8: the splash must sit below the rose: the water falls 6 px to the soil above his right shoulder */if(tm.toolKind!=='can'&&tm.toolKind!=='rod'&&P.anim)hitFx(ctx2,tm.toolKind,tip,f|0);}
+      if(tm&&!window.NO_TOOL_DRAW){const t2=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'front',sw);if(t2){tip=t2;if(pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}fistOverlay(ctx2,nm,P.dir,f|0,ox,oy,sw&&clip);if(nst)waterStream(ctx2,nst,[nst[0]+3,nst[1]+6],wt);   /* judge r8: the splash must sit below the rose: the water falls 6 px to the soil above his right shoulder */if(tm.toolKind!=='can'&&tm.toolKind!=='rod'&&P.anim)hitFx(ctx2,tm.toolKind,tip,f|0);}
       fishDraw(ctx2,tip&&tm&&tm.toolKind==='rod'?tip:null,X,Y,t);}
     else if(d.hollow){const X=sx(H.x),Y=sz(H.z);
       // each state its own animation: the stalk, the still watch, the spider crawl, the scream, the lunge, the recoil

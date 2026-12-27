@@ -40,7 +40,7 @@ def load(d):
     ids, names = [], []
     for t in ('',) + tuple('_' + t for t in H.IN_SHEETS):
         for r, c, clip, f, k in M.cells(t[1:] or 'body'):
-            ids.append((t, r - (12 if t else 0), c))
+            ids.append((t, H.rows_in(t[1:]).index(r) if t else r, c))
             names.append((clip, f, k))
 
     def sheet(stem):
@@ -116,8 +116,9 @@ def wide(a):
 
 
 GAIT = ('walk', 'run')
+RAISED = H.SWINGS['axe'] + H.SWINGS['pick']      # (JUMP: into and out of frame 2 of these, and nowhere else, what shows may stay at the belt)
 WAIT = ()                         # (rows whose arms are being drawn again: counted apart until they are in, never closed)
-ARMS = {'skin': ('axe', 'pick', 'rod')}      # (single pixels of his own raised arms, him_t.py: these three are drawn again)
+ARMS = {'skin': ('rod',)}      # (single pixels of his own raised arms, him_t.py: the rod's are drawn again)
 
 
 def near_air(who):
@@ -195,6 +196,8 @@ def check(d, only=(), say=False, close=None):
             w = q[1:] + q[:1] if clip in GAIT else q[1:]
             for one, two in list(zip(q, w)) + list(zip(w, q)):
                 there = wide(np.roll(show[two], dy[one] - dy[two], 0)[None])[0] | np.roll(A[two], dy[one] - dy[two], 0) | A[one]
+                if clip in RAISED and 2 in (names[one][2], names[two][2]):        # (wound up he stretches: the shoulders go up, the belt stays)
+                    there |= wide(show[two][None])[0] | A[two]
                 m = body[one] & ~there
                 if m.sum() > SLACK:
                     y, x = [int(z[0]) for z in np.nonzero(m)]

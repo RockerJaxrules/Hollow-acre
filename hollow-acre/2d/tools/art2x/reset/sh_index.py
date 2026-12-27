@@ -8,8 +8,10 @@
                                       piece; while a piece is part-drawn its missing frames fall back to today's art)
 
 A sheet is spr/sh/pl/pl_<part>_<id>[_<tool>]_<f|m>.png with its JSON (the layer's keys: each slot's colours by step, the
-outline, the fixed colours, the derived ones; {"rows":[12,16]} on a tool sheet). Each sheet is checked:
-  - its size: 432x1856, or 432x256 for a tool sheet;
+outline, the fixed colours, the derived ones; {"rows":[12,16]} on a tool sheet, and [12,16,4,8] or [12,16,4,8,16,20] on one
+whose tool has another swing for what is low (rows 4-7) or tall (16-19), the file's blocks in that order: nothing plays the
+walking sheet's rows there). Each sheet is checked:
+  - its size: 432x1856, or 432 by 64 a row it holds for a tool sheet;
   - its frames: each drawn frame is one of today's clip table (spr/lpc/farmer.json: a clip's row holds its frame count),
     and (with --strict) every frame today's plain 1x layer (spr/lpc/pl, the same name without _f/_m) draws is drawn;
   - the feet: a shoe layer's frame ends on the row today's shoe layer's frame ends on (the soles on row 61, the anchor
@@ -112,6 +114,12 @@ def clip_masks():
 VALID = clip_masks()
 
 
+# (OWNER_QUEUE 152) the blocks of rows a tool sheet may hold, in the file's order: the swing, the low one, the tall one
+BLOCKS = {None: ([12, 16],), 'hoe': ([12, 16],), 'can': ([12, 16],), 'rod': ([12, 16],), 'pick': ([12, 16], [12, 16, 4, 8]), 'axe': ([12, 16], [12, 16, 4, 8, 16, 20])}
+rows_in = lambda b: [r for i in range(0, len(b), 2) for r in range(b[i], b[i + 1])]
+THRUST = {r: VALID[12 + r % 4] for b in BLOCKS['axe'] for r in rows_in(b)}         # (every swing has the frames of today's)
+
+
 def low_row(a, r, c):
     ys = np.nonzero(a[r * FH:(r + 1) * FH, c * FW:(c + 1) * FW, 3].any(1))[0]
     return int(ys.max()) if len(ys) else None
@@ -126,25 +134,27 @@ def check_sheet(n, strict):
     js = json.load(open(os.path.join(PLDIR, n + '.json')))
     im = Image.open(os.path.join(PLDIR, n + '.png'))
     rows = js.get('rows')
-    want = (432, 256) if rows else (432, 1856)
-    if rows and rows != [12, 16]:
-        errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16])' % (n, rows))
+    if rows and rows not in BLOCKS[tool[1:] or None]:
+        errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16], the axe and the pick their low and tall swings after them)' % (n, rows))
+        return None, errs, notes
+    want = (432, FH * len(rows_in(rows))) if rows else (432, 1856)
     if im.size != want:
         errs.append('%s: %dx%d, wanted %dx%d' % (n, im.size[0], im.size[1], *want))
         return None, errs, notes
     a = np.array(im.convert('RGBA'))
-    r0 = rows[0] if rows else 0
-    px = drawn(a, r0, a.shape[0] // FH)
+    at = rows_in(rows) if rows else list(range(29))
+    px = {at[r]: v for r, v in drawn(a, 0, a.shape[0] // FH).items()}
+    valid = THRUST if rows else VALID
     # the frames the sheet says it draws (sheet.py writes them: a frame whose layer is all covered is drawn, and empty)
     fr = {int(r): v for r, v in js['frames'].items()} if 'frames' in js else px
     for r, v in px.items():
         if v & ~fr.get(r, 0):
             errs.append('%s: row %d has pixels in frames it does not list (%s)' % (n, r, bin(v & ~fr.get(r, 0))))
     for r in fr:
-        if not (r0 <= r < r0 + a.shape[0] // FH):
+        if r not in at:
             errs.append('%s: lists row %d, outside its rows' % (n, r))
-        elif fr[r] & ~VALID.get(r, 0):
-            errs.append('%s: row %d draws frames the clip table does not have (%s)' % (n, r, bin(fr[r] & ~VALID.get(r, 0))))
+        elif fr[r] & ~valid.get(r, 0):
+            errs.append('%s: row %d draws frames the clip table does not have (%s)' % (n, r, bin(fr[r] & ~valid.get(r, 0))))
     al = a[..., 3]
     if ((al > 0) & (al < 255)).any():
         errs.append('%s: soft alpha in %d px' % (n, int(((al > 0) & (al < 255)).sum())))
@@ -172,12 +182,12 @@ def check_sheet(n, strict):
         t = np.array(Image.open(tp).convert('RGBA'))
         if rows and t.shape[0] == 29 * FH:
             t = t[12 * FH:16 * FH]          # today's older head items keep a whole sheet for a tool: its rows 12-15 count
-        if t.shape[:2] != a.shape[:2]:
+        if t.shape[:2] != ((4 * FH, a.shape[1]) if rows else a.shape[:2]):         # (a low and a tall swing are his own: today has none)
             errs.append('%s: today\'s %s is %dx%d' % (n, base, t.shape[1], t.shape[0]))
         else:
-            tf = drawn(t, r0, t.shape[0] // FH)
+            tf = drawn(t, at[0], t.shape[0] // FH)
             miss = sum(bin(tf.get(r, 0) & ~fr.get(r, 0)).count('1') for r in tf)
-            have = sum(bin(v & tf.get(r, 0)).count('1') for r, v in fr.items())
+            have = sum(bin(v & tf.get(r, 0)).count('1') for r, v in fr.items() if r in tf)
             (errs if strict and miss else notes).append('%s: %d of today\'s %d frames drawn (%d more)' % (
                 n, have, have + miss, sum(bin(v).count('1') for v in fr.values()) - have))
             if part == 'shoes':
@@ -186,16 +196,16 @@ def check_sheet(n, strict):
                 # the body passes over it (perspective: the ground moves up the frame), so those rows are only noted
                 for r, mk in fr.items():
                     for c in range(9):
-                        if not mk >> c & 1:
+                        if not mk >> c & 1 or rows and not 12 <= r < 16:
                             continue
-                        lo = low_row(a, r - r0, c)
+                        lo = low_row(a, r - at[0], c)
                         moving = r < 8 and c > 0
                         # P1 B2: a run's flight frame (both feet off the ground) may end above the anchor row where
                         # today's run frame does too (today's side-on run: frames 4 and 8 end on row 59)
-                        tlo = low_row(t, r - r0, c)
+                        tlo = low_row(t, r - at[0], c)
                         flight = 4 <= r < 8 and c > 0 and tlo is not None and tlo < 61 and lo is not None and lo < 61
                         if moving and r % 2 == 0:
-                            notes.append('%s: row %d col %d ends on row %s (today\'s %s)' % (n, r, c, lo, low_row(t, r - r0, c)))
+                            notes.append('%s: row %d col %d ends on row %s (today\'s %s)' % (n, r, c, lo, low_row(t, r - at[0], c)))
                         elif flight:
                             notes.append('%s: row %d col %d ends on row %s, off the ground on a run\'s flight frame (today\'s %s)'
                                          % (n, r, c, lo, tlo))
@@ -214,8 +224,10 @@ def check_tool_sheet(n):
     kind, part, b = TOOLNAME.match(n).groups()
     js = json.load(open(os.path.join(PLDIR, n + '.json')))
     im = Image.open(os.path.join(PLDIR, n + '.png'))
-    if js.get('rows') != [12, 16]:
-        errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16])' % (n, js.get('rows')))
+    if js.get('rows') not in BLOCKS[kind]:
+        errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16], the axe and the pick their low and tall swings after them)' % (n, js.get('rows')))
+        return None, errs, notes
+    at = rows_in(js['rows'])
     if js.get('tool') != kind or js.get('part') != part:
         errs.append('%s: its JSON says tool %r, part %r' % (n, js.get('tool'), js.get('part')))
     # a kind's own cell ("cell": [w, h], absent = 48x64): wider by an even number of columns (half on each side of her 48),
@@ -227,20 +239,20 @@ def check_tool_sheet(n):
                     % (n, cell))
         return None, errs, notes
     cw, chh = cell or (FW, FH)
-    if im.size != (9 * cw, 4 * chh):
-        errs.append('%s: %dx%d, wanted %dx%d' % (n, im.size[0], im.size[1], 9 * cw, 4 * chh))
+    if im.size != (9 * cw, len(at) * chh):
+        errs.append('%s: %dx%d, wanted %dx%d' % (n, im.size[0], im.size[1], 9 * cw, len(at) * chh))
         return None, errs, notes
     a = np.array(im.convert('RGBA'))
-    px = drawn(a, 12, 4, cw, chh)
+    px = {at[r]: v for r, v in drawn(a, 0, len(at), cw, chh).items()}
     fr = {int(r): v for r, v in js.get('frames', {}).items()}
     for r, v in px.items():
         if v & ~fr.get(r, 0):
             errs.append('%s: row %d has pixels in frames it does not list (%s)' % (n, r, bin(v & ~fr.get(r, 0))))
     for r, v in fr.items():
-        if not 12 <= r < 16:
+        if r not in at:
             errs.append('%s: lists row %d, outside its rows' % (n, r))
-        elif v & ~VALID.get(r, 0):
-            errs.append('%s: row %d draws frames the clip table does not have (%s)' % (n, r, bin(v & ~VALID.get(r, 0))))
+        elif v & ~THRUST.get(r, 0):
+            errs.append('%s: row %d draws frames the clip table does not have (%s)' % (n, r, bin(v & ~THRUST.get(r, 0))))
     al = a[..., 3]
     if ((al > 0) & (al < 255)).any():
         errs.append('%s: soft alpha in %d px' % (n, int(((al > 0) & (al < 255)).sum())))
@@ -292,7 +304,7 @@ def check_tool_sheet(n):
                     errs.append('%s: row %d frame %d has z %r and no %s' % (n, r, c, zr[c], part))
     elif z is not None:
         errs.append('%s: z on a %s part (only the smear and the bite have a z)' % (n, part))
-    entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': [12, 16], 'frames': {str(r): v for r, v in sorted(fr.items())},
+    entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': js['rows'], 'frames': {str(r): v for r, v in sorted(fr.items())},
              'keys': keys, 'outline': js.get('outline', '#2e1a01'), 'fixed': js.get('fixed', []), 'tool': kind, 'part': part}
     if shaft is not None:
         entry['shaft'] = shaft
@@ -312,7 +324,7 @@ def check_staging(kind, b, T, rows):
     if tg is not None and not (isinstance(tg, dict) and all(r in rows and isinstance(v, list) and len(v) == 2 and all(isinstance(q, int) for q in v)
                                                             for r, v in tg.items())):
         errs.append('%s: target %r (per row the set lists, [dx, dy] in px)' % (w, tg))
-    if ov is not None and not (isinstance(ov, dict) and all(r in (tg or {}) and isinstance(v, list) and all(isinstance(q, int) and 0 <= q < 8 for q in v)
+    if ov is not None and not (isinstance(ov, dict) and all((r in (tg or {}) or r in (T.get('stand') or {})) and isinstance(v, list) and all(isinstance(q, int) and 0 <= q < 8 for q in v)
                                                             for r, v in ov.items())):
         errs.append('%s: over %r (per row with a target, frames 0-7)' % (w, ov))
     if bt is not None:

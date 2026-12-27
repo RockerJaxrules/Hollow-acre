@@ -1286,7 +1286,7 @@ SWING['rod']['N'] = [
 # ================= the frames put together =================
 import sys
 import farm_m
-farm_m.use(sys.modules[__name__])         # (the hoe and the can: farm_m.py's rows, in all four facings)
+farm_m.use(sys.modules[__name__])         # (the hoe, the can, the axe and the pick: farm_m.py's rows, in all four facings)
 CELL.update({t: farm_m.CELL[t] for t in farm_m.TOOLS})
 
 
@@ -1348,7 +1348,7 @@ def tool_entry(tool, f, k):
             'smear': [sm[0] + dx, sm[1] + dy, rows(sm[2]), sm[3]] if sm else None}
 
 
-REDRAW = ('axe', 'pick', 'rod')           # (their arms are still the ones drawn before the ruler: listed by `arms`, not yet a fault)
+REDRAW = ('rod',)           # (their arms are still the ones drawn before the ruler: listed by `arms`, not yet a fault)
 
 
 def arms(tools=None):
@@ -1383,7 +1383,8 @@ def staging(tool):
     import sheet as SH, tools_f as TF, him as H
     out = dict(STAGING.get(tool, {}))
     if tool in farm_m.TOOLS:
-        out.update(farm_m.staging(tool, H.TOOL_ROW))
+        out.update(farm_m.staging(tool, H.row_of(tool)))
+        return out
     for f in 'SN':
         if (tool, f) in SH.TOOL_TARGET and f in SWING[tool]:
             (tx, ty), (x, y), (hx, hy) = SH.TOOL_TARGET[(tool, f)], SWING[tool][f][5]['at'], getattr(TF, tool.upper())[f][5]['origin']

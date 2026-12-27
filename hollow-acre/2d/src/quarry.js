@@ -5,10 +5,10 @@ const QROCKS=[];
 function quarrySetup(){if(QROCKS.length||typeof QUARRY==='undefined')return;
   for(const o of OBJ){const kind=QUARRY_ORE[o.spr];if(!kind||o.room||o.debris)continue;if(o.x<QUARRY.x0-4||o.x>QUARRY.x1+4||o.z<QUARRY.z0-4||o.z>QUARRY.z1+4)continue;
     const c=circles.find(q=>Math.abs(q.x-o.x)<1e-6&&Math.abs(q.z-(o.z-.1))<1e-6)||null;const q={o,kind,c,hits:0};QROCKS.push(q);
-    interact.push({x:o.x,z:o.z,r:.8,on:()=>!o.hide&&!S.room,label:()=>q.kind==='stone'?'Break':'Mine',ok:()=>true,act(){quarryHit(q);}});}
+    interact.push({x:o.x,z:o.z,r:.8,hew:o,on:()=>!o.hide&&!S.room,label:()=>q.kind==='stone'?'Break':'Mine',ok:()=>true,act(){quarryHit(q);}});}
   // a working quarry: always a few veins of each ore among the boulders
   for(const [kind,want] of [['iron',3],['copper',3],['coal',2]]){let have=QROCKS.filter(q=>q.kind===kind).length;for(const q of QROCKS){if(have>=want)break;if(q.kind!=='stone')continue;q.kind=kind;q.o.spr='ore_'+kind;have++;}}}
-function quarryHit(q){if(P.anim)return;const o=q.o;if(!spend(pickCost()))return;faceTo(o.x,o.z);
+function quarryHit(q){if(P.anim)return;const o=q.o;if(typeof shGo==='function'&&shGo('pick',o,()=>quarryHit(q),pickCost()))return;if(!spend(pickCost()))return;faceTo(o.x,o.z);
   startAnim('pick',.55,null,()=>{q.hits++;SFX.thud(0,.35);burst(o.x,o.z,12,q.kind==='copper'?'#c87a40':q.kind==='iron'?'#b8a090':q.kind==='coal'?'#2a2a2a':'#8a8690',1.4,.7,2);
     const need=Math.max(1,(ORE_HITS[q.kind]||1)-(toolLv('pick')-1))+(q.kind==='iron'&&S.tools.pick<2?1:0);
     if(q.kind==='iron'&&S.tools.pick<2&&q.hits===1&&!S.first.ironSlow){S.first.ironSlow=1;toast('Iron is tough. Keep swinging: Grandpa’s old pick breaks it in four.',3);}
