@@ -498,29 +498,7 @@ CUT3.scenes.hoe_seed_water={st3:1,place:'farmhouse',mark:'step',hour:15.4,post:1
   {walk:{mae:[[-8.2,7.05],[-9.5,6.35]]},sp:1.8,face:{mae:'S'},wait:'walk'},{pose:{mae:'clasp'},cam:{x:-6.2,z:4.6,k:1,t:2.6,e:'io'},wait:1.9}]};
 // ---------------------------------------------------------------- the road home: west on Route 9, on the real road. [0,0]: the road under the county line
 // Hollis's tow truck, nose to the west, seen from above like the car: hood, cab, a flat steel deck with the winch and the boom on it
-let cut3TowC=null;
-function cut3Tow(){if(cut3TowC)return cut3TowC;const c=cut3Mk(204,124),g=c.g,O='#140c0c',Y=['#3a2410','#6e4a18','#a8741e','#cc9632','#e8bf62'],S=['#1c1c26','#343642','#545866','#7c8290','#a8aebc'],b=(x,y,w,h,k)=>cut3P(g,x,y,w,h,k),poly=(k,...P)=>{g.fillStyle=k;let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
-    for(let y=y0;y<y1;y++){const xs=[];for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length];if((a[1]<=y)!==(q[1]<=y))xs.push(a[0]+(y-a[1])/(q[1]-a[1])*(q[0]-a[0]));}xs.sort((m,n)=>m-n);for(let i=0;i+1<xs.length;i+=2)g.fillRect(Math.round(xs[i]),y,Math.max(1,Math.round(xs[i+1])-Math.round(xs[i])),1);}};
-  b(10,55,172,40,O);                                                                                              // the whole of it, in its outline
-  b(12,57,50,21,Y[3]);b(12,57,50,2,Y[4]);b(12,66,50,1,Y[2]);b(34,59,2,17,Y[2]);b(12,76,50,2,Y[2]);               // the hood
-  b(12,78,56,15,Y[1]);b(12,78,56,2,Y[2]);b(12,86,56,1,S[3]);b(12,90,56,3,Y[0]);                                   // its side
-  b(6,62,6,32,O);b(7,63,4,30,S[3]);b(7,63,2,30,S[4]);b(12,63,2,6,'#ffe9a8');b(12,72,2,5,'#ffe9a8');               // bumper and lamps
-  poly(O,[56,60],[66,21],[112,21],[114,95],[62,95],[56,80]);poly('#5a7a92',[59,60],[68,24],[70,50],[64,76],[59,76]);poly('#8fb2c4',[61,58],[68,28],[68,36],[63,60]);   // the windscreen
-  b(69,24,42,26,Y[3]);b(69,24,42,2,Y[4]);b(69,24,2,26,Y[4]);b(109,24,2,26,Y[2]);b(72,38,36,1,Y[2]);                 // the roof of the cab
-  poly('#1a2434',[71,51],[108,51],[108,71],[66,71]);poly('#33506a',[76,51],[84,51],[72,71],[68,71]);b(88,51,2,20,Y[1]);poly('#33506a',[96,51],[100,51],[92,71],[90,71]);
-  b(65,71,46,22,Y[1]);b(65,71,46,2,Y[3]);b(80,75,6,1,S[4]);b(65,90,46,3,Y[0]);  // its door
-  b(83,15,14,10,O);b(84,16,12,8,'#7a3a08');b(85,16,10,6,'#ff9a24');b(86,17,4,3,'#ffe0a0');                         // the lamp on the roof
-  b(114,57,67,21,S[1]);for(let i=0;i<8;i++){b(116+i*8,59,7,17,S[2]);b(116+i*8,59,7,1,S[3]);}b(114,57,67,2,S[4]);   // the deck
-  b(114,78,67,15,Y[1]);b(114,78,67,2,Y[3]);b(114,90,67,3,Y[0]);b(180,64,3,28,S[2]);b(178,80,3,5,'#c8302a');
-  g.font='8px "Hollow Pixel",monospace';g.fillStyle=O;g.fillText('PRUITT’S',69,88);g.fillStyle='#f6e6bc';g.fillText('PRUITT’S',68,87);
-  b(118,44,18,20,O);b(119,45,16,18,S[1]);for(let i=0;i<4;i++)b(121+i*3,47,2,13,i&1?S[3]:'#8a5a34');b(117,50,2,6,S[4]);   // the winch, its cable wound on
-  const beam=(x0,y0,x1,y1,w,k)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)b(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),w,w,k);};
-  beam(158,72,163,34,5,O);beam(159,72,164,34,3,'#7a2a22');beam(134,66,184,18,6,O);beam(135,67,185,19,4,'#8a3026');beam(135,67,185,19,1,'#c45a42');beam(134,74,186,24,5,O);beam(135,75,187,25,3,'#6a2420');   // the boom
-  b(184,18,7,7,O);b(185,19,5,5,S[4]);b(188,25,1,34,'#0c0a0e');b(186,58,5,3,S[3]);b(186,61,2,6,S[3]);b(188,65,4,2,S[3]);b(190,62,2,4,S[3]);   // the cable and its hook
-  for(const x of [40,146]){g.fillStyle=O;g.beginPath();g.arc(x,95,14,0,7);g.fill();g.fillStyle='#26222a';g.beginPath();g.arc(x,95,12,0,7);g.fill();g.fillStyle='#4a4650';g.beginPath();g.arc(x,95,7,0,7);g.fill();g.fillStyle=S[4];g.beginPath();g.arc(x,95,4,0,7);g.fill();b(x-1,94,2,2,O);b(x-5,88,4,1,'#6a6672');}
-  // hard edges, like the rest of the game
-  const d=g.getImageData(0,0,204,124),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>120?255:0;g.putImageData(d,0,0);return cut3TowC=c;}
-const cut3TowAt=(x,z,o)=>Object.assign({key:'tow',x,z,dz:.5,life:1e9,draw(g,X,Y,t){g.fillStyle='rgba(10,10,14,.32)';g.beginPath();g.ellipse(X+2,Y+2,88,9,0,0,7);g.fill();g.drawImage(cut3Tow(),X-100,Y-108);const u=(t*1.3)%1;if(u<.5)cut3P(g,X-16,Y-93,12,8,'#ffc860');},
+const cut3TowAt=(x,z,o)=>Object.assign({key:'tow',x,z,dz:.5,life:1e9,draw(g,X,Y,t){veh3Draw(g,'tow',X,Y-20,{yaw:180,beacon:t});},
   glow(C,t){const u=(t*1.3)%1;cut3Glow(C,x-.3,z,88,u<.5?70:20,[255,170,70],.5);}},o||{});
 // the places it goes by, in the world's own paces
 const CUT3_R9=(x,z)=>[x+252,z-15.4],CUT3_W9={garage:[[116,25],[111,25.6],[105,29.6],[97,34],[84,34],[70,29],[60,25]],motel:[[-140,35],[-180,37],[-214,43]],county:[[-224,21],[-232,15],[-240,9],[-256,19],[-284,21]],farm:[[60,25],[40,13],[20,8.4],[0,8],[-18,11],[-34,26]]};
@@ -587,10 +565,7 @@ const cut3Thing=(spr,x,z,o)=>Object.assign({key:spr,x,z,life:1e9,draw(g,X,Y,t,C,
 const cut3Slid=(C,k)=>{const q=C.go&&C.go[k];return q?q[0]+(q[1]-q[0])*cut3E.io(cut3Cl((C.t-q[2])/q[3],0,1)):0;},cut3SlidTo=(C,k,a,b,T)=>{(C.go=C.go||{})[k]=[a,b,C.t,T];};
 
 // 10a. Hollis, and the pew. The tow truck with its nose up on what the church could lend him; he comes out from under it on his creeper
-let cut3TowT=null;
-function cut3TowUp(){if(cut3TowT)return cut3TowT;const c=cut3Mk(204,146),T=cut3Tow();for(let x=0;x<204;x++)c.g.drawImage(T,x,0,1,124,x,20-Math.round(Math.max(0,(146-x)/146)*18),1,124);return cut3TowT=c;}
-const CUT3_TOWUP=[{key:'towup',x:11,z:5.2,life:1e9,draw(g,X,Y){g.fillStyle='rgba(8,8,12,.45)';g.beginPath();g.ellipse(X,Y+1,92,10,0,0,7);g.fill();drawSpr('in_pew',X-58,Y+5,null,null,0,{ctx:g});g.drawImage(cut3TowUp(),X-100,Y-128);
-    for(let i=0;i<2;i++){const x=X-37+(i?2:0),y=Y-10-i*13;cut3P(g,x,y,25,13,'#1c100a');cut3P(g,x+1,y+1,23,11,'#6a4426');cut3P(g,x+1,y+1,23,2,'#9a6a3c');cut3P(g,x+1,y+6,23,1,'#4a2c18');cut3P(g,x+11,y+4,2,7,'#d8b878');cut3P(g,x+9,y+6,6,1,'#d8b878');}}},   // (a cross on each: they are the hymn boxes)
+const CUT3_TOWUP=[{key:'towup',x:11,z:5.2,life:1e9,draw(g,X,Y){veh3Draw(g,'tow_up',X,Y-21,{yaw:180});}},
   {key:'creeper',x:11.55,z:5.2,dz:.02,life:1e9,draw(g,X,Y,t,C){const a=C.act.hollis,s=cut3Slid(C,'under'),y=Y-7+Math.round(s*40);if(!a)return;g.save();g.beginPath();g.rect(X-30,Y-15,60,70);g.clip();
     if(s>0){cut3P(g,X-12,y-44,24,45,'#140a0a');cut3P(g,X-11,y-43,22,43,'#5a221c');cut3P(g,X-11,y-43,3,43,'#7c3228');for(const i of [-13,10])for(const j of [-40,-6])cut3P(g,X+i,y+j,3,5,'#0c0a0e');}
     if(!a.vis)cut3Who(g,Object.assign({},a,{dir:'S',clip:'idle',sh:0,hold:null,pose:null,lift:0,t:0,ph:0}),X,y,C);

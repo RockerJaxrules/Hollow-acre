@@ -1,5 +1,5 @@
 """vehicles_f.py: the vehicles as solid things, in px (a pace is 32). x to the front, y to the right side, z up. vehicles.py draws them.
-Nobody's make: a plain red saloon of the seventies and a farm pickup twenty years older."""
+Nobody's make: a plain red saloon of the seventies, a farm pickup twenty years older, the garage's tow truck, and three cars that stand about, new and long dead."""
 import math
 import numpy as np
 from vehicles import FLAT, Model, open_door
@@ -52,10 +52,16 @@ def at_side(m, P, y0, z0, y1, z1, side, **k):
     m.face([(x, side * (y0 + (y1 - y0) * (z - z0) / (z1 - z0)), z) for x, z in P], n=(0, side * (z1 - z0), y0 - y1), **k)
 
 
-# ---------------------------------------------------------------- the red car, and its numbers
+# ---------------------------------------------------------------- the red car, and the cars that only stand about: the same hand, other numbers
 # cab = foot and roof of the windscreen, foot and roof of the back pane; doors = the seams (the last one stops over the wheel); win = the side panes
 CAR = dict(body=['#33101a', '#5c1522', '#8a1e29', '#b32b2d', '#cd4336', '#f0866a', '#db5643'], cab=(25, 1, -46, -31), roof=(46.4, 48.4), doors=((19.5, 9), (-12.5, 9), (-30, 21)), grips=(-10, -28),
            win=([(17.5, 31.5), (-11, 31.5), (-11, 45), (-1.5, 45)], [(-14.5, 31.5), (-39.5, 31.5), (-27.5, 45), (-14.5, 45)]), seats=((-8, 38), (-32, 37)), boot=1, gleam=(-22, 4.4))
+SEDAN = dict(CAR, body=['#1a2826', '#2e443f', '#476259', '#668578', '#86a292', '#c2d4bd', '#97b1a0'], cab=(24, 5, -45, -30), top='cream', grille='mask', gleam=None,
+             win=([(18, 31.5), (-11, 31.5), (-11, 45), (3, 45)], [(-14.5, 31.5), (-38.5, 31.5), (-26.5, 45), (-14.5, 45)]))
+WAGON = dict(CAR, body=['#2c1c18', '#573826', '#7f5838', '#a87e52', '#c6a070', '#ecd6a8', '#d3b080'], cab=(24, 4, -59.5, -55), roof=(47, 49), boot=0, rack=1, planks=1, gleam=None, back=.25,
+             win=([(18, 31.5), (-10, 31.5), (-10, 45), (2, 45)], [(-13, 31.5), (-31, 31.5), (-31, 45), (-13, 45)], [(-34, 31.5), (-55.5, 31.5), (-53, 45), (-34, 45)]))
+COUPE = dict(CAR, body=['#241420', '#43222f', '#6a3140', '#8f4550', '#ad6162', '#e0a88e', '#bd7470'], cab=(12, -10, -54, -28), roof=(43.4, 45.2), doors=((9, 9), (-26, 9)), grips=(-23,), stripes=1, boot=0, back=.9,
+             win=([(5, 31.2), (-24, 31.2), (-24, 42), (-11.5, 42)], [(-27.5, 31.2), (-40, 31.2), (-29.5, 42), (-27.5, 42)]), seats=((-18, 37),))
 
 
 def redcar(door=None, K=CAR):
@@ -381,4 +387,272 @@ def coyle(load=None, door=None):
     return m
 
 
-MAKE = dict(red=redcar, coyle=coyle, coyle_full=lambda **k: coyle('crates', **k))
+# ---------------------------------------------------------------- Pruitt's tow truck: the pickup's bigger, squarer cousin, ten years younger
+def tow(load=None, door=None):
+    m = Model(dict(COMMON, body=['#2e1b10', '#64401a', '#94651e', '#c08a2c', '#dcab46', '#f4d684', '#e6ba58'], cream=['#54452f', '#85714e', '#b39d70', '#d9c796', '#efe3bb', '#fffae0', '#f6edcb'],
+                   boom=['#260e10', '#4c1a18', '#742a22', '#9c3e2e', '#c25c42', '#e48a64'], dark=['#200a0c', '#3a1214', '#5e1c1c', '#7a2622', '#6a1f1e', '#8c3a30'], steel=['#16161e', '#2a2c36', '#40444f', '#5c626c', '#7e858c', '#a9afb0'],
+                   rope=['#1c1614', '#3a2f28', '#5e4e40', '#83705a', '#a8957a', '#cbbb9e']), '#17110e')
+    m.gap = 5
+    R, FX, RX = 13, 46, -44
+
+    def cut(X, r=15.5):
+        return lambda c: (np.hypot(c[..., 0] - X, c[..., 2] - R) < r) & (np.abs(c[..., 1]) > 19)
+    # the nose: broad and flat, wings and bonnet in one
+    lo, hi = 12, 34
+    for sg in (1, -1):
+        m.face([(26, sg * 28, lo), (66, sg * 27, lo), (66, sg * 27, hi - 2), (26, sg * 28, hi)], 'body', 'wing%d' % sg, (0, sg, 0), cut=cut(FX))
+        m.face([(26, sg * 28, hi), (66, sg * 27, hi - 2), (65, sg * 20, hi), (26, sg * 20, hi + 1.6)], 'body', 'wing%d' % sg, (0, sg * .25, 1))
+        m.lines([(26, sg * 28, hi), (66, sg * 27, hi - 2)], None, 1, 1.3, (0, sg, 0))
+        m.face([(FX - 16, sg * 18, 3), (FX + 16, sg * 18, 3), (FX + 16, sg * 18, 30), (FX - 16, sg * 18, 30)], 'black', 'well', (0, sg, 0), tone=1)
+        m.line((60, sg * 27.4, 25), (64, sg * 27.3, 25), 'amber', 4, 3, (0, sg, 0))
+    hood = [(20, hi + 1), (18, hi + 6), (13, hi + 8), (0, hi + 8.6)]
+    m.loft([(26, [(y, z + 1.6) for y, z in hood]), (56, hood), (64, [(y * .97, z - 2) for y, z in hood])], [('body', 0)] * 3, 'hood', ('', 'body'))
+    m.lines([(28, 13, hi + 9), (62, 12.6, hi + 6.6)], None, -2, 1.3)
+    m.lines([(28, -13, hi + 9), (62, -12.6, hi + 6.6)], None, -2, 1.3)
+    # its face: a cream mask, four bars, a round lamp each side
+    m.face([(66.4, -26, 15), (66.4, 26, 15), (66.4, 26, 31), (66.4, -26, 31)], 'cream', 'face', (1, 0, 0), tone=4)
+    m.face([(66.6, -14.5, 17), (66.6, 14.5, 17), (66.6, 14.5, 29.6), (66.6, -14.5, 29.6)], 'black', 'face', (1, 0, 0), tone=1, lift=.4)
+    for z, q in ((19.5, (0, 1)), (23, (0, 1)), (26.5, (0, 1))):
+        m.line((67, -14, z), (67, 14, z), 'chr', 4, 3, (1, 0, 0), near=q)
+    m.face([(64, -20, hi - 1), (64, 20, hi - 1), (63.6, 17, hi + 4.6), (63.6, -17, hi + 4.6)], 'body', 'hood', (1, 0, 0), tone=2)
+    for sg in (1, -1):
+        m.tube((65.5, sg * 20.6, 23.4), (67.6, sg * 20.6, 23.4), 5.2, 'chr', 'eye%d' % sg, 16, bias=1)
+        m.disc((67.8, sg * 20.6, 23.4), (1, 0, 0), 5.2, 'chr', 'eye%d' % sg, 18, tone=4)
+        m.disc((68, sg * 20.6, 23.4), (1, 0, 0), 3.9, 'lamp', 'eye%d' % sg, 16, tone=3, lift=.4)
+        m.line((68.2, sg * 20.6 - 1, 25), (68.2, sg * 20.6 - 1, 24), 'lamp', 5, 3, (1, 0, 0))
+    # the cab
+    z0, zb, zr, zt = 12, 39, 57, 60
+    P0, P1, P2 = [(28, 24), (26, 27), (-11, 27), (-13, 24)], [(22.5, 21), (20.5, 23.5), (-9, 23.5), (-11, 21)], [(17, 17), (16, 19), (-5, 19), (-7, 17)]
+    full = lambda Q: Q + [(x, -y) for x, y in Q[::-1]]
+    A, B, C = full(P0), full(P1), full(P2)
+    for i in range(8):
+        j = (i + 1) % 8
+        m.face([A[i] + (z0,), A[j] + (z0,), A[j] + (zb,), A[i] + (zb,)], 'body', 'cab', c=(8, 0, 25))
+        m.face([A[i] + (zb,), A[j] + (zb,), B[j] + (zr,), B[i] + (zr,)], 'body', 'cab', c=(8, 0, 36))
+        m.face([B[i] + (zr,), B[j] + (zr,), C[j] + (zt,), C[i] + (zt,)], 'cream', 'cab', c=(6, 0, 36))
+        m.line(B[i] + (zr - .4,), B[j] + (zr - .4,), 'cream', 1, 1.2, np.append(np.add(A[i], A[j]) / 2 - [7, 0], 0))
+    m.face([p + (zt,) for p in C], 'cream', 'cab', (0, 0, 1))
+    for i in range(8):
+        j = (i + 1) % 8
+        m.line(C[i] + (zt,), C[j] + (zt,), None, 1, 1.3, lit=np.append(np.add(C[i], C[j]) / 2 - [5, 0], 0) / 14)
+    side = lambda P, sg, **k: at_side(m, P, 27, zb, 23.5, zr, sg, **k)
+    W1 = [(21, 40.5), (-4.5, 40.5), (-3.5, 54.5), (17, 54.5)]
+    for sg in (1, -1):
+        side(W1, sg, mat='glass', part='pane%d' % sg, lift=.4)
+        m.inside.append(dict(P=np.array([(x, sg * 25, z) for x, z in W1]), n=np.array([0, -sg, 0.]), mat='open', part=0, bias=0, lift=0, cut=None, two=True, tone=1, set=None))
+        m.lines([(23.5, sg * 27.1, 39), (23.5, sg * 27.1, 14)], None, -2, 1.6, (0, sg, 0))
+        m.lines([(-7, sg * 27.1, 39), (-7, sg * 27.1, 14), (23.5, sg * 27.1, 14)], None, -2, 1.6, (0, sg, 0))
+        m.lines([(25, sg * 27.1, 39.4), (-10, sg * 27.1, 39.4)], None, 1, 1.4, (0, sg, 0))
+        m.line((-4.5, sg * 27.3, 36.4), (-1, sg * 27.3, 36.4), 'chr', 5, 2, (0, sg, 0))
+        m.face([(22.4, sg * 27.1, 21), (-6, sg * 27.1, 21), (-6, sg * 27.1, 33), (22.4, sg * 27.1, 33)], 'cream', 'cab', (0, sg, 0), tone=4, lift=.3)
+        m.text.append(("PRUITT'S", (8.2, sg * 27.3, 26.8), 15.2, sg, 'dark'))
+        m.far = sg
+        m.tube((26, sg * 26, 43), (25, sg * 30, 45), .8, 'chr', 'mirror%d' % sg, 5)
+        m.box((24.5, min(sg * 29.5, sg * 33), 42.5), (26, max(sg * 29.5, sg * 33), 50), 'chr', 'mirror%d' % sg)
+        m.far = None
+        m.box((-12, min(sg * 22, sg * 30), 9), (28, max(sg * 22, sg * 30), 11.5), 'black', 'step%d' % sg)
+    fx = lambda z: 28 + (22.5 - 28) * (z - zb) / (zr - zb)
+    m.face([(fx(z), y, z) for y, z in ((-22, 41), (22, 41), (19.4, 54.8), (-19.4, 54.8))], 'glass', 'paneF1', (1, 0, .3), lift=.4)
+    m.face([(-12.6, y, z) for y, z in ((-15, 43), (15, 43), (14, 54), (-14, 54))], 'glass', 'paneB', (-1, 0, .1), lift=1)
+    m.box((-9, -21, 14), (-5, 21, 45), 'seat', 'in', inside=True)
+    m.box((-5, -21, 14), (8, 21, 30), 'seat', 'in', inside=True)
+    for sg in (1, -1):
+        m.face([(26, sg * 25, 11), (-11, sg * 25, 11), (-11, sg * 25, 40), (26, sg * 25, 40)], 'black', 'in', (0, 1, 0), inside=True, two=True, tone=1)
+    # the lamp on its roof
+    m.tube((5, 0, zt), (5, 0, zt + 1.6), 4.8, 'steel', 'dome', 12, bias=1)
+    m.ball((5, 0, zt + 2), 4.2, 'amber', 'dome', 1.2, 0, 12, 6)
+    # behind: two steel boxes with doors, a plate deck between them
+    x0, x1, w, dk = -76, -16, 28, 28
+    for sg in (1, -1):
+        m.face([(x0, sg * w, 13), (x1, sg * w, 13), (x1, sg * w, dk), (x0, sg * w, dk)], 'body', 'box%d' % sg, (0, sg, 0), cut=cut(RX))
+        m.face([(x0, sg * w, dk), (x1, sg * w, dk), (x1, sg * (w - 8), dk), (x0, sg * (w - 8), dk)], 'body', 'box%d' % sg, (0, 0, 1))
+        m.face([(x0, sg * (w - 8), dk), (x1, sg * (w - 8), dk), (x1, sg * (w - 8), dk - 5), (x0, sg * (w - 8), dk - 5)], 'body', 'box%d' % sg, (0, -sg, 0))
+        m.lines([(x0, sg * w, dk), (x1, sg * w, dk)], None, 1, 1.3, (0, sg, 0))
+        for a, b in ((-29, -18), (-74, -62)):                                                 # a door in each end of the box
+            m.lines([(a, sg * w, 16), (b, sg * w, 16), (b, sg * w, 26), (a, sg * w, 26), (a, sg * w, 16)], None, -2, 1.2, (0, sg, 0))
+            m.line(((a + b) / 2 - 1, sg * (w + .2), 21.5), ((a + b) / 2 + 1, sg * (w + .2), 21.5), 'chr', 4, 2, (0, sg, 0))
+        m.face([(RX - 16, sg * 18, 3), (RX + 16, sg * 18, 3), (RX + 16, sg * 18, 27), (RX - 16, sg * 18, 27)], 'black', 'well', (0, sg, 0), tone=1)
+        m.face([(x0 - .4, sg * 24 - 2.4, 19), (x0 - .4, sg * 24 + 2.4, 19), (x0 - .4, sg * 24 + 2.4, 24), (x0 - .4, sg * 24 - 2.4, 24)], 'tail', 'back', (-1, 0, 0), tone=3, lift=.4)
+        for X in (FX, RX):
+            m.wheels.append((X, sg * 29, R, 8.5, X > 0, dict(rim=7.4, mat='cream', ring='cream', rt=2, holes=4, at=5.2, hole=1.2, hub=3, hubmat='steel', ht=4)))
+    m.face([(x0, -w, 13), (x0, w, 13), (x0, w, dk), (x0, -w, dk)], 'body', 'back', (-1, 0, 0))
+    m.face([(x1, -w, 13), (x1, w, 13), (x1, w, dk), (x1, -w, dk)], 'body', 'back', (1, 0, 0))
+    m.face([(x0, -20, dk - 5), (x1, -20, dk - 5), (x1, 20, dk - 5), (x0, 20, dk - 5)], 'steel', 'deck', (0, 0, 1), tone=3)
+    for x in range(-70, -18, 9):
+        m.line((x, -19, dk - 5), (x, 19, dk - 5), 'steel', 2, 1.2)
+    m.face([(x0 - .4, -14, 17), (x0 - .4, -4, 17), (x0 - .4, -4, 22), (x0 - .4, -14, 22)], 'plate', 'back', (-1, 0, 0), tone=3, lift=.4)
+    m.line((x0 - .6, -11.5, 19.5), (x0 - .6, -6.5, 19.5), 'plate', 1, 2, (-1, 0, 0))
+    m.box((x0 - 3, -27, 9), (x0, 27, 14), 'black', 'bumpB')
+    for y in range(-24, 24, 8):                                                              # its warning stripes
+        m.face([(x0 - 3.2, y, 9.4), (x0 - 3.2, y + 4, 9.4), (x0 - 3.2, y + 6, 13.6), (x0 - 3.2, y + 2, 13.6)], 'body', 'bumpB', (-1, 0, 0), tone=4, lift=.4)
+    # the winch behind the cab, and the boom: two legs that meet over the tail, held up by a post each
+    m.tube((-24, -9, 31), (-24, 9, 31), 5, 'rope', 'winch', 14)
+    for y in (-10.5, 10.5):
+        m.tube((-24, y - 1, 31), (-24, y + 1, 31), 6.6, 'steel', 'winch%d' % y, 14)
+        m.disc((-24, y + (1.1 if y > 0 else -1.1), 31), (0, 1 if y > 0 else -1, 0), 6.6, 'steel', 'winch%d' % y, 14, tone=3)
+        m.box((-27, y - 1.6, dk - 5), (-21, y + 1.6, 30), 'steel', 'winch%d' % y)
+    H = (-68, 0, 51.5)
+    for sg in (1, -1):
+        m.tube((-31, sg * 14, dk - 5), (H[0], sg * 2.4, H[2]), 2.3, 'boom', 'boom%d' % sg, 8)
+        m.tube((-57, sg * 15, dk - 5), (-57, sg * 6.6, 44.5), 1.9, 'boom', 'post%d' % sg, 7)
+    m.tube((-57, -7, 44), (-57, 7, 44), 1.7, 'boom', 'tie', 7)
+    m.tube((H[0], -3.6, H[2]), (H[0], 3.6, H[2]), 3.6, 'steel', 'pulley', 12, bias=1)
+    m.line((-26, 0, 35.6), (H[0], 0, H[2] + 3), 'rope', 4, 2)
+    m.tube((H[0] - 3, 0, H[2]), (H[0] - 3, 0, 33), .9, 'rope', 'cable', 5)
+    m.tube((H[0] - 3, 0, 33.4), (H[0] - 3, 0, 30), 2, 'steel', 'hook', 8)
+    m.tube((H[0] - 3, 0, 30), (H[0] - 6, 0, 27), 1.2, 'steel', 'hook', 6)
+    m.tube((H[0] - 6, 0, 27), (H[0] - 8, 0, 29.6), 1.1, 'steel', 'hook', 6)
+    # under it, and the bumper in front
+    m.box((x0 + 14, -20, 7), (60, 20, 13), 'black', 'well', bias=-1)
+    q = [(64, 29), (69, 28), (71, 24), (71, -24), (69, -28), (64, -29)]
+    for i in range(5):
+        m.face([q[i] + (10,), q[i + 1] + (10,), q[i + 1] + (15,), q[i] + (15,)], 'chr', 'bumpF', c=(20, 0, 14))
+    m.face([p + (15,) for p in q], 'chr', 'bumpF', (0, 0, 1))
+    m.lines([(a - .8, b, 15) for a, b in q], 'chr', 5, 1.2)
+    m.face([(71.2, -5, 10.4), (71.2, 5, 10.4), (71.2, 5, 14.6), (71.2, -5, 14.6)], 'plate', 'bumpF', (1, 0, 0), tone=2, lift=.4)
+    m.line((71.4, -2.6, 12.6), (71.4, 2.6, 12.6), 'plate', 1, 2, (1, 0, 0))
+    m.plan = (-78, 70, 28)
+    m.ends = ((65.6, 54, 18, 28), (-74, -52, 18, 28))
+    m.warp = bent(39, 57, .34, 27.2)
+    m.soft = [('cream', 'cab', 0), ('body', 'hood', 0)]
+    m.seats = dict(driver=(5, -8.5, 33.5), beside=(11, 8.5, 33.5))
+    m.turns = (45, 135, 240, 315)
+
+    def wear(s):
+        c = s.car
+        b = np.isin(s.mat, [s.keys.index('body')])
+        low = b & (c[..., 2] < 12 + 6 * lumps(c[..., 0] / 6, np.sign(c[..., 1]) * 3 + c[..., 2] / 9, 5)) & (c[..., 2] < 18)
+        s.mat[low] = s.keys.index('mud')
+        s.tone[low] = np.clip(s.tone[low], 1, 3)
+    m.wear = wear
+    m.mats['open'] = m.mats['glass']
+    return m
+
+
+def tipped(m, a, X=-44, Z=13):
+    """the whole of it tipped nose up by a degrees over its back axle, the wheels with it"""
+    c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+
+    def to(p):
+        p = np.asarray(p, float)
+        return np.stack([X + (p[..., 0] - X) * c - (p[..., 2] - Z) * s_, p[..., 1], Z + (p[..., 0] - X) * s_ + (p[..., 2] - Z) * c], -1)
+
+    def back(p):
+        return np.stack([X + (p[..., 0] - X) * c + (p[..., 2] - Z) * s_, p[..., 1], Z - (p[..., 0] - X) * s_ + (p[..., 2] - Z) * c], -1)
+    turn = lambda n: np.array([n[0] * c - n[2] * s_, n[1], n[0] * s_ + n[2] * c])
+    for f in m.f + m.inside:
+        f['P'], f['n'] = to(f['P']), turn(f['n'])
+        f['cut'] = (lambda q: lambda p: q(back(p)))(f['cut']) if f['cut'] else None
+    for l in m.l:
+        l['p'], l['q'] = to(l['p']), to(l['q'])
+        l['n'] = None if l['n'] is None else turn(l['n'])
+    m.text = [(t[0], tuple(to(t[1]))) + tuple(t[2:]) for t in m.text]
+    m.wheels = [(float(q[0]), y, r, w, 0, dict(k, z=float(q[2]))) for x, y, r, w, f, k in m.wheels for q in (to((x, y, r)),)]
+    m.along = (c, 0, s_)
+    w0 = m.wear
+
+    def wear(s):
+        k = s.car
+        s.car = back(k)
+        w0(s)
+        s.car = k
+    m.wear = wear
+    return m
+
+
+def tow_up(boots=False):
+    """before the garage: its front up on a church pew and two hymn books, and Hollis's boots under it"""
+    m = tipped(tow(), 15.5)
+    m.mats['pew'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#20130e', '#3e2619', '#5c3a25', '#7c5234', '#9a6c46', '#ba8c60')]
+    m.mats['book'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#260a0e', '#4c141a', '#6e1f24', '#8c2c2e', '#a8443e', '#c87060')]
+    m.mats['jean'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#141a26', '#23304a', '#344766', '#486084', '#6680a2', '#8ca4c0')]
+    m.mats['boot'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#1c100c', '#38211a', '#543226', '#704636', '#8c5e4a', '#aa7c62')]
+    x0, x1 = 19, 79
+    m.box((x0, -42, 9), (x1, -15, 13), 'pew', 'seat_')                                        # the seat, its foot, its back, an end at each side
+    m.face([(x0, -40, 0), (x1, -40, 0), (x1, -40, 9), (x0, -40, 9)], 'pew', 'seat_f', (0, -1, 0), tone=2)
+    for x in range(x0 + 10, x1, 11):
+        m.line((x, -40.2, 1), (x, -40.2, 8.6), 'pew', 1, 1.6, (0, -1, 0))
+    m.box((x0, -17, 13), (x1, -14, 27), 'pew', 'back_')
+    for x in (x0 - 4, x1):
+        m.box((x, -44, 0), (x + 4, -13, 17), 'pew', 'end%d' % x)
+        m.box((x, -19, 17), (x + 4, -13, 32), 'pew', 'end%d' % x)
+    fx = m.wheels[0][0] if m.wheels[0][0] > 0 else m.wheels[2][0]
+    fz = max(w[5]['z'] for w in m.wheels) - m.wheels[0][2]                                      # where the front tyre's foot is: the books fill what is left
+    h = (fz - 13) / 2
+    m.box((fx - 17, -40, 13), (fx + 15, -19, 13 + h), 'book', 'b1')
+    m.face([(fx - 16.4, -40.2, 13 + h * .22), (fx - 11, -40.2, 13 + h * .22), (fx - 11, -40.2, 13 + h * .8), (fx - 16.4, -40.2, 13 + h * .8)], 'cream', 'b1', (0, -1, 0), tone=4, lift=.5)
+    m.line((fx - 8, -40.3, 13 + h * .5), (fx + 10, -40.3, 13 + h * .5), 'body', 4, 2, (0, -1, 0))
+    m.box((fx - 13, -38, 13 + h), (fx + 14, -20, 13 + 2 * h), 'jean', 'b2')
+    m.face([(fx - 12.4, -38.2, 13 + h * 1.2), (fx + 11, -38.2, 13 + h * 1.2), (fx + 11, -38.2, 13 + h * 1.85), (fx - 12.4, -38.2, 13 + h * 1.85)], 'cream', 'b2', (0, -1, 0), tone=4, lift=.5)
+    if boots:
+        for x, t in ((-5, -1.6), (6, 1.2)):
+            m.tube((x, -10, 4.5), (x, -35, 4.2), 3.5, 'jean', 'leg%d' % x, 9)
+            m.tube((x, -33, 4), (x + t, -39, 4), 4, 'boot', 'shoe%d' % x, 9)
+            m.box((x + t - 3.4, -42, 0), (x + t + 3.4, -38, 9), 'boot', 'shoe%d' % x)
+    m.plan, m.ends = (-80, 74, 30), None
+    return m
+
+
+DEAD = dict(sedan=(['#141f1d', '#263832', '#3b5148', '#557063', '#728c7c', '#a3b7a0', '#7f9886'], 3, 'pane11', 1), wagon=(['#231713', '#473022', '#6a4a33', '#8c6a4a', '#a98760', '#cdb48a', '#b6956d'], 11, 'pane1-1', -1),
+            coupe=(['#1d1219', '#391f29', '#592d36', '#784143', '#935754', '#c08d78', '#a06660'], 23, 'pane01', 1))
+
+
+def dead(kind):
+    """the same car years after it gave out: down on flat tyres, its paint dull, rust where water stands, one lamp and one window gone, no plates"""
+    ramp, k, gone, sd = DEAD[kind]
+    K = dict(dict(sedan=SEDAN, wagon=WAGON, coupe=COUPE)[kind], body=ramp)
+    m = redcar(K=K)
+    m.mats['rust'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#24120f', '#43211a', '#663420', '#8a4c28', '#a96838', '#c48a54', '#b0713f')]
+    m.mats['cream'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#3c342a', '#655a45', '#8b7e62', '#ada07f', '#c6bb99', '#dbd2b2', '#cfc5a4')]
+    m.mats['moss'] = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#1a2214', '#2c3a1c', '#435526', '#5f7032', '#828b46', '#a6a862')]
+    for f in m.f + m.inside:
+        f['P'] = f['P'] - [0, 0, 3]
+    for l in m.l:
+        l['p'], l['q'] = l['p'] - [0, 0, 3], l['q'] - [0, 0, 3]
+    m.wheels = [(x, y, r - 3 + 3 * 0, w, 0, q) for x, y, r, w, f, q in m.wheels]
+    m.l = [l for l in m.l if l['mat'] != 'plate']
+    m.f = [f for f in m.f if f['mat'] != 'plate']
+
+    def wear(s):
+        c, K_ = s.car, s.keys.index
+        x, y, z = c[..., 0], c[..., 1], c[..., 2]
+        b = np.isin(s.mat, [K_('body'), K_('wood'), K_('cream')])
+        n = lumps(x / 11, y / 11 + z / 7, k) * .76 + lumps(x / 4, y / 4 + z / 3, k + 1) * .24
+        foot = np.clip((13 - z) / 14, 0, 1)                                                  # most of it along the foot, then on the flat tops
+        r = b & (n > .75 - .36 * foot)
+        for _ in range(3):                                                                   # whole patches, never a sprinkle
+            w = sum(np.roll(r, d, a).astype(int) for d in (1, -1) for a in (0, 1))
+            r = b & ((r & (w >= 2)) | (w >= 3))
+        cr = r & (s.mat == K_('cream'))                                                      # on the light roof only a stain
+        s.tone[cr] = np.clip(s.tone[cr] - 2, 1, 3)
+        r = r & ~cr
+        s.mat[r] = K_('rust')
+        s.tone[r] = np.where(s.tone[r] > 0, np.clip(s.tone[r] - (n[r] > .8), 1, 5), 0)
+        q = b & ~r & ~cr & (n > .70 - .36 * foot) & (s.tone > 1) & (s.tone < 6)                        # its edge, a step darker
+        s.tone[q] -= 1
+        t = np.isin(s.mat, [K_('chr'), K_('wall')])
+        s.tone[t] = np.clip(s.tone[t] - 1, 0, 3)
+        u = t & (n > .66)
+        s.mat[u] = K_('rust')
+        for mt, side in (('lamp', sd), ('amber', -sd), ('tail', sd)):
+            d = (s.mat == K_(mt)) & (np.sign(y) == side)
+            s.mat[d], s.tone[d] = K_('black'), 1
+        d = (s.mat == K_('lamp'))
+        s.tone[d] = np.clip(s.tone[d] - 2, 1, 3)
+        g = (s.mat == K_('glass')) | (s.mat == K_('seat'))
+        o = g & (s.pane == m.names.index(gone)) if gone in m.names else g & False
+        s.mat[o], s.tone[o] = K_('black'), 1
+        yy, xx = np.nonzero(o)
+        if len(yy) > 20:                                                                     # what is left of the pane, along its foot
+            e = o & (lumps(np.arange(o.shape[1])[None, :] / 2.2 + 0 * n, 0 * n, k) * 4 > (yy.max() - np.arange(o.shape[0])[:, None]))
+            s.mat[e], s.tone[e] = K_('glass'), 3
+        v = g & ~o & (n > .56) & (s.mat == K_('glass')) & (s.tone < 3)                             # dust on the others
+        s.tone[v] = 2
+        ms = (s.mat == K_('body')) & (s.nrm[..., 2] > .9) & (lumps(x / 7, y / 7, k + 7) > .84)
+        s.mat[ms], s.tone[ms] = K_('moss'), np.clip(s.tone[ms] - 1, 1, 4)
+    m.wear = wear
+    return m
+
+
+MAKE = dict(red=redcar, sedan=lambda **k: redcar(K=SEDAN, **k), wagon=lambda **k: redcar(K=WAGON, **k), coupe=lambda **k: redcar(K=COUPE, **k), coyle=coyle, coyle_full=lambda **k: coyle('crates', **k), sedan_x=lambda: dead('sedan'), wagon_x=lambda: dead('wagon'), coupe_x=lambda: dead('coupe'),
+            tow=tow, tow_up=tow_up, tow_up_boots=lambda: tow_up(True))

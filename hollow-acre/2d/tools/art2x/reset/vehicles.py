@@ -681,10 +681,10 @@ def rgb_(c):
     return tuple(c) + (255,)
 
 
-SHEETS = {'red': (48, None), 'coyle': (48, 'coyle_full')}                                   # turns, and the same thing with its load on
+SHEETS = {'red': (48, None), 'coyle': (48, 'coyle_full'), 'tow': (24, None)}                                   # turns, and the same thing with its load on
 
 
-STILL = {}   # what only stands there: its turns (-2: the second of two, no other)
+STILL = {'sedan': 8, 'wagon': 8, 'coupe': 8, 'sedan_x': 8, 'wagon_x': 8, 'coupe_x': 8, 'tow_up': -2, 'tow_up_boots': -2}   # what only stands there: its turns (-2: the second of two, no other)
 
 
 def still(make, N, grass):
@@ -791,7 +791,7 @@ def install(root, only=None):
     for k, (N, full) in SHEETS.items():
         if only and k not in only:
             continue
-        m, o, tab, seats, C = sheet(F.MAKE[k], N, load=full and F.MAKE[full], doors=(0, 90, 180, 270))
+        m, o, tab, seats, C = sheet(F.MAKE[k], N, load=full and F.MAKE[full], doors=() if k == 'tow' else (0, 90, 180, 270))
         T = {n: [c.get(t) or 0 for t in range(N)] for n, c in tab.items()}
         far = 0
         for t in range(0, N, 5):                                                             # what the game puts together is what the model shows

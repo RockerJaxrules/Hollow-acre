@@ -1,10 +1,12 @@
 /* ================= vehicles3.js (?v3=1): whatever has wheels. One sheet each, spr/v3/veh_<kind>.png, cut from one solid model (tools/art2x/reset/vehicles.py and
    vehicles_f.py: python3 vehicles.py check | install), and one call that draws it, in play and in the scenes:
-     veh3Draw(g,kind,X,Y,o)   X,Y: the ground under its middle. kind 'red' (yours), 'coyle' (Caitlyn's truck). false while its sheet isn't there yet
+     veh3Draw(g,kind,X,Y,o)   X,Y: the ground under its middle. kind 'red' (yours), 'coyle' (Caitlyn's truck), 'tow' (Hollis's). What only stands there, in 8 turns:
+                               'sedan', 'wagon', 'coupe', the same three years after they gave out: '..._x', and the tow truck up on a pew. false while its sheet isn't there yet
        o.yaw    where its nose points: 0 right, 90 down the page, 180 left, 270 up         o.steer  the front wheels, degrees to its own right
        o.dist   px it has rolled (the wheels turn by it)                                   o.up     its body so many px up on its springs
        o.load   1: what lies on its bed                                                    o.head, o.brake   its lamps
        o.door   [side, 0..1]: side 1 its right, 0 its left (only where the nose looks right, down, left or up)
+       o.beacon seconds: the amber lamp on the tow truck's roof goes round
        o.who    {driver:draw, beside:draw}: who is seen through the glass; draw(g,x,y,dir) paints them standing with their feet at x,y.
                 A seat is one point in the car (veh.json, seat: the middle of the head at each turn). Nobody is moved to be seen better: all the clear glass of a turn shows them where they sit,
                 and roof, pillars and seat backs cover them. vehicles.py check refuses a sheet in which a head leaps
@@ -28,6 +30,7 @@ const VEH3_HEAD={E:[1,-35],S:[0,-35],W:[1,-35],N:[0,-35]};
 function veh3Body(g,kind,X,Y,t,o){const M=VEH3.d[kind],im=VEH3.im[kind],c=M.c,up=Math.round(o.up||0),y=Y-up,ds=o.door&&o.door[1]>.02?(o.door[0]?'1':'0')+(o.door[1]>.6?1:0):'',dr=ds&&c['d'+ds]&&c['d'+ds][t]?ds:'';   // (a door on the far side stays hidden behind it)
   if(up)veh3Cell(g,im,c.u[t],X,y);veh3Cell(g,im,c.u[t],X,Y);veh3Wheels(g,M,im,t,X,Y,o);veh3Cell(g,im,c.b[t],X,y);if(o.load&&c.l)veh3Cell(g,im,c.l[t],X,y);
   if(o.head)veh3Cell(g,im,c.h[t],X,y);if(o.brake)veh3Cell(g,im,c.r[t],X,y);if(dr)veh3Cell(g,im,c['d'+dr][t],X,y);
+  if(o.beacon!==undefined&&(o.beacon*1.3)%1<.5){const r=t/M.n*Math.PI*2,bx=X+Math.floor(5*Math.cos(r)),by=y+Math.floor(5*Math.sin(r)*.75)-64;g.fillStyle='rgba(255,190,90,.28)';g.fillRect(bx-7,by-3,14,8);g.fillRect(bx-5,by-5,10,12);g.fillStyle='#ffcb62';g.fillRect(bx-3,by-2,6,6);g.fillStyle='#fff0ae';g.fillRect(bx-2,by-1,3,3);}
   if(o.who){const S_=Math.sin(t/M.n*Math.PI*2),C=Math.cos(t/M.n*Math.PI*2),L=[['driver',0],['beside',1]].filter(q=>o.who[q[0]]).sort((a,b)=>(a[1]*2-1)*C-(b[1]*2-1)*C);
     for(const [n,i] of L){const e=M.seat[i][t],m=(dr?c['e'+i+dr]:c['g'+i])[t],d=veh3Dir(M,t),h=VEH3_HEAD[d];if(!e||!m)continue;const ex=e[0]-h[0]-56,ey=e[1]-h[1]-88,f=veh3Cv('f',112,112),G=f.g;   // (ex, ey: where the little picture's corner falls)
       G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,88,d);G.globalCompositeOperation='source-atop';G.fillStyle=dr?'rgba(16,12,18,.22)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
@@ -44,6 +47,9 @@ const veh3Door=b=>b<.1||b>1.16?.3:b<1.2?1:0;
 function veh3Board(g,kind,X,Y,yaw,side,id,b){const M=VEH3.d&&VEH3.d[kind],im=VEH3.im[kind];if(!M||!im||b>1.1)return;const t=veh3Turn(M,yaw),m=M.c['o'+side]&&M.c['o'+side][t];if(!m)return;const q=Math.max(0,Math.min(1,(b-.2)/.4)),cx=X+m[4]+m[2]/2+(Math.cos(yaw*Math.PI/180)<0?3:-3),fy=Y+m[5]+m[3];
   if(b<.6){drawSpr(id,Math.round(cx),Math.round(Y+28-q*11),b<.2?'idle':'walk','N',b<.2?0:frameOf(id,'walk',b),{ctx:g});return;}
   const f=veh3Cv('b',176,176),G=f.g,s=Math.min(1,(b-.6)/.35);G.globalCompositeOperation='source-over';G.clearRect(0,0,176,176);drawSpr(id,88+Math.round(cx-X),110+Math.round(fy-Y+2+s*12),'idle',s<.4?'N':veh3Dir(M,t),0,{ctx:G});G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],88+m[4],110+m[5],m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X-88,Y-110);}
+// a thing that only stands there is a picture like any other for whoever asks how big it is and where its foot is (the map's rule, tools/v3/lint_valley.js; who walks behind it)
+function veh3Foot(kind){for(const n in VEH3.still||{}){const q=VEH3.still[n];if(q[0]!==kind||!SPR[n])continue;const c=document.createElement('canvas');c.width=c.height=176;const g=c.getContext('2d'),M=VEH3.d[kind];veh3Body(g,kind,88,110,veh3Turn(M,q[2]===undefined?180:q[2]),{});
+  IMG['veh3:'+n]=c;Object.assign(SPR[n],{src:'veh3:'+n,fw:176,fh:176,ax:88,ay:110+q[1]});}}
 const veh3Npc=id=>(g,x,y,d)=>drawSpr(id,x,y,'idle',d,0,{ctx:g});
 // what it does by itself from picture to picture: how far it has rolled, how the bend turns its front wheels, whether it slows
 function veh3Run(a,x,z,yaw,v){const q=a._v||(a._v={x,z,yaw,d:0,s:0,v,br:0});const dx=x-q.x,dz=z-q.z,L=Math.hypot(dx,dz);let w=yaw-q.yaw;while(w>180)w-=360;while(w<-180)w+=360;
@@ -59,9 +65,16 @@ function veh3Truck(g,X,Y,T){X=Math.round(X);Y=Math.round(Y)-3;const v=T.v||0,yaw
   const ok=veh3Draw(g,'coyle',X,Y,{yaw,dist:q.d,steer:q.s,up,load:T.load!==0,brake:q.on,head:typeof nightK!=='undefined'&&nightK>.3&&T.on,door:B?[0,veh3Door(B[1])]:null,who:{driver:I.mae?veh3Npc('mae'):null,beside:I.pip?veh3Npc('pip'):null}});
   if(ok&&B)veh3Board(g,'coyle',X,Y,yaw,0,B[0],B[1]);return ok;}
 if(V3.on){
-  fetch('spr/v3/veh.json?b='+BUILD_ID).then(r=>r.ok?r.json():null).then(d=>{if(!d){VEH3.none=1;return;}VEH3.d=d;for(const k in d)img3('spr/v3/veh_'+k+'.png',im=>{VEH3.im[k]=im;});}).catch(()=>{VEH3.none=1;});
+  fetch('spr/v3/veh.json?b='+BUILD_ID).then(r=>r.ok?r.json():null).then(d=>{if(!d){VEH3.none=1;return;}VEH3.d=d;for(const k in d)img3('spr/v3/veh_'+k+'.png',im=>{VEH3.im[k]=im;veh3Foot(k);});}).catch(()=>{VEH3.none=1;});
   // both old red cars, wherever they are still asked for by name (while the sheets are on their way nothing is drawn: never the old one for a moment, then the new)
   {const _d=drawSpr;drawSpr=function(name,x,y,clip,dir,frame,o){if(name==='car_east'||name==='st37_car_clean'){const W=o&&o.flip,q=name==='car_east'&&clip==='yaw'?((frame|0)-4)*9:0;if(veh3Draw(o&&o.ctx||ctx2,'red',x,y,{yaw:W?180-q:q})||!VEH3.none)return;}return _d.apply(this,arguments);};}
+  // the cars that gave out by the roads, and the tow truck before the garage: the places they stand in are regions.js's, newtown.js's and valley3.js's; y: their near side
+  VEH3.still={rg_car_a:['sedan_x',20],rg_car_b:['wagon_x',20],rg_car_c:['coupe_x',20],v3_towtruck:['tow_up_boots',30],v3_towtruck_alone:['tow_up',30]};
+  // three that are only parked, in town: [picture, kind, where its nose points, x, z of its near side, its wall: half its width, its depth]
+  VEH3.park=[['v3_parked_sedan','sedan',180,183.4,-31,2,1.3],['v3_parked_wagon','wagon',0,221.6,32,2,1.3],['v3_parked_coupe','coupe',180,100.6,25.4,2,1.3]];   // across the path from the churchyard's gate; beside the inn; beside Hollis's forecourt, waiting its turn
+  for(const [n,k,yaw,,,,dp] of VEH3.park){VEH3.still[n]=[k,yaw%180?Math.round(dp*16):20,yaw];SPR[n]={src:'veh3:'+n,fw:176,fh:176,ax:88,ay:110+VEH3.still[n][1],foot:[0,0,0,0]};}
+  {const _s=val3Street2;val3Street2=function(){const q=_s.apply(this,arguments);for(const [n,,,x,z,w,dp] of VEH3.park){val3Obj(n,x,z,{noCol:1});addRect(x-w,z-dp,x+w,z);}return q;};}
+  {const _d=drawSpr;drawSpr=function(name,x,y,clip,dir,frame,o){const q=VEH3.still[name];if(q&&(veh3Draw(o&&o.ctx||ctx2,q[0],x,y-q[1],{yaw:q[2]!==undefined?q[2]:o&&o.flip&&q[1]<30?0:180})||!VEH3.none))return;return _d.apply(this,arguments);};}
   // the head lamps on the road before it, by night
   {const _b=lifeLight;lifeLight=function(t,L){const r=_b.apply(this,arguments),A=VEH3.lit.splice(0);if(!(L>.03))return r;for(const [X,Y,a,M] of A){const c=Math.cos(a),s=Math.sin(a);for(const e of [-20,20]){const x=X+c*58-s*e,y=Y+(s*58+c*e)*.75;if(s>-.35)glowAt(x,y-26,22,[255,232,180],.8*L);
       nightPool(lctx,x+c*66,y+s*50,64,.5*L,[[0,[255,232,186]],[.4,[255,214,150]],[1,[230,170,110]]],.7);}}return r;};}
