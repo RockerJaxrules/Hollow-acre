@@ -24,9 +24,25 @@ Tools (`tools/art2x/reset/`): `bust_sketch.py` (curves), `bust_lit.py` (volumes 
 | upper arm; wrist | 16 to 18; 8 to 9 | sleeve 22 to 25 | sleeve 23 |
 
 - Brow to nose tip and nose tip to chin are about equal. A woman has 7 to 8 px of chin under her mouth.
-- **Children and teenagers have no table yet.** Finn, Tobias and Ruth (9), Everett and Bram (12), Vera (16) and Wes
-  (17) are never drawn from the adults' columns. Measure the reference's children, or the children's own walking
-  figures, before the first of them is sketched. They are fully covered, always, and dressed as children of their age.
+- **Children and teenagers have a table of their own**, read off their finished drawings; never the adults' columns:
+
+| | nine and ten | twelve | sixteen, girl | seventeen, boy |
+|---|---|---|---|---|
+| chin to the top of the hair | 61 to 68 | 67 | 63 | 71 |
+| face width at the eyes, skin only | 37 to 39 | 35 | 34 | 35 |
+| eye row above the chin (a grown man 32 to 34) | 21 to 23 | 25 | 25 | 28 |
+| nearer eye, width x height | 11 x 8 | 11 x 7 | 11 x 7 | 11 x 6 |
+| nose, bridge to base (a grown man 20) | 4.5 to 6.5 | 9 | 8.5 | 15 |
+| mouth above the chin | 7 to 8 | 9 | 9 | 9 |
+| neck width | 12 to 12.5 | 16 | 13, in a roll collar | 18 |
+| shoulders, deltoid to deltoid | 54 to 58 | 64 | 62 | 81 |
+| sleeve, upper arm | 14 to 16 | 16 | 15 | 19 |
+| top of the hair in the cell, y | 44 to 56 | 36 | 33 | 15 |
+
+- Nine: round cheeks, the widest place low, a button nose. Twelve: the widest place at the eyes, a nose with a bridge. Seventeen: a jaw,
+  a grown nose, narrow shoulders still. The head sits on a neck that is seen. They are fully covered, always, and dressed as children of
+  their age. What they share is in `bust_kids.py`: the heads, the moods (the head tilts and one shoulder moves with each) and which
+  sets each has. Ruth has two: her ribbon is in once Agnes has tied it (`ruth_bow` in chapter 12; `port3Bow` in `src/cut3.js`).
 - Old people: the adult column of their sex, with the shoulders at its slim end and sloping, a looser neck, lower lids.
 - Young adult women: natural figure, everyday clothes, an open or low neckline, nothing enlarged, nothing sexual.
 

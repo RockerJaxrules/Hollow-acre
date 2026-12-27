@@ -81,5 +81,12 @@
   ["plants/on_jack_*", "the cabin's carved pumpkin", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
   ["plants/hollowtree_*", "the hollow tree with its candles", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
   ["plants/on_leaves_*", "the leaf drifts", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
-  ["plants/on_stepstone_*", "the stepping stones, six of them", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"]
+  ["plants/on_stepstone_*", "the stepping stones, six of them", "all of it: picture, moonlight and shadow", "two blind critics, then a fix pass the coordinator has seen"],
+  ["portraits/tobias*", "Tobias's portrait, six faces", "all of it, by day, by night and in black", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["portraits/finn*", "Finn's portrait, six faces", "all of it, by day and by night", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["portraits/ruth*", "Ruth's portrait, six faces", "all of it, by day and by night, without her ribbon and with it", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["portraits/edwin*", "Edwin's portrait, six faces", "all of it, by day and by night", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["portraits/bram*", "Bram's portrait, six faces", "all of it, by day, by night and in black", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["portraits/vera*", "Vera's portrait, six faces", "all of it, by day and by night", "two blind critics on round one, then the coordinator's look after round 2"],
+  ["portraits/wes*", "Wes's portrait, six faces", "all of it, by day, by night and in black", "two blind critics on round one, then the coordinator's look after round 2"]
  ]}
