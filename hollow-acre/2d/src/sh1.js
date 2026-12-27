@@ -307,6 +307,10 @@ function shDefLook(){if(!SH.on||!SH.idx||typeof WDU==='undefined'||!WDU.on||WDU.
   // nothing changed in the maker yet: it is the starting look (the body isn't an undo step either); else one more step to undo
   if(WDU.hist.length<2){WDU.start=wduSig();WDU.hist=[WDU.start];WDU.fut=[];}else wduPush();
   wduChanged(true);return true;}
+// his own first colours where the wardrobe's (hers too) are wrong for his drawing: the raglan a light body with dark sleeves. A picked garment brings them, on the male
+// body in the reset art only; hers and every saved look keep theirs
+const SH_HIS={top:{raglan:{top:'#a8a297',top2:'#335a45'}}};
+const shFirst=(bd,pos,e)=>{const h=e&&bd==='m'&&SH.idx&&SH_HIS[pos]&&SH_HIS[pos][e.id];return h?Object.assign({},e.def,h):e&&e.def;};
 const SH_TALL={wellies:1,ridingboots:1},SH_OVERBOOT={skirt:1,pleated:1,longskirt:1,miniskirt:1};   // (the order of tall boots: wdLayers below)
 SH.base={};
 if(SH.on&&typeof WD!=='undefined'){
@@ -353,13 +357,15 @@ if(SH.on&&typeof WD!=='undefined'){
     const had=HD.img[s]||IMG[s];hdNeed([s]).then(()=>{SH.cellW.delete(s);const im=HD.img[s];if(im){const own=IMG[s]===im;if(!own)IMG[s]=im;shCell(s);
         if(!own&&!had&&!(SH.pend&&(!SH.pend.need||SH.pend.need.includes(s)))&&!(HD.ref&&HD.ref[s]>0)){delete IMG[s];hdFree(s);}else if(!own)SH.use.set(s,performance.now());}
       try{wduThumbsAll();}catch(e){}shCellNext();});};
+  if(typeof wduSet==='function'){const _s=wduSet;wduSet=function(pos,id){const e=id?wdItem(pos,id):null,d=e&&e.def,D=shFirst(S.look&&S.look.body,pos,e);if(!e||D===d)return _s.apply(this,arguments);
+      e.def=D;try{return _s.apply(this,arguments);}finally{e.def=d;}};}
   if(typeof wduThumb==='function'){const _th=wduThumb;SH.base.wduThumb=_th;wduThumb=function(cv){const t=cv.dataset.th;if(SH.on&&!SH.idx)return false;   // (the list of new sheets is on its way: no card in today's old art meanwhile; it always comes, or fails, shLoad)
     if(!t||!S.look||!S.look.w||(typeof pl2D==='function'&&pl2D()))return _th.apply(this,arguments);
       const old=()=>{const r=_th.apply(this,arguments);if(r)SH.cards.set(t,0);return r;};
       // the look the card shows, as wduThumb builds it
       const Q=t.split(':'),w0=S.look.w,w={v:1,it:Object.assign({},w0.it),pat:Object.assign({},w0.pat),c:Object.assign({},w0.c),body:S.look.body};let crop;
       if(Q[0]==='pat'){w.pat[Q[1]]=Q[2];if(!Q[2])delete w.pat[Q[1]];crop=WDU_CROP.pat;}
-      else{const pos=Q[0],id=Q[1],e=id?wdItem(pos,id):null;if(id)w.it[pos]=id;else delete w.it[pos];if(pos==='socks'&&!wdLegacyBody(w)&&wdItem('bottom','shorts'))w.it.bottom='shorts';if(e&&e.def)for(const k in e.def)w.c[k]=e.def[k];
+      else{const pos=Q[0],id=Q[1],e=id?wdItem(pos,id):null;if(id)w.it[pos]=id;else delete w.it[pos];if(pos==='socks'&&!wdLegacyBody(w)&&wdItem('bottom','shorts'))w.it.bottom='shorts';const D=shFirst(w.body,pos,e);if(D)for(const k in D)w.c[k]=D[k];
         crop=WDU_CROP[pos]||WDU_CROP.hair;const up=SH_CARD_UP[pos];if(up)crop=[crop[0],crop[1]-up,crop[2],crop[3]];}
       let P=null;try{P=shPlan(w);}catch(e){}if(!P||!shCov(P,'',10,0))return old();
       let L;SH.cur=P;try{L=wdLayers(w,'');}finally{SH.cur=null;}

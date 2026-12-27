@@ -151,7 +151,7 @@ def hands(f, s, l, r, hang=False):
     the ribs. Facing N the forearms go before his chest: what they pass behind is left out here (hang: not an arm held out at his side)"""
     a, dy, w0 = s['lean'][0], s['dy'], s['bow']
     body = tee(f, a, dy, w0) | {(x, y) for x in range(16 + a, 33 + a) for y in range(46 + dy, 62)} if f == 'N' else None
-    return tuple(h and reach((x + a, 40 + dy + w0), h, (w, 1.2), 4. if f == 'S' else 6., .9, soft=tee(f, a, dy, w0), gone=None if hang else body) for x, h, w in ((15, l, -1), (33, r, 1)))
+    return tuple(h and reach((x + a, 40 + dy + w0), h, (w, 1.2), 4. if f == 'S' else 6., .9, soft=tee(f, a, dy, w0), gone=None if hang else body, flow=f) for x, h, w in ((15, l, -1), (33, r, 1)))
 
 
 def back_of(s):
@@ -336,7 +336,7 @@ def struck(tool, f, k):
             an = hands(f, s, l, r_)
         else:       # (his right hand at his cheek, the elbow out)
             A, B_ = shoulders(f, q); soft = tee(f, a, s['dy'], s['bow']); k_ = dict(soft=soft)
-            an = (reach(A, l, (-1, .25) if f == 'S' else (0, 1), 4., .9, **k_), reach(B_, r_, (1, .25) if f == 'N' else (0, 1), 4., .9, **k_))
+            an = (reach(A, l, (-1, .25) if f == 'S' else (0, 1), 4., .9, flow=f, **k_), reach(B_, r_, (1, .25) if f == 'N' else (0, 1), 4., .9, flow=f, **k_))
         own = {p for v in an for p in v[0]}
     t = {p: c for p, c in (d['wood'] if k == 3 else d['px']).items() if p not in own}
     if k in (4, 5) and tool != 'hoe' and f != 'N':

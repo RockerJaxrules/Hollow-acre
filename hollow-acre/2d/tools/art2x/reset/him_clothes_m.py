@@ -237,6 +237,13 @@ def along(g, d, cells, sign, n, kind):
     return out
 
 
+def meets(rows):
+    """an arm from its joints (limb.py) has no hem line: the cells of cloth that meet the skin, with a line between them or none"""
+    cell = lambda y, x: rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[0]) else '.'
+    return {(y, x) for y, r in enumerate(rows) for x, c in enumerate(r) if c in UPPER and any(
+        cell(y + a, x + b) in SKIN or cell(y + a, x + b) == 'o' and cell(y + 2 * a, x + 2 * b) in SKIN for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+
+
 def shirt_sleeve(rows, side):
     """an arm in the shirt: the roll at the elbow (a lit fold, no dark bar over it), the forearm bare. side on the tee's sleeve is a row longer than facing S and N"""
     g = [list(r) for r in rows]
@@ -257,12 +264,8 @@ def shirt_sleeve(rows, side):
                 new[q] = G[UPSTEP[c] if n == 0 else c]
         for q in (dn[long - 1] if len(dn) >= long else []):
             new[q] = 'o'
-    if not hems(rows):                            # (arms from their joints, limb.py: no hem line; the roll is the cloth that meets the skin)
-        cell = lambda y, x: rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[0]) else '.'
-        for y, r in enumerate(rows):
-            for x, c in enumerate(r):
-                if c in UPPER and any(cell(y + a, x + b) in SKIN or cell(y + a, x + b) == 'o' and cell(y + 2 * a, x + 2 * b) in SKIN for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    new[(y, x)] = G[UPSTEP[c]]
+    if not hems(rows):
+        new.update({(y, x): G[UPSTEP[rows[y][x]]] for y, x in meets(rows)})
     for y, r in enumerate(g):
         for x, c in enumerate(r):
             g[y][x] = new.get((y, x), G.get(c, c) if c in UPPER else c)
@@ -271,7 +274,7 @@ def shirt_sleeve(rows, side):
 
 def short_sleeve(rows, item):
     """his tee's sleeve in the item's cloth, a rib at its hem"""
-    rib = {q for d, cells in hems(rows) for r in along(rows, d, cells, -1, 1, UPPER) for q in r}
+    rib = {q for d, cells in hems(rows) for r in along(rows, d, cells, -1, 1, UPPER) for q in r} or meets(rows)
     return code([''.join(DOWNSTEP[c] if (y, x) in rib else c for x, c in enumerate(r)) for y, r in enumerate(rows)], item)
 
 
@@ -284,8 +287,8 @@ COVER = {'jacket': dict(wide=1, tone=_C, cuff='pale'), 'barncoat': dict(wide=1, 
          'cardigan': dict(wide=1, tone=_C, cuff='rib'), 'openshirt': dict(wide=1, tone=_C, cuff='hem'), 'longcoat': dict(wide=1, tone=_L, cuff='hem'),
          'raincoat': dict(wide=1, tone=_C, cuff='hem'), 'peacoat': dict(wide=1, tone=_C, cuff='hem'), 'trench': dict(wide=1, tone=_C, cuff='pale'),
          'puffer': dict(wide=1, tone=_C, cuff='rib', quilt=4),
-         'raglan': dict(wide=0, tone=_N, cuff='body'), 'western': dict(wide=0, tone=_T, cuff='pale'), 'uniform': dict(wide=0, tone=_T, cuff='hem'),
-         'longtee': dict(wide=0, tone=_T, cuff='hem'), 'turtleneck': dict(wide=0, tone=_T, cuff='hem'),
+         'raglan': dict(wide=0, tone=_N, cuff='dark'), 'western': dict(wide=0, tone=_T, cuff='pale'), 'uniform': dict(wide=0, tone=_T, cuff='hem'),
+         'longtee': dict(wide=0, tone=_T, cuff='hem'), 'turtleneck': dict(wide=0, tone=_T, cuff='fine'),
          'sweater': dict(wide=0, tone=_T, cuff='rib'), 'hoodie': dict(wide=1, tone=_T, cuff='rib')}
 
 
@@ -351,8 +354,10 @@ def long_sleeve(rows, f, far=False, out=None, hair=(), item='jacket'):
             last = v == wrist - 1
             if K['cuff'] == 'pale':
                 g[y][x] = G['nnmmll'[min(5, c + last + (2 if far else 0))]]
-            elif K['cuff'] == 'body':                 # a cuff in the body's cloth
-                g[y][x] = G['UTTRRQ'[min(5, c + last + (2 if far else 0))]]
+            elif K['cuff'] == 'dark':                 # the sleeve's own cloth, a step darker
+                g[y][x] = G[DOWNSTEP[tone[c]]]
+            elif K['cuff'] == 'fine':                 # a fine rib
+                g[y][x] = G[tone[c] if (x + y * (n >= 6)) % 2 else DOWNSTEP[tone[c]]]
             elif K['cuff'] == 'hem':                  # a dark seam, then the hem in the light
                 g[y][x] = G[tone[c] if last else DOWNSTEP[tone[c]]]
             else:                                     # ribs
@@ -549,9 +554,10 @@ LEGPARTS = ('legs', 'boots', 'trousers', 'worktrousers', 'overalls')
 H.PART_LAYER['shaft'] = 'shoes'
 
 
-def body_piece(item, f, bands, dy):
-    """the item's body in the frame's bands: [(first row on his tee, last, sideways, down)]"""
+def body_piece(item, f, bands, dy, out_=()):
+    """the item's body in the frame's bands: [(first row on his tee, last, sideways, down)]; out_: rows that are taken in"""
     x0, y0, rows = at(HC.ITEMS[item][f])
+    rows = [r for j, r in enumerate(rows) if j not in out_]
     if item == 'overalls':
         rows = rows[:46 - y0 + 2]                 # the bib and the hips' first two rows; the legs below are `legs`
     out = []
@@ -629,6 +635,13 @@ LAP = """
 """
 
 
+TAKEN = {'uniform': range(5, 9)}                  # a top with a belt, on his haunches toward us: the rows over the belt are taken in
+SKIRT = {'uniform': (14, 43, '''
+...ommmmmmymmmmmmo...
+..oUTTTTTTUQTTRRRQo..
+..oUUUTTTTUQTTRRRQo..
+..ooooooooooooooooo..
+''')}                    # and what hangs under the belt lies over his thighs
 STAYS = {'trench': (10, 12), 'peacoat': (7, 9)}      # the belt round his waist, a pair of buttons: they show while he crouches too
 
 
@@ -715,7 +728,11 @@ def clothe(seq, f, look):
         name, rows, x, y = p
         if name == 'tee':
             if n == last:
-                out += body_piece(top, f, bands, dy) if top else tees
+                down = f == 'S' and any(p[0] == 'legs' for p in seq[n:])       # (on his haunches toward us: his thighs lie before him)
+                out += body_piece(top, f, bands, dy, TAKEN.get(top, ()) if down else ()) if top else tees
+                if top in SKIRT and down and not outer:
+                    x2, y2, r2 = at(SKIRT[top])
+                    over = [(top, code(r2, top), x2 + bands[-1][2], y2 + dy)]
                 if outer:
                     coat = body_piece(outer, f, bands, dy)
                     over = lap(coat, dy) if f == 'S' and outer != 'overalls' and any(p[0] == 'legs' for p in seq[n:]) else None
@@ -754,6 +771,7 @@ def clothe(seq, f, look):
                 out.append((name, covered(rows, f, nm, far, side, cover, outer), x - 1, y - 1))
         else:
             out.append(p)
+    out = shoulder(out, f, bands[0][2], dy + bow) if top == 'raglan' and not outer else out
     return collar(collar(out, f, top, bands[0][2], dy + bow), f, outer, bands[0][2], dy + bow)
 
 
@@ -769,6 +787,31 @@ def collar(parts, f, top, dx, dy):
     return parts[:n] + [('neck', code(rows, top), x + dx, y + dy)] + parts[n:]
 
 
+def shoulder(parts, f, dx, dy):
+    """the raglan's sleeve is one piece from the neckband to the wrist: where its dark cloth lies on both sides of the line between shoulder and arm, the
+    line is a soft fold (dx, dy: his shoulders')"""
+    G, own = COD['raglan'], {COD['raglan'][c] for c in 'lmnq'}
+    mine = lambda r: any(BACK.get(c, ('',))[0] == 'raglan' for q in r for c in q)
+    last = max(n for n, p in enumerate(parts) if p[0] != 'neck' and mine(p[1]))
+    g, who = {}, {}
+    for n, (_, r, x, y) in enumerate(parts):
+        for j, q in enumerate(r):
+            for i, c in enumerate(q):
+                if c != '.':
+                    g[(y + j, x + i)], who[(y + j, x + i)] = c, n
+    xs = list(range(14, 21)) + list(range(28, 35)) if f in 'SN' else range(20, 31)
+    new = {}
+    for y in range(38 + dy, (44 if f in 'SN' else 42) + dy):
+        for x in (q + dx for q in xs):
+            if g.get((y, x)) == 'o' and who[(y, x)] <= last and any(g.get((y + a, x + b)) in own and g.get((y - a, x - b)) in own for a, b in ((0, 1), (1, 0), (1, 1), (1, -1))):
+                new[(y, x)] = G['n' if f in 'EW' else 'm' if (g.get((y - 1, x)) in own and g.get((y + 1, x)) in own) else 'l']
+    if not new:
+        return parts
+    y0, x0 = min(y for y, _ in new), min(x for _, x in new)
+    r = [''.join(new.get((y, x), '.') for x in range(x0, max(x for _, x in new) + 1)) for y in range(y0, max(y for y, _ in new) + 1)]
+    return parts[:last + 1] + [(parts[last][0], r, x0, y0)] + parts[last + 1:]
+
+
 def covered(rows, f, name, far, side, hair, item):
     """an arm in a long sleeve, on a grid a pixel larger all round: typed (SLEEVE; one drawing serves every cloth, the jacket's letters turned into the
     item's) or by rule"""
@@ -776,7 +819,7 @@ def covered(rows, f, name, far, side, hair, item):
     if key in SLEEVE:
         r = C.part(SLEEVE[key])
         if SLOT[item] == 'top':
-            r = [''.join(({'u': 'q', 't': 'n', 's': 'm', 'r': 'l', 'q': 'T', 'n': 'T', 'm': 'R', 'l': 'Q'} if item == 'raglan' else {'u': 'U', 't': 'T', 's': 'R', 'r': 'Q', 'q': 'T', 'n': 'Q', 'm': 'R', 'l': 'Q'}).get(c, c) for c in q) for q in r]
+            r = [''.join(({'u': 'q', 't': 'n', 's': 'm', 'r': 'l', 'q': 'n', 'n': 'm', 'm': 'l', 'l': 'l'} if item == 'raglan' else {'u': 'U', 't': 'T', 's': 'R', 'r': 'Q', 'q': 'T', 'n': 'Q', 'm': 'R', 'l': 'Q'}).get(c, c) for c in q) for q in r]
         else:                                        # (a coat with no cuff of another cloth)
             r = [''.join(c if c in COD[item] else {'q': 't', 'n': 's', 'm': 'r', 'l': 'r'}.get(c, c) for c in q) for q in r]
             if COVER[item]['tone'] is _L:            # (the dark coat's sleeve in more light, here as by rule)
@@ -826,6 +869,7 @@ def rest(seq, f, look):
     outer = next((i for i in look if SLOT.get(i) == 'outer'), None)
     if outer in COVER and outer not in HC.ITEM_FRONT:
         out += resting(f, outer)
+    out = shoulder(out, f, 0, 0) if top == 'raglan' and not outer else out
     return collar(collar(out + head, f, top, 0, 0), f, outer, 0, 0)
 
 

@@ -556,7 +556,7 @@ oUUUUURRRRRRRRRTRRRQo
 ...oTTTUTTTRRRRQQo...
 ...oUTTTTTTRRRRQQo...
 ...oTTTTTRRRRRQQQo...
-...oRRRRRRRRQQQQQo...
+...oRTRTRTRQRQRQQo...
 ....ooooooooooooo....
 """)
 _TURTLE_N = (14, 37, """
@@ -570,7 +570,7 @@ oUUUUUTTTTTTTTTTRRRQo
 ...oTTTTTRTRRRRQQo...
 ...oTTTTTTTRRRRQQo...
 ...oTTTTTRRRRRQQQo...
-...oRRRRRRRRQQQQQo...
+...oRTRTRTRQRQRQQo...
 ....ooooooooooooo....
 """)
 _TURTLE_E = (19, 37, """
@@ -584,7 +584,7 @@ oUTTTTTTRRRQo
 .oTTTTTRRRRQo
 .oTTTTRRRRRQo
 .oTTTTRRRRRQo
-.oRRRRRRQQQQo
+.oRTRTRTQRQRo
 ..oooooooooo.
 """)
 _TURTLE_W = (18, 37, """
@@ -598,28 +598,32 @@ oUTTTTTRRRRQo
 oUTTTTRRRRQo.
 oTTTTTRRRRQo.
 oTTTTRRRRQQo.
-oRRRRRRQQQQo.
+oTRTRTRQRQQo.
 .oooooooooo..
 """)
 _TURTLE_NECK_S = (20, 36, """
-oUUUTTTRo
-oRRRRQQQo
+oVVVVVUUo
 oUTTTTRRo
+oVVVVUUUo
+oQRRRRRQo
 """)
-_TURTLE_NECK_N = (20, 35, """
-oUUUTTTRo
-oRRRRQQQo
+_TURTLE_NECK_N = (20, 34, """
+oooVVVUUo
+oVVVVUUUo
 oUTTTTRRo
+oVVVVUUUo
 """)
-_TURTLE_NECK_E = (21, 36, """
-oUUTTTRo
-oRRRQQQo
+_TURTLE_NECK_E = (21, 35, """
+oVVVVUUo
+oVVVVUUo
 oUTTTRRo
+oVVVVUUo
 """)
-_TURTLE_NECK_W = (21, 36, """
-oUUTTTRo
-oRRRQQQo
+_TURTLE_NECK_W = (21, 35, """
+oVVVVUUo
+oVVVVUUo
 oUTTTRRo
+oVVVVUUo
 """)
 _HOODIE_S = (14, 37, """
 .oooooUo.....oTooooo.
@@ -704,7 +708,7 @@ ITEM_NECK['hoodie'] = {'E': _HOOD_E, 'W': _HOOD_W}
 ITEM_NECK['turtleneck'] = {'S': _TURTLE_NECK_S, 'E': _TURTLE_NECK_E, 'N': _TURTLE_NECK_N, 'W': _TURTLE_NECK_W}
 PAL['longtee'] = {'Q': '#1e3a3c', 'R': '#2f5a58', 'T': '#487c76', 'U': '#74a496'}
 PAL['sweater'] = {'Q': '#4e3416', 'R': '#7e5822', 'T': '#ac7e34', 'U': '#d6ab5c'}
-PAL['turtleneck'] = {'Q': '#2a2630', 'R': '#423c4a', 'T': '#5e5668', 'U': '#867e8e'}
+PAL['turtleneck'] = {'Q': '#2a2630', 'R': '#423c4a', 'T': '#5e5668', 'U': '#867e8e', 'V': '#b0a8b8'}
 PAL['hoodie'] = {'Q': '#3a3c40', 'R': '#5a5c60', 'T': '#7e8082', 'U': '#a8a8a4', 'q': '#e4e0d0'}
 _TOP = ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})
 for _i in ('longtee', 'sweater', 'turtleneck', 'hoodie'):
@@ -922,7 +926,8 @@ _OPENSHIRT_W = (18, 37, """
 ......oooooo..
 """)
 # the colours an item was drawn in before: a look saved in them, or with none of its own, keeps them (src/sh1.js shMaps)
-WAS = {'shirt': {'Q': '#4a201c', 'R': '#7a3a30', 'T': '#a65a48', 'U': '#d08a70'}}
+WAS = {'shirt': {'Q': '#4a201c', 'R': '#7a3a30', 'T': '#a65a48', 'U': '#d08a70'},
+       'raglan': {'Q': '#2c1216', 'R': '#46201f', 'T': '#672f2e', 'U': '#924e46', 'l': '#5c5646', 'm': '#8a8270', 'n': '#b0a792', 'q': '#d8d0bc'}}
 
 # what stands round his neck on an outer: a collar, a padded roll, the hood on his back
 ITEM_NECK['openshirt'] = {'E': (20, 35, """
@@ -1546,12 +1551,12 @@ PAL['apron'] = {'r': '#26160d', 's': '#402617', 't': '#573622', 'u': '#865b38'}
 # on a slant; THE WESTERN SHIRT a yoke in a second cloth, pointed on the chest and behind, pearl snaps; THE UNIFORM a tunic with a stand-up collar,
 # brass buttons, two breast pockets and a belt.
 _POLO_S = (14, 37, """
-.ooooooUo...oUoooooo.
-oUUUUUQUUo.oUUQTRRRQo
-oUUUTTQUUUoUUTQTTRRQo
+.ooooooVo...oVoooooo.
+oUUUUTQVVo.oVVQTRRRQo
+oUUUTTQVVVoVVVQTTRRQo
 .oUUTTTQQQUQQQTTRRQo.
 .oUTTTTTTQUQTTTRRRQo.
-..oUTTTTTQRQTTRRRQo..
+..oUTTTTTQVQTTRRRQo..
 ...oTTTTTQQQTTRRQo...
 ...oUTTTTTTTRRRRQo...
 ...oTTTTTTTRRRRQQo...
@@ -1573,81 +1578,89 @@ oUUUTTTTTTTTTTTRRRRQo
 _POLO_E = (19, 37, """
 .oooooooooo..
 oUUUUUUUTTRo.
-oUUTQQQQUUTRo
-oUTTTTTTQQQRo
-oUTTTTTTTRQQo
-oUTTTTTTRUQQo
-oUTTTTTTRRRQo
-.oTTTTTRRRRQo
+oUUTTTTTTTRRo
+oUTTTTTTTTQUo
+oUTTTTTTTTQUo
+oUTTTTTTRRQVo
+oUTTTTTTRRQUo
+.oTTTTTRRRQQo
 .oTTTTRRRRQQo
 .ooooooooooo.
 """)
 _POLO_W = (18, 37, """
 ..oooooooooo.
 .oUUUUUUTTRo.
-oUUUUQQQQTTRo
-oUQQQTTTTTRQo
+oUUTTTTTTTRRo
+oUQTTTTTTTRRo
 oUQTTTTTTRRQo
-oTQUTTTTRRRQo
-oUTTTTTTRRRQo
-oTTTTTTRRRQo.
+oVQUTTTTRRRQo
+oUQTTTTTRRRQo
+oQQTTTTTRRQo.
 oTTTTTRRRQQo.
 .ooooooooooo.
 """)
 _RAGLAN_S = (14, 37, """
 .oooooo.......oooooo.
-onqqqnQ.......Qnnmmlo
-oqqqnQUQoooooQTQnmmlo
-.oqqnQUTTQRQTTRQmmlo.
-.oqnQUTTTTTTTTRRQmlo.
-..oQUTTTTTTTTTRRRQo..
-...oUTTTTTTTRRRRQo...
-...oTTTTTTTRRRRQQo...
-...oTTTTTTRRRRQQQo...
+onqqqnl.......lnnmmlo
+oqqqnnlmooooomlnnmmlo
+.oqqnnnlmmmmmlnnnmlo.
+.oqnnnnRRRRRRRnnnmlo.
+..oqnnRUTTTTTTRnnmo..
+...onUUTTTTTTTRRmo...
+...oUUTTTTTTTRRRQo...
+...oUTTTTTTTTRRRQo...
+...oTTTTTTTTRRRRQo...
+...oRRRRRRRRRQQQQo...
 ...ooooooooooooooo...
 """)
 _RAGLAN_N = (14, 37, """
 .oooooo.......oooooo.
-oqqqqnQQoooooQQnnmmlo
-oqqqnQUTQRQRQTTQnmmlo
-.oqqnQUTTTTTTTRQmmlo.
-.oqnQUTTTTTTTTRRQmlo.
-..oQUTTTTTTTTTRRRQo..
-...oUTTTTTTTRRRRQo...
-...oTTTTRTTRRRRQQo...
-...oTTTTTTRRRRQQQo...
+onqqqnlmmmmmmmlnnmmlo
+oqqqnnnRRRRRRRnnnmmlo
+.oqqnnnUTTTTTRnnnmlo.
+.oqnnnUTTTTTTTRnnmlo.
+..oqnUUTTTTTTTRRnmo..
+...oUUTTTTTTTTRRRo...
+...oUTTTTTTTTRRRQo...
+...oUTTTTTTTTRRRQo...
+...oTTTTTTTTRRRRQo...
+...oRRRRRRRRRQQQQo...
 ...ooooooooooooooo...
 """)
 _RAGLAN_E = (19, 37, """
 .oooooooooo..
-oqqnQRRRQTRo.
-oqqnnQQQTTRRo
-oqqnnnQTTTQRo
-oUQnnQTTTRQQo
-oUTTTTTTRUQQo
+oUTnnnnnmRRo.
+oUTqnnnnmmRRo
+oUTTnnnnmRRRo
+oUTTTTTTTRRQo
+oUTTTTTTTRRQo
 oUTTTTTTRRRQo
+.oTTTTTTRRRQo
+.oTTTTTTRRRQo
 .oTTTTTRRRRQo
-.oTTTTRRRRQQo
+.oRRRRRRQQQQo
 .ooooooooooo.
 """)
 _RAGLAN_W = (18, 37, """
 ..oooooooooo.
-.oUTQRRRQnmo.
-oUUTTQQQnnmmo
-oUTTTQnnnnmmo
-oUTTTTQnnQRRo
-oTQUTTTTRRRQo
+.oUTqnnnmmRo.
+oUUqqnnnmmRRo
+oUUTnnnnmRRQo
+oUTTTTTTTRRQo
+oUTTTTTTTRRQo
 oUTTTTTTRRRQo
+oUTTTTTTRRQo.
+oUTTTTTTRRQo.
 oTTTTTTRRRQo.
-oTTTTTRRRQQo.
+oRRRRRRQQQQo.
 .ooooooooooo.
 """)
 _WESTERN_S = (14, 37, """
 .oooooo.......oooooo.
-onnqqUUo.....oUUnnmlo
-oqqnnqUUo...oUUnnmmlo
-.oqnnnnUUo.oUUnnnmlo.
-.olnnnnlTUyRlnnnllQo.
+onnqQUUo.....oUUQnmlo
+oqqnnQUUo...oUUQnmmlo
+.oqnnnQUUo.oUUQnnmlo.
+.olnnnnlQQyQQnnnllQo.
 ..oUlnnlTTUQTlnlRQo..
 ...oTllTTUyQTlRRQo...
 ...oUTTTTTUQTRRRQo...
@@ -1671,11 +1684,11 @@ oqnnnnnnnnnnnnnnmmmlo
 """)
 _WESTERN_E = (19, 37, """
 .oooooooooo..
-oqqUUUUUUTRo.
-oqqnnnUUUUTRo
-oqnnnnnnlUQRo
-olnnnnnlTUyRo
-oUllnllTTUQRo
+oqqnnnnnnnmo.
+oqqnnnnnnnnmo
+oqnnnnnnnnnmo
+olnnnnnnnnnlo
+oUllnnnnlllRo
 oUTTlTTTRUyQo
 .oTTTTTTRUQQo
 .oTTTTTRRUyQo
@@ -1684,11 +1697,11 @@ oUTTlTTTRUyQo
 """)
 _WESTERN_W = (18, 37, """
 ..oooooooooo.
-.oUUUUUUnnmo.
-oUUUUnnnnmmlo
-oUQlnnnnnmmlo
-oUyTlnnnnmllo
-oUQTTllnllRQo
+.oqnnnnnnmmo.
+oqqnnnnnnmmlo
+oqnnnnnnnmmlo
+olnnnnnnnmllo
+oUlllnnnllRQo
 oUyTTTTlTRRQo
 oUQTTTTTRRQo.
 oUyTTTTRRRQo.
@@ -1705,10 +1718,10 @@ oUUUTTTQUUUQQTTTRRRQo
 ...oUTTTTUQTTRRRQo...
 ...oTTTTTUyTTRRRQo...
 ...oTTTTTUQTTRRRQo...
-...onnmmmyvymmmllo...
-...ollllllyllllllo...
+...oqqnnnyvynnnmmo...
+...ommmmmmymmmmmmo...
 ..oUTTTTTTUQTTRRRQo..
-..oTTTTTTTUQTRRRQQo..
+..oUUUTTTTUQTTRRRQo..
 ..ooooooooooooooooo..
 """)
 _UNIFORM_N = (14, 36, """
@@ -1722,10 +1735,10 @@ oUUUQQQQQQQQQQQRRRRQo
 ...oTTTTTTTTRRRQQo...
 ...oTTTTRTTRRRRQQo...
 ...oTTTTTTRRRRRQQo...
-...ommmmmmmmmmmllo...
-...olllllllllllllo...
+...onnnnnnnnnnnmmo...
+...ommmmmmmmmmmmmo...
 ..oUTTTTTTQTTTRRRQo..
-..oTTTTTTTQTTRRRQQo..
+..oUUUTTTTQTTTRRRQo..
 ..ooooooooooooooooo..
 """)
 _UNIFORM_E = (19, 37, """
@@ -1738,10 +1751,10 @@ oUTTTTTTRRUyo
 oUTTTTTTRRURo
 .oTTTTTRRRUyo
 .oTTTTTRRRURo
-.ommmmmmmmyvo
-.olllllllllyo
+.onnnnnnnnyvo
+.ommmmmmmmmyo
 oUTTTTTTRRURo
-oTTTTTTRRRURo
+oUUUTTTTRRURo
 ooooooooooooo
 """)
 _UNIFORM_W = (18, 37, """
@@ -1754,10 +1767,10 @@ oyUTTTTTTRRQo
 oRUTTTTTTRRQo
 oyUTTTTTRRQo.
 oRUTTTTTRRQo.
-ovymmmmmmmlo.
-oylllllllllo.
+ovynnnnnnnmo.
+oymmmmmmmmmo.
 oRUTTTTTTRRQo
-oRUTTTTTRRRQo
+oRUUUTTTTRRQo
 ooooooooooooo
 """)
 for _i in ('polo', 'raglan', 'western', 'uniform'):
@@ -1765,13 +1778,15 @@ for _i in ('polo', 'raglan', 'western', 'uniform'):
     SLOT[_i] = ('top', 'pl_top_' + _i, {'top': _TOP})
 _TOP2 = ('top2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})
 SLOT['raglan'][2]['top2'] = SLOT['western'][2]['top2'] = _TOP2
-SLOT['uniform'][2]['top2'] = ('top2', 'cloth', {'l': 1, 'm': 2, 'n': 3})
+SLOT['uniform'][2]['top2'] = ('top2', 'cloth', {'l': 2, 'm': 3, 'n': 4, 'q': 5})      # (a dark belt, drawn in the light steps of its colour)
+SLOT['polo'][2]['top'] = ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4, 'V': 5})      # (V: the collar)
+SLOT['turtleneck'][2]['top'] = SLOT['polo'][2]['top']          # (V: the roll)
 SLOT['western'][2]['metal'] = ('metal', 'cloth', {'y': 3})
 SLOT['uniform'][2]['metal'] = ('metal', 'cloth', {'y': 3, 'v': 4})
-PAL['polo'] = {'Q': '#1c3022', 'R': '#2f4e38', 'T': '#4a7250', 'U': '#7aa276'}
-PAL['raglan'] = {'Q': '#2c1216', 'R': '#46201f', 'T': '#672f2e', 'U': '#924e46', 'l': '#5c5646', 'm': '#8a8270', 'n': '#b0a792', 'q': '#d8d0bc'}
-PAL['western'] = {'Q': '#3c1c10', 'R': '#62321c', 'T': '#8a4a2a', 'U': '#b87448', 'l': '#54402a', 'm': '#7e6340', 'n': '#a8865a', 'q': '#cfae80', 'y': '#d8d0c0'}
-PAL['uniform'] = {'Q': '#23281a', 'R': '#3a412a', 'T': '#545d3c', 'U': '#7e885c', 'l': '#120d08', 'm': '#2a2018', 'n': '#46362a', 'y': '#b89a4a', 'v': '#e6cc80'}
+PAL['polo'] = {'Q': '#10242a', 'R': '#1a363a', 'T': '#24484a', 'U': '#5f8c8e', 'V': '#94b8b8'}
+PAL['raglan'] = {'Q': '#645f58', 'R': '#868077', 'T': '#a8a297', 'U': '#c6c0b4', 'l': '#182a22', 'm': '#244033', 'n': '#335a45', 'q': '#6a967d'}
+PAL['western'] = {'Q': '#3c1c10', 'R': '#62321c', 'T': '#8a4a2a', 'U': '#be8058', 'l': '#54402a', 'm': '#7e6340', 'n': '#a8865a', 'q': '#d2b890', 'y': '#d8d0c0'}
+PAL['uniform'] = {'Q': '#262b1e', 'R': '#3f472f', 'T': '#5a6440', 'U': '#929d84', 'l': '#1c1510', 'm': '#2a2018', 'n': '#52443a', 'q': '#7c6c60', 'y': '#b89a4a', 'v': '#e6cc80'}
 
 
 def _ribbed(g):
@@ -1783,4 +1798,37 @@ def _ribbed(g):
 
 
 import him_f as _HM
+for _i in ('uniform',):                         # (its collar stands round his neck as the shirt's does; the polo's, the western's and the raglan's band below)
+    ITEM_NECK[_i] = {'E': _SHIRT_NECK_E, 'W': _SHIRT_NECK_W, 'N': _SHIRT_NECK_N}
+ITEM_NECK['polo'] = {'E': (20, 37, """
+.oVVVVVUo..
+..QQQQQVVU.
+......QQVVU
+........QV.
+"""), 'W': (18, 37, """
+...oVVVVUUo..
+..VVUQQQQQ...
+.VVUQQ.......
+..VQ.........
+"""), 'N': (19, 36, """
+.oVVVVUUUo.
+oVVVVVUUUTo
+oQQQQQQQQQo
+""")}
+ITEM_NECK['western'] = {'E': (20, 37, """
+.oUUUUUTo..
+..QQQQQUUT.
+......QQQQ.
+"""), 'W': (18, 37, """
+...oUUUUTTo..
+..UUTQQQQQ...
+..QQQQ.......
+"""), 'N': _SHIRT_NECK_N}
+ITEM_NECK['raglan'] = {'E': (20, 37, """
+.onnmmmmo..
+.......mml.
+"""), 'W': (18, 37, """
+...onnmmmmo..
+..nnm........
+""")}
 ITEM_FRONT['polo'] = {_f: [_ribbed(_g) for _g in _HM.ITEM_FRONT['tee'][_f]] for _f in 'SENW'}

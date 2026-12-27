@@ -42,11 +42,13 @@ def tone(p, foot, r, ramp):
     return ramp[i]
 
 
-def limb(pts, sleeve, far=False, soft=False, rs=1.6, rf=1.5, fist=2., long=False, gone=None):
+def limb(pts, sleeve, far=False, soft=False, rs=1.6, rf=1.5, fist=2., long=False, gone=None, flow=False):
     """an arm: pts shoulder .. hand, `sleeve` its sleeve's length along them. far: in the shade of the body. soft: the pixels of the tee under it: there the
     sleeve's line is the cloth's dark step, not the outline.
     long: the same arm in a sleeve to the wrist, in the jacket's letters (him_clothes_m.py SLEEVE), its cuff two pixels long.
     gone: the pixels of his body the forearm goes behind.
+    flow: 'S' or 'N', his arms raised before him facing us or away. In a long sleeve no line runs over the upper arm where it leaves the shoulder, and facing us
+    the upper arm lies in the shade of the shoulder, the forearm before it in the light (lined and lit it was a pad on his shoulder).
     Returns (px letters, the fist's pixels)"""
     skin = '4321' if not far else '3221'
     cloth = 'UTTR' if not far else 'RRQQ'
@@ -69,16 +71,19 @@ def limb(pts, sleeve, far=False, soft=False, rs=1.6, rf=1.5, fist=2., long=False
     px = {}
     for p in m:
         d, s, f, r = info.get(p) or near(p, pts)[:3] + (rf,)
-        px[p] = tone(p, f, r, cloth if s < sleeve - 2 or s < sleeve and not long else 'nnml' if s < sleeve else skin)
+        lit = 'tssr' if flow == 'S' and long and s < math.dist(pts[0], pts[1]) else cloth
+        px[p] = tone(p, f, r, lit if s < sleeve - 2 or s < sleeve and not long else 'nnml' if s < sleeve else skin)
     # the cuff: the first skin pixels against the sleeve
     for p in m:
         s = near(p, pts)[1]
         if sleeve and sleeve <= s < sleeve + 1.0:
             px[p] = 'o'
     for p in outline(m):
-        s = near(p, pts)[1]
+        _, s, f, _ = near(p, pts)
         x, y = p
         if gone and p in gone and s > up + .5:
+            continue
+        if flow and long and soft and y <= f[1] and s < math.dist(pts[0], pts[1]) and all(q in soft or q in m for q in (p, (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
             continue
         px[p] = ('r' if long else 'Q') if soft and s < sleeve and all(q in soft or q in m for q in (p, (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))) else 'o'
     own = {p for p in px if math.hypot(p[0] - pts[-1][0], p[1] - pts[-1][1]) <= (fist or 0) + 1.2}
