@@ -867,7 +867,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('default look (index late): no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
   // ---- MEMORY: only the sheets with a frame to compose are fetched and decoded; each is let go once no compose has read it for a while
   {const M=await maker(b,'?sh=1');await M.ev(HELP);await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));
-      window.__held=()=>Object.keys(HD.img).filter(k=>k.startsWith('spr/sh/')).length+Object.keys(IMG).filter(k=>k.startsWith('spr/sh/')&&!HD.img[k]).length;return 1;})()`);
+      window.__held=()=>Object.keys(HD.img).filter(k=>k.startsWith('spr/sh/pl/')).length+Object.keys(IMG).filter(k=>k.startsWith('spr/sh/pl/')&&!HD.img[k]).length;return 1;})()`);
     // (the maker opens on the male body, in his own costume, so his sheets come first: they are let go, all of them, before she is picked, and
     // from there on the peak and the copies are hers alone. Before he had sheets nothing was decoded ahead of hers)
     await M.begin();const his=await M.ev(`(async()=>{for(let k=0;k<100&&!(SH.pl&&SH.pl.bd==='m'&&!SH.pend);k++)await new Promise(r=>setTimeout(r,100));const most=__held();for(let k=0,q=0;k<300&&q<20;k++){q=__held()||SH.pend?0:q+1;await new Promise(r=>setTimeout(r,100));}   /* (all let go, and for two seconds: on a busy machine a late hair card of his fetched one more sheet after the first quiet moment) */
@@ -881,7 +881,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     // for too, once, and only by the cards that came to be drawn before the maker was left; `beyond`: what was asked for beside her own sheets)
     const CARDS=Object.keys(IDX).filter(n=>/^pl_hair_[a-z]+_f$/.test(n)&&n!=='pl_hair_bob_f').map(n=>n+'.png');
     const beyond=()=>{const q=pngs();for(const n of WALK.split(',')){const i=q.indexOf(n);if(i<0)return ['MISSING '+n];q.splice(i,1);}return q;},only=()=>{const q=beyond();return q.every(n=>CARDS.includes(n))&&new Set(q).size===q.length;};
-    const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).filter(n=>!/_m\.png$/.test(n)).sort();   // (his own sheets left out: the new game began in his costume)
+    const pngs=()=>M.reqs.filter(u=>/\/pl\/.*\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).filter(n=>!/_m\.png$/.test(n)).sort();   // (his own sheets left out: the new game began in his costume; and spr/sh/icons.png, the five tools' icons, which stay)
     // (the most they may hold at once, from the index: 6 walking sheets, 6 of 256 rows a tool, and each per-frame sheet by its own cell: the
     // can's is 64 px wide, so its three sheets are 576 px, not 432)
     const MOST=4*(6*432*1856+6*KINDS.length*432*256+KINDS.flatMap(k=>TPARTS(k).map(p=>(IDX[`pl_tool_${k}_${p}_f`]||{}).cell||[48,64])).reduce((n,[w,h])=>n+9*w*4*h,0));

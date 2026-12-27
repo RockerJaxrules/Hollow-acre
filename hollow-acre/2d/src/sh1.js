@@ -48,7 +48,7 @@ function shLoad(){if(!SH.on)return Promise.resolve();
       const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};
       if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null,shaft:Array.isArray(e.shaft)&&e.shaft.length===2?e.shaft:null,cell:Array.isArray(e.cell)&&e.cell.length===2?e.cell:null});}   // (a per-frame tool sheet: its kind, its part, the smear's z, the rod's shaft, a kind's own cell)
     return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
-      .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
+      .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;shIcons();SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
       if(typeof WDU!=='undefined')WDU.pvKey='';try{shDefLook();}catch(e){}});}
 // ---- which reset sheet a layer of today's wears: its own name plus the tool and the body. Head items use their own hoe and rod
 // sheets where they exist (today's head layers have none: they read the plain rows), else the plain sheet's rows 12-15
@@ -176,6 +176,16 @@ function shWork(_f,self,args,nm){const t=args[0],go=()=>_f.apply(self,args),W=SH
   const q=shSide(nm,dir,t),no=()=>{SH.work=null;faceTo(t.x,t.z);TAP.mark=null;tSay('Can’t get there from here.',1);};if(!q)return no();
   const swing=()=>{SH.work={t,w:null};SH.went={o:t,dir:q.dir};SH.spot={t,x:q.at.x,z:q.at.z,dir:q.dir};try{return go();}finally{SH.went=null;}};if(!q.path)return swing();
   const K=SH.work={t,w:null},step=i=>{const c=q.path[i];if(!c)return Math.hypot(q.at.x-P.x,q.at.z-P.z)<.12?swing():no();K.w=P.walkTo={x:c[0],z:c[1],t:0,then:()=>step(i+1)};};step(0);}
+// ---- the five tools' icons (OWNER_QUEUE 151): drawn from the same models as what he holds (tools/art2x/reset/tool_icons.py), in the grade's
+// colours, the rod in its level's. Every place that shows a tool's picture asks iconOf, and that asks gradeIcon (toolfx.js)
+const SH_ICONS='spr/sh/icons.png',SH_ICON=['hoe','can','axe','pick','rod'];
+function shIcon(k){const i=SH_ICON.indexOf(k),im=IMG[SH_ICONS];if(i<0||!SH.on||!im||!im.width)return null;const rod=k==='rod',lv=rod?Math.max(1,Math.min(4,S.rod||1)):toolGrade(k),key='sh:'+k+'@'+lv;if(GRADE_ICON[key])return GRADE_ICON[key];
+  const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true}),M=new Map(),to=METAL[lv]||{};g.drawImage(im,i*32,0,32,32,0,0,32,32);
+  if(rod)ROD_COL[0].forEach((q,j)=>M.set(wdKey(q),ROD_COL[lv-1][j]));else for(const q of 'sbmle')if(to[q])M.set(wdKey(TOOL_PAL[q]),to[q]);
+  const d=g.getImageData(0,0,32,32),D=d.data;for(let p=0;p<D.length;p+=4){const t=D[p+3]&&M.get(wdKey([D[p],D[p+1],D[p+2]]));if(t){D[p]=t[0];D[p+1]=t[1];D[p+2]=t[2];}}
+  g.putImageData(d,0,0);return GRADE_ICON[key]=c.toDataURL();}
+function shIcons(){const im=new Image();im.onload=()=>{IMG[SH_ICONS]=im;const hb=$('hotbar');if(hb)for(const q of hb.querySelectorAll('img[data-ic]'))q.removeAttribute('src');try{renderHotbar();}catch(e){}};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[SH_ICONS]&&im.src!==PACK[SH_ICONS])im.src=PACK[SH_ICONS];};im.src=SH_ICONS+'?b='+BUILD_ID;
+  const _g=gradeIcon;gradeIcon=function(k){return shIcon(k)||_g.apply(this,arguments);};}
 // what an axe or a pick will strike: the game's own choice (game.js's walk-in)
 function shAhead(){let best=null,bd=1.8;for(const o of OBJ){if(!o.col||o.hide)continue;const dx=o.col.x-P.x,dz=o.col.z-P.z,d=Math.hypot(dx,dz);if(d>bd||d<.01)continue;
   if((dx*P.fx+dz*P.fz)/d<.6)continue;best=o;bd=d;}return best;}
