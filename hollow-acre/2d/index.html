@@ -1,4 +1,6 @@
 <meta charset="utf-8">
+<script>/* on the GitHub page the new version is the game (decision 160): everybody who comes here, an app on a home screen too, goes on to live/. ?old=1 stays */
+(function(){var L=location;if(!/\.github\.io$/.test(L.hostname)&&!/[?&]golive=1/.test(L.search)||/[?&]old=1/.test(L.search)||window.top!==window)return;try{var x=new XMLHttpRequest();x.open('GET','live/version.json?t='+Date.now(),false);x.send();if(x.status===200&&JSON.parse(x.responseText).id){L.replace('live/'+L.search+L.hash);document.documentElement.style.background='#07070a';document.write('<plaintext hidden>');}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07070a">
 <meta name="color-scheme" content="dark">
