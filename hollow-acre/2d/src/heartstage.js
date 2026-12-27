@@ -201,6 +201,12 @@ function hsSheriffHat(X,Y,slips){   // a wide-brim hat held at the chest, brim u
   ctx2.fillStyle=WO;ctx2.fillRect(X-15,Y-2,31,6);ctx2.fillStyle=W[0];ctx2.fillRect(X-14,Y-1,29,4);ctx2.fillStyle=W[1];ctx2.fillRect(X-14,Y-1,29,1);   // the felt brim, a lit edge
   ctx2.fillStyle=WO;ctx2.fillRect(X-9,Y-13,19,12);ctx2.fillStyle=W[0];ctx2.fillRect(X-8,Y-12,17,11);ctx2.fillStyle=W[1];ctx2.fillRect(X-8,Y-12,17,2);ctx2.fillStyle='#120c08';ctx2.fillRect(X-8,Y-4,17,2);   // the crown + band
   if(slips>0)for(let i=0;i<11;i++){const px=X-7+(i%6)*3,py=Y-10-((i*7)%4);ctx2.fillStyle=i%3?P[4]:P[3];ctx2.fillRect(px,py,2,3);ctx2.fillStyle=P[2];ctx2.fillRect(px,py+2,2,1);}}   // the folded slips
+function hsHatUp(X,Y,n){   // the hat turned over in his hands, below his chin: the brim's ring, n folded slips standing in it, the crown under it
+  X=Math.round(X);Y=Math.round(Y);const r=(c,x,y,w,h)=>{ctx2.fillStyle=c;ctx2.fillRect(X+x,Y+y,w,h);},O='#1d1214';
+  r(O,-7,-3,15,1);r(O,-11,-2,23,1);r(O,-13,-1,27,3);r(O,-11,2,23,1);r('#7c5433',-10,-1,21,1);r('#a0734a',-12,0,25,1);r('#c99a66',-12,0,9,1);r('#7c5433',-11,1,23,1);r('#0f0a0a',-7,-2,15,3);   // the ring and its dark
+  r(O,-8,3,17,7);r(O,-6,10,13,1);r('#5a3a24',-7,3,15,6);r('#7c5433',-7,3,4,6);r('#a0734a',-6,4,1,4);r('#3c2618',5,3,3,6);r('#2a1a14',-7,3,15,1);r('#5a3a24',-5,9,11,1);   // the crown, hanging
+  const P=[[-6,-5],[-3,-7],[0,-6],[3,-8],[5,-5],[-1,-4],[-5,-3]];for(let i=0;i<n;i++){const [x,y]=n===1?[0,-6]:P[i],h=1-y;r(O,x-1,y-1,5,h);r(i%2?'#e8dcc0':'#f6eed8',x,y,3,h-1);r('#b8a888',x+2,y+1,1,h-2);r('#7a6a58',x,y+2,2,1);}   // the slips
+}
 function hsStove(X,Y,burn){   // a little cast-iron stove, a door of fire; burn>0 flares as slips go in
   const IO=HSP.ironO,I=HSP.iron;hsSh(X,Y+2,11,3);
   ctx2.fillStyle=IO;ctx2.fillRect(X-10,Y-22,20,24);ctx2.fillStyle=I[1];ctx2.fillRect(X-9,Y-21,18,22);ctx2.fillStyle=I[2];ctx2.fillRect(X-9,Y-21,18,3);ctx2.fillStyle=I[3];ctx2.fillRect(X-9,Y-21,18,1);ctx2.fillStyle=I[0];ctx2.fillRect(X+7,Y-21,2,22);   // the iron body, lit top, shaded right
@@ -594,11 +600,11 @@ function hsNailBladeScene(done){const R=ROOMS.shop_forge||ROOMS.store,ox=R.ox,oz
     done(){done&&done();}});}
 
 // ---------- 15. Della — "Your birth": the midwife's book, the page thirty years old, why it wants you ----------
-function hsBirthScene(done){const R=ROOMS.home_fenn||ROOMS.store,ox=R.ox,oz=R.oz;
-  const del={x:ox+4,z:oz+2.6},you={x:ox+4,z:oz+4.4},book={x:ox+4,z:oz+3.5};let open=0,page=0;const CAM={x:ox+4,z:oz+3.5};
+function hsBirthScene(done){const R=ROOMS.home_fenn||ROOMS.store,ox=R.ox,oz=R.oz,N3=typeof RM3!=='undefined'&&V3.on&&!!RM3.home_fenn;   // N3: the new room has a table, the ledger lies open on it
+  const del=N3?{x:ox+3.55,z:oz+3.75}:{x:ox+4,z:oz+2.6},you=N3?{x:ox+3.1,z:oz+5.9}:{x:ox+4,z:oz+4.4},book=N3?{x:ox+3.05,z:oz+4.72}:{x:ox+4,z:oz+3.5},up=N3?25:0;let open=0,page=0;const CAM=N3?{x:ox+3.8,z:oz+4.6}:{x:ox+4,z:oz+3.5};
   stage({room:ROOMS.home_fenn?'home_fenn':'store',hour:Math.min(Math.max(S.hour,16),18.4),player:{x:you.x,z:you.z,dir:'N'},cast:{della:{x:del.x,z:del.z,dir:'S'}},cam:CAM,lead:750,
-    light(L){glowAt(sx(ox+1),sz(oz+1.1)-30,60,[255,196,120],.3);hsVignette(.22);},
-    props:[{x:book.x,z:book.z,draw(X,Y,t){if(open>0){ctx2.save();ctx2.globalAlpha=Math.min(1,open);drawSpr('t_books',X,Y);if(page>0){ctx2.fillStyle='#b05438';ctx2.fillRect(Math.round(X)+1,Math.round(Y)-6+Math.min(4,Math.floor(page*4)),8,1);}ctx2.restore();}}}],   // the real ledger, your entry underlined in rust
+    light(L){glowAt(sx(ox+(N3?1.95:1)),sz(oz+1.1)-(N3?48:30),60,[255,196,120],.3);hsVignette(.22);},
+    props:[{x:book.x,z:book.z,draw(X,Y,t){Y-=up;if(open>0){ctx2.save();ctx2.globalAlpha=Math.min(1,open);drawSpr('t_books',X,Y);if(page>0){ctx2.fillStyle='#b05438';ctx2.fillRect(Math.round(X)+1,Math.round(Y)-6+Math.min(4,Math.floor(page*4)),8,1);}ctx2.restore();}}}],   // the real ledger, your entry underlined in rust
     beats:[
       {hold:.9,face:{della:'S',you:'N'},act(){stgTitle('Della — Your birth');}},
       {who:'della',text:'I write down every baby I ever catch. Name, weight, time, and one line about the first cry.',expr:'neutral',act(){open=.01;},update(dt){open=Math.min(1,open+dt*1.4);}},
@@ -611,12 +617,12 @@ function hsBirthScene(done){const R=ROOMS.home_fenn||ROOMS.store,ox=R.ox,oz=R.oz
     done(){done&&done();}});}
 
 // ---------- 16. Dunn — "His own name": the hat full of your name, burned, and one slip he writes instead ----------
-function hsDunnSlips(done){const R=ROOMS.home_dunn||ROOMS.store,ox=R.ox,oz=R.oz;
-  const dunn={x:ox+3.4,z:oz+3.0},you={x:ox+3.4,z:oz+4.6},stove={x:ox+6.2,z:oz+3.0};let hat=0,burn=0,slip=0;const CAM={x:ox+4.4,z:oz+3.4};
+function hsDunnSlips(done){const R=ROOMS.home_dunn||ROOMS.store,ox=R.ox,oz=R.oz,N3=typeof RM3!=='undefined'&&V3.on&&!!RM3.home_dunn;   // N3: the new room has a range of its own, he burns them in that
+  const dunn=N3?{x:ox+8.7,z:oz+1.75}:{x:ox+3.4,z:oz+3.0},you=N3?{x:ox+8.7,z:oz+3.5}:{x:ox+3.4,z:oz+4.6},stove=N3?{x:ox+9.98,z:oz+1.02}:{x:ox+6.2,z:oz+3.0};let hat=0,burn=0,slip=0;const CAM=N3?{x:ox+9.1,z:oz+2.5}:{x:ox+4.4,z:oz+3.4};
   stage({room:ROOMS.home_dunn?'home_dunn':'store',hour:Math.min(Math.max(S.hour,17),19),player:{x:you.x,z:you.z,dir:'N'},cast:{dunn:{x:dunn.x,z:dunn.z,dir:'S'}},cam:CAM,lead:800,
-    light(L){glowAt(sx(stove.x),sz(stove.z)-14,40,[255,150,60],.3+(burn>0?.3*burn:0));hsVignette(.3);},
-    props:[{get x(){const n=npcById('dunn');return n?n.x:dunn.x;},get z(){const n=npcById('dunn');return (n?n.z:dunn.z)+.01;},draw(X,Y){if(hat>0){ctx2.save();ctx2.globalAlpha=Math.min(1,hat);hsSheriffHat(X,Y-20,slip<2?1:0);ctx2.restore();}}},
-      {x:stove.x,z:stove.z,draw(X,Y,t){shadow(X,Y,13);drawSpr('in_stove',X,Y);if(burn>0){ctx2.save();ctx2.globalAlpha=Math.min(1,burn);ctx2.fillStyle='#ffd867';ctx2.fillRect(Math.round(X)-6,Math.round(Y)-34-burn*8,12,8);ctx2.fillStyle='#ff8c2a';ctx2.fillRect(Math.round(X)-4,Math.round(Y)-32-burn*10,8,6);ctx2.restore();}}}],   // the real cast-iron stove; the slips flare up the flue as they burn
+    light(L){glowAt(sx(stove.x)-(N3?16:0),sz(stove.z)-(N3?35:14),40,[255,150,60],.3+(burn>0?.3*burn:0));hsVignette(.3);},
+    props:[{get x(){const n=npcById('dunn');return n?n.x:dunn.x;},get z(){const n=npcById('dunn');return (n?n.z:dunn.z)+.01;},draw(X,Y){if(hat>0){ctx2.save();ctx2.globalAlpha=Math.min(1,hat);if(N3)hsHatUp(X,Y-14,slip<2?7:1);else hsSheriffHat(X,Y-20,slip<2?1:0);ctx2.restore();}}},
+      {x:stove.x,z:stove.z,draw(X,Y,t){if(N3){if(burn>0){ctx2.save();ctx2.globalAlpha=Math.min(1,burn);ctx2.fillStyle='#ff8c2a';ctx2.fillRect(Math.round(X)-19,Math.round(Y)-41,9,7);ctx2.fillStyle='#ffd867';ctx2.fillRect(Math.round(X)-17,Math.round(Y)-39,5,5);ctx2.restore();}return;}shadow(X,Y,13);drawSpr('in_stove',X,Y);if(burn>0){ctx2.save();ctx2.globalAlpha=Math.min(1,burn);ctx2.fillStyle='#ffd867';ctx2.fillRect(Math.round(X)-6,Math.round(Y)-34-burn*8,12,8);ctx2.fillStyle='#ff8c2a';ctx2.fillRect(Math.round(X)-4,Math.round(Y)-32-burn*10,8,6);ctx2.restore();}}}],   // the real cast-iron stove; the slips flare up the flue as they burn
     tick(dt){if(burn>0)burn=Math.max(0,burn-dt*.7);},
     beats:[
       {hold:.9,face:{dunn:'S',you:'N'},act(){stgTitle('Dunn — His own name');}},
