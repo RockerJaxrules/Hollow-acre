@@ -275,7 +275,7 @@ function st3Go(id,re){const b=ST3_BY[id];if(!b)return;const s=st3S(),was=s.step;
   try{b.stage&&b.stage(!!re);}catch(e){console.error('v3 stage '+id,e);}if(was!==b.step){SFX.page&&SFX.page();v3Tell('step',{id:b.step});}if(!re)setTimeout(st3Save,0);}
 function st3Resume(){const s=st3S();ST3.begun=true;st3Quiet();ST3.cast={};ST3.near={horn:1};ST3.turn=!!s.f.turned&&!st3Done('day2')?1:0;ST3.truck=null;st3Go(ST3_BY[s.beat]?s.beat:'up',true);st3Wait();}
 
-// ---- the truck: Caitlyn's, drawn here until the new art has one. It stands nose to the west, the way it leaves, so it never has to turn in front of
+// ---- the truck: Caitlyn's, drawn here until the new art has one. It stands nose to the west, the way it leaves, so it needn't turn round before
 // you; the driver's door is on your side. T.in: who sits in it; T.brd: who is climbing in (seconds); T.st: board, start, roll
 const ST3_DOOR={mae:-.02,pip:-.02},ST3_TS=.86;   // (the door on our side, paces from its middle, and how far in front of it you stand to get in: he slides across, she drives)
 function st3TruckIn(re){if(ST3.truck&&!re)return;const s=st3S(),t=ST3_P.truck();ST3.truck=null;st3Clear(true);const T=ST3.truck={x:t.x,z:t.z,v:0,in:{},brd:{},t:0};
@@ -287,12 +287,15 @@ function st3Round(id,x,z,o){const c=ST3.cast[id],T=ST3.truck;if(!c)return;const 
 function st3TruckOut(){const T=ST3.truck;if(!T)return;T.st='board';for(const id of ['pip','mae']){const c=ST3.cast[id];if(!c)continue;c.board=1;c.heel=c.trail=null;if(id==='mae'&&ST3.cast.pip)st3Round(id,T.x+1.1,T.z+1.3,{sp:2.9,face:'W',then:()=>{T.next=1;}});else st3GetIn(id);}}   // one door: she waits behind him
 function st3GetIn(id){const T=ST3.truck;if(T)st3Round(id,T.x+ST3_DOOR[id],T.z+ST3_TS,{sp:2.9,face:'N',then:()=>{st3Off(id);T.brd[id]=.001;SFX.click&&SFX.click();}});}
 const st3Groc=()=>{if(S.room||typeof cut3Groc==='undefined'||!st3Has()||!(st3Is('lesson')||st3Is('kindling')||st3Is('will')||st3Is('night1')))return null;const o=st3At('farmhouse','step');return {x:o.x+cut3Groc.x,z:o.z+cut3Groc.z};};   // the crate of groceries stays where the scene showed it, till the night (you've had it in by then)
-function st3TruckTick(dt){const T=ST3.truck;if(!T||!T.st)return;T.t+=dt;
+function st3TruckTick(dt){const T=ST3.truck;if(!T||!T.st){veh3Drop('coyle');return;}veh3Get('coyle','out');T.t+=dt;
   if(T.st==='board'){for(const id in T.brd){T.brd[id]+=dt;if(T.brd[id]>1.25){delete T.brd[id];T.in[id]=1;SFX.thud&&SFX.thud(0,.16);}}if(T.next&&T.in.pip&&ST3.cast.mae){T.next=0;st3GetIn('mae');}if(T.in.mae&&!Object.keys(T.brd).length&&!ST3.cast.pip){T.st='start';T.t=0;}return;}
   if(T.st==='start'){if(T.t>.6&&!T.on){T.on=1;SFX.engineStart&&SFX.engineStart();}if(T.t>2.1){T.st='roll';T.t=0;}return;}
-  const way=!S.room&&P.x<T.x+1&&P.x>T.x-3.6-T.v*.5&&Math.abs(P.z-T.z-.2)<.9;   // you're standing in its way: it waits, and says so
-  if(way){T.v=Math.max(0,T.v-dt*11);if(!T.v&&performance.now()-(T.hn||0)>4000){T.hn=performance.now();SFX.horn&&SFX.horn();}}else T.v=Math.min(7,T.v+dt*1.9);
-  T.x-=T.v*dt;if(S.room||!onScreen(T.x,T.z,150))ST3.truck=null;}
+  const K=T.way||(T.way=st3TruckWay(T)),hit=!S.room&&[...Array(14+Math.round(T.v*2))].some((_,i)=>{const q=cut3On(K,T.s-1+i*.3);return Math.hypot(P.x-q[0],(P.z-.2)/.75-q[1])<1.15;});   // you're standing in its way: it waits, and says so
+  if(hit){T.v=Math.max(0,T.v-dt*11);if(!T.v&&performance.now()-(T.hn||0)>4000){T.hn=performance.now();SFX.horn&&SFX.horn();}}else T.v=Math.min(cut3Slow(K,T.s,7),T.v+dt*1.9);
+  T.s+=T.v*dt;const a=cut3On(K,T.s-1.35),b=cut3On(K,T.s+1.35);T.x=(a[0]+b[0])/2;T.z=(a[1]+b[1])*.375;T.yaw=(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+360)%360;   // (both axles on the line)
+  if(S.room||!onScreen(T.x,T.z,150)||T.s>K.L-2)ST3.truck=null;}
+// its way: off to the left over the grass, round into the lane, down it to the road and away to the west, one line without a corner in it (cut3scenes.js, cut3Curve)
+function st3TruckWay(T){const R=T3.ways.find(w=>w[0]==='road')[1].filter(p=>p[0]<-21&&p[0]>-120).sort((a,b)=>b[0]-a[0]).map(p=>[p[0]-.5,p[1]-.5]),K=cut3Curve([[T.x+9,T.z],[-23.6,T.z],[-22.5,2.7],[-21.6,6.4],[-21.5,9.6],...R],1.5);T.s=cut3Near(K,T.x,T.z);return K;}
 // the truck: vehicles3.js draws it, with who sits in it and who is getting in
 const st3TruckDraw=(g,X,Y,T)=>veh3Truck(g,X,Y,T);
 function st3HaleGoes(){ST3.near.left=1;const c=ST3.cast.hale;if(!c)return;const a=ST3_P.lane();st3Walk('hale',a.x,a.z+9,{sp:4.2,away:true,fix:1});}
@@ -497,7 +500,7 @@ if(V3.on){
       if(S.day===2&&S.hour<11&&st3Done('night1')){const a=Math.min(1,Math.max(0,(11-S.hour)/2))*.55;for(const [x,z,an] of st3Prints()){if(!onScreen(x,z,30))continue;const X=sx(x),Y=sz(z);ctx2.fillStyle=`rgba(16,24,22,${a.toFixed(2)})`;const v=an===9||Math.abs(Math.cos(an))>.7;ctx2.fillRect(Math.round(X)-(v?2:3),Math.round(Y)-(v?4:2),v?4:7,v?6:4);ctx2.fillRect(Math.round(X)-(v?2:-5),Math.round(Y)+(v?3:-2),v?4:2,v?2:4);}}};}
   {const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld.apply(this,arguments);if(!st3Has())return;const s=st3S(),b=ST3.b;
       // (what they'd hold, an umbrella, a mug, a plate, c.hold, isn't drawn: nobody's sheet has the pose that holds it, and nothing is ever drawn beside a hand)
-      if(!S.room){const T=ST3.truck;if(T&&onScreen(T.x,T.z,160))D.push({z:T.z+.55,mind:1,draw(){st3TruckDraw(ctx2,Math.round(sx(T.x)),Math.round(sz(T.z))+(T.on?Math.round(Math.sin(t*30)*(T.v?1:.6)):0),T);}});
+      if(!S.room){const T=ST3.truck;if(T&&onScreen(T.x,T.z,160))D.push({z:T.z+.55,mind:1,draw(){const q=van3Px(T);st3TruckDraw(ctx2,q[0][0]-cam.px+(VW>>1),q[1][0]-cam.pz+Math.round(VH*.56)+(T.on?Math.round(Math.sin(t*30)*(T.v?1:.6)):0),T);}});
         const gr=st3Groc();if(gr&&onScreen(gr.x,gr.z,40)&&!(typeof CUT3!=='undefined'&&CUT3.cur&&CUT3.cur.id==='hoe_seed_water'))D.push({z:gr.z,mind:1,draw(){cut3Groc.draw(ctx2,Math.round(sx(gr.x)),Math.round(sz(gr.z)));}});
         const q=ST3_P.stump(),bl=v3Has('valley');if(bl)q.z-=.69;if(s.tools.axe&&!s.f.tied&&onScreen(q.x,q.z,60))D.push({z:q.z,mind:1,draw(){const X=sx(q.x),Y=sz(q.z);if(!bl){shadow(X,Y,13);drawSpr('stump_oak',X,Y);}const n=s.f.logs||0;if(n<5){px(X-3,Y-23,7,13,'#6a4426');px(X-3,Y-23,7,3,'#d8b078');px(X-2,Y-22,5,1,'#b88a50');}for(let i=0;i<n;i++){px(X+17+(i%3)*6,Y-3-((i/3)|0)*4,9,3,'#c89a5c');px(X+17+(i%3)*6,Y-3-((i/3)|0)*4,9,1,'#e8c88c');}}});
         if(b&&b.id==='car'||b&&(b.id==='towed'||b.id==='prints')){const c=ST3_P.car();if(onScreen(c.x,c.z,130))D.push({z:c.z+.6,mind:1,draw(){veh3Draw(ctx2,'red',sx(c.x),sz(c.z)+22,{yaw:0});}});}

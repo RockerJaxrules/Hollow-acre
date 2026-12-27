@@ -33,9 +33,9 @@ function veh3Body(g,kind,X,Y,t,o,F){const M=F||VEH3.d[kind],im=F?F.im:VEH3.im[ki
   if(o.head)veh3Cell(g,im,c.h[t],X,y);if(o.brake)veh3Cell(g,im,c.r[t],X,y);if(dr)veh3Cell(g,im,c['d'+dr][t],X,y);
   if(o.beacon!==undefined&&(o.beacon*1.3)%1<.5){const r=t/M.n*Math.PI*2,bx=X+Math.floor(5*Math.cos(r)),by=y+Math.floor(5*Math.sin(r)*.75)-64;g.fillStyle='rgba(255,190,90,.28)';g.fillRect(bx-7,by-3,14,8);g.fillRect(bx-5,by-5,10,12);g.fillStyle='#ffcb62';g.fillRect(bx-3,by-2,6,6);g.fillStyle='#fff0ae';g.fillRect(bx-2,by-1,3,3);}
   if(o.who){const S_=Math.sin(t/M.n*Math.PI*2),C=Math.cos(t/M.n*Math.PI*2),L=[['driver',0],['beside',1]].filter(q=>o.who[q[0]]).sort((a,b)=>(a[1]*2-1)*C-(b[1]*2-1)*C);
-    for(const [n,i] of L){const e=M.seat[i][t],m=((dr?c['e'+i+dr]:c['g'+i])||{})[t],d=veh3Dir(M,t),h=VEH3_HEAD[d];if(!e||!m)continue;const far=i&&M.lone&&t>=M.lone[0]&&t<M.lone[1];if(far&&o.who.driver)continue;   // (across the empty seat of the driver, and only then)
+    for(const [n,i] of L){const e=M.seat[i][t],m=((dr?c['e'+i+dr]:c['g'+i])||{})[t],d=veh3Dir(M,t),h=VEH3_HEAD[d];if(!e||!m)continue;
       const ex=e[0]-h[0]-56,ey=e[1]-h[1]-88,f=veh3Cv('f',112,112),G=f.g;   // (ex, ey: where the little picture's corner falls)
-      G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,88,d);G.globalCompositeOperation='source-atop';G.fillStyle=dr?'rgba(16,12,18,.22)':far?'rgba(18,28,42,.5)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
+      G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,88,d);G.globalCompositeOperation='source-atop';G.fillStyle=dr?'rgba(16,12,18,.22)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
       G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],m[4]-ex,m[5]-ey,m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X+ex,y+ey);}}}
 // by night: the same thing in one piece, and the cold line of the moon along its upper left (the project's own rule: yard2_f.py, moon), for valley3.js's dark
 function veh3Night(kind,X,Y,t,o,F){const k=[kind,F?F.p:'',t,o.load?1:0,o.head?1:0,o.door?o.door[0]+':'+(o.door[1]>.02?1:0)+(o.door[1]>.6?1:0):''].join(),K=VEH3.a;let q=K[k];
@@ -44,7 +44,7 @@ function veh3Night(kind,X,Y,t,o,F){const k=[kind,F?F.p:'',t,o.load?1:0,o.head?1:
   V3N.L.push({im:q.c,u:0,v:0,fw:176,fh:176,X:X-88,Y:Y-110,w:176,h:176,c:1,f:0,e:q.e,a:1});}
 // the arcs that are driven in a scene, degree by degree: a sheet and a table of their own (veh_<kind>_<part>.png and .json: vehicles.py, FINE), fetched as that scene is asked for and let go when another one is, or none.
 // Whoever needs what they don't hold (a lamp, a load, an open door), or an arc that isn't in them, gets the sheet of every day
-function veh3Fine(kind,o){const F=VEH3.fine[kind];if(!F||!F.im||!F.n||o.head&&!F.c.h||o.load||o.beacon!==undefined)return null;const t=veh3Turn(F,o.yaw||0),d=o.door&&o.door[1]>.02&&F.c['d'+(o.door[0]?1:0)+0];return F.c.b[t]&&(!(o.door&&o.door[1]>.02)||d&&d[t])?F:null;}
+function veh3Fine(kind,o){const F=VEH3.fine[kind];if(!F||!F.im||!F.n||o.head&&!F.c.h||!o.load!==!F.full||o.beacon!==undefined)return null;const t=veh3Turn(F,o.yaw||0),d=o.door&&o.door[1]>.02&&F.c['d'+(o.door[0]?1:0)+0];return F.c.b[t]&&(!(o.door&&o.door[1]>.02)||d&&d[t])?F:null;}
 function veh3Get(k,p){const o=VEH3.fine[k];if(o){if(o.p===p)return;veh3Drop(k);}const F=VEH3.fine[k]={p,t:performance.now()},f='spr/v3/veh_'+k+'_'+p,im=new Image();im.onload=()=>{F.im=im;};im.onerror=()=>{F.no=1;};im.src=f+'.png';fetch(f+'.json?b='+BUILD_ID).then(r=>r.ok?r.json():null).then(d=>{if(d)Object.assign(F,d);else F.no=1;}).catch(()=>{F.no=1;});}
 function veh3Drop(k){if(!VEH3.fine[k])return;delete VEH3.fine[k];for(const s of VEH3.shq.splice(0))delete VEH3.sh[s];}
 function veh3Drv(id){const L=VEH3.drv[id]||[];for(const k in VEH3.fine)if(!L.some(q=>q[0]===k))veh3Drop(k);for(const [k,p] of L)veh3Get(k,p);}
@@ -79,7 +79,7 @@ function veh3Car(g,x,y,t,C,a){const v=a.v||0,q=veh3Run(a,a.x,a.z/.75,a.yaw,v),b=
   const ok=veh3Draw(g,'red',x,y,{yaw:a.yaw,dist:q.d,steer:q.s,up:b-Math.round(a.by||0),brake:q.on||C.brk>0&&v>0,door:u>=0&&u<2.1?[0,u<.12||u>1.95?.3:1]:door,who:inside&&u<.4?{driver:(G,X,Y0,d)=>man(G,X,Y0,d)}:null});
   if(Y&&u>=.4&&!(you&&you.vis))veh3Board(g,'red',Math.round(x),Math.round(y),a.yaw,0,null,Math.max(0,1.1-(u-.4)),(G,X,Y0,w,d)=>man(G,X,Y0,d,w?{clip:'walk',st:u*9}:{clip:'idle'}));return ok;}
 // Caitlyn's truck in the yard (story3.js, st3TruckDraw): T.in who sits in it, T.brd who is getting in, T.v its pace, T.on its engine
-function veh3Truck(g,X,Y,T){X=Math.round(X);Y=Math.round(Y)-3;const v=T.v||0,yaw=T.yaw===undefined?180:T.yaw,q=T.x===undefined?{d:0,s:0}:veh3Run(T,T.x,T.z,yaw,v),I=T.in||{},B=Object.entries(T.brd||{})[0],up=T.on?(Math.sin(performance.now()/1000*30)>.3?1:0):0;
+function veh3Truck(g,X,Y,T){X=Math.round(X);Y=Math.round(Y)-3;const v=T.v||0,yaw=T.yaw===undefined?180:T.yaw,q=T.x===undefined?{d:0,s:0}:veh3Run(T,T.x,T.z/.75,yaw,v),I=T.in||{},B=Object.entries(T.brd||{})[0],up=T.on?(Math.sin(performance.now()/1000*30)>.3?1:0):0;
   const ok=veh3Draw(g,'coyle',X,Y,{yaw,dist:q.d,steer:q.s,up,load:T.load!==0,brake:q.on,head:typeof nightK!=='undefined'&&nightK>.3&&T.on,door:B?[0,veh3Door(B[1])]:null,who:{driver:I.mae?veh3Npc('mae'):null,beside:I.pip?veh3Npc('pip'):null}});
   if(ok&&B)veh3Board(g,'coyle',X,Y,yaw,0,B[0],B[1]);return ok;}
 // ---- the mail van and the bread truck come and go by the clock (decision 156). The mail van stands beside the post office, nose to the road, until four; it goes off to the left, and at five it is back.

@@ -47,18 +47,11 @@ def ring(w, sill, crease, top, sh=2.6, crown=1.2):
     return [(w * .90, sill), (w, crease - 4), (w + .4, crease), (w * .975, top - sh), (w * .90, top), (0, top + crown)]
 
 
-def sit(m, D, show, beside, up=(0, 0), lone=None):
+def sit(m, D, show, beside, up=(0, 0)):
     """who is seen where (vehicles.py, spot and shown): the driver's place by turns, and whoever sits beside them the same seen in a mirror; up: how much higher that one is, before the windscreen and at the side.
-    lone: (from, to, pane, place): from the driver's side, where no windscreen is to be seen, the one beside shows through the driver's window, but only while nobody sits at the wheel: further off, so further up, and darker"""
+    Whoever sits on the side away from us is not seen through the near window, which is the other one's"""
     m.at = dict(driver=D, beside={(180 - k) % 360: (x, -y, z + up[x < 15]) for k, (x, y, z) in D.items()})
     m.show = dict(driver=show, beside=beside)
-    if lone:
-        a, b, p, q = lone
-        e = m.at['beside'][180]
-        m.at['beside'] = {k: v for k, v in m.at['beside'].items() if not a - 4 < k < b + 4}
-        m.at['beside'].update({a - 4: e, a + 4: q, b - 4: q, b + 4: e})
-        m.show['beside'] = beside + [(a, b, p)]
-        m.lone = (a, b)
 
 
 def at_side(m, P, y0, z0, y1, z1, side, **k):
@@ -391,7 +384,9 @@ def coyle(load=None, door=None):
     m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 36))
     m.turns = (52.5, 127.5, 252, 288)
     sit(m, {0: (20, -10.4, 42.5), 45: (20, -10.4, 42.5), 90: (20, -11, 43), 120: (20.5, -10.6, 42), 134: (20, -9.8, 41), 154: (5, -4.5, 34), 172: (5, -3.5, 33), 180: (5.5, -2.5, 32.5), 195: (6, -6, 34.5), 210: (8, -11, 37), 225: (9, -15, 40), 245: (9.5, -18, 43)},
-        [(37, 139.5, 'paneF-1'), (149, 252, 'pane-1')], [(40.5, 143, 'paneF1'), (288, 30.5, 'pane1')], (3.5, 4.5), (161, 211, 'pane-1', (10, 4, 34)))                    # (whoever rides along sits higher: Pip's face is low, and from the front he would be a head of hair)
+        [(37, 147, 'paneF-1'), (150.5, 252, 'pane-1')], [(40.5, 143, 'paneF1'), (288, 30.5, 'pane1')], (3.5, 4.5))                    # (whoever rides along sits higher: Pip's face is low, and from the front he would be a head of hair)
+    del m.at['driver'][154]
+    m.at['driver'].update({134: (20.2, -10.2, 41), 146: (21, -8, 40.4), 155: (6, -4.2, 33.4)})                     # (she goes behind the pillar a bit at a time and comes out of it so: the bend that is driven has a picture every two degrees)
 
     def wear(s):
         c = s.car
