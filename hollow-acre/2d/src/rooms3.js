@@ -93,6 +93,11 @@ const RM3={
   furn:[['fo_hearth',2.2,1.3,[-2.12,-.7,1.3,0]],['fo_tub',4.5,3.1,[-.95,-.4,1.72,0]],['fo_anvil',3,3.9,[-.5,-.35,.5,0]],['fo_bench',6.6,1.2,[-1.2,-.5,1.18,0]],['grindstone',11.3,1.35,[-.78,-.45,.75,0]],['fo_counter',10.4,4.6,[-1.62,-.6,1.62,0]],['fo_leather',13.5,5.8,[-1.35,-.5,1.3,0]],['fo_vane',12.75,8.3,[-.55,-.4,.55,0]],['coal',1.32,5.95,[-1.15,-.5,1.15,0]],['firewood',1.12,7.7,[-.92,-.4,.92,0]],['cartwheel',4.35,8.35,[-.8,-.3,.9,0]],['barrel',14.45,1.25,[-.45,-.4,.45,0]]],
   glow:[[2.45,1.3,48,230,[255,150,72],.95],[11.6,4.6,50,130,[255,206,130],.6],[7.5,5.4,0,260,[220,160,116],.22]],
   as:{fo_hearth:'in_forgehearth',fo_tub:'in_quench'}},
+ school:{shell:['room_school',440,336,12,100],size:[13,7,6.5],windows:[[3.5,0],[10.05,0]],
+  art:{sc_desk1:[40,50,20,45],sc_desk1b:[40,50,20,45],sc_desk2:[46,58,23,51],sc_desk2b:[46,58,23,51],sc_desk3:[74,56,37,50],sc_desk3b:[74,56,37,50],sc_hers:[76,64,38,58],sc_globe:[38,62,19,57],sc_primers:[62,62,31,57],sc_nature:[80,62,40,55],sc_abacus:[56,66,28,59],sc_boots:[76,48,38,43],sc_stove:[62,134,31,126],sc_stove_n:[62,134,31,126]},
+  furn:[['sc_stove',5,1,[-.88,-.62,.88,0]],['sc_boots',1.4,.7,[-1.06,-.4,1.06,0]],['sc_primers',12.05,.7,[-.88,-.4,.88,0]],['sc_hers',9.85,1.95,[-1.1,-.55,1.1,0]],['sc_globe',8.1,2.1,[-.4,-.35,.4,0]],['sc_desk1',2.95,4.2,[-.56,-.6,.56,.02]],['sc_desk2',4.65,4.2,[-.6,-.62,.6,.02]],['sc_desk3',9.1,4.2,[-1.05,-.6,1.05,.02]],['sc_desk3b',3.8,5.95,[-1.05,-.6,1.05,.02]],['sc_desk2b',8.3,6,[-.6,-.62,.6,.02]],['sc_desk1b',10,5.95,[-.56,-.6,.56,.02]],['sc_nature',1.25,3.1,[-1.12,-.5,1.12,0]],['sc_abacus',12.1,4,[-.74,-.35,.74,0]]],
+  glow:[[1.35,-2.2,0,170,[255,226,170],.7],[12,-2.2,0,190,[255,226,170],.75],[5,1,34,96,[255,146,70],.6],[6.5,4.6,0,250,[224,190,150],.3]],
+  folk:{browse:[[2.95,4.78],[4.65,4.78],[9.1,4.78],[3.8,6.42],[8.3,6.45],[10,6.42],[1.3,3.75],[12.05,1.4]],spots:{cora:[6.4,1.6]}},move:[[4.3,.6,7.45,.75]]},
  //</rooms.py>
 };
 /* ================= his farmhouse: his room as you find it, as Nell mends it, and as it grows. The pictures are room_farmhouse*.png and cabin_*.png, drawn by
@@ -133,6 +138,10 @@ function rm3Set(k,q){const R=ROOMS[k];if(!R)return;const was=(SPR[R.shell||'room
   for(const [n,l] of Object.entries(q.lights||{}))ROOM_LIGHTS['v3_'+n]=l;ROOM_SHADE_OK.add(k);
   for(const n in q.seat||{})SEATS['v3_'+n]=q.seat[n]===1?{f:'N',at:[-.95,0,.95],dz:.3}:q.seat[n];if(q.name)R.name=q.name;
   R.shell='v3_'+sh;R.furn=q.furn.map(f=>['v3_'+f[0],...f.slice(1)]);q.stands=R.furn;}
+// what the town makes later than this (townhall.js: the school's slate, once the world stands, and its people's places, every time it opens) is moved to where the new room has it
+function rm3Late(){for(const [k,q] of Object.entries(RM3)){const R=ROOMS[k];if(!R)continue;for(const [x,z,u,v] of q.move||[])for(const i of interact)if(Math.abs(i.x-R.ox-x)<.02&&Math.abs(i.z-R.oz-z)<.02){i.x=R.ox+u;i.z=R.oz+v;}
+  const I=typeof INDOOR!=='undefined'&&q.folk&&INDOOR[k];if(I){if(q.folk.browse)I.browse=q.folk.browse;Object.assign(I.spots=I.spots||{},q.folk.spots);
+    const d=typeof val3To==='function'&&TB[k]&&tbDoor(k);if(d&&I.door[0]===d[0]&&I.door[1]===d[1])I.door=val3To(d[0],d[1])||I.door;}}}   // (valley3.js moved everybody's doors to the valley before this one was there: Cora walked to the old town's)
 if(V3.on){for(const [k,q] of Object.entries(RM3))rm3Set(k,q);
   // the lines of Greyfield's rooms move to where their things stand now; a door that isn't there any more isn't drawn, and can't be opened
   const _bw=buildWorld;buildWorld=function(){for(const [k,q] of Object.entries(RM3)){const D=typeof RG_ROOMS!=='undefined'&&RG_ROOMS[k];if(D)for(const i in q.looks||{})if(D.looks[i]){D.looks[i][0]=q.looks[i][0];D.looks[i][1]=q.looks[i][1];}
@@ -142,7 +151,8 @@ if(V3.on){for(const [k,q] of Object.entries(RM3))rm3Set(k,q);
       const B=q.home&&typeof BACKS!=='undefined'&&BACKS[k];if(B&&!B.was3){B.was3=1;B.spots={};for(const i of interact)if(Math.abs(i.x-R.ox-8.35)<.02&&Math.abs(i.z-R.oz-.55)<.02){i.x=-99;i.z=-99;}}
       if(P&&(q.shut||[]).includes(P.key))for(const i of interact)if(Math.abs(i.x-R.ox-P.pdoor)<.02&&Math.abs(i.z-R.oz-.55)<.02){i.x=-99;i.z=-99;}
       const I=typeof INDOOR!=='undefined'&&q.folk&&Object.values(INDOOR).find(v=>v.room===k);if(I){if(q.folk.browse)I.browse=q.folk.browse;Object.assign(I.spots=I.spots||{},q.folk.spots);}}
-    return _bw.apply(this,arguments);};
+    const r=_bw.apply(this,arguments);rm3Late();return r;};
+  if(typeof twApply==='function'){const _tw=twApply;twApply=function(){const r=_tw.apply(this,arguments);rm3Late();return r;};}
   const _bi=buildInteriors;buildInteriors=function(){
     for(const [k,q] of Object.entries(RM3))if(q.stands&&ROOMS[k])ROOMS[k].furn=q.stands;   // (world352.js and others hand some rooms the old furniture again)
     const r=_bi.apply(this,arguments);
