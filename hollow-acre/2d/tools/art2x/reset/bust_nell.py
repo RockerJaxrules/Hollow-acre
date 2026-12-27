@@ -316,7 +316,7 @@ def faces(wear='day'):
 
 
 def night(a):
-    return W.night(a, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))], RAMPS['skin'])
+    return W.night(a, [(RAMPS['black'][3], (8, 9, 15)), (RAMPS['black'][4], (8, 9, 15)), (RAMPS['black'][2], (8, 9, 14))], RAMPS['skin'] + list(FACE['blush']))      # her blush stays as warm as her skin: ungraded it turned blue, like a bruise
 
 
 if __name__ == '__main__':
