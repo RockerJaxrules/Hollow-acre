@@ -5,7 +5,9 @@
        o.dist   px it has rolled (the wheels turn by it)                                   o.up     its body so many px up on its springs
        o.load   1: what lies on its bed                                                    o.head, o.brake   its lamps
        o.door   [side, 0..1]: side 1 its right, 0 its left (only where the nose looks right, down, left or up)
-       o.who    {driver:draw, beside:draw}: who is seen through the glass; draw(g,x,y,dir) paints them standing with their feet at x,y
+       o.who    {driver:draw, beside:draw}: who is seen through the glass; draw(g,x,y,dir) paints them standing with their feet at x,y.
+                A seat is one point in the car (veh.json, seat: the middle of the head at each turn). Nobody is moved to be seen better: all the clear glass of a turn shows them where they sit,
+                and roof, pillars and seat backs cover them. vehicles.py check refuses a sheet in which a head leaps
    Its picture: the ground's shadow, the arches' dark, the wheels, the body over them with holes at the arches, then what lies on it, its lamps, its doors.
    ================= */
 const VEH3={d:null,im:{},sh:{},cv:{},lit:[],a:{}};
@@ -20,14 +22,16 @@ function veh3Wheels(g,M,im,t,X,Y,o){const r=t/M.n*Math.PI*2,C=Math.cos(r),S_=Mat
   const st=Math.round((o.steer||0)/360*M.n);
   for(const [x,y,R,f,P] of M.wh.map(w=>[...w]).sort((a,b)=>(a[0]*S_+a[1]*C)-(b[0]*S_+b[1]*C))){const n=((t+(f?st:0)+(y>0?0:M.n/2))%M.n+M.n)%M.n,k=Math.floor((o.dist||0)/P*4),j=(((y>0?k:-k)%4)+4)%4;
     veh3Cell(g,im,M.c['w'+j][n],X+Math.floor(x*C-y*S_),Y+Math.floor((x*S_+y*C)*.75-R));}}
-const veh3Dir=(M,t)=>['E','S','W','N'][Math.floor((t/M.n*360+45)/90)%4];
-function veh3Body(g,kind,X,Y,t,o){const M=VEH3.d[kind],im=VEH3.im[kind],c=M.c,up=Math.round(o.up||0),y=Y-up,dr=o.door&&o.door[1]>.02?'d'+(o.door[0]?1:0)+(o.door[1]>.6?1:0):null;
+const veh3Dir=(M,t)=>M.face?M.face[t]:['E','S','W','N'][Math.floor((t/M.n*360+45)/90)%4];
+// the middle of the head from the feet in each of a figure's four pictures, hair left out (measured on the bare heads; all our people have it there): so it stays where it is when the picture changes
+const VEH3_HEAD={E:[1,-35],S:[0,-35],W:[1,-35],N:[0,-35]};
+function veh3Body(g,kind,X,Y,t,o){const M=VEH3.d[kind],im=VEH3.im[kind],c=M.c,up=Math.round(o.up||0),y=Y-up,ds=o.door&&o.door[1]>.02?(o.door[0]?'1':'0')+(o.door[1]>.6?1:0):'',dr=ds&&c['d'+ds]&&c['d'+ds][t]?ds:'';   // (a door on the far side stays hidden behind it)
   if(up)veh3Cell(g,im,c.u[t],X,y);veh3Cell(g,im,c.u[t],X,Y);veh3Wheels(g,M,im,t,X,Y,o);veh3Cell(g,im,c.b[t],X,y);if(o.load&&c.l)veh3Cell(g,im,c.l[t],X,y);
-  if(o.head)veh3Cell(g,im,c.h[t],X,y);if(o.brake)veh3Cell(g,im,c.r[t],X,y);if(dr&&c[dr])veh3Cell(g,im,c[dr][t],X,y);
-  if(o.who){const two=o.who.driver&&o.who.beside,S_=Math.sin(t/M.n*Math.PI*2),C=Math.cos(t/M.n*Math.PI*2),L=[['driver',0],['beside',1]].filter(q=>o.who[q[0]]).sort((a,b)=>(a[1]*2-1)*C-(b[1]*2-1)*C);
-    for(const [n,i] of L){const e=M.seat[i][t],hole=dr&&(C<0?0:1)===(o.door[0]?1:0)&&c['o'+(o.door[0]?1:0)]&&c['o'+(o.door[0]?1:0)][t],m=hole||c['g'+i][t];if(!e||!m)continue;const k=two||!Math.abs(C)?0:2,ex=e[k],ey=e[k+1],f=veh3Cv('f',112,112),G=f.g;
-      G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,56+32,veh3Dir(M,t));G.globalCompositeOperation='source-atop';G.fillStyle=hole?'rgba(16,12,18,.22)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
-      G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],56+m[4]-ex,56+m[5]-ey,m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X+ex-56,y+ey-56);}}}
+  if(o.head)veh3Cell(g,im,c.h[t],X,y);if(o.brake)veh3Cell(g,im,c.r[t],X,y);if(dr)veh3Cell(g,im,c['d'+dr][t],X,y);
+  if(o.who){const S_=Math.sin(t/M.n*Math.PI*2),C=Math.cos(t/M.n*Math.PI*2),L=[['driver',0],['beside',1]].filter(q=>o.who[q[0]]).sort((a,b)=>(a[1]*2-1)*C-(b[1]*2-1)*C);
+    for(const [n,i] of L){const e=M.seat[i][t],m=(dr?c['e'+i+dr]:c['g'+i])[t],d=veh3Dir(M,t),h=VEH3_HEAD[d];if(!e||!m)continue;const ex=e[0]-h[0]-56,ey=e[1]-h[1]-88,f=veh3Cv('f',112,112),G=f.g;   // (ex, ey: where the little picture's corner falls)
+      G.globalCompositeOperation='source-over';G.clearRect(0,0,112,112);o.who[n](G,56,88,d);G.globalCompositeOperation='source-atop';G.fillStyle=dr?'rgba(16,12,18,.22)':'rgba(22,34,50,.34)';G.fillRect(0,0,112,112);
+      G.globalCompositeOperation='destination-in';G.drawImage(im,m[0],m[1],m[2],m[3],m[4]-ex,m[5]-ey,m[2],m[3]);G.globalCompositeOperation='source-over';g.drawImage(f,X+ex,y+ey);}}}
 // by night: the same thing in one piece, and the cold line of the moon along its upper left (the project's own rule: yard2_f.py, moon), for valley3.js's dark
 function veh3Night(kind,X,Y,t,o){const k=[kind,t,o.load?1:0,o.head?1:0,o.door?o.door[0]+':'+(o.door[1]>.02?1:0)+(o.door[1]>.6?1:0):''].join(),K=VEH3.a;let q=K[k];
   if(!q){const ks=Object.keys(K);if(ks.length>14)delete K[ks[0]];const c=document.createElement('canvas'),e=document.createElement('canvas');c.width=c.height=e.width=e.height=176;const g=c.getContext('2d',{willReadFrequently:true}),G=e.getContext('2d');veh3Body(g,kind,88,110,t,Object.assign({},o,{who:null,up:0,steer:0,dist:0}));

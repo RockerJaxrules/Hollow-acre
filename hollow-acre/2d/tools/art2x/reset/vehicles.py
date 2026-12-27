@@ -27,7 +27,8 @@ class Model:
         s.f, s.l, s.wheels, s.inside, s.glints, s.text, s.sets = [], [], [], [], [], [], {}
         s.names, s.cuts, s.on, s.far = [], [], None, None
         s.fix = {}                                                                           # the hand's own px: {yaw: [(x, y, material or None, step)]}, set after every build
-        s.eyes = [[-9, 11], [9, 11]]
+        s.bench, s.dash = True, None                                                         # does a cushion cover who sits on it; the dashboard: how high it stands in the windscreen, its paint, top and front
+        s.seats, s.turns = {}, (45, 135, 247.5, 315)                                          # the middle of each head; and where a figure's picture changes (E S W N)
 
     def face(s, P, mat, part, n=None, bias=0, lift=0, cut=None, inside=False, two=False, c=None, tone=None):
         P = np.asarray(P, float)
@@ -424,6 +425,11 @@ def render(model, yaw, steer=0, spin=0, sets=(), raw=False, wheels=True, lit=(),
         out = glass & ~(shift(glass, 1, 0) & shift(glass, -1, 0) & shift(glass, 0, 1) & shift(glass, 0, -1)) & ~thin
         s.mat[out] = s.keys.index('gum')                                                     # its rubber: one px, dark, at every turn the same
         s.tone[out] = 1
+    if glass.any() and model.dash:                                                           # the dashboard, along the foot of the windscreen: its top edge lit, its front dark. It is before whoever sits there
+        h, mt, hi, lo = model.dash
+        q = (s.mat == G) & (base == model.names.index('panefront')) & (s.car[..., 2] < h)
+        s.tone[q] = np.where(shift(q, 0, 1), lo, hi)[q]
+        s.mat[q] = s.keys.index(mt)
     # a softer line where one thing stands in front of another: the thing behind takes the dark of its own paint
     on = s.mat >= 0
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -495,34 +501,58 @@ def lone(s, mats):
     s.tone[q] = np.min([shift(s.tone, *d) for d in D if not (d[0] and d[1])], 0)[q]
 
 
-def seat(s, who, alone=False):
-    """who sits where ('driver', 'beside'): the pane he is seen in at this turn, its clear pixels, and the point his eyes fall on. The camera looks down, so a true line
-    of sight through a side window ends in a lap; a face is hung in the pane instead, as every picture book does it. None: nobody can be seen from here"""
+LEAN = .75                                                                                  # from the side the seats lean in with the cabin (vehicles_f.py, bent), so that near and far window show the same head
+
+
+def spot(s, who):
+    """where the middle of a head is on the picture: one point of the car, turned with it like every other part; and how far down the ground it sits"""
+    x, y, z = s.m.seats[who]
+    cs, sn = s.R[0, 0], s.R[1, 0]
+    y = y * (1 - LEAN * min(1, abs(cs) * 1.25) ** 2)
+    g = x * sn + y * cs
+    return x * cs - y * sn, g * KZ - z, g
+
+
+def seat(s, who, shut=None):
+    """who sits where ('driver', 'beside'): the pixels he can be seen at in this turn, and the middle of his head from the foot point. He is never moved to be seen better: every clear pane
+    (and the doorway, when a door is open) shows what is behind it, and what a roof, a pillar or the back of the seat covers is covered.
+    shut: the same turn with the door shut: whatever lies deeper now is seen through the opening"""
     m = s.m
-    x, y, z = m.seats[who]
-    n = s.m.names
-    sn, cs = s.R[1, 0], s.R[0, 0]
-    if sn > .42:
-        P = m.panes['front']
-    elif abs(cs) > .3:
-        P = [m.panes['right'] if cs > 0 else m.panes['left']]
-    else:
-        P = m.panes['back']
-    if sn > .42 and len(P) == 2:
-        P = [P[0] if y > 0 else P[1]]
-    q = np.isin(s.pane, [n.index(p) for p in P if p in n])
-    if q.sum() < 12:
-        return None
-    yy, xx = np.nonzero(q)
-    cx, cy = (xx.min() + xx.max()) / 2, (yy.min() + yy.max()) / 2
-    if P in ([m.panes['right']], [m.panes['left']]):                                         # two in one side window: the near one a little back, the far one before him
-        near = (y > 0) == (cs > 0)
-        k = (-2 if alone else -3 if near else 6) * (1 if cs > 0 else -1)
-        cx, cy = cx + k, cy + (0 if near or alone else -1) + k * s.R[1, 0] * KZ * (1 if cs > 0 else -1)
-    elif len(P) == 1 and len(m.panes['front']) != 2 or P == m.panes['back']:
-        d = s.pt(np.array([0, y * .8, 0.])) - s.pt(np.zeros(3))
-        cx, cy = cx + d[0], cy + d[1]
-    return q & s.glass, (int(round(cx)), int(round(cy)))
+    x, y, g = spot(s, who)
+    x0 = 1e9 if m.bench else m.seats[who][0]                                                 # (bench False: through the glass only what stands behind him in the car can cover him, never the cushion he sits on)
+    d = g + (g * KZ - (np.arange(s.H)[:, None] + .5 - s.ay)) * KZ                             # how near he is, standing upright at his place
+    K = s.keys.index('seat') if 'seat' in s.keys else -9
+    back = lambda i: (i.mat == K) & (i.z > d + 7)
+    leaf = s.pane == m.names.index('paneleaf') if 'paneleaf' in m.names else np.zeros_like(s.glass)
+    q = s.glass & ~leaf & ~(back(s.inn) & (s.inn.car[..., 0] < x0)) if s.glass.any() else np.zeros_like(s.doorway)
+    way = s.doorway | (s.z < shut.z - 4) & (s.mat >= 0) & (s.part != m.names.index('leaf')) & ~leaf & ~s.glass if shut is not None else s.doorway
+    return q | way & ~back(s), (int(math.floor(x + .5)), int(math.floor(y + .5)))
+
+
+def faces(m, N):
+    """which of a figure's four pictures sits there at each turn: it changes where a pillar crosses the face"""
+    a, b, c, d = m.turns
+    return ''.join('E' if y < a or y >= d else 'S' if y < b else 'W' if y < c else 'N' for y in (t * 360 / N for t in range(N)))
+
+
+def leaps(J, k):
+    """a head must keep its place: from one turn to the next no further than its seat goes in the car itself, and never more than 1 px off it. J: veh.json"""
+    import vehicles_f as F
+    m, N, bad = F.MAKE[k](), J[k]['n'], []
+    for i, who in enumerate(('driver', 'beside')):
+        P = [spot(Shot(m, t * 360 / N), who)[:2] for t in range(N)]
+        for c in ((0, 2) if any(e and len(e) == 4 for e in J[k]['seat'][i]) else (0,)):        # (the first table had two places a turn)
+            H = [e[c:c + 2] if e else None for e in J[k]['seat'][i]]
+            for t in range(N):
+                a, b, u = H[t - 1], H[t], (t - 1) % N
+                if not b:
+                    bad.append((who, t, 'has no place'))
+                    continue
+                if math.dist(b, P[t]) > 1:
+                    bad.append((who, t, '%.0f px off its seat' % math.dist(b, P[t])))
+                if a and max(abs(b[0] - a[0]) - abs(P[t][0] - P[u][0]), abs(b[1] - a[1]) - abs(P[t][1] - P[u][1])) > 1:
+                    bad.append((who, t, 'leaps from turn %d by %+d,%+d' % (u, b[0] - a[0], b[1] - a[1])))
+    return bad
 
 
 def patch(a, b):
@@ -620,18 +650,22 @@ def sheet(make, N=48, doors=(0, 90, 180, 270), load=None, turns=None):
         if load:
             C['l', t] = patch(a, render(load(), y, wheels=False)[0])
         for i, who in enumerate(('driver', 'beside')):
-            q, o = seat(s, who), seat(s, who, True)
-            if q is None:
-                continue
+            q = seat(s, who)
             g = np.zeros_like(a)
             g[q[0]] = (255, 255, 255, 255)
             C['g%d' % i, t] = g
-            seats['%d,%d' % (t, i)] = [q[1][0] - 88, q[1][1] - 110, o[1][0] - 88, o[1][1] - 110]
+            seats['%d,%d' % (t, i)] = list(q[1])
         if round(y) in doors:
             for sg in (1, -1):
+                if s.R[0, 0] * sg < -.3:                                                     # a door on the side away from us stays hidden behind the car: over the roof it would look like a flag
+                    continue
                 for j, d in enumerate((34, 66)):
                     b, z = render(make(door=(sg, d)), y, wheels=False)
                     C['d%d%d' % (sg > 0, j), t] = patch(a, b)
+                    for i, who in enumerate(('driver', 'beside')):
+                        g = np.zeros_like(a)
+                        g[seat(z, who, s)[0]] = (255, 255, 255, 255)
+                        C['e%d%d%d' % (i, sg > 0, j), t] = g
                     if j:
                         g = np.zeros_like(a)
                         g[z.doorway] = (255, 255, 255, 255)
@@ -769,7 +803,7 @@ def install(root, only=None):
         print(k, 'put together from its sheet it is the model with its wheels on: at most %.1f px in the hundred differ' % far, flush=True)
         indexed(o).save(os.path.join(out, 'veh_%s.png' % k), optimize=True, transparency=0)
         J[k] = dict(n=N, plan=m.plan, wh=[[x, y, r, int(f), round(2 * math.pi * r / q['holes'], 2)] for x, y, r, w, f, q in m.wheels], c=T,
-                    seat=[[seats.get('%d,%d' % (t, i), 0) for t in range(N)] for i in (0, 1)], eye=m.eyes)
+                    seat=[[seats.get('%d,%d' % (t, i), 0) for t in range(N)] for i in (0, 1)], face=faces(m, N))
         json.dump(J, open(f, 'w'), separators=(',', ':'))                                    # (with its sheet, never later)
     for k, N in STILL.items():
         if only and k not in only:
@@ -778,14 +812,14 @@ def install(root, only=None):
         o, tab = pack(C)
         indexed(o).save(os.path.join(out, 'veh_%s.png' % k), optimize=True, transparency=0)
         n = abs(N)
-        J[k] = dict(n=n, plan=m.plan, wh=[], c=dict(b=[tab['b'].get(t) or 0 for t in range(n)], u=[0] * n), seat=[[0] * n] * 2, eye=m.eyes, still=1)
+        J[k] = dict(n=n, plan=m.plan, wh=[], c=dict(b=[tab['b'].get(t) or 0 for t in range(n)], u=[0] * n), still=1)
         json.dump(J, open(f, 'w'), separators=(',', ':'))
     for n in ['veh_%s.png' % k for k in list(SHEETS) + list(STILL)] + ['veh.json']:
         p = os.path.join(out, n)
         os.path.exists(p) and print(n, os.path.getsize(p) // 1024, 'KB')
 
 
-def check():
+def check(root=None):
     import vehicles_f as F
     bad = []
 
@@ -810,10 +844,14 @@ def check():
         q = kink(A)
         w = [kink(A[:j] + [A[(j + N // 8) % N]] + A[j + 1:]) for j in range(0, N, 5)]            # the control: a picture 45 degrees off put in at one turn
         t(q < min(w) * .7, k + ': no picture jumps out of the turn: at most %.1f in the hundred moves, and a wrong one put in anywhere would move %.1f or more' % (q, min(w)))
+    J = json.load(open(os.path.join(root or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'), 'spr/v3/veh.json')))
+    for k in SHEETS:
+        q = leaps(J, k)
+        t(not q, k + ': whoever sits in it keeps their place in every turn, both seats' + (' (%d faults, the first: %s)' % (len(q), '; '.join('%s, turn %d %s' % w for w in q[:4])) if q else ''))
     for k, N in STILL.items():
         A = list(still(F.MAKE[k], N, k.endswith('_x'))[1].values())
         t(all(set(np.unique(a[..., 3])) <= {0, 255} for a in A) and all(not (a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any()) for a in A), k + ': nothing half clear, nothing cut off by its canvas')
-    print('FAILED' if bad else '%d ok, 0 failed' % (5 * len(SHEETS) + len(STILL)))
+    print('FAILED' if bad else '%d ok, 0 failed' % (6 * len(SHEETS) + len(STILL)))
     return not bad
 
 

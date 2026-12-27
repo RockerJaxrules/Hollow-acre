@@ -203,8 +203,10 @@ def redcar(door=None, K=CAR):
     m.ends = ((59.4, 46, 18, 28), (-58, -46, 18, 28))
     m.warp = bent(30, 46.4, .34)
     m.soft = [('body', 'cab', 0), ('body', 'body', 1), ('body', 'body', -1)]
-    m.seats = dict(driver=(-2, -9.5, 46), beside=(-2, 9.5, 46))
-    m.panes = dict(front=['panefront'], back=['paneback'], right='pane01', left='pane0-1')
+    m.seats = dict(driver=(-3, -8.5, 24.5), beside=(-3, 8.5, 24.5))
+    m.bench = False
+    m.turns = (52.5, 120, 247.5, 315)
+    m.dash = (32.8, 'seat', 5, 2) if K is CAR else None
 
     def wear(s):
         b = s.mat == s.keys.index('body')
@@ -365,8 +367,8 @@ def coyle(load=None, door=None):
     m.ends = ((59.6, 49, 18, 28), (-62.5, -51, 15, 25))
     m.warp = bent(36, 53, .34, 24.6)
     m.soft = [('cream', 'cab', 0)]
-    m.seats = dict(driver=(4, -10, 54), beside=(4, 10, 54))
-    m.panes = dict(front=['paneF1', 'paneF-1'], back=['paneB'], right='pane1', left='pane-1')
+    m.seats = dict(driver=(5, -8.5, 32), beside=(11, 8.5, 32))                                  # (whoever rides along sits a little further forward: from the side both faces are seen)
+    m.turns = (45, 135, 232.5, 315)
 
     def wear(s):
         c = s.car
