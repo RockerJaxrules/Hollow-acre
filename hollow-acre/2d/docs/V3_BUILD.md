@@ -92,9 +92,20 @@ turn, and nobody else reacts.
 - `enter: {id: [x, z, dir]}` comes in through a door or from the edge of the picture; `leave: [ids]` goes out of sight where they stand (a doorway, the dark).
 - `exit: {id: 'latch'}` with a `walk` to a door: they're through it as they get there, with that sound (`1`: no sound). Several people can share one beat.
 - `rise: {id: [x, z, dir]}` gets up out of a car's seat, on its far side; `sink: [ids]` sits down into one.
+- `take: {id: CUT3_H.paper}` takes a thing out (the hand first, then the thing opens in it), `put: [ids]` puts it away; 0.6 s each. A bare `hold` is only for a cut, or
+  for a thing somebody has from the scene's start: the watch lists every other one as "out of nowhere".
 - `gone` and a changed `x`/`z` are only for a cut: a dark screen, or a new shot (`flash:'#000'` with a `cam` that has `t: 0`). A `fade` has to be down before
   anybody is moved: its `wait` is at least as long as the fade.
 - `wait: 'walk'` waits for the longest walk. Don't count seconds for a walk: the pace is a person's now, at most about 1.9 paces a second.
 
 `node tools/v3/test_cut.js <url> --desktop --watch [scene ...]` plays the scenes frame by frame and lists every jump, slide, sudden start, stop and turn, whoever
 or whatever is there or gone at once, things in a hand that weren't taken up, and whoever stands right behind the talk box's portrait. It has to say 0.
+
+**A steady picture (cut3).** Nothing is shown at a crooked size and nothing trembles; the player sees to it (`cut3Eye`, `cut3Soft`), a scene has only to know:
+- A shot rests where one pixel of the art is a whole number of the screen's dots: ask for `k` 1, 1.5, 2 or 3 and the nearest one that fits is taken. While the zoom
+  moves, the picture is enlarged by the next whole step and that is shrunk smoothly. The layers of a painting do the same, each for itself.
+- Whoever the camera goes along with is its measure: it keeps to their own whole pixel. `cam:{on:'you',x,z,k,t}` follows somebody, x and z counted from them.
+- The camera never shows past the edge of a set (`cut3Look`), but it can't go where there is no set: make it a frame wider than the last shot needs.
+
+`node tools/v3/scene_check.js <url> [scene ...] [--desktop|--phone|--side] [--part 1/3]` plays the scenes on three screens, frame by frame, and lists what trembles,
+crooked sizes, bare edges, jumps, sliding feet, people inside a thing or one another, a face behind something for over a second, under the talk box, or cut off.

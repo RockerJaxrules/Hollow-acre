@@ -58,7 +58,8 @@ const WATCH=`(()=>{const M=document.createElement('canvas');M.width=M.height=8;c
           if(!a.draw){if(q.v-p.v>.75)say('start',k,t,p.v.toFixed(1)+' to '+q.v.toFixed(1)+' m/s');if(p.v-q.v>.75)say('stop',k,t,p.v.toFixed(1)+' to '+q.v.toFixed(1)+' m/s');}
           if(Math.abs(q.lift-p.lift)>2.01)say('lift',k,t,p.lift.toFixed(0)+' to '+q.lift.toFixed(0)+' px');
           const sit=c=>/^(sit|sup)/.test(c||'');if(!a.draw&&sit(q.c)!==sit(p.c)&&!a.bend)say('sit',k,t,sit(q.c)?'down at once':'up at once');
-          if(q.hold!==p.hold&&t-Math.max(q.gt,p.gt)>.45)say('hand',k,t,q.hold?q.hold+' out of nowhere':p.hold+' gone');
+          if(a.tk)q.tk=t;else q.tk=p.tk;const near=Object.entries(C.act).some(([n,o])=>{const z=st[n];return n!==k&&z&&Math.hypot(o.x-a.x,o.z-a.z)<2&&(q.hold?z.hold===q.hold&&o.hold!==a.hold:o.hold&&HN.get(o.hold)===p.hold&&z.hold!==p.hold);});   /* (a pose alone is no excuse: a thing is taken out, put away, or goes from hand to hand) */
+          if(q.hold!==p.hold&&!(t-(q.tk===undefined?-9:q.tk)<.1)&&!near)say('hand',k,t,q.hold?q.hold+' out of nowhere':p.hold+' gone');
           const seat=C.beats.slice(C.i,C.i+3).some(b=>b.pose&&/^(sit|sup)/.test(b.pose[k]||''));if(C.real&&a.path&&!seat&&!a.draw&&see&&typeof collide==='function'){const w={x:C.o.x+a.x,z:C.o.z+a.z},x0=w.x,z0=w.z;try{collide(w,.18);}catch(e){}const off=Math.hypot(w.x-x0,w.z-z0),e=a.path[a.path.length-1],v={x:C.o.x+e[0],z:C.o.z+e[1]};try{collide(v,.18);}catch(_){}   /* (a seat they are on their way to sit on is not a wall) */
             if(off>.14&&Math.hypot(v.x-C.o.x-e[0],v.z-C.o.z-e[1])<.05)say('walls',k,t,off.toFixed(2)+' m into something at '+a.x.toFixed(1)+','+a.z.toFixed(1));}}
         st[k]=q;}
