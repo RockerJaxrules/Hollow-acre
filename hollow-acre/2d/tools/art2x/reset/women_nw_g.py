@@ -1347,7 +1347,7 @@ o4433UTqnnnnnnmo.
 o3322TRmnnnnnmo..
 ooooooooooooo....
 """)]}
-WALK['june'] = {'shoe': (7, 'X'), 'arm': 'long', 'swing': {'E': {'fwd2': 'fwd1'}}, 'hidden': 'W',
+WALK['june'] = {'shoe': (7, 'X'), 'arm': 'long', 'swing': {'E': {'fwd2': 'fwd1'}},
     'S': ['body:14', 'hip', 'L', 'drop', 'R', 'head', 'hair:22', 'head'], 'N': ['body:14', 'hip', 'drop', 'L', 'R', 'head', 'head', 'head'],
     'E': ['carry', 'carry', 'body:14', 'hip', 'near', 'head', 'hair:22', 'head', 'head'], 'W': ['hip', 'body:14', 'hair:4', 'carry', 'head', 'head', 'head', 'head', 'carry', 'carry']}
 _LETTER = """
@@ -1574,7 +1574,7 @@ aa.aa.aa....oooo
 WALK['nell'] = {'shoe': (5, 'H'), 'arm': 'rolled',
     'S': ['tail:8', 'body:14', 'L!', 'R!', 'head', 'head', 'head'], 'N': ['body:14', 'L!', 'R!', 'head', 'head', 'tail:8'],
     'E': ['tail:7', 'carry', 'body:14', 'near!', 'head', 'head', 'head'], 'W': ['tail:7', 'body:14', 'near!', 'head', 'head', 'head'],
-    'calm': 'SNW', 'hidden': 'W', 'swing': {'E': {'fwd2': 'fwd1'}}}
+    'calm': 'SNW', 'swing': {'E': {'fwd2': 'fwd1'}}}
 _SAW = """
 .oooo..........
 oJJJJJaaa......
@@ -4908,3 +4908,91 @@ WALK['winifred_up'] = {'shoe': (4, None), 'arm': 'rolled', 'skirt': 20,
     'S': ['body:21', 'L', 'R', 'head', 'head'], 'N': ['body:21', 'L', 'R', 'head', 'head'], 'E': ['body:21', 'near', 'head', 'head'], 'W': ['body:21', 'near', 'head', 'head']}
 BLACK['winifred_up'] = {'pal': {}}
 UP = {'winifred': 'winifred_up'}
+
+# ---- empty hands (OWNER_QUEUE 181, 183): standing and walking nobody has their work in the hand; it is there where they work and nowhere else. EMPTY[id]: a facing {part's
+# place in the list: the arm that hangs there instead, or None: put away}, by day and in mourning alike (what BLACK says for a part goes before it). June keeps the bag on her strap
+EMPTY = {
+    'nell': {'S': {3: 'SR_BARE'}, 'E': {1: None}, 'N': {1: 'SL_BARE'}, 'W': {2: 'W_BARE'}},
+    'june': {'S': {3: None}, 'E': {0: None, 1: None}, 'N': {2: None}, 'W': {3: 'W_EASY', 8: None, 9: None}},
+    'ida': {'S': {2: None, 3: 'SR_EASY'}, 'E': {1: None}, 'N': {0: 'SL_EASY'}, 'W': {1: None, 2: 'W_EASY'}},
+    'thrale': {'S': {2: 'SR_EASY', 3: None}, 'E': {1: None}, 'N': {0: 'SL_EASY'}, 'W': {1: None, 2: 'W_EASY'}},
+    'rand': {'S': {1: None, 2: 'SL_EASY', 3: 'SR_EASY'}, 'E': {1: None, 2: 'E_EASY'}, 'N': {0: 'SL_EASY', 1: 'SR_EASY'}, 'W': {1: None, 2: 'W_EASY'}},
+    'hester': {'S': {2: 'SR_LOW', 3: None}, 'E': {1: None, 2: None}, 'N': {0: 'SL_LOW'}, 'W': {1: None, 2: 'W_LOW'}}}
+for _w in ('cora', 'orla', 'della', 'tess'):             # what stays home for a funeral stays at work every other day
+    EMPTY[_w] = {f: dict(BLACK[_w][f]) for f in 'SENW' if f in BLACK[_w]}
+# hanging arms of their own: Hester is a row shorter in the arm and stands 3 px lower; Nell's sleeves are pushed up
+LOW = {'SR_BARE': (30, 38, """
+TRo....
+TTRo...
+oTTRo..
+oTRRo..
+oTTRo..
+.oUTRo.
+.oUUTo.
+..o332o
+..o332o
+..o332o
+..o32o.
+..o332o
+..o322o
+...ooo.
+"""), 'SL_BARE': (12, 38, """
+....oUT
+...oUTT
+..oUTTo
+..oUTRo
+..oUTRo
+.oUTRo.
+.oUUTo.
+o433o..
+o433o..
+o433o..
+.o32o..
+o433o..
+o332o..
+.ooo...
+"""), 'W_BARE': (24, 38, """
+...UUo.
+..QUUTo
+..QUTRo
+..QUTRo
+.QUTTRo
+.QUTRo.
+.QUUTo.
+.QRRRo.
+.o333o.
+.o332o.
+.o32o..
+o332o..
+o322o..
+.ooo...
+"""),
+       'SL_LOW': (10, 41, """
+..oqqq
+.oqqnn
+.oqnnm
+.oqnmo
+.oqnmo
+.oqmo.
+.oqmo.
+.oUTo.
+.oUTo.
+.o43o.
+.o433o
+.o332o
+..ooo.
+"""), 'SR_LOW': (31, 41, NW['hester']['N'][2][2]), 'W_LOW': (24, 41, """
+..nqqo.
+.lqnnmo
+.lqnnmo
+.lqnnmo
+.lqnnmo
+.lqnmo.
+.lqnmo.
+lUTRo..
+lUTRo..
+o433o..
+o332o..
+o32o...
+.oo....
+""")}

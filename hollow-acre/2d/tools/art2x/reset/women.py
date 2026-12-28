@@ -54,7 +54,7 @@ def placed(p, f, who=None):
     elif name in NAMED:
         got = [getattr(G, name)[f]]
     else:
-        got = [G.ARMS[name]] if isinstance(name, str) else [name]
+        got = [G.ARMS.get(name) or NW.LOW[name]] if isinstance(name, str) else [name]
     return [(part(rows), x + dx, y + dy) for x, y, rows in got]
 
 
@@ -68,18 +68,21 @@ def mourning(role, rows, n, kind, edge='o', skirt=None):
 
 def parts(who, f, look='day'):
     """[(role, held, n, [(rows, x, y), ...]), ...]: her parts for a facing with what each does when she moves (women_nw_g.WALK)"""
-    W = NW.WALK.get(who)
+    W, empty = NW.WALK.get(who), NW.EMPTY.get(who, {}).get(f, {})
     out = []
     for i, p in enumerate(typed(who, f)):
         role, _, n = (W[f][i] if W else 'head').partition(':')
         held, role, n = role.endswith('!'), role.rstrip('!'), int(n or 0)
+        was, p = p, empty.get(i, p)
         if look == 'black':
             p = NW.BLACK[who].get(f, {}).get(i, p)
-            if p is None:
-                continue
-            if role in ('hold', 'carry') and isinstance(p, str):        # what it held is at home: the arm hangs and swings
-                role = {'SL': 'L', 'SR': 'R'}.get(p[:2], 'near')
+        if p is None:
+            continue
+        if role in ('hold', 'carry') and isinstance(p, str) and (look == 'black' or p is not was):        # nothing in it: the arm hangs and swings
+            role = {'SL': 'L', 'SR': 'R'}.get(p[:2], 'near')
         got = placed(p, f, who)
+        if i in empty and W.get('gloves'):
+            got = [(gloved(W, rows), x, y) for rows, x, y in got]
         if look == 'black':
             got = [(mourning(role, rows, n, W['arm'], W.get('edge', 'o'), W.get('skirt')), x, y) for rows, x, y in got]
         out.append(('HEAD' if p == 'HEAD' or p[0] == 'HEAD' else role, held, n, got))
@@ -189,7 +192,8 @@ def walk(who, f, k, look='day', bag=True):
     legs = [r.translate(under) for r in legs]
     low, cut = W.get('low', 0), W.get('cut', 0)          # a shorter person: her shoulders sit lower and her arms are rows shorter
     arms = {}
-    holds = NW.HOLD.get(who, {}).get(f, (None,))[0] if look == 'day' else None
+    laden = NW.HOLD.get(who, {}) if look == 'day' and who not in NW.EMPTY else {}
+    holds = laden.get(f, (None,))[0]
     if front:
         for i, (s, pose) in enumerate(zip('LR', GS.ARMS_S[k])):
             if s == holds and f in W.get('calm', ''):
@@ -213,6 +217,8 @@ def walk(who, f, k, look='day', bag=True):
         for a, (rows, x, y) in arms.items():
             n = min(i for i, r in enumerate(rows) if set(r) & set('4321')) - 1
             arms[a] = (rows[:n // 2] + [r.translate(str.maketrans('qnml', 'UTRQ')) if i < n - n // 2 else r for i, r in enumerate(rows[n // 2:])] + [], x, y)
+    if who in NW.EMPTY and W.get('gloves'):
+        arms = {a: (gloved(W, rows), x, y) for a, (rows, x, y) in arms.items()}
     tied = W.get('tie', {}).get(f)
     if look == 'day' and tied in arms:                  # her hair tie, on the wrist
         rows, x, y = arms[tied]
@@ -243,7 +249,7 @@ def walk(who, f, k, look='day', bag=True):
                 else:
                     out += [(legs, 14, 48), (b, x, y + dy)]
             elif role in arms:
-                hold = look == 'day' and NW.HOLD.get(who, {}).get(f)
+                hold = laden.get(f)
                 got = [arms[role]]
                 if hold and hold[0] == role:
                     hx, hy = hand(*arms[role])
@@ -465,7 +471,8 @@ def resting(who, f):
     if who in NW.FREE and f in NW.FREE[who]:                    # folded hands are typed into the body: its skin below the breast
         P = [('hold', 0, 0, [([r if j > 7 else '.' for j, r in enumerate(rows)], x, y)]) for role, _, _, got in P if role == 'body' for rows, x, y in got]
     for want in ({'S': 'L', 'N': 'R'}.get(f, 'near'), 'hold'):
-        H = [hand(*L) for role, _, _, got in P if role == want for L in got if any(set(r) & set('4321') for r in L[0])]
+        bare = lambda rows: [r.translate(str.maketrans('UTRQ', '4321')) if NW.WALK[who].get('gloves') else r for r in rows]
+        H = [hand(bare(L[0]), *L[1:]) for role, _, _, got in P if role == want for L in got if any(set(r) & set('4321') for r in bare(L[0]))]
         if H:
             return [round(sum(h[0] for h in H) / len(H)) - 24, max(h[1] for h in H) - 60]
     return [0, -10]
@@ -482,7 +489,7 @@ def table(who):
     more = more or ',clips:{scrub:{N:[16,2],W:[17,2],S:[18,2],E:[19,2]}},poses:{scrub:[\'scrub\',[0,1],.35]}' * (who in NW.SCRUB)
     fast = ',run:[[0,1,0,-1,0,1,0,-1],%s,[3,3,3,3,3,3,3,3]]' % [int(b) for b in GS.SWAY_S] if who in RUNS else ''
     text = "  %s:pe3Row('%s',{h:%d,%s,eye:%s,bob:{walk:%s%s},hand:{%s}%s,\n    use:{row:8,row2:12,%s,hang:{%s}}%s})," % (
-        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.15'), eye, bob, fast, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), ',book:1' if who == 'ida' else '',
+        who, who, tall, PACE.get(who, 'fps:12,ns:16,v:1.15'), eye, bob, fast, ','.join('%s:%s' % (f, resting(who, f)) for f in 'SNEW'), '',
         js(POSES['use'] + POSES['use2'], False), js(('hold', 'give', 'lamp'), True), more)
     return text.replace(', ', ',')
 

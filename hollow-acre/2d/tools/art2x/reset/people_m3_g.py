@@ -1276,6 +1276,18 @@ def without_spanner():
     return {f: [(n, p) for n, p in L if n not in ('TOOL', 'ARM_FAR')] for f, L in men()['hollis'].items()}
 
 
+def without_book():
+    """Hale with his Bible at the lectern: both arms hang"""
+    hang = {'S': ink(turn(HALE_ARM_HANG, 47)), 'N': ink(HALE_ARM_HANG), 'W': ink(turn(HALE_ARM_E))}
+    out = {}
+    for f, have in men()['hale'].items():
+        out[f] = [(n, p) for n, p in have if n not in ('BOOK', 'ARM_BOOK', 'ARM' * (f == 'W'))]
+        if f in hang:
+            i = [n for n, _ in out[f]].index('HEAD')
+            out[f].insert(i, ('ARM' if f == 'W' else 'ARM_BOOK', seam(hang[f], [q for _, q in out[f][:i]])))
+    return out
+
+
 def without_spade():
     """Silas as the scenes use him: the spade left at home, both arms hanging"""
     hang = {'S': ink(turn(SILAS_ARM_HANG, 47)), 'N': ink(SILAS_ARM_HANG), 'W': ink(turn(SILAS_ARM_E))}

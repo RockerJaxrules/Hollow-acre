@@ -47,10 +47,10 @@ const CUT3_H={
     over(g,x,y,C,a){const [hx,,k]=this.at(a),X=Math.round(x+hx),Y=Math.round(y+k);if(k===undefined)return;cut3P(g,X-1,Y,3,1,'#4a4450');cut3P(g,X-2,Y+1,1,1,'#1a1410');cut3P(g,X+2,Y+1,1,1,'#1a1410');},
     back(g,x,y,C,a){if(!this.down(a)&&cut3Far(a,'hang'))this.draw(g,x,y,C,a);},front(g,x,y,C,a){if(this.down(a)||!cut3Far(a,'hang'))this.draw(g,x,y,C,a);},
     glow(C,a,t){if(a.lamp===0)return;const f=cut3Flick(t)*(a.lamp===undefined?1:a.lamp),[hx,hy]=this.at(a);cut3Glow(C,a.x+hx/PPM,a.z,-hy-6,20,[255,214,150],.6*f);cut3Glow(C,a.x+hx/PPM,a.z,4,118*(.97+.03*f),[255,176,92],.85*f);}},
-  // a sheet of paper; a pencil going over it. Pastor Hale's book is in his own sheet, and needs nothing from us
+  // a sheet of paper; a pencil going over it; Pastor Hale's Bible, shut, a cross on its lid
   // (folded once and once more: it is opened as it is taken out, a.open)
   paper:cut3Thg('hold',(g,X,Y,s,C,a)=>{const o=a&&a.open!==undefined?a.open:1;Y-=8;if(o<.75){const w=o<.4?3:5;X-=s>0?1:w-2;cut3P(g,X-1,Y-1,w+2,13,'#3a2a1c');cut3P(g,X,Y,w,11,'#d0c2a2');cut3P(g,X,Y,w-1,11,'#e8dcc0');cut3P(g,X,Y,w,1,'#fff6dc');return;}X-=s>0?1:7;cut3P(g,X-1,Y-1,11,13,'#3a2a1c');cut3P(g,X,Y,9,11,'#e8dcc0');cut3P(g,X,Y,9,1,'#fff6dc');for(let i=0;i<4;i++)cut3P(g,X+1,Y+2+i*2,i===3?4:7,1,'#8a7a64');cut3P(g,X+7,Y+1,2,10,'#d0c2a2');}),
-  book:cut3Thg('hold',()=>{}),
+  book:cut3Thg('hold',(g,X,Y,s)=>{X-=s>0?3:6;Y-=9;['oooooooooo','o999999sso','o98tt88sso','o98tt88sso','o9tttt8sso','o98tt88sso','o98tt88sso','o98tt88sso','o998888sso','oooooooooo'].forEach((r,j)=>{for(let i=0;i<10;i++)cut3P(g,X+i,Y+j,1,1,{o:'#2e1a01',9:'#8c6045',8:'#6a3f33',t:'#ede7df',s:'#a29fa6'}[r[i]]);});}),
   mug:cut3Thg('hold',(g,X,Y,s)=>{X-=3;Y-=9;cut3P(g,X,Y,7,10,'#2a1a10');cut3P(g,X+1,Y+1,5,8,'#c8b898');cut3P(g,X+1,Y+1,1,8,'#efe6d0');cut3P(g,X+5,Y+2,1,7,'#a08e70');cut3P(g,X+1,Y+1,5,1,'#5a3018');cut3P(g,X+2,Y+1,2,1,'#8a5230');
     const h=s>0?X+7:X-3;cut3P(g,h,Y+2,3,5,'#2a1a10');cut3P(g,s>0?h:h+1,Y+3,2,3,'#c8b898');cut3P(g,s>0?h:h+2,Y+4,1,1,'#2a1a10');},{palm:0}),
   plate:cut3Thg('hold',(g,X,Y,s)=>{X+=s*4;cut3P(g,X-6,Y-2,13,3,'#2a1a10');cut3P(g,X-5,Y-2,11,2,'#e8e0d0');cut3P(g,X-3,Y-5,7,3,'#a8642a');cut3P(g,X-2,Y-6,5,1,'#d89a4a');cut3P(g,X-3,Y-3,7,1,'#7a3a1a');})
@@ -202,7 +202,7 @@ function cut3Coil(g,x,y){for(const [i,j,w,c] of [[-4,3,9,0],[-6,4,13,0],[-6,5,13
 // that no loose end ever crosses a trouser leg (the owner took one for skin showing through the cloth)
 const cut3Tails={key:'tails',ground:1,x:CUT3_GR.x,z:CUT3_GR.z,draw(g,X,Y,t,C){const q=C.cof;if(!q||!q.rope)return;for(const id of ['hollis','silas','gideon','abel']){const a=C.act[id],s=a&&a.x<CUT3_GR.x?-1:1;if(!a||!a.pose||!cut3Able(a.id,a.pose.n))continue;
     const x=X+Math.round((a.x-CUT3_GR.x)*PPM),y=Y+Math.round((a.z-CUT3_GR.z)*PPM);for(let i=0;i<9;i++)cut3P(g,x+s*(7+i),y-3+(i>4?1:0)+(i>7?1:0),1,2,i%3?'#c4ad7f':'#8d7350');cut3Coil(g,x+s*19,y-5);}}};
-const CUT3_MOURN={hale:{at:[0,-3.5,'S']},gideon:{at:[-1.78,-2.55,'E'],skin:'black'},hollis:{at:[-1.75,-1.11,'E'],skin:'black'},abel:{at:[1.78,-2.55,'W'],skin:'black'},silas:{at:[1.75,-1.11,'W'],skin:'black'},
+const CUT3_MOURN={hale:{at:[0,-3.5,'S'],hold:CUT3_H.book},gideon:{at:[-1.78,-2.55,'E'],skin:'black'},hollis:{at:[-1.75,-1.11,'E'],skin:'black'},abel:{at:[1.78,-2.55,'W'],skin:'black'},silas:{at:[1.75,-1.11,'W'],skin:'black'},
   agnes:{at:[-1.12,-3.55,'S'],skin:'black',hold:CUT3_H.umbrella},ida:{at:[-3.2,-2.45,'E'],skin:'black'},otto:{at:[-4.85,-1.15,'E'],skin:'black',hold:CUT3_H.umbrella},nell:{at:[-3.1,-1.15,'E'],skin:'black'},dunn:{at:[-5.95,-.95,'E'],skin:'black'},orla:{at:[-4.35,.2,'E'],skin:'black',hold:CUT3_H.umbrella},
   cora:{at:[2.3,-3.5,'S'],skin:'black',hold:CUT3_H.umbrella},mae:{at:[3,-1.5,'W'],skin:'black'},pip:{at:[3.95,-1.35,'W'],skin:'black'},tobias:{at:[3.45,-.55,'W'],skin:'black'},ezra:{at:[4.8,-2.1,'W'],skin:'black'},june:{at:[6.35,-.85,'W'],skin:'black',hold:CUT3_H.umbrella},wes:{at:[5.75,-1.75,'W'],skin:'black'},della:{at:[5.35,.35,'W'],skin:'black'}};
 CUT3.scenes.funeral={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hour:10.4,set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',fadeIn:1.8,cast:Object.assign({you:{at:[0,7,'N']}},CUT3_MOURN),beats:[

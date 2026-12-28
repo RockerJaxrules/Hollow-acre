@@ -1186,6 +1186,8 @@ def check(who, sheets=True):
         m = {w: (frame(w, f, 0) if w in WHO else P.her(f) if w == 'her' else P.frame(w, f)) != '.' for w in list(who) + others}
         d = {(a, b): 100 * (1 - (m[a] & m[b]).sum() / (m[a] | m[b]).sum()) for i, a in enumerate(who) for b in list(who)[i + 1:] + others}
         print('  %s nearest: %s' % (f, ', '.join('%s-%s %d%%' % (a, b, v) for (a, b), v in sorted(d.items(), key=lambda t: t[1])[:5])))
+        # with empty hands (OWNER_QUEUE 183) some pairs fail here, and that is accepted: what they carried was what told their outlines apart; hats, beards, colours and gait still do.
+        # The limit stays: whoever is new to the town is held to it
         for k, v in d.items():
             if v < 15:
                 fail(f, 'two outlines under 15% apart', k)

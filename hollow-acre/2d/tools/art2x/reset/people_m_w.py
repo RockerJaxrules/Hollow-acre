@@ -585,11 +585,12 @@ HALE_SIDE = {n: R("38 19 oqqnmo\n39 18 oqqnnmo\n" + t) for n, t in {
 42 18 oqqnnnmo
 43 18 oqqnnnnmo
 44 19 oqqnnnnmo
-45 20 oqnnnnnmoooo
-46 22 oonnnnto333o
-47 24 oonntso4322o
-48 26 oooooo3221o
-49 31 oooo
+45 20 oqnnnnnmoo
+46 22 oonnnntsoooo
+47 24 oonntso4333o
+48 26 ooooo43322o
+49 30 o3221o
+50 31 oooo
 """}.items()}
 # where Hollis's fist is on each of those (its left px and lowest row), so the spanner hangs from it
 HAND = {'back2': (11, 51), 'back1': (17, 51), 'mid': (19, 51), 'fwd1': (24, 51), 'fwd2': (32, 49), 'far': (35, 49)}
@@ -702,6 +703,37 @@ SILAS_FRONT = {'L': {'fwd': R("""
 """)}}
 SILAS_FRONT['R'] = {n: G.turn(p, 47) for n, p in SILAS_FRONT['L'].items()}
 # ---- putting a step together -------------------------------------------------------------------------------------------
+HALE_FRONT = {'L': {'fwd': R("""
+38 13 oooo
+39 12 oqqnn
+40 11 oqqnnm
+41 11 oqnnnmo
+42-43 10 oqqnnmo
+44-45 10 oqnnnmo
+46 11 oqnnnmo
+47 12 oqnnnmo
+48-49 13 oqnnmo
+50 14 ottsso
+51 14 o4333o
+52 14 o43322o
+53 15 o3221o
+54 16 oooo
+"""), 'mid': G.HALE_ARM_HANG, 'back': R("""
+38 13 oooo
+39 12 oqqnn
+40 11 oqqnnm
+41 11 oqnnnmo
+42-43 10 oqqnnmo
+44-45 10 oqnnnmo
+46 11 oqnnmo
+47 11 ottsso
+48 11 o4332o
+49 11 o3221o
+50 12 oooo
+""")}}
+HALE_FRONT['R'] = {n: G.turn(p, 47) for n, p in HALE_FRONT['L'].items()}
+
+
 def cut(part, a, b):
     x, y, rows = part
     a, b = max(a, y), min(b, y + len(rows) - 1)
@@ -732,11 +764,11 @@ def far(part):
 
 
 def parts(who, f, black=False):
-    """a man's parts at rest: Silas leaves his spade at home and Hollis his spanner at the car"""
+    """a man's parts at rest: Silas leaves his spade at home, Hollis his spanner at the car and Hale his Bible on the lectern (OWNER_QUEUE 183)"""
     return EMPTY[who][f] if who in EMPTY else P.parts(who, f)
 
 
-EMPTY = {'silas': G.without_spade(), 'hollis': G.without_spanner()}
+EMPTY = {'silas': G.without_spade(), 'hollis': G.without_spanner(), 'hale': G.without_book()}
 
 
 def idle(who, f, k, black=False):
@@ -786,10 +818,7 @@ def walk(who, f, k, black=False):
         if who == 'hollis' and f == 'E' and 'TOOL' in d and i not in (2, 6):      # the spanner is in his far hand
             x, y = HAND['far' if ahead else SWING[(i + 4) % 8]]
             put(d['TOOL'], x - 36 + (-1 if i in (1, 7) else 0), min(0, y - 50 + up))
-        if who == 'hale':                                        # the Bible is in his left hand, whichever way he goes: the far one facing E, the near one W
-            if f == 'W' and not ahead:
-                put(arm(far(arms[SWING[(i + 4) % 8]])), 0, up)
-        elif ahead:
+        if ahead and 'far' in arms:
             put(arm(arms['far']), 0 if i == 0 else -s, up)
         else:
             put(arm(far(arms[SWING[(i + 4) % 8]])), 0, up)
@@ -800,12 +829,7 @@ def walk(who, f, k, black=False):
         if who == 'hale':
             put(turn(HALE_SKIRT_E[['long', 'late', 'under', 'on'][i % 4]]))
             put(cut(d['BODY'], 0, 48), 0, up)
-            sway = s * (-1, -1, 0, 0, 1, 1, 0, 0)[i]                         # arm and Bible go a px with his step, a frame late
-            put(d['BOOK'], sway, BOB['hale'][(i - 1) % 4])
-            if f == 'E':
-                put(arm(arms[SWING[i]]), 0, up, True)
-            else:
-                put(d['ARM'], sway, BOB['hale'][(i - 1) % 4], True)
+            put(arm(arms[SWING[i]]), 0, up, True)
         elif who == 'hollis':
             put(cut(d['BODY'], 0, 51), 0, up)
             if f == 'W' and 'TOOL' in d:                                     # in his near one
@@ -828,20 +852,16 @@ def walk(who, f, k, black=False):
             put(cut(G.ink(LEG[who][q]), 0, foot[1] + dy - 1))
         put(G.ink(foot), 0, dy)
     top = who == 'silas'
-    if who == 'hale':
-        skirt = (HALE_SKIRT_S if f == 'S' else HALE_SKIRT_N)['L' if sole['L'] < sole['R'] - 2 else 'R' if sole['R'] < sole['L'] - 2 else '0']
-        for name, p in parts(who, f):
-            if name == 'BODY':
-                put(G.ink(skirt))
-                p = cut(p, 0, 48)
-            late = BOB['hale'][(i - 1) % 4]
-            put(p, 0, up + (-1, -1, 0, 1, 1, 1, 0, -1)[i] if name == 'ARM_HANG' else late if name in ('BOOK', 'ARM_BOOK') else up)
-        return C.compose(L)
-    front = {'hollis': HOLLIS_FRONT, 'silas': SILAS_FRONT}[who]
+    front = {'hollis': HOLLIS_FRONT, 'silas': SILAS_FRONT, 'hale': HALE_FRONT}[who]
     # his arms go against his legs. From behind, the arm that goes back is the one that comes toward us
     a = {'L': FRONT[i], 'R': FRONT[(i + 4) % 8]}
     if f == 'N':
         a = {q: {'back': 'fwd', 'fwd': 'back', 'mid': 'mid'}[v] for q, v in a.items()}
+    if who == 'hale':
+        put(G.ink((HALE_SKIRT_S if f == 'S' else HALE_SKIRT_N)['L' if sole['L'] < sole['R'] - 2 else 'R' if sole['R'] < sole['L'] - 2 else '0']))
+        for q, p in enumerate([cut(d['BODY'], 0, 48), G.ink(front['L'][a['L']]), G.ink(front['R'][a['R']]), d['HEAD'], d['HAT']]):
+            put(p, 0, up, q in (1, 2))
+        return C.compose(L)
     sh, hp = (ROLL[i], HIPS[i]) if who == 'hollis' else (0, 0)
     holds = 'R' if f == 'S' else 'L'                            # Hollis's left hand, and the spanner in it
 
