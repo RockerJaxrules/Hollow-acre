@@ -14,7 +14,7 @@
 },
 "items": {
  "feed_sack": ["Sack of hen feed", "sacks", "HOLLOW, on the label. Paid for to the end of the month."],
- "tuck_bowl": ["Tin bowl", "t_plate", "TUCK, scratched in the rim. It was behind the stove."],
+ "tuck_bowl": ["Tin bowl", "t_plate", "MAX, scratched in the rim. It was behind the stove."],
  "supper_pumpkin": ["Pumpkin for the Supper", "pumpkin", "He’d put it to bed under a bit of blanket."],
  "taper": ["Taper", "in_candles", "For carrying a flame from one lamp to another.", "bag"],
  "print_stick": ["Notched stick", "wood", "Cut to the length of a footprint."],
@@ -60,9 +60,9 @@
 
 {"id": "ch2_tuck", "gate": {"past": ["ch2_promise_ezra", 1]}, "mine": "It was only that it wasn’t his bowl.",
  "steps": [
-  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "label": "Look behind the stove", "g": "Tuck won’t eat. There’s a bowl behind the stove at home.", "play": [["", "A tin bowl, behind the stove. TUCK, scratched in the rim."], ["", "You put a scoop of feed in it, and an egg."]], "fx": {"give": {"I:tuck_bowl": 1}}},
-  {"do": "use", "at": {"is": "tuck"}, "h": [7, 17], "label": "Put the bowl down", "need": {"I:tuck_bowl": 1}, "take": {"I:tuck_bowl": 1}, "g": "Put the bowl down by Tuck, at Bell’s.", "play": "ch2_tuck_bowl", "fx": {"flag": ["tuck"], "heart": {"ezra": 40}}},
-  {"do": "go", "at": ["farm_yard", "view"], "r": 7, "g": "Walk home. See if he comes.", "say": "Tuck comes in at the gate behind you, as if he’d thought of it."}]},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_stove", "dx": 0, "dz": 0.9}, "label": "Look behind the stove", "g": "Max won’t eat. There’s a bowl behind the stove at home.", "play": [["", "A tin bowl, behind the stove. MAX, scratched in the rim."], ["", "You put a scoop of feed in it, and an egg."]], "fx": {"give": {"I:tuck_bowl": 1}}},
+  {"do": "use", "at": {"is": "tuck"}, "h": [7, 17], "label": "Put the bowl down", "need": {"I:tuck_bowl": 1}, "take": {"I:tuck_bowl": 1}, "g": "Put the bowl down by Max, at Bell’s.", "play": "ch2_tuck_bowl", "fx": {"flag": ["tuck"], "heart": {"ezra": 40}}},
+  {"do": "go", "at": ["farm_yard", "view"], "r": 7, "g": "Walk home. See if he comes.", "say": "Max comes in at the gate behind you, as if he’d thought of it."}]},
 
 {"id": "ch2_promise_gideon", "keep": "gideon", "mine": "He said Tuesday. It wasn’t about the day.",
  "steps": [
@@ -110,7 +110,7 @@
 
 {"id": "ch2_back_door", "night": 1, "gate": {"all": [{"done": "ch2_bounds"}, {"since": ["bounds", 1]}]}, "mine": "It was at the door. At noon it was on the hill. There’s straw on my step.", "wake": "cabin",
  "steps": [
-  {"do": "use", "at": {"is": "backdoor"}, "hold": 6.66, "label": "Open the back door", "g": "Tuck wants the back door.", "play": "ch2_13_back_door", "then": "bdoor", "fx": {"hour": 12, "odd": "bdoor", "card": 1}}]},
+  {"do": "use", "at": {"is": "backdoor"}, "hold": 6.66, "label": "Open the back door", "g": "Max wants the back door.", "play": "ch2_13_back_door", "then": "bdoor", "fx": {"hour": 12, "odd": "bdoor", "card": 1}}]},
 
 {"id": "ch2_first_chest", "gate": {"is": "bench"},
  "steps": [{"do": "until", "is": {"thing": ["chest", 1]}, "at": {"is": "bench"}, "has": {"I:plank": 6}, "g": "Make a chest from his pattern. Set it down where you want it."}]},
@@ -212,7 +212,7 @@
 "beats": [
  {"if": {"day": [3, 6], "h": [6, 7.5], "out": 1}, "daily": 1, "say": ["The scarecrow’s a pace nearer the house. Where it stood there’s a round of dead grass."], "only": {"is": "nearer"}},
  {"if": {"day": [3, 3], "h": [21, 21.6]}, "say": ["The hens go quiet, all at once."]},
- {"if": {"done": "ch2_tuck", "h": [19, 22], "near": [["farmhouse", "door"], 12]}, "dog": "growl", "say": ["Tuck goes once round the house, inside the light.", "He sits down facing the hill. He growls, low, one time. Then he puts his chin on his paws."]},
+ {"if": {"done": "ch2_tuck", "h": [19, 22], "near": [["farmhouse", "door"], 12]}, "dog": "growl", "say": ["Max goes once round the house, inside the light.", "He sits down facing the hill. He growls, low, one time. Then he puts his chin on his paws."]},
  {"if": {"day": [5, 5], "h": [6, 9], "out": 1}, "say": ["First frost. The yard’s white, except one patch under your window: round, the size of two feet together."]},
  {"if": {"day": [5, 5], "h": [17.6, 19], "out": 1}, "sfx": "caw", "say": ["The crows go over, all of them, not calling. They won’t land on the hill tonight. They sit along your roof instead."]},
  {"if": {"day": [6, 6], "h": [19, 20]}, "sfx": "thud", "say": ["A hammer, in town. One. It stops at eight."]}
@@ -224,6 +224,6 @@
  "ch2_10g_dock": {"3": "He holds out a rod.", "4": ["The wind drops. The ripples go out to the bank and don’t come back. The frogs stop.", ["!", "call", "pond"], "Otto’s looking at the water."]},
  "ch2_11_supper": {"2": "Caitlyn slaps the bench next to her. Everett’s on the other side of the gap.", "4": "Caitlyn’s hand closes on her fork.", "5": "At the head of the table there’s a chair, empty, pushed in close. In front of it, a full plate and a glass.", "6<": "The salt comes along the table, hand to hand. It stops at yours.", "7": "The light’s gone amber. Hale stands. Benches scrape.", "8": "The fiddle stops in the middle of a bar. Every face at every table turns to you. They’re smiling.", "9": ["The fiddle starts again, where it left off. Everyone talks at once.", "Dunn’s at the board with his sleeve pulled down over his hand, rubbing out the names."], "11": "Cora and Wes take the children up Main Street, two by two, still in daylight. Doors open. Doors shut. A lamp comes on in each window.", "12": "Ida lifts the plate from the empty place, and the covered loaf, and walks off by herself toward the farm road. Nobody watches her go."},
  "ch2_12_bounds": {"1": "Fifteen lanterns in a row along the lane: the grown-ups of the town, with their coats on. Beyond the fence, the hill, the eight stones and the post, black against the last of the light.", "3": "One lantern left. It’s Agnes. In her other hand is another, unlit, with a dent in the lid.", "5": "She goes. She doesn’t look at the hill."},
- "ch2_13_back_door": {"1": ["Grey light. Tuck’s at the back door, tail down, not making a sound.", "Under the door there’s a line of light, with two gaps in it."], "2": [], "3": [], "4": "Noon. The same doorway: hens, sun, washing on the line.", "5": "On the hill it’s on its post, tied at the wrists.", "6": "There’s straw on the step."}
+ "ch2_13_back_door": {"1": ["Grey light. Max’s at the back door, tail down, not making a sound.", "Under the door there’s a line of light, with two gaps in it."], "2": [], "3": [], "4": "Noon. The same doorway: hens, sun, washing on the line.", "5": "On the hill it’s on its post, tied at the wrists.", "6": "There’s straw on the step."}
 }
 }

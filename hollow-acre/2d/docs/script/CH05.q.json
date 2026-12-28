@@ -166,7 +166,7 @@
   {"do": "talk", "who": "nell", "at": ["nell_yard", "step"], "h": [7, 17], "skip": {"gift": ["gift_pencil", "home"]}, "g": "A carpenter’s pencil. Nell will know.", "play": "ch5_pencil", "fx": {"flag": ["n_roy"], "heart": {"nell": 100}}}]},
 
 {"id": "ch5_tuck_fetches", "gate": {"lastoil": 1}, "until": {"lastoil": 1}, "mine": "It’s four miles. He did it before breakfast.",
- "steps": [{"do": "go", "at": ["farm_lane", "gate"], "r": 5, "g": "Go home. Tuck’s come to get you."}]},
+ "steps": [{"do": "go", "at": ["farm_lane", "gate"], "r": 5, "g": "Go home. Max’s come to get you."}]},
 
 {"id": "ch5_sixty_nine", "gate": {"done": "ch5_cellar"}, "mine": "He’s known their names since he was six. Now he knows where they were from.",
  "wait": {"abel": "ch5_the_book_goes_by", "corwin": "ch5_the_book_goes_by", "hale": "ch5_the_book_goes_by", "ida": "ch5_the_book_goes_by", "silas": "ch5_the_book_goes_by", "agnes": "ch5_the_book_goes_by"},
@@ -196,7 +196,7 @@
 ],
 "looks": [
  {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "call": "board"},
- {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A small white dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
  {"at": {"r": "home_harlow", "spr": "in_linentrunk", "dx": 0, "dz": 0.9}, "label": "Your crock", "if": {"step": ["ch5_brew", 2]}, "play": [["", "It’s ticking, very quietly, to itself. The lid’s got a cloth on it, and the cloth’s got a stone on it."], ["?", [["Leave it alone.", [["", "You leave it alone."]]], ["Lift the lid.", [["!", "flag", "lifted"], ["", "It smells of apples. Then it smells of the air you’ve just let in."]]]]]]},
  {"at": ["bridge", "west"], "label": "Look over the river", "if": {"not": {"any": [{"done": "ch5_bridge"}, {"step": ["ch5_bridge", 0, 9]}]}, "h": [6, 19]}, "say": "Lamps, the whole way up a street, all lit. It’s broad daylight."},
  {"at": ["wickham", "bell"], "label": "Look up at the bell", "if": {"done": "ch5_welcome"}, "say": "It’s green, and the rope’s new. The rope’s always new."}

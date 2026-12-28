@@ -29,7 +29,7 @@ For each of the others there are three signs, always in this order, and you can 
 | **The Keeper** | Your own page: "I could just light it. I’m good at it" | Agnes, at the gap: "You don’t have to be him" | *Nobody comes home tonight. Take up the lamp?* |
 | **The Burning** | Everett, if you’ve the big can with you: "It’s not a hedge. It’s the door" | Hollis, at the gate: "Leave that with me" | *They’re in there. Put a light to it?* |
 | **The Last Train** | Dunn: "I’ve got you down as here" | Dunn, at the lane’s end: "It’s that way" | *One way. Everybody’s waiting on the hill. Get on?* |
-| **Taken** | You’ve been told since chapter 1 | Tuck sits on your foot. Caitlyn calls | *It’s dark in there. Go in without a light?* |
+| **Taken** | You’ve been told since chapter 1 | Max sits on your foot. Caitlyn calls | *It’s dark in there. Go in without a light?* |
 
 ### Nothing’s missed by accident
 
@@ -94,7 +94,7 @@ Every child in the valley is at the store with Ida, in the light, behind three b
 
 - **Who, where, when:** you; the edge of the corn; Harvest Night, after dusk.
 - **Needs:** you hang your lantern on a hook, by choice, and go in with empty hands.
-- **Signs:** Tuck sits on your foot. Caitlyn calls you. The question, with *Pick it up* lit. Then three rows, and at each one the lantern’s still there behind you, and you can walk back to it.
+- **Signs:** Max sits on your foot. Caitlyn calls you. The question, with *Pick it up* lit. Then three rows, and at each one the lantern’s still there behind you, and you can walk back to it.
 - **You do:** keep going.
 - **Goal:** Go back for your lantern.
 - **In your hand:** nothing. The page is there, and there’s no light to read it by.

@@ -98,7 +98,7 @@
 {"id": "ch8_last_round", "gate": {"done": "ch8_every_evening"}, "mine": "I told it I’d be back. I don’t know why I told it.",
  "steps": [
   {"do": "use", "at": {"is": "lamp3"}, "h": [5, 18.6], "label": "See to the lamp", "sfx": "plant", "g": "Before you go: the lamp, and the share, and the stones.", "tell": ["You fill it to the top. Your key’s on her ring, and there’s still a thumbprint on the glass that isn’t yours. You leave it."]},
-  {"do": "use", "at": ["the_acre", "share"], "h": [5, 18.8], "label": "Leave the share", "sfx": "plant", "g": "Leave the share, on the hill.", "tell": ["You walk the stones, after. Tuck comes as far as the fourth. All eight are there. You touch every one."]},
+  {"do": "use", "at": ["the_acre", "share"], "h": [5, 18.8], "label": "Leave the share", "sfx": "plant", "g": "Leave the share, on the hill.", "tell": ["You walk the stones, after. Max comes as far as the fourth. All eight are there. You touch every one."]},
   {"do": "use", "at": ["the_acre", "stand"], "h": [5, 19], "label": "Stand in front of it", "g": "There’s nothing left to do up here but look at it.", "play": "ch8_tell_it", "fx": {"odd": "faces8", "energy": 1}}]},
 
 {"id": "ch8_the_wait", "night": 1, "gate": {"done": "ch8_every_evening"}, "mine": "There were four bags on the bench. I don’t remember four.",
@@ -134,7 +134,7 @@
 ],
 "looks": [
  {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "call": "board"},
- {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A small white dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
  {"at": ["marrow_halt", "platform", -1.2, -1.6], "label": "Read the board", "if": {"done": "ch8_four_times"}, "say": "MARROW HALT. The paint’s fresh. Nobody in town’s ever painted it."},
  {"at": ["marrow_halt", "door", 2.2, 0.8], "label": "Look at the ticket window", "if": {"done": "ch8_four_times"}, "say": "The same as Greyfield’s, screw for screw. Behind the shutter there’s a rack of tickets, and every one says THROUGH."},
  {"at": ["marrow_halt", "view", -1.6, 0.2], "label": "Look at the bench", "if": {"done": "ch8_four_times", "not": {"step": ["ch8_the_wait", 1, 8]}}, "say": "On the arm, cut small, with a good knife: E.H. And a very small arrow, pointing along the platform, away from the ring."},

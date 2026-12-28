@@ -122,7 +122,7 @@ if(V3.on){
   {const _w=kp3Walls;kp3Walls=function(){const L=_w.apply(this,arguments);if(cp3Ch()>=3&&!L.lm3){L.lm3=1;for(const id in LM3_P)if(lm3Lit(id)){const p=lm3At(id);if(p&&Math.abs(p.x-P.x)<22&&Math.abs(p.z-P.z)<16)L.push([p.x,p.z+.6,3.2]);}}return L;};}
   v3Part('ch03');window.__lm3={S:lm3S,L:LM3,P:LM3_P,at:lm3At,stand:lm3Stand,ok:lm3Ok,lit:lm3Light,take:lm3Take,n:lm3N};}
 
-// ================= the corn's edge. Tuck goes ahead of you along it, hook by hook, and sits down where there's something to see. He never goes in
+// ================= the corn's edge. Max goes ahead of you along it, hook by hook, and sits down where there's something to see. He never goes in
 const lm3EdgeAt=()=>{const q=cp3S().q.ch3_corn_edge;return q?q.i:-1;};
 const lm3Hook=k=>{const p=st3Mark('deep_corn','hook'+k);return p&&st3At('deep_corn','hook'+k);};
 // the side of a post that isn't corn: the edge turns, so it's looked for (kept once found)
@@ -221,6 +221,6 @@ if(V3.on){
   kp3Use({r:1.8,on:()=>S.hour>=8&&S.hour<18.2&&!!lm3Untold()&&!!CP3.D[3]&&!CP3.busy&&!cp3S().q.ch3_notebook,at:()=>{const n=npcById('pip');return n&&n.vis?n:null;},label:()=>'Tell Everett what you saw',act(){const id=lm3Untold(),b=CP3.D[3].b.ch3_strange;if(!b)return;
     cp3Say(cp3Rows([b[2][LM3_ODD[id][0]]]),()=>{lm3Odd()[id]=2;S.coins+=5;SFX.coin&&SFX.coin();const n=lm3Told();if(n===5){addInv('lens3',1);st3Say('He gives you his second-best magnifying glass. It’s a good one.',3.4);}else st3Say('Five coins, out of his own pocket. “It’s a wage.”',3);try{updateHud();}catch(e){}CP3.gt=0;});}});}
 
-// ================= Tuck knows first. On a night when something's about he won't sit or lie down: he stands on watch, turned to where it is. On a kept night he's only a dog
+// ================= Max knows first. On a night when something's about he won't sit or lie down: he stands on watch, turned to where it is. On a kept night he's only a dog
 const lm3Watch=(x,z)=>{if(S.room||cp3Ch()<3||!(S.hour>=20.4||S.hour<5)||typeof KP3==='undefined')return '';const W=KP3.w,q=W||(kp3Level()>0?KP3.at:null);if(!q)return '';const dx=q.x-x,dz=q.z-z;return dz>0&&Math.abs(dz)>Math.abs(dx)?'S':dx<0?'W':'E';};
 if(V3.on){const _dd=cp3DogDraw;cp3DogDraw=function(X,Y,o){const a=o.act&&(performance.now()-o.act[1])/1000,d=CP3.dog;if(d&&!o.mv&&!(a>=0&&a<3)&&typeof tuck3Has==='function'&&tuck3Has()){const w=lm3Watch(d.x,d.z);if(w&&tuck3Draw(X,Y,'watch',w,performance.now()/1000,{ctx:ctx2}))return;}return _dd.apply(this,arguments);};}

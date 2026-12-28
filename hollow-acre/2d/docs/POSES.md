@@ -31,7 +31,7 @@ on the counter, and a load sits in the hands of the poses their sheets have.
 - [ ] CARRY, E, W, S and N, standing and walking: side on, the near forearm level at (31, 46) under the load; from the front, a fist at each end of the load,
       (16, 48) and (31, 48); from behind, the elbows out and the load hidden by the back: crates, trays, casks
 
-## Tuck
+## Max
 - [ ] standing and walking with a leaf in his mouth (E, W)
 
 ## The scenes of chapters 1 to 3, in the artists' order (from the cutscene builder; "black" = the mourning sheet)

@@ -192,7 +192,7 @@ been planted four times without being named: the name nobody says, the light cof
 | Crafting at the bench; the car ("it's the car" chain) | Hollis | the garage, ch. 2 | "Everything's fixable but October." |
 | Carrying light: lamp oil, the lantern | Agnes | her porch, ch. 2-3 | "Never let it go out. Not once." |
 | Fishing | Otto (gives Elias's rod) | the pond, ch. 2 | "Wait for the third tug." |
-| Animals, and Grandpa's dog Tuck | Ezra | the feed store, ch. 2 | "He won't eat. He's waiting on someone." |
+| Animals, and Grandpa's dog Max | Ezra | the feed store, ch. 2 | "He won't eat. He's waiting on someone." |
 | Tool upgrades | Gideon | the forge, ch. 2 | (he doesn't look up) "Leave it. Tuesday." |
 | Cooking | Ida | the parsonage kitchen, ch. 2 (the Supper bread) | "Knead it like you're angry." |
 | Hiding, fear, looking (the stare) | learned by doing | the farm, ch. 3 | Everett's notebook pages 1-3 |
@@ -257,7 +257,7 @@ Things. The chapter ends with Grandpa's straw hat with its faded red band on you
 
 **4. The Missing Board.** Everett lifts the job notices on Coyle's corkboard and shows you what is under them: one
 MISSING poster every autumn for a hundred years, then none for thirty. He knows every name by heart ("someone should").
-Silas: "We buried a box of nothing, and Hale said words over it." Tuck digs at a loose floorboard and you find
+Silas: "We buried a box of nothing, and Hale said words over it." Max digs at a loose floorboard and you find
 **Grandpa's diary**: no more names after Ruth, and the price he paid instead. In Agnes's heart scene she talks about
 Ruth, and about the rusted lamp hooks along the corn's edge: thirty years ago Elias asked the town to come with lamps,
 and nobody came. "Not even me." Then
@@ -296,7 +296,7 @@ farmhouse, and every child in the valley is far from it:
   happen and what to do, page by page ("It won't go in the light. Every window. The oil goes first."). Caitlyn leaves the
   boys with Ida at the store, in the light, and comes up the lane with you and a crate of oil.
 - **The night is at the farmhouse.** You and Caitlyn hold the house until dawn, and everything you have made for it is
-  tested: lamps in every window, the hearth, shutters, the mirror cloths, the door bell. Tuck growls at the window it is
+  tested: lamps in every window, the hearth, shutters, the mirror cloths, the door bell. Max growls at the window it is
   behind. It calls from the dark in your voice, in Grandpa's ("Let me in, it's cold"), and in Caitlyn's sister's ("Cait,
   let me in"). The oil runs low.
 - **At the store, Everett keeps Tobias calm.** He finishes the tall-man rhyme that Tobias never gets to the end of, with
@@ -382,7 +382,7 @@ Everyone keeps a weekly life (STORY_PLAN 6.5's routines carry over where they fi
 | **Silas Crane** (`silas`) | sexton | digs graves before anyone dies ("October's busy") | | Tells you the coffin was empty. Fills in the empty grave in the epilogue | ch. 4 |
 | **Ida Hale** (`ida`) | organist, baker, Hale's sister | carries the plate to the field every Supper | cooking | Wants her brother to stop. Stands against him | ch. 2, 11 |
 | **Otto Lindqvist** (`otto`) | fisherman, bait shop | tells lies about fish, never about the pond | fishing | Saw the reflection years ago. Sends you to Nan | ch. 2, 6 |
-| **Ezra Bell** (`ezra`) | feed and stock | talks to animals more than people | animals | Kept Tuck. Reads the animals' warnings | ch. 2 |
+| **Ezra Bell** (`ezra`) | feed and stock | talks to animals more than people | animals | Kept Max. Reads the animals' warnings | ch. 2 |
 | **Gideon Brannock** (`gideon`) | blacksmith | never looks up from the anvil | tool upgrades | Forges the hooks for the ring's lamps. Looks up, once | ch. 12 |
 | **Nell Hartley** (`nell`) | carpenter | measures everything twice, out loud | house upgrades | Rebuilds the Wickham bridge with you | ch. 5 |
 | **June Pruitt** (`june`) | mail carrier | her dead-letter box, full of letters that can't leave | | Delivers the first letters out, and in time Kessler's letter | epilogue |
@@ -404,8 +404,8 @@ fifty, and has since before the lake: `PEOPLE_LOOKS.md` §5), Hob Harlow, Vera A
 Ada Kerrigan, and the No. 9's crew and passengers as in the train plan (Bastien, Emmanuel, Hal, Lottie; Horace, Odile,
 Ruby, Gedge, Hargis, Stroud).
 
-**Tuck** (approved), Grandpa's old farm dog. Ezra has been keeping him. He comes home with you in ch. 2, and he growls when
-the Hollow is near (a fair tell, and company on the farm). Rule: Tuck is never hurt.
+**Max** (approved), Grandpa's dog, a morkie, small and white, in a flowered bandana. Ezra has been keeping him. He comes home with you in ch. 2, and he growls when
+the Hollow is near (a fair tell, and company on the farm). Rule: Max is never hurt.
 
 ### 6.3 How old the women and girls are
 
@@ -758,7 +758,7 @@ gifts.
 | 2 | The family name Hollow (Elias, Eleanor, and the creature named after the family) | **Approved** |
 | 3 | Everett's big night in ch. 10 | **Everett is never in danger.** Ch. 10 is rewritten: the Long Night is at the farmhouse, held by you and Caitlyn; Everett works out what will happen, tells you what to do, looks after Tobias at the store with Ida, and tells the grown-ups how to come up the lane with lamps. He also stands first in the church at noon (ch. 11) and is at the store on Harvest Night (ch. 12). Checked through every chapter, scene, ending and rule (§13) |
 | 4 | The No. 9 as a ring round the valley with the Unlit Halt | **Approved** |
-| 5 | Tuck, Grandpa's dog | **Approved** |
+| 5 | Max, Grandpa's dog | **Approved** |
 | 6 | The endless October, with a small Keeper's cost each Harvest Eve | **Approved** |
 | 7 | Greyfield as the Company's rest home for adult strangers | **Approved** |
 | 8 | Grandpa in the epilogue | **Approved:** he stays a few days on the porch, then is gone one morning |

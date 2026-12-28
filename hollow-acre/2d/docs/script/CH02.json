@@ -202,7 +202,7 @@
    ],
    [
     "*",
-    "Tuck: chin on the ground. Set the tin bowl down. He looks at the bowl. He looks at you. He gets up, one leg at a time, and eats. | pose: you give (bowl)"
+    "Max: chin on the ground. Set the tin bowl down. He looks at the bowl. He looks at you. He gets up, one leg at a time, and eats. | pose: you give (bowl)"
    ],
    [
     "l",
@@ -226,7 +226,7 @@
     "r",
     "ezra",
     "worried",
-    "(To Tuck.) You tell {them}. I’m not going to.",
+    "(To Max.) You tell {them}. I’m not going to.",
     null
    ],
    [
@@ -2467,7 +2467,7 @@
   "rows": [
    [
     "*",
-    "1 cam: wide on the shop. Sacks, a counter, a hen on the counter. Ezra bends down to it, nose to beak. By the door a brown dog lies with a full bowl. | mus: Valley low | wait: 1.0"
+    "1 cam: wide on the shop. Sacks, a counter, a hen on the counter. Ezra bends down to it, nose to beak. By the door a small white dog lies with a full bowl. | mus: Valley low | wait: 1.0"
    ],
    [
     "l",
@@ -2542,7 +2542,7 @@
     "r",
     "ezra",
     "warm",
-    "Tuck. He knows it’s his. He’s just not answering to it at the moment.",
+    "Max. He knows it’s his. He’s just not answering to it at the moment.",
     null
    ],
    [
@@ -2553,12 +2553,12 @@
     "r",
     "ezra",
     "worried",
-    "That’s fur. (He crouches.) Isn’t it, Tuck. That’s all fur.",
+    "That’s fur. (He crouches.) Isn’t it, Max. That’s all fur.",
     null
    ],
    [
     "*",
-    "4 cam: back to two. Tuck’s tail moves once at his name. | wait: 0.6"
+    "4 cam: back to two. Max’s tail moves once at his name. | wait: 0.6"
    ],
    [
     "l",
@@ -3306,7 +3306,7 @@
    ],
    [
     "*",
-    "2 You step over the low fence. Tuck sits down on this side of it. | sfx: the crickets | wait: 0.8"
+    "2 You step over the low fence. Max sits down on this side of it. | sfx: the crickets | wait: 0.8"
    ],
    [
     "*",
@@ -3345,7 +3345,7 @@
   "rows": [
    [
     "*",
-    "1 cam: inside, from the bed. Grey light. Tuck standing at the back door, tail down, not making a sound. Under the door, a line of light with two gaps in it. | sfx: the clock | wait: 2.0"
+    "1 cam: inside, from the bed. Grey light. Max standing at the back door, tail down, not making a sound. Under the door, a line of light with two gaps in it. | sfx: the clock | wait: 2.0"
    ],
    [
     "*",

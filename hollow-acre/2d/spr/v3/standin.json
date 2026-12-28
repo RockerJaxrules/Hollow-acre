@@ -71,7 +71,7 @@
  "sh/pl/pl_hair_buzz*_m": {"why": "his hair, buzzed: two blind critics and a fix pass, near but not passed"},
  "sh/pl/pl_hair_buzz*_f": {"why": "her buzz: beat the old one with two blind critics (5 and 5), not passed; its back view is drawn again"},
  "sh/pl/*_hoe_*": {"why": "her hoe facing away: ahead of the old one, not passed (decision 92); facing us and the side swings passed", "h": 64, "rows": "0"},
- "creatures/tuck": "Tuck: critics 5 and 6; he digs with the drawing before this one until the new one is right",
+ "creatures/tuck": "Max, drawn new: waits for the owner's look",
  "creatures/tuck_night": "the same, after dark",
  "sh/pl/*_can_*": {"why": "her watering can facing away and facing us, the pour, pixel round 3: beat the old one with both critics in two rounds, not passed; the side pours passed", "h": 64, "rows": "0,2"},
  "sh/pl/pl_*_f": {"why": "her act pose (sowing, picking up, setting down) facing away and facing us: beat the old one with two blind critics, not passed; to the sides passed", "h": 64, "rows": "16,18"},

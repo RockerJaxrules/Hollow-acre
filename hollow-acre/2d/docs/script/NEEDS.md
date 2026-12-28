@@ -99,7 +99,7 @@ The owner's rule: people use their own arms. Beside standing, walking and sittin
 | 2 | Hollis | on his back under the truck; he slides out | drawn already with the garage |
 | 2 | Ezra | bent down to a hen, nose to beak | the hen's on the counter, so he can stand |
 | 2, 4, 5, 6 | Agnes, Nan, Otto, Moss, Vera | sitting with something in their hands | sit, with the thing in the lap |
-| 4 | Tuck | digging: front paws, head down | the play bow he has |
+| 4 | Max | digging: front paws, head down | the play bow he has |
 | 4 | Agnes and you | folding a sheet between you | both `hold`, a cloth between them, walking together |
 | 4 | Silas | leaning on his shovel | `hold` |
 | 5, 8 | Tess, Hale | up a ladder | from behind, standing, the ladder drawn behind them |
@@ -267,9 +267,9 @@ One small game with five faces, on the farm's own rules (`src/keep3.js`): **a li
 - **Simplest:** a lure of the built kind that it never tires of for four minutes. *In the table now:* a touch, and the words.
 
 ### Chapter 10 · The Long Night (`ch10_night`) ●
-- **You do:** six windows, a lamp in each, burning down. A flame leans over before it goes: fill it and it stands up. Caitlyn takes the one you point at. Tuck faces the side it's on. Six parts, each with one page of the notebook for its rule, a save at the start of each (`CH10.md` §5 has the table, with the clock).
+- **You do:** six windows, a lamp in each, burning down. A flame leans over before it goes: fill it and it stands up. Caitlyn takes the one you point at. Max faces the side it's on. Six parts, each with one page of the notebook for its rule, a save at the start of each (`CH10.md` §5 has the table, with the clock).
 - **When it goes wrong:** a window goes dark and there's a carved grin at it; leave it and that room's shut for the night, with a chair under the handle. Lose the kitchen: black, straw, a match, "I've got it", and it's an hour later. Never an ending.
-- **Simplest that would still work:** three windows in the one room (lane side, yard side, the door), a lamp each with three heights of flame, and Tuck turning. Parts 2 to 5 as they are in the table. Part 6 is chapter 3's stare with "Yours" and "Mine" called out.
+- **Simplest that would still work:** three windows in the one room (lane side, yard side, the door), a lamp each with three heights of flame, and Max turning. Parts 2 to 5 as they are in the table. Part 6 is chapter 3's stare with "Yours" and "Mine" called out.
 - *In the table now:* the whole night in six steps, with the clock held for each. It can be played to the end today, and nothing can be lost.
 - **While it runs** (`{"step": ["ch10_night", 0, 6]}`): the usual night's knocks and visits stay away, the bed says *Not tonight*, and `Fear effects` low burns the lamps at half speed.
 - **Sitting it out** is in the table: "Sit down with your back to it", from part 2 on, and Caitlyn does the rest up to the last hour.
@@ -327,7 +327,7 @@ One small game with five faces, on the farm's own rules (`src/keep3.js`): **a li
 | ● | `ch4_17_board`, in three parts (cut 17). The faces are smiling: they're the photographs people had. The poster of Ruth is a name and an age, one breath long, nothing else | cutscene | `ch4_board` | the words |
 | ○ | Ten October stones in one row, each with a name: marks `old1` to `old10` in `churchyard`. Long flat grass in front that's never been cut; no birds near them | place | `ch4_box` | three of the stones that are there |
 | ● | `ch4_18_box` (cut 18): Silas with his hat off | cutscene | the same | the words |
-| ○ | A rug by the stove, and a board under it that lifts; a biscuit tin; Tuck digging (a pose: front paws, head down) | prop, pose | `ch4_floorboard` | no rug; Tuck sits by it |
+| ○ | A rug by the stove, and a board under it that lifts; a biscuit tin; Max digging (a pose: front paws, head down) | prop, pose | `ch4_floorboard` | no rug; Max sits by it |
 | ○ | The diary as a book, eleven pages, his hand getting worse, three corners turned down. It stays in the order book after | page | the same; ch 5, 6 and 7 each open one page | six short lines |
 | ○ | `ch4_cait_knew`: the kitchen, a bag of shopping, the diary on the table; she sits in his chair | cutscene | `ch4_caitlyn_knew` | the words |
 | ● | `ch4_agnes_room`, three parts: the hall, Ruth's room, the curtain, the sun coming in. The coat on the low hook, the pencil marks on the door frame | cutscene | `ch4_agnes_hooks` | the words |
@@ -375,7 +375,7 @@ One small game with five faces, on the farm's own rules (`src/keep3.js`): **a li
 | ○ | `ch5_sixty_nine`: the cellar steps at Coyle's, a fresh sheet, ruled | cutscene | the same | the words |
 | ○ | `ch5_not_asking`: Caitlyn's back | cutscene | the same | the words |
 | ○ | Two gifts: `gift_tag` (*M. & N. 44*, on a string, on the window lamp's handle, the lamp lit), `gift_pencil` (on the kitchen chair, sharpened) | gifts (`GF3_LIST`) | their errands | the errands wait |
-| ○ | Tuck, muddy, on a step that isn't yours, a bit of chewed string on his collar | prop, pose | `ch5_tuck_fetches` | the Tuck that's there |
+| ○ | Max, muddy, on a step that isn't yours, a bit of chewed string on his bandana | prop, pose | `ch5_tuck_fetches` | the Max that's there |
 
 **The Hollow, in chapter 5:** never seen. A small steady light between the reeds, low down; the same light behind a painted pane, going along. No new pose.
 
@@ -435,7 +435,7 @@ One small game with five faces, on the farm's own rules (`src/keep3.js`): **a li
 | ○ | The cabin's hearth in two states: brick, slate. And banked: grey with one red eye | prop | `ch7_slate` on | the stove that's there |
 | ○ | Your window from the lookout after dusk, one yellow grain: steady, blinking on its last night, or out, and then there's one on the hill behind the house | prop | `ch7_lookout` on | a line at the lookout |
 | ○ | A row of Josiah's pumpkins, very good ones, each with one rib that's a bit flat | prop | `ch7_lanterns` | the field's own |
-| ○ | Two gifts: `gift_bob` (a mason's plumb line from the beam over your bed, not swinging), `gift_bell` (a cowbell on Tuck, who's delighted) | gifts (`GF3_LIST`) | their errands | the errands wait |
+| ○ | Two gifts: `gift_bob` (a mason's plumb line from the beam over your bed, not swinging), `gift_bell` (a cowbell on Max, who's delighted) | gifts (`GF3_LIST`) | their errands | the errands wait |
 | ○ | Faces, six each: Maud; Silas laughing | portraits | from `ch7_page` | today's |
 
 **The Hollow, in chapter 7:** in white, a coat with no edges and a soft yellow hole where its head is. Standing in a doorway; standing with one bone hand flat on Hale's plank; standing at the stone with its head on one side; the same with its candle blue. Four drawings, no walk.
@@ -563,13 +563,13 @@ The chapter's card belongs to first light, but the chapter goes on after it (bre
 | ○ | `ch12_37_strangers`: a bedsheet with letters as big as your hand, a lamp behind it, two people holding it up; a long thin man with a whip in his belt; then a crowd coming, all sorts, all years | cutscene | the same | the words |
 | ○ | A dozen strangers in old clothes that can be mixed; eight or nine founders in gray | people | the same, and the breakfast | nobody |
 | ● | `ch12_37_twelve`, `ch12_37_ruth`: a slap and a collar put straight; two men the same size; a small girl with her back turned, a blue ribbon, and an old hand tying it | cutscene | the end of `ch12_names` | the words |
-| ● | `ch12_37_elias` and `/2`: chapter 4's straight row again, thirty paces, hooks both sides; a man at the foot of a bare post counting on his fingers; Tuck, at a run; a hat | cutscene | `ch12_elias` | the words |
+| ● | `ch12_37_elias` and `/2`: chapter 4's straight row again, thirty paces, hooks both sides; a man at the foot of a bare post counting on his fingers; Max, at a run; a hat | cutscene | `ch12_elias` | the words |
 | ● | `ch12_38_hollow` (cut 38), **six still pictures, and only the straw moves**: at the post with one shoulder gone; tipped forward; the candle out and a thread of smoke; the pumpkin caved in, as on a step in November; a coat on a stick with the straw going up; the corn lying down, from the post outward, to the trees; then stars | cutscene, the big one | `ch12_hollow` | the words |
 | ● | The Acre with its corn lying flat, all pointing outward, and a bare post | place | from `ch12_hollow` on | the field |
 | ● | The Deep Corn lying down: a meadow with a row of old posts across it | place | the same, for good | the corn |
 | ● | `ch12_37_dawn`: a door with three bolts; Everett in it; a long table down the whole street, and the sun behind it; a crowd who don’t like to come any further; a small girl getting down off a bench | cutscene | `ch12_main_street` | the words |
 | ○ | The table laid and full, coats over chairs, both neon signs on an extension cord | place | the same | the tables from ch 11 |
-| ● | `ch12_tea`: Grandpa at your door, wiping his feet; at the stove; at the table, with Tuck on both your feet. Every lamp in every window | cutscene, the last | `ch12_tea` | the words |
+| ● | `ch12_tea`: Grandpa at your door, wiping his feet; at the stove; at the table, with Max on both your feet. Every lamp in every window | cutscene, the last | `ch12_tea` | the words |
 | ○ | The No. 9 standing at Marrow Halt with its doors open and one line lit on the timetable; Rook on the step; the ticket with no hole in it | place, close-up | `ch12_train` | the halt |
 | ○ | `end_hollis_can`, `end_dunn_lane`, `end_rook_gate`, `end_no_light` | small scenes | the other ways | the words |
 | ○ | `end_taken_scene`: rows, getting lighter; grown men and women with their backs to you, a hand's breadth apart; a space your size; a sheet on the corkboard with your name on it; then white | cutscene | `end_taken` | the words |
@@ -596,7 +596,7 @@ The chapter's card belongs to first light, but the chapter goes on after it (bre
 |---|---|---|---|---|
 | ● | Snow on everything, from the first of November (`seasons.js` has winter: does it cover the new places?) | place | `ep_page`, and every winter | the words |
 | ● | The calendar by the hooks: OCTOBER, with a hymn book's thickness of stubs over it; then NOVEMBER, a hill with snow on | close-up | `ep_page` | the words |
-| ○ | `ep_39_page` (cut 39, part one): frost on the glass; breath; Tuck's one paw, and then a dog going round a white yard; people in nightclothes with their hands out | cutscene | the same | the words |
+| ○ | `ep_39_page` (cut 39, part one): frost on the glass; breath; Max's one paw, and then a dog going round a white yard; people in nightclothes with their hands out | cutscene | the same | the words |
 | ○ | `ep_her_letters`, `ep_first_bag`: a kitchen table and a pen; a counter with a slot in it and an empty crate | scenes | `ep_letter_out` | the words |
 | ● | The No. 9 at Marrow Halt by day, doors open, snow on its roof; a lever by the line; a green light a long way off | place, prop | `ep_first_train` | the halt |
 | ○ | The people off the train, on the platform by day: Emmanuel, Jean, Ada, Gedge, Hargis, Lyman, Hester; Rook with his punch put away; Harlan | people | the same | their lines are there |

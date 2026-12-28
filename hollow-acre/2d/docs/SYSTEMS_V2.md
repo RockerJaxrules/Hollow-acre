@@ -188,7 +188,7 @@ What it does, all small and clear:
 
 **Where it all pays off: the Long Night** (STORY_V2 ch. 10). With the Hollow unkept while you were on the No. 9, you
 and Caitlyn hold the farmhouse until dawn. Everything in this section is tested at once: lamps in every window, the oil
-you've pressed, the hearth, shutters, mirror cloths, the door bell, and Tuck at the window it is behind. A house you've
+you've pressed, the hearth, shutters, mirror cloths, the door bell, and Max at the window it is behind. A house you've
 looked after makes the night easier, never impossible; the story gives you enough oil to get through either way.
 
 ---

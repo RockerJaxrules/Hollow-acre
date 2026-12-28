@@ -33,7 +33,7 @@ Their "Knock" touches (`TOWN_DOORS` in `src/newtown.js`) go with them, and so do
 | `townhall` | 154, 19.6 | nobody. Dunn works there nine to three | 4 | **yes**, `hall` |
 | `v3_garage` | 90, 30.6 | Hollis. Wes works there | 1 | **yes**, `garage` |
 | `v3_forge` | 122, 42.6 | Gideon, behind it | 2 | **yes**, `shop_forge` |
-| `v3_feed` | 184, 20.6 | Ezra. Tuck, till you take him home | 2 | **yes**, `shop_feed` |
+| `v3_feed` | 184, 20.6 | Ezra. Max, till you take him home | 2 | **yes**, `shop_feed` |
 | `shop_carp` | 164, 64.6 | Nell, over the workshop | 2 | **yes**, `shop_carp` |
 | `shop_bait` | 114.6, 56 | Otto, over the shop | 2 | no: he's on the dock. The door only |
 | `schoolhouse` | 178, 52.6 | nobody. Cora works there eight to four | 2 | **yes**, `school` |

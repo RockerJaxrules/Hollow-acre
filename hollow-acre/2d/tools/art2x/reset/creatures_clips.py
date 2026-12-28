@@ -21,6 +21,7 @@ import core as C
 import creatures as K
 import creatures_f as G
 import creatures_w as W
+import max_f as MAX                            # the dog: his drawings and his clips (the parts of the dog before him, G.TUCK, are still checked)
 
 TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN, 'cow': G.COW, 'goat': G.GOAT, 'sheep': G.SHEEP, 'horse': G.HORSE, 'doe': G.DEER, 'stag': G.DEER}
 TAB.update(W.PARTS)                            # the small ones: creatures_w.py, their drawings and their clips
@@ -770,31 +771,7 @@ def pictures():
     T['post'] = list(POSTS)
     P['crow'] = sheet({(0, i): C.render(draw('crow', p), G.CROW_PAL) for i, p in enumerate(CROW_POSE.values())}, 24, 20, len(CROW_POSE), 1)
     T['crow'] = list(CROW_POSE)
-    cells, dark, T['tuck'], T['tag'], r = {}, {}, {}, [], 0
-    for clip, fs in TUCK.items():
-        T['tuck'][clip] = {'ms': [ms for _, _, ms in frames('tuck', clip, 'E' if 'E' in fs else fs[0])], 'px': (TRACK.get(('tuck', clip, 'E')) or [0])[0], 'row': {}}
-        for f in fs:
-            if ('tuck', clip, f) in HOLD:
-                continue
-            fr = rgba('tuck', clip, f)
-            for g in ('E', 'W') if f == 'E' and 'W' not in fs else (f,):
-                T['tag'].append([])
-                for i, (a, (c, _, _)) in enumerate(zip(fr, frames('tuck', clip, f))):
-                    turn = g != f
-                    n = C.render(np.where(np.isin(c, list(G.TUCK_NIGHT)), c, '.'), G.TUCK_NIGHT)
-                    cells[r, i], dark[r, i] = (a[:, ::-1], n[:, ::-1]) if turn else (a, n)
-                    q = np.argwhere(c[:, ::-1] == 't' if turn else c == 't')       # where the tag is, for its glint in the dark
-                    T['tag'][-1].append([int(q[:, 1].mean() + .5), int(q[:, 0].mean() + .5)] if len(q) else 0)
-                    if clip == 'watch':                             # and his eyes, when he's on watch: they catch the light
-                        for x in (range(48),) if f == 'E' else (range(24 - 6), range(24 - 6, 48)):
-                            e = [(v[1], v[0]) for v in np.argwhere((c[:, ::-1] if turn else c) == 'w') if v[1] in x]
-                            T['tag'][-1][-1] += [int(np.mean([v[0] for v in e]) + .5), e[0][1]]
-                T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip in ('walk', 'leafwalk', 'back') else [])
-                r += 1
-        if not T['tuck'][clip]['row']:
-            del T['tuck'][clip]
-    P['tuck'] = sheet(cells, 48, 40, 8, r)
-    P['tuck_night'] = sheet(dark, 48, 40, 8, r)
+    P['tuck'], P['tuck_night'], T['tuck'], T['tag'], _ = MAX.build()       # the rows and the names of his clips are the ones the game has always asked for
     # the hens, the cow, the goat and the sheep: the same rows once for each coat, one block under another. W is E turned round
     for who, table, coats in (('hen', HEN, G.HEN_COATS), ('cow', COW, G.COW_COATS), ('goat', GOAT, G.GOAT_COATS), ('sheep', SHEEP, G.SHEEP_COATS), ('horse', HORSE, G.HORSE_COATS), ('doe', DOE, G.DEER_COATS), ('stag', STAG, G.DEER_COATS)) + tuple((k, a['clips'], a.get('coats', {'plain': {}})) for k, a in W.ANIMALS.items()):
         if who in HOLD:
@@ -931,6 +908,8 @@ def check():
         slip = [abs(sign * (at[p] - at[p + 1]) - TRACK[who, clip, f][p]) for p in range(k - 1)]
         if max(slip) > 0:
             fail(who, clip, f, 'a planted foot slips', [int(v) for v in slip], 'px:', [int(a) for a in at])
+    for x in MAX.check(MAX.build()[4]):
+        fail('max', *x)
     print('creatures clips check: %d frames,' % n, 'clean' if not bad else '%d problem(s)' % bad)
     return 1 if bad else 0
 

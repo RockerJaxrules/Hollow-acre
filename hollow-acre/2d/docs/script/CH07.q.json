@@ -98,7 +98,7 @@
 
 {"id": "ch7_lanterns", "gate": {"done": "ch7_nine_houses"}, "mine": "They’ve all got the same rib that’s a bit flat. Like a cheek.",
  "steps": [
-  {"do": "use", "at": ["farm_yard", "patch2"], "h": [6, 18.6], "label": "Plant Josiah’s seed", "anim": "hoe", "sfx": "plant", "take": {"I:josiah_seed": 1}, "g": "Plant Josiah’s seed, in your own field.", "tell": ["They go in like any other seed. Tuck lies down in the row."]},
+  {"do": "use", "at": ["farm_yard", "patch2"], "h": [6, 18.6], "label": "Plant Josiah’s seed", "anim": "hoe", "sfx": "plant", "take": {"I:josiah_seed": 1}, "g": "Plant Josiah’s seed, in your own field.", "tell": ["They go in like any other seed. Max lies down in the row."]},
   {"do": "until", "is": {"after": 1}, "idle": 1},
   {"do": "use", "at": ["farm_yard", "patch2"], "n": 3, "h": [6, 18.6], "label": "Pick one", "sfx": "plant", "g": "Josiah’s pumpkins have come up. In one night. {n} of 3.", "tell": ["They’re very good pumpkins. Ida won’t cook them, and Ezra’s cow won’t look at them.", "Caitlyn sells them to a man from Wickham for twice the price, and doesn’t say what they’re for."], "fx": {"coins": 90, "say": "90 coins, for three pumpkins."}}]},
 
@@ -107,7 +107,7 @@
   {"do": "until", "is": {"gift": ["gift_bob", "taken"]}, "at": {"is": "gift3"}, "g": "There’s something hanging over your bed, dead straight."},
   {"do": "talk", "who": "maud", "at": ["quarry", "step"], "h": [7, 17], "skip": {"gift": ["gift_bob", "home"]}, "g": "A plumb line. Maud’s a mason. Ask her.", "play": "ch7_bob", "fx": {"flag": ["n_saul"], "heart": {"maud": 100}}}]},
 
-{"id": "ch7_gift_bell", "gate": {"gift": ["gift_bell", "left"]}, "mine": "Tuck had it on at breakfast. He was extremely proud.",
+{"id": "ch7_gift_bell", "gate": {"gift": ["gift_bell", "left"]}, "mine": "Max had it on at breakfast. He was extremely proud.",
  "steps": [
   {"do": "until", "is": {"gift": ["gift_bell", "taken"]}, "at": {"is": "gift3"}, "g": "Something’s ringing, and it’s coming in to breakfast."},
   {"do": "talk", "who": "ezra", "h": [7, 17], "skip": {"gift": ["gift_bell", "home"]}, "g": "A cowbell. Ezra will know the note.", "play": "ch7_cowbell", "fx": {"flag": ["n_marian"], "heart": {"ezra": 100}}}]},
@@ -126,7 +126,7 @@
 ],
 "looks": [
  {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "call": "board"},
- {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A small white dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
  {"at": ["farm_yard", "patch2", 0, 0.9], "label": "Look at the row", "if": {"step": ["ch7_lanterns", 1]}, "say": "They’re up. They’re a hand high, and it’s the same day."},
  {"at": ["old_marrow", "lookout", -1.6, 0.4], "label": "Look for home", "if": {"done": "ch7_lookout", "h": [16.5, 24]}, "say": "In the middle of it all, very small, there’s one yellow grain. You could cover it with a fingernail."}
 ],

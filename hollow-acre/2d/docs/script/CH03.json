@@ -1775,7 +1775,7 @@
     "l",
     "ezra",
     "warm",
-    "You’re feeding him too much. (He looks at Tuck.) He says you aren’t. He’s a liar.",
+    "You’re feeding him too much. (He looks at Max.) He says you aren’t. He’s a liar.",
     "day"
    ],
    [
@@ -1984,7 +1984,7 @@
     "l",
     "dunn",
     "warm",
-    "How’s my deputy? (He means Tuck.) He’s behind on his paperwork.",
+    "How’s my deputy? (He means Max.) He’s behind on his paperwork.",
     "day"
    ],
    [
@@ -2765,7 +2765,7 @@
    ],
    [
     "*",
-    "3 cam: the bed. You sit up. Tuck comes backward out of the dark, growling, until he’s against your legs. He’s growling at the window. | wait: 1.4"
+    "3 cam: the bed. You sit up. Max comes backward out of the dark, growling, until he’s against your legs. He’s growling at the window. | wait: 1.4"
    ],
    [
     "*",
@@ -2802,7 +2802,7 @@
    ],
    [
     "*",
-    "2 cam: low, under the table. Tuck, flat, his chin on his paws. His tail is going, slowly, on the boards. | sfx: his tail | wait: 1.4"
+    "2 cam: low, under the table. Max, flat, his chin on his paws. His tail is going, slowly, on the boards. | sfx: his tail | wait: 1.4"
    ],
    [
     "*",

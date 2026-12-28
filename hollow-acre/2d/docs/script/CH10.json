@@ -91,7 +91,7 @@
     "l",
     "ezra",
     "neutral",
-    "He wouldn’t settle. (Tuck.) I put him in with me, and he stood at the door. All night. Not a sound.",
+    "He wouldn’t settle. (Max.) I put him in with me, and he stood at the door. All night. Not a sound.",
     null
    ]
   ]
@@ -925,14 +925,14 @@
     "l",
     "ezra",
     "neutral",
-    "I’d left the lamp on for him. (Tuck.) He looked at that, and he looked at yours, and he sat down.",
+    "I’d left the lamp on for him. (Max.) He looked at that, and he looked at yours, and he sat down.",
     "home"
    ],
    [
     "l",
     "ezra",
     "neutral",
-    "He’s coming up to you. Tuck. He told me at dinner. I’ve put his blanket in the crate.",
+    "He’s coming up to you. Max. He told me at dinner. I’ve put his blanket in the crate.",
     "dusk"
    ],
    [
@@ -2143,7 +2143,7 @@
    ],
    [
     "*",
-    "Tuck’s ears go flat. Every flame in the house leans the same way, and stands up again. | wait: 1.8"
+    "Max’s ears go flat. Every flame in the house leans the same way, and stands up again. | wait: 1.8"
    ],
    [
     "l",

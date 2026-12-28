@@ -640,8 +640,8 @@ CUT3.scenes['ch2_10b_feed']={real:1,room:'shop_feed',mark:[0,0],mus:'valley',fad
   {say:['ezra','“They’re shut up in your barn. I go up mornings. They’ll not come out for me.”','neutral']},
   {cam:{x:6.6,z:6.55,k:2,t:1.5,e:'io',kp:1.5},dir:{ezra:'S',you:'W'},wait:2},{say:['ezra','“That’s his dog. He won’t eat. He’s waiting on someone.”','worried']},
   {walk:{ezra:[[7.9,4.9],[7.8,6.6],[7.75,7.35]],you:[[9.05,7.3]]},sp:2.2,face:{ezra:'W',you:'W'},wait:.4},
-  {ask:[['“What’s his name?”',[{say:['ezra','“Tuck. He knows it’s his. He’s just not answering to it at the moment.”','happy']},{run(C){C.act.tuck.wag=C.t;},wait:.9}]],
-    ['“He looks well fed.”',[{say:['ezra','“That’s fur.”','worried']},{pose:{ezra:'kneel'},wait:.7},{say:['ezra','“Isn’t it, Tuck. That’s all fur.”','worried']},{run(C){C.act.tuck.wag=C.t;},wait:.9},{pose:{ezra:null},wait:.2}]]]},
+  {ask:[['“What’s his name?”',[{say:['ezra','“Max. He knows it’s his. He’s just not answering to it at the moment.”','happy']},{run(C){C.act.tuck.wag=C.t;},wait:.9}]],
+    ['“He looks well fed.”',[{say:['ezra','“That’s fur.”','worried']},{pose:{ezra:'kneel'},wait:.7},{say:['ezra','“Isn’t it, Max. That’s all fur.”','worried']},{run(C){C.act.tuck.wag=C.t;},wait:.9},{pose:{ezra:null},wait:.2}]]]},
   {dir:{ezra:'E'},cam:{x:8,z:6.7,k:2,t:.9,kp:1.5},wait:.6},{say:['ezra','“Take the cart. Mind the wheel. It’s got opinions.”','neutral']},{wait:.4}]};
 
 // 10c. Gideon, who never looks up. Before the bellows, and after
@@ -882,12 +882,12 @@ CUT3.wides.bounds={pics:CUT3_ACRE_PICS,w:760,h:560,anchor:[380,420],rest:{x:380,
       {p:1.06,mix:1,draw(g,t){who.forEach((id,i)=>{const x=380+(i-7)*41,y=460+(i&1)*7,q=cut3Person(id),b=cut3Tint(q?q.use:id,'idle','N',0,'#3a2c40',H.rim),f=cut3Flick(t+i*1.7);cut3P(g,x-10,y-2,20,4,'rgba(8,5,14,.5)');cut3Put(g,b,x,y);
           const lx=x+15,ly=y-17;cut3P(g,lx-2,ly-7,1,4,'#0c0810');cut3P(g,lx+2,ly-7,1,4,'#0c0810');cut3P(g,lx-3,ly-4,7,2,'#1a1210');cut3P(g,lx-3,ly-2,7,7,'#1a1210');cut3P(g,lx-2,ly-2,5,6,'#ffb84a');cut3P(g,lx-1,ly-1,3,4,'#ffeeb0');cut3P(g,lx-3,ly+4,7,2,'#1a1210');
           g.save();g.globalCompositeOperation='lighter';for(const [r,a] of [[46,.2*f],[15,.34*f]]){const G=g.createRadialGradient(lx,ly,0,lx,ly,r);G.addColorStop(0,`rgba(255,176,84,${a})`);G.addColorStop(.5,`rgba(255,140,60,${a*.4})`);G.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=G;g.fillRect(lx-r,ly-r,r*2,r*2);}g.restore();});}}];}};
-// Tuck, by his own pictures if they're in (creatures3.js), or the plain dog chapter 3 has till then
-// how dark it is where a dog stands, 0 to 1, by the scene's own hour: his red collar goes tan and brass with it, so nothing at his throat is ever dark red
+// Max, by his own pictures if they're in (creatures3.js), or the plain dog chapter 3 has till then
+// how dark it is where a dog stands, 0 to 1, by the scene's own hour: the red flowers on his bandana go gold with it, so nothing at his throat is ever dark red
 const cut3Dk=()=>S.hour<5?1:S.hour<7?cut3Cl((7-S.hour)/2,0,1):cut3Cl((S.hour-17)/1.6,0,1);
-const cut3Tuck=(g,x,y,t,C,a)=>{const mv=a.clip==='walk';if(typeof tuck3Has==='function'&&tuck3Has()){tuck3Draw(x,y,mv?'trot':a.sat?'sit':'stand',a.dir,mv?a.d:a.sat?C.t-a.sat:C.t,{ctx:g,night:cut3Dk()});return;}const f=a.dir==='W'?-1:1,R=(X,Y,w,h,c)=>cut3P(g,x+(f>0?X:-X-w),y+Y,w,h,c),K='#24140c',A='#7a4a26',B='#9a6436',D='#55301a';cut3P(g,x-13,y-2,26,4,'rgba(8,6,12,.35)');
-  if(a.sat){R(-7,-18,12,18,K);R(-6,-17,10,16,A);R(-6,-17,4,9,B);R(1,-24,9,9,K);R(2,-23,7,7,A);R(2,-24,3,6,D);R(9,-20,4,4,K);R(6,-21,1,1,'#f4e8c8');R(-11,-3,5,3,K);R(1,-2,3,2,D);return;}
-  const w=mv?Math.floor(a.d*4)%2:0;R(-12,-15,20,9,K);R(-11,-14,18,7,A);R(-11,-14,18,2,B);for(const [X,q] of [[-11,w],[-7,1-w],[3,w],[6,1-w]])R(X,-7,3,q?6:7,K);R(6,-21,10,9,K);R(7,-20,7,7,A);R(7,-21,3,7,D);R(14,-17,4,4,K);R(11,-18,1,1,'#f4e8c8');R(-16,-17,5,3,K);};
+const cut3Tuck=(g,x,y,t,C,a)=>{const mv=a.clip==='walk';if(typeof tuck3Has==='function'&&tuck3Has()){tuck3Draw(x,y,mv?'trot':a.sat?'sit':'stand',a.dir,mv?a.d:a.sat?C.t-a.sat:C.t,{ctx:g,night:cut3Dk()});return;}const f=a.dir==='W'?-1:1,R=(X,Y,w,h,c)=>cut3P(g,x+(f>0?X:-X-w),y+Y,w,h,c),K='#4a3530',A='#f3eadf',B='#fffdf6',D='#f0dfbe';cut3P(g,x-13,y-2,26,4,'rgba(8,6,12,.35)');
+  if(a.sat){R(-7,-18,12,18,K);R(-6,-17,10,16,A);R(-6,-17,4,9,B);R(1,-24,9,9,K);R(2,-23,7,7,A);R(2,-24,3,6,D);R(9,-20,4,4,K);R(6,-21,1,1,'#1a1012');R(-11,-3,5,3,K);R(1,-2,3,2,D);return;}
+  const w=mv?Math.floor(a.d*4)%2:0;R(-12,-15,20,9,K);R(-11,-14,18,7,A);R(-11,-14,18,2,B);for(const [X,q] of [[-11,w],[-7,1-w],[3,w],[6,1-w]])R(X,-7,3,q?6:7,K);R(6,-21,10,9,K);R(7,-20,7,7,A);R(7,-21,3,7,D);R(14,-17,4,4,K);R(11,-18,1,1,'#1a1012');R(-16,-17,5,3,K);};
 const cut3HasTuck=()=>typeof cp3F!=='function'||typeof cp3D!=='function'||!cp3D()||!!cp3F('tuck');
 // a lantern standing on the ground: hers, lit, and his, dark, on the grass by her till she has lit it
 function cut3LanG(k,x,z,lit){return {key:'lan_'+k,x,z,life:1e9,on(C){const q=C.lanLit&&C.lanLit[k];return C.lanOff&&C.lanOff[k]?0:lit?1:q===undefined?0:cut3KF(C.t-q,[[0,.15],[.12,.5],[.25,.2],[.6,.45],[1.3,1]]);},
@@ -1160,7 +1160,7 @@ CUT3.scenes['ch3_15_face']={real:1,room:'cabin',mark:[0,0],light:'dark',cutOut:1
 CUT3.scenes['ch3_15_face/2']={set:'black',light:'day',cutIn:1,mus:'',fadeOut:.5,cast:{},beats:[{card:'glass',pre:['dawn_glass'],run(C){C.dw=C.t;C.wide.w={f:C=>({ph:'dawn',pt:Math.min(3,C.t-C.dw),T:70,t:70})};},wait:1.2},{sfx:'hennow',wait:1.6},
   {card:'dawn_glass',flash:'#060307',ft:.3,run(C){cut3PanTo(C,cut3Tall()?{x:424,y:246,z:1.05,t:6,e:'lin'}:{x:398,y:212,z:1.05,t:6,e:'lin'});},wait:3.2}]};
 
-// 16. Both doors shut. Tuck is under the table, and there's a hat on it
+// 16. Both doors shut. Max is under the table, and there's a hat on it
 CUT3.scenes['ch3_16_hat']={real:1,room:'cabin',mark:[0,0],light:'morn',mus:'wind',fadeIn:1.1,cast:{you:{at:[1.3,2.62,'S'],draw:cut3Abed},tuck:{at:[4.2,3.38,'W'],draw(g,x,y,t,C,a){cut3TuckLie(g,x-3,y+9,t,C,a);}}},beats:[
   {fx:[{key:'sun16',x:0,z:0,life:1e9,glow(C,t){const b=C.bd||[1.3,2.6];cut3Glow(C,b[0]+.4,b[1]-1.3,10,130,[255,206,150],.8);cut3Glow(C,(C.tb||[4.2])[0],(C.tb||[0,3.4])[1],10,110,[255,214,168],.62);cut3Glow(C,3,5.4,0,120,[255,200,140],.5);}},
       {key:'beam16',x:0,z:0,life:1e9,over:1,draw(g,X,Y,t,C){const b=C.bd,x=X+(b[0]+.1)*PPM,y=Y-8;g.save();g.globalCompositeOperation='lighter';for(const [a,w,s,l,k] of [[-14,13,96,150,.17],[4,13,96,150,.17]]){const G=g.createLinearGradient(x+a,y-20,x+a+s,y-20+l);G.addColorStop(0,`rgba(255,206,140,${k})`);G.addColorStop(.7,`rgba(255,190,120,${k*.6})`);G.addColorStop(1,'rgba(255,170,100,0)');g.fillStyle=G;g.beginPath();g.moveTo(x+a,y-20);g.lineTo(x+a+w,y-20);g.lineTo(x+a+w*2.2+s,y-20+l);g.lineTo(x+a+s,y-20+l);g.fill();}

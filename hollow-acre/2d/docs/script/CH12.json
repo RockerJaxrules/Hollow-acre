@@ -353,7 +353,7 @@
   "rows": [
    [
     "*",
-    "You hang the lantern on a hook. Tuck sits down on your foot. All of him. | pose: you raise (lantern) | wait: 1.4"
+    "You hang the lantern on a hook. Max sits down on your foot. All of him. | pose: you raise (lantern) | wait: 1.4"
    ],
    [
     "l",
@@ -2692,7 +2692,7 @@
    ],
    [
     "*",
-    "2 Tuck stands up. | wait: 1.0"
+    "2 Max stands up. | wait: 1.0"
    ],
    [
     "*",
@@ -2733,7 +2733,7 @@
    ],
    [
     "*",
-    "5 A noise in the row, coming fast. Tuck. He’s never crossed that line in his life. He hits him in the chest. | mus: Valley, one phrase | wait: 2.2"
+    "5 A noise in the row, coming fast. Max. He’s never crossed that line in his life. He hits him in the chest. | mus: Valley, one phrase | wait: 2.2"
    ],
    [
     "l",
@@ -3036,7 +3036,7 @@
    ],
    [
     "*",
-    "3 The kettle. Tuck’s under the table, on both your feet. Outside, somebody laughs, down in the lane, and somebody answers. | wait: 2.4"
+    "3 The kettle. Max’s under the table, on both your feet. Outside, somebody laughs, down in the lane, and somebody answers. | wait: 2.4"
    ],
    [
     "l",

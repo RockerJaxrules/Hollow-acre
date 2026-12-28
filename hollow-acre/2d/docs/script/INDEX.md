@@ -35,7 +35,7 @@ Every quest from chapter 2 to the end, in play order: its id, what has to be tru
 | ○ | `ch2_first_chest` | Somewhere to put it | the bench stands | a chest; the bench's list |
 | ○ | `ch2_car_1` | It's the car | the day after the jack | `ch3_car_2` |
 | ● | `ch2_promise_ezra` | Feed for the hens | the book | promise; three hens; `ch2_tuck`, `ch2_crow_rattle` |
-| ● | `ch2_tuck` | He won't eat | you've met Ezra | Tuck, and his growl |
+| ● | `ch2_tuck` | He won't eat | you've met Ezra | Max, and his growl |
 | ○ | `ch2_crow_rattle` | Nobody makes scarecrows | the hens | the farm bench; feed, trays |
 | ● | `ch2_promise_gideon` | The tools to sharpen | the book | promise; the forge |
 | ● | `ch2_promise_ida` | Pumpkins for the Supper | the book | promise; cooking |
@@ -69,7 +69,7 @@ Every quest from chapter 2 to the end, in play order: its id, what has to be tru
 | ○ | `ch3_photo` | The photo behind the counter | 2 hearts with Caitlyn | her sister (chapters 5, 9, 10) |
 | ● | `ch3_the_face` | The lamp runs dry | 2nd or 3rd night after `ch3_first_keeping` | `ch3_notebook` |
 | ● | `ch3_notebook` | Three pages | the day after | the notebook; pages 1 to 3, then 4, 5, 8; `ch3_strange` |
-| ○ | `ch3_corn_edge` | Where Tuck stops | day 9, by day | the coat; the corn's edge |
+| ○ | `ch3_corn_edge` | Where Max stops | day 9, by day | the coat; the corn's edge |
 | ○ | `ch3_coat_hook` | The empty hook | the coat | |
 | ○ | `ch3_iris` | A cloth for the mirror | day 9 | sewing table; mirror cloths, curtains |
 | ○ | `ch3_nell_kitchen` | Through the back wall | day 9 | the kitchen; carpenter's bench |
@@ -89,7 +89,7 @@ Every quest from chapter 2 to the end, in play order: its id, what has to be tru
 | ○ | `ch4_fifty`, `ch4_hundred` | On the tailgate | fifty shipped; a hundred | seeds; 60 coins |
 | ● | `ch4_board` | No room | then | the last ten names; `ch4_box` |
 | ● | `ch4_box` | A box of nothing | then, next day | `ch4_floorboard` |
-| ● | `ch4_floorboard` | What Tuck was lying on | then, at home | **the diary**; the next four |
+| ● | `ch4_floorboard` | What Max was lying on | then, at home | **the diary**; the next four |
 | ○ | `ch4_notches` | Thirty | the diary | |
 | ○ | `ch4_caitlyn_knew` | Bread | the diary, 18:20 | she'll talk about him |
 | ● | `ch4_agnes_hooks` | Not even me | the diary, next day | the hook; the lamps idea (chapters 10 to 12) |
@@ -219,7 +219,7 @@ By the train's clock. Six days pass at home, and the farm's looked after.
 |---|---|---|---|---|
 | ● | `ch10_store` | She was late | the same morning, 7:30 | Everett's list |
 | ● | `ch10_not_before` | Twenty pounds of mail | then | (her letters wait for tomorrow) |
-| ○ | `ch10_yard` | Everything's been watered | then | six days' harvest; Tuck |
+| ○ | `ch10_yard` | Everything's been watered | then | six days' harvest; Max |
 | ○ | `ch10_list` | Eight things | then, before dusk | an easier night |
 | ● | `ch10_five` | Five o'clock | 17:00 | Caitlyn, and the oil |
 | ● | `ch10_night` | The Long Night | 18:40 | six parts, a checkpoint each |

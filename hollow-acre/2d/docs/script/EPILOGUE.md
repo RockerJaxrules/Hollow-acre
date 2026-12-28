@@ -102,7 +102,7 @@ None of this changes the ending. It’s who’s in the pictures.
 
 ### ep_cup · Still warm
 
-- **Who, where, when:** you, Tuck; `farmhouse`; day 5, 6:18.
+- **Who, where, when:** you, Max; `farmhouse`; day 5, 6:18.
 - **You do:** come down. The stove’s lit. There’s a cup on the table, with an E on it.
 - **Goal:** *(none.)*
 - **In your hand:** "It was still warm. I drank it. I don’t know why. It seemed rude not to."
@@ -290,7 +290,7 @@ hollis | neutral | I’ve not seen it from here. (He walks round it. He walks ro
 ? You drove straight out.
   hollis | neutral | I had the sun on my left. (He’s checking.) And it stayed there. And then it was *behind* me.
 ? It was the car.
-  hollis | laughing | It was *not* the... (He sits down on the step of the truck. He laughs till Tuck comes to see.)
+  hollis | laughing | It was *not* the... (He sits down on the step of the truck. He laughs till Max comes to see.)
 * He’s brought a brush. On the back, for people going the other way: COME BACK. He looks at it. He adds something. | wait: 2.0
 * *COME BACK. (YOU CAN.)* | hold: 2.0
 ```
@@ -431,7 +431,7 @@ winter | neutral | They all want to be in the kitchen. Mum’s let them. There�
 spring | warm | Nineteen lambs. Mum named them. I had to go and stand behind the barn a minute.
 summer | neutral | (To you.) Lovely day. (He stops.) I said that to *you*. I didn’t say it to him first.
 fall | neutral | They’re all lying down any old how. In a field. Pointing every way there is.
-day | neutral | (To Tuck.) How’s he keeping? (To you.) He says you could go out more.
+day | neutral | (To Max.) How’s he keeping? (To you.) He says you could go out more.
 evening | warm | Mum hears me come in. She says, ‘Boots.’ Before I’ve got them on the mat. She just *hears* them.
 night | warm | Come on! Come on, Buttercup! Come on, Gertie! (They’re coming, all bells.) Every one’s got its own again!
 ```
@@ -750,7 +750,7 @@ evening | neutral | Two n’s. (He’s reading the mill door.) He’s done it ri
 @own harlan ep
 day | neutral | He takes his hat off to people. I never taught him that. That’s his mother.
 winter | neutral | I’ve read all his write-ups. There’s a hundred. He’s got a nice way with a missing cat.
-spring | neutral | I held that gate for Mrs. Hollow. I never told a soul. I had to tell *somebody*. I told Tuck.
+spring | neutral | I held that gate for Mrs. Hollow. I never told a soul. I had to tell *somebody*. I told Max.
 summer | warm | My grandson’s got a flag, and a whistle, and a girl who SHOUTS. He’ll do.
 fall | neutral | Quiet. (He’s looking down the street.) I don’t trust it. (He looks again.) No, I do. I do trust it.
 evening | neutral | I take my glasses off, evenings. I know what it all looks like. It’s nice blurry.
@@ -849,7 +849,7 @@ rain | warm | That’s the bucket under the left corner. That’s the bucket und
 | **The hill** | It stood there | It’s yours: a big flat field, the best soil in the valley, with a bench for two at the top. Crops on it come up fine or prize more often than anywhere |
 | **The lamp** | You lit it, or else | You needn’t. Light it, and people wave from the lane. Leave it, and nothing happens at all |
 | **The share** | You left it, or else | The stone’s a bird table. Put something on it and something’ll come: a robin, a jay, once a badger |
-| **The bounds** | You walked them | It’s a walk. Tuck still likes to go round. He chooses which way |
+| **The bounds** | You walked them | It’s a walk. Max still likes to go round. He chooses which way |
 | **The oil, the shutters, the mirror cloths** | You were always short | They’re yours. Everett suggests the cloths would make good aprons. The shutters are for wind |
 | **The order book** | His | Yours, and it fills up from outside: Tallowbridge wants forty pumpkins and can’t think what for |
 | **Josiah’s seed** | "For lanterns" | It’s for lanterns. They come up small and round, and carve easily. The children’s go along your wall in October. **They’re only pumpkins, and they’re all smiling** |
@@ -923,7 +923,7 @@ Nothing takes a share. Nothing walks. No gifts come. No bell at three. The clock
 * 3 cam: the calendar. OCTOBER, soft with thumbs. And above it, a hundred and forty years of torn-off stubs, as thick as a hymn book, all from the same month. | wait: 2.2
 * 4 In play: turn it. | wait: play
 * 5 cam: close. The page comes over. NOVEMBER. A picture of a hill, with snow on. | mus: Valley, the whole of it | hold: 2.6
-* 6 cam: the door. Tuck puts one paw out. He takes it back. He puts it out again. He’s gone: a brown dog going round and round a white yard. | wait: 3.0
+* 6 cam: the door. Max puts one paw out. He takes it back. He puts it out again. He’s gone: a green bandana going round and round a white yard. | wait: 3.0
 * 7 cam: Main Street. Doors opening. People coming out in their nightclothes, and standing there with their hands held out. | pose: all give (their hands) | hold: 3.4
 ```
 
@@ -986,8 +986,8 @@ elias | warm | It’s only dark.
 * 1 cam: the kitchen, from the stairs. The stove’s lit. The chair’s empty. It’s been pushed in. | mus: none | light: morn | wait: 2.4
 * 2 cam: the table. A cup. An E on it. There’s steam. | hold: 3.0
 * 3 cam: the hook. The coat. The hat, set on it the way you’re meant to. | wait: 1.8
-* 4 The door’s on the latch. Tuck’s on the step, sitting very straight. One line of boots goes across the snow to the gate. It isn’t in any hurry. It stops to look at something. At the gate, it’s just snow. | wait: 3.4
-* 5 Tuck looks a bit longer. He gets up, and comes in, and lies down under the table. | wait: 2.0
+* 4 The door’s on the latch. Max’s on the step, sitting very straight. One line of boots goes across the snow to the gate. It isn’t in any hurry. It stops to look at something. At the gate, it’s just snow. | wait: 3.4
+* 5 Max looks a bit longer. He gets up, and comes in, and lies down under the table. | wait: 2.0
 * 6 In play: sit down. Drink it. | pose: you hold (cup) | wait: play
 * 7 cam: the order book, open. All his jobs, ticked. The last one’s *Keep the lamp lit.* He’s ticked that too. Underneath, in pencil: *Turnip was the right idea.* | mus: Valley, one phrase | hold: 3.2
 ```
