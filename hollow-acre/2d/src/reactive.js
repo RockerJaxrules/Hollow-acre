@@ -210,7 +210,8 @@ function rxFreq(M,deg,dark){const sc=M.sc,o=Math.floor(deg/sc.length);let semi=s
   return M.root*Math.pow(2,o+semi/12);}
 const rxNote=SFX.note;SFX.note=function(f,v,night){if(night===false&&!RX.mus.own)return;if(night===true){const k=rotK();if(k>.3&&Math.random()<k*.25)f*=Math.pow(2,-1/12);
     return rxNote.call(SFX,f,v*(1-k*.25),true);}return rxNote.apply(SFX,arguments);};
-function rxMusic(dt){if(!A.ok||S.mode!=='play')return;if(typeof nightAmt!=='undefined'&&nightAmt>.5&&!S.bound)return;
+function rxMusic(dt){if(!A.ok||S.mode!=='play'||(typeof MUS3!=='undefined'&&MUS3.on))return;   // (the soundtrack plays: src/music3.js)
+  if(typeof nightAmt!=='undefined'&&nightAmt>.5&&!S.bound)return;
   const mu=RX.mus;mu.t-=dt;if(mu.t>0)return;const key=rxMood(),M=MOODS[key];
   if(key!==mu.key||!mu.ph||mu.step>=mu.ph.notes.length){mu.key=key;mu.n++;mu.ph=rxPhrase(key);mu.step=0;}
   const ph=mu.ph,deg=ph.notes[mu.step],dark=ph.dark;mu.t=M.step*(1+dark*.25)*(mu.step%8===7?1.4:1);

@@ -655,7 +655,7 @@ function cut3Span(c){const w=c.width,h=c.height;if(!w||!h)return [0,h,h];try{con
     const row=(y,f)=>{for(let i=y*w,e=i+w;i<e;i++)if(f(d[i]>>>24))return true;return false;};while(a<h&&!row(a,v=>v>0))a++;while(z>a&&!row(z-1,v=>v>0))z--;s=z;while(s>a&&!row(s-1,v=>v<255))s--;return [a,z,s];}catch(e){return [0,h,h];}}   // (a page opened from a folder may not look into its pictures)
 
 // ---------------------------------------------------------------- sound: the game's own effects, a few of the scenes' own, and music by its cue's
-// name, a plain stand-in for each until the audio part has the real ones (a mus3Play(cue) of theirs is used instead when there is one)
+// name, a plain stand-in for each until the audio part has the real ones (mus3Play(cue), src/music3.js, plays the piece instead when it has one and says so)
 const CUT3_SFX={
   match(){A.hiss(.12,.12,'highpass',3200,{a:.004});A.hiss(.7,.16,'bandpass',1500,{slide:3400,q:1.2,a:.06,delay:.1});},
   flame(){A.hiss(.9,.09,'bandpass',620,{slide:1500,q:1.2,a:.2,verb:true});A.tone(110,1.3,'sine',.08,{verb:true,a:.15});},
@@ -694,7 +694,7 @@ const CUT3_MUS={
   harvest:{b:72,p(i,v){const Ch=[[43,59,62,67],[48,60,64,67],[40,59,64,67],[38,57,62,66]][(i>>2)&3];if(!(i&3)){v(Ch[0],3.6,'triangle',.12);for(const n of Ch.slice(1))v(n,3.4,'pad',.03);}const m=[79,0,83,81,79,0,76,0,74,0,79,0,81,0,0,0][i&15];if(m)v(m,1.8,'pluck',.06);}}
 };
 function cut3Mus(C,n,T){if(C.mus===n)return;if(C.mg){const g=C.mg;C.mg=null;try{g.gain.cancelScheduledValues(A.ctx.currentTime);g.gain.setTargetAtTime(0,A.ctx.currentTime,(T===undefined?.9:T)/3);setTimeout(()=>{try{g.disconnect();}catch(e){}},((T||.9)+3)*1000);}catch(e){}}
-  C.mus=n;C.mi=0;C.mt=0;const own=CUT3_MUS[n]&&CUT3_MUS[n].own;C.mus3=0;if(typeof mus3Play==='function'){try{mus3Play(own?'':n);C.mus3=own?0:1;}catch(e){}}}
+  C.mus=n;C.mi=0;C.mt=0;const own=CUT3_MUS[n]&&CUT3_MUS[n].own;C.mus3=0;if(typeof mus3Play==='function'){try{C.mus3=mus3Play(own?'':n)&&!own?1:0;}catch(e){}}}
 function cut3MusTick(C){const M=CUT3_MUS[C.mus];if(!M||!A.ok||!A.ctx||CUT3.mute||C.mus3||CUT3.manual)return;const c=A.ctx;if(!C.mg){C.mg=c.createGain();C.mg.gain.value=1;C.mg.connect(A.b7Music||A.master);const w=c.createGain();w.gain.value=C.mus==='organ'?.9:.4;C.mg.connect(w);w.connect(A.verb);C.mt=c.currentTime+.05;C.mi=0;}
   const st=60/M.b;while(C.mt<c.currentTime+.25){const t0=C.mt,out=C.mg;M.p(C.mi++,(n,d,k,vol,dl)=>cut3Play1(out,cut3N(n),d,k,vol,t0+(dl||0)),C);C.mt+=st;if(C.mt<c.currentTime-1)C.mt=c.currentTime;}}
 function cut3Play1(out,f,d,k,vol,t){const c=A.ctx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();fl.type='lowpass';let a=.008;
