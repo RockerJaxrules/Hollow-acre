@@ -83,7 +83,8 @@ for(const [k,x,z,t] of SHOP_LOOKS)interact.push({x:ROOMS[k].ox+x,z:ROOMS[k].oz+z
 const KEEPWALK={};
 {const _u=update;update=function(dt){_u(dt);if(!S.room||!SHOPS_BIG[S.room])return;const k=S.room,B=SHOPS_BIG[k],R=ROOMS[k];
   for(const n of npcs){if(n.loc!=='in'||!n.inWant||n.inWant==='home')continue;if(Math.abs(n.x-R.ox-R.w/2)>R.w/2+1||Math.abs(n.z-R.oz-R.d/2)>R.d/2+1)continue;
-    if(talkingTo===n)continue;const st=KEEPWALK[n.def.id]||(KEEPWALK[n.def.id]={t:4+Math.random()*6,to:null});
+    if(talkingTo===n||n.till||n.pose&&n.pose.work)continue;   // (nor one who works at his own place, or was called to the counter from it: people3.js)
+    const st=KEEPWALK[n.def.id]||(KEEPWALK[n.def.id]={t:4+Math.random()*6,to:null});
     const keeper=(B.keeper===n.def.id)||(k==='store'&&(n.def.id==='mae'||n.def.id==='pip'));
     if(!st.to){st.t-=dt;if(st.t>0){n.clip='idle';continue;}
       const home=keeper?(B.spots?B.spots[n.def.id]:B.till):null;const atHome=home&&Math.hypot(n.x-R.ox-home[0],n.z-R.oz-home[1])<.3;

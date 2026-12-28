@@ -384,6 +384,89 @@ def frame(f, name, bar=True):
     return back, front
 
 
+# ---- his way to the fire (OWNER_QUEUE 183): the iron goes back in to heat. From behind: 'stoke', the tongs reach over the hearth's lip and lay it in the coals; 'pull', his right
+# hand on the grip of the bellows' chain, up and down (PULL px, as far as the grip goes in the hearth's pictures: forge_f.hearth); 'carry', his own walk with the iron held out before
+# him in the tongs, on the way there (N) and back (S). One picture each: he stands before the hearth
+END = {'N': ['.oo.', 'ohwo', 'owho', 'ohho', 'ohmo', 'odmo', 'ordo', 'kgrk', 'kgkk'], 'S': ['kgkk', 'kgrk', 'ordo', 'odmo', 'ohmo', 'ohho', 'owho', 'ohwo', '.oo.']}      # the same bar, pointing away or at us
+PULL = (0, 4, 8)
+HEARTH, BELLOWS = (2.81, 1.34), (3.234, 1.62)               # where he stands to each, in the room (people3.js)
+FIRE = {
+    'reach': dict(t=(9.5, 36), jaw=(9, 25)), 'over': dict(t=(11, 27.5), jaw=(11.5, 16)), 'lay': dict(t=(11, 28.5), jaw=(11.5, 18), nod=1),
+    'leave': dict(t=(9.5, 33), bare=1), 'back': dict(t=(9.5, 42), bare=1),
+    'pull0': dict(p=(39, 26)), 'pull1': dict(p=(39, 30), up=1), 'pull2': dict(p=(39, 34), up=2, nod=1)}
+STOKE = ['reach', 'over', 'lay', 'leave', 'back', 'pull0', 'pull1', 'pull2']
+CARRY = {'N': dict(t=(9, 45.5), jaw=(6.5, 34.5)), 'S': dict(t=(37, 46), jaw=(38.5, 55))}
+
+
+def bar_end(f, jaw):
+    im = Image.new('RGBA', (FW, FH))
+    x0, y0 = round(jaw[0] - 1.5), round(jaw[1]) - (7 if f == 'N' else 1)
+    for j, r in enumerate(END[f]):
+        for i, c in enumerate(r):
+            if c != '.' and 0 <= x0 + i < FW and 0 <= y0 + j < FH:
+                im.putpixel((x0 + i, y0 + j), HOT[c])
+    return im
+
+
+def fire(name):
+    """one picture, from behind"""
+    p, im = FIRE[name], Image.new('RGBA', (FW, FH))
+    up, nod = p.get('up', 0), p.get('nod', 0)
+    B, H = base('N', up, nod, 0)
+    add = lambda q, **k: im.alpha_composite(paint(q, **k))
+    hang = lambda n: M.shifted(M.part(WHO, n, 'N'), 0, up)
+    if 't' in p:                                             # his left arm goes forward, over the hearth: he stands before it, and hides what he hides
+        _, l, q = arm((12, 37 + up), p['t'], 1, 'S')
+        if not p.get('bare'):
+            im.alpha_composite(bar_end('N', p['jaw'])); im.alpha_composite(tongs(p['t'], p['jaw']))
+        add(l); add(q)
+        L = B + [hang('ARM_L')]
+    else:
+        L = B + [hang('ARM_R')]
+    for q in L[:-1]:
+        add(q)
+    add(L[-1], under=B)
+    if 'p' in p:                                             # the right one, up beside his head
+        a, h = (36, 37 + up), p['p']
+        e, _, q = arm(a, h, -1, 'S')
+        k = 1.5 / math.dist(e, h)
+        add(limb(a, e, 4.0, 3.5, SLEEVE), under=B); add(limb((e[0] + (h[0] - e[0]) * .25, e[1] + (h[1] - e[1]) * .25), (h[0] - (h[0] - e[0]) * k, h[1] - (h[1] - e[1]) * k), 3, 2.8, SKIN)); add(q)
+    add(H, face=False)
+    return im
+
+
+def carry(f, k):
+    """step k of his own walk (0: standing) with the iron before him; the arm that has it keeps still and goes with the trunk"""
+    c, had = CARRY[f], M.WALKS.get(WHO)
+    names = (had or M.REST[WHO])[f]
+    up = M.GAIT[WHO]['bob'][(k - 1) % 4] if k else 0
+    if k:
+        M.WALKS[WHO] = dict(had or M.REST[WHO], **{f: ' '.join(n for n in names.split() if n != 'ARM_R')})
+        try:
+            own = Image.fromarray(M.rgba(WHO, f, k, 'walk'))
+        finally:
+            if had:
+                M.WALKS[WHO] = had
+            else:
+                del M.WALKS[WHO]
+    else:
+        B, H = base(f, 0, 0, 0)
+        own = Image.new('RGBA', (FW, FH))
+        for q in B:
+            own.alpha_composite(paint(q))
+        own.alpha_composite(paint(M.part(WHO, 'ARM_L', f), under=B)); own.alpha_composite(paint(H, face=f == 'S'))
+    t, jaw = (c['t'][0], c['t'][1] + up), (c['jaw'][0], c['jaw'][1] + up)
+    _, l, q = arm(((12 if f == 'N' else 36), 37 + up), t, 1 if f == 'N' else -1, 'S')
+    im = Image.new('RGBA', (FW, FH))
+    if f == 'S':
+        im.alpha_composite(own)
+    im.alpha_composite(bar_end(f, jaw)); im.alpha_composite(tongs(t, jaw))
+    im.alpha_composite(paint(l)); im.alpha_composite(paint(q))
+    if f == 'N':
+        im.alpha_composite(own)
+    return im
+
+
 HIT = {'S': (18, FACE['S'] - 4), 'E': (41, FACE['E'] - 4)}      # the px where the hammer's face meets the iron's upper line
 
 # ---- his rows on the sheet: (clip, facing, layer, names). Nine to a row; the front's row is always the next one
@@ -391,6 +474,7 @@ SWING = ['lift1', 'lift2', 'lift3', 'top', 'drop1', 'drop2', 'land', 'press', 'b
 WORK = ['tapup', 'tap', 'tapoff', 'look', 'look2', 'rest', 'breath', 'blink']
 HOLD = ['hold', 'jolt', 'turn', 'blink']
 ROWS = [(c, f, l, n) for c, f, n in (('hammer', 'S', SWING), ('smith', 'S', WORK), ('hammer', 'E', SWING), ('smith', 'E', WORK), ('hold', 'W', HOLD)) for l in (0, 1)]
+ROWS += [('stoke', 'N', 0, STOKE), ('carry', 'N', 0, range(9)), ('carry', 'S', 0, range(9))]                   # (one picture each)
 MS = {'lift1': 80, 'lift2': 80, 'lift3': 80, 'top': 120, 'drop1': 40, 'drop2': 40, 'land': 40, 'press': 80, 'bounce': 80, 'tapup': 120, 'tap': 80, 'tapoff': 120, 'look': 480, 'look2': 480}
 
 
@@ -399,7 +483,7 @@ def row(r):
     c, f, layer, names = ROWS[r]
     im = Image.new('RGBA', (9 * FW, FH))
     for k, n in enumerate(names):
-        im.paste(frame(f, n)[layer], (k * FW, 0))
+        im.paste(fire(n) if c == 'stoke' else carry(f, n) if c == 'carry' else frame(f, n)[layer], (k * FW, 0))
         if c == 'hold':                                      # and once more without the iron, for the game that draws its own
             im.paste(frame(f, n, False)[layer], ((k + 4) * FW, 0))
     return im
@@ -445,6 +529,16 @@ def check():
             print(f, n, 'the face: row %d, x %d to %d; the iron\'s top row there %d; HIT %s; anvil\'s top row %d' % (low, xs[0], xs[-1], top, HIT[f], FACE[f]))
             if low not in (top - 1, top) or not xs[0] <= HIT[f][0] <= xs[-1]:
                 bad.append((f, n, 'face', low, top))
+    # the bellows: his fist on the grip in each of the hearth's three pictures (its own rows, forge_f.hearth), where he stands to it
+    X, Y = 12 + BELLOWS[0] * 32 - 24, 100 + BELLOWS[1] * 32 - 60
+    for i, down in enumerate(PULL):
+        x, y = FIRE['pull%d' % i]['p']
+        gx, gy = 82 - 72 + 120.5, 142 - 131 + 106.5 + down
+        print('grip %d: his fist %.1f, %.1f px from its middle' % (i, X + x - gx, Y + y - gy))
+        if abs(X + x - gx) > 6 or abs(Y + y - gy) > 1.5:
+            bad.append(('pull%d' % i, 'off the grip'))
+    for n, p in FIRE.items():                                # (arm() refuses what is out of reach)
+        fire(n)
     return bad
 
 

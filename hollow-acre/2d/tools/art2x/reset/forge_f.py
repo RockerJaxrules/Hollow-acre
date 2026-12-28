@@ -38,14 +38,16 @@ def stones(c, S, tone=0):
             c.r(x0 + 3, y0 + 3, x0 + 5, y0 + 3, STN[q - 1]); c.px(x1 - 3, y0 + 2, STN[min(5, q + 1)])
 
 
-def hearth(fire=1):
+def hearth(fire=1, pull=0, iron=False):
     """the hearth. Fieldstone to the waist, a trough of coal, a hood of riveted plate gone blue and brown at its lip. The big bellows on the left, a pole over the top to work them by,
-    and its chain and grip on the right, worn to the shape of one hand. fire 0 cold, 1 by day, 2 blown up. Canvas 134 x 138, foot (72, 131)"""
+    and its chain and grip on the right, worn to the shape of one hand. fire 0 cold, 1 by day, 2 blown up. pull: how far the grip has been
+    drawn down, px (smith_t.PULL): the pole tips on its pivot behind the hood and lifts the upper board. iron: Gideon's bar left in the coals, his tongs on it. Canvas 134 x 138, foot (72, 131)"""
+    lift = pull // 2
     w, h, F = 134, 138, 131
     c = Cv(w, h)
     ys, xs = grid(w, h)
     # the pole that works the bellows, on its pivot behind the hood: it goes in under the one side and comes out over the other
-    bar(c, (12, 62), (124, 24), 3, OAK[3], OAK[5], OAK[1])
+    bar(c, (12, 62 - lift), (124, 24 + pull), 3, OAK[3], OAK[5], OAK[1])
     # the bellows' frame
     for x in (6, 34):
         c.box(x, 56, x + 5, F - 4, OAK[2]); c.r(x + 1, 57, x + 1, F - 5, OAK[4]); c.r(x + 4, 57, x + 4, F - 5, OAK[1])
@@ -53,7 +55,7 @@ def hearth(fire=1):
     c.r(3, 100, 42, 104, OUT); c.r(4, 101, 41, 103, OAK[2]); c.r(4, 101, 41, 101, OAK[4])
     # the bellows, from the side: two boards shut like a jaw round a hide pleated four times, and the iron nose of it in the hearth's own cheek
     BEL = ['#331416', '#5a2422', '#84382e', '#b4604a']                                                       # oxblood hide: nothing like the boards
-    ty, by = (lambda x: 66 + (x - 2) * 9 / 38.), (lambda x: 99 - (x - 2) * 14 / 38.)
+    ty, by = (lambda x: 66 - lift + (x - 2) * (9 + lift) / 38.), (lambda x: 99 - (x - 2) * 14 / 38.)
     for x in range(3, 43):
         a, e = ty(x), by(x)
         for y in range(int(a), int(e) + 1):
@@ -68,7 +70,7 @@ def hearth(fire=1):
             c.px(x, int(round(g(x))) - 2 * q + 1, BRS[3])
     c.on(poly(w, h, [(42, 73), (47, 76), (56, 76), (56, 83), (47, 83), (42, 87)]), OUT)
     # a strap from the pole to the upper board
-    c.r(20, 58, 23, 68, OUT); c.r(21, 59, 22, 67, IRN[4]); c.r(21, 59, 21, 67, IRN[5])
+    c.r(20, 58 - lift, 23, 68 - lift, OUT); c.r(21, 59 - lift, 22, 67 - lift, IRN[4]); c.r(21, 59 - lift, 21, 67 - lift, IRN[5])
     # the masonry: a waist-high block, an arch under it for ash and kindling
     c.r(44, 86, 113, F, OUT)
     c.r(45, 87, 112, F - 1, STN[0])
@@ -148,9 +150,20 @@ def hearth(fire=1):
     for (x, n) in ((52, 9), (106, 12)):
         c.r(x, 56, x + 1, 56 + n, OUT); c.px(x, 57, IRN[4])
     # its chain, and the grip worn to one hand
-    for y in range(28, 104, 4):
+    if iron:                                                                                                  # the bar he heats, its cold end over the lip, the tongs shut on it
+        for (y, q) in ((79, 5), (80, 5), (81, 5), (82, 4), (83, 4), (84, 3), (85, 3), (86, 2), (87, 1)):
+            c.r(77, y, 80, y, OUT); c.r(78, y, 79, y, FIR[q])
+        c.r(76, 88, 81, 93, OUT); c.r(77, 88, 77, 92, IRN[4]); c.r(80, 88, 80, 92, IRN[4]); c.r(78, 88, 79, 90, IRN[2])
+        for (x, d) in ((77, -1), (80, 1)):
+            for k in range(9):
+                X = x + d * (k // 5)
+                c.r(X - 1, 93 + k, X + 1, 93 + k, OUT)
+            for k in range(8):
+                c.px(x + d * (k // 5), 93 + k, IRN[5] if d < 0 else IRN[4])
+    for y in range(28 + pull, 104 + pull, 4):
         c.r(119, y, 122, y + 4, OUT); c.r(120, y + 1, 121, y + 3, IRN[4] if (y // 4) % 2 else IRN[3]); c.px(120, y + 1, IRN[5])
-    c.box(114, 104, 127, 109, OAK[4]); c.r(115, 105, 126, 105, OAK[5]); c.r(118, 106, 123, 107, HID[4]); c.r(115, 108, 126, 108, OAK[2])
+    p = pull
+    c.box(114, 104 + p, 127, 109 + p, OAK[4]); c.r(115, 105 + p, 126, 105 + p, OAK[5]); c.r(118, 106 + p, 123, 107 + p, HID[4]); c.r(115, 108 + p, 126, 108 + p, OAK[2])
     return c
 
 
@@ -634,8 +647,10 @@ def floorshade(c, m, a=96):
     c.a[k] = (20, 12, 16, a)
 
 
-FEET = {'hearth': (72, 131), 'hearth_n': (72, 131), 'hearth_cold': (72, 131), 'anvil': (27, 43), 'counter': (54, 62), 'counter_n': (54, 62), 'tub': (38, 47), 'bench': (38, 48), 'vane': (26, 76), 'leather': (45, 66)}
-MAKE = {'hearth': hearth, 'hearth_n': lambda: hearth(2), 'hearth_cold': lambda: hearth(0), 'anvil': anvil, 'counter': counter, 'counter_n': counter_n, 'tub': tub, 'bench': bench, 'vane': vane, 'leather': leather}
+FEET = {'hearth': (72, 131), 'hearth_n': (72, 131), 'hearth_cold': (72, 131), 'hearth_b0': (72, 131), 'hearth_b1': (72, 131), 'hearth_b2': (72, 131), 'anvil': (27, 43), 'counter': (54, 62), 'counter_n': (54, 62), 'tub': (38, 47), 'bench': (38, 48), 'vane': (26, 76), 'leather': (45, 66)}
+MAKE = {'hearth': hearth, 'hearth_n': lambda: hearth(2), 'hearth_cold': lambda: hearth(0),
+        'hearth_b0': lambda: hearth(1, 0, True), 'hearth_b1': lambda: hearth(2, 4, True), 'hearth_b2': lambda: hearth(2, 8, True),      # while Gideon works the bellows
+        'anvil': anvil, 'counter': counter, 'counter_n': counter_n, 'tub': tub, 'bench': bench, 'vane': vane, 'leather': leather}
 WALLP = {'toolwall': toolwall, 'calendar': calendar, 'shoes': shoes}
 for _n, _f, _p in (('coal', ST3.coal, (39, 48)), ('grindstone', ST3.grindstone, (29, 56)), ('cartwheel', ST3.cartwheel, (28, 57)), ('firewood', FA.firewood, (31, 36)), ('barrel', FA.barrel, (17, 36))):
     MAKE[_n], FEET[_n] = _f, _p                                                                 # these stand outside already: the very same things, by their own names
@@ -651,4 +666,4 @@ SPOTS = {'the fire': (2.8, 2.2), 'the bellows, scene': (3.5, 1.95), 'the tub': (
          'the leather': (13.6, 6.45), 'by the tub': (4.4, 4.2), 'the back door': (13.4, .8), 'you, scene': (5.3, 5.35), 'the vane': (11.6, 7.8), 'the wood': (2.5, 7.2)}
 GLOW = [(2.45, 1.3, 48, 230, (255, 150, 72), .95), (11.6, 4.6, 50, 130, (255, 206, 130), .6), (7.5, 5.4, 0, 260, (220, 160, 116), .22)]
 EXTRA = "as:{fo_hearth:'in_forgehearth',fo_tub:'in_quench'}"
-K.roomy(MAKE, FEET, ('hearth', 'hearth_n', 'hearth_cold', 'tub', 'bench', 'counter', 'counter_n', 'leather', 'vane'))
+K.roomy(MAKE, FEET, ('hearth', 'hearth_n', 'hearth_cold', 'hearth_b0', 'hearth_b1', 'hearth_b2', 'tub', 'bench', 'counter', 'counter_n', 'leather', 'vane'))

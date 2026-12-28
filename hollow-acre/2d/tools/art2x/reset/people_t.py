@@ -694,7 +694,7 @@ def use(who, f, k, black=False, seat=False, page=0):
 # more rows under his others, on the day's sheet: (clip, facing, frames). Gideon at his anvil: smith_t.py, a row behind the anvil and a row
 # before it for each. free: Abel without his sack. play: Abel's fiddle: four strokes of the bow, the bow held still, the blink.
 # In people3.js: clips:{hammer:{S:[row, frames],...}}
-ACTS = {'gideon': [('smith_t', f, n) for f, n in (('S', 9), ('S', 9), ('S', 8), ('S', 8), ('E', 9), ('E', 9), ('E', 8), ('E', 8), ('W', 8), ('W', 8))],
+ACTS = {'gideon': [('smith_t', f, n) for f, n in (('S', 9), ('S', 9), ('S', 8), ('S', 8), ('E', 9), ('E', 9), ('E', 8), ('E', 8), ('W', 8), ('W', 8), ('N', 8), ('N', 9), ('S', 9))],
         'abel': [('free', f, 4) for f in 'NWSE'] + [('play', 'S', 6)]}
 
 
