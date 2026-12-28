@@ -231,7 +231,7 @@ function liBeamDraw(g,ox,oy,fx,fz,a){if(!(a>0))return;const m=Math.hypot(fx,fz)|
 // your light this frame (called from main.js's light pass): which light, how bright, its pool or its beam, its shadows
 function liPlayerLight(t,L,DK){const c=liCur(),on=lanternOn()?1:0;const sput=sputT>0?(Math.random()<.5?.15:.6):1;
   const low=c==='flash'?liS().batt<12:S.fuel<15;const fuelK=low?(.6+.4*Math.random())*(c==='flash'?.55+.45*liS().batt/12:1):1;
-  const steady=c==='walt'?.45:1;const fk=lanternFlicker(t)*steady;const k=L*sput*fuelK*(on?1:.12-.09*DK);const lp=lanternPos();
+  const steady=c==='walt'?.45:1;const fk=lanternFlicker(t)*steady;const k=L*sput*fuelK*(on?1:.12-.09*DK)*(typeof hnGlow==='function'?hnGlow():1);const lp=lanternPos();
   if(c==='flash'){const kk=on?k:0;if(DK>0)nightLantern(lp,kk,0,DK,{beam:1});if(DK<1)liBeamDraw(lctx,lp.x,lp.y,P.fx,P.fz,.9*kk*(1-DK));
     glowAt(lp.x,lp.y,7,[236,242,255],.95*kk);glowAt(lp.x,lp.y,16,[200,214,246],.35*kk);return;}
   const big=c==='walt'?1.16:1,R=8.5*big*PPM*(.97+.03*fk);

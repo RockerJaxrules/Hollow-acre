@@ -172,6 +172,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       else{if(clip==='walk'&&P.spd>3.6&&SPR[nm].clips.run)clip='run';if(clip==='idle'){if(SPR[nm].clips.idle)f=frameOf(nm,'idle',performance.now()/1000);else{clip='walk';f=0;}}else f=frameOf(nm,clip,P.t);}
       // the rod comes out whenever a line is in the water
       if(!P.anim&&S.mode!=='scare'&&typeof rodFrame==='function'){const rf=rodFrame();if(rf>=0){nm='farmer_rod';clip='thrust';f=rf;}}
+      const hn=typeof hnFrame==='function'&&S.mode!=='scare'&&hnFrame();if(hn){nm=hn[0];clip=hn[1];f=hn[2];}   // (a paper, a book, a knock, the lantern filled, standing about: hands3.js)
       if(S.mode==='scare')clip='hurt';P._fr=[nm,clip,clip==='hurt'?'S':P.dir,f||0];footShadow(P._fr,X,Y);
       if(typeof pl2DrawPlayer==='function'&&HD.pl2&&pl2DrawPlayer(X,Y,t,nm,clip,f))continue;   // (the player sheet v2, ?hd=1 only: pl2.js)
       const sw=clip==='low'||clip==='tall'?{clip}:undefined;   /* (the axe and the pick at a thing that stands: sh1.js SH_CLIP) */
@@ -187,7 +188,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       let nst=null;if(tm&&!window.NO_TOOL_DRAW&&pour&&P.dir==='N'){const dc=WSTREAM_DUMMY||(WSTREAM_DUMMY=document.createElement('canvas').getContext('2d'));nst=toolOverlay(dc,nm,P.dir,f|0,ox,oy,'front')||toolOverlay(dc,nm,P.dir,f|0,ox,oy,'back');}
       if(tm&&!window.NO_TOOL_DRAW){tip=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'back',sw)||tip;if(tip&&pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}
       grabSet(X,Y,f|0,false);plantFx(X,Y,f|0,false);   /* the parts behind his body */   // facing away, the thing set down in front of him is behind his body
-      drawSpr(nm,X,Y,clip,clip==='hurt'?'S':P.dir,clip==='hurt'?Math.min(5,Math.floor((performance.now()/120)%6)):f);
+      drawSpr(nm,X,Y,clip,clip==='hurt'?'S':P.dir,clip==='hurt'?Math.min(5,Math.floor((performance.now()/120)%6)):f);if(hn)hnThings(hn,X,Y);
       grabSet(X,Y,f|0,true);plantFx(X,Y,f|0,true);
       if(typeof lanternDraw==='function')lanternDraw(ctx2,clip,t);
       if(tm&&!window.NO_TOOL_DRAW){const t2=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'front',sw);if(t2){tip=t2;if(pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}fistOverlay(ctx2,nm,P.dir,f|0,ox,oy,sw&&clip);if(nst)waterStream(ctx2,nst,[nst[0]+3,nst[1]+6],wt);   /* judge r8: the splash must sit below the rose: the water falls 6 px to the soil above his right shoulder */if(tm.toolKind!=='can'&&tm.toolKind!=='rod'&&P.anim)hitFx(ctx2,tm.toolKind,tip,f|0);}
