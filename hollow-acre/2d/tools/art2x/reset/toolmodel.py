@@ -15,7 +15,9 @@ MODEL = {
     'hoe': dict(handle=34, neck=3.2, rod=1.1, width=(8.4, 9.2), height=8.4, thick=1.5, bend=78),
     'axe': dict(handle=27, poll=3.4, blade=9.6, eye=4.4, edge=9.4, thick=(2.8, 1.0)),
     'pick': dict(handle=28, half=10.5, thick=2.2, wide=(3.9, 1.3), curve=24),
-    'rod': dict(handle=38, reel=(1.9, 1.6), at=8, seat=11),
+    # butt, reel: where the two hands hold it, from its butt; off: how far under the rod the reel hangs, size: its radius, crank: the middle of its handle's way round, under the rod, and how far out that goes (the fist on it touches the rod all the way);
+    # stiff: as far as here it never bends
+    'rod': dict(handle=38, butt=4.4, reel=10.6, off=3.3, size=1.9, crank=(1.5, 1.8), stiff=14, thick=22),
     'can': dict(body=(4.5, 6.6), rim=-6.2, spout=((3.6, -11.2), (11.4, -5.6)), thick=(1.45, 1.05), rose=(2.5, 1.3), arch=(3.7, .7)),
 }
 FACE = {'E': (1, 0), 'W': (-1, 0), 'S': (0, 1), 'N': (0, -1)}
@@ -162,13 +164,13 @@ def pick_head(S, end, h, n, w):
 HEAD = {'hoe': hoe_head, 'axe': axe_head, 'pick': pick_head}
 
 
-def draw(tool, f, G, el, az=0., grip=8., sag=0., roll=0.):
+def draw(tool, f, G, el, az=0., grip=8., sag=0., roll=0., pull=(.5, 0, -.87)):
     """the tool with the near hand's place on it at the screen's point G -> dict(px, wood: its handle's pixels, at(t): the point t px up the
     handle from that hand, foot: where its edge or point is, tip, says: what the model must show here)"""
     M = MODEL[tool]; h, n, w = axes(f, el, az, roll); L = M['handle']; hs = scr(h)
     at = lambda t: (G[0] + hs[0] * t, G[1] + hs[1] * t)
     if tool == 'rod':
-        return pole(M, G, h, grip, sag, at)
+        return pole(M, f, G, h, n, grip, sag, pull)
     S = Solid(*G); end = tuple(c * (L - grip) for c in h)
     ink, foot = HEAD[tool](S, end, h, n, w)
     C = S.cells(); head = {p: ink(t) or tone(v, p, C) for p, (k, v, t) in C.items()}
@@ -178,24 +180,57 @@ def draw(tool, f, G, el, az=0., grip=8., sag=0., roll=0.):
     return dict(G=G, px=px, wood=wood, head=set(head), at=at, foot=(G[0] + F[0], G[1] + F[1]), says=math.hypot(*hs) * L, h=hs, box=S.box(), ends=(at(-grip), at(L - grip - .5)))
 
 
-def pole(M, G, h, grip, sag, at):
-    """the rod: a line one pixel wide with its dark side as far as the seat, the reel under it; its tip bends down by `sag`"""
-    L = M['handle']; core, thick = [], set(); hs = scr(h)
-    for i in range(int(L * 2) + 1):
-        t = i / 2 - grip; k = max(0., t / (L - grip)); q = at(t); p = (math.floor(q[0] + .5), math.floor(q[1] + sag * k * k + .5))
-        if p not in core:
-            if len(core) > 1 and abs(core[-2][0] - p[0]) == 1 and abs(core[-2][1] - p[1]) == 1:
+def pole(M, f, G, h, n, grip, bend, pull):
+    """the rod, one length and one way of bending from every side: stiff to M['stiff'], from there it gives way more and more towards `pull` (before him, to his
+    right, up), by `bend` degrees at the tip. Drawn as a line one pixel wide with its dark side as far as M['thick'], then alone; the reel hangs under it"""
+    fx, fz = FACE[f]; rx, rz = -fz, fx                     # (his right hand's side)
+    if f == 'W':                                          # (W is E mirrored, and so is his right side)
+        rx, rz = 0, 1
+    if f == 'E':
+        rx, rz = 0, 1
+    p = (pull[0] * fx + pull[1] * rx, pull[2], pull[0] * fz + pull[1] * rz); k = dot3(p, h); p = add(p, (-k, h)); m = math.sqrt(dot3(p, p)) or 1; p = tuple(c / m for c in p)
+    L, S0, st = M['handle'], M['stiff'], .25; q = tuple(-grip * c for c in h); P = []; b = math.radians(bend); i = 0
+    while i * st <= L:
+        t = i * st; P.append((t, q)); a = b * max(0., (t - S0) / (L - S0)) ** 1.3; q = add(q, (st * math.cos(a), h), (st * math.sin(a), p)); i += 1
+    X = [(t, (G[0] + s[0], G[1] + s[1])) for t, v in P for s in (scr(v),)]
+    at = lambda t: X[max(0, min(len(X) - 1, int(round((t + grip) / st))))][1] if t + grip >= 0 else tuple(G[i] + scr(h)[i] * t for i in (0, 1))
+    core, thick = [], set()
+    for (t, a), (_, z) in zip(X, X[1:] + X[-1:]):
+        c = (math.floor(a[0] + .5), math.floor(a[1] + .5))
+        if c not in core:
+            if len(core) > 1 and abs(core[-2][0] - c[0]) == 1 and abs(core[-2][1] - c[1]) == 1:
                 core.pop()
-            core.append(p)
-        if i / 2 < M['seat'] + grip * 0:
-            thick.add((p[0] + 1, p[1]) if abs(hs[1]) > abs(hs[0]) else (p[0], p[1] + 1))
-    tip = core[-1]; px = {p: 'w' for p in thick - set(core)}
-    px.update({p: 'v' for p in core[:-2]}); px.update({p: 'o' for p in B.outline(set(px)) if p not in core[-2:]}); px.update({p: 'o' for p in core[-2:]})
-    wood = dict(px); r = at(M['at'] - grip + 5)
-    side = (hs[1], -hs[0]) if hs[0] < 0 else (-hs[1], hs[0]); m = math.hypot(*side) or 1; c = (r[0] + side[0] / m * 3, r[1] + side[1] / m * 3)
-    reel = {(x, y) for x in range(int(c[0]) - 4, int(c[0]) + 5) for y in range(int(c[1]) - 4, int(c[1]) + 5) if (x - c[0]) ** 2 + (y - c[1]) ** 2 <= M['reel'][0] ** 2}
-    px.update({p: 'o' for p in B.outline(reel) if px.get(p) not in ('v', 'w')}); px.update({(x, y): 'i' if x + y < c[0] + c[1] - 1.2 else 'r' if x + y < c[0] + c[1] + .8 else 'g' for x, y in reel})
-    return dict(G=G, px=px, wood=wood, head=reel, at=at, foot=tip, says=math.hypot(*hs) * L, h=hs, butt=at(-grip), sag=abs(sag))
+            core.append(c)
+        if t < M['thick']:
+            thick.add((c[0] + 1, c[1]) if abs(z[1] - a[1]) > abs(z[0] - a[0]) else (c[0], c[1] + 1))
+    tip = core[-1]; px = {c: 'w' for c in thick - set(core)}; px.update({c: 'v' for c in core})
+    px = {**{c: 'o' for c in B.outline(set(px)) if math.dist(c, tip) > 1.5 or len(core) < 6}, **px, **{c: 'o' for c in core[-2:]}}
+    wood = dict(px)
+    hub = add((0, 0, 0), (M['reel'] - grip, h), (M['off'], n)); s = scr(hub); c = (G[0] + s[0], G[1] + s[1])
+    reel = {(x, y) for x in range(int(c[0]) - 4, int(c[0]) + 6) for y in range(int(c[1]) - 4, int(c[1]) + 6) if (x - c[0]) ** 2 + (y - c[1]) ** 2 <= M['size'] ** 2}
+    px.update({z: 'o' for z in B.outline(reel) if px.get(z) not in ('v', 'w')})
+    px.update({(x, y): 'i' if x + y < c[0] + c[1] - 1.2 else 'r' if x + y < c[0] + c[1] + .8 else 'g' for x, y in reel})
+
+    def crank(deg):
+        """where the reel's handle is, turned by deg"""
+        a = math.radians(deg); u, r = M['crank']; s = scr(add((0, 0, 0), (M['reel'] - grip + r * math.cos(a), h), (u + r * math.sin(a), n))); return G[0] + s[0], G[1] + s[1]
+    line = [z for _, z in X]
+    return dict(G=G, px=px, wood=wood, head=reel, at=at, foot=tip, h=scr(h), butt=line[0], end=line[-1], line=line, core=core, crank=crank, hub=c, says=sum(math.dist(a, z) for a, z in zip(line, line[1:])))
+
+
+def rod_faults(d):
+    """the drawn rod against its model: every pixel of it on the model's line, no gap, its ends where the model's are; never longer than itself"""
+    out = []; far = max(min(math.dist(c, p) for p in d['line']) for c in d['core'])
+    if far > .75:
+        out.append('rod: a pixel %.1f px off its line' % far)
+    if any(max(abs(a[0] - b[0]), abs(a[1] - b[1])) > 1 for a, b in zip(d['core'], d['core'][1:])):
+        out.append('rod: a gap in it')
+    for n, a, b in (('butt', d['core'][0], d['butt']), ('tip', d['foot'], d['end'])):
+        if math.dist(a, b) > 1.1:
+            out.append('rod: its %s %.1f px off' % (n, math.dist(a, b)))
+    if d['says'] > MODEL['rod']['handle'] + .01:
+        out.append('rod longer than itself')
+    return out
 
 
 def can(f, G, pitch, az=0.):
@@ -248,12 +283,9 @@ def check(tool, d):
         if d['says'] > math.dist(*MODEL['can']['spout']) + .01:
             out.append('spout longer than itself')
         return out
-    u = d['h']; m = math.hypot(*u); u = (u[0] / m, u[1] / m); core = [p for p, c in d['wood'].items() if c in 'hMvw' or tool == 'rod' and p == d['foot']]
     if tool == 'rod':
-        n = math.dist(d['foot'], d['butt'])
-        if abs(n - d['says']) > 1.5 + d['sag']:
-            out.append('rod %.1f px, the model shows %.1f' % (n, d['says']))
-        return out
+        return rod_faults(d)
+    u = d['h']; m = math.hypot(*u); u = (u[0] / m, u[1] / m); core = [p for p, c in d['wood'].items() if c in 'hM']
     for t, e in ((d['ends'][0], -1), (d['ends'][1], 1)):
         k = max(core, key=lambda p: e * (p[0] * u[0] + p[1] * u[1])); g = (k[0] - t[0]) * u[0] + (k[1] - t[1]) * u[1]
         if abs(g) > 1.3:

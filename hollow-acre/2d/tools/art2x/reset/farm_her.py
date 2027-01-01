@@ -96,7 +96,7 @@ def _mask(pts, rs, rf, fist, gone):
 def sleeve(a, kit, far=False):
     """an arm of farm_m's (its joints) in a sleeve, or bare: {(x, y): letter}, the same pixels whatever the sleeve"""
     k = a[2]; pts = tuple(tuple(p) for p in k['pts']); gone = frozenset(k['gone']) if k.get('gone') else None
-    m = _mask(pts, k['rs'], k['rf'], k['fist'], gone); up = B.math.dist(pts[0], pts[1]); tot = B.near(pts[-1], pts)[3]; px = {}
+    far = far is not False; m = _mask(pts, k['rs'], k['rf'], k['fist'], gone); up = B.math.dist(pts[0], pts[1]); tot = B.near(pts[-1], pts)[3]; px = {}
     cloth, skin = ('RRQQ', '3221') if far else ('UTTR', '4321')
     end = ends(a, kit)
     for p in m:
@@ -175,7 +175,7 @@ def arms_of(clip, f, k):
     """[(arm, far?, over her hair?)] of a frame"""
     s, a, b = FR(clip, f)[k][:3]
     if f in 'EW':
-        out = ([(b, True)] if b else []) + [(a, False)]
+        out = ([(b, FM.of(clip) != 'rod' or None)] if b else []) + [(a, False)]        # (None: the far arm before her, at the rod's butt)
     else:
         out = [(x or rest_arm(f, s, i), False) for i, x in enumerate((a, b))]
     return out
@@ -190,7 +190,7 @@ def rest_arm(f, s, i):
 @functools.lru_cache(None)
 def FR(clip, f):
     out = FM.frames(clip, f)
-    for r in out if clip != 'can' else ():         # (a crumb of the haft that looks out beside her arm on its far side is left out)
+    for r in out if FM.of(clip) not in ('can', 'rod') else ():         # (a crumb of the haft that looks out beside her arm on its far side is left out)
         left = {p for p in r[5] if p in r[3]['px']} if r else set(); all_ = len(left)
         while left:
             todo, one = [left.pop()], set()
@@ -244,7 +244,7 @@ def cut(clip, f, k):
         out = {'base': GM.base_layer(n), 'blouse': w['top'], 'trousers': w['bottom'], 'boots': w['tall'], 'apron': w['outer'], 'mask': np.zeros((H, W), bool)}
         return dict(out, **{i: GM.item_layer(i, n) for i in GM.ITEMS})
     s = r[0]; A = arms_of(clip, f, k); up = clip != 'can' and FM.PLAN[clip][f][k].get('up')
-    arm = lambda kit, far: [sleeve(a, kit, far) for a, z in A if z == far]
+    arm = lambda kit, far: [sleeve(a, kit, z) for a, z in A if (z is True) == far]
     body = low(legs(f)[0], s); x, y, g = CF.BASE[f]['body']
     for q in bands(C.part(g)[:13], x, y, s):
         put(body, *q)
@@ -255,7 +255,7 @@ def cut(clip, f, k):
             for (i, j) in sleeve(a, 'bare'):
                 if 0 <= i < W and 0 <= j < H:
                     front[j, i] = True
-            for (i, j) in fore(a) if f != 'N' else ():
+            for (i, j) in fore(a) if f != 'N' and z is False else ():
                 if 0 <= i < W and 0 <= j < H:
                     over[j, i] = True
     hd = (head != '.') & ~over
@@ -284,7 +284,7 @@ def cut(clip, f, k):
             x_ = (c != '.') & ~m & under; c[x_] = '.'; base[x_] = 'o'
             for a, z in A:
                 if not z:
-                    for (i, j), v in sleeve(a, kit).items():
+                    for (i, j), v in sleeve(a, kit, z).items():
                         if 0 <= i < W and 0 <= j < H:       # (the other hand over a sleeve: nothing of the sleeve there)
                             c[j, i] = '.' if v in '1234' or v == 'o' and B.near((i, j), a[2]['pts'])[1] > ends(a, kit) + 1.05 else v
             if iid in MF.CUFF:
@@ -388,7 +388,7 @@ def painted(clip, f, k, look):
 
     def arm(z_):
         for a, z in A:
-            if z == z_:
+            if (z is True) == z_:
                 for (i, j), v in sleeve(a, TOPS[top], z).items():
                     if 0 <= i < W and 0 <= j < H:
                         ch[j, i] = v; who[j, i] = 5 if v in '1234' or v == 'o' and B.near((i, j), a[2]['pts'])[1] > ends(a, TOPS[top]) + 1.05 else 3
@@ -464,7 +464,7 @@ def check(clips=TOOLS):
 
 
 # ------------------------------------------------------------------ the sheets
-GROUPS = tuple(dict.fromkeys(t.split('_')[0] for t in TOOLS))          # hoe, can, axe, pick
+GROUPS = tuple(dict.fromkeys(t.split('_')[0] for t in TOOLS))          # hoe, can, axe, pick, rod
 SHEET = dict({i: CF.ITEM_SLOT[i][1] for i in GM.ITEMS}, base='pl_base', blouse='pl_top_blouse', trousers='pl_bottom_trousers', boots='pl_shoes_ridingboots', apron='pl_outer_apron')
 
 
@@ -474,7 +474,7 @@ def tool_entries(clip, f):
     for k, r in enumerate(FR(clip, f)):
         if r is None:
             out.append(FM.entry({}, {}, {}, 'back', (24, 60))); continue
-        tip = FM.POUR[f] if clip == 'can' else FM.TIP[(clip, f)] if k in (4, 5, 6) else (24, 60)
+        tip = FM.POUR[f] if clip == 'can' else r[3]['foot'] if FM.of(clip) == 'rod' else FM.TIP[(clip, f)] if k in (4, 5, 6) else (24, 60)
         out.append(FM.entry(r[4], r[5], {p: c for p, c in r[6].items() if p not in r[5]}, 'top', [round(v) for v in tip]))
     return out
 
@@ -488,7 +488,7 @@ def overlay(outdir):
     P = lambda n: os.path.join(outdir, n)
     dump = lambda o, n: json.dump(o, open(P(n), 'w'), separators=(',', ':'), sort_keys=True)
     png = lambda a, n: Image.fromarray(a, 'RGBA').save(P(n), optimize=True)
-    styles = sorted(n[8:-6] for n in os.listdir(outdir) if n.startswith('pl_hair_') and n.endswith('_f.png') and n[8:-6].split('_')[-1] not in GROUPS + ('rod',))
+    styles = sorted(n[8:-6] for n in os.listdir(outdir) if n.startswith('pl_hair_') and n.endswith('_f.png') and n[8:-6].split('_')[-1] not in GROUPS)
     body = json.load(open(P('body_f.json'))); names = []
     for tool in GROUPS:
         clips, rows, blocks = HI.swings_of(tool), HI.rows_in(tool), HI.blocks(tool)
@@ -512,6 +512,8 @@ def overlay(outdir):
         for p, (a, frs, z) in sorted(HI.tool_parts(tool, T).items()):
             js = {'rows': blocks, 'frames': {str(r): m for r, m in frs.items()}, 'tool': tool, 'part': p, 'keys': SH.TOOL_KEYS, 'outline': C.OUTLINE,
                   'fixed': SH.tool_fixed({(tool, c + f): v for (c, f), v in T.items()}, tool), 'cell': list(FM.CELL[tool])}
+            if tool in SH.SHAFT_TOOLS:
+                js['shaft'] = [SH.TOOL_SHAFT[ch] for ch in SH.SHAFT_ORDER]       # (the rod's shaft, recoloured by its level)
             if z is not None:
                 js['z'] = {str(r): v for r, v in z.items()}
             png(a, 'pl_tool_%s_%s_f.png' % (tool, p)); dump(js, 'pl_tool_%s_%s_f.json' % (tool, p)); names.append('pl_tool_%s_%s_f' % (tool, p))

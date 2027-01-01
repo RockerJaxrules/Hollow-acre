@@ -152,12 +152,26 @@ function waterStream(g,from,to,t){const [x0,y0]=from;let [x1,y1]=to;   // a stre
   for(const d of [-1,1]){const dx=Math.round(x1+d*(2+k*4))-(d<0?1:0),dy=Math.round(y1-1-Math.sin(k*Math.PI)*3);
     g.fillStyle='#7ab8e0';g.fillRect(dx,dy,2,2);g.fillStyle='#e6f4ff';g.fillRect(dx,dy,1,1);g.fillStyle='#3c6e9c';g.fillRect(dx,dy+1,2,1);}}
 // ---- fishing with the rod in your hands: wind up while the power builds, whip it out on the cast, hold it while you wait, and it jerks on a bite
-const ROD={prev:'off',castT:9};
+const ROD={prev:'off',castT:9,side:[1,0]};
 function rodFrame(){if(typeof fish==='undefined')return -1;const mg=typeof MG!=='undefined'&&MG.on;if(fish.state==='off'&&!mg)return -1;
   if(fish.state==='power')return 1+Math.min(2,Math.floor((fish.power||0)*3));
   if(mg)return 5+((performance.now()/90|0)%2);
   if(ROD.castT<.36)return 4+Math.min(2,Math.floor(ROD.castT/.12));
   if(fish.state==='bite')return 6+((performance.now()/110|0)%2);return 7;}
+// Where the look's sheets hold the rod's other rows (sh1.js SH_CLIP; reset/angler): [clip, frame]. 'thrust' winds up, throws and holds till the float lies on the water;
+// 'low' waits (a breath, the tip dips at a nibble), leans back at the bite and lifts the catch to the reel hand; 'tall' winds in, a quarter of the reel a frame, and goes with
+// the rod to a side while the fish darts. Without them the rows of before. null: no rod in his hands
+const rodLand=now=>typeof MG!=='undefined'&&MG.on&&MG.landed>0?MG.landed:F2.up&&now-F2.up.t<450?.55+(now-F2.up.t)/1000:0;   // (s since the fish gave up; the fight's window stays open for the first .55 of them)
+function rodPose(dir){const f=rodFrame(),now=performance.now(),mg=typeof MG!=='undefined'&&MG.on,own=typeof F2!=='undefined'&&typeof shToolAt==='function'&&!!shToolAt('farmer_rod',dir||P.dir,0,'low');
+  if(!own)return f<0?null:['thrust',f];const L=rodLand(now);
+  if(L)return ['low',L<.28?6:7];if(f<0)return null;if(fish.state==='power')return ['thrust',f];
+  if(mg){const v=MG.fv||0;if(MG.lunge>0||Math.abs(v)>.24){if(now>ROD.side[1])ROD.side[0]=v<0?-1:1;ROD.side[1]=now+260;}
+    return ['tall',now<ROD.side[1]?(ROD.side[0]<0?4:6)+(Math.floor(MG.reelA/Math.PI)&1):Math.floor(MG.reelA/(Math.PI/2))&3];}
+  const c=now-F2.cast;if(c<760)return ['thrust',c<70?4:c<190?5:c<360?6:7];   // (the float is off the tip at 70 ms, on the water at 560: fish3.js)
+  if(fish.state==='bite')return ['low',4+(Math.floor((now-(fish.take||0))/140)&1)];
+  if(fish.dip>0)return ['low',fish.dip>.22||fish.dip<.08?2:3];return ['low',Math.floor(now/620)&1];}
+// the reel hand of the frame he shows, on the screen (body_<f|m>.json tools._rod "hand"): there the catch comes in
+function rodHand(p,X,Y){const R=typeof shToolAt==='function'&&shToolAt('farmer_rod',P.dir,p[1],p[0]),h=R&&R.T&&R.T.hand&&R.T.hand[R.row];return h?[Math.round(X)-24+h[p[1]][0],Math.round(Y)-60+h[p[1]][1]]:null;}
 {const _u=update;update=function(dt){_u(dt);if(typeof fish==='undefined')return;if(fish.state==='wait'&&ROD.prev==='power')ROD.castT=0;else ROD.castT+=dt;ROD.prev=fish.state;};}
 // the line hangs in a soft curve while you wait, and snaps straight when something pulls
 function fishLine(g,from,to,taut,t){const [x0,y0]=from,[x1,y1]=to;const n=Math.max(8,Math.ceil(Math.hypot(x1-x0,y1-y0)));const sag=taut?0:Math.min(10,Math.hypot(x1-x0,y1-y0)*.12);

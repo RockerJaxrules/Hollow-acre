@@ -171,11 +171,11 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
         const q=typeof shTimes==='function'&&shTimes(nm,P.dir,a);if(q){if(q[0]==='walk')nm='farmer';clip=q[0];f=q[1];}}   // (his hoe and can by their own times, the step to the spot walked: sh1.js)
       else{if(clip==='walk'&&P.spd>3.6&&SPR[nm].clips.run)clip='run';if(clip==='idle'){if(SPR[nm].clips.idle)f=frameOf(nm,'idle',performance.now()/1000);else{clip='walk';f=0;}}else f=frameOf(nm,clip,P.t);}
       // the rod comes out whenever a line is in the water
-      if(!P.anim&&S.mode!=='scare'&&typeof rodFrame==='function'){const rf=rodFrame();if(rf>=0){nm='farmer_rod';clip='thrust';f=rf;}}
+      if(!P.anim&&S.mode!=='scare'&&typeof rodPose==='function'){const rp=rodPose(P.dir);if(rp){nm='farmer_rod';clip=rp[0];f=rp[1];}}
       const hn=typeof hnFrame==='function'&&S.mode!=='scare'&&hnFrame();if(hn){nm=hn[0];clip=hn[1];f=hn[2];}   // (a paper, a book, a knock, the lantern filled, standing about: hands3.js)
       if(S.mode==='scare')clip='hurt';P._fr=[nm,clip,clip==='hurt'?'S':P.dir,f||0];footShadow(P._fr,X,Y);
       if(typeof pl2DrawPlayer==='function'&&HD.pl2&&pl2DrawPlayer(X,Y,t,nm,clip,f))continue;   // (the player sheet v2, ?hd=1 only: pl2.js)
-      const sw=clip==='low'||clip==='tall'?{clip}:undefined;   /* (the axe and the pick at a thing that stands: sh1.js SH_CLIP) */
+      const sw=clip==='low'||clip==='tall'?{clip}:undefined;   /* (the axe and the pick at a thing that stands, the rod's waiting and winding in: sh1.js SH_CLIP) */
       const tm=(clip==='thrust'||sw)&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;let tip=null;
       // water from the can lands on the square you're watering
       const pour=tm&&tm.toolKind==='can'&&f>=3&&f<=6;const wto=pour?(()=>{const a=P.anim,tg=a&&a.tgt;const wx=tg?tg.x:P.x+P.fx*.9,wz=tg?tg.z:P.z+P.fz*.9+.1;return P.dir==='N'?[sx(P.x)+15,sz(P.z)-36]:P.dir==='S'?[sx(wx)+3,sz(wz)-3]:[sx(wx),sz(wz)+4];})():null;   /* motion judge r2: facing down it watered his boots, facing away it was a stub on his hip */

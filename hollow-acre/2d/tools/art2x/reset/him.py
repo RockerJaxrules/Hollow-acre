@@ -500,7 +500,7 @@ TOOL_ROW = {'N': 12, 'W': 13, 'S': 14, 'E': 15}
 # a tool's other swings, by the height of what is struck: in the same sheet's rows that nothing plays there (the walking sheet's run and act are
 # never drawn from a tool's sheet): the low one on 4-7, the tall one on 16-19. The file holds the rows it has art for, block after block
 SWING_ROW = {'low': 4, 'tall': 16}
-SWINGS = {'axe': ('axe', 'axe_low', 'axe_tall'), 'pick': ('pick', 'pick_low')}
+SWINGS = {'rod': ('rod', 'rod_low', 'rod_tall'), 'axe': ('axe', 'axe_low', 'axe_tall'), 'pick': ('pick', 'pick_low')}
 swings_of = lambda tool: SWINGS.get(tool, (tool,))
 base_of = lambda clip: SWING_ROW.get(clip.partition('_')[2], 12)              # the first row of a swing
 row_of = lambda clip: {f: r - 12 + base_of(clip) for f, r in TOOL_ROW.items()}

@@ -33,14 +33,14 @@ ARMS = {'him': {'E': ((25, 39.5), (28, 40)), 'S': ((15, 40), (33, 40)), 'N': ((1
         'her': {'E': ((24.5, 39.5), (28, 40)), 'S': ((16, 40), (32, 40)), 'N': ((16, 40), (32, 40))}}[WHO]
 THICK = {'him': {}, 'her': dict(rs=1.6, rf=1.3, fist=1.9)}[WHO]
 TOP = {'him': HM.ITEMS['tee'], 'her': globals().get('HER_TOP')}[WHO]
-TOOLS = ('hoe', 'can', 'axe', 'axe_low', 'axe_tall', 'pick', 'pick_low')       # the swings whose sheets are cut from here (axe, pick: what lies on the ground)
+TOOLS = ('hoe', 'can', 'axe', 'axe_low', 'axe_tall', 'pick', 'pick_low', 'rod', 'rod_low', 'rod_tall')       # the swings whose sheets are cut from here (axe, pick: what lies on the ground)
 MS = {'hoe': [0, 133, 67, 50, 67, 83, 167, 60], 'axe': [0, 167, 117, 50, 33, 267, 133, 60], 'pick': [0, 183, 83, 50, 50, 117, 133, 60], 'can': [0, 240, 150, 150, 150, 150, 60, 0]}
 MS.update(axe_low=MS['axe'], axe_tall=[0, 167, 117, 50, 33, 267, 133, 60], pick_low=MS['pick'])
 FLOW = [240, 600]        # the can's water: when it starts, how long it runs, ms
 HIT = {t: sum(m[:4]) for t, m in MS.items()}         # (the axe and the pick: as the head goes in; the hoe: the square turns while it is pulled; the
 HIT.update(hoe=sum(MS['hoe'][:6]) + 50, can=560)     # can: the water is down 110 ms into the pour, the soil dark 210 after)
 OVER = [3, 4, 5, 6]     # (axe and pick facing S: the frames whose tool is drawn over the thing he strikes)
-CELL = {'hoe': (96, 86), 'can': (64, 86), 'rod': (96, 86), **{a + b: (96, 86) for a in ('axe', 'pick') for b in ('', '_low', '_tall')}}       # a tool's own cell (w, h): her 48 in the middle
+CELL = {'hoe': (96, 86), 'can': (64, 86), **{a + b: (96, 86) for a in ('axe', 'pick', 'rod') for b in ('', '_low', '_tall')}}       # a tool's own cell (w, h): her 48 in the middle
 LIP = """
 .o..........o.
 odoooooooooodo
@@ -411,15 +411,6 @@ def trail(tool, f, u):
     return out
 
 
-ROD_BOW = {'E': [(8, 6), (32, -3), (54, 10)], 'S': [(-8, 40), (8, 66)]}
-
-
-def tip_trail(f, L, u):
-    """the way of the rod's tip in the cast"""
-    W = f == 'W'; ends = [look('rod', f, L[k])['foot'] for k in (3, 4)]
-    return sweep([ends[0], *[(49 - x, y) if W else (x, y) for x, y in ROD_BOW['E' if W else f]], ends[1]], *u, thick=2.4, inner=1 if f in 'EN' else -1)
-
-
 def pour(f):
     """the can's eight frames"""
     if f in 'EW':
@@ -435,19 +426,168 @@ def pour(f):
     return [None, lvl, tip, tip, tip, tip, lvl, None]
 
 
-def cast(f):
-    """the rod's eight frames"""
+# ------------------------------------------------------------------ the rod (OWNER_QUEUE 185, 184)
+# Both hands on it in every frame: his left one at the butt, his right one at the reel (its handle, while he winds). One motion in space again, as for the
+# swings above: at: the LEFT hand, before him, to his right, above the ground; el, az: where the rod points; bend, pull: how far its tip gives way and to
+# where; lean: how far chest and waist go to the water (under 0: back), knee, bow, head as above; wind: the reel's handle, degrees round (none: his right hand holds
+# the rod over the reel); up: both hands over his right shoulder; out: the near elbow a
+# little up, so that the left hand is seen under it; E, S, N: what is his own in that facing.
+#   rod       0 he holds it, 1-3 back over his right shoulder as the cast gathers, his weight on the back foot (3 is held), 4 the snap, 5 it goes through, 6 back, 7 as 0
+#   rod_low   0 he waits, 1 a breath, 2 the tip dips, 3 deeper, 4 a bite: it is pulled down, 5 he leans back, 6 the catch leaves the water, 7 it is at his right hand
+#   rod_tall  he winds it in: 0-3 straight before him, 4-5 it pulls to his left, 6-7 to his right; the reel a quarter round from frame to frame
+_wait = dict(at=(3, 0, 16.4), el=48, az=0, bend=10, lean=0, S=dict(at=(4, -3, 18), el=33, az=56), N=dict(at=(4, -1, 18), el=22, az=62))
+_back = dict(at=(3, 4, 27), el=150, az=0, bend=-8, lean=-2, up=1, bow=-1, S=dict(at=(5, 4, 25), el=138, az=-50), N=dict(at=(5, 4, 27), el=147, az=-52))
+_fight = dict(at=(.6, 1, 16.6), el=66, az=0, bend=62, lean=-2, knee=1, wind=0, S=dict(at=(4, -3, 18), el=47, az=80), N=dict(at=(4, 0, 18), el=44, az=72))
+
+
+def _rq(q, **k):
+    """a frame like q but for k, in its own facings too (E, S, N given again are laid over q's)"""
+    r = dict(q); r.update({a: v for a, v in k.items() if a not in ('E', 'S', 'N')})
+    for g in 'ESN':
+        r[g] = dict(q.get(g, {}), **{a: v for a, v in k.get(g, {}).items()})
+    return r
+
+
+ROD = {
+    'rod': [_wait,
+            _rq(_wait, at=(6, 0, 21), el=66, bend=4, lean=0, S=dict(at=(4, -1, 21), el=42, az=85), N=dict(at=(4, 0, 22), el=46, az=80)),
+            _rq(_back, at=(4, 3, 26), el=122, bend=-4, lean=-1, S=dict(at=(5, 3, 23), el=120, az=-80), N=dict(el=112, az=-75)),
+            _back,
+            _rq(_wait, at=(4, 0, 17.4), el=34, bend=-26, lean=2, bow=1, out=1, S=dict(at=(6, -2, 21), el=24), N=dict(at=(6, 0, 21), el=14)),
+            _rq(_wait, at=(4, 0, 16.4), el=20, bend=16, lean=2, knee=1, bow=1, out=1, S=dict(at=(6, -2, 18), el=4), N=dict(at=(6, -1, 18), el=2)),
+            _rq(_wait, el=36, lean=1, S=dict(el=20), N=dict(el=14, lean=0)),
+            _wait],
+    'rod_low': [_wait,
+                _rq(_wait, bow=-1, head=(0, -1), still=1),
+                _rq(_wait, bend=26, still=1),
+                _rq(_wait, bend=44, still=1),
+                _rq(_wait, at=(4, 0, 16.4), el=36, bend=62, lean=1, bow=1, S=dict(el=20), N=dict(el=14, lean=0)),
+                _rq(_wait, el=62, bend=72, lean=-1, knee=1, S=dict(el=44, az=76), N=dict(el=40, az=70)),
+                _rq(_wait, at=(3, 1, 20), el=78, bend=44, lean=-2, S=dict(at=(5, 3, 22), el=57, az=88, up=1), N=dict(at=(4, 2, 21), el=58, az=86)),
+                _rq(_wait, at=(5, 1, 20), el=72, bend=10, lean=0, S=dict(at=(5, 3, 22), el=61, az=88, up=1), N=dict(at=(4, 2, 21), el=62, az=86))],
+    'rod_tall': [_rq(_fight, wind=a, bend=62 - 4 * (a == 180)) for a in (0, 90, 180, 270)] + [_rq(_fight, wind=a, az=-18, pull=(.4, -.9, -.6), lean=-2, twist=1, S=dict(at=(4, -1, 19), el=54, az=93, bend=40, pull=(.6, -.5, -.6)), N=dict(el=54, az=79)) for a in (0, 180)]
+                + [_rq(_fight, wind=a, az=18, pull=(.4, .9, -.6), lean=-2, twist=-1, S=dict(el=42, az=94), N=dict(el=38, az=88)) for a in (0, 180)],
+}
+ROD_MS = dict(rod=[0, 150, 130, 220, 70, 110, 130, 400], rod_low=[620, 620, 140, 200, 110, 260, 200, 500], rod_tall=[110] * 8)
+
+
+def weight(rows, d):
+    """his legs with the hips a pixel over one foot, the soles where they are"""
+    g = rows.strip('\n').split('\n'); sh = lambda r, k: ('.' + r[:-1]) if k > 0 else r[1:] + '.'
+    return '\n' + '\n'.join(sh(r, d) if j < 5 else r for j, r in enumerate(g)) + '\n'
+
+
+def angler(tool):
+    """the eight frames of the rod in every facing: the body and where the rod is"""
+    out = {}
+    for f in 'ESNW':
+        L = []; g = 'E' if f == 'W' else f
+        for q in ROD[tool]:
+            q = dict(q, **q.get(g, {})); le, kn, bow, tw = q.get('lean', 0), q.get('knee', 0), q.get('bow', 0), q.get('twist', 0); hx, hy = q.get('head', (0, 0)); half = int(le / 2)
+            legs = ('stance', 'bend1')[kn]
+            if g == 'E':
+                legs += '_back' if le < 0 else '_fore' if le > 1 else ''; hip = -1 if le < 0 else 1 if le > 1 else 0
+                s = state(legs, kn, (le + hx, max(0, bow) // 2 + hy + (bow < 0) * bow * (hy == 0)), (le, half, hip), bow)
+            else:       # (to the water is down the screen facing us, up it facing away)
+                v = max(-1, min(1, le)) * (1 if g == 'S' else -1); s = state(legs, kn, (tw * (1 if g == 'S' else -1), hy or v), (tw * (1 if g == 'S' else -1), 0, 0), v if not bow or g == 'N' and le else bow)
+            if q.get('up'):
+                s.update(over=1, head=(s['head'][0] + {'S': 2, 'N': -2, 'E': 1}[g], s['head'][1]))
+            if f == 'W':
+                s.update(head=(-s['head'][0], s['head'][1]), lean=tuple(-v for v in s['lean']))
+            L.append(dict(q, s=s, G=scr(g, q['at']), p=q['at'], R=q['az'], az=q['az'] * (-1 if f == 'S' else 1), up=q.get('up', 0)))
+        out[f] = L
+    return out
+
+
+@functools.lru_cache(None)
+def grasp(tool, f, k):
+    """(the left hand, the right hand, the rod) of a frame facing E, S or N: the rod as near its place as lets both hands hold it, elbows bent"""
+    q = PLAN[tool][f][k]; M = TM.MODEL['rod']; a, b = shoulders(f, q); right, left = (b, a) if f == 'N' else (a, b); full = Z.TRUE[WHO]['up'] + Z.TRUE[WHO]['fore']; C = []
+    if q.get('still'):          # (his hands stay where they are)
+        G = grasp(tool, f, 0)[0]; d = rod_at(f, G, q); return G, d['at'](M['reel'] - M['butt']), d, 0.
+    d0 = rod_at(f, (0., 0.), q); h2 = d0['crank'](q['wind']) if 'wind' in q else d0['at'](M['reel'] - M['butt']); gx, gy = q['G']
+    for i in range(-20, 21):
+        for j in range(-20, 21):
+            G = (gx + i * .4, gy + j * .4); H = (G[0] + h2[0], G[1] + h2[1]); l, r = math.dist(G, left), math.dist(H, right)
+            if max(l, r) <= full - .05:
+                C.append((math.hypot(i, j) * .4 + 1.6 * sum(max(0., v - full * .86) for v in ((r,) if f == 'N' and not q['up'] else (l, r))), G, H))
+    if not C:
+        raise ValueError('%s %s %d: his arms do not reach the rod: %s' % (tool, f, k, [round(math.dist(p, s), 1) for p, s in ((q['G'], left), ((gx + h2[0], gy + h2[1]), right))]))
+    C.sort()
+    for c, G, H in C[:120]:            # (the nearest place where neither arm, folded, is thicker than his own)
+        if not any(Z.over(B.rows_of(v[0])[2], WHO) for v in arms_at(f, q, G, H)):
+            break
+    else:
+        c, G, H = C[0]
+    return G, H, rod_at(f, G, q), round(c, 1)
+
+
+def arms_at(f, q, left, right):
+    """his arms to the two hands: E: (near, far), S and N: (the screen's left one, the right one)"""
+    s = q['s']; A, B_ = shoulders(f, q); soft = tee(f, s['lean'][0], s['dy'], s['bow'])
+    if f == 'E':
+        return reach(A, right, (-1, .3) if q['up'] else (0, -1 if q.get('out') else 1), short=.9, soft=soft), reach(B_, left, (0, 1), short=.9, far=True)
+    l, r = (right, left) if f == 'S' else (left, right)
+    if not q['up']:
+        return hands(f, s, l, r)
+    return reach(A, l, (-1, .25) if f == 'S' else (0, 1), 4., .9, flow=f, soft=soft), reach(B_, r, (1, .25) if f == 'N' else (0, 1), 4., .9, flow=f, soft=soft)
+
+
+def rod_at(f, G, q):
+    return TM.draw('rod', f, G, q['el'], q['az'], TM.MODEL['rod']['butt'], q.get('bend', 0), 0., q.get('pull', (.5, 0, -.87)))
+
+
+def fishing(tool, f, k):
+    """(the body's state, near arm or left, far arm or right, the rod, what of it lies behind him, what before him, the snap's arc) of a frame with the rod"""
+    q = PLAN[tool][f][k]; s = q['s']; W = f == 'W'; g = 'E' if W else f; m = (lambda p: (49 - p[0], p[1])) if W else (lambda p: p)
+    GL, GR, d, _ = grasp(tool, g, k)
+    if W:
+        d = rod_at('W', m(GL), dict(q, az=q['R']))
     if f in 'EW':
-        a, b = dict(b=A_E, G=(30.5, 38.5), F=-3), dict(b=B_E, G=(32.5, 45), F=3.4)
-        return [dict(b, el=50), dict(a, el=138, F=-3.4), dict(a, el=146), dict(a, el=154), dict(b, el=30, sag=-3, arc=(0, 1)), dict(b, el=46, sag=5), dict(b, el=52, sag=4), dict(b, el=50)]
-    b, a = dict(s=BODY, F=2.6, G=(23.4, 44) if f == 'S' else (23.6, 43)), dict(s=BODY, F=-3, lift=1, G=(24, 40) if f == 'S' else (25, 40))
-    if f == 'S':
-        return [dict(b, el=-6, az=38), dict(a, el=165, az=75), dict(a, el=152, az=75), dict(a, el=140, az=75), dict(b, s=NOD, el=-22, az=34, sag=-3, arc=(0, 1)), dict(b, s=NOD, el=-6, az=36, sag=5), dict(b, s=NOD, el=0, az=40, sag=4), dict(b, el=-6, az=38)]
-    return [dict(b, el=30, az=60), dict(a, el=156, az=-75), dict(a, el=146, az=-75), dict(a, el=136, az=-75), dict(b, s=NOD, el=16, az=54, sag=-3), dict(b, s=NOD, el=28, az=60, sag=5), dict(b, s=NOD, el=34, az=60, sag=4), dict(b, el=30, az=60)]
+        A, B_ = shoulders('E', dict(q, s=dict(s, lean=tuple(-v for v in s['lean']))) if W else q); x = lambda v: -v if W else v; soft = tee(f, s['lean'][0], s['dy'], s['bow'])
+        near = reach(m(A), m(GR), (x(-1), .3) if q['up'] else (0, -1 if q.get('out') else 1), short=.9, soft=soft); far = reach(m(B_), m(GL), (0, 1), short=.9, far=True)
+        an = near, far; own = set(near[0]) | set(far[1])
+    else:
+        an = arms_at(f, q, GL, GR)
+        own = {p for v in an for p in v[1]}
+    t = {p: c for p, c in d['px'].items() if p not in own}
+    if f == 'N' and not q['up']:         # (his back hides it up to the line of his shoulders)
+        hide = back_of(s) | body_of('N', s); back, fr = t, {}
+    else:
+        back = {p: c for p, c in t.items() if deep_rod(f, q, d, p)}; fr = {p: c for p, c in t.items() if p not in back}
+    return s, an[0], an[1], d, back, fr, whip(tool, f) if tool == 'rod' and k == 4 and f != 'N' else {}        # (facing away the way there and back lie on each other: no arc)
+
+
+def deep_rod(f, q, d, p):
+    """is this pixel of the rod behind him?"""
+    if f in 'EW' or not q['up']:
+        return False
+    i = min(range(len(d['line'])), key=lambda i: (d['line'][i][0] - p[0]) ** 2 + (d['line'][i][1] - p[1]) ** 2); t = i * .25 - TM.MODEL['rod']['butt']; e, a = math.radians(q['el']), math.radians(q['R'])
+    F_ = q['p'][0] + t * math.cos(e) * math.cos(a)
+    return F_ < 0 if f == 'S' else F_ > 1
+
+
+def aim(q):
+    """where the rod points: before him, to his right, up"""
+    e, a = math.radians(q['el']), math.radians(q['R']); return math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)
+
+
+def whip(tool, f):
+    """the way of the rod's tip in the snap, from over his shoulder to before him"""
+    A, Z_ = PLAN[tool][f][3], PLAN[tool][f][4]; g = 'E' if f == 'W' else f; ga, gz = grasp(tool, g, 3)[0], grasp(tool, g, 4)[0]; P = []; mix = lambda a, b, v: a + (b - a) * v
+    A, Z_ = PLAN[tool][g][3], PLAN[tool][g][4]
+    for i in range(9):
+        v = i / 8; (t0, r0), (t1, r1) = ((math.atan2(d[2], d[0]), d[1]) for d in map(aim, (A, Z_))); t, r = mix(t0, t1, v), mix(r0, r1, v) - (.12 if g == 'S' else 0) * math.sin(math.pi * v); c = math.sqrt(1 - r * r); el, az = math.degrees(math.asin(c * math.sin(t))), math.degrees(math.atan2(r, c * math.cos(t)))
+        q = dict(A, el=el, az=az * (-1 if g == 'S' else 1), bend=mix(A['bend'], Z_['bend'], v) - 30 * math.sin(math.pi * v)); G = tuple(mix(a, b, v) for a, b in zip(ga, gz)); P.append(rod_at(g, G, q)['end'])
+    if f == 'W':
+        P = [(49 - x, y) for x, y in P]
+    c = (sum(p[0] for p in P) / 9, sum(p[1] for p in P) / 9 + 6); turn = sum((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) for a, b in zip(P, P[1:]))
+    return {p: c for p, c in sweep(P, .2, 1, thick=2.4, inner=1 if turn > 0 else -1).items() if c != 'M'}
 
 
 PLAN = {t: blow(t) for t in SWING}
-PLAN['can'], PLAN['rod'] = {f: pour(f) for f in 'SENW'}, {f: cast(f) for f in 'SENW'}
+PLAN['can'] = {f: pour(f) for f in 'SENW'}
+PLAN.update({t: angler(t) for t in ROD})
 for _t in SWING:
     for _f in 'SENW':
         TIP[(_t, _f)] = tuple(round(v) for v in struck_tool(_t, _f, 4)['foot'])
@@ -467,7 +607,9 @@ def frames(tool, f):
     L = PLAN[tool][f]; get = side if f in 'EW' else front
     if of(tool) in ('hoe', 'axe', 'pick'):
         return [q and struck(tool, f, k) for k, q in enumerate(L)]
-    return [q and get(tool, f, q)[:6] + (tip_trail(f, L, q['arc']) if q.get('arc') else {},) for q in L]
+    if of(tool) == 'rod':
+        return [fishing(tool, f, k) for k in range(8)]
+    return [q and get(tool, f, q)[:6] + ({},) for q in L]
 
 
 def entry(back, front, smear, z, tip):
@@ -509,12 +651,26 @@ CLOSE = {('axe', 'S', 1): [(29, 45), (30, 45)],
          ('pick_low', 'E', 4): [(34, 42)],
          ('pick_low', 'E', 6): [(32, 42)],
          ('pick_low', 'W', 4): [(15, 42)],
-         ('pick_low', 'W', 6): [(17, 42)],
-         ('rod', 'S', 0): [(30, 45)],
-         ('rod', 'S', 4): [(30, 45)],
-         ('rod', 'S', 5): [(30, 45)],
-         ('rod', 'S', 6): [(30, 45)],
-         ('rod', 'S', 7): [(30, 45)]}
+         ('pick_low', 'W', 6): [(17, 42)]}
+CLOSE.update({('rod', 'W', 3): [(30, 37), (31, 38)],
+         ('rod_low', 'S', 5): [(24, 46)],
+         ('rod_low', 'S', 7): [(20, 45)],
+         ('rod_low', 'N', 5): [(29, 38)],
+         ('rod_tall', 'S', 7): [(18, 46)],
+         ('rod_tall', 'E', 0): [(29, 45)],
+         ('rod_tall', 'E', 3): [(29, 45)],
+         ('rod_tall', 'E', 4): [(29, 45)],
+         ('rod_tall', 'E', 6): [(29, 45)],
+         ('rod_tall', 'W', 0): [(20, 45)],
+         ('rod_tall', 'W', 3): [(20, 45)],
+         ('rod_tall', 'W', 4): [(20, 45)],
+         ('rod_tall', 'W', 6): [(20, 45)]})
+OPEN = {('rod', 'N', 5): [(19, 42)],
+         ('rod_low', 'N', 1): [(20, 41), (30, 41)]}         # (the same the other way: a dot of line left alone in his sleeve's cloth)
+if WHO == 'him':          # (dots of his skin and his tee that stood alone beside the rod: him_clothes_pop.py SPECK)
+    for q, p in {('rod', 'N', 5): [(28, 42)], ('rod_low', 'N', 7): [(29, 36)], ('rod_tall', 'N', 3): [(29, 37), (29, 38)], ('rod_low', 'S', 1): [(18, 45), (19, 45)],
+                 ('rod_tall', 'S', 2): [(18, 46), (19, 46)], **{('rod_tall', f, k): [(x, 46)] for f, x in (('E', 23), ('W', 26)) for k in (2, 3, 5, 7)}}.items():
+        CLOSE[q] = CLOSE.get(q, []) + p
 # a long sleeve's cloth at its edge with no line outside it: the line
 EDGE = {('hoe', 'E', 4): [(32, 44)], ('hoe', 'E', 5): [(32, 44)], ('hoe', 'W', 4): [(17, 44)], ('hoe', 'W', 5): [(17, 44)],
         ('axe_tall', 'S', 2): [(16, 45)], ('pick', 'E', 6): [(31, 44)], ('pick', 'W', 6): [(18, 44)]}
@@ -549,6 +705,9 @@ def use(T):
             x, y, g = HM.ITEMS[it][f]
             px.update(B.stamp({}, g, x, y))
         x0 = T.LEGS_T_AT[f]
+        for n, d in (('back', -1), ('fore', 1)) if f in 'EW' else ():        # (his weight on the back foot, on the front one)
+            for nm in ('stance', 'bend1'):
+                T.LEGS_T[f][nm + '_' + n] = weight(T.LEGS_T[f][nm], d if f == 'E' else -d)
         T.LEGS_T[f]['stand'] = '\n' + '\n'.join(''.join(px.get((x, y), '.') for x in range(x0, max(p[0] for p in px) + 1)) for y in range(46, 62)) + '\n'
     for tool in TOOLS:
         for f in 'SENW':
@@ -556,12 +715,15 @@ def use(T):
             for k, r in enumerate(frames(tool, f)):
                 if r is None:
                     out.append(stand(T, f)); continue
-                s, a, b, d, back, fr, sm = r; nm = 'farm_%s_%d' % (tool, k); s = dict(s, off=None, far=None)
+                s, a, b, d, back, fr, sm = r; nm = 'farm_%s_%d' % (tool, k); s = dict(s, off=None, far=None, ahead=of(tool) == 'rod' and f in 'EW')
                 for p in CLOSE.get((tool, f, k), ()):
                     h = a if f in 'EW' or not b or a and p[0] < 24 else b
                     for g in (h[0], h[2]):
                         if g:
                             g[p] = 'o'
+                for p in OPEN.get((tool, f, k), ()):
+                    for g, c in ((h_[i], c) for h_ in (a, b) if h_ for i, c in ((0, 'T'), (2, 't')) if h_[i] and h_[i].get(p) == 'o'):
+                        g[p] = c
                 for p in EDGE.get((tool, f, k), ()):
                     a[2][p] = 'o'
                 if f in 'EW':
@@ -574,14 +736,22 @@ def use(T):
                             pose(T.ARM_T, f, n, h, s['lean'][0], s['dy'] + s['bow'])
                     s.update(near=nm + '_r' if b else nm, off=nm if a and b else 'right' if a else 'mid')
                 sm = {p: c for p, c in sm.items() if p not in fr}
-                tip = POUR[f] if tool == 'can' else d['foot'] if tool == 'rod' else TIP[(tool, f)] if k in (4, 5, 6) else (24, 60)
+                tip = POUR[f] if tool == 'can' else d['foot'] if of(tool) == 'rod' else TIP[(tool, f)] if k in (4, 5, 6) else (24, 60)
                 s['tool'] = entry(back, fr, sm, 'top', [round(v) for v in tip])
                 out.append(s)
             T.SWING.setdefault(tool, {})[f] = out
 
 
+def reel_hand(tool, f, k):
+    # (the right hand on the rod, in the cell of his 48; W the mirror of E)
+    x, y = grasp(tool, 'E' if f == 'W' else f, k)[1]
+    return [round(49 - x if f == 'W' else x), round(y)]
+
+
 def staging(tool, row):
     """what the game is told of a tool: where he stands, the frames' times, when the square changes, where the water leaves the rose"""
+    if of(tool) == 'rod':           # (the reel hand of every frame: where the catch comes in to)
+        return {'hand': {str(row[f]): [reel_hand(tool, f, k) for k in range(8)] for f in 'NWSE'}}
     if tool not in MS:
         return {}
     out = {'stand': {str(row[f]): list(STAND[tool][f]) for f in 'NWSE'}, 'ms': MS[tool], 'hit': HIT[tool]}

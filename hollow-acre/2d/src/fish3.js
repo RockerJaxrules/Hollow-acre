@@ -49,13 +49,29 @@ fishUpdate=function(dt){if(fish.state==='off'||MG.on)return;const now=performanc
   else if(fish.state==='bite'&&fish.t<=0){toast('It took the bait and ran. Strike sooner.',1.6);fish.state='wait';fish.t=2+rand()*4;fish.nib=rand()<.5?1:0;}};
 
 // ---------- the float at the water: nibbles twitch it, the take drags it under and a wake runs off. No pop-up mark; you watch.
-fishDraw=function(g,tip,X,Y,t){const now=performance.now();
+// (the nearest water on the way to the float: as he winds in, the fish comes that near before it leaves the water; facing away no nearer than his head hides)
+function fishNear(){const dx=fish.bx-P.x,dz=fish.bz-P.z,d=Math.hypot(dx,dz)||1;for(let s=P.dir==='N'?2.1:.9;s<d;s+=.15){const x=P.x+dx/d*s,z=P.z+dz/d*s;if(waterAt(x,z))return [x,z];}return [fish.bx,fish.bz];}
+// the catch on the line's end, hanging by its mouth: the caught fish's own picture at half its size, as big as it is beside him; no fish (a tangle of weed): a few strands
+const FISH_S={};function fishSmall(sp){if(FISH_S[sp])return FISH_S[sp];const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d'),D=fishIconCanvas(sp).getContext('2d').getImageData(0,0,32,32).data;let top=[16,8];
+  for(let x=0;x<16;x++)for(let y=0;y<16;y++){const n={};let k=0,ink='',lum=999;for(let q=0;q<4;q++){const i=((y*2+(q>>1))*32+x*2+(q&1))*4;if(D[i+3]<128)continue;k++;const s=D[i]+','+D[i+1]+','+D[i+2],l=D[i]+D[i+1]+D[i+2];n[s]=(n[s]||0)+1;if(l<lum){lum=l;ink=s;}}
+    if(k<2)continue;const s=k<4?ink:Object.keys(n).sort((a,b)=>n[b]-n[a])[0];o.fillStyle='rgb('+s+')';o.fillRect(x,y,1,1);if(x<top[0])top=[x,y];}
+  c.at=top;return FISH_S[sp]=c;}
+function fishHang(g,x,y,sp){x=Math.round(x);y=Math.round(y);
+  if(!sp){[[0,0,'#20301c'],[-1,1,'#3c5a30'],[1,2,'#2c4424'],[0,3,'#4c6c3a'],[-2,4,'#2c4424'],[1,5,'#3c5a30'],[-1,6,'#20301c']].forEach(([a,b,c])=>{g.fillStyle=c;g.fillRect(x+a,y+b,2,2);});return;}
+  const im=fishSmall(sp);g.save();g.transform(0,1,-1,0,x+1,y);g.drawImage(im,-im.at[0],-im.at[1]);g.restore();}
+fishDraw=function(g,tip,X,Y,t){const now=performance.now(),rp=tip&&typeof rodPose==='function'?rodPose(P.dir):null,own=!!rp&&typeof rodHand==='function'&&!!rodHand(rp,X,Y),L=own?rodLand(now):0;
+  if(MG.on&&own&&!MG.landed)F2.up=null;if(MG.on&&MG.landed&&own&&!F2.up)F2.up={t:now+550,sp:MG.sp};   // (what comes up, and when the fight's window is gone: he holds it a moment, then the caught fish shows over him as ever)
+  if(L){const h=rodHand(rp,X,Y),n=fishNear(),u=Math.min(1,L/.42),e=u*u*(3-2*u),d=P.dir,hx=h[0]+(d==='E'?3:d==='W'?-3:d==='S'?-2:5),hy=h[1]+3,x0=sx(n[0]),y0=sz(n[1]),sw=u<1?0:Math.round(Math.sin((L-.42)*11)*2*Math.max(0,1-(L-.42)*2));
+    const x=x0+(hx-x0)*e+sw,y=y0+(hy-y0)*e-Math.sin(Math.PI*e)*10;if(u<.5)fishRipples(g,x0,y0,now,true);fishLine(g,tip,[x,y],true,t);fishHang(g,x,y,F2.up?F2.up.sp:MG.sp);return;}
   if(F2.show&&now<F2.show.until){const im=fishIconCanvas(F2.show.sp);const bob=Math.round(Math.sin(t*4));if(ITM3.cv['fish_'+F2.show.sp])g.drawImage(im,Math.round(X-16),Math.round(Y-80+bob));else g.drawImage(im,0,0,32,32,Math.round(X-11),Math.round(Y-76+bob),22,22);}
   if(fish.state==='off'&&!MG.on)return;const from=tip||[X+8,Y-36];
   if(fish.state==='power'){const bx=from[0],by=from[1]+9;fishLine(g,from,[bx,by-6],true,t);fishFloat(g,bx,by,0,true);fishMeter(g,X+16,Y-60,fish.power);return;}
-  const tx=sx(fish.bx),ty=sz(fish.bz);const u=Math.min(1,(now-F2.cast)/560);
-  if(!F2.landed&&u<1){const bx=from[0]+(tx-from[0])*u,by=from[1]+(ty-from[1])*u-Math.sin(u*Math.PI)*(14+F2.pw*24);fishLine(g,from,[bx,by-6],true,t);fishFloat(g,bx,by,0,true);return;}
-  const bite=fish.state==='bite',mg=MG.on;fishRipples(g,tx,ty,now,bite||mg);
+  let tx=sx(fish.bx),ty=sz(fish.bz);const u=own?Math.max(0,Math.min(1,(now-F2.cast-70)/490)):Math.min(1,(now-F2.cast)/560);   // (with the drawn throw it leaves the tip when the rod has come over, and falls in when it always did)
+  if(!F2.landed&&u<1){if(own&&(u===0||!F2.off))F2.off=[from[0]-X,from[1]-Y];const fx=own&&u>0?X+F2.off[0]:from[0],fy=own&&u>0?Y+F2.off[1]:from[1],bx=fx+(tx-fx)*u,by=fy+(ty-fy)*u-Math.sin(u*Math.PI)*(14+F2.pw*24);fishLine(g,from,[bx,by-6],true,t);fishFloat(g,bx,by,0,true);return;}
+  const bite=fish.state==='bite',mg=MG.on;
+  if(mg&&own){const n=fishNear(),k=Math.max(0,Math.min(1,MG.prog||0))*.9,q=now<ROD.side[1]?ROD.side[0]:0,w=P.dir;F2.sway=(F2.sway||0)+(q-(F2.sway||0))*.14;
+    tx+=(sx(n[0])-tx)*k+(w==='N'?11:w==='S'?-11:0)*F2.sway;ty+=(sz(n[1])-ty)*k+(w==='E'?6:w==='W'?-6:0)*F2.sway;}   // (it comes nearer as it is wound in, and runs to the side the rod is pulled to)
+  fishRipples(g,tx,ty,now,bite||mg);
   if(bite||mg){// pulled under, a V of ripples running away from you
     const dx=tx-sx(P.x),dy=ty-sz(P.z),dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl;const run=bite?Math.min(1,(now-(fish.take||now))/700):.6+.4*Math.sin(t*3);
     const hx=tx+ux*(4+run*10),hy=ty+uy*(2+run*5);g.fillStyle='rgba(232,246,255,.75)';

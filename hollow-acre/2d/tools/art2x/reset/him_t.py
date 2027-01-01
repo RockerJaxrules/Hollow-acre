@@ -1241,46 +1241,6 @@ SWING['pick']['N'] = [
     _d('bend1', 1, (0, 0, 0), (0, 1), 'canout', None, (36, 13), 6),
     _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (36, 26), 7),
 ]
-SWING['rod']['E'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (29, 24), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (31, 20), 1),
-    _d('stance', 0, (-1, -1, -1), (-1, 0), 'wind', None, (16, 1), 2),
-    _d('stance', 0, (-1, -1, -1), (-1, 0), 'top', None, (11, 3), 3),
-    _d('stance', 0, (1, 0, 0), (1, 0), 'cast', None, (38, 14), 4),
-    _d('stance', 0, (1, 0, 0), (0, 0), 'lift', None, (30, 24), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (27, 28), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (29, 24), 7),
-]
-SWING['rod']['W'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (2, 24), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (3, 20), 1),
-    _d('stance', 0, (1, 1, 1), (1, 0), 'wind', None, (11, 1), 2),
-    _d('stance', 0, (1, 1, 1), (1, 0), 'top', None, (11, 1), 3),
-    _d('stance', 0, (-1, 0, 0), (-1, 0), 'cast', None, (3, 14), 4),
-    _d('stance', 0, (-1, 0, 0), (0, 0), 'lift', None, (3, 24), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (0, 28), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'lift', None, (2, 24), 7),
-]
-SWING['rod']['S'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (32, 25), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (33, 23), 1),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhigh', None, (38, 1), 2),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhigh', None, (39, 8), 3),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodcarry', None, (35, 25), 4),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'rodhold', None, (34, 50), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (38, 42), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'rodhold', None, (32, 25), 7),
-]
-SWING['rod']['N'] = [
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (32, 26), 0),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (34, 24), 1),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (38, 1), 2),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axhigh', None, (39, 8), 3),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'axcarry', None, (37, 19), 4),
-    _d('bend1', 1, (0, 0, 0), (0, 1), 'canlow', None, (34, 36), 5),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (37, 41), 6),
-    _d('stance', 0, (0, 0, 0), (0, 0), 'canlow', None, (32, 26), 7),
-]
 
 
 # ================= the frames put together =================
@@ -1301,7 +1261,8 @@ def tool_frame(tool, f, k, hair=None):
     def arm(A, pose):
         x, y, rows = A[f][pose]
         return ('darm', C.part(rows), x + a, y + dy + w)
-    seq = [arm(FAR_T, s['far'])] if s['far'] else []
+    ahead = s.get('ahead')         # (the rod: his far arm comes round before his chest to its butt)
+    seq = [arm(FAR_T, s['far'])] if s['far'] and not ahead else []
     seq += [('legs', C.part(LEGS_T[f][s['legs']]), LEGS_T_AT[f], 46 + dy)]
     for name, g, bands in (('body', body, ((0, 5, a), (5 + w, 7, b), (7, 9, c))), ('tee', HM.ITEMS['tee'][f], ((0, 5, a), (5 + w, 7, b), (7, None, c)))):
         seq += [H.cut(name, g, n, dy + (w if not r0 else 0), r0, r1) for r0, r1, n in bands]
@@ -1316,6 +1277,7 @@ def tool_frame(tool, f, k, hair=None):
             seq += [arm(ARM_T, s['off'])]
         seq += [arm(ARM_T, s['near'])]
         return seq + H.head_parts(f, s['head'][0], dy + s['head'][1], hair or H.HAIR)
+    seq += [arm(FAR_T, s['far'])] if ahead else []
     seq += H.head_parts(f, s['head'][0], dy + s['head'][1], hair or H.HAIR)
     return seq + [arm(ARM_T, s['near'])]
 
@@ -1348,7 +1310,6 @@ def tool_entry(tool, f, k):
             'smear': [sm[0] + dx, sm[1] + dy, rows(sm[2]), sm[3]] if sm else None}
 
 
-REDRAW = ('rod',)           # (their arms are still the ones drawn before the ruler: listed by `arms`, not yet a fault)
 
 
 def arms(tools=None):
@@ -1369,12 +1330,8 @@ def arms_faults():
     """how many arms are longer or thicker than his own standing (OWNER_QUEUE 148), and how many tools are not their one model (151): none may be"""
     bad = [a for a in arms() if a[7]]
     for t, f, k, key, *_, why in bad:
-        if t not in REDRAW:
-            print('STRETCHED %s_%s_%d %s: %s' % (t, f, k, key, why))
-    old = [a for a in bad if a[0] in REDRAW]
-    if old:
-        print('to be redrawn, stretched: ' + ', '.join('%s %d' % (t, len({a[1:3] for a in old if a[0] == t})) for t in REDRAW) + ' frames')
-    return len(bad) - len(old) + farm_m.model_faults()
+        print('STRETCHED %s_%s_%d %s: %s' % (t, f, k, key, why))
+    return len(bad) + farm_m.model_faults()
 
 
 def staging(tool):

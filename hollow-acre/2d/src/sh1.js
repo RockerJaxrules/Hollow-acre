@@ -22,7 +22,7 @@
      them; the can's tip, the rose's mouth, is where the engine's water starts, returned by the front part alone so the stream is drawn
      once, over the drawn can; the rod has no metal grade: its shaft is recoloured by the rod's own level (S.rod) through ROD_COL, as
      today's drawRod is, its grip and reel never, and its tip, the rod's last pixel, is where the engine's line and float start (the
-     fishing drives its frames, toolfx.js rodFrame). Any other tool row is today's, body and stamp, whole;
+     fishing drives its frames, toolfx.js rodPose). Any other tool row is today's, body and stamp, whole;
    - the axe facing S and N (P1 B4) were drawn for a stump at one spot, so a swing at a stump walks her there (the game's own short walk,
      body_<f|m>.json tools._axe.target): facing S the stump's base 15 px under her feet on her anchor's column, facing N 16 px west of its
      centre line with its base 17 px north of her feet. Facing S the stump is nearer the camera and draws over her, so on the hit (5-6,
@@ -80,8 +80,9 @@ const SH_NEED=new Map();
 // ---- (OWNER_QUEUE 152) the axe and the pick swing by the height of what they strike. The swing at the ground is a tool sheet's rows 12-15; the low one (a
 // stump, a rock) lies on rows 4-7 and the tall one (a standing tree) on 16-19, which nothing ever drew from a tool's sheet (they held the walking sheet's
 // run and act). A file holds the blocks it has art for one after the other (index.json "rows": [12,16,4,8,16,20]); each is a clip of the tool's
-// sprite, 'low' and 'tall' beside 'thrust'. A body whose sheets have no such rows (hers) swings the one it has
-const SH_CLIP={low:4,tall:16},SH_OWN={_axe:[12,4,16],_pick:[12,4]};
+// sprite, 'low' and 'tall' beside 'thrust'. A body whose sheets have no such rows swings the one it has. The rod's: 'low' waits, answers the bite and lands
+// the catch, 'tall' winds it in (toolfx.js rodPose)
+const SH_CLIP={low:4,tall:16},SH_OWN={_axe:[12,4,16],_pick:[12,4],_rod:[12,4,16]};
 const shOwn=(t,r)=>!!t&&(SH_OWN[t]||[12]).some(b=>r>=b&&r<b+4),shOwnRows=t=>(SH_OWN[t]||[12]).flatMap(b=>[b,b+1,b+2,b+3]);
 const shRowAt=(s,r)=>{let n=0;for(let i=0;i+1<s.rows.length;i+=2){if(r>=s.rows[i]&&r<s.rows[i+1])return n+r-s.rows[i];n+=s.rows[i+1]-s.rows[i];}return -1;};
 function shClips(){for(const t in SH_OWN){const C=SPR['farmer'+t]&&SPR['farmer'+t].clips;if(C&&!C.low)for(const [k,b] of Object.entries(SH_CLIP))if(SH_OWN[t].includes(b))C[k]={N:[b,8],W:[b+1,8],S:[b+2,8],E:[b+3,8]};}}
@@ -284,8 +285,8 @@ const SH_OWNHIT={hoe:1,axe:'bite'};
 // the watering is the game's own (doWater). Every other tool's tip comes from both layers, as before (hitFx reads the last)
 const SH_TIPAT={can:'front'};
 // (P1 B4 rod) the rod's tip, the rod's last pixel, is where the engine's line starts: the caller draws the line and the float once a frame
-// (fishDraw, src/main.js d.player, after both layers) from the tip the layers returned; every rod frame is a front part (no back part, no
-// smear: sheet.py's locks), so both layers return the same drawn tip. The rod's frames are the fishing's (toolfx.js rodFrame), never a timer
+// (fishDraw, src/main.js d.player, after both layers) from the tip the layers returned: both return the same one, the frame's own, in every row
+// (body_<f|m>.json tools._rod "tip"; "hand" is the reel hand's place). The rod's frames are the fishing's (toolfx.js rodPose), never a timer
 // (P1 B4 axe S and N) bite: draw the bite part too, with the part its z names (the S front part, the N back part), before a 'top' smear
 function shToolDraw(g,R,ox,oy,layer,o,bite){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),lv=shRodLv(),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
   const br=bite&&S.bite&&S.bite.z&&S.bite.z[R.row],bz=br&&br[R.f]||null;

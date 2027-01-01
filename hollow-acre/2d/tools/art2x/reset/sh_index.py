@@ -9,7 +9,7 @@
 
 A sheet is spr/sh/pl/pl_<part>_<id>[_<tool>]_<f|m>.png with its JSON (the layer's keys: each slot's colours by step, the
 outline, the fixed colours, the derived ones; {"rows":[12,16]} on a tool sheet, and [12,16,4,8] or [12,16,4,8,16,20] on one
-whose tool has another swing for what is low (rows 4-7) or tall (16-19), the file's blocks in that order: nothing plays the
+whose tool has another swing for what is low (rows 4-7) or tall (16-19; the rod: waiting, bite and landing, and winding in), the file's blocks in that order: nothing plays the
 walking sheet's rows there). Each sheet is checked:
   - its size: 432x1856, or 432 by 64 a row it holds for a tool sheet;
   - its frames: each drawn frame is one of today's clip table (spr/lpc/farmer.json: a clip's row holds its frame count),
@@ -115,7 +115,7 @@ VALID = clip_masks()
 
 
 # (OWNER_QUEUE 152) the blocks of rows a tool sheet may hold, in the file's order: the swing, the low one, the tall one
-BLOCKS = {None: ([12, 16],), 'hoe': ([12, 16],), 'can': ([12, 16],), 'rod': ([12, 16],), 'pick': ([12, 16], [12, 16, 4, 8]), 'axe': ([12, 16], [12, 16, 4, 8, 16, 20])}
+BLOCKS = {None: ([12, 16],), 'hoe': ([12, 16],), 'can': ([12, 16],), 'rod': ([12, 16, 4, 8, 16, 20],), 'pick': ([12, 16], [12, 16, 4, 8]), 'axe': ([12, 16], [12, 16, 4, 8, 16, 20])}
 rows_in = lambda b: [r for i in range(0, len(b), 2) for r in range(b[i], b[i + 1])]
 THRUST = {r: VALID[12 + r % 4] for b in BLOCKS['axe'] for r in rows_in(b)}         # (every swing has the frames of today's)
 

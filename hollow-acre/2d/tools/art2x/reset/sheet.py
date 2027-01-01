@@ -1293,7 +1293,7 @@ def write(outdir, b, install=False):
         # P1 B6: her hairstyles' sheets, and her bald head at a head key of its own (hair_install.py; her locked frames stay 0 px)
         import hair_install
         names += hair_install.overlay(outdir)
-        # her hoe, can, axe and pick (farm_her.py: his swings and tool models in her hands), over the locked frames of before
+        # her hoe, can, axe, pick and rod (farm_her.py: his swings and tool models in her hands), over the locked frames of before
         import farm_her
         names = [n for n in names if n != 'pl_tool_axe_bite_f']
         names += [n for n in farm_her.overlay(outdir) if n not in names]
@@ -1514,7 +1514,7 @@ if __name__ == '__main__':
         b = bodies if bodies in ('f', 'm') else 'f'
         print(json.dumps([['_' + tool, f, TOOL_ROW[f], k, os.path.relpath(bp, HERE), os.path.relpath(cp, HERE), list(e['tip']),
                            e['smear'][3] if e.get('smear') else None]
-                          for (tool, f), fr in sorted(tool_lock_frames(b).items()) if b == 'm' or tool == 'rod'        # (the others: farm_her.py swings)
+                          for (tool, f), fr in sorted(tool_lock_frames(b).items()) if b == 'm'        # (hers: farm_her.py swings)
                           for k, (e, bp, cp) in enumerate(fr)]))
     elif cmd == 'installed':
         b = bodies if bodies in ('f', 'm') else 'f'
