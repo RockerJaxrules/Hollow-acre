@@ -5,10 +5,10 @@
 const AR3={on:V3.on,way:null,to:null,a:null,t:0,n:0,ms:0};
 if(AR3.on){
   // sixteen drawings, one for every sixteenth of a turn, each with the light from the upper left
-  const W=25,pic=[];
-  function make(dx,dy){const c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),m=12,nx=-dy,ny=dx,on=new Set();
-    // a head with a notch behind it: inside the two front edges, in front of the notch's two edges
-    for(let y=0;y<W;y++)for(let x=0;x<W;x++){const X=x-m,Y=y-m,f=X*dx+Y*dy,s=Math.abs(X*nx+Y*ny);if(f<=10&&s<=(10-f)*.58+.2&&f>=-3.6-s*.6&&s<=8.4)on.add(y*W+x);}
+  const W=27,pic=[];
+  function make(dx,dy){const c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),m=13,nx=-dy,ny=dx,on=new Set();
+    // a head and a shaft: no corner but the tip looks like a tip, whichever way it is turned
+    for(let y=0;y<W;y++)for(let x=0;x<W;x++){const X=x-m,Y=y-m,f=X*dx+Y*dy,s=Math.abs(X*nx+Y*ny);if((f>=-1.2&&f<=11&&s<=(11-f)*.72+.2&&s<=8.4)||(f>=-10.4&&f<0&&s<=2.7))on.add(y*W+x);}
     const has=(x,y)=>x>=0&&y>=0&&x<W&&y<W&&on.has(y*W+x);
     for(let y=0;y<W;y++)for(let x=0;x<W;x++){if(!has(x,y)){if(has(x-1,y)||has(x+1,y)||has(x,y-1)||has(x,y+1)){g.fillStyle='#1a0e06';g.fillRect(x,y,1,1);}continue;}
       // light from the upper left, like everything else: bright on that side, darker on the other
@@ -30,6 +30,6 @@ if(AR3.on){
     // it turns round to a new way, it doesn't jump
     if(AR3.a===null)AR3.a=q.a;else{const d=Math.atan2(Math.sin(q.a-AR3.a),Math.cos(q.a-AR3.a));AR3.a+=d*.14;}
     const R=Math.min(VW,VH*1.5)*.24,c=Math.round(AR3.a/(Math.PI/8)),i=((c%16)+16)%16,a=AR3.a,w=Math.sin(t*4)*1.6,x=Math.round(sx(P.x)+Math.cos(a)*(R+w)),y=Math.round(sz(P.z)-18+Math.sin(a)*(R*.72+w));AR3.at=[x,y,i];
-    D.push({z:1e6,mind:1,draw(){nightUI(()=>ctx2.drawImage(pic[i],x-12,y-12));}});};
+    D.push({z:1e6,mind:1,draw(){nightUI(()=>ctx2.drawImage(pic[i],x-13,y-13));}});};
   v3Part('arrow3');
 }
