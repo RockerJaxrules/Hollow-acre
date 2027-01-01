@@ -64,7 +64,7 @@ const STORE_TILL=SHOPS_BIG.store.till[0];
 {const it=interact.find(q=>{try{return q.label()==='Counter'&&Math.abs(q.x-(ROOMS.store.ox+SHOPS_BIG.store.counter[0]))<.01;}catch(e){return false;}});
   if(it){it.act=function(){const m=npcById('mae'),p=npcById('pip');const at=n=>n&&n.loc==='in'&&n.inWant==='store';
     if(at(m)&&Math.abs(m.x-(ROOMS.store.ox+STORE_TILL))<1.6)toast('“What’ll it be, farm kid?”',1.6);else if(at(p))toast('Everett stands on a crate to reach the till. “I can do it! I can totally do it.”',2.4);
-    else toast('Caitlyn calls from the back room: “Take what you need. Leave the coins by the till. I trust you. Mostly.”',2.8);openShop('mae');};}}
+    else toast(at(m)?'“Go on, I’m coming!” Caitlyn calls.':'Caitlyn calls from the back room: “Take what you need. Leave the coins by the till. I trust you. Mostly.”',2.8);openShop('mae');};}}
 // things to look at in the bigger shops
 const SHOP_LOOKS=[
   ['store',2.6,10.9,'The chess game in the corner has been going since before you were born. Whoever plays white has been a different old man every year. Black has not moved in forty years.'],
@@ -83,7 +83,7 @@ for(const [k,x,z,t] of SHOP_LOOKS)interact.push({x:ROOMS[k].ox+x,z:ROOMS[k].oz+z
 const KEEPWALK={};
 {const _u=update;update=function(dt){_u(dt);if(!S.room||!SHOPS_BIG[S.room])return;const k=S.room,B=SHOPS_BIG[k],R=ROOMS[k];
   for(const n of npcs){if(n.loc!=='in'||!n.inWant||n.inWant==='home')continue;if(Math.abs(n.x-R.ox-R.w/2)>R.w/2+1||Math.abs(n.z-R.oz-R.d/2)>R.d/2+1)continue;
-    if(talkingTo===n||n.till||n.pose&&n.pose.work)continue;   // (nor one who works at his own place, or was called to the counter from it: people3.js)
+    if(talkingTo===n||n.till||n.pose&&n.pose.work||n.wk&&n.wk.way&&n.wk.way.length||typeof w3Own==='function'&&w3Own(n))continue;   // (nor one who works at his own place, or was called to the counter from it: people3.js, work3.js; nor one on his way somewhere: only one thing moves a person)
     const st=KEEPWALK[n.def.id]||(KEEPWALK[n.def.id]={t:4+Math.random()*6,to:null});
     const keeper=(B.keeper===n.def.id)||(k==='store'&&(n.def.id==='mae'||n.def.id==='pip'));
     if(!st.to){st.t-=dt;if(st.t>0){n.clip='idle';continue;}

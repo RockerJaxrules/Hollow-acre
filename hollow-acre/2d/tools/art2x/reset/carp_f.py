@@ -57,7 +57,16 @@ def curl(c, x, y, s=0):
 
 
 # ---------------------------------------------------------------- where she works
-def bench():
+def plane(c, x=68, y=20):
+    """her plane, 25 x 18 px from x, y: on the bench, and in her hands (work_f.py)"""
+    X, Y = x - 68, y - 20
+    q = Cv(128, 88) if X or Y else c
+    q.r(68, 26, 92, 37, OUT); q.r(69, 29, 91, 36, OAK[3]); q.r(69, 29, 91, 29, OAK[5]); q.r(69, 34, 91, 36, OAK[1]); P(q, [(84, 22), (90, 24), (91, 30), (85, 30)], WAL[3]); P(q, [(76, 20), (81, 22), (79, 31), (74, 31)], STL[3]); q.r(71, 25, 74, 28, OUT); q.r(72, 26, 73, 29, WAL[4])
+    if q is not c:
+        c.over(q, X, Y)
+
+
+def bench(on=True):
     """her joiner's bench: a slab of beech on four square legs, a wooden leg vice with a board in it, dog holes, a shelf of planes under it. She has planed the top twice since
     Roy; the ring by the vice is his mug. Canvas 128 x 88, foot (64, 80)"""
     w, h, F = 128, 88, 80
@@ -81,8 +90,8 @@ def bench():
     disc(c, 29, 57, 4, 4, OAK[4]); disc(c, 29, 57, 1.6, 1.6, OAK[1], None); bar(c, (19, 62), (39, 51), 2, BEE[4], BEE[5]); disc(c, 19, 63, 1.4, 1.4, BEE[3]); disc(c, 39, 52, 1.4, 1.4, BEE[3])
     # on it: a board being planed, the plane on it, what comes off
     c.r(46, 35, 102, 42, OUT); c.r(47, 36, 101, 38, CHR[4]); c.r(47, 36, 101, 36, CHR[5]); c.r(47, 39, 101, 41, CHR[2]); c.r(47, 39, 101, 39, CHR[3])
-    c.r(68, 26, 92, 37, OUT); c.r(69, 29, 91, 36, OAK[3]); c.r(69, 29, 91, 29, OAK[5]); c.r(69, 34, 91, 36, OAK[1]); P(c, [(84, 22), (90, 24), (91, 30), (85, 30)], WAL[3]); P(c, [(76, 20), (81, 22), (79, 31), (74, 31)], STL[3]); c.r(71, 25, 74, 28, OUT); c.r(72, 26, 73, 29, WAL[4])
-    for (x, y, s) in ((61, 30, 0), (54, 32, 1), (64, 25, 2), (50, 37, 0), (108, 40, 1), (58, 42, 2)):
+    if on: plane(c)
+    for (x, y, s) in ((58, 42, 2), (52, 43, 0), (108, 40, 1)):                                               # (what came off lies before the board: the plane has to pass)
         curl(c, x, y, s)
     # a mallet, a square, a marking pot
     c.r(14, 30, 27, 39, OUT); c.r(15, 31, 26, 38, OAK[3]); c.r(15, 31, 26, 32, OAK[5]); c.r(15, 37, 26, 38, OAK[1]); bar(c, (27, 34), (40, 38), 2, BEE[3], BEE[5])
@@ -609,19 +618,19 @@ def shell(night=False):
     return c
 
 
-FEET = {'bench': (64, 80), 'rack': (39, 104), 'stove': (28, 128), 'stove_n': (28, 128), 'lathe': (60, 76), 'counter': (64, 83), 'counter_n': (64, 83), 'horses': (62, 58), 'stages': (61, 64), 'cradle': (41, 60), 'rocker': (30, 64), 'table': (37, 58),
+FEET = {'bench': (64, 80), 'bench_bare': (64, 80), 'rack': (39, 104), 'stove': (28, 128), 'stove_n': (28, 128), 'lathe': (60, 76), 'counter': (64, 83), 'counter_n': (64, 83), 'horses': (62, 58), 'stages': (61, 64), 'cradle': (41, 60), 'rocker': (30, 64), 'table': (37, 58),
         'chair_E': (21, 54), 'chair_W': (20, 54), 'drafting': (46, 82), 'drafting_n': (46, 82), 'lumber': (53, 50), 'chest': (39, 66), 'shutters': (37, 80), 'offcuts': (31, 56)}
-MAKE = {'bench': bench, 'rack': rack, 'stove': stove, 'stove_n': lambda: stove(True), 'lathe': lathe, 'counter': counter, 'counter_n': lambda: counter(True), 'horses': horses, 'stages': stages, 'cradle': cradle, 'rocker': rocker, 'table': table,
+MAKE = {'bench': bench, 'bench_bare': lambda: bench(False), 'rack': rack, 'stove': stove, 'stove_n': lambda: stove(True), 'lathe': lathe, 'counter': counter, 'counter_n': lambda: counter(True), 'horses': horses, 'stages': stages, 'cradle': cradle, 'rocker': rocker, 'table': table,
         'chair_E': lambda: _tea(1), 'chair_W': lambda: _tea(-1), 'drafting': drafting, 'drafting_n': lambda: drafting(True), 'lumber': lumber, 'chest': chest, 'shutters': shutters, 'offcuts': offcuts}
 WALLP = {'saws': saws, 'clamps': clamps, 'bob': bob}
 FLAT = ()
 DECO = ()
-BOX = {'bench': (-1.85, -.5, 1.8, 0), 'rack': (-1.2, -.4, 1.2, 0), 'stove': (-.8, -.45, .8, 0), 'stove_n': None, 'lathe': (-1.68, -.45, 1.66, 0), 'counter': (-1.85, -.6, 1.85, 0), 'horses': (-1.5, -.4, 1.6, 0), 'stages': (-1.85, -.3, 1.85, 0), 'cradle': (-1.05, -.45, 1.0, 0),
+BOX = {'bench': (-1.85, -.5, 1.8, 0), 'bench_bare': None, 'rack': (-1.2, -.4, 1.2, 0), 'stove': (-.8, -.45, .8, 0), 'stove_n': None, 'lathe': (-1.68, -.45, 1.66, 0), 'counter': (-1.85, -.6, 1.85, 0), 'horses': (-1.5, -.4, 1.6, 0), 'stages': (-1.85, -.3, 1.85, 0), 'cradle': (-1.05, -.45, 1.0, 0),
        'rocker': (-.6, -.4, .6, 0), 'table': (-.95, -.55, .95, 0), 'chair_E': (-.42, -.35, .42, 0), 'chair_W': (-.42, -.35, .42, 0), 'drafting': (-1.2, -.6, 1.2, 0), 'lumber': (-1.55, -.5, 1.5, 0), 'chest': (-1.1, -.5, 1.1, 0), 'shutters': (-.95, -.3, .95, 0), 'offcuts': (-.85, -.45, .85, 0)}
-PLACE = [('rack', 1.35, .5), ('bench', 4.4, 1.15), ('stove', 7.95, .9), ('lathe', 10.6, 1.3), ('counter', 11.4, 4.6), ('horses', 5.7, 3.8), ('chest', 1.35, 3.1), ('rocker', 1.3, 5.05), ('cradle', 3.0, 6.85), ('drafting', 5.6, 7.2), ('lumber', 1.85, 8.65),
+PLACE = [('rack', 1.35, .5), ('bench', 4.4, 1.65), ('stove', 7.95, .9), ('lathe', 10.6, 1.3), ('counter', 11.4, 4.6), ('horses', 5.7, 3.8), ('chest', 1.35, 3.1), ('rocker', 1.3, 5.05), ('cradle', 3.0, 6.85), ('drafting', 5.6, 7.2), ('lumber', 1.85, 8.65),
          ('chair_E', 11.4, 6.85), ('table', 12.8, 6.85), ('chair_W', 14.2, 6.85), ('stages', 10.7, 8.75), ('offcuts', 14.05, 8.75), ('shutters', 13.85, 3.0)]
 KEY, PIC, PRE, HER = 'shop_carp', 'room_carp', 'nh_', (8.3, 6.2)
-SPOTS = {'the counter': (11.4, 5.4), 'Nell': (11.4, 3.6), 'the cradle': (3.0, 7.6), 'browse, the plank': (4.6, 5.0), 'browse, the chairs': (13.0, 7.8), 'browse, the stove': (8.6, 1.7), 'her loft': (13.4, .85), 'the drawing board': (5.4, 7.9), 'the bench': (4.4, 1.7), "Roy's chest": (1.4, 3.7)}
+SPOTS = {'the counter': (11.4, 5.4), 'Nell': (11.4, 3.6), 'the cradle': (3.0, 7.6), 'browse, the plank': (4.6, 5.0), 'browse, the chairs': (13.0, 7.8), 'browse, the stove': (8.6, 1.7), 'her loft': (13.4, .85), 'the drawing board': (5.4, 7.9), 'the bench': (4.4, 2.2), "Roy's chest": (1.4, 3.7)}
 GLOW = [(12.15, 4.6, 70, 165, (255, 214, 140), .72), (6.3, 7.2, 68, 135, (255, 206, 130), .7), (7.95, .9, 34, 150, (255, 150, 76), .72), (8.2, 5, 0, 300, (222, 184, 140), .26)]
 EXTRA = "folk:{browse:[[4.6,5],[13,7.8],[8.6,1.7]],spots:{nell:[11.4,3.6]}},\n  seat:{nh_rocker:{f:'E',dx:.06,lift:4},nh_chair_E:{f:'E',dx:.04},nh_chair_W:{f:'W',dx:.04}}"
 

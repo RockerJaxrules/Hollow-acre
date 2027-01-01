@@ -1404,9 +1404,18 @@ ohhhbbbbbbbbao
     return c
 
 
-FEET = {'drygoods': (56, 98), 'cloth': (37, 98), 'backbar': (61, 98), 'counter': (56, 60), 'shelves': (56, 66), 'shelves_lamps': (56, 66), 'shelves_wake': (56, 66), 'produce': (52, 68), 'stove': (24, 130), 'stove_n': (24, 130),
+def crate():
+    """the crate Caitlyn stocks the low shelves out of (work_f.py puts the tins in): pine slats, a grip cut in the front. Canvas 23 x 17, foot (11, 15)"""
+    c = Cv(23, 17)
+    c.r(1, 2, 21, 15, OUT); c.r(2, 3, 20, 6, '#3a2416'); c.r(2, 3, 20, 3, '#c8955c'); c.r(2, 4, 2, 14, '#a5764a'); c.r(20, 4, 20, 14, '#7e5432')
+    c.r(1, 5, 21, 5, OUT); c.r(2, 6, 20, 9, '#c8955c'); c.r(2, 6, 20, 6, '#e6bd84'); c.r(2, 10, 20, 10, '#7e5432'); c.r(2, 11, 20, 14, '#b98550'); c.r(2, 11, 20, 11, '#d6a66c'); c.r(2, 14, 20, 14, '#8e6038')
+    c.r(9, 7, 13, 8, OUT); c.r(3, 8, 3, 8, '#6a4426'); c.r(19, 8, 19, 8, '#6a4426'); c.r(3, 13, 3, 13, '#6a4426'); c.r(19, 13, 19, 13, '#6a4426'); c.r(5, 9, 8, 9, '#a5764a'); c.r(12, 13, 16, 13, '#9a6a3e')
+    return c
+
+
+FEET = {'crate': (11, 15), 'drygoods': (56, 98), 'cloth': (37, 98), 'backbar': (61, 98), 'counter': (56, 60), 'shelves': (56, 66), 'shelves_lamps': (56, 66), 'shelves_wake': (56, 66), 'produce': (52, 68), 'stove': (24, 130), 'stove_n': (24, 130),
         'checkers': (46, 44), 'board': (42, 68), 'tools': (26, 82), 'barrels': (49, 48), 'sacks': (31, 50), 'cat': (20, 20), 'mat': (39, 26), 'seeds': (22, 72), 'display': (62, 43), 'display_gifts': (62, 43), 'table': (33, 44)}
-MAKE = {'drygoods': drygoods, 'cloth': cloth, 'backbar': backbar, 'counter': counter, 'shelves': gondola, 'shelves_lamps': lambda: gondola(1), 'shelves_wake': lambda: gondola(2), 'produce': produce, 'stove': stove, 'stove_n': lambda: stove(True),
+MAKE = {'crate': crate, 'drygoods': drygoods, 'cloth': cloth, 'backbar': backbar, 'counter': counter, 'shelves': gondola, 'shelves_lamps': lambda: gondola(1), 'shelves_wake': lambda: gondola(2), 'produce': produce, 'stove': stove, 'stove_n': lambda: stove(True),
         'checkers': checkers, 'board': board, 'tools': tools, 'barrels': barrels, 'sacks': sacks, 'cat': cat, 'mat': mat, 'seeds': seeds, 'display': display, 'display_gifts': lambda: display(1), 'table': table}
 FLAT = ('mat',)
 BOX = {'drygoods': (-1.6, -.4, 1.6, 0), 'cloth': (-1.02, -.4, 1.02, 0), 'backbar': (-1.8, -.4, 1.8, 0), 'counter': (-1.6, -.6, 1.6, 0), 'shelves': (-1.56, -.5, 1.56, 0), 'shelves_lamps': (-1.56, -.5, 1.56, 0), 'produce': (-1.5, -.6, 1.5, 0),
