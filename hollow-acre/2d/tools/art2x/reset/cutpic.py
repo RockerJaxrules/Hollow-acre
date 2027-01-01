@@ -742,7 +742,7 @@ BD = (300, 104, 462, 432)
 NOON = Pal(wall='#1c100c #34200f #523418 #724c26 #946a38 #b88c50', frame='#2a1a10 #4a3220 #745434 #a07c50 #caa674 #f0d6a0', leaf='#0e201c #1c3a34 #2c564c #407468 #5c9484 #84b8a2', sky='#5a94c4 #78acd2 #9cc6de #c4dce2 #f4f0dc', grass='#46501e #66702a #8a8a38 #ae9f48 #d0ba62 #e8d684', trunk='#2c1c14 #4a3020 #6a4a30 #8c6a44 #a8845a', red='#4e2010 #7a3a1a #a85a26 #d08638 #f0b45c', oak='#22301a #3a5024 #587034 #7c8e46 #a8b05e', straw='#6a4a18 #a87c2c #dcae4c #f8dc88')
 DAWN = Pal(wall='#05060a #0a0b13 #11131e #191c2a #232838 #303648', frame='#0b0c14 #171a26 #262b3a #3a4152 #566072 #7c8794', leaf='#05080c #0a1017 #101a23 #182631 #233542 #34495a', sky='#66707e #7c8691 #949ea4 #b0b8b6 #cfd1c9', grass='#474f50 #5a6260 #6e7571 #848a83 #979c92 #a8aba1', trunk='#666f76 #6e777d #767f84 #7e868a #868e91', red='#6c757c #758087 #7e898e #889295 #929c9d', oak='#6c757c #747e85 #7c868c #848e92 #8c9698', straw='#66707e #7c8691 #949ea4 #b0b8b6',
   coat='#07050b #0d0a13 #15111d #1f1a2a #2c2638 #453d5a #7f7a98', stick='#0b0706 #1d120d #352218 #523826 #7a5a40', bone='#1a1618 #48403f #7c7269 #a89d8c #ccc3b0 #e6dfcd', pump='#0c0505 #1f0c0b #351411 #4e2016 #69301b #844526 #a8774c', rim='#8f9692 #b0b4b2', stem='#12180c #24301a #3c4c28 #5c6c42', blood='#18080e #2c0e1a #3a1422', dark='#040204')
-def opendoor(noon):
+def opendoor(noon, who=1):
     P = NOON if noon else DAWN; lay = Lay(W, H); y, x = np.mgrid[0:H, 0:W]; x0, y0, x1, y1 = BD; A, F, L, S, G = (P[k] for k in ('wall', 'frame', 'leaf', 'sky', 'grass')); inn = (x >= x0) & (x < x1) & (y >= y0) & (y < y1)
     gl = 318 + np.round((noise(W, 1, 50, 2, 7, 2)[0] - .5) * 12).astype(int)[x]; v = (y - y0) / (gl - y0) * 4.4 + (noise(W, H, 90, 12, 5, 2) - .5) * (1.6 if noon else 2.4); lay.put(inn & (y < gl), S + sweep(np.clip(v, 0, 4).astype(int), 40))
     n = noise(W, H, 34, 9, 6, 2); lay.put(inn & (y >= gl), G + sweep((np.where(n > .7, 4, np.where(n > .36, 3, 2)) if noon else np.clip(5 - (y - gl) / 32 + (n - .5) * 1.4, 1, 5)).astype(int), 20))
@@ -784,7 +784,7 @@ def opendoor(noon):
             for m in range(l): lay.dot(X + np.cos(a) * m, Y + np.sin(a) * m * .42, P['straw'] + (3 if m < l * .3 else k))
         fr = Lay(W, H); fr.a = lay.a.copy(); fr.a[y0:y1 - 12, x0:x1] = 0; return [('back_noon', lay, P), ('back_noon_front', fr, P)]
     for X in (366, 401): step(lay, (d >= 0) & (d < 60) & (np.abs(x - X - (X - 384) * d * .02) < 4 + d * .05), A, 6, -2)
-    step(lay, (d > 24) & (d < 116) & (np.abs(x - 384 - d * .1) < 30 + d * .3), A, 6, -1); hollow1(lay, P); return [('back_dawn', lay, P)]
+    step(lay, (d > 24) & (d < 116) & (np.abs(x - 384 - d * .1) < 30 + d * .3), A, 6, -1); who and hollow1(lay, P); return  [('back_dawn', lay, P)]
 def hollow1(lay, P):
     """what stands in the doorway, line for line as it was: too tall for the door, the neck folded over twice to bring the head in under the frame. The light is behind it: what you see is mostly edge"""
     cx = 381; y1 = BD[3]; y0 = BD[1]; C, K, B, U, M = (P[k] for k in ('coat', 'stick', 'bone', 'pump', 'stem')); y, x = np.mgrid[0:H, 0:W].astype(float)
@@ -826,8 +826,8 @@ def hollow1(lay, P):
     ho &= m; lay.put(ho, P['dark']); lay.put(ho & (~np.roll(np.roll(ho, 1, 1), 3, 0) | ~np.roll(np.roll(ho, -1, 1), 2, 0)), U + 1); lay.put(ho & ~np.roll(ho, -2, 0), U + 3)
     sx, sy = T((4, -39)); rod(lay, sx, sy + 3, sx + 3, y0 + 5, 6, 5, M, 4, -.4, -.6); rod(lay, sx + 3, y0 + 4, sx + 15, y0 + 4, 4.6, 4, M, 4, -.2, -.8); [rod(lay, sx, sy + 3, sx + (i_ - 3) * 6, sy + 7 + abs(i_ - 3) * 1.4, 2.2, .8, M, 4, -.3, -.7) for i_ in range(7)]
     lay.box(BD[0] - 1, y0 - 4, BD[2] - BD[0] + 2, 4, P['frame'] + 2); lay.box(BD[0] - 1, y0 - 1, BD[2] - BD[0] + 2, 1, P['frame'] + 4)
-NIGHT5 = Pal(wall='#04050a #080911 #0d0f1a #141725 #1d2232 #2a3042', door='#04070b #080d13 #0d151e #14202b #1e2e3a #2c4250', light='#3c4656 #66717c #a2a9a8 #e2e6de', dog='#050508 #0d0b11 #171319 #221c21 #302829 #4a3f40 #6e6260', collar='#421216', quilt='#06060c #0c0c17 #141524 #1f2133 #2c3046 #3c425a', face='#0a0c12 #566070 #6a7484 #8c98a8')
-def nightdoor():
+NIGHT5 = Pal(wall='#04050a #080911 #0d0f1a #141725 #1d2232 #2a3042', door='#04070b #080d13 #0d151e #14202b #1e2e3a #2c4250', light='#3c4656 #66717c #a2a9a8 #e2e6de', quilt='#06060c #0c0c17 #141524 #1f2133 #2c3046 #3c425a', face='#0a0c12 #566070 #6a7484 #8c98a8')
+def nightdoor(legs=(386, 416), light=1):
     P = NIGHT5; lay = Lay(W, H); y, x = np.mgrid[0:H, 0:W]; x0, x1, y0, fy = 338, 462, 136, 356; A, D, G = P['wall'], P['door'], P['light']; boards(lay, A, 0, 0, W, fy, 43, 9, 3, 6, 3); step(lay, np.abs(x - 400) > 220 + 16 * np.sin(y * .02), A, 6, -1); lay.box(0, fy - 18, W, 18, A + 2); lay.box(0, fy - 18, W, 2, A + 4); lay.box(0, fy - 3, W, 3, A)
     for e in range(13): k = 5 if e < 1 else 4 if e < 8 else 3 if e < 11 else 0; lay.box(x0 - 1 - e, y0 - 1 - e, 1, fy - y0 + e + 1, A + k); lay.box(x1 + e, y0 - 1 - e, 1, fy - y0 + e + 1, A + max(0, k - 1)); lay.box(x0 - 1 - e, y0 - 1 - e, x1 - x0 + 2 + 2 * e, 1, A + k)
     boards(lay, D, x0, y0, x1, fy, 31, 5, 3, 6, 3); lay.box(x0, y0, x1 - x0, 3, D)
@@ -837,9 +837,9 @@ def nightdoor():
         for i_ in range(-4, 5):
             if np.hypot(i_, j) < 4.4: lay.dot(x0 + 14 + i_, 256 + j, G + (1 if i_ + j < -2 else 0) if np.hypot(i_, j) < 3.5 else A)
     floor(lay, A, fy, 21, 2, 6, 400, 9); d = y - fy; gap = np.zeros((H, W), bool)
-    for X in (386, 416): gap |= np.abs(x - X - (X - 400) * d * .012) < 5 + d * .05
-    for w, l, k in ((62, 64, 1), (60, 34, 1), (58, 14, 2)): step(lay, (d >= 0) & (d < l + 3 * np.sin(x * .07)) & (np.abs(x - 400) < w + d * .5) & ~gap, A, 6, k)
-    m = (x > x0) & (x < x1 - 1); g0 = np.minimum(np.abs(x - 386), np.abs(x - 416)) < 5
+    for X in legs: gap |= np.abs(x - X - (X - 400) * d * .012) < 5 + d * .05
+    for w, l, k in ((62, 64, 1), (60, 34, 1), (58, 14, 2)) if light else (): step(lay, (d >= 0) & (d < l + 3 * np.sin(x * .07)) & (np.abs(x - 400) < w + d * .5) & ~gap, A, 6, k)
+    m = (x > x0) & (x < x1 - 1) & (light > 0); g0 = np.any([np.abs(x - X) < 5 for X in legs], 0) if legs else np.zeros((H, W), bool)
     lay.put(m & (y == fy - 4), G); lay.put(m & (y == fy - 3), G + 2); lay.put(m & (y == fy - 2), G + 3); lay.put(m & (y == fy - 1), G + 2); lay.put(m & g0 & (y >= fy - 4) & (y < fy), P['face']); lay.put(m & ~g0 & (y == fy), G)
     for j in range(-19, 20):                                                                                            # the clock on the wall
         for i_ in range(-19, 20):
@@ -847,17 +847,7 @@ def nightdoor():
             if r < 18.8: lay.dot(560 + i_, 196 + j, A + 0 if r > 17.6 else A + 5 if r > 15 and i_ + j < 2 else A + 3 if r > 15 else P['face'] + (3 if i_ + j < -15 else 2 if i_ + j < 6 else 1))
     for k in range(12): lay.box(560 + round(np.sin(k * .5236) * 12.4), 196 - round(np.cos(k * .5236) * 12.4), 2 if k % 3 == 0 else 1, 2 if k % 3 == 0 else 1, P['face'])
     rod(lay, 560, 196, 553, 200, 1, .8, P['face'], 1, out=0); rod(lay, 560, 196, 563, 185, .9, .6, P['face'], 1, out=0)
-    tuck1(lay, P, 300, 420); return [('back_shut', lay, P), ('back_bed', bed(P), P)]
-def tuck1(lay, P, X, Y):
-    """Tuck, near to, in that light: an old hound with long ears and a grey muzzle, his head low and his tail down"""
-    D = P['dog']; o = lambda Q: pmask([(X + a, Y + b) for a, b in Q]); U = lambda L: np.logical_or.reduce([o(Q) for Q in L]); y, x = np.mgrid[0:H, 0:W]
-    far_ = U([[(-46, -34), (-28, -34), (-34, -16), (-31, -5), (-26, -2), (-41, -2), (-43, -16)], [(30, -36), (44, -34), (41, -13), (44, -5), (47, -2), (32, -2), (32, -16)]]); tail = o([(-59, -55), (-65, -44), (-68, -24), (-63, -10), (-59, -9), (-60, -24), (-58, -38), (-50, -48)])
-    body = o([(-60, -52), (-48, -62), (-28, -61), (-6, -57), (14, -60), (30, -66), (42, -48), (36, -30), (20, -21), (-4, -23), (-28, -30), (-48, -28), (-60, -38)]); legs = U([[(-61, -50), (-42, -50), (-33, -34), (-44, -18), (-43, -6), (-36, -3), (-35, 0), (-54, 0), (-55, -14), (-62, -28)], [(15, -40), (36, -40), (33, -14), (35, -5), (41, -3), (41, 0), (22, 0), (22, -14)]])
-    head = o([(22, -64), (33, -75), (47, -77), (57, -71), (62, -63), (78, -57), (83, -53), (82, -47), (70, -43), (56, -43), (45, -39), (31, -44)]); ear = o([(31, -72), (42, -71), (47, -60), (45, -42), (38, -33), (30, -37), (26, -52)])
-    step(lay, ((x - X + 6) / 63.) ** 2 + ((y - Y - 1) / 5.) ** 2 < 1, P['wall'], 6, -2); lay.put(far_, D + 1); n = body | legs | tail | head | ear; sh = lambda m, a, b: ~np.roll(np.roll(m, a, 1), b, 0) & m
-    lay.put(n, D + 3); lay.put(body & (y > Y - 38) & ~legs, D + 2); lay.put(legs & (np.roll(legs, -5, 1) == 0), D + 4); lay.put(body & sh(body, 0, 5) & (y < Y - 44), D + 4); lay.put(head, D + 4); lay.put(head & (y > Y - 50), D + 3); lay.put(head & (x > X + 58), D + 5); lay.put(head & (x > X + 60) & (y < Y - 53), D + 6); lay.put(ear, D + 2); lay.put(ear & sh(ear, 3, 2), D + 3)
-    lay.put((ear & ~np.roll(ear, -1, 1)) | (ear & ~np.roll(ear, -1, 0)), D); a = n | far_; ed = a & (~np.roll(a, 1, 1) | ~np.roll(a, -1, 0) | ~np.roll(a, 1, 0)); lay.put(ed, D); rt = n & ~np.roll(n, -2, 1); lay.put(rt & (x > X + 14), D + 6); lay.put(rt & (x <= X + 14) & (y > Y - 28), D + 5); lay.put(legs & ~np.roll(legs, -1, 0), D)
-    c = np.abs((x - X - 30) * .75 + (y - Y + 42) * .62) < 1.6; lay.put(c & n & ~ear & (x > X + 16) & (x < X + 46) & (y < Y - 32), P['collar']); lay.box(X + 78, Y - 57, 5, 7, D); lay.box(X + 79, Y - 56, 2, 1, D + 6); lay.box(X + 54, Y - 63, 3, 3, D); lay.dot(X + 54, Y - 63, P['face'] + 3); lay.box(X + 66, Y - 47, 12, 1, D)
+    return [('back_shut', lay, P), ('back_bed', bed(P), P)]
 def bed(P):
     """what you see over your own feet: the quilt, and the rail at the foot of the bed"""
     lay = Lay(900, H); Q, R = P['quilt'], P['wall']; w = noise(900, 1, 40, 2, 5, 1)[0]

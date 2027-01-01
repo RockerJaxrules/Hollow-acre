@@ -229,7 +229,7 @@ const CUT3_IM={};
 function cut3Im(n){let im=CUT3_IM[n];if(!im){const src='spr/v3/cut/'+n+'.png';im=CUT3_IM[n]=new Image();im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}im.bad=1;console.warn('no art: '+src);};im.src=src+'?b='+BUILD_ID;}return im;}
 const cut3Got=W=>!W.pics||W.pics.map(cut3Im).every(im=>im.complete&&im.naturalWidth||im.bad);
 function cut3Fetch(L){for(const b of L){for(const n of [b.card,b.wide].concat(b.pre||[]))if(n&&CUT3.wides[n])cut3Got(CUT3.wides[n]);if(b.ask)for(const a of b.ask)if(a[1])cut3Fetch(a[1]);}}
-const cut3Wait=(C,dt)=>{const w=C.wide,D=CUT3.sets[C.setN],u=D&&D.wide&&!C.real&&CUT3.wides[D.wide];   // (a set that lies on a painted picture waits for it the same way: D.wide)
+const cut3Wait=(C,dt)=>{if(C.act.tuck&&!tuck3Has()&&(C.lateM||0)<8){C.lateM=(C.lateM||0)+dt;return true;}const w=C.wide,D=CUT3.sets[C.setN],u=D&&D.wide&&!C.real&&CUT3.wides[D.wide];   // (a set that lies on a painted picture waits for it the same way: D.wide)
   if(u&&!u.J&&(C.late||0)<8&&!cut3WideMake(u,3)){C.late=(C.late||0)+dt;return true;}if(!w||w.W.J||w.W.full)return false;if(cut3WideMake(w.W,3)){cut3Paint();return false;}w.late=(w.late||0)+dt;if(w.late>8){w.W.L=[];return false;}return true;};
 function cut3WideMake(W,ms){if(W.L)return cut3Ready(W,ms);if(!cut3Got(W))return false;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return cut3Ready(W,ms);}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return cut3Ready(W,ms);}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
 // a wide shot's (or a close-up's) own slow move while it holds: {pan:{x,y,z,t,e}}
@@ -284,7 +284,7 @@ function cut3Place(){const C=CUT3.cur,U=CUT3.ui;if(!C)return;const su=parseFloat
   const h=U.say.offsetHeight||130;if(cut3Tall()){top=(F.Y+F.H)*q/su+16;top=Math.min(top,innerHeight/su-h-14);}else top=innerHeight/su-h-Math.max(10,F.Y*q/su*.45);U.say.style.top=Math.round(top)+'px';C.boxY=top*su/q-F.Y;port3At(U.bust,U.say);}
 // while somebody talks, the picture goes up until they stand on the words and not behind them: the speaker and whoever they stand with. Never so far
 // that a head goes out of the top. (On a phone held upright the words are under the picture, and it stays where it is.)
-function cut3Folk(C){const F=C.frame,k=C.cam.k,L=[],m=F.H*cut3Mid(),cx=cut3Look(C)[0];for(const a of Object.values(C.act)){if(!a.vis||a.draw||!SPR[a.s])continue;const own=a.s===a.id?cut3Person(a.id):null,X=F.W/2+(a.x-cx)*PPM*k,Y=m+(a.z-C.cam.z)*PPM*k-a.lift*k,h=(own&&own.h||48)*k;if(X>0&&X<F.W&&Y>0&&Y-h<F.H)L.push({a,X,Y,top:Y-h});}return L;}
+function cut3Folk(C){const F=C.frame,k=C.cam.k,L=[],m=F.H*cut3Mid(),cx=cut3Look(C)[0];for(const a of Object.values(C.act)){if(!a.vis||a.draw||!SPR[a.s])continue;const own=(a.s===a.id||/^k\d$/.test(a.id))?cut3Person(a.s):null,X=F.W/2+(a.x-cx)*PPM*k,Y=m+(a.z-C.cam.z)*PPM*k-a.lift*k,h=(own&&own.h||48)*k;if(X>0&&X<F.W&&Y>0&&Y-h<F.H)L.push({a,X,Y,top:Y-h});}return L;}
 function cut3Lift(C,dt){if(C.wide){C.up=C.upTo=C.upT=0;return;}
   if((C.say||C.ask)&&C.boxY!==undefined){C.upT=2.2;const k=C.cam.k,L=cut3Folk(C),me=C.say&&L.find(q=>q.a.id===C.say.who),you=L.find(q=>q.a.id==='you'),fit=q=>{let f=-1e9,h=1e9;for(const p of q){f=Math.max(f,p.Y);h=Math.min(h,p.top);}return q.length?Math.max(0,Math.min(f+5*k-C.boxY,h-17*k)):0;};
     C.upTo=C.still&&!cut3Tall()?0:Math.max(fit(me?L.filter(p=>Math.abs(p.X-me.X)<150*k&&Math.abs(p.Y-me.Y)<56*k):L),me?fit([me]):0,me&&you?fit([me,you]):0)/(PPM*k);}
@@ -326,7 +326,7 @@ function cut3Step1(C,dt){if(cut3Wait(C,dt))return;C.t+=dt;C.pt+=dt;if(C.pre&&C.p
 // path, on their own feet: a sheet's step covers so much ground, and the frames are counted off the ground they cover. Nobody goes faster than their drawn legs
 // can (CUT3_LEGS frames a second). Whoever has to go the other way turns round first, by way of the side (cut3Round), and whoever sits gets up first (a.bend).
 const CUT3_LEGS=20,CUT3_ACC=5.5,CUT3_OPP={N:'S',S:'N',E:'W',W:'E'};
-const cut3Fpm=(a,d)=>{const q=a.s===a.id&&(CUT3.people||(typeof PEOPLE3!=='undefined'?PEOPLE3:{}))[a.id];return q&&cut3Has(q.s)?(d==='N'||d==='S')&&q.ns||q.fpm||10.7:a.clip==='run'?6.9:6.54;};   // frames a metre: a townsperson's, and today's player's as they walk in play
+const cut3Fpm=(a,d)=>{const q=(a.s===a.id||/^k\d$/.test(a.id))&&(CUT3.people||(typeof PEOPLE3!=='undefined'?PEOPLE3:{}))[a.id];return q&&cut3Has(q.s)?(d==='N'||d==='S')&&q.ns||q.fpm||10.7:a.clip==='run'?6.9:6.54;};   // frames a metre: a townsperson's, and today's player's as they walk in play
 // out of a coat, a bag or a book, and away again (take: {id: thing}, put: [ids]): the hand is there first, in the person's own drawn pose, then the thing comes up into it,
 // opening as it comes (a.open, 0 to 1: a thing's own `draw` may read it). Putting away is the same backwards. Six tenths of a second either way
 function cut3Take(a,dt){const q=a.tk;q.t+=dt;if(q.h){if(q.t>=.3&&!a.hold)a.hold=q.h;a.open=cut3Cl((q.t-.3)/.3,0,1);if(q.t>=.6){a.tk=null;a.open=undefined;}}
@@ -545,7 +545,7 @@ function cut3Frm(a,m,C){const F=m.clips;let c,f;const Q=a.pose&&m.poses&&m.poses
   else if(a.clip==='run'&&F.run){c='run';f=1+Math.floor(a.st||0)%8;}else if(a.clip==='walk'||a.clip==='run'){c='walk';f=1+Math.floor(a.st||0)%8;}else{c=F.idle?'idle':'walk';f=c==='idle'?Math.floor(a.t*(1.6+a.ph*.12)+a.ph)%4:0;}
   const q=F[c]||F.idle||F.walk,d=q[a.dir]?a.dir:'S';return [c,d,f%(q[d]||[0,1])[1]];}
 function cut3Who(g,a,x,y,C){if(a.rise){const q=a.rise,u=cut3Cl(q.t/q.T,0,1),h=Math.round(44*(q.up?1-cut3E.io(u):cut3E.io(u))),sh=a.sh;a.rise=null;a.sh=false;g.save();g.beginPath();g.rect(Math.round(x)-50,Math.round(y)-140,100,141);g.clip();cut3Who(g,a,x,y+h,C);g.restore();a.sh=sh;a.rise=q;return;}
-  if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const own=a.s===a.id?cut3Person(a.id,a.skin==='black'):null,nm=own?own.use:a.s,m=SPR[nm];if(!m)return;const h=a.hold,ask=h&&(h.need||(h.on&&CUT3_FULL.includes(a.id)?'hold':0));
+  if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const own=(a.s===a.id||/^k\d$/.test(a.id))?cut3Person(a.s,a.skin==='black'):null,nm=own?own.use:a.s,m=SPR[nm];if(!m)return;const h=a.hold,ask=h&&(h.need||(h.on&&CUT3_FULL.includes(a.id)?'hold':0));
   if(a.pose&&a.pose.auto&&(a.pose.auto!==ask||a.clip!=='idle'))a.pose=null;if(ask&&!a.pose&&a.clip==='idle'&&cut3Able(a.id,ask)){cut3Pose(a,ask);a.pose.auto=ask;}
   const [c,d,f]=own?cut3FrmOwn(a,own,C):cut3Frm(a,m,C);y-=a.lift;
   if(a.sh){g.fillStyle='rgba(14,10,20,.32)';g.beginPath();g.ellipse(x,y+1,10,4,0,0,6.3);g.fill();}
@@ -570,7 +570,7 @@ function cut3Skin(s,kind){const key=s+':'+(typeof kind==='string'?kind:kind.n);l
       const red=d[i]>120&&d[i+1]<d[i]*.42;if(fy<t0+16&&!(cap&&fy<t0+10))continue;if(!red&&keep.has(hx(i))&&d[i]>=d[i+2]*.85&&d[i]>70)continue;const l=d[i]*.3+d[i+1]*.55+d[i+2]*.15,q=R[Math.min(5,Math.floor(l/38))];d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];}}
   g.putImageData(id,0,0);k={c,rows};CUT3.skins.set(key,k);return k;}
 // the sign over a head, and the little one while someone speaks
-function cut3Sign(g,a,x,y,C){const own=a.s===a.id?cut3Person(a.id):null,top=a.top||(own&&own.h?own.h+2:0)||(SPR[a.s]&&a.s!=='farmer'?50:48),sp=C.say&&C.say.who===a.id;
+function cut3Sign(g,a,x,y,C){const own=(a.s===a.id||/^k\d$/.test(a.id))?cut3Person(a.s):null,top=a.top||(own&&own.h?own.h+2:0)||(SPR[a.s]&&a.s!=='farmer'?50:48),sp=C.say&&C.say.who===a.id;
   if(a.emo){const e=a.emo,u=Math.min(1,e.t*7),hop=e.t<.3?Math.round(Math.sin(e.t/.3*3.14)*4):0,Y=y-top-13-hop,al=e.t>1.9?1-(e.t-1.9)/.3:1;g.globalAlpha=cut3Cl(al*u,0,1);cut3Bub(g,x-7,Y,15,13);cut3Ico(g,e.k,x,Y+6);g.globalAlpha=1;return;}
   if(sp&&!C.say.done){const Y=y-top-9,n=Math.floor(C.t*5)%4;cut3Bub(g,x-7,Y,15,9);g.fillStyle='#5a3418';for(let i=0;i<3;i++)if(i<n||n===3)g.fillRect(x-4+i*4,Y+3,2,2);}}
 function cut3Bub(g,x,y,w,h){g.fillStyle='#1a0e06';g.fillRect(x+1,y-1,w-2,h+2);g.fillRect(x-1,y+1,w+2,h-2);g.fillRect(x,y,w,h);g.fillStyle='#f4e6c8';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);const m=x+(w>>1);g.fillStyle='#1a0e06';g.fillRect(m-2,y+h+1,5,1);g.fillRect(m-1,y+h+2,3,1);g.fillRect(m,y+h+3,1,1);g.fillStyle='#f4e6c8';g.fillRect(m-1,y+h,3,1);g.fillRect(m,y+h+1,1,1);}

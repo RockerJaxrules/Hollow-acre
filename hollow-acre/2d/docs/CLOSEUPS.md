@@ -6,7 +6,9 @@ game's own ramps and outlines, no gradients, no blur, no fine noise. A picture o
 **What the screen shows.** Desktop: 640 by 321 picture pixels between the bars. A phone held upright: 390 by 512. The camera drifts a little, so draw the whole
 size given. The speech box covers the lowest quarter while someone speaks; nothing that matters goes there. Things that move are drawn as their own frames or layers.
 
-**Rules that hold for all of them.** No painted hand, arm or face of a person: people in a close-up are their own walking figures. The scarecrow and the pumpkin
+**They move, and people are seen in them** (decisions 202, 203; this replaces the old rule of no painted hands or faces). Each is a small animation of six or more drawn frames or layers. Faces match the talking pictures (`spr/v3/portraits`), the player is the one made in the maker, the dog is Max, the creature is the Hollow's own art. Drawn by `tools/art2x/reset/closeup.py`, played by `src/close3.js`; `tools/v3/test_figures.js` fails on an old dog or an old player. Done: `back_shut` with Max (13).
+
+**Rules that hold for all of them.** The scarecrow and the pumpkin
 are the Hollow's own art and keep their design. The coffin plate and every card say Elias Hollow or nothing.
 
 **Order.** First: valley_rain, seat_card, acre_dusk, last_night. (agnes_face is out: until her new chat portrait exists the scene shows her own figure in her

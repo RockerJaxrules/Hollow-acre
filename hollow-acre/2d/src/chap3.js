@@ -291,13 +291,10 @@ function cp3Dog(dt){if(!cp3F('tuck')){CP3.dog=null;return;}let d=CP3.dog;const r
   let r=d.v*dt,mx=0,mz=0;while(r>1e-6&&T.length){const q=T[0],dx=q[0]-d.x,dz=q[1]-d.z,D=H(dx,dz),k=D<=r?1:r/D;d.x+=dx*k;d.z+=dz*k;mx+=dx*k;mz+=dz*k;r-=D*k;if(k===1)T.shift();else break;}
   if(d.v>0){const k=Math.min(1,dt*12);d.hx=(d.hx||0)+(mx/dt-(d.hx||0))*k;d.hz=(d.hz||0)+(mz/dt-(d.hz||0))*k;const ax=Math.abs(d.hx),az=Math.abs(d.hz),side=d.f==='E'||d.f==='W'||!d.f;   // he looks another way only once he goes another way
     if(ax+az>.2){if(ax>=az*(side?.75:1.3)){d.f=d.hx<0?'W':'E';d.d=d.hx<0?-1:1;}else d.f=d.hz<0?'N':'S';}d.fast=d.v>(d.fast?3.1:3.9);d.w=(d.w||0)+H(mx,mz);d.s=0;}else{d.hx=d.hz=0;d.s+=dt;}d.mv=d.v>0?1:0;}
-// his own pictures come from creatures3.js (tuck3Draw); until they're in, a plain dog of a few boxes
+// his own pictures come from creatures3.js (tuck3Draw)
 function cp3DogDraw(X,Y,o){if(typeof tuck3Has==='function'&&tuck3Has()){const side=o.d<0?'W':'E',a=o.act&&(performance.now()-o.act[1])/1000;if(a>=0&&a<3&&!o.mv)tuck3Draw(X,Y,o.act[0],'S',a,{ctx:ctx2});else if(o.mv)tuck3Draw(X,Y,o.fast?'trot':'walk',o.f||side,o.w||0,{ctx:ctx2});else if(o.lie)tuck3Draw(X,Y,'lie',side,o.s===undefined?99:o.s-14,{ctx:ctx2});
     else if(o.sit)tuck3Draw(X,Y,'sit',o.f||side,o.s-1.4,{ctx:ctx2});else tuck3Draw(X,Y,'stand',o.f||side,performance.now()/1000,{ctx:ctx2});return;}
-  const g=ctx2,f=o.d,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(X+(f>0?x:-x-w)),Math.round(Y+y),w,h);},K='#4a3530',A='#f3eadf',B='#fffdf6',D='#f0dfbe';
-  if(o.lie){R(-13,-8,25,8,K);R(-12,-7,20,6,A);R(-12,-7,20,2,B);R(6,-10,8,8,K);R(7,-9,6,6,A);R(7,-9,3,5,D);R(12,-6,3,3,K);R(-16,-4,4,3,K);return;}
-  if(o.sit){R(-7,-18,12,18,K);R(-6,-17,10,16,A);R(-6,-17,4,9,B);R(1,-24,9,9,K);R(2,-23,7,7,A);R(2,-24,3,6,D);R(9,-20,4,4,K);R(6,-21,1,1,'#1a1012');R(-11,-3,5,3,K);R(1,-2,3,2,D);return;}
-  const w=o.mv?Math.floor(o.w*4)%2:0;R(-12,-15,20,9,K);R(-11,-14,18,7,A);R(-11,-14,18,2,B);for(const [x,q] of [[-11,w],[-7,1-w],[3,w],[6,1-w]])R(x,-7,3,q?6:7,K);R(6,-21,10,9,K);R(7,-20,7,7,A);R(7,-21,3,7,D);R(14,-17,4,4,K);R(11,-18,1,1,'#1a1012');R(-16,-17,5,3,K);}
+  }   // (not in yet: he isn’t drawn, and no other dog ever is)
 
 // a big animal the table stands somewhere: a prop with beast:"horse" (goat, sheep, cow), and flip (faces E), coat, clip ("uneasy"). creatures3.js draws it and lets it live
 function cp3Beast(p,o,D){if(typeof beast3!=='function'||(S.room||null)!==cp3Room(o.at)||!onScreen(p.x,p.z,160))return;const k=JSON.stringify([o.beast,o.at]),e=(CP3.bs=CP3.bs||{})[k]||(CP3.bs[k]={});e.x=p.x;e.z=p.z;e.flip=o.flip?1:0;e.coat=o.coat|0;if(o.clip)e.clip3=o.clip;else delete e.clip3;D.push({z:p.z,mind:1,draw(){beast3(o.beast,e);}});}
