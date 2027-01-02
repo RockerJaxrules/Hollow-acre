@@ -22,7 +22,7 @@ const mus3Scene=id=>MUS3_SCENE[id]||MUS3_SCENE[String(id).split('/')[0]]||'';
 if(MUS3.on){
   // how loud, how long (seconds, without the half second at either end of the chase, which goes round); how long it is quiet afterwards
   const N={morning:{v:.34,q:[45,85]},town:{v:.30,q:[40,75]},evening:{v:.36,q:[40,75]},rain:{v:.40,q:[25,60]},night:{v:.42,q:[70,140]},chase:{v:.5,loop:51.2},
-      dread:{v:.5,q:[14,30]},hush:{v:1.5,q:[6,12]},wrong:{v:.5,q:[200,300]},sting:{v:.62,q:[30,40]}},SOFT={dread:1,hush:1,wrong:1,sting:1,'':1},
+      dread:{v:.5,q:[14,30]},hush:{v:3,q:[6,12]},wrong:{v:.5,q:[200,300]},sting:{v:.62,q:[30,40]}},SOFT={dread:1,hush:1,wrong:1,sting:1,'':1},
     CUE={valley:'morning',supper:'evening',dread:'dread',hush:'hush',wrong:'wrong',harvest:'town'},buf={};let busy=false;
   const load=n=>buf[n]||(buf[n]=fetch('spr/v3/audio/'+n+'.json?b='+BUILD_ID).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(o=>{const s=atob(o.mp3),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);return a.buffer;})
     .catch(e=>{delete buf[n];MUS3.gone[n]=(MUS3.gone[n]||0)+1;console.warn('no music: '+n);return null;}));
