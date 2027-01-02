@@ -31,7 +31,8 @@ function netRoom(name){const r=HollowNet.joinRoom({appId:NET_APP,turnConfig:NET_
     emit(topic,data,to){if(!open)return Promise.resolve();try{evSend({t:topic,d:data},to);}catch(e){}return Promise.resolve();},
     on(topic,fn){(evh[topic]=evh[topic]||[]).push(fn);return ()=>{const a=evh[topic],i=a?a.indexOf(fn):-1;if(i>=0)a.splice(i,1);};},
     leave(){open=false;cbs.length=0;try{const q=r.leave();if(q&&q.catch)q.catch(()=>{});}catch(e){}return Promise.resolve();}};}
-function netLobby(){let cur=netRoom('valley');const L={net:true,
+const NET_V3=/[?&]v3=1(&|$)/.test(location.search)||window.HOLLOW_V3===1;   // (the new game has no valley for everybody: no line until there's a farm code. coop3.js)
+function netLobby(){if(NET_V3)return co3Lobby();let cur=netRoom('valley');const L={net:true,
   presence:p=>cur.presence(p),onPeers:cb=>cur.onPeers(cb),onConnection:cb=>cur.onConnection(cb),connected:()=>true,
   async join(n){try{await cur.leave();}catch(e){}cur=netRoom(n||'valley');return cur;},
   async rejoin(){return L.join('valley');},get current(){return cur;}};return L;}

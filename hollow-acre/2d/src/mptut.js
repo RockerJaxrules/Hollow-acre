@@ -18,6 +18,6 @@ const mptActed=()=>{try{if(S.tut)S.tut.acted=true;}catch(e){}};
 {const _s=openShop;openShop=function(){mptActed();return _s.apply(this,arguments);};}
 // someone new to the valley makes their character first, then walks onto the farm
 {const go=()=>{const b=[...document.querySelectorAll('#title button')].find(x=>/^Join farm/.test(x.textContent));if(!b){if($('loadScr'))setTimeout(go,400);return;}
-    b.addEventListener('click',e=>{if(b._made)return;let own=null,made=null;try{own=readSave();made=localStorage.getItem('hollowLook'+ACCT_SUFFIX);}catch(x){}if(own||made)return;   // (no save and no character made on this profile yet)
+    b.addEventListener('click',e=>{if(b._made)return;let own=null,made=null;try{own=readSave();made=localStorage.getItem('hollowLook'+ACCT_SUFFIX)||NET_V3&&localStorage.getItem('hollowLook'+ACCT_SUFFIX+'|v3');}catch(x){}if(own||made)return;   // (no save and no character made on this profile yet)
       e.stopImmediatePropagation();e.preventDefault();window.openWardrobe();S.paused=false;$('cKick').textContent='Who’s joining';$('cGo').textContent='Join the farm';
       const once=()=>{$('cGo').removeEventListener('click',once);b._made=true;setTimeout(()=>{toast('Off to the farm…',1.6);b.click();},60);};$('cGo').addEventListener('click',once);},true);};setTimeout(go,300);}

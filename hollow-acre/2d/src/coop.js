@@ -19,7 +19,7 @@ const peerName=(look,tl)=>{const k=look&&lookKey(look);const n=k&&CO.sprites[k];
 // joining
 async function coopStart(){let room=null;
   // on claude.ai (where the page can't open outside connections) use Claude's live room; everywhere else, direct peer-to-peer
-  try{if(typeof claude!=='undefined'&&claude.use){const r=await claude.use('room');if(r){room=claudeAdapt(r);CO.mode='claude';}}}catch(e){room=null;}
+  try{if(typeof claude!=='undefined'&&claude.use){const r=await claude.use('room');if(r){room=claudeAdapt(r);if(NET_V3)room=co3Lobby(room);CO.mode='claude';}}}catch(e){room=null;}
   if(!room&&typeof HollowNet!=='undefined'&&typeof RTCPeerConnection!=='undefined'){try{room=netLobby();CO.mode='p2p';}catch(e){room=null;}}
   if(!room){CO.status='unavailable';return;}CO.lobby=room;CO.status='connecting';
   room.onConnection(c=>{CO.status=c?'online':'connecting';},()=>{CO.status='unavailable';});await coopJoin('');}
