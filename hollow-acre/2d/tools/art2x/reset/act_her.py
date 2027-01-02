@@ -94,7 +94,8 @@ def main(src, out):
         for c in range(1, 5):
             B, L, T = base.cell(row, c), bl.cell(row, c), tr.cell(row, c); dy = min(y for y in range(64) for x in range(48) if px(L, x, y)) - y0
             if row == 18 and c in (2, 3): dy = 8
-            A = arms(bl, L, B, side); say.append(f'{row}.{c} dy {dy} arms {len(A)}'); sleeve = set().union(*[a[0] | lines(L, a[0]) for a in A]) if A else set()
+            seen = B.copy(); seen[(L[..., 3] > 127) | (T[..., 3] > 127)] = 0      # (what this file has put under her clothes before is no hand: a second run is the first again)
+            A = arms(bl, L, seen, side); say.append(f'{row}.{c} dy {dy} arms {len(A)}'); sleeve = set().union(*[a[0] | lines(L, a[0]) for a in A]) if A else set()
             low = max(y for y in range(64) for x in range(48) if px(L, x, y) and (bl.step.get(px(L, x, y), ('', 0))[0] == 'top'))
             bare = B.copy()
             for S, sh, tip, H in A:                                    # her arm under the sleeve: only a short sleeve shows it
@@ -149,7 +150,7 @@ def main(src, out):
                         for q in S: put(C, *q, R(bl.step[px(L, *q)][1]))
                         for q in lines(L, S): put(C, *q, LINE)
                         far = along(tip)
-                        for q in H | lines(B, H):
+                        for q in H | lines(seen, H):
                             d = far - along(q)
                             if d > 3.6: p = px(B, *q); put(C, *q, LINE if p == LINE else R({1: 1, 2: 2, 3: 3, 4: 4}[base.step.get(p, ('', 2))[1]]))
             # shorts end above the knee, the skirt hangs from the waist and lies wider the lower she is
@@ -177,7 +178,7 @@ def main(src, out):
                     u = min(sx) + round((x - p) * (max(sx) - min(sx)) / (q - p)); v = px(s0, u, r)
                     if v: put(C, x, a + i, v)
             for S, sh, tip, H in A:                                    # her hand is before it
-                for q in H | lines(B, H):
+                for q in H | lines(seen, H):
                     for g in (K, S_): put(g.cell(row, c), *q, None)
             B[:] = bare
             for t in TOPS:                                             # a gap of one pixel between arm and side is a line
@@ -195,6 +196,13 @@ def main(src, out):
 def check(d):
     """every look of her garments in every frame of these rows: nothing see-through inside her, no pixel alone"""
     bad = []; G = {n: Sh(d, f'pl_{n}_f') for n in ['base', 'bottom_trousers', 'bottom_shorts', 'bottom_skirt', 'shoes_ridingboots', 'top_blouse'] + ['top_' + t for t in TOPS]}
+    for row in range(16, 20):                                          # her hands are seen in every garment (a long sleeve takes her forearm)
+        for c in range(1, 5):
+            L, T, B = (G[n].cell(row, c) for n in ('top_blouse', 'bottom_trousers', 'base')); seen = B.copy(); seen[(L[..., 3] > 127) | (T[..., 3] > 127)] = 0
+            for H in [a[3] for a in arms(G['top_blouse'], L, seen, row in (17, 19))]:
+                for n in ['bottom_shorts', 'bottom_skirt'] + ['top_' + t for t in TOPS]:
+                    k = sum(px(G[n].cell(row, c), *q) is not None for q in H)
+                    if k > len(H) * .62: bad.append(f'{n} {row}.{c}: {k} of her hand\'s {len(H)} pixels are covered')
     for t in ['blouse'] + list(TOPS):
         for b in ('trousers', 'shorts', 'skirt'):
             L = ['base'] + (['shoes_ridingboots', 'bottom_' + b] if b == 'skirt' else ['bottom_' + b, 'shoes_ridingboots']) + ['top_' + t]
