@@ -730,7 +730,7 @@ function val3FindSet(P_,say,x,z,m){
 // where a trail stops there's a reason for it: [what, x, z, turned]
 const V3ENDS=[['camp',37.4,-267.6],['den',-75.6,-164.6],['logs',179.8,-105.4],['scare',45,-44.6],['apples',82.4,80.4],['hearth',-85.4,236.8]];
 function val3Finds(){for(const [k,x,z,m] of V3ENDS)val3FindSet(V3FIND[k][0],V3FIND[k][1],x,z,m||1);val3Box('parkbench',190.6,-34.4);
-  const cell=new Set(),K=(x,z)=>Math.floor(x/3)+','+Math.floor(z/3);for(const o of OBJ)if(!o.room&&o.x<600)cell.add(K(o.x,o.z));for(const h of HOUSES)for(let x=h.x-6;x<=h.x+6;x+=3)for(let z=h.z-9;z<=h.z+3;z+=3)cell.add(K(x,z));
+  const cell=new Set(),K=(x,z)=>Math.floor(x/3)+','+Math.floor(z/3);for(const o of OBJ)if(!o.room&&o.x<600)cell.add(K(o.x,o.z));for(const h of HOUSES)for(let x=h.x-6;x<=h.x+6;x+=3)for(let z=h.z-9;z<=h.z+3;z+=3)cell.add(K(x,z));{const q=VAL3.rimAt;if(q)cell.add(K(q[0]+3,q[1]+2.2));}   // (nothing is sown beside the railway's gate on the rim)
   const clear=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(cell.has(K(x+a*3,z+b*3)))return false;return true;};const last={};let n=0;
   // (a punt lies in the water by its bank, with reeds at both ends)
   const punt=(x,z)=>{for(let r=0;r<=7;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const X=Math.round(x)+a,Z=Math.round(z)+b;if(![-1.5,-.7,0,.7,1.5].every(q=>t3InWet(X+q,Z)&&t3InWet(X+q,Z-.6))||!clear(X,Z))continue;
