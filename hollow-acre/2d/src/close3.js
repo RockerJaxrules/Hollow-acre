@@ -14,13 +14,16 @@ if(V3.on&&typeof wdInstall==='function'&&typeof shCov==='function'){
     const s=side,leg=14,lx=17,fx=s*6;cp(lx,51,leg,H-51,lx+fx,51);                                     // the shin and the boot, out in front
     for(let i=0;i<2;i++)cp(lx,47,leg,5,lx+(i?0:fx),49);cp(lx,47,leg,1,lx+(s>0?3:-3),49);              // the thigh, level, from the knee back to the hip
     cp(0,0,W,47,0,4);};
+  // and lying, her eyes shut: the same frame on its side, measured, so the whole of her is inside her own cell and on the ground
+  const lie=(g,c,X,Y,x,y)=>{const d=c.getContext('2d').getImageData(X,Y,W,H).data;let a=W,b=0,t=H,e=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>8){a=Math.min(a,i);b=Math.max(b,i+1);t=Math.min(t,j);e=Math.max(e,j+1);}if(b<=a)return;
+    const w=b-a,h=e-t;g.save();g.beginPath();g.rect(x,y,W,H);g.clip();g.translate(x+Math.round((W+h)/2),y+H-1-w);g.rotate(Math.PI/2);g.drawImage(c,X+a,Y+t,w,h,0,0,w,h);g.restore();};
   const fill=P=>{const c=IMG[SPR.farmer.src];if(!c||!c.getContext)return;const g=c.getContext('2d'),C=SPR.farmer.clips,has=(t,r,f)=>shCov(P,t,r,f),can=SPR.farmer_can&&IMG[SPR.farmer_can.src];if(![8,9,10,11].every(r=>has('',r,0)))return;
     const src=document.createElement('canvas');src.width=c.width;src.height=H*29;const q=src.getContext('2d');q.drawImage(c,0,0);g.imageSmoothingEnabled=false;
     for(const k of ['sit','thrust','slash','spellcast','hurt'])for(const d in C[k]||{}){const [r,n]=C[k][d];if(has('',r,0))continue;const o={N:0,W:1,S:2,E:3}[d],R=8+o,side=d==='E'?1:d==='W'?-1:0;
       for(let f=0;f<n;f++){const x=f*W,y=r*H,i=f%4*W;g.clearRect(x,y,W,H);
         if(k==='sit')sit(g,src,i,R*H,x,y,side);
         else if((k==='thrust'||k==='slash')&&can&&shCov(P,'_can',12+o,2))g.drawImage(can,Math.min(f,5)*W,(12+o)*H,W,H,x,y,W,H);
-        else if(k==='hurt'&&f>0){if(f<3)sit(g,src,0,10*H,x,y,0);else{g.save();g.translate(x+54,y+34);g.rotate(Math.PI/2);g.drawImage(src,0,10*H+10,W,H-10,0,0,W,H-10);g.restore();}}
+        else if(k==='hurt'&&f>0){if(f<3)sit(g,src,3*W,10*H,x,y,0);else lie(g,src,3*W,10*H,x,y);}
         else g.drawImage(src,i,R*H,W,H,x,y,W,H);}
       CL3.laid++;(P.laid||(P.laid={}))[r]=1;}};
   {const _w=wdInstall;wdInstall=function(set,tools){const r=_w.apply(this,arguments);try{if(SH.pl&&tools&&tools.includes(''))fill(SH.pl);}catch(e){console.error('close3',e);}return r;};}
