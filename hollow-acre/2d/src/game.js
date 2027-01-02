@@ -350,7 +350,7 @@ function update(dt){slamUpdate(dt);mindUpdate(dt);lifeUpdate(dt);
   for(const c of crows){c.t+=dt;const dp=Math.hypot(P.x-c.x,P.z-c.z);
     if(c.state==='perch'){if(dp<3){c.state='fly';const dx=c.x-P.x,dz=c.z-P.z,dd=Math.hypot(dx,dz)||1;c.vx=dx/dd*5;c.vz=dz/dd*5;c.y=0;SFX.caw(0);c.t=0;}}
     else{c.x+=c.vx*dt;c.z+=c.vz*dt;c.y+=dt*2.5;if(c.t>12&&dp>9){c.state='perch';c.x=c.hx;c.z=c.hz;c.y=0;}}}
-  if(A.ok){const nt=nightAmt,ct=A.ctx.currentTime;A.drone.gain.setTargetAtTime(S.bound?0:nt*.14+danger*.12,ct,.5);A.wind.gain.setTargetAtTime(.04+nt*.05+(S.storm?.05:0),ct,.5);
+  if(A.ok){const nt=nightAmt,ct=A.ctx.currentTime,air=typeof MUS3!=='undefined'&&MUS3.on?MUS3.air:1;A.drone.gain.setTargetAtTime(S.bound?0:(nt*.14+danger*.12)*air,ct,.5);A.wind.gain.setTargetAtTime((.04+nt*.05+(S.storm?.05:0))*air,ct,.5);
     A.tense.gain.setTargetAtTime(H.lit&&H.state!=='gone'?.03:danger>.6?.012:0,ct,.15);
     A.rain.gain.setTargetAtTime(S.storm&&isNight()?.07:0,ct,1);A.rainLow.gain.setTargetAtTime(S.storm&&isNight()?.1:0,ct,1);
     musicT-=dt;if(musicT<=0){const nightM=nt>.5&&!S.bound;if(nightM){const f=nightMel[mel++%nightMel.length];if(f)SFX.note(f*(danger>.5?.94:1)*.5,.035,true);musicT=.9+danger*.4;}
