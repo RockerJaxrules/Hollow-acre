@@ -12,6 +12,7 @@ const rtH=(a,b)=>{const v=Math.sin(a*91.17+b*47.31)*43758.5453;return v-Math.flo
 const rainDay=d=>d>=3&&rtH(d,3)<.27;
 const rainNow=()=>rainDay(S.day)&&S.hour>=9.5&&S.hour<15.5&&!S.room;
 const raining=()=>rainDay(S.day)&&S.hour>=9.5&&S.hour<15.5;
+const rainK=()=>raining()?Math.max(0,Math.min(1,(S.hour-9.5)/.4,(15.5-S.hour)/.4)):0;   // how much of it: it comes and goes little by little, and the light with it
 // ---- places for the week's routines
 Object.assign(PL,{pond:[49,32.6,1.6],market:[36.6,-14.4,.6],well_court:[31.6,-15.2,1],trash:[41.2,-3.1,.15],lap_a:[38.4,-3,.4],lap_b:[59.4,-3,.4],lap_c:[59.6,10.6,.4],lap_d:[38.2,10.6,.4],
   stall_shop:[37.4,-14.2,.4],green_bench:[42.6,7.4,.4]});
@@ -103,7 +104,7 @@ interact.push({x:0,z:0,r:1,on:()=>S.room==='home_hale',label:()=>'Stove',ok:()=>
   // (owner: "rain is making ripple effects on air") the splashes were rings at random places on the screen, so they showed on roofs
   // and in the sky; they are drawn on the ground now, where the drops land (fixes360.js), under everything that stands on it
   ctx2.restore();};}
-{const _am=ambient;ambient=function(h){const a=_am(h);if(!raining())return a;const k=S.room?.82:.8;return [a[0]*k,a[1]*k,a[2]*(k+.04)];};}
+{const _am=ambient;ambient=function(h){const a=_am(h),r=rainK();if(!r)return a;const k=1-(S.room?.18:.2)*r;return [a[0]*k,a[1]*k,a[2]*(k+.04*r)];};}
 {let acc=0;const _u=update;update=function(dt){_u(dt);acc+=dt;if(acc<.5||!A||!A.ok||!A.rain)return;acc=0;try{if(raining()&&!isNight())A.rain.gain.setTargetAtTime(S.room?.025:.06,A.ctx.currentTime,1);}catch(e){}};}
 // ---- a spot inside a gathering place is never inside a prop or in the water: try a few, fall back to the middle
 {const _px=placeXY;placeXY=function(key,n){const p=PL[key];if(!p)return null;for(let i=0;i<8;i++){const q=_px(key,n);if(!q)return q;const t={x:q[0],z:q[1]};collide(t,.34);

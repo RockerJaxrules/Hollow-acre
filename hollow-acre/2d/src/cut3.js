@@ -584,12 +584,13 @@ function cut3Ico(g,k,x,y){const q=CUT3_ICO[k];if(!q)return;const w=q.reduce((m,r
 // passes: 2 on the ground, under everybody (where the drops land), 0 under the light, 1 over it. A drop in the air is not painted across a person: a pale
 // fleck on black clothes looks like something under them poking through. CUT3.dry: the people's boxes this frame, in this canvas's pixels
 const cut3Dry=(x,y)=>[x-13,y-60,x+13,y+1];
-function cut3Wx(g,C,w,h,t,ix,iy,pass){const k=C.wx;if(!k)return;
+// C.k: how much of it there is, 0 to 1. Less of it is fewer drops, the last of them faint, and a thinner mist: weather never begins or ends from one picture to the next
+function cut3Wx(g,C,w,h,t,ix,iy,pass){const k=C.wx,K=C.k===undefined?1:C.k;if(!k||K<=0)return;const few=(i,n)=>K>=1?1:Math.max(0,Math.min(1,(K*n*1.2-i)/(n*.2)));
   if((k==='drizzle'||k==='rain')&&pass>0){const wet=CUT3.dry||[],n=Math.round(w*h/(k==='rain'?1100:2300)),H2=h+60,len=k==='rain'?7:5;g.fillStyle=k==='rain'?'rgba(190,206,230,.5)':'rgba(206,216,232,.36)';
-    if(pass===1)for(let i=0;i<n;i++){const s=300+hash(i,3)*160,wx=hash(i,11)*w*3,y=((hash(i,7)*H2*4+t*s)%H2)-30,x=((wx-ix-y*.22+t*9)%w+w)%w,X=Math.round(x),Y=Math.round(y);if(wet.some(b=>X>=b[0]&&X<=b[2]&&Y+len>b[1]&&Y<=b[3]))continue;g.fillRect(X,Y,1,len);}
-    if(pass===2)g.fillStyle='rgba(210,220,236,.4)';if(pass===2)for(let i=0;i<n*.7;i++){const c=Math.floor(t*2.2+hash(i,5)),p=(t*2.2+hash(i,5))%1,X=((hash(i*3+c,17)*w*2-ix)%w+w)%w,Y=((hash(i*7+c,23)*h*2-iy)%h+h)%h,r=1+Math.floor(p*3);if(p>.5)continue;g.fillRect(Math.round(X)-r,Math.round(Y),1,1);g.fillRect(Math.round(X)+r,Math.round(Y),1,1);g.fillRect(Math.round(X),Math.round(Y)-1,1,1);}}
+    if(pass===1)for(let i=0;i<n;i++){const s=300+hash(i,3)*160,wx=hash(i,11)*w*3,y=((hash(i,7)*H2*4+t*s)%H2)-30,x=((wx-ix-y*.22+t*9)%w+w)%w,X=Math.round(x),Y=Math.round(y);if(wet.some(b=>X>=b[0]&&X<=b[2]&&Y+len>b[1]&&Y<=b[3]))continue;if(K<1){const q=few(i,n);if(q<=0)break;g.globalAlpha=q;}g.fillRect(X,Y,1,len);}
+    if(pass===2)g.fillStyle='rgba(210,220,236,.4)';if(pass===2)for(let i=0;i<n*.7;i++){const c=Math.floor(t*2.2+hash(i,5)),p=(t*2.2+hash(i,5))%1,X=((hash(i*3+c,17)*w*2-ix)%w+w)%w,Y=((hash(i*7+c,23)*h*2-iy)%h+h)%h,r=1+Math.floor(p*3);if(p>.5)continue;if(K<1){const q=few(i,n*.7);if(q<=0)break;g.globalAlpha=q;}g.fillRect(Math.round(X)-r,Math.round(Y),1,1);g.fillRect(Math.round(X)+r,Math.round(Y),1,1);g.fillRect(Math.round(X),Math.round(Y)-1,1,1);}g.globalAlpha=1;}
   if(k==='leaves'&&pass===0)for(let i=0;i<Math.round(w*h/14000);i++){const sp=16+hash(i,3)*18,y=((hash(i,7)*(h+40)+t*sp-iy)%(h+40)+h+40)%(h+40)-20,x=((hash(i,11)*w*2+Math.sin(t*1.3+i)*14+t*11-ix)%w+w)%w;g.fillStyle=['#b8521c','#d88a30','#8a3a1a','#c8a040'][i&3];g.fillRect(Math.round(x),Math.round(y),Math.sin(t*4+i)>0?3:2,2);}
-  if((k==='mist'||k==='drizzle')&&pass===1&&fogTex){g.globalAlpha=k==='mist'?.55:.28;const ox=((-ix-t*7)%256+256)%256,oy=((-iy)%256+256)%256;for(let y=oy-256;y<h;y+=256)for(let x=ox-256;x<w;x+=256)g.drawImage(fogTex,Math.round(x),Math.round(y));g.globalAlpha=1;}}
+  if((k==='mist'||k==='drizzle')&&pass===1&&fogTex){g.globalAlpha=(k==='mist'?.55:.28)*K;const ox=((-ix-t*7)%256+256)%256,oy=((-iy)%256+256)%256;for(let y=oy-256;y<h;y+=256)for(let x=ox-256;x<w;x+=256)g.drawImage(fogTex,Math.round(x),Math.round(y));g.globalAlpha=1;}}
 
 // ---- in the real place: the same people, sorted with the world; its own night, with the scene's lamps in it
 function cut3Drawables(C,D){const o=C.o,t=C.t;C.px=x=>Math.round(sx(o.x+x));C.py=z=>Math.round(sz(o.z+z));C.bw=VW;C.bh=VH;C.bx=0;C.by=0;
