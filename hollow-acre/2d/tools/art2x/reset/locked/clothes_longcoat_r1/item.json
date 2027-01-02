@@ -1,0 +1,270 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....ooooo.",
+      ".....ouuuto",
+      "....ouuutto",
+      "...ouuuttso",
+      "..ouuttso..",
+      ".ouuttso...",
+      "ooooooo....",
+      "ouuuuuo....",
+      "ossssso....",
+      ".oooo......"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "....ooooooo.........",
+    "...ouuutttttmmmo....",
+    "..ouuutttttmmmmo....",
+    "..ouuttttttommmo....",
+    "..outtttttstmmo.....",
+    "..outttttsttttsso...",
+    "..outtttstttttsso...",
+    "..outtttstttttsso...",
+    "...ottttstttttso....",
+    "...ottttttttttso....",
+    "...ottttttttttso....",
+    "..outtttstttttsso...",
+    "..outtttsttttssso...",
+    ".outttttsstttssso...",
+    ".outtttttsstsssso...",
+    ".outttttttsstsssso..",
+    ".ouotttttttstsssso..",
+    ".ouottttttttssssso..",
+    ".osossssssssssssso..",
+    ".ooooooooooooooooo.."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....ooo.",
+      "...ouuto",
+      "..ouuuto",
+      "..ouuuto",
+      "..ouutto",
+      "...outto",
+      "..outso.",
+      "..outso.",
+      "..outso.",
+      "..ooooo.",
+      ".ouuuuo.",
+      ".osssso."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "outttso..",
+      ".outttso.",
+      ".otttsso.",
+      "..otttsso",
+      "...ottsso",
+      "...oooooo",
+      "...ouuuuo",
+      "...osssso"
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "...oooo.......oooo..",
+    "..onnnnnnnnnnnnnno..",
+    "..ommmmmmmmmmmmmmo..",
+    "..ouuuttttttttssso..",
+    "..ouuuutttttttssso..",
+    "..ouuuutttttttssso..",
+    "..ouuuutttttttssso..",
+    "..ouuuttttttttssso..",
+    "..ouuutttttttsssso..",
+    "..ouuutttttttsssso..",
+    "..ouuutttttttsssso..",
+    "..ouutttttttttssso..",
+    "..ouutttttttttssso..",
+    ".ouuttttttruttttsso.",
+    ".ouuttttttruttttsso.",
+    ".outttttttrutttssso.",
+    ".outttttttrutttssso.",
+    ".outttttttrutttssso.",
+    ".ossssssssrssssssso.",
+    ".oooooooooooooooooo."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      9,
+      37
+     ],
+     "rows": [
+      "......oooo",
+      ".....ouuut",
+      "....ouuutt",
+      "...ouuttso",
+      "..ouuttso.",
+      ".ouuttso..",
+      "ooooooo...",
+      "ouuuuuo...",
+      "ossssso...",
+      ".ooo......"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".ttsso..",
+      "tttssso.",
+      "otttsso.",
+      "ottsso..",
+      "otssro..",
+      ".otsso..",
+      ".otsso..",
+      ".otsso..",
+      ".oooooo.",
+      ".ouuuuo.",
+      ".osssso."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "...ooooo.....oooo...",
+    "..otnnnn.....nnnso..",
+    "..ottnnn.....nntso..",
+    "..ottonnn....nnoso..",
+    "..ottttnn...nntsso..",
+    "..otttttnn..nttsso..",
+    "..outttturtttttsso..",
+    "..outttturtttttsso..",
+    "..outttturqtttssso..",
+    "..outttturmtttssso..",
+    "..outttturttttssso..",
+    "..outttturttttssso..",
+    "..outttturqtttssso..",
+    ".outtttturmtttsssso.",
+    ".outtttturttttsssso.",
+    ".outtttturtttssssso.",
+    ".oottttturtttssssoo.",
+    ".oottttrurtttssssoo.",
+    ".oosssossssosssssoo.",
+    ".oooooooooooooooooo."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".ooooo.....",
+      "ouuuuo.....",
+      "ouuuuto....",
+      "ouuuutto...",
+      ".ouuuuuto..",
+      "..ouuuuto..",
+      "...ooooooo.",
+      "....ouuuuuo",
+      "....ossssso",
+      ".........o."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    ".........ooooooo....",
+    "....ommmtttttuuuo...",
+    "....ommmmtttttuuuo..",
+    "....ommmottttttsso..",
+    ".....ommtuttttttso..",
+    "...outttttutttttso..",
+    "...outtttttuttttso..",
+    "...outtttttuttttso..",
+    "....outttttutttto...",
+    "....outttttttttto...",
+    "....outttttttttto...",
+    "...outtttttuttttso..",
+    "...outtttttuttttso..",
+    "...outttttuutttttso.",
+    "...outtttuuttttttso.",
+    "..outtttuutttttttso.",
+    "..outtttutttttttoso.",
+    "..outtttttttttttoso.",
+    "..osssssssssssssoso.",
+    "..ooooooooooooooooo."
+   ]
+  }
+ },
+ "item": "longcoat",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "keys2": {
+  "outer2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "longcoat",
+  "tee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "l": "#16121a",
+  "m": "#2a2430",
+  "n": "#423a48",
+  "o": "#2e1a01",
+  "q": "#6a6070",
+  "r": "#2a221c",
+  "s": "#463a30",
+  "t": "#6a5a4a",
+  "u": "#9a8670"
+ },
+ "round": 1,
+ "sheet": "pl_outer_longcoat",
+ "slot": "outer",
+ "z": 50
+}

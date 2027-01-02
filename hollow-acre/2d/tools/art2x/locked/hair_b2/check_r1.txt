@@ -1,0 +1,115 @@
+PASS hair-drift swoop m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit swoop m: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame swoop m: no frame cuts it at its sides
+PASS hair-drift-can-fail swoop m: a planted 1 px shift on walk S2 measures 54 px (want 1+)
+PASS tool-meets-hair swoop m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift swoop f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit swoop f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame swoop f: no frame cuts it at its sides
+PASS hair-drift-can-fail swoop f: a planted 1 px shift on walk S2 measures 54 px (want 1+)
+PASS tool-meets-hair swoop f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift curly m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit curly m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame curly m: no frame cuts it at its sides
+PASS hair-drift-can-fail curly m: a planted 1 px shift on walk S2 measures 128 px (want 1+)
+PASS tool-meets-hair curly m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift curly f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit curly f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame curly f: no frame cuts it at its sides
+PASS hair-drift-can-fail curly f: a planted 1 px shift on walk S2 measures 129 px (want 1+)
+PASS tool-meets-hair curly f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift afro m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit afro m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame afro m: no frame cuts it at its sides
+PASS hair-drift-can-fail afro m: a planted 1 px shift on walk S2 measures 184 px (want 1+)
+PASS tool-meets-hair afro m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift afro f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit afro f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame afro f: no frame cuts it at its sides
+PASS hair-drift-can-fail afro f: a planted 1 px shift on walk S2 measures 182 px (want 1+)
+PASS tool-meets-hair afro f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift wavy m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit wavy m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame wavy m: no frame cuts it at its sides
+PASS hair-drift-can-fail wavy m: a planted 1 px shift on walk S2 measures 85 px (want 1+)
+PASS tool-meets-hair wavy m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift wavy f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit wavy f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame wavy f: no frame cuts it at its sides
+PASS hair-drift-can-fail wavy f: a planted 1 px shift on walk S2 measures 81 px (want 1+)
+PASS tool-meets-hair wavy f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift bob m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit bob m: at most 2 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame bob m: no frame cuts it at its sides
+PASS hair-drift-can-fail bob m: a planted 1 px shift on walk S2 measures 81 px (want 1+)
+PASS tool-meets-hair bob m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift bob f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit bob f: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame bob f: no frame cuts it at its sides
+PASS hair-drift-can-fail bob f: a planted 1 px shift on walk S2 measures 81 px (want 1+)
+PASS tool-meets-hair bob f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift lob m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit lob m: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame lob m: no frame cuts it at its sides
+PASS hair-drift-can-fail lob m: a planted 1 px shift on walk S2 measures 72 px (want 1+)
+PASS tool-meets-hair lob m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; 2 near miss(es) under the chin let pass by BELOW_CHIN (one frame, 5 px or less, not held); stacking (STACK_W 20 px) checked
+PASS hair-drift lob f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit lob f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame lob f: no frame cuts it at its sides
+PASS hair-drift-can-fail lob f: a planted 1 px shift on walk S2 measures 66 px (want 1+)
+PASS tool-meets-hair lob f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; 3 near miss(es) under the chin let pass by BELOW_CHIN (one frame, 5 px or less, not held); stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift mullet m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit mullet m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame mullet m: no frame cuts it at its sides
+PASS hair-drift-can-fail mullet m: a planted 1 px shift on walk S2 measures 56 px (want 1+)
+PASS tool-meets-hair mullet m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift mullet f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit mullet f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame mullet f: no frame cuts it at its sides
+PASS hair-drift-can-fail mullet f: a planted 1 px shift on walk S2 measures 50 px (want 1+)
+PASS tool-meets-hair mullet f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-drift topknot m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit topknot m: at most 3 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame topknot m: no frame cuts it at its sides
+PASS hair-drift-can-fail topknot m: a planted 1 px shift on walk S2 measures 44 px (want 1+)
+PASS tool-meets-hair topknot m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift topknot f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit topknot f: at most 3 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame topknot f: no frame cuts it at its sides
+PASS hair-drift-can-fail topknot f: a planted 1 px shift on walk S2 measures 41 px (want 1+)
+PASS tool-meets-hair topknot f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail (want one frame pass, two frames running fail, a held pose fail)
+PASS hair-silhouettes-S crop-short: facing S IoU at most 0.69 (want 0.75 or less)
+PASS hair-silhouettes-S crop-sidepart: facing S IoU at most 0.71 (want 0.75 or less)
+PASS hair-silhouettes-S short-sidepart: facing S IoU at most 0.70 (want 0.75 or less)
+PASS hair-silhouettes-S curly-afro: facing S IoU at most 0.67 (want 0.75 or less)
+PASS hair-silhouettes-S bob-lob: facing S IoU at most 0.62 (want 0.75 or less)
+PASS hair-silhouettes-S wavy-lob: facing S IoU at most 0.60 (want 0.75 or less)
+FAIL hair-silhouettes: 153 pairs x 8 (both bodies, S W N E), the 1x hair silhouettes' IoU at most 0.86 (crop-sidepart, m N; want 0.85 or less); over it: crop-sidepart 0.86
+  0.86 crop-sidepart (m N)
+  0.85 slick-pixie (f N)
+  0.85 short-sidepart (f N)
+  0.85 slick-bangs (f N)
+  0.85 bangs-shaggy (m N)
+  0.85 wavy-bob (f E)
+  0.84 wavy-lob (f N)
+  0.84 sidepart-spiky (m W)
+  0.84 short-swoop (f E)
+  0.84 buzz-slick (f N)
+  0.83 short-bob (m N)
+  0.83 crop-pixie (f N)

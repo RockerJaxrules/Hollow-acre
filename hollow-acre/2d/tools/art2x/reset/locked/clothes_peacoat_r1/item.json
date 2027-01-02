@@ -1,0 +1,258 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....ooooo.",
+      ".....ouuuto",
+      "....ouuutto",
+      "...ouuuttso",
+      "..ouuttso..",
+      ".ouuttso...",
+      "ooooooo....",
+      "ouuuuuo....",
+      "osnssso....",
+      ".oooo......"
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "...ooooooo........",
+    "..ouuutttttuuso...",
+    ".ouuutttttuuuso...",
+    ".osssssssstuuuo...",
+    ".outttttttttuuuo..",
+    ".outtttttttttuuo..",
+    ".outtttttttttuuo..",
+    ".outtttttttttuuo..",
+    ".outtttttttttuuo..",
+    ".outttttttttssso..",
+    ".outttttttttsnso..",
+    ".outtttttttsslso..",
+    ".outttttttttssso..",
+    ".outttttttttsnso..",
+    ".outttttttttslso..",
+    ".ossssssssssssso..",
+    ".ooooooooooooooo.."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....ooo.",
+      "...ouuto",
+      "..ouuuto",
+      "..ouuuto",
+      "..ouutto",
+      "...outto",
+      "..outso.",
+      "..outso.",
+      "..outso.",
+      "..ooooo.",
+      ".ouuuuo.",
+      ".osnsso."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "outttso..",
+      ".outttso.",
+      ".otttsso.",
+      "..otttsso",
+      "...ottsso",
+      "...oooooo",
+      "...ouuuuo",
+      "...osnsso"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooo.......oooo.",
+    ".ouuuuutttttttsso.",
+    ".ouuuutttttttssso.",
+    ".ouussssssssssrro.",
+    ".ouuuuuttsttttsso.",
+    ".ouuuutttsttttsso.",
+    ".ouuuttttstttssso.",
+    ".ouutttttstttssso.",
+    ".outtttttsttsssso.",
+    ".outtttttsttsssso.",
+    ".outtttttstssssso.",
+    ".outtttttstssssso.",
+    ".outtttttrtssssso.",
+    ".outtttttrtssssso.",
+    ".outtttttrtssssso.",
+    ".osssssssrsssssso.",
+    ".oooooooooooooooo."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      9,
+      37
+     ],
+     "rows": [
+      "......oooo",
+      ".....ouuut",
+      "....ouuutt",
+      "...ouuttso",
+      "..ouuttso.",
+      ".ouuttso..",
+      "ooooooo...",
+      "ouuuuuo...",
+      "osnssso...",
+      ".ooo......"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".uutso..",
+      "uuutsso.",
+      "ouutsso.",
+      "ottsso..",
+      "otssro..",
+      ".otsso..",
+      ".otsso..",
+      ".otsso..",
+      ".oooooo.",
+      ".ouuuuo.",
+      ".osnsso."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..ooooo.....oooo..",
+    ".otuuuu.....uuuso.",
+    ".ottuuu....uuuuso.",
+    ".ottouu...uuuuoso.",
+    ".otttu..uuuuttsso.",
+    ".otttu.uuuutttsso.",
+    ".ottruuuutttttsso.",
+    ".outrutttttttssso.",
+    ".outruntttttnssso.",
+    ".outrultttttlssso.",
+    ".outruttttttsssso.",
+    ".outrutttttssssso.",
+    ".outruntttttnssso.",
+    ".outrultttttlssso.",
+    ".outrutttttttssso.",
+    ".ossrusssssssssso.",
+    ".oooooooooooooooo."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".ooooo.....",
+      "ouuuuo.....",
+      "ouuuuto....",
+      "ouuuutto...",
+      ".ouuuuuto..",
+      "..ouuuuto..",
+      "...ooooooo.",
+      "....ouuuuuo",
+      "....osnssso",
+      ".........o."
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "........ooooooo...",
+    "...ouuutttttuuuo..",
+    "...ouuuutttttuuuo.",
+    "...ouuutuuuuuuuuo.",
+    "..ouuutttttttttso.",
+    "..ouuttttttttttso.",
+    "..ouuttttttttttso.",
+    "..ouuttttttttttso.",
+    "..ouuttttttttttso.",
+    "..ouuutttttttttso.",
+    "..ounutttttttttso.",
+    "..ouluuttttttttso.",
+    "..ouuutttttttttso.",
+    "..ounutttttttttso.",
+    "..oulutttttttttso.",
+    "..ossssssssssssso.",
+    "..ooooooooooooooo."
+   ]
+  }
+ },
+ "item": "peacoat",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "keys2": {
+  "outer2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "peacoat",
+  "longtee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "l": "#6a5426",
+  "m": "#8a7438",
+  "n": "#d0b060",
+  "o": "#2e1a01",
+  "q": "#e8d080",
+  "r": "#161a28",
+  "s": "#262e44",
+  "t": "#3a4258",
+  "u": "#56648a"
+ },
+ "round": 1,
+ "sheet": "pl_outer_peacoat",
+ "slot": "outer",
+ "z": 50
+}

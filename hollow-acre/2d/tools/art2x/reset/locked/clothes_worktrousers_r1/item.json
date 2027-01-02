@@ -1,0 +1,103 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    16,
+    46
+   ],
+   "rows": [
+    "...oMMMMMMMMMHo...",
+    "...oNNMMMMMMMHo...",
+    "...oNNNMMMMGMHo...",
+    "...oNMMHMMMMGHo...",
+    "...oNMMHMMMMHHo...",
+    "....oNMHMMMMHo....",
+    "...oNMHoNNMMHGo...",
+    "...oNMHooNNMHGo...",
+    "...oNMHo.oNMMHHo..",
+    "..oNNNNo.oNNNNNo..",
+    "..oMMMHo..oMMHo..."
+   ]
+  },
+  "N": {
+   "origin": [
+    18,
+    46
+   ],
+   "rows": [
+    "oNNMMMMMMMMHo",
+    "oNMGGGGGGGGHo",
+    "oNNNNMGMNNNMo",
+    "oNHHHMGMHHHMo",
+    "oNHHHMGMHHHMo",
+    ".oNMHMoMHGHo.",
+    ".oNMMHoMHHGo.",
+    ".oNMHHoHMHGo.",
+    ".oNMMHoMHHGo.",
+    "oNNNNooMMMMHo",
+    "oMMMHooHHHHGo"
+   ]
+  },
+  "S": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNMMMMMMMMHo..",
+    "...oNMMMMMMMMMHo..",
+    "...oNGMMMGMMGHHo..",
+    "...oNGMMMGMMGHo...",
+    "...oNNMHoMMMHGo...",
+    "...oNNMHoMMHGo....",
+    "...oNMMHoNMHGo....",
+    "...oNMMHoNNHGo....",
+    "...oNMMHooNMHGoo..",
+    "..oNNNNNo.oNNNNHo.",
+    "..oMMMMHo.oMMMMHo."
+   ]
+  },
+  "W": {
+   "origin": [
+    17,
+    46
+   ],
+   "rows": [
+    "..oNNMMMMMMHo.",
+    "..oNMMMMMMHHo.",
+    "..oNMGMMMMHGo.",
+    "..oNGMMMMMHHGo",
+    ".oNNMMMMHMHGo.",
+    "..oNMMMMHHGo..",
+    ".oNNMMHGoHHGo.",
+    ".oNNMHGooHHGo.",
+    "oNNMMHo.oHHGo.",
+    "oNNNNNo.oMMMHo",
+    ".oMMHo..oHHHGo"
+   ]
+  }
+ },
+ "item": "worktrousers",
+ "keys": {
+  "G": 1,
+  "H": 2,
+  "M": 3,
+  "N": 4
+ },
+ "look": [
+  "worktrousers",
+  "tee",
+  "boots"
+ ],
+ "palette": {
+  "G": "#1c2a44",
+  "H": "#2c4064",
+  "M": "#40598a",
+  "N": "#6c88b6",
+  "o": "#2e1a01"
+ },
+ "round": 1,
+ "sheet": "pl_bottom_worktrousers",
+ "slot": "bottom",
+ "z": 30
+}

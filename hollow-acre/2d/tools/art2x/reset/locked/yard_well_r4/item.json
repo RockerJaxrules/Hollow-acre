@@ -1,0 +1,12 @@
+{
+ "piece": "yard_well_r4",
+ "round": 4,
+ "scores": "the well, its crank on the drum: 7 / 7",
+ "drawn_by": "yard4_f.py",
+ "files": {
+  "well": [
+   74,
+   92
+  ]
+ }
+}

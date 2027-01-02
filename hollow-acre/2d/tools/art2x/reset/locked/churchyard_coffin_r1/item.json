@@ -1,0 +1,12 @@
+{
+ "piece": "churchyard_coffin_r1",
+ "round": 1,
+ "scores": "his coffin: 7 / 7, the bar 6.5 / 5.5",
+ "drawn_by": "churchyard_f.py",
+ "files": {
+  "coffin": [
+   40,
+   70
+  ]
+ }
+}

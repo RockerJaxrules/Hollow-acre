@@ -1,0 +1,37 @@
+Judge brief, PLAYER SHEET v2, P1f hair: CROP round 4, one targeted fix (no full round). The other nine batch-1 styles are
+locked (art2x/locked/hair_b1/). Judge against STANDARD.md 7 (faded hair is short dark hair, never bare skin; one length in
+every view) and LESSONS (the P1f rows).
+
+START HERE: oldnew_crop_back_side.png. Top: from behind and side on (N, W, E), idle and the axe hit, both bodies, round 3
+beside round 4. Below: the five dyes on the idle, N W E, both bodies, round 3 beside round 4.
+Also: hair_crop.png (the usual sheet: S W N E, idle, walk, run, the axe's wind-up and hit, sit, the dyes, the checks).
+
+THE FIX
+- The dotted seam and the bare band are gone. The sides, the temples and the back are clipped short: a band of short hair two
+  steps darker than the top, with short strokes a step lighter for texture, inside the skull's own outline, all the way down
+  to the nape. No skin, no dither.
+- The top's ragged ends lie over that band.
+- The nape line is uneven (it steps up and down), not level; the ears stay clear; hers is a little rounder.
+- Side on (W and E) the same band runs from under the top down to an uneven nape, so the clip reads the same from every side.
+  Front on the crop still narrows at the temples (the band is inside the skull's outline there), and from behind its top is
+  squared off (a flat top with square shoulders), apart from the swept cut's and the side part's domes.
+
+CHECKS (check.txt)
+- crop, both bodies: hair-drift 0 px with the planted shift, hair-fit, hair-in-frame, tool-meets-hair (172 tool frames, all
+  facings; the squared top kept at the head's own volume and its left corner eased under the pick) and its can-fail cases:
+  all PASS. Rerun on all ten batch-1 styles with today's checker: no kiss anywhere.
+- Facing S: crop-short 0.69, crop-sidepart 0.71 (want 0.75 or less): PASS.
+- One FAIL, reported as it is: from behind, crop and side part now share IoU 0.87 on the binary 1x silhouette (want 0.85). With
+  the band down to the nape both cover the back of the skull, so the 1x hair masks overlap; they differ in VALUE (the crop's
+  band is one even step two steps under its top; the side part's is a graded fade) and in the top (squared against a
+  one-sided lift), which the binary check does not see. Clipping the crop's nape higher passes the number but brings back the
+  bare band, so I left it.
+
+NOT DONE (optional): the mohawk's fan narrowed to one ridge and offset from the axe. The mohawk is locked, and its fan is what
+lets the overhead axe, pick and hoe sit behind it or cross it without kissing; a ridge no wider than its base puts the
+round-2 problem back. Say if you want it anyway.
+
+A NOTE ON THE ALONG-EACH-OTHER CHECK: it measures overlaps a tool and a crown feature make in the composite. It does not flag
+round 2's mohawk from behind: there the haft is hidden by the head, not by the crest, and the crest strip and the axe head
+stack into one column without overlapping. A "stacking" rule (a tool's long axis running into a narrow crown feature's) would
+catch it, and would also flag the locked mohawk on the male wind-up (your optional note).

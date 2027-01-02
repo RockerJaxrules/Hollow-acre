@@ -1,0 +1,208 @@
+{
+"item": "jacket",
+"slot": [
+"outer",
+"pl_outer_jacket",
+{
+"outer": [
+"outer",
+"cloth",
+{
+"r": 1,
+"s": 2,
+"t": 3,
+"u": 4
+}
+],
+"outer2": [
+"outer2",
+"cloth",
+{
+"l": 1,
+"m": 2,
+"n": 3,
+"q": 4
+}
+]
+}
+],
+"palette": {
+"r": "#2a1812",
+"s": "#4a2c1e",
+"t": "#70442c",
+"u": "#9c6844",
+"l": "#85765c",
+"m": "#aa9a7a",
+"n": "#d0c29e",
+"q": "#e8dec2"
+},
+"facings": {
+"S": [
+[
+14,
+37,
+[
+".oooooo.......oooooo.",
+"ouuuqqn.......nnmssro",
+"ouuuqqn.......nmmssro",
+".ouutqr.......rmtsro.",
+".ouuttnr.....rmttsro.",
+"..outttr.....rttsro..",
+"..outtur.....ruttro..",
+"..outtur.....rutsro..",
+"..outrur.....rurtro..",
+"..ourtur.....rutrro..",
+"..ossssr.....rsssro..",
+"...ooooo.....ooooo..."
+]
+],
+[
+12,
+40,
+[
+".ouuto.",
+"ouutto.",
+"outtso.",
+"outtso.",
+"outsso.",
+"oqnnnmo",
+"onnmmlo",
+"ooooooo"
+]
+],
+[
+29,
+40,
+[
+"..ottso.",
+"..ottsro",
+"..ottsro",
+"..ottsro",
+"..ottsro",
+"..otssro",
+"..otsro.",
+".onnmo..",
+"onmlo...",
+"oooo...."
+]
+]
+],
+"E": [
+[
+18,
+37,
+[
+"..ooooooooooo.",
+".ouutqqqqnnmo.",
+"ouuttsqnnnnmmo",
+"ouuttttsrnnnmo",
+"ouutttttttsnmo",
+"ouutttttttsnmo",
+"outttttttttsmo",
+"outttttttttsmo",
+"outttttttttsmo",
+"outttttttttsmo",
+"ossssssssssrlo",
+".oooooooooooo."
+]
+],
+[
+22,
+38,
+[
+"ouuuto..",
+"ouutto..",
+"ouutso..",
+"outtso..",
+"outtso..",
+".oqnnnmo",
+".onnnmmo",
+".ooooooo"
+]
+]
+],
+"N": [
+[
+14,
+36,
+[
+".......ooooooo.......",
+".oooooqqqqqnnnmooooo.",
+"ouutqqqqqqqnnnnmmtsro",
+"ouuutsnnnnnnmmmsttsro",
+".ouuttsssssssssttsro.",
+".ouuuuttttttttssssro.",
+"..ouuttttsttttsssro..",
+"..ouuttttsttttsssro..",
+"..ouuttttsttttssrro..",
+"..outttttstttsssrro..",
+"..outttttttttsssrro..",
+"..ossssssssssrrrrro..",
+"...ooooooooooooooo..."
+]
+],
+[
+11,
+40,
+[
+"..ouuto",
+".ouutto",
+".ouutto",
+"ouuttso",
+"outttso",
+"oqnnnmo",
+"onnnmmo",
+"ooooooo"
+]
+],
+[
+30,
+40,
+[
+".ottso.",
+".ottsro",
+".ottsro",
+".otssro",
+".otssro",
+"onnnmmo",
+"onnmmlo",
+"ooooooo"
+]
+]
+],
+"W": [
+[
+18,
+37,
+[
+".ooooooooooo..",
+".oqqqqnnnmtso.",
+"oqqnnnnnmttsro",
+"oqnnnrstttssro",
+"oqnsttttttssro",
+"oqnsttttttssro",
+"onsttttttttsro",
+"onsttttttttsro",
+"onsttttttttsro",
+"onsttttttttsro",
+"omrsssssssssro",
+".oooooooooooo."
+]
+],
+[
+20,
+38,
+[
+"..ouuuto",
+"..ouutto",
+"..ouutso",
+"..outtso",
+"..outtso",
+"oqnnnmo.",
+"onnnmmo.",
+"ooooooo."
+]
+]
+]
+}
+}

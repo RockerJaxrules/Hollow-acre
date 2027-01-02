@@ -1,0 +1,20 @@
+{
+ "piece": "yard_fence_away_r5",
+ "round": 5,
+ "scores": "the yard's fence going away: 5.5 / 5.5, the bar 5.5 / 5, over today's in both",
+ "drawn_by": "yard5_f.py",
+ "files": {
+  "v_a": [
+   24,
+   118
+  ],
+  "v_b": [
+   24,
+   118
+  ],
+  "v_c": [
+   24,
+   118
+  ]
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    13,
+    46
+   ],
+   "rows": [
+    "......ooooooooooooo....",
+    "......oNNNNMMMMMMHo....",
+    "......oNMMHMNMMMHGo....",
+    ".....oNMMHMMNMMMHGGo...",
+    "....oNMMHMMMNMMMMHGo...",
+    "...oNMMHMMMMNMMMMHHGo..",
+    "..oNMMHMMMMMNMMMMMHHGo.",
+    "..oNNNoNNNNNNNNNNoNHGo.",
+    "...ooo.oooooooooo.oooo."
+   ]
+  },
+  "N": {
+   "origin": [
+    13,
+    46
+   ],
+   "rows": [
+    ".....ooooooooooooo.....",
+    ".....oNNNNMMMMMMHo.....",
+    ".....oNMHMNNMHMMGo.....",
+    "....oNMMHMNNMMHMHGo....",
+    "...oNMMHMMNNMMMHMHGo...",
+    "..oNMMHMMMNNMMMHMMHGo..",
+    ".oNMMHMMMMNNMMMMHMMHGo.",
+    ".oNNNNoNNNNNNNNNoNNHGo.",
+    "..oooo.ooooooooo.oooo.."
+   ]
+  },
+  "S": {
+   "origin": [
+    13,
+    46
+   ],
+   "rows": [
+    ".....ooooooooooooo.....",
+    ".....oNNNNMMMMMMHo.....",
+    ".....oNMHMNNMHMMGo.....",
+    "....oNMMHMNNMMHMHGo....",
+    "...oNMMHMMNNMMMHMHGo...",
+    "..oNMMHMMMNNMMMHMMHGo..",
+    ".oNMMHMMMMNNMMMMHMMHGo.",
+    ".oNNNNoNNNNNNNNNoNNHGo.",
+    "..oooo.ooooooooo.oooo.."
+   ]
+  },
+  "W": {
+   "origin": [
+    12,
+    46
+   ],
+   "rows": [
+    "......ooooooooooooo....",
+    "......oNNNNMMMMMMHo....",
+    "......oNMMHMNMMMHGo....",
+    ".....oNMMHMMNMMMHGGo...",
+    "....oNMMHMMMNMMMMHGo...",
+    "...oNMMHMMMMNMMMMHHGo..",
+    "..oNMMHMMMMMNMMMMMHHGo.",
+    "..oNNNoNNNNNNNNNNoNHGo.",
+    "...ooo.oooooooooo.oooo."
+   ]
+  }
+ },
+ "item": "skirt",
+ "keys": {
+  "G": 1,
+  "H": 2,
+  "M": 3,
+  "N": 4
+ },
+ "look": [
+  "skirt",
+  "blouse",
+  "boots"
+ ],
+ "palette": {
+  "G": "#14323b",
+  "H": "#264b44",
+  "M": "#47624a",
+  "N": "#7a8055",
+  "o": "#2e1a01"
+ },
+ "round": 3,
+ "sheet": "pl_bottom_skirt",
+ "slot": "bottom",
+ "z": 30
+}

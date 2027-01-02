@@ -1,0 +1,12 @@
+{
+ "piece": "yard_well_r2",
+ "round": 2,
+ "scores": "the well under two slopes: 7 (6.5) / 7 (6.5); the hidden well 5.5 / 5.5; better in both",
+ "drawn_by": "yard2_f.py",
+ "files": {
+  "well": [
+   74,
+   92
+  ]
+ }
+}

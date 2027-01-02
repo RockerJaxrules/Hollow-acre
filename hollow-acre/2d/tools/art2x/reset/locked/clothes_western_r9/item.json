@@ -1,0 +1,263 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      15,
+      37
+     ],
+     "rows": [
+      "......ooooo.",
+      "......oUUUTo",
+      ".....oUUUTTo",
+      ".....oUUTTRo",
+      "....oUUTTRo.",
+      "...oUUTTRo..",
+      "..oRRRRRo...",
+      ".oUUTqTRo...",
+      ".oTTTRRQo...",
+      "..oooo......"
+     ]
+    }
+   ],
+   "origin": [
+    17,
+    36
+   ],
+   "rows": [
+    "....oUU..........",
+    "..oooTTo.....ooo.",
+    "..oqqnnnnoooooooo",
+    "..oqnnnnURUUTTTo.",
+    "..onnnnqTTRUTTRo.",
+    "..onnqTTTTTRUTRo.",
+    "..oqUTTTTTTRURo..",
+    "..oUUTTTTTRRRo...",
+    "..oUUTTTTTRRRo...",
+    "..oUUTTTTTRRRo...",
+    "..oUUTTTTTTRRRo..",
+    "..oTTRRRRRRRRRo..",
+    "..oTTRooooooRRo..",
+    "..oTTRo....oRRo..",
+    "..oTRo.....oooo..",
+    "..ooo............"
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....ooo.",
+      "...oUUTo",
+      "..oUUUTo",
+      "..oUUTTo",
+      "..oUUTRo",
+      "...oUTRo",
+      "..oUTRo.",
+      "..oUTRo.",
+      "..oTTRo.",
+      ".ooRRRo.",
+      "oUTqTRo.",
+      "oTTRRQo.",
+      ".o......"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oTTTRQo..",
+      ".oTTTRQo.",
+      ".oTTRRQo.",
+      "..oTTRRQo",
+      "...oTRRQo",
+      "...oQQQQo",
+      "...oTTqRo",
+      "...oTRRQo"
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      20,
+      36
+     ],
+     "rows": [
+      "ooooooooo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooUUUUTTTRRooo.",
+    ".onnnooooooooonno.",
+    ".onnnnnnnnnnnnnno.",
+    ".oqqqqnnnnnnnqqqo.",
+    "..oUUUqqnnnqqTRQo.",
+    "...oUUUTqqqTTRQo..",
+    "....oUUTTTTTRQo...",
+    "....oUTTTTTRRQo...",
+    "....oTTTTRTRRQo...",
+    "...oTTTTTTRTRRQo..",
+    "...oTTTTTRRRTRQo..",
+    "...oooTTTRRRRooo..",
+    ".....oTTRRRRRo....",
+    "......ooooooo....."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      8,
+      37
+     ],
+     "rows": [
+      ".......oooo",
+      "......oUUUT",
+      ".....oUUUTT",
+      "....oUUTTRo",
+      "....oUTTRo.",
+      "...oUTTRo..",
+      ".ooRRRRo...",
+      "oUUTqTRo...",
+      "oTTTTRQo...",
+      ".oTRo......",
+      "..oo......."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".TRRQo..",
+      "TTRRQQo.",
+      "oTTRQQo.",
+      "oTTRQo..",
+      "oTRQo...",
+      ".oTRQo..",
+      ".oTRQo..",
+      ".oTRQo..",
+      ".oRRRRo.",
+      ".oUTqTRo",
+      ".oTTRRQo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..ooooo.....oooo..",
+    ".oqqqUUo...oUTnmo.",
+    "oqqUUUUUo.oUUTTmo.",
+    ".oqUUTRRo.oRRTTTo.",
+    "..oRRUUUTRTTTRRRo.",
+    "...oTRUUTRTTRTRo..",
+    "....oTRUURTRRQo...",
+    "....oTTRURRTRQo...",
+    "....oTTTTRTTRQo...",
+    "...oTTTTTRTTRRQo..",
+    "...oTTTTRRRRRRQo..",
+    "...oooTTTRTTTooo..",
+    ".....oTTTRTTRo....",
+    "......ooooooo....."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      21,
+      37
+     ],
+     "rows": [
+      "..ooooo.....",
+      "..oUUUTo....",
+      "..oUUTTRo...",
+      "..oUTTTRo...",
+      "...oUTTRRo..",
+      "....oUTTRoo.",
+      ".....oRRRRRo",
+      ".....oUTqTRo",
+      ".....oTTRRQo",
+      ".......oooo."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    36
+   ],
+   "rows": [
+    "...........UUo...",
+    "...ooo.....oTToo.",
+    "..ooooooonnnnnmo.",
+    "..oTUUUURUnnnnmo.",
+    "..oUUUURTTTnnnmo.",
+    "..oUUURTTTTTnnmo.",
+    "...oUURTTTTTTnmo.",
+    "....oRTTTTTTRRQo.",
+    "....oUTTTTTTRRQo.",
+    "....oUTTTTTTRRQo.",
+    "....oUTTTTTTRRQo.",
+    "...oUUTTTTTTRRQo.",
+    "...oTRRRRRRRRRQo.",
+    "...oTTooooooTTQo.",
+    "...oTTo....oTTQo.",
+    "...oooo.....oTQo.",
+    ".............ooo."
+   ]
+  }
+ },
+ "item": "western",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "western",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#1e2438",
+  "R": "#34446a",
+  "T": "#586e9a",
+  "U": "#7e96bc",
+  "l": "#4a3626",
+  "m": "#7e6446",
+  "n": "#a8885e",
+  "o": "#2e1a01",
+  "q": "#d8c49a"
+ },
+ "round": 9,
+ "sheet": "pl_top_western",
+ "slot": "top",
+ "z": 40
+}

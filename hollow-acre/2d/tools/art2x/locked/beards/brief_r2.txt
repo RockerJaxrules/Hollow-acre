@@ -1,0 +1,37 @@
+Judge brief, PLAYER SHEET v2, P1f: THE BEARDS, round 2. Moustache (7), full beard (7) and goatee (6) were approved in round 1;
+this round is the stubble (5 in round 1) and the three's lock polish. Staged, not installed. Judge against STANDARD.md 10b and
+LESSONS (the P1f beard rows).
+
+START HERE: hair_beard_stubble.png (the stubble on the short style and bald, both bodies, S W N E: idle, walk, the axe's
+wind-up and hit, sit; the five dyes under it). Then beards_1x_short.png and beards_1x_bald.png (all four at the game's 1x),
+night_bright.png (moonlight only, brightened) and night.png, tools_stubble.png (every held pose), then the polish:
+hair_beard_moustache.png, hair_beard_goatee.png, hair_beard_full.png (bald: its sideburns).
+
+STUBBLE (the critic's first fix, and the ruling: the band down to the chin)
+- A dense 2 px band along the jaw and the chin's outline. Front on it rises to the temple, under a style's sideburn, with no
+  bare gap. Side on it runs down in front of the ear and back under it to the jaw's corner.
+- Above the band only 3-4 rows of shade, fading out in two steps, with no hard top edge. Side on there is no patch over the
+  beard's area any more.
+- Front on, a faint shade covers the whole chin down to its outline, and the upper lip. The pick's and axe's heads at the
+  lift now cross a broad shade: round 1's near misses there are gone.
+- The dyes: drawn see-through in the hair slot's OUTLINE step, not its deep step. That step is near-black in every dye with
+  a little of the dye's hue, so plum no longer reads as a bruise and ginger and blonde stay visible.
+- Night: each density is one even value (the band, the faint shade, the fade's top).
+- Off the face's outline: 2 px down the cheeks and a px at the jaw's corners (the club raised beside the face passes there);
+  on the chin it runs to the outline.
+
+LOCK POLISH
+- Moustache and goatee: a lit top row and a darker underside, not one flat value.
+- Goatee: 3 px of skin under the lower lip (his from row 68, hers from row 69), so 1x keeps a skin row between it and the
+  mouth.
+- Full beard, bald: the sideburns are a wedge 3-4 px wide narrowing upward, still 2 px in from the face's edge for the club,
+  their tops ending in the stubble's faint shade.
+
+CHECKS (check.txt): 79 of 80 pass. Moustache, goatee and full beard pass everything on both bodies. The stubble passes
+everything but one line: on her body at the axe's and pick's lead (S3, 60 ms, transitional) the haft's bottom tip, below the
+fists, lies 2 px on the band at the chin's outline (a kiss). His passes. Silhouettes: the four overlap at most 0.66.
+
+HONEST LIMITS
+- That 2 px haft tip on her chin band at S3: moving the band off the chin's outline brought back the lift's failures.
+- No beard shows from behind (the head hides it).
+- Not yet seen in the game; it goes in after the stubble is approved.

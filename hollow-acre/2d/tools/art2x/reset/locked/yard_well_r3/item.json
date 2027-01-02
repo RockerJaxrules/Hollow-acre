@@ -1,0 +1,12 @@
+{
+ "piece": "yard_well_r3",
+ "round": 3,
+ "scores": "the well, its crank clear of the eave: 7 (6.5) / 7 (6.5)",
+ "drawn_by": "yard3_f.py",
+ "files": {
+  "well": [
+   74,
+   92
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "piece": "yard_night_r3",
+ "round": 3,
+ "scores": "the night as lit by yard3.py (moon_crisp, edge_of, lamp_light, grade): edges 6.5 (4.5) / 6.5 (4.5), lamp 6.5 (5.5) / 6.5 (5), the old ones BLOCKING in both. The rules are in yard3.export()'s 'night'",
+ "drawn_by": "yard3.py",
+ "files": {
+  "night": [
+   640,
+   360
+  ]
+ }
+}

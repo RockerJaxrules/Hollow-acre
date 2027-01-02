@@ -1,0 +1,253 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      17,
+      37
+     ],
+     "rows": [
+      "....ooooo.",
+      "...oUUUUTo",
+      ".oUUUUUTTo",
+      ".oUUUUTTRo",
+      "..oUTTRRo.",
+      "...oRRRo..",
+      "..oUTRo...",
+      ".oUTTRo...",
+      "onmnmno...",
+      "omo.......",
+      ".o........"
+     ]
+    }
+   ],
+   "origin": [
+    17,
+    37
+   ],
+   "rows": [
+    "..ooooooo........",
+    "..oRnnmmRoooooooo",
+    "..oUUUTTTRnnnmmo.",
+    "..oUUTTTTTRnnmmo.",
+    "..oUUTTTTTTRRRRo.",
+    "..oUUTTTTTRRRRo..",
+    "..oUUTTTTTRRRQo..",
+    "..oUUTTTTTRRRQo..",
+    "..oUUTTTTTRRRQo..",
+    ".oUUTTTTTTRRRRQo.",
+    ".oUTTRTTTTTRRRQo.",
+    "oUUTTRTTTTTRRRRQo",
+    "oUTTTRTTTTRRRRRQo",
+    "oUUUURUUUURUURRQo",
+    ".ooooooooooooooo."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oTTTTRoo.",
+      ".oTTTRRQo",
+      ".oTTRRRQo",
+      "..oTRRRQo",
+      "....oRRRo",
+      "....oTRQo",
+      "....onmno",
+      "....omnmo"
+     ]
+    },
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....ooo.",
+      "...oUUTo",
+      "..oUUUTo",
+      ".oUUUTTo",
+      ".oUUTTRo",
+      ".ooooRRo",
+      "...oURo.",
+      "...oUTo.",
+      "...oTRo.",
+      "..ooTRo.",
+      ".onmnmo.",
+      ".omnmno."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooo.......oooo..",
+    ".oUUUUoooooooTRRo..",
+    ".oUUURqqnnnmmRTRo..",
+    ".oUUUURqnnnmRTRQo..",
+    "..oUUUTRnnmRTTRQo..",
+    "...oUUUTRRRTTRQo...",
+    "...oUUUTTTTTRRQo...",
+    "...oUUTTTTTTRRQo...",
+    "...oUTTTTTRTRRQo...",
+    "..oUTTTTTTTRTRRQo..",
+    "..oTTTTTTTTTRTRQo..",
+    ".oUTTTTTTTTRRTRQQo.",
+    ".oTTTTTTTTTRRRRQQo.",
+    "oUUUUURUUURRRTRRQQo",
+    "oRRRRRRRRRRRRRRRRQo",
+    ".ooooooooooooooooo."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      9,
+      37
+     ],
+     "rows": [
+      "......oooo",
+      "....ooUUUT",
+      "...oUUUUTT",
+      "..oUUUTTRo",
+      "..oUTTRRo.",
+      "...oRRRo..",
+      "..oUTRo...",
+      ".oUTTRo...",
+      "onmnmno...",
+      "omoo......",
+      ".o........"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".TTRRQo..",
+      "TTTRRRQo.",
+      "oTTRRRQo.",
+      "oTRRRQo..",
+      ".oRRQo...",
+      ".oRRQo...",
+      ".oRRQo...",
+      ".oRRQo...",
+      ".oRRQoo..",
+      ".omnmnmo.",
+      "omnmnmno."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..ooooo.....oooo..",
+    ".oUUqqnR....Rqnmo.",
+    "oUURqqnnmRqqnmRRo.",
+    ".oUURnnmRTRnmRRRo.",
+    "..oUURRRTTTRRTRQo.",
+    "...oUTURTTTURRQo..",
+    "...oTTURTTTTRRQo..",
+    "...oTTTRTTTTRRQo..",
+    "...oTTTTTTTRRRQo..",
+    "..oUTTTTTTTTRRRQo.",
+    "..oUTTRTTTTTRRRQo.",
+    ".oUTTTRTTTTTRRRQQo",
+    ".oUTTTRTTTTRRRRRQo",
+    ".oUUUURUUUURUURRQo",
+    "..ooooooooooooooo."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".ooooo.....",
+      "oUUUTTo....",
+      "oUUTTTTRRo.",
+      "oUTTTTRRRo.",
+      ".oUTTRRRo..",
+      "...oRRRo...",
+      "....oTRRo..",
+      "....oTTRRo.",
+      ".....onmnmo",
+      "........omo",
+      ".........o."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    ".........ooooooo..",
+    "..oooooooRnnmmRo..",
+    "..onnnmRTTTTRRQo..",
+    "..onnmmRTTTTRRQo..",
+    "..oRRRRUTTTTRRQo..",
+    "...oRRRTTTTTRRQo..",
+    "...oUUTTTTTRRRQo..",
+    "...oUUTTTTTRRRQo..",
+    "...oUUTTTTTRRRQo..",
+    "..oUUTTTTTTRRRRQo.",
+    "..oUTTRTTTTTRRRQo.",
+    ".oUUTTRTTTTTRRRRQo",
+    ".oUTTTRTTTTRRRRRQo",
+    ".oUUUURUUUURUURRQo",
+    "..ooooooooooooooo."
+   ]
+  }
+ },
+ "item": "blouse",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "blouse",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#1e2a30",
+  "R": "#344c4a",
+  "T": "#5a7a6c",
+  "U": "#82a08c",
+  "l": "#4a3c3a",
+  "m": "#8a7c6e",
+  "n": "#bfb29a",
+  "o": "#2e1a01",
+  "q": "#ddd2b8"
+ },
+ "round": 9,
+ "sheet": "pl_top_blouse",
+ "slot": "top",
+ "z": 40
+}

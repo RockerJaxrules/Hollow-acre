@@ -1,0 +1,12 @@
+{
+ "piece": "yard_box_r3",
+ "round": 3,
+ "scores": "the shipping box: 7 (6.5) / 6.5 (6)",
+ "drawn_by": "yard3_f.py",
+ "files": {
+  "box": [
+   60,
+   58
+  ]
+ }
+}

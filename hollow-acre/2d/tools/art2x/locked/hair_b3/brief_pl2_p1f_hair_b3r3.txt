@@ -1,0 +1,53 @@
+Judge brief, PLAYER SHEET v2, P1f hair: BATCH 3, round 3 (the last) for long curls and braids, with the lock polish of
+the four styles locked in round 2 (ponytail, pigtails, bun, half up; bun unchanged). Long and space buns stay locked.
+Judge against STANDARD.md 7 and LESSONS (the P1f rows). Not in the game yet: the layers show only with ?hd=1.
+
+START HERE: b3r3_1x.png (all eight, idle S W N E, both bodies, at the game's 1x, shown at 2x). Then oldnew_curlylong.png
+and oldnew_braids.png (round 2 above, round 3 below, on the frames your points named), oldnew_ponytail.png,
+oldnew_pigtails.png and oldnew_halfup.png (the polish), swap_pigtails.png and swap_braids.png (where a shape changes),
+b3r3_idle_3x.png and b3r3_axe_3x.png (1.5x the art), tools_<style>.png (every held pose of every tool, S W N E, both
+bodies), dyes.png, silhouettes.png.
+
+ROUND 3
+- Long curls (blocking: from behind a pale slab lit to the top step over a level seam, read as a hat). From behind the
+  crown is three darker curl clumps under one thin crescent, the middle one lying over the two. The ringlets start inside
+  the crown under them, so their tops are staggered and there is no level seam. The outline stays low: the raised axe and
+  pick heads show 12+ rows. On blonde the ringlets' creases are one step down, not two, and the twists a touch lighter
+  (measured: the deep step, which read olive beside the lit twists, from 34% of the ringlets' pixels to 17%).
+- Braids (blocking: from behind thin edges, and under the raised heads a plain dome with a part). From behind both plaits
+  are drawn over the back of the head and the top of the shoulders, so they read in every clip, idle and the axe, pick and
+  hoe included. The part is 5 px off the middle on the wearer's right, off the tools' column (front on it mirrors to the
+  screen's left). In the can's clip front on the right braid's tied start is a lit plait stub with its tie and tuft under
+  the ear, 2-3 px at 1x.
+
+LOCK POLISH
+- Ponytail from behind: the tie and the tail now sit on the wearer's left, off the raised tools' column. Why the stack
+  check missed it: it only looked at crown features (hair 5+ px past the bald outline), and the tie lies inside the head's
+  outline and the tail under the chin. A new check, haft-line, now fails any narrow length hanging under the head whose
+  middle lies within 3 px of a raised tool's column facing N. Round 2's ponytail failed it in 8 frames (both bodies, axe
+  N1-N3, hoe N3); round 3 passes. The other 25 styles pass it unchanged.
+- Pigtails front on: each knob a px higher and in, a lit bump of 2-3 px at 1x with its tie across its foot; at the club's
+  wind-up it is 3 px off the club's tip (round 2: touching).
+- Half up from behind: the drawn-back top is one smooth mass, its lower edge rising to the knot, with thin strokes curving
+  in to the knot and thinning toward it. No bands across.
+- The swap only where the tool check needs it (measured with both lengths in front): the pigtails at the rod S and N and
+  the strike S, N and E; they pass the can in every facing, so the can keeps both in front. The braids at the can S (the
+  can held out to pour meets the right braid's end), the rod N and the strike S and N. Every other clip and facing has
+  both in front.
+
+CHECKS (check.txt): all seven (the six and long's back, unchanged) pass for both bodies: drift 0 px, fit 0-1 px, in-frame,
+tool-meets-hair in all 172 tool frames with stacking and the new haft-line check; pigtails and braids also pass drift over
+every frame of every clip and the clip-shape check. Reported, not failed: the 5-row peek of the axe head over the hair in
+the transitional frame before the wind-up facing N (long curls and long, axe N1), and five near misses under the chin let
+pass by BELOW_CHIN (one frame each, not held, 1-2 px: braids strike E0 both bodies and rod S2 female, long curls pick S1
+male, pigtails strike S5 male). Silhouettes: the batch-3 pairs front on are 0.30-0.69;
+the nearest batch-3 pairs anywhere are lob and half up, long and half up (0.84, side on). The one FAIL is batch 1's locked
+crop and side part from behind (0.86), as before.
+
+HONEST LIMITS
+- Braids at the strike front on: the club's handle crosses the jaw's corner under the ear at the wind-up and the lead,
+  the one place the right braid's tied start can show. Moved in clear of the club it sat on the cheek and read as a mark,
+  so there the right braid's root is the off-centre part alone. In the can's clip front on the tied start shows.
+- From behind the long curls fan to the wearer's left only; the right stays close, where the rod's hand and the club pass.
+- The ponytail's offset is across the head, so side on it shows only as depth: the tail still hangs from the back of the
+  head there.

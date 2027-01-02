@@ -1,0 +1,103 @@
+{
+"item": "worktrousers",
+"slot": [
+"bottom",
+"pl_bottom_worktrousers",
+{
+"bottom": [
+"bottom",
+"cloth",
+{
+"G": 1,
+"H": 2,
+"M": 3,
+"N": 4
+}
+]
+}
+],
+"palette": {
+"G": "#1a2438",
+"H": "#2a3a56",
+"M": "#3c5478",
+"N": "#6680a8"
+},
+"facings": {
+"S": [
+[
+17,
+46,
+[
+"oHHHHHHHHHHHHHo.",
+"oHHGHHHNHHHGHGo.",
+"oNGMMMGMMMMGHGo.",
+"oNMGMMHoMMGMHGo.",
+"oNNMMMHoNMMMHGo.",
+"oNNMMMHoNMMHHGo.",
+"oNMMMMHoNMMHHGo.",
+"oNMMMHHoMMMHHGo.",
+"oNNNNNo.oNNNNNMo",
+"oNNNNMo.oNNNMMHo",
+"oGGGGGo.oGGGGGGo"
+]
+]
+],
+"E": [
+[
+18,
+46,
+[
+"..oHHHHHHHHHo",
+"..oHHHGHHHHGo",
+"..oNMMMMGMHHo",
+"..oNNMMMMMHHo",
+"..oNNMMMMHHo.",
+"..oNNMMMMHHo.",
+".oGHoNNMMHHo.",
+".oGHooNMMHHo.",
+".oNMo.oNNNNMo",
+"oNMHo.oNNNNHo",
+"oGGGo..oGGGGo"
+]
+]
+],
+"N": [
+[
+16,
+46,
+[
+".oHHHHHHHHHHHHHo",
+".oHHGHHHGHHHGHGo",
+".oMNNNNMGMNNNNHo",
+".oNHHHHMoMHHHHGo",
+".oNHHHHMoMHHHHGo",
+".oNMMMMHoMMMHHGo",
+".oNMMMHHoMMHHHGo",
+".oNMMMMHoMMMHHGo",
+"oNNNNNMo.oMMMMHo",
+"oNNNNMMo.oMMMHHo",
+"oGGGGGGo.oGGGGGo"
+]
+]
+],
+"W": [
+[
+19,
+46,
+[
+"oHHHHHHHHHo..",
+"oHHGHHHHHGo..",
+"oNNMGMMMHHo..",
+"oNNMMMMMHHo..",
+".oNNMMMMHHo..",
+".oNNMMMMHHo..",
+".oNNMMHHoHGo.",
+".oNNMMHooHGo.",
+"oNNNNMo.oMHo.",
+"oNNNMHo.oMMHo",
+"oGGGGo..oGGGo"
+]
+]
+]
+}
+}

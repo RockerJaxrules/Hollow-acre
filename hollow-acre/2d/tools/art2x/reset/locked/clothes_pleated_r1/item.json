@@ -1,0 +1,103 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo...",
+    "...oHHHHHHHHHHHo...",
+    "..oNMHNMHMMMHMHo...",
+    "..oNMHNMHMMMHMHo...",
+    ".oNMMHNMHMMMGMHGo..",
+    ".oNMMGNMGNMMGMHGo..",
+    "oNNMGNMMGNMHGMHHGo.",
+    "oNNMoNMMoNMHGMHHGo.",
+    "oNNMoNNMoNNMHoMHHGo",
+    ".ooooNMHooooo.oooo.",
+    ".....ooo..........."
+   ]
+  },
+  "N": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo...",
+    "...oHHHHHHHHHHHo...",
+    "...oNMHNMHMMHHGo...",
+    "..oNNMHNMHMMHHHGo..",
+    "..oNNMGNMHMMGHHGo..",
+    ".oNNMGNMMGMMHGHHGo.",
+    ".oNNMGNMMGMMHGHHGo.",
+    "oNNMMoNMMoMMHGHHGGo",
+    "oNNNMoNNMoMMHoHHHGo",
+    ".oooooNMHoooo.oooo.",
+    "......ooo.........."
+   ]
+  },
+  "S": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo...",
+    "...oHHHHHHHHHHHo...",
+    "...oNMHMMHMMHMHo...",
+    "..oNMMHNMHNMHMHGo..",
+    "..oNMMHNMGNMGMHGo..",
+    ".oNMMGNMMGMMHGHHGo.",
+    ".oNMMGNMMGNMHGMHGo.",
+    "oNNMMoNMMoNMHGMHHGo",
+    "oNNNMoNNMoNMHoMHHGo",
+    ".oooooNMHoooo.oooo.",
+    "......ooo.........."
+   ]
+  },
+  "W": {
+   "origin": [
+    15,
+    46
+   ],
+   "rows": [
+    "...oNNNNNNNNNNNo...",
+    "...oHHHHHHHHHHHo...",
+    "...oNMHNMMHMMHHGo..",
+    "...oNMHNMMHMMHHGo..",
+    "..oNNMHNMMHMMGMHGo.",
+    "..oNNMGNMMGMMGMHGo.",
+    ".oNNMMGNMMGNMHGMHGo",
+    ".oNNMMGNMMoNMHGMHGo",
+    "oNNNMoNNMMoNMHoMHGo",
+    ".oooooNMMHoooo.ooo.",
+    "......oooo........."
+   ]
+  }
+ },
+ "item": "pleated",
+ "keys": {
+  "G": 1,
+  "H": 2,
+  "M": 3,
+  "N": 4
+ },
+ "look": [
+  "pleated",
+  "tee",
+  "boots"
+ ],
+ "palette": {
+  "G": "#16283c",
+  "H": "#25465c",
+  "M": "#386878",
+  "N": "#6498a0",
+  "o": "#2e1a01"
+ },
+ "round": 1,
+ "sheet": "pl_bottom_pleated",
+ "slot": "bottom",
+ "z": 30
+}

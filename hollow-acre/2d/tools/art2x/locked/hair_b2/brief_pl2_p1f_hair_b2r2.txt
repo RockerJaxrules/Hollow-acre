@@ -1,0 +1,46 @@
+Judge brief, PLAYER SHEET v2, P1f hair: BATCH 2, round 2. Round 1 scored 5.5; swoop, wavy, lob and mullet LOCKED (polish
+only, below). This round: TOP KNOT (blocking), CURLY, AFRO and BOB. Judge against STANDARD.md 7 and LESSONS (the P1f rows).
+
+START HERE: b2r2_1x.png (the four round-2 styles and the four locked ones, idle S W N E, both bodies, at the game's 1x, shown at 2x),
+then b2r2_idle_3x.png and b2r2_axe_3x.png (the idle, and the axe's wind-up and hit, at 1.5x the art).
+NEW: tools_<style>.png for the long styles (wavy, bob, lob, mullet): every held key pose of every tool (the rod's power, cast and
+wait, the hoe's wind-up and hit, the can's pour, the pick's wind-up and hit, the club's wind-up and hit), S W N E, both bodies.
+Per style: hair_<style>.png (S W N E rows; idle, walk, run, the axe's wind-up and hit, sit; both bodies; the five dyes; the checks).
+
+ROUND 2
+1. Top knot (blocking: read as a beanie from behind, a slicked short cut front on). The knot is now off-centre on the WEARER'S
+   RIGHT, high on the back of the crown, and stays on that side in every facing: from behind it stands clear over the dome's right
+   shoulder (the screen's right); front on 3-4 px of it shows over the crown's left shoulder (the screen's left); side on it is the
+   near side's whole knot facing E and peeks over the crown from the far side facing W. A dark wrap at its base, a lit crescent on
+   its top, a shadow under it on the crown. From behind three long strokes sweep up to it from the nape and the sides, and the nape
+   hairline is a soft point, not a level line (the level dark band read as a beanie's edge). Why off-centre: facing N every raised
+   tool's head and haft crosses the crown's middle line, so a centred knot is boxed in (narrow, the hafts kiss its top and it reads
+   as the handle's end; wide, the heads stack on it). The coordinator chose this.
+2. Curly and afro: a few BIG round clumps, each lit on top with a darker underside, over the mass they make a step darker, under one
+   crescent (curly seven, afro nine). Curly's outline is lumpy and uneven; from behind its own cut: three high curls at the crown, a
+   broad one under them, three tumbling over the nape with an uneven hem. The afro is a smooth round with an edge of small even
+   scallops, balanced over the skull side on (it leaned forward). Its N wind-up sliver is gone (and a sliver check is new, below).
+3. Bob: two to four clumps with the crescent in every facing (the seams spread, the clumps a touch apart in value); no dark band at
+   the hem. From behind: the sides 2 px off the head and straight, turned under at the corners, the hem arching up so the neck
+   shows. Side on: rounded at the back, its hem sloping from the nape to a front lock over the jaw.
+
+POLISH ON THE LOCKED FOUR
+- Wavy: front on the side that swings out is the screen's right (the wearer's left); from behind it is now on the screen's left
+  (the same side of the head), the wearer's right tucked close; the hem is inside the head's width, over the collar.
+- Blonde: measured on the long lower lengths of wavy, bob, lob and mullet: the dark steps are (153,122,80) hue 35, (97,75,52) hue
+  31 and (39,31,23) hue 30, the same warm brown as the crop's band (the 19b11240 rule reaches them); no khaki-grey pixel there.
+- Lob: the near misses BELOW_CHIN lets pass are listed in check.txt with clip, facing, frame and held (none held).
+
+CHECKS (check.txt)
+- hair-drift, hair-fit, hair-in-frame, tool-meets-hair (172 tool frames per body, all facings) for all eight, both bodies.
+- New in tool-meets-hair: SLIVER, a piece of a tool 3 px or smaller showing on its own against the hair fails (hide it or show 6+
+  px); a tool head showing on both sides of a narrow crown feature crosses it (no column). crossing-can-fail draws the cases
+  (a thick haft along a lock: kiss; a rod across it at 45 degrees: cross; a slanted edge 3 px from a crossing: its corner; 14 px
+  from one: a near miss; a tool tip 3 px over a dome: sliver; a head on a knot's top: stack; across it: no stack).
+- hair-silhouettes: front on curly-afro 0.70, bob-lob 0.62, wavy-lob 0.60, wavy-bob 0.69 (wavy-bob added; want 0.75 or less).
+  Side on wavy-bob is 0.74-0.76 and bob-fringe at most 0.85: the bob sits between the locked fringe (a shorter back) and the
+  locked wavy (a longer one), so a 0.75 side-on limit for wavy-bob would need one of the locked styles to change. All 153
+  pairs at 0.85 or less apart from the locked crop and side part from behind (0.86).
+- The tool split by depth (91980c6b): facing S, W and E a tool part deeper than the torso (the strike's weapons, the can at the
+  far side) is now in the tool's BACK part where no body lies under it, so hair past the body's outline lies over it. The
+  sheets and the checks stack it that way; it changed the lob's and the mullet's club wind-up side on (fixed this round).

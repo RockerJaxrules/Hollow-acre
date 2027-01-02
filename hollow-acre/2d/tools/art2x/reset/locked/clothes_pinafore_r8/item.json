@@ -1,0 +1,238 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      17,
+      37
+     ],
+     "rows": [
+      "....ooooo.",
+      "...oqqqqno",
+      ".oqqqqnnno",
+      ".oqqqnnmmo",
+      "..ommmmlo.",
+      "...ooooo.."
+     ]
+    }
+   ],
+   "origin": [
+    13,
+    37
+   ],
+   "rows": [
+    "......ooooooo..........",
+    "......onnUTnnoooooooo..",
+    "......onUTqUTqqqqnno...",
+    "......oUTnnqUTqqnnmo...",
+    "......oUTnnnmUTooooo...",
+    "......oTRnnmmoUUTTo....",
+    "......oTRmmmmoUTTRo....",
+    "......oTRmmmmoTTTRo....",
+    "......oTRmmmmoTTRRo....",
+    ".....oRRRRRRRRRRRRQo...",
+    ".....oTURTTURTTTRRQo...",
+    "....oTTURTTURTTTRRRQo..",
+    "....oTTURTTURTTTRRRQo..",
+    "...oTTTURTTURTTTRRRRQo.",
+    "...oTTTURTTURTTTRRRRQo.",
+    "..oTTTTURTTURTTTRRRRQo.",
+    "..oUUUUURUUURUUUTTTRQo.",
+    "...oRRRRoRRRoRRRRQQQo..",
+    "....oooo.ooo.ooooooo..."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      12,
+      37
+     ],
+     "rows": [
+      "...ooo.",
+      "..oqqno",
+      ".oqqqno",
+      "oqqnnmo",
+      ".ommmlo",
+      "..oooo."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oqqnnmoo.",
+      ".oqnnnmmo",
+      ".oqnnmmmo",
+      "..ommmmlo",
+      "...ooooo."
+     ]
+    }
+   ],
+   "origin": [
+    13,
+    37
+   ],
+   "rows": [
+    "....oooo.......oooo....",
+    "...oqqUTooooooooTRmo...",
+    "...oqqqUTqqnnnTRmmo....",
+    "...oqqqqUTqnnTRnmmo....",
+    "....oqqqqUTnTRnmmlo....",
+    ".....oqqnnUTRnmmlo.....",
+    ".....oqnnnRUTmmmlo.....",
+    ".....onnnTRmTRmmlo.....",
+    ".....onmTRmmmTRllo.....",
+    "....oRRRRRRRRRRRRQo....",
+    "....oTURTUTRTTTRRQo....",
+    "...oTTURTUTRTUTRTRQo...",
+    "...oTTURTUTRTTTRRRQo...",
+    "..oTTTURTUTRTTTRTRRQo..",
+    "..oTTTURTUTRTTTRTRRQo..",
+    ".oTTTTURTUTRTTTRTRRRQo.",
+    ".oUUUUURUUURUUURTTTRQo.",
+    "..oRRRRoRRRoRRRoQQQQo..",
+    "...oooo.ooo.ooo.oooo..."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      10,
+      37
+     ],
+     "rows": [
+      ".....oooo",
+      "...ooqqqn",
+      "..oqqqqnn",
+      ".oqqqnnmo",
+      ".ommmmlo.",
+      "..oooooo."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".qnnmo..",
+      "qqnnnmoo",
+      "oqnnnmmo",
+      ".ommmmlo",
+      "..ooooo."
+     ]
+    }
+   ],
+   "origin": [
+    13,
+    37
+   ],
+   "rows": [
+    "....ooooo.....oooo.....",
+    "...oqqUTo.....oTRmo....",
+    "..oqqnUTnooooonTRmo....",
+    "...oqnUTqqqnnnmTRmo....",
+    "....onUToooooooTRmo....",
+    ".....oUUUUUTTTTRRo.....",
+    ".....oUTTTTTTTRRQo.....",
+    ".....oTTTTTTTRRRQo.....",
+    ".....oTTTTTTRRRRQo.....",
+    "....oRRRRRRRRRRRRQo....",
+    "....oTURTUTRTTTRRQo....",
+    "...oTTURTUTRTUTRTRQo...",
+    "...oTTURTUTRTTTRRRQo...",
+    "..oTTTURTUTRTTTRTRRQo..",
+    "..oTTTURTUTRTTTRTRRQo..",
+    ".oTTTTURTUTRTTTRTRRRQo.",
+    ".oUUUUURUUURUUURTTTRQo.",
+    "..oRRRRoRRRoRRRoQQQQo..",
+    "...oooo.ooo.ooo.oooo..."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".ooooo....",
+      "oqqqnno...",
+      "oqqqnnnmmo",
+      "oqqnnnmmmo",
+      ".ommmmmlo.",
+      "..oooooo.."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "..........ooooooo......",
+    "..oooooooonnUTnno......",
+    "...oqqqnnnUTnUTmo......",
+    "...oqqnnnUTnnmTRo......",
+    "...oooooUTnnnmTRo......",
+    "....oUUTTonnmmTRo......",
+    "....oUTTRommmmTRo......",
+    "....oTTTRommmmTRo......",
+    "....oTTRRommmmTRo......",
+    "...oRRRRRRRRRRRRQo.....",
+    "...oTURTTURTTTRRQo.....",
+    "..oTTURTTURTTTRRRQo....",
+    "..oTTURTTURTTTRRRQo....",
+    ".oTTTURTTURTTTRRRRQo...",
+    ".oTTTURTTURTTTRRRRQo...",
+    "oTTTTURTTURTTTRRRRRQo..",
+    "oUUUUURUUURUUUTTTRRQo..",
+    ".oRRRRoRRRoRRRRQQQQo...",
+    "..oooo.ooo.oooooooo...."
+   ]
+  }
+ },
+ "item": "pinafore",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "pinafore",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#142a22",
+  "R": "#22402e",
+  "T": "#325c3c",
+  "U": "#507c4c",
+  "l": "#2e3442",
+  "m": "#566478",
+  "n": "#8090a4",
+  "o": "#2e1a01",
+  "q": "#b2bccb"
+ },
+ "round": 8,
+ "sheet": "pl_top_pinafore",
+ "slot": "top",
+ "z": 40
+}

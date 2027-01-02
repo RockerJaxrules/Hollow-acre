@@ -1,0 +1,151 @@
+PASS hair-drift bowl m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+FAIL hair-fit bowl m: at most 6 px against the per-frame drawing (want 4 or less) (hurt W0: 6 px, hurt E0: 6 px)
+PASS hair-in-frame bowl m: no frame cuts it at its sides
+PASS paste-clean bowl m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail bowl m: a planted 1 px shift on walk S2 measures 105 px (want 1+)
+PASS tool-meets-hair bowl m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift bowl f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit bowl f: at most 3 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame bowl f: no frame cuts it at its sides
+PASS paste-clean bowl f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail bowl f: a planted 1 px shift on walk S2 measures 105 px (want 1+)
+PASS tool-meets-hair bowl f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift cornrows m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit cornrows m: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame cornrows m: no frame cuts it at its sides
+PASS paste-clean cornrows m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail cornrows m: a planted 1 px shift on walk S2 measures 88 px (want 1+)
+PASS tool-meets-hair cornrows m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift cornrows f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit cornrows f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame cornrows f: no frame cuts it at its sides
+PASS paste-clean cornrows f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail cornrows f: a planted 1 px shift on walk S2 measures 84 px (want 1+)
+FAIL tool-meets-hair cornrows f: 1 of 172 tool frames with a kiss (strike E1: miss 5 px); stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift fauxhawk m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit fauxhawk m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame fauxhawk m: no frame cuts it at its sides
+PASS paste-clean fauxhawk m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail fauxhawk m: a planted 1 px shift on walk S2 measures 117 px (want 1+)
+PASS tool-meets-hair fauxhawk m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift fauxhawk f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit fauxhawk f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame fauxhawk f: no frame cuts it at its sides
+PASS paste-clean fauxhawk f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail fauxhawk f: a planted 1 px shift on walk S2 measures 112 px (want 1+)
+PASS tool-meets-hair fauxhawk f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift pompadour m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit pompadour m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame pompadour m: no frame cuts it at its sides
+PASS paste-clean pompadour m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail pompadour m: a planted 1 px shift on walk S2 measures 137 px (want 1+)
+PASS tool-meets-hair pompadour m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift pompadour f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit pompadour f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame pompadour f: no frame cuts it at its sides
+PASS paste-clean pompadour f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail pompadour f: a planted 1 px shift on walk S2 measures 142 px (want 1+)
+PASS tool-meets-hair pompadour f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift quiff m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+FAIL hair-fit quiff m: at most 10 px against the per-frame drawing (want 4 or less) (reach S2: 5 px, reach S3: 10 px)
+PASS hair-in-frame quiff m: no frame cuts it at its sides
+PASS paste-clean quiff m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail quiff m: a planted 1 px shift on walk S2 measures 86 px (want 1+)
+PASS tool-meets-hair quiff m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift quiff f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+FAIL hair-fit quiff f: at most 7 px against the per-frame drawing (want 4 or less) (reach S3: 7 px)
+PASS hair-in-frame quiff f: no frame cuts it at its sides
+PASS paste-clean quiff f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail quiff f: a planted 1 px shift on walk S2 measures 82 px (want 1+)
+PASS tool-meets-hair quiff f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift receding m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit receding m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame receding m: no frame cuts it at its sides
+PASS paste-clean receding m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail receding m: a planted 1 px shift on walk S2 measures 51 px (want 1+)
+PASS tool-meets-hair receding m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift receding f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit receding f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame receding f: no frame cuts it at its sides
+PASS paste-clean receding f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail receding f: a planted 1 px shift on walk S2 measures 48 px (want 1+)
+PASS tool-meets-hair receding f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift sideshave m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit sideshave m: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame sideshave m: no frame cuts it at its sides
+PASS paste-clean sideshave m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail sideshave m: a planted 1 px shift on walk S2 measures 63 px (want 1+)
+PASS tool-meets-hair sideshave m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift sideshave f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit sideshave f: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame sideshave f: no frame cuts it at its sides
+PASS paste-clean sideshave f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail sideshave f: a planted 1 px shift on walk S2 measures 60 px (want 1+)
+PASS tool-meets-hair sideshave f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-drift undercut m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit undercut m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame undercut m: no frame cuts it at its sides
+PASS paste-clean undercut m: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail undercut m: a planted 1 px shift on walk S2 measures 39 px (want 1+)
+PASS tool-meets-hair undercut m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift undercut f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit undercut f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame undercut f: no frame cuts it at its sides
+PASS paste-clean undercut f: 324 frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)
+PASS hair-drift-can-fail undercut f: a planted 1 px shift on walk S2 measures 35 px (want 1+)
+PASS tool-meets-hair undercut f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported, a head wholly hidden in the knot ok, a bar wholly hidden along a dome's top facing N ok, the bar poking out of its side kiss (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS paste-clean-can-fail: buzz (f) at ('axe', 'S', 5) pasted the old way (the clean-up over the whole sprite) reads axe S5: 2 px changed 27 px from the cut (want a fault)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+FAIL hair-silhouettes: 292 pairs (the batch against every style, both bodies, S W N E), IoU at most 0.92 (receding-cornrows, m N; want 0.85 or less); over it: receding-cornrows 0.92, slick-cornrows 0.90, short-quiff 0.90, quiff-gibson 0.89, quiff-pompadour 0.89, slick-receding 0.88, slick-pompadour 0.88, pixie-quiff 0.88
+  0.92 receding-cornrows (m N)
+  0.90 slick-cornrows (f N)
+  0.90 short-quiff (f N)
+  0.89 quiff-gibson (m N)
+  0.89 quiff-pompadour (f W)
+  0.88 slick-receding (f N)
+  0.88 slick-pompadour (f N)
+  0.88 pixie-quiff (m N)
+  0.88 quiff-fauxhawk (f W)
+  0.88 buzz-cornrows (f N)
+  0.87 fauxhawk-cornrows (f N)
+  0.87 undercut-bowl (m N)
+  0.87 buzz-fauxhawk (f N)
+  0.87 undercut-fauxhawk (m S)

@@ -1,0 +1,12 @@
+PASS touch targets: every one of 405 on screen is 44x44 css px or more on the phone, 32 on the desktop
+PASS no two touch targets overlap
+PASS text only at the pixel font's whole-number scales, 20/30/40 px: 518 texts
+PASS every text sits on a panel or plate, never straight on the world
+PASS contrast 4.5:1 or more for every text (the lowest 4.97)
+PASS no text runs out of its own button or card
+PASS nothing is hidden off the screen (outside a scrolling list)
+PASS every character is one Hollow Pixel draws
+PASS every image at its own size (or exactly half on the phone: 1:1 device px), never a fractional scale
+PASS states follow their data: 18 recipe cards (dot from have/need), the make buttons, 18 Buy buttons (price against 126 coins), the hotbar against the bag's top row (desktop and phone), a chest's kinds, every filtered list and its lit tab
+PASS everything the game needs is REACHABLE on every screen, desktop and phone (149 items on 18 screens): on the screen, or in a scrolling list with a "more below" cue showing; the map's legend all marked on the map
+0 FAIL, 11 PASS

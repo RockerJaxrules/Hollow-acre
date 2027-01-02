@@ -1,0 +1,136 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    16,
+    38
+   ],
+   "rows": [
+    ".........ut.......",
+    "....uu....ut......",
+    "....uu.....ut.....",
+    "....uu.....uuuto..",
+    "....uu.....uttso..",
+    "....uu.....uttso..",
+    "....uu.....uttso..",
+    "..ouuuuuuuuuuuso..",
+    "..outttttttttsso..",
+    "..outttttttttsso..",
+    "..outttttttttsso..",
+    "..outtttttttssso..",
+    "..outtoutttttsoo..",
+    "..outtouttttso....",
+    "..outtouutttso....",
+    "..outtoouuttsto...",
+    "..ouuuo.ouuuuto...",
+    "..ottto.ottsso....",
+    "..ooooo..oooooo..."
+   ]
+  },
+  "N": {
+   "origin": [
+    15,
+    38
+   ],
+   "rows": [
+    "....uu.......uu...",
+    ".....ut.....ts....",
+    "......ut...ts.....",
+    ".......ut.ts......",
+    "........uts.......",
+    ".......tsut.......",
+    "...o..ts..ut...o..",
+    "..ouuuuuuuuuuuso..",
+    "..otttttttttttsso.",
+    "..otttttttttttsso.",
+    "...outtttotttsso..",
+    "...outtttotttsso..",
+    "...outtttotttsso..",
+    "....outttottsso...",
+    "....outttotstso...",
+    "....outttosstto...",
+    "....outttottsso...",
+    "...ouuuuuouuuuto..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "S": {
+   "origin": [
+    15,
+    38
+   ],
+   "rows": [
+    "....uu.......uu...",
+    "....uu.......ut...",
+    "....ut.......ts...",
+    "...ouuuuuuuuutso..",
+    "...outtuuuuutsso..",
+    "...otttttttttsso..",
+    "...otttttttttsso..",
+    "...ostttttttttso..",
+    "..ouuuuuttttttsso.",
+    "..ottttttttttttso.",
+    "..outtttotttssso..",
+    "..outtttotttssso..",
+    "..outtttottttsso..",
+    "...outttotttsso...",
+    "...outttouutsso...",
+    "...outttoutstso...",
+    "...outttootttsso..",
+    "..ouuuuuo.ouuuuto.",
+    "..ooooooo.ooooooo."
+   ]
+  },
+  "W": {
+   "origin": [
+    16,
+    38
+   ],
+   "rows": [
+    ".......ts.........",
+    "......ts....uu....",
+    ".....ts.....uu....",
+    "..otsss.....uu....",
+    "..outts.....uu....",
+    "..outts.....uu....",
+    "..outts.....uu....",
+    "..oussssssssssuo..",
+    "..ouutttttttttuo..",
+    "..ouutttttttttuo..",
+    "..ouutttttttttuo..",
+    "..ouuuttttttttuo..",
+    ".ooutttttsottuo...",
+    "...outtttsottuo...",
+    "...outttssottuo...",
+    "..otuttssoottuo...",
+    "..otsssso.ouuuo...",
+    "...ouutto.ottto...",
+    "..oooooo..ooooo..."
+   ]
+  }
+ },
+ "item": "overalls",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "look": [
+  "overalls",
+  "longtee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "o": "#2e1a01",
+  "r": "#161c2c",
+  "s": "#283656",
+  "t": "#3c5078",
+  "u": "#566c94"
+ },
+ "round": 10,
+ "sheet": "pl_outer_overalls",
+ "slot": "outer",
+ "z": 50
+}

@@ -1,0 +1,24 @@
+{
+ "piece": "yard_house_r4",
+ "round": 4,
+ "scores": "the house, its rocker and boots where they stand: day 7.5 / 7.5, dusk 7.5 / 7.5, night 7.5 / 7.5, over its round 3 lock in both",
+ "drawn_by": "yard4_f.py",
+ "files": {
+  "back": [
+   244,
+   222
+  ],
+  "front": [
+   244,
+   222
+  ],
+  "wing": [
+   244,
+   222
+  ],
+  "whole": [
+   244,
+   222
+  ]
+ }
+}

@@ -1,0 +1,1941 @@
+{
+ "_about": "Sun Haven targets per category, MEASURED from the reference library by derive_targets.py (a survey of up to 600 native-size pieces per category; soft-blended resamples left out) and checked by calibrate.py. Values are CIE L*/100. \"sh\" is the measured Sun Haven band of each measure; \"target\" is what shmeasure.py checks at Sun Haven density (--scale 1). Our 2x world art (--scale 2): sizes x2, line density /2, small-cluster rate /4 with the smallest cluster 3 px instead of 2, one more tone in the main material (at most 4), the palette checked against palette_ours. Busts are compared 1:1 (scale 1, palette_ours). A Sun Haven piece (shmeasure --ref) is checked against palette_sh. No pixel of the library is stored here, only numbers.",
+ "_measures": {
+  "size": "the opaque box (w, h) in native px; target: Sun Haven p1.5..p98.5 of each side, x scale",
+  "palette": "opaque colours (alpha >= 128); palette_ours: world art at 2x [SH median, 1.5 x SH median], busts 1:1 [SH p25, 1.5 x SH median]; palette_sh (--ref): SH p3..p97",
+  "outline_value": "value of the most common silhouette-edge colour, in [lo, hi] (SH p3..p96, at least .06-.20)",
+  "outline_colour": "that colour is not black or grey (Lab chroma >= 1.5) and is warm (Lab hue 20-110) or dark (value <= the outline_value top): Sun Haven uses dark warm brown, with coloured dark outlines on some pieces",
+  "outline_gaps": "share of the silhouette edge darker than 0.35 >= min (SH p4); the rest are gaps or lit-edge lightening",
+  "tones": "value steps (colours closer than 0.03 in value count once) of the main material (the biggest family of colours that touch and sit close in Lab a-b); target >= min (SH p5); at 2x one more, at most 4",
+  "clusters": "runs of one colour (8-connected) under the smallest size, per 1000 opaque px, glints excepted; <= max (SH p97)",
+  "line_density": "inner line pixels (value <= 0.30 and 0.15 darker than the brightest 4-neighbour) per 1000 opaque px; SH p1.5..p98.5 (a very dark material counts some of its own texture)",
+  "value_sep": "touching regions of different materials (also across a 1 px line): their median values apart, contact-weighted median >= min (SH p5); n/a when the piece has a single material",
+  "eye": "busts only, APPROXIMATE (found on about two thirds of Sun Haven busts): the wider eye of the pair, px; SH p5..p95",
+  "seam": "floors and walls, ours only: a tile must wrap; the wrap edge may differ from the inside by at most 1.6x"
+ },
+ "categories": {
+  "bust": {
+   "library_folders": [
+    "portraits/busts"
+   ],
+   "n_measured": 600,
+   "sh": {
+    "w": {
+     "p5": 122.0,
+     "p10": 131.0,
+     "median": 156.0,
+     "p90": 212.7,
+     "p95": 231.0,
+     "n": 600
+    },
+    "h": {
+     "p5": 177.95,
+     "p10": 187.0,
+     "median": 210.0,
+     "p90": 228.0,
+     "p95": 237.0,
+     "n": 600
+    },
+    "palette": {
+     "p5": 34.0,
+     "p10": 37.0,
+     "median": 52.0,
+     "p90": 102.1,
+     "p95": 123.05,
+     "n": 600
+    },
+    "outline_value": {
+     "p5": 0.022,
+     "p10": 0.102,
+     "median": 0.112,
+     "p90": 0.149,
+     "p95": 0.171,
+     "n": 600
+    },
+    "outline_hue": {
+     "p5": 24.1,
+     "p10": 59.7,
+     "median": 67.7,
+     "p90": 75.1,
+     "p95": 75.4,
+     "n": 600
+    },
+    "outline_chroma": {
+     "p5": 0.5,
+     "p10": 7.6,
+     "median": 16.5,
+     "p90": 18.3,
+     "p95": 22.9,
+     "n": 600
+    },
+    "outline_dark_share": {
+     "p5": 0.656,
+     "p10": 0.783,
+     "median": 0.935,
+     "p90": 0.987,
+     "p95": 0.992,
+     "n": 600
+    },
+    "tones_main": {
+     "p5": 4.0,
+     "p10": 5.0,
+     "median": 8.0,
+     "p90": 10.0,
+     "p95": 11.0,
+     "n": 600
+    },
+    "small_rate": {
+     "p5": 9.885,
+     "p10": 11.4,
+     "median": 19.6,
+     "p90": 34.72,
+     "p95": 37.8,
+     "n": 600
+    },
+    "line_density": {
+     "p5": 56.5,
+     "p10": 61.4,
+     "median": 88.1,
+     "p90": 120.83,
+     "p95": 128.6,
+     "n": 600
+    },
+    "value_sep": {
+     "p5": 0.044,
+     "p10": 0.08,
+     "median": 0.24,
+     "p90": 0.416,
+     "p95": 0.511,
+     "n": 506
+    },
+    "outline_top_colours": [
+     [
+      "#2a1800",
+      0.303
+     ],
+     [
+      "#2e1a01",
+      0.208
+     ],
+     [
+      "#291b08",
+      0.097
+     ],
+     [
+      "#2c1a04",
+      0.077
+     ]
+    ],
+    "eye_near": {
+     "p5": 6.0,
+     "p10": 8.0,
+     "median": 11.0,
+     "p90": 15.0,
+     "p95": 16.0,
+     "n": 390
+    },
+    "eye_found_share": 0.65
+   },
+   "target": {
+    "size": {
+     "w": [
+      108,
+      244
+     ],
+     "h": [
+      175,
+      244
+     ]
+    },
+    "palette_ours": [
+     42,
+     78
+    ],
+    "palette_sh": [
+     33,
+     166
+    ],
+    "outline": {
+     "value": [
+      0.03,
+      0.2
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.64,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 4,
+    "tones_min_2x": 4,
+    "small_rate_max": 39.4,
+    "line_density": [
+     46.9,
+     152.2
+    ],
+    "value_sep_min": 0.044,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    },
+    "eye_width": [
+     6,
+     16
+    ]
+   }
+  },
+  "npc_sprite": {
+   "library_folders": [
+    "world_sprites/npc_static_sprites",
+    "world_sprites/npc_seasonal_sprites"
+   ],
+   "n_measured": 557,
+   "sh": {
+    "w": {
+     "p5": 25.0,
+     "p10": 27.0,
+     "median": 35.0,
+     "p90": 47.0,
+     "p95": 53.0,
+     "n": 557
+    },
+    "h": {
+     "p5": 41.0,
+     "p10": 42.0,
+     "median": 48.0,
+     "p90": 56.0,
+     "p95": 58.2,
+     "n": 557
+    },
+    "palette": {
+     "p5": 15.8,
+     "p10": 19.0,
+     "median": 33.0,
+     "p90": 46.0,
+     "p95": 49.0,
+     "n": 557
+    },
+    "outline_value": {
+     "p5": 0.102,
+     "p10": 0.114,
+     "median": 0.114,
+     "p90": 0.178,
+     "p95": 0.219,
+     "n": 557
+    },
+    "outline_hue": {
+     "p5": 41.98,
+     "p10": 66.5,
+     "median": 66.7,
+     "p90": 98.6,
+     "p95": 288.24,
+     "n": 557
+    },
+    "outline_chroma": {
+     "p5": 9.1,
+     "p10": 14.16,
+     "median": 18.3,
+     "p90": 19.4,
+     "p95": 24.6,
+     "n": 557
+    },
+    "outline_dark_share": {
+     "p5": 0.723,
+     "p10": 0.851,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 557
+    },
+    "tones_main": {
+     "p5": 3.0,
+     "p10": 4.0,
+     "median": 7.0,
+     "p90": 10.0,
+     "p95": 10.2,
+     "n": 557
+    },
+    "small_rate": {
+     "p5": 16.3,
+     "p10": 23.32,
+     "median": 42.3,
+     "p90": 69.78,
+     "p95": 77.1,
+     "n": 557
+    },
+    "line_density": {
+     "p5": 113.24,
+     "p10": 131.0,
+     "median": 191.0,
+     "p90": 255.98,
+     "p95": 266.5,
+     "n": 557
+    },
+    "value_sep": {
+     "p5": 0.033,
+     "p10": 0.059,
+     "median": 0.234,
+     "p90": 0.5,
+     "p95": 0.579,
+     "n": 446
+    },
+    "outline_top_colours": [
+     [
+      "#2e1a01",
+      0.68
+     ],
+     [
+      "#2a1800",
+      0.036
+     ],
+     [
+      "#2f1e01",
+      0.02
+     ],
+     [
+      "#231f04",
+      0.018
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      24,
+      61
+     ],
+     "h": [
+      37,
+      63
+     ]
+    },
+    "palette_ours": [
+     33,
+     50
+    ],
+    "palette_sh": [
+     13,
+     56
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.24
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.7,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 3,
+    "tones_min_2x": 4,
+    "small_rate_max": 79.6,
+    "line_density": [
+     86.9,
+     287.2
+    ],
+    "value_sep_min": 0.033,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "clothing_piece": {
+   "library_folders": [
+    "world_sprites/player_clothing_worn_FBLR",
+    "world_sprites/fandom/player_clothing_worn_FBLR"
+   ],
+   "n_measured": 600,
+   "sh": {
+    "w": {
+     "p5": 10.0,
+     "p10": 10.0,
+     "median": 16.0,
+     "p90": 32.1,
+     "p95": 36.0,
+     "n": 600
+    },
+    "h": {
+     "p5": 9.0,
+     "p10": 9.0,
+     "median": 13.0,
+     "p90": 28.0,
+     "p95": 33.0,
+     "n": 600
+    },
+    "palette": {
+     "p5": 3.0,
+     "p10": 4.0,
+     "median": 7.0,
+     "p90": 12.0,
+     "p95": 13.0,
+     "n": 600
+    },
+    "outline_value": {
+     "p5": 0.102,
+     "p10": 0.102,
+     "median": 0.114,
+     "p90": 0.236,
+     "p95": 0.381,
+     "n": 600
+    },
+    "outline_hue": {
+     "p5": 51.935,
+     "p10": 66.7,
+     "median": 66.7,
+     "p90": 98.6,
+     "p95": 262.81,
+     "n": 600
+    },
+    "outline_chroma": {
+     "p5": 9.0,
+     "p10": 15.7,
+     "median": 18.3,
+     "p90": 18.3,
+     "p95": 27.71,
+     "n": 600
+    },
+    "outline_dark_share": {
+     "p5": 0.368,
+     "p10": 0.591,
+     "median": 0.959,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 600
+    },
+    "tones_main": {
+     "p5": 1.0,
+     "p10": 2.0,
+     "median": 3.0,
+     "p90": 5.0,
+     "p95": 6.0,
+     "n": 600
+    },
+    "small_rate": {
+     "p5": 0.0,
+     "p10": 0.0,
+     "median": 28.55,
+     "p90": 85.43,
+     "p95": 105.91,
+     "n": 600
+    },
+    "line_density": {
+     "p5": 0.0,
+     "p10": 5.76,
+     "median": 98.5,
+     "p90": 212.51,
+     "p95": 243.5,
+     "n": 600
+    },
+    "value_sep": {
+     "p5": 0.039,
+     "p10": 0.073,
+     "median": 0.237,
+     "p90": 0.507,
+     "p95": 0.563,
+     "n": 273
+    },
+    "outline_top_colours": [
+     [
+      "#2e1a01",
+      0.618
+     ],
+     [
+      "#2a1800",
+      0.16
+     ],
+     [
+      "#2c1a04",
+      0.017
+     ],
+     [
+      "#231f04",
+      0.012
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      8,
+      40
+     ],
+     "h": [
+      5,
+      38
+     ]
+    },
+    "palette_ours": [
+     7,
+     10
+    ],
+    "palette_sh": [
+     3,
+     15
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.45
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.35,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 1,
+    "tones_min_2x": 2,
+    "small_rate_max": 123.5,
+    "line_density": [
+     0.0,
+     284.3
+    ],
+    "value_sep_min": 0.039,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "item_icon": {
+   "library_folders": [
+    "items_icons"
+   ],
+   "n_measured": 600,
+   "sh": {
+    "w": {
+     "p5": 16.0,
+     "p10": 18.0,
+     "median": 23.0,
+     "p90": 24.0,
+     "p95": 24.0,
+     "n": 600
+    },
+    "h": {
+     "p5": 16.0,
+     "p10": 19.0,
+     "median": 23.0,
+     "p90": 24.0,
+     "p95": 24.0,
+     "n": 600
+    },
+    "palette": {
+     "p5": 6.0,
+     "p10": 7.0,
+     "median": 14.0,
+     "p90": 21.0,
+     "p95": 24.0,
+     "n": 600
+    },
+    "outline_value": {
+     "p5": 0.079,
+     "p10": 0.102,
+     "median": 0.114,
+     "p90": 0.218,
+     "p95": 0.299,
+     "n": 600
+    },
+    "outline_hue": {
+     "p5": 37.9,
+     "p10": 59.96,
+     "median": 67.1,
+     "p90": 159.13,
+     "p95": 298.45,
+     "n": 600
+    },
+    "outline_chroma": {
+     "p5": 9.195,
+     "p10": 12.98,
+     "median": 16.5,
+     "p90": 20.91,
+     "p95": 33.48,
+     "n": 600
+    },
+    "outline_dark_share": {
+     "p5": 0.588,
+     "p10": 0.742,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 600
+    },
+    "tones_main": {
+     "p5": 3.0,
+     "p10": 3.0,
+     "median": 6.0,
+     "p90": 9.0,
+     "p95": 9.05,
+     "n": 600
+    },
+    "small_rate": {
+     "p5": 9.09,
+     "p10": 13.98,
+     "median": 44.9,
+     "p90": 86.2,
+     "p95": 104.1,
+     "n": 600
+    },
+    "line_density": {
+     "p5": 14.825,
+     "p10": 33.25,
+     "median": 134.4,
+     "p90": 236.28,
+     "p95": 268.955,
+     "n": 600
+    },
+    "value_sep": {
+     "p5": 0.033,
+     "p10": 0.06,
+     "median": 0.22,
+     "p90": 0.466,
+     "p95": 0.543,
+     "n": 452
+    },
+    "outline_top_colours": [
+     [
+      "#2e1a01",
+      0.315
+     ],
+     [
+      "#2c1a04",
+      0.145
+     ],
+     [
+      "#2a1800",
+      0.068
+     ],
+     [
+      "#322415",
+      0.06
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      14,
+      30
+     ],
+     "h": [
+      13,
+      31
+     ]
+    },
+    "palette_ours": [
+     14,
+     21
+    ],
+    "palette_sh": [
+     5,
+     26
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.31
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.55,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 3,
+    "tones_min_2x": 4,
+    "small_rate_max": 124.4,
+    "line_density": [
+     0.0,
+     314.1
+    ],
+    "value_sep_min": 0.033,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "crop_stage": {
+   "library_folders": [
+    "nature/crop_growth_stages",
+    "nature/fandom/crop_growth_stages"
+   ],
+   "n_measured": 423,
+   "sh": {
+    "w": {
+     "p5": 9.1,
+     "p10": 11.0,
+     "median": 18.0,
+     "p90": 28.0,
+     "p95": 30.0,
+     "n": 423
+    },
+    "h": {
+     "p5": 9.0,
+     "p10": 11.0,
+     "median": 20.0,
+     "p90": 36.0,
+     "p95": 38.9,
+     "n": 423
+    },
+    "palette": {
+     "p5": 3.0,
+     "p10": 4.0,
+     "median": 9.0,
+     "p90": 14.0,
+     "p95": 16.9,
+     "n": 423
+    },
+    "outline_value": {
+     "p5": 0.102,
+     "p10": 0.102,
+     "median": 0.114,
+     "p90": 0.317,
+     "p95": 0.373,
+     "n": 423
+    },
+    "outline_hue": {
+     "p5": 27.0,
+     "p10": 51.66,
+     "median": 67.7,
+     "p90": 195.1,
+     "p95": 300.05,
+     "n": 423
+    },
+    "outline_chroma": {
+     "p5": 5.98,
+     "p10": 13.7,
+     "median": 16.5,
+     "p90": 31.8,
+     "p95": 46.14,
+     "n": 423
+    },
+    "outline_dark_share": {
+     "p5": 0.334,
+     "p10": 0.5,
+     "median": 0.973,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 423
+    },
+    "tones_main": {
+     "p5": 1.0,
+     "p10": 2.0,
+     "median": 4.0,
+     "p90": 6.0,
+     "p95": 6.9,
+     "n": 423
+    },
+    "small_rate": {
+     "p5": 0.0,
+     "p10": 11.42,
+     "median": 39.5,
+     "p90": 107.9,
+     "p95": 149.93,
+     "n": 423
+    },
+    "line_density": {
+     "p5": 0.0,
+     "p10": 0.0,
+     "median": 118.7,
+     "p90": 235.34,
+     "p95": 267.48,
+     "n": 423
+    },
+    "value_sep": {
+     "p5": 0.011,
+     "p10": 0.026,
+     "median": 0.178,
+     "p90": 0.361,
+     "p95": 0.415,
+     "n": 207
+    },
+    "outline_top_colours": [
+     [
+      "#2a1800",
+      0.286
+     ],
+     [
+      "#241e04",
+      0.099
+     ],
+     [
+      "#2e1a01",
+      0.099
+     ],
+     [
+      "#231f04",
+      0.033
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      8,
+      34
+     ],
+     "h": [
+      8,
+      45
+     ]
+    },
+    "palette_ours": [
+     9,
+     14
+    ],
+    "palette_sh": [
+     3,
+     18
+    ],
+    "outline": {
+     "value": [
+      0.03,
+      0.4
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.23,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 1,
+    "tones_min_2x": 2,
+    "small_rate_max": 231.7,
+    "line_density": [
+     0.0,
+     300.5
+    ],
+    "value_sep_min": 0.011,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "tree": {
+   "library_folders": [
+    "nature/tree_growth_stages",
+    "nature/trees_bushes",
+    "nature/fandom/tree_growth_stages"
+   ],
+   "n_measured": 41,
+   "sh": {
+    "w": {
+     "p5": 56.0,
+     "p10": 66.0,
+     "median": 96.0,
+     "p90": 108.0,
+     "p95": 109.0,
+     "n": 41
+    },
+    "h": {
+     "p5": 86.0,
+     "p10": 94.0,
+     "median": 110.0,
+     "p90": 139.0,
+     "p95": 146.0,
+     "n": 41
+    },
+    "palette": {
+     "p5": 7.0,
+     "p10": 8.0,
+     "median": 18.0,
+     "p90": 225.0,
+     "p95": 242.0,
+     "n": 41
+    },
+    "outline_value": {
+     "p5": 0.095,
+     "p10": 0.098,
+     "median": 0.102,
+     "p90": 0.142,
+     "p95": 0.158,
+     "n": 41
+    },
+    "outline_hue": {
+     "p5": 20.1,
+     "p10": 21.3,
+     "median": 67.7,
+     "p90": 144.2,
+     "p95": 251.9,
+     "n": 41
+    },
+    "outline_chroma": {
+     "p5": 2.6,
+     "p10": 2.6,
+     "median": 16.5,
+     "p90": 16.5,
+     "p95": 16.5,
+     "n": 41
+    },
+    "outline_dark_share": {
+     "p5": 0.962,
+     "p10": 0.979,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 41
+    },
+    "tones_main": {
+     "p5": 3.0,
+     "p10": 3.0,
+     "median": 4.0,
+     "p90": 7.0,
+     "p95": 7.0,
+     "n": 41
+    },
+    "small_rate": {
+     "p5": 6.7,
+     "p10": 7.3,
+     "median": 12.4,
+     "p90": 298.7,
+     "p95": 341.2,
+     "n": 41
+    },
+    "line_density": {
+     "p5": 39.1,
+     "p10": 56.6,
+     "median": 126.8,
+     "p90": 180.5,
+     "p95": 189.1,
+     "n": 41
+    },
+    "value_sep": {
+     "p5": 0.027,
+     "p10": 0.028,
+     "median": 0.145,
+     "p90": 0.401,
+     "p95": 0.436,
+     "n": 22
+    },
+    "outline_top_colours": [
+     [
+      "#2a1800",
+      0.537
+     ],
+     [
+      "#231e1e",
+      0.098
+     ],
+     [
+      "#261801",
+      0.073
+     ],
+     [
+      "#262826",
+      0.049
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      50,
+      153
+     ],
+     "h": [
+      83,
+      159
+     ]
+    },
+    "palette_ours": [
+     18,
+     27
+    ],
+    "palette_sh": [
+     7,
+     244
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.2
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.9,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 3,
+    "tones_min_2x": 4,
+    "small_rate_max": 347.7,
+    "line_density": [
+     31.4,
+     192.3
+    ],
+    "value_sep_min": 0.027,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "rock_ore": {
+   "library_folders": [
+    "nature/rocks_ore_nodes",
+    "nature/fandom/rocks_ore_nodes"
+   ],
+   "n_measured": 49,
+   "sh": {
+    "w": {
+     "p5": 21.4,
+     "p10": 22.0,
+     "median": 24.0,
+     "p90": 32.4,
+     "p95": 38.6,
+     "n": 49
+    },
+    "h": {
+     "p5": 19.0,
+     "p10": 19.8,
+     "median": 23.0,
+     "p90": 29.6,
+     "p95": 35.4,
+     "n": 49
+    },
+    "palette": {
+     "p5": 5.0,
+     "p10": 6.0,
+     "median": 9.0,
+     "p90": 13.2,
+     "p95": 15.0,
+     "n": 49
+    },
+    "outline_value": {
+     "p5": 0.102,
+     "p10": 0.102,
+     "median": 0.114,
+     "p90": 0.147,
+     "p95": 0.189,
+     "n": 49
+    },
+    "outline_hue": {
+     "p5": 66.7,
+     "p10": 66.7,
+     "median": 66.7,
+     "p90": 72.16,
+     "p95": 289.94,
+     "n": 49
+    },
+    "outline_chroma": {
+     "p5": 16.44,
+     "p10": 16.5,
+     "median": 18.3,
+     "p90": 20.8,
+     "p95": 28.02,
+     "n": 49
+    },
+    "outline_dark_share": {
+     "p5": 0.911,
+     "p10": 0.986,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 49
+    },
+    "tones_main": {
+     "p5": 2.0,
+     "p10": 2.0,
+     "median": 4.0,
+     "p90": 6.0,
+     "p95": 6.0,
+     "n": 49
+    },
+    "small_rate": {
+     "p5": 3.24,
+     "p10": 6.38,
+     "median": 23.7,
+     "p90": 64.26,
+     "p95": 72.62,
+     "n": 49
+    },
+    "line_density": {
+     "p5": 33.58,
+     "p10": 44.72,
+     "median": 147.5,
+     "p90": 247.54,
+     "p95": 254.42,
+     "n": 49
+    },
+    "value_sep": {
+     "p5": 0.03,
+     "p10": 0.077,
+     "median": 0.264,
+     "p90": 0.383,
+     "p95": 0.479,
+     "n": 35
+    },
+    "outline_top_colours": [
+     [
+      "#2e1a01",
+      0.551
+     ],
+     [
+      "#2a1800",
+      0.184
+     ],
+     [
+      "#352107",
+      0.102
+     ],
+     [
+      "#402b00",
+      0.02
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      17,
+      41
+     ],
+     "h": [
+      18,
+      40
+     ]
+    },
+    "palette_ours": [
+     9,
+     14
+    ],
+    "palette_sh": [
+     5,
+     16
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.2
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.86,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 2,
+    "tones_min_2x": 3,
+    "small_rate_max": 75.3,
+    "line_density": [
+     10.4,
+     277.6
+    ],
+    "value_sep_min": 0.03,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "furniture": {
+   "library_folders": [
+    "buildings/furniture_decor",
+    "buildings/furniture_chests",
+    "buildings/workstations_crafting",
+    "buildings/fandom/furniture_decor"
+   ],
+   "n_measured": 600,
+   "sh": {
+    "w": {
+     "p5": 17.0,
+     "p10": 20.0,
+     "median": 39.0,
+     "p90": 83.1,
+     "p95": 91.0,
+     "n": 600
+    },
+    "h": {
+     "p5": 18.0,
+     "p10": 22.0,
+     "median": 46.0,
+     "p90": 87.1,
+     "p95": 99.0,
+     "n": 600
+    },
+    "palette": {
+     "p5": 5.0,
+     "p10": 6.0,
+     "median": 13.0,
+     "p90": 27.0,
+     "p95": 34.0,
+     "n": 600
+    },
+    "outline_value": {
+     "p5": 0.099,
+     "p10": 0.102,
+     "median": 0.114,
+     "p90": 0.131,
+     "p95": 0.151,
+     "n": 600
+    },
+    "outline_hue": {
+     "p5": 47.4,
+     "p10": 66.7,
+     "median": 67.7,
+     "p90": 98.6,
+     "p95": 132.295,
+     "n": 600
+    },
+    "outline_chroma": {
+     "p5": 10.47,
+     "p10": 15.2,
+     "median": 16.5,
+     "p90": 18.51,
+     "p95": 21.825,
+     "n": 600
+    },
+    "outline_dark_share": {
+     "p5": 0.807,
+     "p10": 0.926,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 600
+    },
+    "tones_main": {
+     "p5": 2.0,
+     "p10": 2.0,
+     "median": 5.0,
+     "p90": 8.0,
+     "p95": 9.0,
+     "n": 600
+    },
+    "small_rate": {
+     "p5": 0.59,
+     "p10": 2.2,
+     "median": 17.75,
+     "p90": 50.8,
+     "p95": 63.265,
+     "n": 600
+    },
+    "line_density": {
+     "p5": 7.975,
+     "p10": 35.77,
+     "median": 121.0,
+     "p90": 221.54,
+     "p95": 253.155,
+     "n": 600
+    },
+    "value_sep": {
+     "p5": 0.035,
+     "p10": 0.052,
+     "median": 0.212,
+     "p90": 0.446,
+     "p95": 0.526,
+     "n": 397
+    },
+    "outline_top_colours": [
+     [
+      "#2a1800",
+      0.28
+     ],
+     [
+      "#2e1a01",
+      0.223
+     ],
+     [
+      "#231f04",
+      0.215
+     ],
+     [
+      "#311e01",
+      0.023
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      13,
+      111
+     ],
+     "h": [
+      14,
+      111
+     ]
+    },
+    "palette_ours": [
+     13,
+     20
+    ],
+    "palette_sh": [
+     4,
+     39
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.2
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.74,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 2,
+    "tones_min_2x": 3,
+    "small_rate_max": 75.1,
+    "line_density": [
+     0.0,
+     285.1
+    ],
+    "value_sep_min": 0.035,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "house": {
+   "library_folders": [
+    "buildings/house_exteriors",
+    "buildings/fandom/house_exteriors"
+   ],
+   "n_measured": 150,
+   "sh": {
+    "w": {
+     "p5": 187.85,
+     "p10": 251.0,
+     "median": 251.0,
+     "p90": 253.0,
+     "p95": 253.0,
+     "n": 150
+    },
+    "h": {
+     "p5": 171.0,
+     "p10": 173.0,
+     "median": 179.0,
+     "p90": 196.0,
+     "p95": 199.65,
+     "n": 150
+    },
+    "palette": {
+     "p5": 17.0,
+     "p10": 31.0,
+     "median": 49.5,
+     "p90": 89.1,
+     "p95": 104.6,
+     "n": 150
+    },
+    "outline_value": {
+     "p5": 0.056,
+     "p10": 0.102,
+     "median": 0.112,
+     "p90": 0.114,
+     "p95": 0.116,
+     "n": 150
+    },
+    "outline_hue": {
+     "p5": 66.7,
+     "p10": 67.7,
+     "median": 80.0,
+     "p90": 107.08,
+     "p95": 110.2,
+     "n": 150
+    },
+    "outline_chroma": {
+     "p5": 7.9,
+     "p10": 14.9,
+     "median": 15.3,
+     "p90": 16.5,
+     "p95": 16.5,
+     "n": 150
+    },
+    "outline_dark_share": {
+     "p5": 0.962,
+     "p10": 0.981,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 150
+    },
+    "tones_main": {
+     "p5": 4.0,
+     "p10": 4.0,
+     "median": 6.0,
+     "p90": 8.0,
+     "p95": 8.0,
+     "n": 150
+    },
+    "small_rate": {
+     "p5": 1.5,
+     "p10": 1.7,
+     "median": 4.25,
+     "p90": 13.23,
+     "p95": 16.01,
+     "n": 150
+    },
+    "line_density": {
+     "p5": 113.005,
+     "p10": 121.62,
+     "median": 151.95,
+     "p90": 189.06,
+     "p95": 212.385,
+     "n": 150
+    },
+    "value_sep": {
+     "p5": 0.08,
+     "p10": 0.084,
+     "median": 0.176,
+     "p90": 0.35,
+     "p95": 0.382,
+     "n": 18
+    },
+    "outline_top_colours": [
+     [
+      "#281c04",
+      0.507
+     ],
+     [
+      "#241e04",
+      0.107
+     ],
+     [
+      "#2a1800",
+      0.093
+     ],
+     [
+      "#231f04",
+      0.067
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      158,
+      271
+     ],
+     "h": [
+      162,
+      231
+     ]
+    },
+    "palette_ours": [
+     50,
+     74
+    ],
+    "palette_sh": [
+     13,
+     123
+    ],
+    "outline": {
+     "value": [
+      0.03,
+      0.2
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.9,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 4,
+    "tones_min_2x": 4,
+    "small_rate_max": 17.0,
+    "line_density": [
+     101.1,
+     252.1
+    ],
+    "value_sep_min": 0.08,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "floor_wall": {
+   "library_folders": [
+    "tiles_textures/floors",
+    "tiles_textures/wallpapers",
+    "tiles_textures/fandom/wallpapers"
+   ],
+   "n_measured": 206,
+   "sh": {
+    "w": {
+     "p5": 42.0,
+     "p10": 59.0,
+     "median": 96.0,
+     "p90": 96.0,
+     "p95": 96.0,
+     "n": 206
+    },
+    "h": {
+     "p5": 46.25,
+     "p10": 73.0,
+     "median": 96.0,
+     "p90": 96.0,
+     "p95": 96.0,
+     "n": 206
+    },
+    "palette": {
+     "p5": 4.0,
+     "p10": 4.5,
+     "median": 16.0,
+     "p90": 99.0,
+     "p95": 122.75,
+     "n": 206
+    },
+    "outline_value": {
+     "p5": 0.102,
+     "p10": 0.116,
+     "median": 0.116,
+     "p90": 0.369,
+     "p95": 0.436,
+     "n": 206
+    },
+    "outline_hue": {
+     "p5": 35.875,
+     "p10": 44.2,
+     "median": 98.6,
+     "p90": 296.55,
+     "p95": 321.45,
+     "n": 206
+    },
+    "outline_chroma": {
+     "p5": 4.025,
+     "p10": 7.0,
+     "median": 15.7,
+     "p90": 32.8,
+     "p95": 40.1,
+     "n": 206
+    },
+    "outline_dark_share": {
+     "p5": null,
+     "p10": null,
+     "median": null,
+     "p90": null,
+     "p95": null,
+     "n": 0
+    },
+    "tones_main": {
+     "p5": 1.0,
+     "p10": 2.0,
+     "median": 3.0,
+     "p90": 6.0,
+     "p95": 7.0,
+     "n": 206
+    },
+    "small_rate": {
+     "p5": 0.0,
+     "p10": 0.05,
+     "median": 4.45,
+     "p90": 263.85,
+     "p95": 283.925,
+     "n": 206
+    },
+    "line_density": {
+     "p5": 0.0,
+     "p10": 0.0,
+     "median": 57.85,
+     "p90": 143.9,
+     "p95": 171.05,
+     "n": 206
+    },
+    "value_sep": {
+     "p5": 0.042,
+     "p10": 0.056,
+     "median": 0.177,
+     "p90": 0.378,
+     "p95": 0.523,
+     "n": 116
+    },
+    "outline_top_colours": [
+     [
+      "#231f04",
+      0.408
+     ],
+     [
+      "#2a1800",
+      0.019
+     ],
+     [
+      "#59331a",
+      0.015
+     ],
+     [
+      "#472e23",
+      0.015
+     ]
+    ]
+   },
+   "target": {
+    "size": null,
+    "palette_ours": [
+     16,
+     24
+    ],
+    "palette_sh": [
+     4,
+     145
+    ],
+    "outline": null,
+    "seam_max": 1.6,
+    "tones_min": 1,
+    "tones_min_2x": 2,
+    "small_rate_max": 297.3,
+    "line_density": [
+     0.0,
+     234.9
+    ],
+    "value_sep_min": 0.042,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "creature": {
+   "library_folders": [
+    "creatures/pets",
+    "creatures/barn_animals",
+    "creatures/mounts",
+    "creatures/monsters",
+    "creatures/fish",
+    "creatures/wild_animals",
+    "creatures/slugs",
+    "creatures/animals_misc",
+    "creatures/fandom"
+   ],
+   "n_measured": 600,
+   "sh": {
+    "w": {
+     "p5": 19.0,
+     "p10": 21.0,
+     "median": 33.0,
+     "p90": 80.0,
+     "p95": 94.1,
+     "n": 600
+    },
+    "h": {
+     "p5": 18.0,
+     "p10": 21.0,
+     "median": 32.0,
+     "p90": 73.0,
+     "p95": 82.05,
+     "n": 600
+    },
+    "palette": {
+     "p5": 6.0,
+     "p10": 6.0,
+     "median": 12.0,
+     "p90": 24.0,
+     "p95": 32.0,
+     "n": 600
+    },
+    "outline_value": {
+     "p5": 0.102,
+     "p10": 0.102,
+     "median": 0.114,
+     "p90": 0.196,
+     "p95": 0.266,
+     "n": 600
+    },
+    "outline_hue": {
+     "p5": 44.295,
+     "p10": 66.7,
+     "median": 66.7,
+     "p90": 98.6,
+     "p95": 190.22,
+     "n": 600
+    },
+    "outline_chroma": {
+     "p5": 15.3,
+     "p10": 15.7,
+     "median": 18.3,
+     "p90": 20.32,
+     "p95": 43.94,
+     "n": 600
+    },
+    "outline_dark_share": {
+     "p5": 0.521,
+     "p10": 0.731,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 600
+    },
+    "tones_main": {
+     "p5": 2.0,
+     "p10": 2.0,
+     "median": 5.0,
+     "p90": 7.1,
+     "p95": 8.0,
+     "n": 600
+    },
+    "small_rate": {
+     "p5": 5.395,
+     "p10": 8.28,
+     "median": 28.0,
+     "p90": 69.05,
+     "p95": 89.65,
+     "n": 600
+    },
+    "line_density": {
+     "p5": 26.835,
+     "p10": 42.46,
+     "median": 129.5,
+     "p90": 209.15,
+     "p95": 237.78,
+     "n": 600
+    },
+    "value_sep": {
+     "p5": 0.034,
+     "p10": 0.056,
+     "median": 0.233,
+     "p90": 0.445,
+     "p95": 0.507,
+     "n": 415
+    },
+    "outline_top_colours": [
+     [
+      "#2e1a01",
+      0.492
+     ],
+     [
+      "#2a1800",
+      0.218
+     ],
+     [
+      "#231f04",
+      0.05
+     ],
+     [
+      "#2c1a04",
+      0.027
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      17,
+      113
+     ],
+     "h": [
+      13,
+      107
+     ]
+    },
+    "palette_ours": [
+     12,
+     18
+    ],
+    "palette_sh": [
+     5,
+     39
+    ],
+    "outline": {
+     "value": [
+      0.06,
+      0.32
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.48,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 2,
+    "tones_min_2x": 3,
+    "small_rate_max": 100.8,
+    "line_density": [
+     2.8,
+     261.4
+    ],
+    "value_sep_min": 0.034,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  },
+  "ui_icon": {
+   "library_folders": [
+    "ui/skill_icons",
+    "ui/stat_icons",
+    "ui/achievements"
+   ],
+   "n_measured": 224,
+   "sh": {
+    "w": {
+     "p5": 15.15,
+     "p10": 16.0,
+     "median": 24.0,
+     "p90": 24.0,
+     "p95": 24.0,
+     "n": 224
+    },
+    "h": {
+     "p5": 15.0,
+     "p10": 16.0,
+     "median": 24.0,
+     "p90": 24.0,
+     "p95": 24.0,
+     "n": 224
+    },
+    "palette": {
+     "p5": 7.15,
+     "p10": 10.0,
+     "median": 18.0,
+     "p90": 31.7,
+     "p95": 39.85,
+     "n": 224
+    },
+    "outline_value": {
+     "p5": 0.061,
+     "p10": 0.066,
+     "median": 0.109,
+     "p90": 0.112,
+     "p95": 0.124,
+     "n": 224
+    },
+    "outline_hue": {
+     "p5": 5.6,
+     "p10": 7.08,
+     "median": 279.5,
+     "p90": 325.6,
+     "p95": 325.6,
+     "n": 224
+    },
+    "outline_chroma": {
+     "p5": 4.6,
+     "p10": 5.3,
+     "median": 8.8,
+     "p90": 16.5,
+     "p95": 16.5,
+     "n": 224
+    },
+    "outline_dark_share": {
+     "p5": 0.711,
+     "p10": 0.942,
+     "median": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "n": 37
+    },
+    "tones_main": {
+     "p5": 2.0,
+     "p10": 3.0,
+     "median": 6.0,
+     "p90": 9.0,
+     "p95": 10.0,
+     "n": 224
+    },
+    "small_rate": {
+     "p5": 5.215,
+     "p10": 8.7,
+     "median": 34.7,
+     "p90": 79.36,
+     "p95": 93.275,
+     "n": 224
+    },
+    "line_density": {
+     "p5": 114.6,
+     "p10": 159.05,
+     "median": 261.7,
+     "p90": 350.7,
+     "p95": 371.245,
+     "n": 224
+    },
+    "value_sep": {
+     "p5": 0.078,
+     "p10": 0.106,
+     "median": 0.336,
+     "p90": 0.63,
+     "p95": 0.693,
+     "n": 188
+    },
+    "outline_top_colours": [
+     [
+      "#241a24",
+      0.353
+     ],
+     [
+      "#2c1a04",
+      0.134
+     ],
+     [
+      "#1c1214",
+      0.085
+     ],
+     [
+      "#2a1800",
+      0.085
+     ]
+    ]
+   },
+   "target": {
+    "size": {
+     "w": [
+      14,
+      29
+     ],
+     "h": [
+      14,
+      27
+     ]
+    },
+    "palette_ours": [
+     18,
+     27
+    ],
+    "palette_sh": [
+     6,
+     44
+    ],
+    "outline": {
+     "value": [
+      0.05,
+      0.2
+     ],
+     "hue": [
+      20,
+      110
+     ],
+     "chroma_min": 1.5,
+     "dark_share_min": 0.66,
+     "colour": "#2e1a01"
+    },
+    "tones_min": 2,
+    "tones_min_2x": 3,
+    "small_rate_max": 114.6,
+    "line_density": [
+     26.5,
+     407.4
+    ],
+    "value_sep_min": 0.078,
+    "min_cluster": {
+     "1x": 2,
+     "2x": 3
+    }
+   }
+  }
+ }
+}

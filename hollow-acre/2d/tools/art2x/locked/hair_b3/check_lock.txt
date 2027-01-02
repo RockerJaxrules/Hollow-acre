@@ -1,0 +1,33 @@
+PASS hair-drift braids m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit braids m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame braids m: no frame cuts it at its sides
+PASS hair-drift-can-fail braids m: a planted 1 px shift on walk S2 measures 121 px (want 1+)
+PASS hair-drift-per-clip braids m: 0 px over every frame of every clip (idle, walk, run, reach, hurt, sit, spellcast, axe, can, strike, pick, hoe, rod), all facings, against its clip's first
+PASS hair-clip-shape braids m: one shape per clip and facing (back: can S, strike N, rod S, rod N; back_club: strike S; front: every other clip and facing); the two shapes differ by 178 px front on (want 1+: the key reaches the drawing)
+PASS tool-meets-hair braids m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; 1 near miss(es) under the chin let pass by BELOW_CHIN (one frame, 5 px or less, not held): strike E0 2 px held no; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift braids f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit braids f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame braids f: no frame cuts it at its sides
+PASS hair-drift-can-fail braids f: a planted 1 px shift on walk S2 measures 116 px (want 1+)
+PASS hair-drift-per-clip braids f: 0 px over every frame of every clip (idle, walk, run, reach, hurt, sit, spellcast, axe, can, strike, pick, hoe, rod), all facings, against its clip's first
+PASS hair-clip-shape braids f: one shape per clip and facing (back: can S, strike N, rod S, rod N; back_club: strike S; front: every other clip and facing); the two shapes differ by 182 px front on (want 1+: the key reaches the drawing)
+PASS tool-meets-hair braids f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; 1 near miss(es) under the chin let pass by BELOW_CHIN (one frame, 5 px or less, not held): strike E0 2 px held no; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+
+PASS hair-drift curlylong m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit curlylong m: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame curlylong m: no frame cuts it at its sides
+PASS hair-drift-can-fail curlylong m: a planted 1 px shift on walk S2 measures 200 px (want 1+)
+PASS tool-meets-hair curlylong m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; 1 near miss(es) under the chin let pass by BELOW_CHIN (one frame, 5 px or less, not held): pick S1 2 px held no; reported, not failed: a tool head peeking under 6 rows (or a third of itself) over the hair in a transitional frame: axe N1 5 rows; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS hair-drift curlylong f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit curlylong f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame curlylong f: no frame cuts it at its sides
+PASS hair-drift-can-fail curlylong f: a planted 1 px shift on walk S2 measures 198 px (want 1+)
+PASS tool-meets-hair curlylong f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; reported, not failed: a tool head peeking under 6 rows (or a third of itself) over the hair in a transitional frame: axe N1 5 rows; stacking (STACK_W 20 px) and haft lines (a length under the head within 3 px of a raised tool's column facing N) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS haft-line-can-fail: a tail under the head on a raised tool's column, 8 px off it, the tool held low: stack, ok, ok (want stack, ok, ok)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)

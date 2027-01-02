@@ -1,0 +1,12 @@
+{
+ "piece": "yard_house_shadow_r2",
+ "round": 2,
+ "scores": "the house's shadow in its own shape: 6.5 (5.5) / 6 (5.5); better in both",
+ "drawn_by": "yard2_f.py",
+ "files": {
+  "shadow": [
+   334,
+   282
+  ]
+ }
+}

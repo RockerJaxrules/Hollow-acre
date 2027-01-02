@@ -1,0 +1,123 @@
+PASS hair-drift buzz m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit buzz m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame buzz m: no frame cuts it at its sides
+PASS hair-drift-can-fail buzz m: a planted 1 px shift on walk S2 measures 34 px (want 1+)
+PASS tool-meets-hair buzz m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift buzz f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit buzz f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame buzz f: no frame cuts it at its sides
+PASS hair-drift-can-fail buzz f: a planted 1 px shift on walk S2 measures 36 px (want 1+)
+PASS tool-meets-hair buzz f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift crop m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit crop m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame crop m: no frame cuts it at its sides
+PASS hair-drift-can-fail crop m: a planted 1 px shift on walk S2 measures 84 px (want 1+)
+PASS tool-meets-hair crop m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift crop f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit crop f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame crop f: no frame cuts it at its sides
+PASS hair-drift-can-fail crop f: a planted 1 px shift on walk S2 measures 93 px (want 1+)
+PASS tool-meets-hair crop f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift short m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit short m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame short m: no frame cuts it at its sides
+PASS hair-drift-can-fail short m: a planted 1 px shift on walk S2 measures 64 px (want 1+)
+PASS tool-meets-hair short m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift short f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit short f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame short f: no frame cuts it at its sides
+PASS hair-drift-can-fail short f: a planted 1 px shift on walk S2 measures 66 px (want 1+)
+PASS tool-meets-hair short f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift sidepart m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit sidepart m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame sidepart m: no frame cuts it at its sides
+PASS hair-drift-can-fail sidepart m: a planted 1 px shift on walk S2 measures 66 px (want 1+)
+PASS tool-meets-hair sidepart m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift sidepart f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit sidepart f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame sidepart f: no frame cuts it at its sides
+PASS hair-drift-can-fail sidepart f: a planted 1 px shift on walk S2 measures 64 px (want 1+)
+PASS tool-meets-hair sidepart f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift slick m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit slick m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame slick m: no frame cuts it at its sides
+PASS hair-drift-can-fail slick m: a planted 1 px shift on walk S2 measures 73 px (want 1+)
+PASS tool-meets-hair slick m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift slick f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit slick f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame slick f: no frame cuts it at its sides
+PASS hair-drift-can-fail slick f: a planted 1 px shift on walk S2 measures 84 px (want 1+)
+PASS tool-meets-hair slick f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift bangs m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit bangs m: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame bangs m: no frame cuts it at its sides
+PASS hair-drift-can-fail bangs m: a planted 1 px shift on walk S2 measures 136 px (want 1+)
+PASS tool-meets-hair bangs m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift bangs f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit bangs f: at most 1 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame bangs f: no frame cuts it at its sides
+PASS hair-drift-can-fail bangs f: a planted 1 px shift on walk S2 measures 135 px (want 1+)
+PASS tool-meets-hair bangs f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift pixie m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit pixie m: at most 4 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame pixie m: no frame cuts it at its sides
+PASS hair-drift-can-fail pixie m: a planted 1 px shift on walk S2 measures 111 px (want 1+)
+PASS tool-meets-hair pixie m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift pixie f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit pixie f: at most 2 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame pixie f: no frame cuts it at its sides
+PASS hair-drift-can-fail pixie f: a planted 1 px shift on walk S2 measures 110 px (want 1+)
+PASS tool-meets-hair pixie f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift spiky m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit spiky m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame spiky m: no frame cuts it at its sides
+PASS hair-drift-can-fail spiky m: a planted 1 px shift on walk S2 measures 93 px (want 1+)
+PASS tool-meets-hair spiky m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift spiky f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit spiky f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame spiky f: no frame cuts it at its sides
+PASS hair-drift-can-fail spiky f: a planted 1 px shift on walk S2 measures 91 px (want 1+)
+PASS tool-meets-hair spiky f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift shaggy m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit shaggy m: at most 2 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame shaggy m: no frame cuts it at its sides
+PASS hair-drift-can-fail shaggy m: a planted 1 px shift on walk S2 measures 147 px (want 1+)
+PASS tool-meets-hair shaggy m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift shaggy f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit shaggy f: at most 2 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame shaggy f: no frame cuts it at its sides
+PASS hair-drift-can-fail shaggy f: a planted 1 px shift on walk S2 measures 143 px (want 1+)
+PASS tool-meets-hair shaggy f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-drift mohawk m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit mohawk m: at most 3 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame mohawk m: no frame cuts it at its sides
+PASS hair-drift-can-fail mohawk m: a planted 1 px shift on walk S2 measures 16 px (want 1+)
+PASS tool-meets-hair mohawk m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS hair-drift mohawk f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit mohawk f: at most 3 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame mohawk f: no frame cuts it at its sides
+PASS hair-drift-can-fail mohawk f: a planted 1 px shift on walk S2 measures 16 px (want 1+)
+PASS tool-meets-hair mohawk f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS hair-silhouettes: 45 pairs x 8 (both bodies, S W N E), the 1x hair silhouettes' IoU at most 0.85 (slick-pixie, f N; want 0.85 or less)
+  0.85 slick-pixie (f N)
+  0.85 slick-bangs (f N)
+  0.85 bangs-shaggy (m N)
+  0.85 sidepart-slick (f W)
+  0.84 crop-sidepart (m W)
+  0.84 short-sidepart (f N)
+  0.84 buzz-slick (f N)
+  0.83 short-pixie (m N)
+  0.82 crop-short (m S)
+  0.82 short-slick (f N)
+  0.82 crop-pixie (f W)
+  0.82 sidepart-pixie (m W)

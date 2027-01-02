@@ -1,0 +1,60 @@
+Judge brief, PLAYER SHEET v2, P1f hair: BATCH 2, round 1 (the eight medium cuts: swoop, curly, afro, wavy, bob, lob,
+mullet, top knot). Batch 1 is locked (art2x/locked/hair_b1/). Judge against STANDARD.md 7 and LESSONS (the P1f rows), with
+the batch-2 rules from the batch-1 rounds:
+  - two to five BIG readable clumps per style, and ONE crisp crescent shine, both visible at 1x;
+  - a back view that is its own cut, not a round helmet that flares at the hem;
+  - each cut told apart by its OUTLINE and that one bold shine (front on: curly/afro, bob/lob and wavy/lob at IoU 0.75 or less);
+  - each dye's dark steps stay in that dye's own hue.
+
+START HERE: b2_1x.png (every style's idle S W N E, both bodies, at the game's 1x, shown at 2x), then b2_idle_3x.png and
+b2_axe_3x.png (the idle, and the axe's wind-up and hit, at 1.5x the art).
+Then per style: hair_<style>.png (S W N E rows; idle, walk, run, the axe's wind-up and hit, sit; both bodies; the five dyes
+on the idle; the check lines under it). silhouettes.png: the 1x hair silhouettes of all eighteen styles (batch 1 and 2).
+
+HOW BATCH 2 IS DRAWN
+- Clumps: each style is cut into two to five big clumps along hand-placed seams, with a dark crease 2 px wide along most of each
+  seam (the roots merge), so the clumps read at 1x. Their own light stops at the base step of the chosen colour.
+- Shine: ONE crescent across all the clumps (not broken at each seam into short pieces that vanished at 1x), on the highlight
+  step, two steps over the clumps. On black it is the cool sheen.
+- Dyes: the dark steps stay in each dye's hue (blonde's turn to a warm brown, not olive; ginger's stay orange-brown).
+
+EACH CUT, AND ITS BACK
+- Swoop: a long fringe swept from a part on the left in one diagonal, high at the part (the forehead clear there) and lowest over
+  the right brow, the wave standing out over the right temple. From behind: the top swept over to the right into a crest over the
+  right temple, the locks sweeping up to it, the back tapered to a V at the nape.
+- Curly: medium curls, the outline a ring of curl bumps, each curl marked by a dark crescent under it on one mass (not outlined
+  discs). From behind: a row of curls higher at the crown.
+- Afro: a big round mass whose edge is a dozen big curl clusters, each standing 2 px out at 1x (sixteen small ones read as a
+  smooth ball); a small dark crescent under each cluster as the texture.
+- Wavy: a full top from a middle part. Front on, the sides swing out in two waves on the left of the screen and are tucked close on
+  the right (the club held up beside it at the strike's wind-up lay along a wave there). From behind: the waves full over the ears,
+  swinging in under them to a scalloped hem at the shoulders narrower than the head, the seams S-curved, no bands across (they
+  read as a stacked helmet).
+- Bob: chin length from a side part, the ends rounded under. From behind: the sides fall straight just clear of the head and turn
+  well under (not a bell), the hem arching up so the neck shows under the middle. Side on: a rounded D, the back full, the hem at
+  the chin from the back to a front lock that curves forward over the jaw corner, framing the face.
+- Lob: a long straight bob to the collarbone from a middle part, sleek on top. Front on the curtains fall in front of the shoulders
+  (the rod held across them crosses them). From behind: straight curtains close behind the jaw to a level hem.
+- Mullet: short on top, the sides clipped close above the ears (a dark band in long strokes; the ears clear from behind), long at
+  the back: a tail narrower than the head to the shoulders, its ends flicked. Front on it shows beside the neck.
+- Top knot: everything pulled up smooth into a knot high on the back of the crown with a dark wrap. Side on and from behind it is
+  a full knot; front on only its top shows over the crown (at most 4 px past the head), so an overhead axe or pick head lies over
+  it or clear of it, never stacked on it in one column.
+
+CHECKS (check.txt: every line of every style, both bodies)
+- hair-drift 0 px (with the planted shift that must measure), hair-fit, hair-in-frame: PASS for all eight, both bodies.
+- tool-meets-hair, 172 tool frames per body (axe, pick, hoe, can, rod, strike), all facings: PASS for all eight. Three rules are
+  new or refined this batch (PIPELINE 10.6b):
+  * stacking (from batch 2 on): facing N or S, a tool head and a crown feature 20 px wide or narrower whose middles lie within
+    2 px of one column, touching, fail. A wider mass (an afro's dome, a lob's curtain) is not a column; only crown features
+    stack (ends under the chin hang beside the body).
+  * BELOW_CHIN: under the chin row a 1 px near miss passes only when it is 5 px long or less, in one frame only, and not in a
+    held key pose (wind-up, hit, the rod's power, cast and wait, the can's pour). Every overlap still crosses or sits behind,
+    never a kiss, and a haft or club lying along a lock 6+ px fails anywhere. Above the chin it is as strict as before.
+    below-chin-can-fail draws the cases: one frame passes, two frames running fail, a held pose fails.
+  * lying along each other now also needs the hair there to run along the tool (a rod crossing a narrow lock at 45 degrees
+    overlaps it in a long strip only because the rod is thin: that is a crossing), and a slanted tool's few px stepping along
+    an edge just before it crosses it count as the crossing's corner, not a gap.
+- hair-silhouettes (silhouettes.txt): front on curly-afro, bob-lob and wavy-lob at 0.60-0.67 (want 0.75 or less): PASS. All
+  153 pairs of the eighteen styles at 0.85 or less, apart from the locked crop and side part from behind (0.86, reported at
+  the batch-1 lock).

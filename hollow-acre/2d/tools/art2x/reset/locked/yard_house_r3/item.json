@@ -1,0 +1,28 @@
+{
+ "piece": "yard_house_r3",
+ "round": 3,
+ "scores": "the house with its small polish, beside round 2's: day 7.5 (7) / 7.5 (7.5), night 7 (5.5) / 7 (5)",
+ "drawn_by": "yard3_f.py",
+ "files": {
+  "back": [
+   244,
+   222
+  ],
+  "front": [
+   244,
+   222
+  ],
+  "wing": [
+   244,
+   222
+  ],
+  "whole": [
+   244,
+   222
+  ],
+  "lamp": [
+   244,
+   222
+  ]
+ }
+}

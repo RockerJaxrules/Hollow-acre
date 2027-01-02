@@ -1,0 +1,346 @@
+H name mae_hair
+H # Caitlyn's hair, hand-placed (P2 hair drill r4): 12 ribbons over the bald 3D head; light from the top left
+H pal 0 #2e1608
+H pal 1 #3a1618
+H pal 2 #84482a
+H pal 3 #ba7c3a
+H pal 4 #dea852
+H pal 5 #f4cc74
+H pal 6 #fff2c8
+H pal a #2e1911
+H pal b #5c1c3c
+H pal c #a03a66
+H pal d #d25e88
+H pal e #ee88a6
+H pal f #fab2c0
+H pal g #ffe0e4
+H pal s #dfa597
+H pal S #c68880
+H ramp hair 0123456
+H ramp pink abcdefg
+H map s skin 3
+H map S skin 2
+H front 0 94 25 150
+H front 74 94 92 150
+box 30 0 134 150
+# ---- pass 1+2: ribbons back to front, each with its own value masses
+# B2/B3: the back hair behind the neck (the neck and shoulders stay in front)
+mass 2 86,86 92,80 98,74 103,70 103,96 101,92 98,100 95,93 92,99 89,91
+mass 1 86,86 90,84 92,92 90,95 88,90
+mass 2 53,82 60,86 66,88 69,90 67,96 64,92 61,100 58,93 55,99 53,90
+mass 1 63,88 68,89 67,94 65,91
+# B1a, B1b: the outer back mass on the right, two ribbons breaking out to points
+mass 3 118,40 126,44 129,58 131,72 134,85 128,82 122,70 117,56
+mass 4 120,46 124,50 126,60 127,68 124,64 121,56
+mass 2 127,62 130,72 133,84 129,80 127,72
+mass 3 116,60 124,64 128,78 130,92 133,104 126,100 120,88 116,76
+mass 4 118,66 122,70 125,80 126,88 122,82 119,74
+mass 2 126,84 129,92 132,103 127,98 126,92
+# Na, Nb: the near curtain as two S-curved ribbons, as bright as the far one
+mass 4 110,58 112,78 110,96 112,114 110,130 112,144 118,138 120,126 121,112 119,96 120,80 118,62
+mass 5 111,62 113,78 111,96 113,114 111,128 113,128 115,114 113,96 115,78 113,62
+mass 3 117,66 119,80 118,96 120,112 119,126 117,134 117,126 118,112 116,96 117,80 116,68
+mass 4 105,58 104,78 106,96 104,114 106,128 106,146 110,138 112,126 111,112 113,96 111,78 112,62
+mass 5 105,62 105,78 107,96 105,114 107,126 108,126 107,114 109,96 107,78 107,62
+mass 3 110,66 110,78 112,96 110,112 111,124 109,132 109,124 109,112 110,96 109,80 109,68
+mass 2 117,70 119,86 120,100 120,114 119,128 118,120 118,106 118,92
+# T2: the crown going back from the part and down the right side
+mass 4 92,4 104,5 114,10 121,18 125,28 127,40 127,52 123,64 118,56 116,44 112,32 106,22 98,14 92,9
+mass 5 92,4 104,5 113,9 118,14 110,13 101,10 93,8
+mass 3 120,26 124,30 126,40 126,52 123,62 120,52 120,40
+mass 2 124,40 127,42 127,52 123,64 123,52
+# T3: the near temple, behind the ear to a point
+mass 4 97,14 105,20 111,30 114,42 114,54 109,65 106,56 102,52 100,42 99,32 98,22
+mass 5 98,16 104,21 108,28 110,36 106,34 103,27 100,21
+mass 3 111,34 114,42 114,54 110,63 109,52 109,42
+# T1: the crown's top-left ribbon, from the part over to the far temple
+mass 4 90,6 88,4 78,3 66,5 56,9 48,15 42,24 38,34 36,44 37,52 41,50 42,46 44,38 48,29 54,21 62,15 72,11 82,9 90,8
+mass 5 86,4 78,4 66,6 57,10 50,16 45,24 41,33 44,32 49,24 55,18 63,13 72,9 82,7
+# La, Lb, Lc: the far curtain as three S-curved ribbons (back to front), each lit on its left and shaded on its right
+mass 4 37,44 34,60 35,78 33,96 35,114 33,130 33,146 38,140 40,130 41,114 39,96 41,78 40,60 42,46
+mass 5 37,46 35,60 36,78 34,96 36,114 34,128 36,128 38,114 36,96 38,78 37,60 39,48
+mass 3 39,62 41,78 39,96 41,114 40,130 38,138 38,130 39,114 37,96 39,78 38,62
+mass 4 41,46 40,60 41,78 39,96 41,114 39,130 40,149 45,140 47,130 48,114 46,96 48,78 47,60 46,48
+mass 5 42,48 41,60 42,78 40,96 42,114 40,128 42,128 44,114 42,96 44,78 43,60 44,50
+mass 3 46,62 48,78 46,96 48,114 47,130 45,138 45,130 46,114 44,96 46,78 45,62
+mass 4 45,50 46,60 47,78 46,96 48,114 47,128 46,141 50,132 53,120 55,104 53,92 51,80 48,70 47,56
+mass 5 46,54 47,64 48,78 47,96 49,112 48,124 50,122 51,110 49,96 50,82 49,70 48,58
+mass 3 49,72 51,82 53,92 55,104 53,118 51,126 51,116 52,104 51,94 49,84 48,76
+# F1: the main fringe, from the part across the forehead to the far temple
+mass 4 90,8 82,9 72,11 62,15 54,21 48,29 44,38 42,46 43,53 47,48 54,45 62,43 70,41 78,38 86,34 92,28 97,20 97,13
+mass 5 88,9 80,10 71,12 62,16 55,22 50,29 46,37 44,44 47,42 51,35 56,28 63,22 71,18 80,15 88,13
+mass 3 47,48 54,45 62,43 70,41 78,38 86,34 92,28 97,20 96,25 92,31 86,37 78,40 70,43 62,45 54,47
+# F2: the front fringe piece, over F1, ending in a point between the lenses
+mass 4 96,10 90,13 84,18 78,24 72,31 67,38 64,44 63,48 70,46 78,44 86,41 92,36 97,28 100,20 99,13
+mass 5 95,11 89,14 83,19 77,25 71,32 67,38 65,43 69,37 74,31 80,25 86,19 92,15
+mass 3 70,46 78,44 86,41 92,36 97,28 100,20 99,26 95,33 89,39 81,43 73,46
+# F3: the near brow lock, to a point over the glasses' arm
+mass 4 101,16 99,24 96,32 93,40 91,47 95,44 99,38 102,32 103,40 104,50 107,56 104,26 104,20
+mass 3 103,20 101,28 98,36 95,43 98,39 101,32 103,26
+# ---- pass 3a: the big ribbons split. F1 into F1a (upper) and F1b (lower) along S1; T2 into T2a (outer) and T2b (inner) along S2
+# F1a's lower side in shade above S1; F1b lit below S1 toward its tip, the root wedge under F1a by the part
+mass 3 95,14 90,16 82,18 74,21 66,25 60,29 54,33 49,38 46,43 47,45 51,40 56,35 62,31 68,27 76,23 84,20 92,18 97,16
+mass 5 76,24 68,28 62,32 56,36 51,41 48,46 50,46 54,42 59,38 65,34 71,30 76,27
+row 18 93 22222
+row 19 92 22222
+row 19 88 22222222
+row 20 87 22222222
+row 20 84 222222
+row 21 83 222222
+row 21 80 2222
+row 22 79 2222
+row 22 77 222
+row 23 76 222
+row 23 74 22
+row 24 73 22
+row 24 72 2
+row 25 71 2
+# T2a / T2b: S2 from the part down the back of the head; T2b in its shadow, a wedge by the part
+mass 3 102,10 108,13 113,17 117,23 119,31 120,40 120,48 119,56 117,50 117,40 116,32 113,25 109,19 104,14 98,11
+row 8 95 111
+row 9 94 111
+row 9 98 1111
+row 10 97 1111
+row 10 101 1111
+row 11 100 1111
+row 11 104 222
+row 12 103 222
+row 12 107 22
+row 13 106 22
+row 13 109 2
+row 14 108 2
+row 14 111 2
+row 15 110 2
+# T2a down the back: lighter at the top, shade toward its outer edge
+mass 5 104,5 112,9 118,15 122,22 124,30 122,30 119,22 114,15 107,10
+mass 2 126,34 128,44 128,54 126,62 125,54 126,44
+# the far curtain's outer edge breaks into two short points
+row 66 32 0
+row 67 31 04
+row 68 31 045
+row 69 31 04
+row 70 32 0
+row 98 33 0
+row 99 32 04
+row 100 32 045
+row 101 32 04
+row 102 33 0
+# a flyaway lock off the crown, top left
+row 1 66 00
+row 2 66 05550
+row 3 67 0455
+# ---- pass 3: wedges where a ribbon tucks under the next (near-black, thick at the deep end) and one crescent per ribbon
+# F1 tucks under F2 along F2's upper edge, deepest by the part
+row 11 92 222
+row 12 91 222
+row 12 89 2222
+row 13 88 2222
+row 13 87 222
+row 14 86 222
+row 14 85 222
+row 15 84 222
+row 15 84 22
+row 16 83 22
+# T1 tucks under F1 along F1's upper edge, deepest by the part, thinning to the far temple
+row 7 88 111
+row 8 87 111
+row 8 84 1111
+row 9 83 1111
+row 9 80 1111
+row 10 79 1111
+row 10 78 11
+row 11 77 11
+# T1 into the far curtain: L1b goes under at the temple
+row 46 37 222
+row 47 37 1222
+row 48 37 1122
+row 49 37 112
+row 50 37 12
+row 51 37 2
+# N1's root under T3's point, and B1b in N1's cast shadow
+row 58 106 11112222
+row 59 106 1111222
+row 60 107 11122
+row 61 108 112
+row 62 108 11
+# B1a under T2's lower end
+row 56 124 11
+row 58 124 111
+row 60 123 1111
+row 62 123 111
+row 64 124 11
+# T3 under F3 and F2's root
+row 18 100 33
+row 19 101 33
+row 20 101 3
+row 22 102 3
+# crescents: one per ribbon, each its own size and shape
+row 12 77 666666
+row 13 73 6666665
+row 14 70 66665
+row 15 69 55
+row 17 60 666
+row 18 59 66
+row 6 64 666666
+row 7 60 666666
+row 8 58 666
+row 6 98 666665
+row 7 103 6666
+row 15 88 666
+row 16 86 666
+row 17 85 66
+row 25 98 66
+row 26 97 66
+row 24 103 66
+row 25 104 6
+# ---- pass 3b: the fringe's lower edge broken into pointed tips (F1b at x 50, F2 at x 63 and x 78, F3 at x 91), skin in the notches
+row 40 46 4444355555544444433355554444444444433333____
+row 41 46 44435555554444443335555444444444443333_____
+row 42 46 44355555444444333555544444444443333330_____
+row 43 46 4355555444443335555444444444433333_______
+row 44 46 355555444433335554443__________5544443_______
+row 45 46 35555444333___55444_____54443___________
+row 46 46 _35554433______5444_______5443___________
+row 47 46 __355433________543_________43__________
+row 48 46 ___354__________43______________________
+row 49 46 ____53___________3______________________
+row 50 46 ____4_____________
+# compact near-black wedges only at the deepest tucks: where F1, F2 and T1 meet at the part, and where T2b goes under T2a
+row 8 89 111
+row 9 88 1111
+row 10 89 111
+row 11 90 11
+row 9 97 111
+row 10 98 111
+row 11 99 11
+# ---- pass 4: the outline (dark below and right, a deep step where the light hits)
+ring 0 1
+# ---- the waves: lit crests and shaded troughs running diagonally across every curtain ribbon (S-shaped light and dark)
+trp 34 45 30,54 58,60 58,68 30,62
+trp 543 432 30,72 58,78 58,88 30,82
+trp 34 45 30,90 58,96 58,104 30,98
+trp 543 432 30,108 58,114 58,124 30,118
+trp 34 45 30,126 58,132 58,140 30,134
+trp 34 45 102,54 122,60 122,68 102,62
+trp 543 432 102,72 122,78 122,88 102,82
+trp 34 45 102,90 122,96 122,104 102,98
+trp 543 432 102,108 122,114 122,124 102,118
+trp 34 45 102,126 122,132 122,140 102,134
+# wedges where a curtain ribbon tucks under the one in front: at the root and in each trough, 2-3 px, tapering
+row 46 40 11
+row 47 40 11
+row 48 40 11
+row 49 40 1
+row 50 43 111
+row 51 43 111
+row 52 44 11
+row 53 44 11
+row 54 45 1
+row 74 40 2
+row 75 39 22
+row 76 39 11
+row 77 39 11
+row 78 39 11
+row 79 39 11
+row 80 40 2
+row 75 45 22
+row 76 45 11
+row 77 46 11
+row 78 46 11
+row 79 46 11
+row 80 46 22
+row 81 46 2
+row 110 40 2
+row 111 39 22
+row 112 39 11
+row 113 39 11
+row 114 39 11
+row 115 39 22
+row 116 40 2
+row 110 46 22
+row 111 46 22
+row 112 46 11
+row 113 47 11
+row 114 47 11
+row 115 47 22
+row 116 47 2
+row 59 111 22
+row 60 111 11
+row 61 111 11
+row 62 112 2
+row 74 112 2
+row 75 112 22
+row 76 112 11
+row 77 112 11
+row 78 112 11
+row 79 112 11
+row 80 112 2
+row 110 112 2
+row 111 112 22
+row 112 112 11
+row 113 112 11
+row 114 112 11
+row 115 112 2
+# shade bands: each tuck wedge is the thick end of a diagonal band crossing its ribbon from the lit crest to where it goes under
+trp 543 432 34,68 36,67 40,74 40,80 38,78 34,71
+trp 32 21 38,74 40,74 40,80 38,78
+trp 543 432 40,68 42,67 47,75 47,81 44,78 40,71
+trp 32 21 44,75 47,75 47,81 44,78
+trp 543 432 46,70 48,69 53,80 53,86 50,82 46,73
+trp 543 432 34,104 36,103 40,110 40,116 38,114 34,107
+trp 32 21 38,110 40,110 40,116 38,114
+trp 543 432 40,104 42,103 47,110 47,116 44,114 40,107
+trp 32 21 44,110 47,110 47,116 44,114
+trp 543 432 47,104 49,103 54,112 54,118 51,115 47,107
+trp 543 432 117,68 120,70 114,80 112,80 112,76
+trp 32 21 112,74 114,74 114,80 112,80
+trp 543 432 105,70 107,69 111,77 111,81 109,79 105,73
+trp 543 432 117,104 120,106 114,116 112,116 112,112
+trp 32 21 112,110 114,110 114,116 112,116
+trp 543 432 105,106 107,105 111,113 111,117 109,115 105,109
+# the near temple's hair-over-skin edge as the hair's shadow step, not a long 1 px outline
+tr 0 2 98,18,106,52
+# one long curved crescent per curtain ribbon on its first crest (2 px at the middle), a second on two of them
+row 56 37 6
+row 57 36 66
+row 58 36 66
+row 59 35 66
+row 60 35 6
+row 61 35 6
+row 55 43 6
+row 56 42 66
+row 57 42 66
+row 58 42 66
+row 59 41 66
+row 60 41 6
+row 61 41 6
+row 62 41 6
+row 60 48 6
+row 61 48 66
+row 62 48 66
+row 63 49 6
+row 93 41 6
+row 94 40 66
+row 95 40 66
+row 96 40 6
+row 60 114 6
+row 61 113 66
+row 62 113 66
+row 63 113 6
+row 64 113 6
+row 92 108 6
+row 93 107 66
+row 94 107 6
+# ---- the pink: lighter and warmer, never darker; ribbons turn far apart in height (12-20 rows), so it reads as a fade, not dipped ends
+tr 0123456 abcdefg 30,108,35,150
+tr 0123456 abcdefg 30,114,38,150
+tr 0123456 abcdefg 42,100,45,150
+tr 0123456 abcdefg 39,104,45,150
+tr 0123456 abcdefg 50,90,58,150
+tr 0123456 abcdefg 46,95,58,150
+tr 0123456 abcdefg 104,92,107,150
+tr 0123456 abcdefg 102,97,109,150
+tr 0123456 abcdefg 115,108,124,150
+tr 0123456 abcdefg 110,114,124,150
+# ---- the hair's cast shadow on the skin under the fringe
+drop s 01 44,40,100,60

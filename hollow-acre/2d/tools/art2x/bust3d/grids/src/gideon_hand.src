@@ -1,0 +1,65 @@
+H name gideon_hand
+H # Gideon's hand on the far bicep (arms folded), hand-placed (P2 hands drill r4): ~25 px wrist to tip; each finger a round tube,
+H # its lit ridge (light, then base) along the upper side all the way to the tip, one rose shadow step underneath, maroon only in the
+H # 1 px gaps; the fingers fan down round the arm, rounded tips of different lengths, the sleeve dented under them
+H pal 0 #2c1607
+H pal 1 #6e352c
+H pal 2 #854637
+H pal 3 #9d5a42
+H pal 4 #b67952
+H pal 5 #cb976f
+H pal k #67464e
+H pal K #845f60
+H pal L #4d2c26
+H map 0 skin 0
+H map 1 skin 1
+H map 2 skin 2
+H map 3 skin 3
+H map 4 skin 4
+H map 5 skin 5
+H map k shirt 1
+H map K shirt 2
+H map L leather 3
+H front 0 0 40 40
+box 78 128 114 160
+# the underlay's tall knuckle block above the hand goes back to the apron
+row 131 86 LLLLLLLLL
+row 132 85 LLLLLLLLLLL
+row 133 84 LLLLLLLLLLLLL
+row 134 84 LLLLLLLLLLLLL
+row 135 84 LLLLLLLLLLLLL
+# the back of the hand: a bump at each knuckle (lit, with a valley between), lit along the top, a rose shadow toward the underside,
+# its lower edge in the skin's maroon (not near-black). The fingers each at their own angle round the bicep: the index nearly level
+# (3 px), the middle steeper (4 px), the ring steeper again (3 px), the pinky curled and shortest (2 px); each lit along its top to
+# the tip, rose underneath, the tip turning away into shade at the sleeve; the sleeve showing between them where they fan
+row 135 92 0000
+row 136 84 00000000 92 5555 96 0 97 0000000000
+row 137 84 5555555555555 97 55555555 105 00
+row 138 84 5544444444445 97 44444444 105 55 107 0
+row 139 84 4444444444443 97 33333333 105 44 107 0
+row 140 84 4444444444443 97 11111111 105 33 107 0
+row 141 84 4444444444445 97 555 100 000 105 00
+row 142 84 4444444444444 97 444 100 555 103 000
+row 143 84 3444444444443 97 444 100 444 103 555 106 00
+row 144 84 3444444444443 97 333 100 444 103 444 106 55 108 0
+row 145 84 3344444444443 97 111 100 333 103 444 106 44 108 0
+row 146 84 3334444444445 97 55 99 1 100 111 103 333 106 33 108 0
+row 147 84 2333444444443 97 44 99 55 101 00 103 111 106 00
+row 148 84 2333344444443 97 33 99 44 101 55 103 0
+row 149 84 2233333333334 97 11 99 33 101 44 103 00
+row 150 84 2223333333333 96 55 98 1 99 11 101 33 103 4 104 0
+row 151 84 2222333333332 96 33 98 55 100 0 101 11 103 3 104 0
+row 152 84 1111111111111 97 1 98 33 100 4 101 0 102 00
+row 153 88 111111111 97 11 99 0 100 3 101 0
+row 154 98 000
+# the sleeve pressed under the tips: a dent under each and a short pinch running off it
+row 148 106 KKK
+row 146 109 K
+row 149 108 K
+row 152 103 KKK
+row 153 104 K
+# the gap between the forearms under the hand in the skin's maroon and rose, blunt at its left end (near-black there read as a cut)
+row 152 80 2222
+row 153 80 22111111
+row 154 78 22211111111112
+row 155 80 222222

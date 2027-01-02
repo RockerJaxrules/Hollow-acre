@@ -1,0 +1,111 @@
+Judge brief, PLAYER SHEET v2, P1 step 5 (P1f): ALL HAIRSTYLES in style 2, batch 1 ROUND 2, the short cuts:
+buzz, crop, short, sidepart, slick, bangs, pixie, spiky, shaggy, mohawk.
+Round 1 scored 5.5/10 (judge/pl2_p1f_hair_b1, kept locally for old/new). Judge against STANDARD.md section 6 (hair) and
+LESSONS (hair: 1b, the P1f rows, the five new "P1f hair b1 r2" rows). Not in the game yet: the layers show only with ?hd=1.
+
+START HERE
+1. silhouettes.png: the greyscale 1x hair silhouettes (hair dark, the bald head light), every style side by side in every
+   facing and body, each with its worst IoU against any other. silhouettes.txt has the pairs.
+2. oldnew_<style>.png, one per style: round 1 beside round 2 for idle, a walk frame, the axe's wind-up and hit, S W N E,
+   both bodies.
+3. hair_<style>.png, one per style, as before: both bodies (the male in the tee, the female in the plaid), S W N E down and
+   idle, walk, run, the axe's wind-up and hit, and sit across; the five dyes on the idle; the style's check lines.
+
+ONE CORRECTION TO ROUND 1's SHEETS: they drew the hair over everything, the tool too. The game (pl2.js) draws the tool's
+back part, then the player with the hair, then the tool's front part; facing S, W and E the tool's pixels are its front part,
+over the hair. So round 1's "the haft runs up the crest" facing S was the sheet's error. Every sheet now stacks as the game
+does. Facing N the tool is behind the hair, as round 1 showed it.
+
+WHAT CHANGED, ITEM BY ITEM (the critique's order)
+BLOCKING
+1. Distinctness. Every style is its own silhouette in every facing, its own back included, measured:
+   PASS hair-silhouettes: 45 pairs x 8 (both bodies, S W N E), the 1x hair silhouettes' IoU at most 0.85 (slick-pixie, f N; want 0.85 or less)
+   (round 1 measured 0.96 on the same check: crop and side part from behind)
+   - Buzz: inside the skull's own outline (0-1 px) and two steps darker, the temple corners squared, the ears' notches
+     clear; from behind a square nape (hers soft).
+   - Crop: 3-4 px of volume on top, a short textured fringe of four tips at the top of the forehead, the sides and back a
+     high skin fade (from behind it ends well above the nape).
+   - Slick: combed straight back from a high hairline in long smooth strips, the longest, crispest shine running along the
+     comb lines (a ray, not the crown's crescent), a ducktail at the nape (hers two soft wisps).
+   - Side part: a 3 px lift over the right brow, so the silhouette is higher on that side front and back (on the right
+     from behind); the hard part shows on her left side (E), the combed-over sweep on the right (W).
+   - Pixie: the ears clear, the sides cut high, a tapered V at the nape, and a long wispy fringe swept from the part across
+     to the right temple, down past the brow's outer end.
+   - Shaggy: big collar flicks that change the outline at 1x (S: out at the jaw on her right; N: a big flick out on the left;
+     W/E: out behind the neck), choppy layers and the crown's lift; apart from the bob's tucked ends.
+   - Bangs: see 4. Swept (short) keeps round 1's shape, redrawn in clumps; its back is now tapered short at the nape.
+2. Side part from behind: no cap band. The top's ragged ends lie over a graded clipper fade, two steps darker over 12 rows
+   in a dither, then into the skin in an ordered dither (75, 50, 25 % hair).
+3. Mohawk: the sides are shaved: the skin itself with sparse dark specks (2 px runs), the crest a distinct strip in clumps
+   with its own shine. Tools and hair (see THE TOOL AND THE HAIR below).
+4. Bangs side on: the fringe is a tuft with an uneven lower edge and the forehead showing under it; the side hair ends in
+   steps (shorter at the cheek, longer behind), the back in layered ends, no dome. Front on, four fringe clumps with the
+   forehead showing in the V between each.
+5. Pixie on the axe hit (W, E): no brim. The style's shell is now measured in the head's own rows (in the screen's rows
+   the tipped brow took the crown's thickness and jutted), and the fringe lies on the forehead with only its tips
+   hanging a little.
+WORTH FIXING
+- Shine: one crisp crescent band on the top step, with the hair's own light capped a step under it (round 1 lit the whole
+  crown to the top step: the soft patch).
+- Dyes: the v2 hair ramp (wardrobe378.js rampV2 and hd_index.ramp2, the hair kind only; committed on its own and tested,
+  today's 1x and 2x looks pixel-identical): black's light and highlight are now a cool blue-grey sheen, ginger's are calmer.
+  Every style also has an under-layer: its lower ends a step darker in every facing, so the blonde backs are not flat.
+- Her buzz, crop and slick: a wisp curling down in front of each ear (a softer temple line), and her nape lower and rounder
+  (her slick two wisps for his ducktail).
+- The gap to Stardew: each style is two to five big hand-placed clumps shaded over the head's one volume, a dark crease only
+  toward each clump's end (cut all the way to the crown they read as a melon's ribs), under the one shine. No stroke
+  fields; clipped hair keeps short strokes only on the clipped parts.
+
+THE TOOL AND THE HAIR (the critique's "2+ px between any tool and the hair", replaced for crown features)
+The overhead swings run on the head's centre line (the owner's ruling: they stay locked), and their heads overlap the
+skull's own outline by up to 4 px, so any hair standing above the crown must meet them; no hair shape can keep 2 px there.
+The coordinator's rule replaces it: a tool and a crown feature may CROSS (the part behind shows on two opposite sides of
+the part in front) and may never KISS (a tool resting on a hair tip, or running along a hair edge with the part behind on
+one side only); apart from crossings, 2+ px of background. So:
+- Mohawk: the crest is narrow seen front and back (4 px at the top from behind: the axe, pick and hoe overhead show on both
+  sides of it); its scalp strip is 9 px, so the haft facing S crosses it with the strip showing either side, and its top
+  is hidden behind the axe head there.
+- Spiky: from behind, one tall narrow tuft in the middle that the overhead tools cross, the other tufts out at the sides,
+  2 px off the tools (and short of the rod on the right).
+- Shaggy: its flicks are on the sides the rod and club do not pass (S: the right; N: the left).
+- Side on, every style keeps 2 px off the axe's and pick's lead path past the brow.
+Measured by tool-meets-hair (below). A crown feature is hair 5+ px past the bald outline; nearer is the head's own volume,
+which the tools met in their own rounds the same way (the round-1 sample's hair).
+
+CHECKS
+check.txt: 111 lines, 0 FAIL (per style and body: hair-drift, hair-drift-can-fail, hair-fit, hair-in-frame, tool-meets-hair;
+  per style tool-meets-hair-can-fail; for the batch hair-silhouettes)
+- hair-drift, hair-drift-can-fail, hair-fit, hair-in-frame: as round 1.
+- tool-meets-hair (new): every frame of the axe, pick, hoe, can, rod and strike, all facings, as the game stacks them;
+  tool-meets-hair-can-fail reads four drawn cases (kiss, cross, behind, kiss).
+- hair-silhouettes (new): silhouettes.txt.
+
+HAT-FIT NOTES (for the hats phase)
+- buzz: no volume: a hat sits on the skull itself; under the brim only the dark stubble at the temples, the sides and the nape
+- crop: the textured top (3-4 px) is pressed under a hat; the fringe tips may show at the brow, the faded sides and skin below
+- short: the swept top is 3-4 px over the skull: a hat crushes it, so the brim sits 3 px higher or the fringe tucks under
+- sidepart: the lift over the right brow (3 px over the rest) is pressed flat under a hat; the fade shows at the sides and back
+- slick: smooth and close (2-3 px): a hat sits low; the ducktail (her wisps) shows behind under the brim
+- bangs: the fringe shows under the brim at the front; the sides and back hang below the hat to the jaw and nape
+- pixie: the swept fringe shows under the brim over the right temple; the tapered nape shows behind
+- spiky: the tufts stand 6-12 px out: under a hat only the side tufts (behind) and the short base show; or a cap sits raised on them
+- shaggy: full (4 px over the skull): the hat sits a step higher; the choppy ends and the collar flicks show under it
+- mohawk: the crest stands 6-11 px over the skull: no hat over it (a cap pushed back, or the crest hidden under a hat); the shaved sides show
+
+MY OWN COLD READ (1x and 3x)
+- At 1x each style now reads by its silhouette, front, side and back. Buzz: a dark cap inside the head's outline, the temples
+  squared. Crop: a light textured top over a high skin fade (from behind the hair stops well above the ears). Swept: full and
+  round. Side part: higher over the right brow front and back, the fade under it soft. Slick: streaked, its long shine along
+  the comb lines, the ducktail (hers two wisps). Fringe: four clumps with the forehead showing between, a level stepped hem
+  from behind. Pixie: the long side fringe, the ears clear, the V at the nape. Spiky: jagged all round; from behind a burst
+  of side tufts and one tall one. Shaggy: the flicks. Mohawk: a crest on shaved skin.
+- The closest pairs at 1x are slick and pixie from behind (her slick's wisps against the pixie's V) and the fringe and
+  shaggy from behind (the hem against the flicks), each at the 0.85 limit. The crop's fade edge is a dither: a zigzag at 3x,
+  a soft edge at 1x.
+- The shine is one crisp crescent (the slick's a long streak); nothing else reaches the top step.
+- Dyes: black keeps a cool blue-grey sheen on every back; blonde's lower ends sit a step darker; ginger is calmer.
+- Her close cuts: the wisp in front of each ear softens the temple line; her nape is rounder and lower.
+- On the frames: the layer rides the head with no drift; the pixie's fringe lies on the brow on the axe hit; the overhead
+  tools cross the crest and the tall tuft with the tool showing on both sides.
+
+Honest limits: the locked tool swings shaped three things. The mohawk's crest is short facing S (its top stays behind the overhead axe head) and narrow facing N. The spiky's crown from behind is bare between the side tufts and the tall one (the overhead tools' path). The shaggy's right side from behind and its left facing S are tucked (the rod and the club pass there). Hair within 4 px of the bald outline is the head's own volume: there the tools meet it as they met round 1's sample hair (for example the pick's lead from behind hovers about 1 px over the fuller crowns). Batches 2 and 3 are still in round 1's approach; batch 2 comes next with these lessons. Hats come later; each style has a hat-fit note.

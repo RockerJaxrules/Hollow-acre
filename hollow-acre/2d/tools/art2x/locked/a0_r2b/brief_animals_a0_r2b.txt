@@ -1,0 +1,73 @@
+A0 round 2b: ANIMALS and CREATURES, the quick fixes before the lock. Round 2 scored 6 with every blocker fixed; the
+cow, deer, rabbit and hens clearly beat TODAY. Drawn by world/a0.py (`python3 a0.py`, which writes this folder).
+check.txt: 0 FAIL, 59 PASS. old_vs_new_*.png: round 2 (left) against round 2b (right), for every sheet and both plates.
+The files are as in round 2 (see animals_a0_r2/brief.txt). TODAY vs NEW now shows the ghoul at both gore levels.
+
+WHAT CHANGED (the coordinator's list, in order)
+1. THE HOLLOW'S VALUES (A0_hollow.png, A0_horror.png, today_vs_new.png):
+   - The rind is brown-orange in masses: a base step, one lit shape upper left, one small highlight (#b06a34, value .69,
+     never over .70), and a shade crescent. The old mottling stays. The carved cuts are the brightest thing on it, with
+     the candle's halo held to step 4.
+   - The shroud is near-black indigo (base #221e29, the shade side and folds darker). Violet shows only on the lit rim,
+     where TODAY's catch-light is. The big pale planes are gone, and the sleeves are dark too.
+   - A new VALUE check against TODAY's frame (hue was all r2 compared):
+     - the shroud's luminance quartiles are 20, 33, 42 (today 20, 32, 52);
+     - the rind's brightest value is .69 (under .70), and its median luminance is 67 (today 67);
+     - the cuts' dimmest tenth (218) is over the rind's brightest (121).
+   - At night the engine must draw the face on the glow layer. It is written into PIPELINE §11: which pixels glow, and
+     how the build draws them (after the night grade, at 95%, plus a warm glow point). The sheet ships a glow mask per
+     frame or the glow palette indices. The horror sheet's night row now applies it the way the engine must (r2's row
+     showed the face unlit).
+2. THE HOLLOW, N: its own back.
+   - No collar clasp and no centre seam. The cloth bunches round the stick at the neck, with creases fanning down.
+   - The stick spine presses a ridge down the back. The cloth sags off the shoulder blades in two drapes toward the
+     middle.
+   - It has its own folds, its own slits (four, placed differently) and its own rags on the hem.
+3. THE GHOUL (A0_ghoul.png, A0_ghoul_full.png, the gore row in A0_horror.png):
+   - It threatens. Its idle leans in and reaches: the elbows out, the forearms raised, the hands open at chest height,
+     the claws spread and flexing. The head hangs forward, off to one side and cocked, with broken teeth in the hanging
+     jaw. Side on it leans further, the arms reaching out ahead. Walking, it holds the reach and lurches.
+   - It has its own palette, never the Hollow's violet: a black slate shirt, sallow dead-grey skin, black hair, and red
+     at the FULL setting. The violet shirt is gone.
+   - It is a brute of TODAY's stature: drawn 1.3x finer, it stands 1.48 of the player (TODAY's ghoul is 1.42 of
+     today's player; r2's was 1.17).
+   - FULL gore (its locked look): a D-shaped hole beside the breastbone, the straight edge down the sternum and the
+     curve out over the ribs. Its edge is ragged, and the shirt's torn teeth hang over the curve. Inside: the wet dark,
+     wet red catching the light, ribs curving out and down from the straight edge, and drips of different lengths down
+     the shirt. It is not a symmetric oval with fishbone ribs.
+   - LOW gore: the shirt torn in the same D and soaked dark, a grey glimpse of skin, the mouth a dark hollow. There is no
+     wound and no red (the check: 0 px of bright red).
+4. THE JERSEY'S FACE (A0_jersey.png):
+   - Side on: the face is dished (the bridge dips between the brow and the muzzle). The muzzle is dark and rounded, with
+     a soft pale ring of hair round it a value step up (a crescent, never a stroke). The big dark eyes have darker
+     shading round them.
+   - Facing S: the dished brow is paler down its middle and darker round the big eyes. The dark rounded muzzle has its
+     nostrils, and the pale ring arches over and round it. There is no black bar.
+5. HENS (A0_hen_brown.png, A0_hen_white.png):
+   - Side on, the folded wing is one mass with a lit shoulder, and the primaries fan at its back end as separate tips.
+     No parallel stripes.
+   - Facing S and N the hen is a pear, broad and low at the hips, with the neck's hackles running up into the head in one
+     shape (never a ball on a ball) and the wings folded at the sides. From behind, the tail fans up as the nearest
+     thing, with the comb over it.
+6. CROW FLIGHT (A0_wildlife.png, fly_crow_fish.gif, the day plate): the level frame has broad wing blades, a wide plank of
+   secondaries with a scalloped trailing edge, and five fingered primaries, the leading one longest. It is not a thin bar.
+
+PRODUCTION NOTES, written into STANDARD §12.7 with the rest of A0's rules: idles bounce and squash; heads side on are
+bigger and more expressive. They are rules for production. This sample's animals keep their r2 idles and head sizes.
+
+MY COLD READ (every facing changed in r2b)
+- The Hollow: beside TODAY's frame it is now as dark. The shroud is a near-black hang with a violet edge, and the face
+  burns out of a brown rind. From behind it is its own back: the spine ridge, the sagging drapes, other tears. At night
+  only the face shows.
+- The ghoul: facing you it is reaching for you, clawed hands up, head cocked. Side on it lunges. From behind it is a hump
+  with its elbows out. It is taller than the player and the Hollow's violet is gone. FULL reads as an open chest torn
+  beside the breastbone; LOW reads as a soaked, torn shirt.
+- The Jersey: reads as a Jersey, with a soft dark muzzle, the pale ring and big eyes. Not a muzzle guard, a halter or a
+  capybara.
+- Hens: side on the wing reads as folded feathers. Front and back read as a hen (the pear, and the tail fan from behind).
+- Crow flight: at the level frame it reads as a crow from above with its wings wide.
+
+FLAGS
+- Tuck is still a proposal, waiting on the owner's yes.
+- The ghoul's frame grew to 140x166, anchor 70,159 (today's 54x64 doubled is 108x128), to stand at TODAY's proportion.
+- Engine work for the build: the Hollow's glow mask (PIPELINE §11).

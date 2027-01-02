@@ -1,0 +1,91 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    16,
+    46
+   ],
+   "rows": [
+    "..oNNNNNNNNNNNo.",
+    "..oHHHHHHHHHHHo.",
+    "..oNMMMGMMMMHGo.",
+    "..oNMMMGMMMMHGo.",
+    ".oNNMMMGMMMMMHGo",
+    "oNNMMMGMMMMMMHGo",
+    "oNNMMGHMMMMMMHGo",
+    ".oooooooooooooo."
+   ]
+  },
+  "N": {
+   "origin": [
+    16,
+    46
+   ],
+   "rows": [
+    "..oNNNNNNNNNNNo..",
+    "..oHHHHHHHHHHHo..",
+    "..oNNMMMGMMHHGo..",
+    "..oNNMMMGMMHHGo..",
+    ".oNNNMMMGMMMHHGo.",
+    "oNNNMMMMGMMMHHHGo",
+    "oNNNNMMMGHMMHHHGo",
+    ".ooooooooooooooo."
+   ]
+  },
+  "S": {
+   "origin": [
+    16,
+    46
+   ],
+   "rows": [
+    "..oNNNNNNNNNNNo..",
+    "..oHHHHHHHHHHHo..",
+    "..oMGNNNNNNNGHo..",
+    "..oMGNNNNNNNGHo..",
+    ".oMMGNNNNNNNGHHo.",
+    "oMMMGNNNNNNNGHHHo",
+    "oMMGNNNNNNNNNGHHo",
+    ".ooooooooooooooo."
+   ]
+  },
+  "W": {
+   "origin": [
+    17,
+    46
+   ],
+   "rows": [
+    ".oNNNNNNNNNNNo..",
+    ".oHHHHHHHHHHHo..",
+    ".oNNMMMMGMMHGo..",
+    ".oNNMMMMGMMHGo..",
+    "oNNNMMMMGMMHHGo.",
+    "oNNNMMMMGMMMHHGo",
+    "oNNNMMMMMGHMMHGo",
+    ".oooooooooooooo."
+   ]
+  }
+ },
+ "item": "miniskirt",
+ "keys": {
+  "G": 1,
+  "H": 2,
+  "M": 3,
+  "N": 4
+ },
+ "look": [
+  "miniskirt",
+  "tee",
+  "boots"
+ ],
+ "palette": {
+  "G": "#4a2c12",
+  "H": "#77501e",
+  "M": "#a0742e",
+  "N": "#c89c4c",
+  "o": "#2e1a01"
+ },
+ "round": 1,
+ "sheet": "pl_bottom_miniskirt",
+ "slot": "bottom",
+ "z": 30
+}

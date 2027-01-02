@@ -1,0 +1,105 @@
+{
+ "facings": {
+  "E": {
+   "origin": [
+    18,
+    37
+   ],
+   "rows": [
+    ".ooooo..........",
+    ".oUUTTTTo.......",
+    ".oUTTTTTTo......",
+    ".oUTTTTTTTo.....",
+    ".oUTTTTTTTTooo..",
+    ".oUTTTTTRRQQQo..",
+    "..oUTTTTTTRRo...",
+    "..oUTRTTTTRQo...",
+    "..oUTTRTTTRQo...",
+    ".oUUUUTTTTTRRo..",
+    ".ooooooooooooo.."
+   ]
+  },
+  "N": {
+   "origin": [
+    17,
+    37
+   ],
+   "rows": [
+    ".oooo.....oooo...",
+    ".oUTo.....oTRo...",
+    "oUUTToooooRRRQo..",
+    "oUUTTTTTTTRRRQo..",
+    ".oUTTTTTTTRRRo...",
+    ".oUTTTTTTRRRQo...",
+    "..oUTTTTTRRQo....",
+    "..oUTTTTRRRQo....",
+    "..oUTTTTRRRQo....",
+    ".oUUUUTTTRRRRo...",
+    ".oooUUTTRRRooo...",
+    "...ooooooooo....."
+   ]
+  },
+  "S": {
+   "origin": [
+    17,
+    37
+   ],
+   "rows": [
+    ".oooo.....oooo....",
+    ".oUTo.....oTRo....",
+    "oUUTTo...oTRRQo...",
+    "oUUTTo...oTRRQo...",
+    "oUUTTToooTTRRQo...",
+    ".oTRRRTTTRRQQo....",
+    "..oUTTRTTTRQo.....",
+    "..oUTRTTRTRQo.....",
+    "..oURTTTTRRQo.....",
+    ".oUUUUUTTTTRRo....",
+    ".oooUUUTTTRooo....",
+    "...ooooooooo......"
+   ]
+  },
+  "W": {
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "..........ooooo..",
+    ".......oUTTTRRo..",
+    "......oUTTTTRRo..",
+    "....oUUTTTTTRRo..",
+    "..oooUTTTTTTRRo..",
+    "..oRQQRTTTTTRRo..",
+    "...oUTTTTTTRRo...",
+    "...oUTTTTRTRQo...",
+    "...oUTTTRTTRQo...",
+    "..oUUUUUTTTTRRo..",
+    "..ooooooooooooo.."
+   ]
+  }
+ },
+ "item": "tank",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "look": [
+  "tank",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#2c4a3e",
+  "R": "#60734e",
+  "T": "#8d9965",
+  "U": "#b4b77f",
+  "o": "#2e1a01"
+ },
+ "round": 2,
+ "sheet": "pl_top_tank",
+ "slot": "top",
+ "z": 40
+}

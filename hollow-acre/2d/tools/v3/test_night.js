@@ -1,0 +1,18 @@
+/* No scene hands back an earlier hour (OWNER_QUEUE 221), behind ?v3=1. Every staged scene of the written chapters, and every step that sets the clock, is played at the first and
+   the last minute it can be: the clock afterwards may have gone on, never back, unless a night was slept or days went by.
+   node test_night.js <url> [--table <file.json>: every row, for a table] */
+const {chromium}=require('playwright');const fs=require('fs');const U=process.argv[2];const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:640,height:400}}),p=await c.newPage();await c.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());const E=[];p.on('pageerror',e=>E.push(String(e.stack||e.message).slice(0,420)));
+ await p.goto(U+(U.includes('?')?'&':'?')+'v3=1&sh=1',{timeout:120000});await p.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});const ev=s=>p.evaluate(s=>__game.ev(s),s);
+ await ev("document.querySelector('#begin').click()");await sleep(700);await ev("document.querySelector('#cGo').click()");for(let q=0;q<90;q++){await sleep(200);if(await ev("S.mode==='play'&&!STG&&!CUT3.cur"))break;await ev('STG&&stgEnd()');await p.evaluate(()=>{try{__game.skip();}catch(e){}});}
+ await ev("S.room=null;st3S().f={note:1,stove:1,lamp:1,book:1};st3S().tools={can:1,hoe:1,axe:1,seed:1};S.hour=9;st3Go('promises');for(let n=2;n<15;n++)cp3Load(n);1");for(let i=0;i<60&&await ev("Object.keys(CP3.D).length")<13;i++)await sleep(300);
+ // the steps that play a staged scene or set the clock
+ const L=await ev(`(()=>{const o=[];for(const n in CP3.D)for(const q of CP3.D[n].q)q.steps.forEach((s,i)=>{const sc=typeof s.play==='string'&&CUT3.scenes[s.play]?s.play:null,f=s.fx||{};if(sc||f.hour||f.sleep||s.till||s.hold||q.night&&s.play)o.push([+n,q.id,i,s.h||null,sc,sc&&CUT3.scenes[sc].real?1:0,f.hour||0,f.sleep?1:0,f.days||f.trip!==undefined?1:0,s.till||0,s.hold||0,q.night?1:0]);});return o;})()`);
+ const clk=h=>{h=h%24;const m=Math.round((h%1)*60),H=Math.floor(h);return `${(H+11)%12+1}:${String(m).padStart(2,'0')} ${H<12?'am':'pm'}`;};let bad=0;const out=[];
+ for(const [n,id,i,h,sc,real,fh,sl,dy,till,hold,night] of L){const H=h?(Array.isArray(h[0])?h[0]:h):null,tries=H?[H[0]+.02,Math.min(H[1],25.9)-.05]:night?[6.4,19,22]:[9,17,20];
+  for(const h0 of sc||fh||till?tries:[]){let a=h0;const r=await ev(`(()=>{S.mode='play';S.hour=${h0};S.room=null;cine=null;return 1;})()`);
+    if(sc){const ok=await ev(`(()=>{try{window.__dn=0;const r=cut3Play(${JSON.stringify(sc)},()=>{window.__dn=1;});return r!==false;}catch(e){return String(e);}})()`);if(ok!==true){out.push([n,id+'/'+i,h,sc,clk(h0),'not played: '+ok]);break;}
+      await ev('cut3Skip();1');for(let k=0;k<60&&!await ev("window.__dn&&!CUT3.cur");k++)await sleep(60);a=await ev('S.hour');}
+    if(fh&&!sl){a=await ev(`(()=>{const s0={d:S.day};cp3Clk(${fh},{days:${dy?1:0}});return S.hour;})()`);}if(sl)a='next day';
+    const back=typeof a==='number'&&a<h0-.01&&!(h0>=17&&a<9);if(back)bad++;out.push([n,id+'/'+i,h,sc||'',clk(h0),typeof a==='number'?clk(a)+(a<h0-.01?' next day':''):a,back?'BACK':'']);}}
+ const T=process.argv.indexOf('--table');if(T>0)fs.writeFileSync(process.argv[T+1],JSON.stringify(out));for(const r of out)if(r[6]||/not played/.test(r[5]))console.log('FAIL  '+r.join(' | '));const np=out.filter(r=>/not played/.test(r[5])).length;console.log((bad||np||E.length?'FAIL ':'OK ')+out.length+' rows, '+bad+' go back, '+np+' not played',E.length?JSON.stringify(E.slice(0,4)):'');await b.close();process.exit(bad||np||E.length?1:0);})().catch(e=>{console.log('STOPPED',String(e).slice(0,300));process.exit(2);});

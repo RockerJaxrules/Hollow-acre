@@ -1,0 +1,238 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....ooooo..",
+      ".....ouuuttt",
+      "....ouuutttt",
+      "...ouuttttts",
+      ".onnrtttttts",
+      "...onnrtttts",
+      ".....onnrtts",
+      ".......onnrt",
+      ".........onn"
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "...ooooooo........",
+    "..ouuuutttttuuo...",
+    ".ouuuttttttttutso.",
+    ".ouutttttttttutso.",
+    ".outtttttttttutso.",
+    ".outttttttttutso..",
+    ".outttttttttutso..",
+    ".outttttttttttso..",
+    ".outttttttttrrro..",
+    ".onno.......nnno..",
+    "..oto.......ttso..",
+    "...o........ttso..",
+    "............ttso..",
+    "............tsso..",
+    "............qoo...",
+    "...........qq....."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      13,
+      41
+     ],
+     "rows": [
+      "ouuuto",
+      ".onnmo",
+      "..q.q."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "...oooo..",
+      "ouuuuuo..",
+      ".ouuutto.",
+      ".outtsso.",
+      "..onnnmmo",
+      "....q.q.."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooo.......oooo.",
+    ".ouuuuuuutttttsso.",
+    ".ouuuuuuttttttsso.",
+    ".ouuuuuuttttttsso.",
+    ".ouuuuuttttttssso.",
+    ".ouuuuutttttsssso.",
+    "..ounnuuttttnnso..",
+    "..qounnutttnnso...",
+    "...qounnutnnso....",
+    ".....ounnnnso.....",
+    ".....qouutsoq.....",
+    "......qousoq......",
+    ".......qooq.......",
+    ".......qq.q.......",
+    ".........q........"
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      9,
+      37
+     ],
+     "rows": [
+      ".....oooooooo",
+      "....ouuuuuuuo",
+      "...ouuuttttuu",
+      "..ouutttsstuu",
+      "..outtttsstuu",
+      ".onnrttssttuu",
+      "...onnrssttuu",
+      ".....onnrsttu",
+      ".......onnrtt",
+      ".........onnr"
+     ]
+    },
+    {
+     "origin": [
+      26,
+      37
+     ],
+     "rows": [
+      ".ooooo....",
+      "ouuuuuo...",
+      "uuttuuuo..",
+      "uuttuuto..",
+      "uuttuttso.",
+      "utsstrnno.",
+      "utsrnno...",
+      "utrno....."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..ooooo.....oooo..",
+    ".ouuuuu.....uuuuo.",
+    "..otuuu.....uutso.",
+    "...otuu....uuto...",
+    "...otuu....uuto...",
+    "...ottu....utso...",
+    "...ottu....utso...",
+    "...ottu....utso...",
+    "...ottu....rrro...",
+    "...orrr....nnno...",
+    "...onnn....tsso...",
+    "...otts....tsso...",
+    "...otts....tsso...",
+    "...otts....tsso...",
+    "...otts....qq.....",
+    "...otss....q......",
+    "....qq............",
+    "......q..........."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      21,
+      37
+     ],
+     "rows": [
+      "..ooooo.....",
+      "tttuuuo.....",
+      "ttttuuuo....",
+      "stttttuuo...",
+      "sttttttrnno.",
+      "sttttrnno...",
+      "sttrnno.....",
+      "trnno.......",
+      "nno........."
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "........ooooooo...",
+    "...ouutttttuuuuo..",
+    ".outsttttttttuuuo.",
+    ".outstttttttttuuo.",
+    ".outsttttttttttso.",
+    "..outstttttttttso.",
+    "..outstttttttttso.",
+    "..outttttttttttso.",
+    "..orrrtttttttttso.",
+    "..onnn.......onno.",
+    "..outt.......oto..",
+    "..outt........o...",
+    "..outt............",
+    "..ouut............",
+    "...ooq............",
+    ".....qq..........."
+   ]
+  }
+ },
+ "item": "shawl",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "keys2": {
+  "outer2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "shawl",
+  "longtee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "l": "#8a7a5c",
+  "m": "#b0a07c",
+  "n": "#d0c0a0",
+  "o": "#2e1a01",
+  "q": "#e8dcc0",
+  "r": "#2a1014",
+  "s": "#441a1e",
+  "t": "#6a3030",
+  "u": "#9a5048"
+ },
+ "round": 1,
+ "sheet": "pl_outer_shawl",
+ "slot": "outer",
+ "z": 50
+}

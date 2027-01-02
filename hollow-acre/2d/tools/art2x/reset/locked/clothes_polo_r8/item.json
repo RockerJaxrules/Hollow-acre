@@ -1,0 +1,242 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....oooo.",
+      ".....oUTTo",
+      "...oooUTRo",
+      "..oUUUUUUo",
+      ".oTTTRRRQo",
+      "..ooooooo."
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      20,
+      35
+     ],
+     "rows": [
+      "..oUo.....",
+      "oUUTo.....",
+      "....oTTRRo"
+     ]
+    }
+   ],
+   "origin": [
+    17,
+    36
+   ],
+   "rows": [
+    "....oUU..........",
+    "..oooTTo.....ooo.",
+    "..oUUUUTTTTTUUUo.",
+    "..oUUUTTTTTTUUQo.",
+    "..oUUTTTTTTTQQUo.",
+    "..oUUTTTTTTRRQUo.",
+    "..oUUTTTTTTRRUo..",
+    "..oUUTTTTTRRQo...",
+    "..oUUTTTTTRRQo...",
+    "..oUUTTTTTRRQo...",
+    "..oUUTTTTTTRRQo..",
+    "..oTTRRRRRRRRQo..",
+    "..oTTTRRRRooooo..",
+    "..oRRRRRRo.......",
+    "...oooooo........"
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      12,
+      37
+     ],
+     "rows": [
+      "...ooo.",
+      "..oUUTo",
+      "..oUUTo",
+      "..oUTRo",
+      "oUUUUTo",
+      ".oooooo"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oTTTTRo..",
+      ".oTTRQoo.",
+      ".oUUUUUUo",
+      "..oTRRRQo",
+      "...ooooo."
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      19,
+      36
+     ],
+     "rows": [
+      "ooUUUUTTRoo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooUUUUUTTTRooo.",
+    ".oTTTQQQQQQQQQTRo.",
+    ".oUUUUUUTTTTTTRQo.",
+    ".oUUUUUUUTTTTTRQo.",
+    "..oUUUUUUTTTTRRQo.",
+    "...oUUUUTTTTRRQo..",
+    "....oUTTTTRRRQo...",
+    "....oTTTTRRRRQo...",
+    "....oTTTRRRRRQo...",
+    "...oTTTRRRRRRRQo..",
+    "...oTTRRRRRRRRQo..",
+    "...oTRRRRRRRRRQo..",
+    "...oRRRRRRRRRQQo..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      10,
+      37
+     ],
+     "rows": [
+      ".....oooo",
+      "....ooUTT",
+      "..oooUTTR",
+      ".oUUUUUUo",
+      "oTTTRRRQo",
+      ".ooooooo."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      38
+     ],
+     "rows": [
+      ".TRRQo...",
+      "TTTRQQoo.",
+      ".oUUUUUUo",
+      ".oTRRRRQo",
+      "..oooooo."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    36
+   ],
+   "rows": [
+    "....oU.......T....",
+    "..ooUUo.....oToo..",
+    ".oTTUUUo...oUTTRo.",
+    "oUUTTUUUo.oUUTRRo.",
+    ".oUTTQQQTURQQTRRo.",
+    "..oUTTTTTURTTRRQo.",
+    "...oUTTTTUQTRRQo..",
+    "....oTTTTTTRRQo...",
+    "....oTTTTTRRRQo...",
+    "....oTTTTTRRRQo...",
+    "...oTTTTTTRRRRQo..",
+    "...oTTTTTRRRRRQo..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".oooo......",
+      ".oUTTo.....",
+      ".oUTRoooo..",
+      ".oUUUUUUUo.",
+      ".oTTRRRRRQo",
+      "..oooooooo."
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      20,
+      36
+     ],
+     "rows": [
+      ".....To",
+      "oTTRRRo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "...oo......ooooo.",
+    "..oUUUTTTTTUUTRo.",
+    "..oUUQTTTTTTTTRo.",
+    "..oUQQTTTTTTTTRo.",
+    "..oURTTTTTTTTRRo.",
+    "...oUTTTTTTRRQo..",
+    "....oUTTTTTRRQo..",
+    "....oUTTTTTRRQo..",
+    "....oUTTTTTRRQo..",
+    "...oUUTTTTTRRRQo.",
+    "...oTTTTTRRRRRQo.",
+    "...ooooooTTTRRRo.",
+    ".........oRRRRRo.",
+    "..........ooooo.."
+   ]
+  }
+ },
+ "item": "polo",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "look": [
+  "polo",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#2a2a48",
+  "R": "#4a4a78",
+  "T": "#6a6ca4",
+  "U": "#9a9cca",
+  "o": "#2e1a01"
+ },
+ "round": 8,
+ "sheet": "pl_top_polo",
+ "slot": "top",
+ "z": 40
+}
