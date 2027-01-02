@@ -360,6 +360,32 @@
   ]
  },
  {
+  "h": "@talk ida ch3_windy",
+  "rows": [
+   [
+    "l",
+    "ida",
+    "neutral",
+    "It was windy, dear.",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "It was windy again, dear. (She’s got the matches in her apron.)",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "I’ll light it tomorrow. I light it every day. It’s a very windy porch.",
+    null
+   ]
+  ]
+ },
+ {
   "h": "@talk crowd ch3_porch_dark",
   "rows": [
    [
@@ -1260,6 +1286,66 @@
     "warm",
     "Then it seems the farm has won. (He claps. After a moment, everyone claps.)",
     null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch3_weigh_keeper | square",
+  "rows": [
+   [
+    "*",
+    "1 cam: the scale. Two of them have rolled the big one off it, and the platform’s empty, and rocking a little. | wait: 1.0"
+   ],
+   [
+    "l",
+    "bram",
+    "laughing",
+    "Now the Keeper!",
+    null
+   ],
+   [
+    "l",
+    "orla",
+    "laughing",
+    "Up you get. It’s held worse.",
+    null
+   ],
+   [
+    "?",
+    "Me?"
+   ],
+   [
+    "r",
+    "abel",
+    "neutral",
+    "Every year. (He wipes the platform with his sleeve.) Boots and all.",
+    null
+   ],
+   [
+    "?",
+    "After that pumpkin?"
+   ],
+   [
+    "r",
+    "abel",
+    "neutral",
+    "It’s had a rest. (He wipes the platform with his sleeve.) Boots and all.",
+    null
+   ],
+   [
+    "*",
+    "2 pose: you, on the platform. Abel moves the brass along the beam with one finger, till it floats. | sfx: the beam, ticking, slower | wait: 2.0"
+   ],
+   [
+    "l",
+    "abel",
+    "warm",
+    "There. (He licks his pencil, and writes on the wood.) That’s you down.",
+    null
+   ],
+   [
+    "*",
+    "3 Everybody claps. | sfx: clapping, about a dozen, friendly | wait: 1.2"
    ]
   ]
  },

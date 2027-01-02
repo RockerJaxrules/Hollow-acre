@@ -155,6 +155,22 @@
   ]
  },
  {
+  "h": "@scene ch12_windy | town, the lane by the church",
+  "rows": [
+   [
+    "*",
+    "1 cam: the parsonage step. Hale, by himself, with his hat on the rail. He’s got the porch lamp open and a match in his hand. It goes out. He strikes another. | pose: hale give (match) | sfx: a match, and a match | wait: 2.0"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "It was never windy. (It’s caught. He shuts the glass. He doesn’t go in.)",
+    null
+   ]
+  ]
+ },
+ {
   "h": "@scene ch12_the_gap | farm_lane, the gate",
   "rows": [
    [
@@ -191,6 +207,46 @@
     "hollis",
     "neutral",
     "I’ll be the last one in. I’m shutting this behind me. I’ve put a good latch on.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd ch12_left",
+  "rows": [
+   [
+    "l",
+    "orla",
+    "warm",
+    "I’ve left bread in. (You can smell it from here.) Let it burn.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "There’s a clutch in bits on my bench. (He’s got both hands on the lamp.) It can stay in bits.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "(To G.) Yes, tonight. She’s started. (To you.) I’ve a cow near her time. She’ll manage. They do. I knew that.",
+    null
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "I’ve a net half mended. Hole in it the size of me. (He lifts his lamp to look at it.) They can all go home.",
+    null
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He’s looking straight at you.) Fire’s out.",
     null
    ]
   ]
