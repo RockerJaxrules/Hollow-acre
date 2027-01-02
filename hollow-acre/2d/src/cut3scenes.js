@@ -545,7 +545,7 @@ function cut3Leg(C,n,x,sp,cx,cz,k){const W=CUT3_W9[n],R=typeof T3!=='undefined'&
 const CUT3_CRK=[[[-30,-7],[-24,-3],[-19,-4],[-13,1],[-6,0],[-1,5],[6,4],[12,9],[19,8],[27,12]],[[-6,0],[-2,-6],[3,-8],[6,-13],[13,-15]],[[6,4],[10,0],[16,-1],[20,-5]],[[-13,1],[-16,7],[-13,12]],[[12,9],[11,14],[14,18]]];
 const cut3Crack=(x,z)=>({key:'crack',x,z,dz:-3,life:1e9,draw(g,X,Y){for(const c of [['rgba(150,146,150,.34)',1,1,1],['#08070a',0,0,1]])CUT3_CRK.forEach((L,k)=>{for(let i=1;i<L.length;i++){const [a,b]=L[i-1],[p,q]=L[i],n=Math.max(Math.abs(p-a),Math.abs(q-b));for(let j=0;j<=n;j++)cut3P(g,X+Math.round(a+(p-a)*j/n)+c[1],Y+Math.round((b+(q-b)*j/n)*.8)+c[2],k?1:2,k?1:2,c[0]);}});
   for(const [i,j,h,c] of [[-8,-1,7,'#5c6c2c'],[-6,0,9,'#7c8c3c'],[-4,-1,6,'#4c5a26'],[-7,0,4,'#98a04a'],[-3,0,4,'#6a7a34']])cut3P(g,X+i,Y+j-h,1,h,c);cut3P(g,X-6,Y-11,2,2,'#d8b04a');}});
-CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day',hour:9.2,mus:'',fadeIn:.7,out:[['tar_crack_c',-255.4,17],['tar_crack_c',2.6,7.9]],cast:{you:{at:[0,0,'S'],vis:false},car:cut3Car({at:[0,0,'W'],dry:1})},beats:[
+CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day',hour:9.2,mus:'',fadeIn:.7,out:[['v3_roadcrack',-255.4,17],['v3_roadcrack',2.6,7.9]],cast:{you:{at:[0,0,'S'],vis:false},car:cut3Car({at:[0,0,'W'],dry:1})},beats:[
   {fx:[cut3Crack(...CUT3_R9(-255.4,17)),cut3Crack(...CUT3_R9(2.6,7.9))],run(C){cut3Leg(C,'garage',101,9.5,91,31.4);},sfx:[['engine',1]],wait:2.6},
   {flash:'#000',ft:.14,run(C){cut3Leg(C,'motel',-159,11,-173,32.6,1);},wait:2.5},
   {flash:'#000',ft:.14,run(C){cut3Leg(C,'county',-236.5,9,-250.4,12.7,1);},wait:2.9},

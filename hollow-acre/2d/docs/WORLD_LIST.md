@@ -1,22 +1,9 @@
 # Every thing in the valley and its rooms
-Written by tools/v3/objects.js off the running game, not by hand. Where one can go: 10981 things, 8554 new, 2226 a new look not passed yet, 201 old. Each thing: how many, its picture's width x height in px beside a person of 42, and whether one walks through it (solid, through, partly; flat: it lies on the ground); what its kind may measure is named only where it doesn't. No remark behind a thing: no fault noted yet. Plants are counted by kind.
+Written by tools/v3/objects.js off the running game, not by hand. Where one can go: 10981 things, 8628 new, 2226 a new look not passed yet, 127 old. Each thing: how many, its picture's width x height in px beside a person of 42, and whether one walks through it (solid, through, partly; flat: it lies on the ground); what its kind may measure is named only where it doesn't. No remark behind a thing: no fault noted yet. Plants are counted by kind.
 
 Heights by kind: lamp post 78-104, rail 24-66, fence along 26-37, fence down 54-76, stone wall 28-40, railing 38-50, door 62-92, counter 50-92, table 38-82, stool 18-40, chair 36-68, bench 22-56, bed 46-118, stove 90-134, shelf 60-112, barrel 30-62, crate 13-40, bin 28-46, hydrant 24-36, mailbox 30-60, sack 26-56, bucket 14-58, pump 40-92, well 44-110, road sign 44-82, notice board 56-84, headstone 16-66, stump 10-48, bush 18-72, tree 70-330, boat 24-70.
 
 ## Old pictures still met
-- falls_stair: rg_burnt_b, rg_burnt_a
-- farm_lane: tar_crack_c
-- old_marrow: rg_burnt_b, rg_burnt_a
-- out past falls_stair: rg_burnt_b, rg_burnt_a
-- out past old_marrow: rg_burnt_b, rg_burnt_a
-- out past orchard: rg_burnt_a
-- out past pine_rest: rg_burnt_a
-- out past quarry: rg_burnt_b
-- out past rim_line: rg_burnt_b, rg_burnt_a
-- quarry: rg_burnt_b
-- rim_line: rg_burnt_b, rg_burnt_a
-- rim_road: signpost
-- route9_w: tar_crack_c
 - wickham: lpc/vera
 - room cabin: in_table, in_chairE, in_stove, in_bed, in_mirror
 - room home_ashby: in_table, in_chairE, in_bed_b, in_rug_d, room_home_ashby, in_eyechart, in_medcab, in_shelf_books, in_washstandm, t_lamp, in_cot, in_stool, in_doctorbag, in_lampstand, t_books
@@ -76,9 +63,8 @@ none
 - Growing: 4 mushroom, 2 tgold, 1 bush_gold, 1 fern, 1 maple_gold, 1 tgrass.
 
 ## falls_stair
-- **Old**: rg_burnt_a 69x126 partly (to be drawn new); rg_burnt_b ×5 58x108 solid (to be drawn new)
 - Not passed: v3p_fern_green_a ×3 59x35 through; v3p_fern_green_b 58x36 through; v3p_fern_green_c 58x34 through; v3p_juniper_a 98x34 partly; v3p_juniper_b 91x43 partly; v3p_mushroom_brown_a ×2 33x17 through; v3p_mushroom_brown_b 32x19 through; v3p_mushroom_brown_c 35x17 through; v3p_stump_conifer 37x19 through; v3p_twig_c 28x17 flat; v3p_weeds_a 35x30 through; v3p_weeds_b 33x33 through; v3p_weeds_c ×3 39x27 through
-- New: barrel 30x34 solid; bucket 22x28 solid; crate ×3 36x32 solid; drum 44x37 solid; firewood 58x34 solid; lumber ×3 64x30 partly; parkbench ×2 68x43 solid; rg_chimney ×5 68x118 solid; rg_den 93x65 solid; rg_marker_0 ×5 20x33 solid; rg_marker_1 ×6 23x29 solid; rg_marker_2 ×4 25x28 solid; rg_oldwell 72x48 solid; rg_swing 102x89 solid; sacks 48x36 solid; stonewall ×3 72x33 1 through, 1 solid, 1 partly; stonewall_b 70x34 solid; oak_6 160x151 partly; wheel ×3 50x51 solid
+- New: barrel 30x34 solid; bucket 22x28 solid; burnt_a 56x135 solid; burnt_b ×5 77x95 partly; crate ×3 36x32 solid; drum 44x37 solid; firewood 58x34 solid; lumber ×3 64x30 partly; oak_6 160x151 partly; parkbench ×2 68x43 solid; rg_chimney ×5 68x118 solid; rg_den 93x65 solid; rg_marker_0 ×5 20x33 solid; rg_marker_1 ×6 23x29 solid; rg_marker_2 ×4 25x28 solid; rg_oldwell 72x48 solid; rg_swing 102x89 solid; sacks 48x36 solid; stonewall ×3 72x33 1 through, 1 solid, 1 partly; stonewall_b 70x34 solid; wheel ×3 50x51 solid
 - Growing: 11 rock, 9 tgrass, 7 outcrop, 5 bush_gold, 5 fern, 4 mushroom, 3 stump_maple, 3 stump_oak, 1 bush_green, 1 bush_red, 1 elder, 1 maple_gold, 1 sumac, 1 tgold.
 
 ## farm_field
@@ -88,9 +74,8 @@ none
 - Growing: 33 rock, 8 fern, 7 tgrass, 5 bush_gold, 4 bush_green, 4 bush_red, 4 mushroom, 4 outcrop, 4 sumac, 3 elder, 3 maple_gold, 2 spruce, 2 stump_oak.
 
 ## farm_lane
-- **Old**: tar_crack_c 16x13 flat (to be drawn new)
 - Not passed: stripe 10x112 flat, hidden; v3p_fern_green_a 59x35 through; v3p_fern_green_b 59x37 through; v3p_fern_green_c ×4 58x34 through; v3p_juniper_b ×2 91x43 partly; v3p_juniper_c 105x33 partly; v3p_stump_apple 37x28 through; v3p_stump_conifer 37x19 through; v3p_twig_a 30x18 flat; v3p_weeds_a 35x30 through
-- New: barrel 30x34 solid; choppingblock 48x43 solid; crate 36x32 solid; firewood 58x34 solid; lumber 64x30 partly; parkbench ×2 68x43 solid; rg_den 93x65 solid; rg_marker_0 20x33 solid; rg_marker_1 23x29 solid; rg_marker_2 25x28 solid; sacks 48x36 solid; sign:HOLLOW ACRE 68x74 partly; fence_end 11x31 solid; fence_h_a ×3 77x30 solid; fence_h_b ×4 77x32 solid; fence_h_c ×4 78x28 solid; fence_v_b 11x63 solid; mailbox 24x40 solid; oak_6 160x151 partly; shipping_box 50x51 solid; wheel ×2 50x51 solid
+- New: barrel 30x34 solid; choppingblock 48x43 solid; crate 36x32 solid; fence_end 11x31 solid; fence_h_a ×3 77x30 solid; fence_h_b ×4 77x32 solid; fence_h_c ×4 78x28 solid; fence_v_b 11x63 solid; firewood 58x34 solid; lumber 64x30 partly; mailbox 24x40 solid; oak_6 160x151 partly; parkbench ×2 68x43 solid; rg_den 93x65 solid; rg_marker_0 20x33 solid; rg_marker_1 23x29 solid; rg_marker_2 25x28 solid; roadcrack 56x24 flat; sacks 48x36 solid; shipping_box 50x51 solid; sign:HOLLOW ACRE 68x74 partly; wheel ×2 50x51 solid
 - Growing: 6 fern, 4 bush_red, 3 bush_gold, 3 bush_green, 3 elder, 3 outcrop, 3 rock, 3 sumac, 2 maple_gold, 2 tgrass, 1 oak_green, 1 stump_maple, 1 tgold.
 
 ## farm_yard
@@ -141,9 +126,8 @@ none
 - Growing: 4 fern, 2 bush_green, 2 bush_red, 2 elder, 2 outcrop, 2 rock, 2 sumac, 1 bush_gold, 1 maple_gold, 1 oak_green, 1 tgrass.
 
 ## old_marrow
-- **Old**: rg_burnt_a ×4 69x126 partly (to be drawn new); rg_burnt_b ×5 58x108 solid (to be drawn new)
 - Not passed: v3p_stump_conifer ×3 37x19 through; v3p_weeds_b 33x33 through; v3p_weeds_c 39x27 through
-- New: barrel ×6 30x34 solid; crate ×4 36x32 solid; rg_chimney ×15 68x118 solid; rg_marker_0 ×5 20x33 solid; rg_marker_1 ×13 23x29 solid; rg_marker_2 ×2 25x28 solid; sacks ×5 48x36 solid; stonewall ×8 72x33 solid; stonewall_b ×8 70x34 solid; ninenames 86x72 solid; share 49x28 flat; wheel ×15 50x51 solid
+- New: barrel ×6 30x34 solid; burnt_a ×4 56x135 solid; burnt_b ×5 77x95 partly; crate ×4 36x32 solid; ninenames 86x72 solid; rg_chimney ×15 68x118 solid; rg_marker_0 ×5 20x33 solid; rg_marker_1 ×13 23x29 solid; rg_marker_2 ×2 25x28 solid; sacks ×5 48x36 solid; share 49x28 flat; stonewall ×8 72x33 solid; stonewall_b ×8 70x34 solid; wheel ×15 50x51 solid
 - Growing: 13 rock, 6 tgold, 3 tgrass, 2 bush_gold, 2 stump_maple, 1 stump_oak.
 
 ## orchard
@@ -179,9 +163,8 @@ none
 - Growing: 6 tgrass, 4 fern, 4 mushroom, 3 bush_gold, 2 bush_green, 2 bush_red, 2 elder, 2 maple_gold, 2 outcrop, 2 rock, 2 stump_oak, 2 sumac, 1 stump_maple.
 
 ## out past falls_stair
-- **Old**: rg_burnt_a ×8 69x126 partly (to be drawn new); rg_burnt_b ×9 58x108 solid (to be drawn new)
 - Not passed: v3p_fern_green_a ×12 59x35 through; v3p_fern_green_b ×9 59x36 through; v3p_fern_green_c ×12 58x34 through; v3p_juniper_a ×5 99x34 partly; v3p_juniper_b ×8 91x43 partly; v3p_juniper_c ×5 105x33 partly; v3p_mushroom_brown_a ×8 33x17 through; v3p_mushroom_brown_b ×10 32x19 through; v3p_mushroom_brown_c ×3 35x17 through; v3p_stump_apple ×2 37x28 through; v3p_stump_birch ×2 20x25 through; v3p_stump_conifer ×12 37x19 through; v3p_twig_a ×4 30x18 flat; v3p_twig_b ×3 30x17 flat; v3p_twig_c 28x17 flat; v3p_twig_d ×2 22x12 flat; v3p_weeds_a ×9 35x30 through; v3p_weeds_b ×6 33x33 through; v3p_weeds_c ×6 39x27 through
-- New: barrel ×7 30x34 solid; bucket ×13 22x28 solid; choppingblock ×8 48x43 solid; crate ×25 36x32 solid; drum ×5 44x37 solid; firewood ×21 58x34 solid; hay ×2 61x25 solid; lumber ×26 64x30 25 partly, 1 solid; parkbench 68x43 solid; rg_chimney ×11 68x118 solid; rg_den ×12 93x65 solid; rg_marker_0 ×27 20x33 solid; rg_marker_1 ×34 23x29 solid; rg_marker_2 ×20 25x28 solid; rg_oldwell 72x48 solid; rg_swing ×2 102x89 solid; sacks ×7 48x36 solid; sign:THORNE’S QUARRY · THE FALLS 98x61 partly; stonewall 72x33 solid; stonewall_b 70x34 solid; oak_5 ×2 160x152 partly; wheel ×19 50x51 solid
+- New: barrel ×7 30x34 solid; bucket ×13 22x28 solid; burnt_a ×8 56x135 solid; burnt_b ×9 77x95 partly; choppingblock ×8 48x43 solid; crate ×25 36x32 solid; drum ×5 44x37 solid; firewood ×21 58x34 solid; hay ×2 61x25 solid; lumber ×26 64x30 25 partly, 1 solid; oak_5 ×2 160x152 partly; parkbench 68x43 solid; rg_chimney ×11 68x118 solid; rg_den ×12 93x65 solid; rg_marker_0 ×27 20x33 solid; rg_marker_1 ×34 23x29 solid; rg_marker_2 ×20 25x28 solid; rg_oldwell 72x48 solid; rg_swing ×2 102x89 solid; sacks ×7 48x36 solid; sign:THORNE’S QUARRY · THE FALLS 98x61 partly; stonewall 72x33 solid; stonewall_b 70x34 solid; wheel ×19 50x51 solid
 - Growing: 44 fern, 38 rock, 25 tgrass, 21 bush_gold, 21 mushroom, 20 stump_maple, 18 outcrop, 14 bush_red, 14 elder, 14 sumac, 13 bush_green, 13 stump_oak, 9 tgold, 1 maple_gold.
 
 ## out past farm_field
@@ -219,24 +202,21 @@ none
 - Growing: 3 mushroom, 1 bush_green, 1 bush_red, 1 elder, 1 fern, 1 sumac.
 
 ## out past old_marrow
-- **Old**: rg_burnt_a ×5 69x126 partly (to be drawn new); rg_burnt_b ×10 58x108 solid (to be drawn new)
 - Not passed: v3p_fern_green_a ×6 59x35 through; v3p_fern_green_b ×9 58x36 through; v3p_fern_green_c ×9 58x34 through; v3p_juniper_a ×8 98x34 partly; v3p_juniper_b ×7 91x43 partly; v3p_juniper_c ×3 105x33 partly; v3p_mushroom_brown_a ×6 33x17 through; v3p_mushroom_brown_b ×6 32x19 through; v3p_mushroom_brown_c ×8 35x17 through; v3p_stump_apple ×5 37x28 through; v3p_stump_birch ×2 20x25 through; v3p_stump_conifer ×11 37x19 through; v3p_twig_a ×5 30x18 flat; v3p_twig_b ×4 30x17 flat; v3p_twig_c ×2 28x17 flat; v3p_twig_d ×2 22x12 flat; v3p_weeds_a ×6 35x30 through; v3p_weeds_b ×6 33x33 through; v3p_weeds_c ×7 39x27 through
-- New: barrel ×3 30x34 solid; bucket ×6 22x28 solid; choppingblock ×8 48x43 solid; crate ×14 36x32 solid; drum ×3 44x37 solid; firewood ×14 58x34 solid; lumber ×17 64x30 partly; parkbench ×5 68x43 solid; rg_chimney ×10 68x118 solid; rg_den ×13 93x65 solid; rg_dolltree_a ×4 150x157 partly; rg_marker_0 ×22 20x33 solid; rg_marker_1 ×27 23x29 solid; rg_marker_2 ×16 25x28 solid; rg_oldwell 72x48 solid; rg_swing 102x89 solid; sacks ×5 48x36 solid; stonewall ×2 72x33 1 through, 1 solid; stonewall_b 70x34 solid; oak_6 160x151 partly; wheel ×10 50x51 solid
+- New: barrel ×3 30x34 solid; bucket ×6 22x28 solid; burnt_a ×5 56x135 solid; burnt_b ×10 77x95 partly; choppingblock ×8 48x43 solid; crate ×14 36x32 solid; drum ×3 44x37 solid; firewood ×14 58x34 solid; lumber ×17 64x30 partly; oak_6 160x151 partly; parkbench ×5 68x43 solid; rg_chimney ×10 68x118 solid; rg_den ×13 93x65 solid; rg_dolltree_a ×4 150x157 partly; rg_marker_0 ×22 20x33 solid; rg_marker_1 ×27 23x29 solid; rg_marker_2 ×16 25x28 solid; rg_oldwell 72x48 solid; rg_swing 102x89 solid; sacks ×5 48x36 solid; stonewall ×2 72x33 1 through, 1 solid; stonewall_b 70x34 solid; wheel ×10 50x51 solid
 - Growing: 41 fern, 33 rock, 26 tgrass, 21 bush_gold, 17 outcrop, 16 mushroom, 16 stump_maple, 11 stump_oak, 6 sumac, 5 bush_green, 5 bush_red, 5 elder, 5 maple_gold, 4 tgold.
 
 ## out past orchard
-- **Old**: rg_burnt_a ×3 69x126 partly (to be drawn new)
 - Not passed: v3p_cornstub_a ×31 54x24 through; v3p_cornstub_b ×35 49x29 through; v3p_cornstub_c ×25 48x31 through; v3p_deadoak_a 192x180 partly; v3p_deadoak_c ×2 152x192 partly; v3p_fern_green_a ×7 58x33 through; v3p_fern_green_b ×11 58x36 through; v3p_fern_green_c ×11 58x34 through; v3p_juniper_a ×2 98x34 partly; v3p_juniper_b ×4 91x43 partly; v3p_juniper_c ×5 105x33 4 partly, 1 solid; v3p_mushroom_brown_a ×17 33x17 through; v3p_mushroom_brown_b ×10 32x19 through; v3p_mushroom_brown_c ×17 35x17 through; v3p_stump_apple 37x28 through; v3p_stump_birch ×5 20x25 through; v3p_stump_conifer ×12 37x19 11 through, 1 solid; v3p_twig_a ×5 30x18 flat; v3p_twig_b ×7 30x17 flat; v3p_twig_c ×5 28x17 flat; v3p_twig_d 22x12 flat; v3p_weeds_a ×8 35x30 through; v3p_weeds_b ×5 33x33 through; v3p_weeds_c ×6 39x27 5 through, 1 solid
-- New: barrel ×12 30x34 solid; bucket ×15 22x28 solid; cart 98x61 solid; choppingblock ×10 48x43 solid; crate ×29 36x32 solid; drum ×13 44x37 solid; firewood ×19 58x34 solid; hay ×22 61x25 solid; lumber ×26 64x30 partly; parkbench ×13 68x43 solid; pumpkin_1 ×27 40x19 through; pumpkin_2 ×35 40x26 through; rg_chimney ×8 68x118 solid; rg_den ×18 93x65 solid; rg_marker_0 ×14 20x33 solid; rg_marker_1 ×17 23x29 solid; rg_marker_2 ×11 25x28 solid; rg_oldwell ×6 72x48 solid; rg_scare_a ×11 65x93 partly; rg_scare_b ×4 65x88 partly; rg_scare_c 65x93 partly; rg_swing ×5 102x89 solid; sacks ×13 48x36 solid; stonewall ×14 72x33 8 solid, 4 through, 2 partly; stonewall_b ×8 70x34 solid; fence_end ×29 11x31 21 solid, 8 through; fence_h_a ×46 77x30 solid; fence_h_b ×43 77x32 solid; fence_h_c ×46 78x28 solid; fence_h_down ×15 76x32 8 through, 7 solid; fence_v_a ×39 11x63 solid; fence_v_b ×31 11x63 solid; oak_1 156x152 partly; oak_2 ×2 157x153 partly; oak_3 156x153 partly; oak_4 ×2 158x151 partly; oak_6 160x151 partly; wheel ×40 50x51 solid; windpump ×6 77x180 partly
+- New: barrel ×12 30x34 solid; bucket ×15 22x28 solid; burnt_a ×3 56x135 solid; cart 98x61 solid; choppingblock ×10 48x43 solid; crate ×29 36x32 solid; drum ×13 44x37 solid; fence_end ×29 11x31 21 solid, 8 through; fence_h_a ×46 77x30 solid; fence_h_b ×43 77x32 solid; fence_h_c ×46 78x28 solid; fence_h_down ×15 76x32 8 through, 7 solid; fence_v_a ×39 11x63 solid; fence_v_b ×31 11x63 solid; firewood ×19 58x34 solid; hay ×22 61x25 solid; lumber ×26 64x30 partly; oak_1 156x152 partly; oak_2 ×2 157x153 partly; oak_3 156x153 partly; oak_4 ×2 158x151 partly; oak_6 160x151 partly; parkbench ×13 68x43 solid; pumpkin_1 ×27 40x19 through; pumpkin_2 ×35 40x26 through; rg_chimney ×8 68x118 solid; rg_den ×18 93x65 solid; rg_marker_0 ×14 20x33 solid; rg_marker_1 ×17 23x29 solid; rg_marker_2 ×11 25x28 solid; rg_oldwell ×6 72x48 solid; rg_scare_a ×11 65x93 partly; rg_scare_b ×4 65x88 partly; rg_scare_c 65x93 partly; rg_swing ×5 102x89 solid; sacks ×13 48x36 solid; stonewall ×14 72x33 8 solid, 4 through, 2 partly; stonewall_b ×8 70x34 solid; wheel ×40 50x51 solid; windpump ×6 77x180 partly
 - Growing: 296 barley, 63 tgold, 46 fern, 42 tgrass, 41 mushroom, 36 pumpkinwhite, 27 rock, 24 bush_gold, 15 stump_oak, 14 pumpkin, 13 bush_red, 13 elder, 13 stump_maple, 12 bush_green, 12 maple_gold, 12 sumac, 11 outcrop.
 
 ## out past parsonage
 - Not passed: v3p_corn_a ×3 35x69 through
 
 ## out past pine_rest
-- **Old**: rg_burnt_a ×5 69x126 partly (to be drawn new)
 - Not passed: v3p_deadoak_a ×2 192x180 partly; v3p_deadoak_b ×4 148x150 partly; v3p_deadoak_c ×4 152x192 partly; v3p_fern_green_a ×19 59x35 through; v3p_fern_green_b ×22 58x36 through; v3p_fern_green_c ×21 58x34 through; v3p_juniper_a ×9 99x34 7 partly, 2 solid; v3p_juniper_b ×7 91x43 partly; v3p_juniper_c ×12 105x33 partly; v3p_mushroom_brown_a ×31 33x17 through; v3p_mushroom_brown_b ×34 32x19 through; v3p_mushroom_brown_c ×29 35x17 through; v3p_stump_apple ×7 37x28 through; v3p_stump_birch ×10 20x25 9 through, 1 solid; v3p_stump_conifer ×25 37x19 24 through, 1 solid; v3p_twig_a ×2 30x18 flat; v3p_twig_b ×8 30x17 flat; v3p_twig_c ×7 28x17 flat; v3p_twig_d ×9 22x12 flat; v3p_weeds_a ×15 35x30 14 through, 1 solid; v3p_weeds_b ×10 33x33 through; v3p_weeds_c ×14 39x27 13 through, 1 solid
-- New: barrel ×10 30x34 solid; bucket ×17 22x28 solid; choppingblock ×25 48x43 solid; crate ×35 36x32 solid; drum ×20 44x37 solid; firewood ×41 58x34 solid; hay ×24 61x25 solid; lumber ×49 64x30 48 partly, 1 solid; mineportal 105x100 solid; parkbench ×17 68x43 solid; rg_car_a 132x79 solid; rg_car_c ×6 132x77 solid; rg_chimney ×12 68x118 solid; rg_den ×26 93x65 solid; rg_dolltree_a ×5 150x157 partly; rg_dolltree_b 91x115 partly; rg_marker_0 ×31 20x33 solid; rg_marker_1 ×36 23x29 solid; rg_marker_2 ×26 25x28 solid; rg_oldwell ×7 72x48 solid; rg_scare_a 65x93 partly; rg_swing ×9 102x89 solid; sacks ×10 48x36 solid; sign:THE WEEPING BIRCHES 115x57 partly; stonewall ×18 72x33 11 solid, 7 through; stonewall_b ×12 70x34 solid; tyres ×12 53x32 solid; fence_end 11x31 through; fence_h_down 76x32 through; oak_1 156x152 partly; oak_2 ×3 157x153 partly; oak_3 ×2 156x153 partly; oak_4 158x151 partly; oak_5 160x152 partly; oak_8 156x155 partly; wheel ×40 50x51 solid; windpump 77x180 partly
+- New: barrel ×10 30x34 solid; bucket ×17 22x28 solid; burnt_a ×5 56x135 solid; choppingblock ×25 48x43 solid; crate ×35 36x32 solid; drum ×20 44x37 solid; fence_end 11x31 through; fence_h_down 76x32 through; firewood ×41 58x34 solid; hay ×24 61x25 solid; lumber ×49 64x30 48 partly, 1 solid; mineportal 105x100 solid; oak_1 156x152 partly; oak_2 ×3 157x153 partly; oak_3 ×2 156x153 partly; oak_4 158x151 partly; oak_5 160x152 partly; oak_8 156x155 partly; parkbench ×17 68x43 solid; rg_car_a 132x79 solid; rg_car_c ×6 132x77 solid; rg_chimney ×12 68x118 solid; rg_den ×26 93x65 solid; rg_dolltree_a ×5 150x157 partly; rg_dolltree_b 91x115 partly; rg_marker_0 ×31 20x33 solid; rg_marker_1 ×36 23x29 solid; rg_marker_2 ×26 25x28 solid; rg_oldwell ×7 72x48 solid; rg_scare_a 65x93 partly; rg_swing ×9 102x89 solid; sacks ×10 48x36 solid; sign:THE WEEPING BIRCHES 115x57 partly; stonewall ×18 72x33 11 solid, 7 through; stonewall_b ×12 70x34 solid; tyres ×12 53x32 solid; wheel ×40 50x51 solid; windpump 77x180 partly
 - Growing: 86 mushroom, 81 fern, 67 tgrass, 54 tgold, 43 bush_gold, 39 rock, 31 stump_maple, 26 outcrop, 24 bush_green, 23 sumac, 22 bush_red, 22 elder, 21 pumpkinwhite, 18 stump_oak, 16 maple_gold, 16 pumpkin, 1 spruce.
 
 ## out past pond
@@ -245,15 +225,13 @@ none
 - Growing: 2 fern, 2 tgrass, 1 bush_green, 1 bush_red, 1 elder, 1 mushroom, 1 outcrop, 1 rock, 1 sumac, 1 tgold.
 
 ## out past quarry
-- **Old**: rg_burnt_b 58x108 solid (to be drawn new)
 - Not passed: v3p_fern_green_a ×2 58x33 through; v3p_fern_green_b ×3 58x36 through; v3p_fern_green_c ×3 59x34 through; v3p_juniper_b 91x43 partly; v3p_juniper_c 105x33 partly; v3p_mushroom_brown_a ×2 33x17 through; v3p_mushroom_brown_b 32x19 through; v3p_mushroom_brown_c ×3 35x17 through; v3p_stump_apple ×2 37x28 through; v3p_stump_birch ×3 20x25 through; v3p_stump_conifer ×4 37x19 through; v3p_twig_d 22x12 flat; v3p_weeds_a ×2 35x30 through; v3p_weeds_b 33x33 through; v3p_weeds_c ×3 39x27 through
-- New: barrel ×2 30x34 solid; bucket ×6 22x28 solid; choppingblock ×5 48x43 solid; crate ×8 36x32 solid; firewood ×10 58x34 solid; lumber ×10 64x30 partly; parkbench ×3 68x43 solid; rg_chimney ×7 68x118 solid; rg_den 93x65 solid; rg_dolltree_a ×2 150x157 partly; rg_swing ×3 102x89 solid; sacks 48x36 solid; stonewall ×6 72x33 solid; stonewall_b ×6 70x34 solid; oak_2 157x153 partly; oak_3 156x153 partly; oak_8 156x155 partly; wheel ×4 50x51 solid
+- New: barrel ×2 30x34 solid; bucket ×6 22x28 solid; burnt_b 77x95 partly; choppingblock ×5 48x43 solid; crate ×8 36x32 solid; firewood ×10 58x34 solid; lumber ×10 64x30 partly; oak_2 157x153 partly; oak_3 156x153 partly; oak_8 156x155 partly; parkbench ×3 68x43 solid; rg_chimney ×7 68x118 solid; rg_den 93x65 solid; rg_dolltree_a ×2 150x157 partly; rg_swing ×3 102x89 solid; sacks 48x36 solid; stonewall ×6 72x33 solid; stonewall_b ×6 70x34 solid; wheel ×4 50x51 solid
 - Growing: 8 tgrass, 6 fern, 6 stump_oak, 4 mushroom, 2 bush_gold, 2 bush_green, 2 maple_gold, 2 outcrop, 2 rock, 2 stump_maple, 1 bush_red, 1 elder, 1 tgold.
 
 ## out past rim_line
-- **Old**: rg_burnt_a ×2 69x126 partly (to be drawn new); rg_burnt_b ×6 58x108 solid (to be drawn new)
 - Not passed: v3p_fern_green_a ×6 59x35 through; v3p_fern_green_b ×6 58x36 through; v3p_fern_green_c ×8 58x34 through; v3p_juniper_a 98x34 partly; v3p_juniper_b ×5 91x43 partly; v3p_juniper_c ×6 105x33 partly; v3p_mushroom_brown_a 33x17 solid; v3p_mushroom_brown_b ×3 32x19 solid; v3p_stump_apple ×2 37x28 through; v3p_stump_birch 20x25 through; v3p_stump_conifer ×5 37x19 through; v3p_twig_c 28x17 flat; v3p_weeds_a ×3 35x30 through; v3p_weeds_b ×5 33x33 through; v3p_weeds_c ×3 39x27 through
-- New: barrel ×4 30x34 solid; bucket ×8 22x28 solid; choppingblock ×6 48x43 solid; crate ×18 36x32 solid; drum ×6 44x37 solid; firewood ×14 58x34 solid; lumber ×20 64x30 17 partly, 3 solid; rg_chimney ×5 68x118 solid; rg_den 93x65 solid; rg_marker_0 ×16 20x33 solid; rg_marker_1 ×19 23x29 solid; rg_marker_2 ×13 25x28 solid; sacks ×4 48x36 solid; wheel ×14 50x51 solid
+- New: barrel ×4 30x34 solid; bucket ×8 22x28 solid; burnt_a ×2 56x135 solid; burnt_b ×6 77x95 partly; choppingblock ×6 48x43 solid; crate ×18 36x32 solid; drum ×6 44x37 solid; firewood ×14 58x34 solid; lumber ×20 64x30 17 partly, 3 solid; rg_chimney ×5 68x118 solid; rg_den 93x65 solid; rg_marker_0 ×16 20x33 solid; rg_marker_1 ×19 23x29 solid; rg_marker_2 ×13 25x28 solid; sacks ×4 48x36 solid; wheel ×14 50x51 solid
 - Growing: 21 fern, 19 rock, 13 bush_gold, 12 outcrop, 11 tgrass, 10 stump_maple, 9 bush_green, 9 bush_red, 9 elder, 9 sumac, 8 stump_oak, 4 mushroom, 4 tgold.
 
 ## out past rim_road
@@ -298,21 +276,19 @@ none
 - New: bush_green_c 55x40 through; deadbox 43x37 solid; hydrant 19x31 solid; lamp_post ×2 20x85 solid; mailbox 24x40 solid; oak_2 157x153 partly; oak_7 157x146 partly; slabs 53x22 flat; trolley 60x49 solid
 
 ## quarry
-- **Old**: rg_burnt_b 58x108 solid (to be drawn new)
 - Not passed: chalk_a 14x14 solid, hidden; chalk_b 14x12 partly, hidden; chalk_c 12x14 solid, hidden; v3p_fern_green_a 59x35 through; v3p_fern_green_b ×4 58x36 through; v3p_fern_green_c ×2 58x34 through; v3p_juniper_a ×3 99x34 partly; v3p_juniper_b ×3 91x43 partly; v3p_juniper_c 105x33 partly; v3p_stump_apple ×2 37x28 through; v3p_stump_birch 20x25 through; v3p_stump_conifer 37x19 through; v3p_twig_b 30x17 flat; v3p_weeds_a 35x30 through
-- New: barrel 30x34 solid; cart 98x61 solid; choppingblock ×3 48x43 solid; clothesline 142x64 through; crate ×9 36x32 solid; drum 44x37 solid; firewood ×5 58x34 solid; h_thorne 259x185 solid; hay ×4 61x25 solid; lumber ×11 64x30 partly; mine_lift 86x104 solid; mineportal 105x100 through; parkbench 68x43 solid; rg_chimney ×2 68x118 solid; rg_den 93x65 solid; rg_tower 148x350 partly; sacks 48x36 solid; stonewall 72x33 solid; stonewall_b 70x34 solid; wheel ×2 50x51 solid
+- New: barrel 30x34 solid; burnt_b 77x95 partly; cart 98x61 solid; choppingblock ×3 48x43 solid; clothesline 142x64 through; crate ×9 36x32 solid; drum 44x37 solid; firewood ×5 58x34 solid; h_thorne 259x185 solid; hay ×4 61x25 solid; lumber ×11 64x30 partly; mine_lift 86x104 solid; mineportal 105x100 through; parkbench 68x43 solid; rg_chimney ×2 68x118 solid; rg_den 93x65 solid; rg_tower 148x350 partly; sacks 48x36 solid; stonewall 72x33 solid; stonewall_b 70x34 solid; wheel ×2 50x51 solid
 - Growing: 34 rock, 7 fern, 7 ore_iron, 6 ore_copper, 6 outcrop, 5 ore_coal, 5 tgold, 2 stump_maple, 2 stump_oak, 2 tgrass, 1 bush_gold, 1 maple_gold.
 
 ## rim_line
-- **Old**: rg_burnt_a ×2 69x126 partly (to be drawn new); rg_burnt_b ×4 58x108 solid (to be drawn new)
 - Not passed: v3p_fern_green_b 58x36 through; v3p_fern_green_c 58x34 through; v3p_juniper_b ×2 91x43 partly; v3p_weeds_b ×2 33x33 through; v3p_weeds_c ×2 39x27 through
-- New: barrel ×4 30x34 solid; bucket 22x28 solid; crate ×6 36x32 solid; drum 44x37 solid; firewood 58x34 solid; lumber ×2 64x30 partly; rg_chimney ×5 68x118 solid; rg_marker_0 ×6 20x33 solid; rg_marker_1 ×8 23x29 solid; rg_marker_2 ×4 25x28 solid; sacks ×3 48x36 solid; wheel ×9 50x51 solid
+- New: barrel ×4 30x34 solid; bucket 22x28 solid; burnt_a ×2 56x135 solid; burnt_b ×4 77x95 partly; crate ×6 36x32 solid; drum 44x37 solid; firewood 58x34 solid; lumber ×2 64x30 partly; rg_chimney ×5 68x118 solid; rg_marker_0 ×6 20x33 solid; rg_marker_1 ×8 23x29 solid; rg_marker_2 ×4 25x28 solid; sacks ×3 48x36 solid; wheel ×9 50x51 solid
 - Growing: 8 rock, 4 bush_gold, 4 tgrass, 3 stump_maple, 3 stump_oak, 3 tgold, 2 fern, 2 outcrop.
 
 ## rim_road
-- **Old**: signpost 38x44 partly (to be drawn new; its board covers the fence's end)
+- **Old**: its board covers the fence's end)
 - Not passed: v3p_fern_green_a ×2 59x35 through; v3p_fern_green_c 58x34 through; v3p_stump_apple 37x28 through; v3p_twig_b 30x17 flat; v3p_weeds_b 33x33 through
-- New: bucket ×2 22x28 solid; choppingblock ×2 48x43 solid; crate ×3 36x32 solid; drum 44x37 solid; firewood ×4 58x34 solid; hay ×2 61x25 solid; lumber ×5 64x30 4 partly, 1 solid; parkbench 68x43 solid; rg_den 93x65 solid; rg_marker_0 20x33 solid; rg_marker_1 23x29 solid; rg_marker_2 25x28 solid; rgiron_h ×3 72x45 solid; wheel ×2 50x51 solid
+- New: bucket ×2 22x28 solid; choppingblock ×2 48x43 solid; crate ×3 36x32 solid; drum 44x37 solid; fingerpost 50x60 partly; firewood ×4 58x34 solid; hay ×2 61x25 solid; lumber ×5 64x30 4 partly, 1 solid; parkbench 68x43 solid; rg_den 93x65 solid; rg_marker_0 20x33 solid; rg_marker_1 23x29 solid; rg_marker_2 25x28 solid; rgiron_h ×3 72x45 solid; wheel ×2 50x51 solid
 - Growing: 3 fern, 3 stump_maple, 3 stump_oak, 2 bush_gold, 2 bush_green, 2 bush_red, 2 elder, 2 sumac, 2 tgold, 2 tgrass, 1 maple_gold.
 
 ## room cabin
@@ -399,9 +375,8 @@ none
 - New: coyle_backbar 118x96 solid; coyle_barrels 95x47 solid; coyle_board 80x69 solid; coyle_cat 36x22 solid; coyle_checkers 90x41 solid; coyle_cloth 70x96 solid; coyle_counter 108x61 solid; coyle_crate 21x14 solid; coyle_display 120x39 solid; coyle_display_gifts 120x42 solid; coyle_drygoods 108x96 solid; coyle_mat 74x26 flat; coyle_produce 98x69 solid; coyle_sacks 58x45 solid; coyle_seeds 40x72 solid; coyle_shelves 108x64 solid; coyle_shelves_lamps 108x67 solid; coyle_stove 40x130 solid; coyle_table 60x41 solid; coyle_tools 46x83 solid
 
 ## route9_w
-- **Old**: tar_crack_c 16x13 flat (to be drawn new)
 - Not passed: stripe 10x112 flat, hidden; v3p_fern_green_a ×2 59x35 1 partly, 1 through; v3p_fern_green_b ×2 58x36 through; v3p_fern_green_c ×2 58x34 through; v3p_juniper_a ×5 98x34 4 solid, 1 partly; v3p_juniper_b ×4 91x43 2 solid, 2 partly; v3p_juniper_c ×2 105x33 1 partly, 1 solid; v3p_stump_conifer 37x19 through; v3p_twig_a 30x18 flat; v3p_twig_c 28x17 flat; v3p_weeds_a 35x30 through; v3p_weeds_c 39x27 through
-- New: bucket 22x28 solid; crate ×2 36x32 solid; drum ×5 44x37 solid; hay ×4 61x25 solid; lumber ×2 64x30 partly; rg_car_a 132x79 solid; rg_car_c ×3 132x77 solid; rg_countysign 106x91 solid; rg_den ×2 93x65 solid; rg_marker_0 ×2 20x33 solid; rg_marker_1 ×2 23x29 solid; rg_marker_2 ×3 25x28 solid; rg_scare_a 65x93 partly; tyres 53x32 solid; fence_end 11x31 through; fence_h_down 76x32 through; wheel ×4 50x51 solid; windpump 77x180 partly
+- New: bucket 22x28 solid; crate ×2 36x32 solid; drum ×5 44x37 solid; fence_end 11x31 through; fence_h_down 76x32 through; hay ×4 61x25 solid; lumber ×2 64x30 partly; rg_car_a 132x79 solid; rg_car_c ×3 132x77 solid; rg_countysign 106x91 solid; rg_den ×2 93x65 solid; rg_marker_0 ×2 20x33 solid; rg_marker_1 ×2 23x29 solid; rg_marker_2 ×3 25x28 solid; rg_scare_a 65x93 partly; roadcrack 56x24 flat; tyres 53x32 solid; wheel ×4 50x51 solid; windpump 77x180 partly
 - Growing: 34 rock, 31 spruce, 15 elder, 12 bush_green, 11 tgold, 6 fern, 4 outcrop, 4 pine, 2 bush_gold, 2 bush_red, 2 sumac, 2 tgrass, 1 pumpkin, 1 stump_maple.
 
 ## school
