@@ -33,7 +33,8 @@ const part=process.argv[3]||'';
  is("the old game's three things lie untouched",R['hollowSave1']===OLD&&R['hollowSave1|v3']===OLD&&R.hollowFS==='old');
  const own=Object.keys(R).filter(k=>!['hollowSave1','hollowSave1|v3','hollowFS'].includes(k));is('everything else kept wears its own word',own.length>0&&own.every(k=>k.startsWith('new:')),own);
  const dbs=await pg.evaluate(async()=>(await indexedDB.databases()).map(d=>d.name).sort());is('so do its databases',dbs.includes('new:hollowKeep')&&dbs.filter(n=>!n.startsWith('new:')).join()==='hollowKeep',dbs);
- const turned=[...SHY].filter(([,k],i)=>(i+1)%25===0);is('what the server turned away was asked for again until it came ('+turned.length+' files)',turned.length>2&&turned.every(([,k])=>k===0),turned.filter(([,k])=>k).slice(0,5));
+ const late=()=>[...SHY].filter(([,k],i)=>(i+1)%25===0);for(let q=0;q<60&&late().some(([,k])=>k>0);q++)await pg.waitForTimeout(1000);   // (it waits up to 15 s before it asks once more)
+ const turned=late();is('what the server turned away was asked for again until it came ('+turned.length+' files)',turned.length>2&&turned.every(([,k])=>k===0),turned.filter(([,k])=>k).slice(0,5));
  is('nothing it asked for is missing',!miss.filter(m=>m!=='/favicon.ico').length,miss.slice(0,8));
  // a newer version comes out while the page is open
  const id=await ev('BUILD_ID');NEW=[id,String(+id+7)];await pg.evaluate(()=>dispatchEvent(new Event('focus')));

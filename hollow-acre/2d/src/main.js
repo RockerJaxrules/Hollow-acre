@@ -173,7 +173,8 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       // the rod comes out whenever a line is in the water
       if(!P.anim&&S.mode!=='scare'&&typeof rodPose==='function'){const rp=rodPose(P.dir);if(rp){nm='farmer_rod';clip=rp[0];f=rp[1];}}
       const hn=typeof hnFrame==='function'&&S.mode!=='scare'&&hnFrame();if(hn){nm=hn[0];clip=hn[1];f=hn[2];}   // (a paper, a book, a knock, the lantern filled, standing about: hands3.js)
-      if(S.mode==='scare')clip='hurt';P._fr=[nm,clip,clip==='hurt'?'S':P.dir,f||0];footShadow(P._fr,X,Y);
+      if(S.mode==='scare'){const nw=performance.now(),h=SPR.farmer&&SPR.farmer.clips.hurt,n=h&&h.S?h.S[1]:6;if(!P._hu)P._hu=nw;const u=(nw-P._hu)/1000;nm='farmer';clip='hurt';f=Math.min(n-1,u<.08?0:u<.18?1:u<.3?2:3+Math.floor((u-.3)/.12));}else P._hu=0;   // (one fall, by its own clock, and there you lie)
+      P._fr=[nm,clip,clip==='hurt'?'S':P.dir,f||0];footShadow(P._fr,X,Y);
       if(typeof pl2DrawPlayer==='function'&&HD.pl2&&pl2DrawPlayer(X,Y,t,nm,clip,f))continue;   // (the player sheet v2, ?hd=1 only: pl2.js)
       const sw=clip==='low'||clip==='tall'?{clip}:undefined;   /* (the axe and the pick at a thing that stands, the rod's waiting and winding in: sh1.js SH_CLIP) */
       const tm=(clip==='thrust'||sw)&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;let tip=null;
@@ -188,7 +189,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       let nst=null;if(tm&&!window.NO_TOOL_DRAW&&pour&&P.dir==='N'){const dc=WSTREAM_DUMMY||(WSTREAM_DUMMY=document.createElement('canvas').getContext('2d'));nst=toolOverlay(dc,nm,P.dir,f|0,ox,oy,'front')||toolOverlay(dc,nm,P.dir,f|0,ox,oy,'back');}
       if(tm&&!window.NO_TOOL_DRAW){tip=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'back',sw)||tip;if(tip&&pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}
       grabSet(X,Y,f|0,false);plantFx(X,Y,f|0,false);   /* the parts behind his body */   // facing away, the thing set down in front of him is behind his body
-      drawSpr(nm,X,Y,clip,clip==='hurt'?'S':P.dir,clip==='hurt'?Math.min(5,Math.floor((performance.now()/120)%6)):f);if(hn)hnThings(hn,X,Y);
+      drawSpr(nm,X,Y,clip,clip==='hurt'?'S':P.dir,f);if(hn)hnThings(hn,X,Y);
       grabSet(X,Y,f|0,true);plantFx(X,Y,f|0,true);
       if(typeof lanternDraw==='function')lanternDraw(ctx2,clip,t);
       if(tm&&!window.NO_TOOL_DRAW){const t2=toolOverlay(ctx2,nm,P.dir,f|0,ox,oy,'front',sw);if(t2){tip=t2;if(pour&&P.dir!=='N')waterStream(ctx2,tip,wto,wt);}fistOverlay(ctx2,nm,P.dir,f|0,ox,oy,sw&&clip);if(nst)waterStream(ctx2,nst,[nst[0]+3,nst[1]+6],wt);   /* judge r8: the splash must sit below the rose: the water falls 6 px to the soil above his right shoulder */if(tm.toolKind!=='can'&&tm.toolKind!=='rod'&&P.anim)hitFx(ctx2,tm.toolKind,tip,f|0);}
