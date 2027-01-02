@@ -11,7 +11,7 @@ Object.assign(PXFONT,{'!':'010010010000010',':':'000010000010000','/':'001001010
 // ---------------------------------------------------------------- sounds for every action
 const MS={
   loop(type,f,q){if(!A.ok||!A.ctx)return {set(){},stop(){}};const c=A.ctx;const s=c.createBufferSource();s.buffer=A.noise;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;
-    const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(A.master);s.start(0,Math.random());let dead=false;
+    const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(A_out());s.start(0,Math.random());let dead=false;
     return {set(v,f2,q2){if(dead)return;g.gain.setTargetAtTime(Math.max(0,v),c.currentTime,.04);if(f2)fl.frequency.setTargetAtTime(f2,c.currentTime,.05);if(q2)fl.Q.setTargetAtTime(q2,c.currentTime,.05);},
       stop(){if(dead)return;dead=true;g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>{try{s.stop();}catch(e){}},400);}};},
   saw(dir,k){k=k||1;A.hiss(.17,.16*k,'bandpass',dir>0?2600:1800,{q:3,slide:dir>0?3400:1300,wobble:1});A.hiss(.12,.06*k,'highpass',5200,{});},

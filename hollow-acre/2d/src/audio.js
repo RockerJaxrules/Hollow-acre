@@ -29,7 +29,7 @@ A.hiss=function(dur,vol,type,freq,o){if(!A.ok)return;o=o||{};const c=A.ctx,t=c.c
   if(o.wobble){for(let k=1;k<12;k++)g.gain.setValueAtTime(vol*(.2+Math.random()*.8),t+dur*k/12);}
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(A_out(o.pan,o.verb));s.start(t,Math.random()*1.5);s.stop(t+dur+.05);};
 const SFX={
-  engine(on){if(!A.ok)return;const c=A.ctx;if(on){if(A.eng)return;const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.07,c.currentTime,.3);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;f.connect(g);g.connect(A.master);
+  engine(on){if(!A.ok)return;const c=A.ctx;if(on){if(A.eng)return;const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.07,c.currentTime,.3);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;f.connect(g);g.connect(A_out());
     const o1=c.createOscillator();o1.type='sawtooth';o1.frequency.value=46;const o2=c.createOscillator();o2.type='square';o2.frequency.value=92.6;const og=c.createGain();og.gain.value=.3;o1.connect(f);o2.connect(og);og.connect(f);o1.start();o2.start();A.eng={g,o1,o2};}
     else if(A.eng){const e=A.eng;A.eng=null;e.g.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{try{e.o1.stop();e.o2.stop();}catch(_){}},800);}},
   engineStart(){A.tone(60,1.2,'sawtooth',.12,{slide:90,filter:['lowpass',300]});A.hiss(.8,.1,'lowpass',400);},

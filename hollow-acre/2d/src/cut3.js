@@ -697,7 +697,7 @@ const CUT3_MUS={
 };
 function cut3Mus(C,n,T){if(C.mus===n)return;if(C.mg){const g=C.mg;C.mg=null;try{g.gain.cancelScheduledValues(A.ctx.currentTime);g.gain.setTargetAtTime(0,A.ctx.currentTime,(T===undefined?.9:T)/3);setTimeout(()=>{try{g.disconnect();}catch(e){}},((T||.9)+3)*1000);}catch(e){}}
   C.mus=n;C.mi=0;C.mt=0;const own=CUT3_MUS[n]&&CUT3_MUS[n].own;C.mus3=0;if(typeof mus3Play==='function'){try{C.mus3=mus3Play(own?'':n)&&!own?1:0;}catch(e){}}}
-function cut3MusTick(C){const M=CUT3_MUS[C.mus];if(!M||!A.ok||!A.ctx||CUT3.mute||C.mus3||CUT3.manual)return;const c=A.ctx;if(!C.mg){C.mg=c.createGain();C.mg.gain.value=1;C.mg.connect(A.b7Music||A.master);const w=c.createGain();w.gain.value=C.mus==='organ'?.9:.4;C.mg.connect(w);w.connect(A.verb);C.mt=c.currentTime+.05;C.mi=0;}
+function cut3MusTick(C){const M=CUT3_MUS[C.mus];if(!M||!A.ok||!A.ctx||CUT3.mute||C.mus3||CUT3.manual)return;const c=A.ctx;if(!C.mg){C.mg=c.createGain();C.mg.gain.value=1;C.mg.connect(A.b7Music||A.master);const w=c.createGain();w.gain.value=C.mus==='organ'?.9:.4;C.mg.connect(w);w.connect(A.b7Music&&A.b7Music.echo||A.verb);C.mt=c.currentTime+.05;C.mi=0;}
   const st=60/M.b;while(C.mt<c.currentTime+.25){const t0=C.mt,out=C.mg;M.p(C.mi++,(n,d,k,vol,dl)=>cut3Play1(out,cut3N(n),d,k,vol,t0+(dl||0)),C);C.mt+=st;if(C.mt<c.currentTime-1)C.mt=c.currentTime;}}
 function cut3Play1(out,f,d,k,vol,t){const c=A.ctx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();fl.type='lowpass';let a=.008;
   if(k==='pluck'){o.type='triangle';fl.frequency.setValueAtTime(Math.min(6000,f*7),t);fl.frequency.exponentialRampToValueAtTime(f*1.6,t+d*.5);}
