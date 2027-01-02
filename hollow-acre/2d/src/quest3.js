@@ -78,10 +78,14 @@ function qs3Tail(e,w,g){const p=e.p;if(p.at&&p.at.is==='me')return '';const H=cp
   const said=L[2]&&L[2].test(g),who=p.do==='talk'&&!(p.at&&!ST3.cast[p.who]&&/^farm/.test(p.at[0]))?qs3Name(p.who):'',side=L[1]==='your farm'?'':L[1];
   const own=who&&L[0].includes(who+'’s'),a=who&&(now||!H.length)?`${who} is ${own?'at home':L[0]}`:said?'':L[0],r=[a,side,t].filter(Boolean).join(', ');return r?qs3Cap(r)+'.':'';}
 // what the step wants is being made, or lies ready: on the bench it was set going on. [the line, the bench's place]
-function qs3Bench(e){const p=e.p,K={},put=o=>{for(const k in o||{})if(k[0]==='I'&&!cp3Has(k,o[k]))K[sto3Id(k)]=1;};put(p.need);const is=p.is;if(is){put(is.item);for(const o of is.any||[])put(o.item);}if(!Object.keys(K).length)return null;
+function qs3Bench(e){const p=e.p,K={},put=o=>{for(const k in o||{})if(k[0]==='I'&&!cp3Has(k,o[k]))K[sto3Id(k)]=1;};put(p.need);const is=p.is;if(is){for(const o of [is,...is.any||[]]){put(o.item);if(o.thing)K[o.thing[0]]=2;if(o.bench)K[o.bench]=2;}}if(!Object.keys(K).length)return null;
+  // made and in the bag: what's left is to set it down
+  if(!/in your bag/.test(cp3Fill(e)))for(const k in K)if(K[k]===2&&(bn3InBag('K:'+k)>0||S.benchBag.includes(k)||bn3InBag('N:'+k)>0)){const t=qs3Thing((bn3InBag('N:'+k)>0?'N:':'K:')+k,1),where=k==='rattle'?'by the turnips, in your field':k==='chest'?'where you want it, at home':'in your yard';return [`Set the ${t} down ${where}. It’s in your bag.`,k==='rattle'?Object.assign({room:null},qs3Field()):Object.assign({room:null},qs3M('farm_yard','view'))];}
   const B=bn3S().q;for(const b in B)for(const q of B[b])if(K[q.k]){const c=b==='work'?cp3Pos({is:'bench'}):S.benches&&S.benches[b],nm=b==='work'?'Grandpa’s workbench':'the bench',t=q.name[0].toLowerCase()+q.name.slice(1),many=/[^s]s$/.test(t)||q.n>1,d=bn3Ready(q)>=q.n;
     return [d?`Take the ${t} from ${nm}. ${many?'They’re':'It’s'} done.`:(h=>`Wait for the ${t} on ${nm}. ${h>=24?'Done tomorrow':h-S.hour<.09?'Nearly done':'Done by '+cp3Clock(Math.ceil(h*4-.01)/4)}.`)(S.hour+bn3Left(q)),c&&isFinite(c.x)?{x:c.x,z:c.z,room:null}:null];}return null;}
 function qs3Next(e){const p=e.p,q=e.q,st=e.st,H=cp3Hs(e);let g=cp3Fill(e),w=null,k='now';
+  // Grandpa's workbench stands on Hollis's jack till its leg is made: nothing can be built on it, so that comes first
+  if(p.at&&p.at.is==='bench'&&q.id!=='ch2_promise_hollis'&&!bn3Stands()){const h=cp3Open().find(x=>x.q.id==='ch2_promise_hollis');if(h){const n=qs3Next(h),t='The bench needs its leg first. '+n.g;if(!h.p.idle)return Object.assign({},n,{g:t.split(/\s+/).length>20?n.g:t});}}
   if(p.idle){const n=q.steps[st.i+1];if(n){const E={q,st:{i:st.i+1,n:0,m:0,d:st.d,c:st.c},p:n};w=cp3Where(E);}k='idle';}
   else{const L=cp3Lacks(e);if(L.length){k='lack';const sh=p.short||{},l=L[0],nm=qs3Thing(l[0],l[2]),f=qs3Get(l[0]);
       if(sh.g)g=sh.g.replace(/\{n\}/g,l[1]);else{const c=L.length>1?L.map(([a,n,m])=>`${qs3Cap(qs3Thing(a,m))}: ${n} of ${m}.`).join(' '):l[2]>1?`You have ${l[1]} of ${l[2]} ${nm}.`:'You haven’t got it yet.';const W=t=>t.split(/\s+/).length,c1=L.length>1?`${qs3Cap(nm)}: ${l[1]} of ${l[2]}.`:c,f0=f&&f[0].replace(/([.!?]) .*/,'$1');g=[`${g} ${c}${f?' '+f[0]:''}`,f&&f[0]+' '+c,f&&f0+' '+c,f&&f0+' '+c1,`${g} ${c1}`].find(t=>t&&W(t)<=20)||g;}
@@ -147,6 +151,17 @@ if(QS3.on){
     if(d0===S.day&&h0&&S.hour-h0>.2){tk=3;ui.time.classList.add('qs3tick');}h0=S.hour;d0=S.day;if(tk>0&&(tk-=dt)<=0)ui.time.classList.remove('qs3tick');return r;};}
   cp3BookHtml=qs3Page;{const c=document.createElement('style');c.textContent=QS3_CSS;document.head.appendChild(c);}
   {const _n=openNote;openNote=function(){const r=_n.apply(this,arguments);qs3Faces();return r;};}
+  // the strip inside your field's fence is farm too: a rattle stands by the crops (not on the beds, not in the gate), by the same rules as the yard
+  {const _pv=placeValid;placeValid=function(x,z){const r=_pv.apply(this,arguments),sp=PLACE.spec;if(r!=='Off the farm.'||!sp||sp.room||S.room)return r;
+    const F=FIELD,x0=x-sp.w/2,x1=x+sp.w/2,z0=z-sp.d,z1=z,hit=(a,b,c,d)=>c>x0+.03&&a<x1-.03&&d>z0+.03&&b<z1-.03,G=st3At('farm_field','gate');
+    if(x0<F.x0-.8||x1>F.x0+27.2||z0<F.z0-.8||z1>F.z0+13.2)return r;
+    if(x1>F.x0-.1&&x0<F.x0+F.w+.1&&z1>F.z0-.1&&z0<F.z0+F.h+.1)return 'Not in the field.';
+    if(G&&Math.abs(G.x-x)<1+sp.w/2&&Math.abs(G.z-z)<1.4)return 'That blocks the gate.';
+    for(const q of rects)if(hit(q.x0,q.z0,q.x1,q.z1))return 'Something is in the way.';
+    for(const c of circles)if(c.x+c.r>x0&&c.x-c.r<x1&&c.z+c.r>z0&&c.z-c.r<z1)return 'Something is in the way.';
+    for(const s of segs){const n=Math.max(2,Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)/.1)),w=s.r||.15;for(let i=0;i<=n;i++){const px=s.x1+(s.x2-s.x1)*i/n,pz=s.z1+(s.z2-s.z1)*i/n;if(px>x0-w&&px<x1+w&&pz>z0-w&&pz<z1+w)return 'A fence is in the way.';}}
+    for(const o of OBJ){if(o.hide||['deco','anim','grass','flat'].includes(o.kind))continue;const m=SPR[o.spr],f=m&&m.foot&&(m.foot[0]||m.foot[2])?m.foot:null,w=Math.min(.34,Math.max(.12,(m?m.fw:20)/PPM*.3));if(hit(o.x+(f?f[0]:-w),o.z+(f?f[1]:-.3),o.x+(f?f[2]:w),o.z+(f?f[3]:.02)))return 'Something is in the way.';}
+    return sp.w>=.7&&Math.hypot(P.x-x,P.z-(z-sp.d/2))<Math.max(sp.w,sp.d)*.45?'You are standing there.':null;};}
   if(typeof AR3!=='undefined'&&AR3.place){const _a=AR3.place;AR3.place=()=>{const g=ST3.goal()[2];return g&&st3ToBed(g)?null:_a();};}
   v3Part('quest3');window.__qs3={next:id=>{const e=cp3Open().find(e=>e.q.id===id);return e&&qs3Next(e);},where:qs3Where};
 }
