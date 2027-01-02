@@ -52,7 +52,7 @@ function t3Plan(){const FL=t3Pl('56,140 100,96 170,84 214,98 236,120 290,126 350
     ['path','400,100 380,86 350,74 330,60 320,44'],['path','350,74 300,80 270,92 300,112'],['road','476,333.4 480,336.6 485,340.8 489.8,342.4'],['bridge','489.8,342.4 501.2,344.2'],['lane','499.6,344 506,345 520,346 536,348 548,350'],['lane','530,346 534,320 539.8,313 540,303'],
     ['board','526.4,304.6 525.4,299 520,270 530,244 523,229 516.6,224.4 516,222.3'],['lane','533,322 526.4,304.6'],['lane','548,350 556,330 560,300'],['stair','560,300 572,280 566,262 580,246'],
     ['lane','412,334 412,352 420,364 427,369 436,372'],['lane','446,334 448,356 436,372'],['lane','428,334 429,310 431,294 433,289'],['stair','433,289 434,280'],['path','434,280 440,277.4 446,275.6 452,274.9 460.4,274.8 470.8,274.9'],['path','434,280 424,279.6'],
-    ['rail','30,120 80,60 160,40 230,30 300,20 380,22 450,30 520,40 575,80 586,160 584,260 586,360 588,460 582,560 540,618 460,626 380,622 300,628 210,624 120,620 50,590 16,500 12,420 14,330 12,240 16,170 30,120'],['rail','588,560 600,580'],
+    ['rail','30,120 80,60 160,40 230,30 300,20 380,22 450,30 520,40 575,80 586,160 584,260 586,360 588,460 582,560 540,618 460,626 380,622 300,628 210,624 120,620 50,590 16,500 12,420 14,330 12,240 16,170 30,120'],['rail','584.4,520 585.6,541 589,561 600,580'],
     // the farm's own: the yard to the field, the hen barn and the shed
     ['lane','380,170 366,176 350,172 340,164 337,159'],['path','340,164 326,152 314,142'],['path','130,200 146,184 168,170 192,158 204,146'],['path','340,398 350,394 362,390'],['path','240,520 222,530 206,538 199,545'],['lane','530,309.8 534,311.6 540,311.6'],['path','180,350 172,342 170,336'],
     ['path','277,301.6 270.5,298.8 261.6,297.8 258.2,292 256,288'],['path','290,299.9 296,299'],['path','571,575 563,573.4 545,570 527,567 513,566.6'],
@@ -99,7 +99,7 @@ function t3Build(){if(T3.ready)return;const n=T3.w*T3.h,D=T3.plan=t3Plan();T3.le
   t3Rows(t3G(D.LK[0]).map(p=>{const cx=226,cz=182,dx=p[0]-cx,dz=p[1]-cz,l=Math.hypot(dx,dz)||1;return [p[0]+dx/l*2.4,p[1]+dz/l*2.4];}),k=>{T3.lev[k]=0;T3.soft[k]=0;});{drop(t3G(D.LK[0]).map(p=>{const dx=p[0]-226,dz=p[1]-182,l=Math.hypot(dx,dz)||1;return [p[0]+dx/l*2.4,p[1]+dz/l*2.4];}).concat([(p=>{const dx=p[0]-226,dz=p[1]-182,l=Math.hypot(dx,dz)||1;return [p[0]+dx/l*2.4,p[1]+dz/l*2.4];})(t3G(D.LK[0])[0])]));}
   {const f=T3.dn.indexOf('fen');for(let j=0;j<T3.h;j++)for(let i=0;i<T3.w;i++){const k=j*T3.w+i;if(T3.dis[k]===f&&!T3.wat[k]&&T3.lev[k]<0){const q=fbm(i*.12+3,j*.12+8)-.53;if(q>0)T3.wat[k]=3;t3Sd(6,k,q*13);}}}   // the Fen's black pools
   // the ways, each the kind of ground it is walked on; a pace either side of a way that crosses a drop is a way through it (T3.can)
-  T3.ways=D.RD.map(([k,P],i)=>[k,k==='rail'||i===2?t3G(P):k==='road'?t3Wander(t3G(P.slice(0,11)),1.4,i*3.7).concat(t3G(P.slice(11))):t3Over(t3Wander(t3G(P),1.5,i*3.7),k)]);
+  T3.ways=D.RD.map(([k,P],i)=>[k,k==='rail'?t3Bend(t3G(P),9):i===2?t3G(P):k==='road'?t3Wander(t3G(P.slice(0,11)),1.4,i*3.7).concat(t3G(P.slice(11))):t3Over(t3Wander(t3G(P),1.5,i*3.7),k)]);
   const set=(k,v,o)=>{const w=T3.way[k];if(!w||o>=(T3ORD[w]||0))T3.way[k]=v;};
   for(const [kd,P] of T3.ways){const hw=T3HW[kd],v={road:T3W.tar,lane:T3W.lane,path:T3W.path,stair:T3W.stair,board:T3W.board,bridge:T3W.board,rail:T3W.rail}[kd];
     t3Line(P,hw+2.8,(k,d,x,z)=>{if(kd!=='road'&&T3.wat[k]&&T3.wat[k]!==2&&d<hw+.4)T3.under[k]=1;const j=kd==='road'||kd==='board'||kd==='bridge'||kd==='stair'?0:(fbm(x*.7,z*.7)-.5)*.7;
@@ -409,10 +409,15 @@ function t3Chunk(cx,cz){const k=cx+','+cz;let c=chunks.get(k);if(c){if(c.used!==
   if(T3N.ok)t3Strew(g,x0,z0,N);
   t3Rails(g,x0,z0,N);t3Decks(g,c,x0,z0,N);for(const f of T3.paint||[])try{f(g,x0,z0,N,c);}catch(e){}
   chunkKeep(k,c);return c;}
-// the No. 9's line on the rim: sleepers square to it, two rails
-function t3Rails(g,x0,z0,N){for(const [kd,P] of T3.ways){if(kd!=='rail')continue;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];if(Math.max(a[0],b[0])<x0-2||Math.min(a[0],b[0])>x0+N+2||Math.max(a[1],b[1])<z0-2||Math.min(a[1],b[1])>z0+N+2)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
-      for(let s=0;s<L;s+=.42){const x=a[0]+ux*s,z=a[1]+uz*s;if(x<x0-2||x>x0+N+2||z<z0-2||z>z0+N+2)continue;const n=.8+hash(s*50|0,i)*.3;g.strokeStyle=`rgb(${74*n|0},${54*n|0},${40*n|0})`;g.lineWidth=5;g.beginPath();g.moveTo((x-uz*.85-x0)*32,(z+ux*.85-z0)*32);g.lineTo((x+uz*.85-x0)*32,(z-ux*.85-z0)*32);g.stroke();}
-      for(const sd of [-1,1])for(const [w,col] of [[4,'#241e22'],[2,'#a8a6ac']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo((a[0]-uz*.5*sd-x0)*32,(a[1]+ux*.5*sd-z0)*32);g.lineTo((b[0]-uz*.5*sd-x0)*32,(b[1]+ux*.5*sd-z0)*32);g.stroke();}}}}
+// the No. 9's line on the rim: sleepers square to it, two rails. t3Bend: a line whose corners are rounded, from r paces before one to r paces after it
+function t3Bend(P,r){const n=P.length,o=[],shut=Math.hypot(P[0][0]-P[n-1][0],P[0][1]-P[n-1][1])<.1,at=(a,b,d)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,t=Math.min(.45,d/l);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
+  const turn=(a,b,c)=>{const p=at(b,a,r),q=at(b,c,r);for(let i=0;i<=12;i++){const t=i/12,u=1-t;o.push([p[0]*u*u+2*b[0]*u*t+q[0]*t*t,p[1]*u*u+2*b[1]*u*t+q[1]*t*t]);}};
+  if(!shut)o.push(P[0].slice());for(let i=shut?0:1;i<n-1;i++)turn(i?P[i-1]:P[n-2],P[i],P[i+1]);o.push(shut?o[0].slice():P[n-1].slice());return o;}
+function t3RailPts(P){if(P.rl)return P.rl;const o=[];let c=.21;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;for(;c<L;c+=.42)o.push([a[0]+(b[0]-a[0])*c/L,a[1]+(b[1]-a[1])*c/L]);c-=L;}
+  for(let i=0;i<o.length;i++){const a=o[Math.max(0,i-2)],b=o[Math.min(o.length-1,i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;o[i][2]=(b[0]-a[0])/l;o[i][3]=(b[1]-a[1])/l;}return P.rl=o;}
+function t3Rails(g,x0,z0,N){for(const [kd,P] of T3.ways){if(kd!=='rail')continue;const R=t3RailPts(P),inn=q=>q[0]>x0-2&&q[0]<x0+N+2&&q[1]>z0-2&&q[1]<z0+N+2;let any=0;
+    for(let i=0;i<R.length;i++){const q=R[i];if(!inn(q))continue;any=1;const [x,z,ux,uz]=q,n=.8+hash(i,7)*.3;g.strokeStyle=`rgb(${74*n|0},${54*n|0},${40*n|0})`;g.lineWidth=5;g.beginPath();g.moveTo((x-uz*.85-x0)*32,(z+ux*.85-z0)*32);g.lineTo((x+uz*.85-x0)*32,(z-ux*.85-z0)*32);g.stroke();}
+    if(any)for(const sd of [-1,1])for(const [w,col] of [[4,'#241e22'],[2,'#a8a6ac']]){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.beginPath();let on=0;for(let i=0;i<R.length;i++){const q=R[i],k=inn(q)||i+1<R.length&&inn(R[i+1])||i>0&&inn(R[i-1]);if(!k){on=0;continue;}const X=(q[0]-q[3]*.5*sd-x0)*32,Y=(q[1]+q[2]*.5*sd-z0)*32;on?g.lineTo(X,Y):g.moveTo(X,Y);on=1;}g.stroke();}}}
 // planks where a way crosses water: across a stream a footbridge as wide as its lane, and the boardwalk's own boards
 function t3Decks(g,c,x0,z0,N){let any=false;for(let j=-1;j<=N;j++)for(let i=-1;i<=N;i++){const k=t3I(x0+i,z0+j);if(k>=0&&(T3.under[k]||(T3.dry&&T3.dry[k])||T3.way[k]===T3W.board))any=true;}if(!any&&!T3.brs.some(({a,b})=>Math.max(a[0],b[0])>x0-3&&Math.min(a[0],b[0])<x0+N+3&&Math.max(a[1],b[1])>z0-3&&Math.min(a[1],b[1])<z0+N+3))return;
   const wg=c.wm&&c.wm.getContext('2d'),ends=[];
