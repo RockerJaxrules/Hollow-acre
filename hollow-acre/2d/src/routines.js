@@ -79,7 +79,8 @@ const isMissing=id=>missingNow().some(m=>m.id===id);
   if(line&&$('talkLine'))$('talkLine').innerHTML=`<q>${line}</q>`;};}
 // ---- the mimics: when they think nobody is watching
 const MIMICS={ida:{room:'home_hale',kind:'stove',spot:[7.2,1.6]},june:{room:'home_june',kind:'circle',spot:[5.4,2.6],r:.9}};
-{let unseen={};const _u=update;update=function(dt){_u(dt);if(!S.room)return;for(const [id,M_] of Object.entries(MIMICS)){if(S.room!==M_.room)continue;const n=npcById(id);if(!n||n.loc!=='in'||talkingTo===n){unseen[id]=0;continue;}
+{let unseen={};const _u=update;update=function(dt){_u(dt);if(!S.room)return;for(const [id,M_] of Object.entries(MIMICS)){if(S.room!==M_.room)continue;const n=npcById(id);if(!n||n.loc!=='in'||talkingTo===n||n.w3||n.wk&&n.wk.way&&n.wk.way.length||typeof w3Own==='function'&&w3Own(n)){unseen[id]=0;if(n)n.mimic=0;continue;}   // (not at their work, work3.js, and not on their way: only one thing moves a person)
+    
     const R=ROOMS[M_.room];const dx=n.x-P.x,dz=n.z-P.z,dist=Math.hypot(dx,dz);const facing=(P.dir==='E'&&dx>0&&Math.abs(dz)<Math.abs(dx)+1)||(P.dir==='W'&&dx<0&&Math.abs(dz)<Math.abs(dx)+1)||(P.dir==='S'&&dz>0)||(P.dir==='N'&&dz<0);
     const watched=dist<1.6||(facing&&dist<6);
     if(watched){if(n.mimic){n.mimic=0;n.clip='idle';const p=homeRoomPos(n);if(p){n.x=p[0];n.z=p[1];}n.dir='S';S.rt=S.rt||{};if(!S.rt['mim'+id+S.day]){S.rt['mim'+id+S.day]=1;

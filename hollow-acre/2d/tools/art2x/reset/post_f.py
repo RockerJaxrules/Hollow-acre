@@ -122,7 +122,8 @@ def pigeon():
 
 
 def counter():
-    """the long counter: blue panels, an oak top, a brass grille with one window, her scales, a bell, a lamp with a green shade. Canvas 192 x 96, foot (96, 90)"""
+    """the long counter: blue panels, an oak top, her scales, stamps, three trays, a lamp with a green shade; the grille on its front edge is its own picture, so that her hands are behind it.
+    Canvas 192 x 96, foot (96, 90)"""
     c = Cv(192, 96)
     F = 90
     K.block(c, 3, 44, 58, 188, F, [NAV[0], NAV[1], NAV[2], OAK[3], OAK[4], OAK[5]], 1)
@@ -135,30 +136,6 @@ def counter():
     c.r(3, F, 188, F, OUT)
     for x in (3, 188):
         c.r(x, 58, x, F, OUT)
-    # the grille, from her left hand to her right
-    a, b = 44, 150
-    c.box(a, 8, b, 12, BRS[2])
-    c.r(a + 1, 9, b - 1, 9, BRS[3])
-    for x in range(a, b + 1, 6):
-        if 82 < x < 112:
-            continue
-        c.r(x, 12, x + 1, 47, OUT)
-        c.r(x, 12, x, 47, BRS[2])
-    for y in (24, 36):
-        c.r(a, y, 82, y, BRS[1])
-        c.r(112, y, b, y, BRS[1])
-    for x in (a - 1, b - 2):                                                                              # its two posts
-        c.box(x, 5, x + 4, 48, BRS[2])
-        c.r(x + 1, 6, x + 1, 47, BRS[3])
-    c.box(80, 12, 83, 47, BRS[2])                                                                        # the window: an arch, and a brass sill worn bright
-    c.box(111, 12, 114, 47, BRS[2])
-    c.r(84, 12, 110, 13, BRS[2])
-    c.px(84, 14, BRS[2]); c.px(110, 14, BRS[2])
-    c.box(82, 46, 112, 50, BRS[3])
-    c.r(83, 47, 111, 47, '#fbe9a8')
-    c.box(85, 0, 109, 9, NAV[2])                                                                       # over it, one word
-    c.r(86, 1, 108, 1, NAV[3])
-    say(c, 97, 3, 'IN', CRM[4])
     # scales
     c.box(12, 40, 34, 46, IRN[2])
     c.r(13, 41, 33, 41, IRN[4])
@@ -173,13 +150,13 @@ def counter():
     c.r(8, 24, 13, 24, '#ecd4a4')
     c.r(10, 24, 11, 29, RED[1])
     c.box(32, 28, 37, 32, IRN[3])
-    # the bell, a sheet of stamps, a parcel somebody should have come for
-    c.on(ell(192, 96, 122, 49, 5, 4), OUT)
-    c.on(ell(192, 96, 122, 48, 4, 3), BRS[3])
-    c.px(122, 44, OUT)
+    # the bell, before the scales
+    c.on(ell(192, 96, 24, 53, 5, 4), OUT); c.on(ell(192, 96, 24, 52, 4, 3), BRS[3]); c.px(24, 48, OUT)
+    # a sheet of stamps; her three trays, each with its round's letters (work_f.py: june sorts into them)
     for j in range(2):
         for i in range(4):
-            c.r(60 + i * 5, 47 + j * 5, 63 + i * 5, 50 + j * 5, (RED[2], NAV[3], SGE[2], MUS[2])[(i + j) % 4])
+            c.r(51 + i * 5, 46 + j * 5, 54 + i * 5, 49 + j * 5, (RED[2], NAV[3], SGE[2], MUS[2])[(i + j) % 4])
+    for i in range(3): tray(c, 75 + i * 7, 45, i)
     # the lamp with the green shade
     c.box(163, 46, 177, 50, BRS[2])
     c.r(164, 47, 176, 47, BRS[3])
@@ -190,6 +167,26 @@ def counter():
     c.on(poly(192, 96, [(164, 23), (168, 23), (163, 31), (158, 31)]), '#5c9a70')
     c.r(158, 32, 182, 32, '#e8d890')
     return c
+
+
+def tray(c, x, y, i, front=False):
+    """one of the three sorting trays, 8 wide, 9 high, side by side: letters on edge in it, a brass plate on its front"""
+    if not front:
+        c.r(x, y, x + 7, y + 8, OUT); c.r(x + 1, y + 1, x + 6, y + 4, '#2a1a16')
+        for q in range(2 + i % 2): c.r(x + 1 + q, y + 3 - q, x + 5 + q // 2, y + 3 - q, (CRM[4], '#d8b98a', CRM[2])[(q + i) % 3])
+    c.r(x, y + 4, x + 7, y + 8, OUT); c.r(x + 1, y + 5, x + 6, y + 7, OAK[2]); c.r(x + 1, y + 5, x + 6, y + 5, OAK[4]); c.r(x + 3, y + 6, x + 4, y + 6, BRS[3])
+
+
+def grille():
+    """the brass grille on the counter's front edge: one window in it, wide enough to see her sort, a sill worn bright. Canvas 192 x 96, foot (96, 90): laid on the counter"""
+    c = Cv(192, 96); a, b = 38, 154
+    c.box(a, 8, b, 12, BRS[2]); c.r(a + 1, 9, b - 1, 9, BRS[3])
+    for x in list(range(a + 6, 72, 6)) + list(range(126, b - 2, 6)): c.r(x, 12, x + 1, 56, OUT); c.r(x, 12, x, 56, BRS[2])
+    for y in (26, 41): c.r(a, y, 72, y, BRS[1]); c.r(121, y, b, y, BRS[1])
+    for x in (a - 1, b - 2): c.box(x, 5, x + 4, 57, BRS[2]); c.r(x + 1, 6, x + 1, 56, BRS[3])                 # its two posts
+    c.box(70, 12, 73, 56, BRS[2]); c.box(120, 12, 123, 56, BRS[2]); c.r(74, 12, 119, 13, BRS[2]); c.px(74, 14, BRS[2]); c.px(119, 14, BRS[2])
+    c.box(72, 54, 121, 58, BRS[3]); c.r(73, 55, 120, 55, '#fbe9a8')
+    c.box(85, 0, 109, 9, NAV[2]); c.r(86, 1, 108, 1, NAV[3]); say(c, 97, 3, 'IN', CRM[4]); return c        # over it, one word
 
 
 def dead():
@@ -484,20 +481,20 @@ def runner():
     return c
 
 
-FEET = {'pigeon': (50, 94), 'counter': (96, 90), 'dead': (25, 61), 'desk': (33, 47), 'stove': (20, 124), 'stove_n': (20, 124), 'cage': (20, 90), 'cage_n': (20, 90), 'bike': (40, 56),
+FEET = {'pigeon': (50, 94), 'counter': (96, 90), 'grille': (96, 90), 'dead': (25, 61), 'desk': (33, 47), 'stove': (20, 124), 'stove_n': (20, 124), 'cage': (20, 90), 'cage_n': (20, 90), 'bike': (40, 56),
         'sacks': (31, 46), 'parcels': (35, 56), 'postbox': (19, 66), 'runner': (27, 81)}
-MAKE = {'pigeon': pigeon, 'counter': counter, 'dead': dead, 'desk': desk, 'stove': stove, 'stove_n': lambda: stove(True), 'cage': cage, 'cage_n': lambda: cage(True), 'bike': bike,
+MAKE = {'pigeon': pigeon, 'counter': counter, 'grille': grille, 'dead': dead, 'desk': desk, 'stove': stove, 'stove_n': lambda: stove(True), 'cage': cage, 'cage_n': lambda: cage(True), 'bike': bike,
         'sacks': sacks, 'parcels': parcels, 'postbox': postbox, 'runner': runner}
 FLAT = ('runner',)
 BOX = {'pigeon': (-1.45, -.4, 1.45, 0), 'counter': (-2.92, -.55, 2.92, 0), 'dead': (-.68, -.4, .68, 0), 'desk': (-.95, -.45, .95, 0), 'stove': (-.5, -.5, .5, 0), 'cage': (-.3, -.25, .3, 0),
        'bike': (-1.15, -.25, 1.15, 0), 'sacks': (-.9, -.45, .9, 0), 'parcels': (-1.02, -.5, 1.02, 0), 'postbox': (-.46, -.4, .46, 0)}
-PLACE = [('stove', .6, .85), ('desk', 2.12, .95), ('pigeon', 6.1, .62), ('dead', 11.1, 1.85), ('counter', 8.35, 4.0), ('cage', 11.55, 5.15), ('postbox', 2.55, 6.6), ('runner', 4.0, 6.85),
+PLACE = [('stove', .6, .85), ('desk', 2.12, .95), ('pigeon', 6.1, .62), ('dead', 11.1, 1.85), ('counter', 8.35, 4.0), ('grille', 8.35, 4.01), ('cage', 11.55, 5.15), ('postbox', 2.55, 6.6), ('runner', 4.0, 6.85),
          ('bike', 1.35, 4.6), ('sacks', 7.1, 6.55), ('parcels', 9.9, 6.6)]
 KEY, PIC, PRE, HER = 'home_june', 'room_post', 'po_', (4.6, 5.2)
 SPOTS = {'where you write': (2.12, 1.75), 'June': (8.38, 3.1), 'the stairs': (9.4, 1.9), 'the box': (11.1, 2.5), 'the window': (8.4, 4.5), 'the parcels': (9.9, 5.4), 'the canary': (11.0, 5.6), 'the sacks': (6.2, 5.6),
          'the post box': (3.4, 6.0), 'the stove': (.75, 1.5)}
 WAKE = {'June': (8.38, 3.1), 'you': (8.5, 4.9)}
 GLOW = [(.6, .85, 16, 100, (255, 150, 70), .6), (4.45, -1.75, 0, 170, (255, 206, 130), .6), (11.6, -.55, 0, 150, (255, 206, 130), .55), (10.65, 3.9, 56, 130, (240, 230, 150), .55)]
-EXTRA = "as:{po_desk:'in_table'},home:{june:[8.38,3.1]},gone:[[2.5,3.73]]"
+EXTRA = "as:{po_desk:'in_table'},home:{june:[8.38,3.2]},gone:[[2.5,3.73]]"
 
 K.roomy(MAKE, FEET, ('counter', 'desk'))

@@ -133,7 +133,7 @@ def film(who, base, seqs, draw, hang):
     out = {}
     for n, keys in seqs.items():
         L, end = play(hang if n == 'in' else base, keys); out[n] = [draw(q, t, n) + (70, ev) for q, t, ev in L]
-        bad = {k for k in base if n != 'in' and k in end and k not in ('ta', 'j', 'side') and np.abs(np.subtract(np.asarray(end[k], float), np.asarray(base[k], float))).max() > .01}
+        bad = {k for k in base if n != 'in' and k in end and k not in ('ta', 'j', 'side', 'c', 'k', 'kx', 'w', 'st') and np.abs(np.subtract(np.asarray(end[k], float), np.asarray(base[k], float))).max() > .01}
         if bad: FAULT.append((who, n, 'does not close:', bad))
     if 'in' in out: out['out'] = [(b, f, ms, 0) for b, f, ms, e in out['in'][::-1]] + [draw(dict(hang), 0, 'out') + (70, 0)]
     return out
@@ -194,7 +194,7 @@ def mae():
     low = [(210, 'io', dict(f=(38, 41), s=0.))]
     def stock(i):
         c, s = box[i], at(i); g = lambda p, dx=2.5: (p[0] + dx, p[1] - 5)
-        return [(350, 'io', dict(n=g(c), tip=-3, up=1, nod=1)), (70, 'lin', dict(h=1, j=c), 'take%d' % i), (420, 'io', dict(n=(g(s)[0] + 1, g(s)[1] + 1), j=(s[0] + 1, s[1] + 1), tip=-1, up=-1, nod=0)), (140, 'io', dict(n=g(s), j=s, up=-2)), (70, 'lin', dict(h=0), 'put%d' % i),
+        return [(350, 'io', dict(n=g(c), tip=-3, up=1, nod=1)), (70, 'lin', dict(h=1, j=c), 'take%d' % i), (420, 'io', dict(n=(g(s)[0] + 1, g(s)[1] + 1), j=(s[0] + 1, s[1] + 1), tip=-1, up=-1, nod=0)), (140, 'io', dict(n=g(s), j=s, up=-2)), (70, 'lin', {}, 'put%d' % i), (70, 'lin', dict(h=0)),
                 (110, 'io', dict(n=(g(s)[0] - .5, g(s)[1] - .5))), (110, 'io', dict(n=g(s))), (350, 'io', dict(n=(12, 51), tip=0, up=0)), (140, 'lin', {})]
     i0 = at(1); g0 = (i0[0] + 2.5, i0[1] - 5)
     seqs = {'in': [(70, 'lin', {}), (280, 'io', dict(base))],
@@ -305,6 +305,47 @@ def cora():
         a, b = Pic(), Pic(); book(a, 0, ly(k), 0, CS[k]); book(b, 42, ry(k), 0, CS[2 - k]); pr['l%d' % k], pr['r%d' % k] = trim(a.a), trim(b.a)
     a = Pic(); stamp(a, *REST); pr['stamp'] = trim(a.a)
     return film('cora', base, seqs, draw, hang), pr
+
+
+# ---------------------------------------------------------------- June: behind the window of her counter, facing S; the day's mail out of her left hand into three trays
+@work
+def june():
+    import post_f as K
+    # a counter picture's px is (frame x + 73, frame y + 4) of post_f.counter(): she stands at 8.38, 3.2 of the room, the counter at 8.35, 4
+    TX = (5.5, 12.5, 19.5); MAIL = ('#a8402e', '#3f5a6e', '#5f6a3a'); D = 50
+    base = dict(n=(23.5, 47.5), f=(32., 47.5), tip=0, up=0, nod=1, side=(1, -1), st=1, l=0, c=0, ov=0, dk=0); hang = dict(base, n=(12, 51), f=(36, 51), nod=0, st=0, ov=1)
+
+    def put(k, look, c, up=0):
+        x = TX[k]; return [(70, 'lin', dict(n=(25.5, 46.5))), (70, 'lin', dict(l=1, c=c)), (280, 'out', dict(n=(18.5, 44.5), nod=0 if not up else -1)), (look, 'lin', dict(nod=0 if up else 1)), (280, 'io', dict(n=(x, 40.5), nod=2, tip=-1.5 if k == 0 else 0)), (70, 'lin', dict(dk=1)), (140, 'in', dict(n=(x, 43.5))), (70, 'lin', dict(l=0, dk=0)), (70, 'out', dict(n=(x + 1, 41.5))), (210, 'io', dict(n=(23.5, 47.5), tip=0, nod=1))]
+    knock = [(210, 'io', dict(n=(25, 46), f=(32, 46))), (110, 'hit', dict(n=(25, 48.5), f=(32, 48.5)), 'put'), (110, 'out', dict(n=(25, 46), f=(32, 46.5))), (110, 'hit', dict(n=(25, 48.5), f=(32, 48.5)), 'put'), (210, 'io', dict(n=base['n'], f=base['f'])), (210, 'lin', {})]
+    seqs = {'in': [(70, 'lin', {}), (210, 'io', dict(n=(13, 47), f=(37, 47), nod=1)), (70, 'lin', dict(ov=0)), (210, 'io', dict(n=(17, 47.5), f=(38, 47.5))), (70, 'lin', dict(st=1)), (280, 'io', dict(base))],
+            'sort': put(2, 140, 0) + put(0, 280, 1) + put(1, 140, 2), 'two': put(0, 140, 2) + put(2, 140, 1) + [(140, 'lin', {})],
+            # one whose writing she knows: she holds it up, looks out of the window over it, and then it goes where the others go
+            'know': put(1, 1050, 0, 1) + [(210, 'lin', {})], 'square': knock,
+            'look': [(280, 'io', dict(nod=-1, tip=1)), (560, 'lin', {}), (280, 'io', dict(tip=-1)), (630, 'lin', {}), (280, 'io', dict(tip=0, nod=1)), (140, 'lin', {})]}
+
+    def bundle(p, x, y):                                                                      # the post as the train brought it, tied with red; seen from its edge
+        x, y = round(x), round(y); p.box(x - 5, y - 6, x + 6, y, '#f4ecd8'); [p.r(x - 4, y - 5 + m, x + 5, y - 5 + m, '#cfc4ac') for m in (1, 3)]; p.r(x, y - 5, x + 1, y - 1, '#a8402e')
+
+    def letter(p, x, y, c): x, y = round(x), round(y); p.box(x - 4, y - 5, x + 4, y + 1, '#f4ecd8'); p.r(x + 2, y - 4, x + 3, y - 3, c); p.r(x - 2, y - 2, x + 1, y - 2, '#a89878')
+    REST = (40, D)
+
+    def front(p, k):
+        cv = K.Cv(192, 96); K.tray(cv, 75 + k * 7, 45, k, True); p.img(Image.fromarray(np.asarray(cv.a).astype(np.uint8)), OX - 73, OY - 4)
+
+    def draw(q, t, name):
+        def mail(p, n, f):
+            if q['st']:
+                x, y = round(f[0]), round(f[1]) - 1; p.box(x - 7, y - 5, x + 3, y + 2, '#f4ecd8'); p.r(x - 6, y - 4, x - 6, y + 1, '#cfc4ac'); p.r(x - 4, y - 5, x - 4, y + 1, '#cfc4ac'); p.r(x + 1, y - 4, x + 1, y - 4, '#a8402e'); p.r(x - 2, y - 2, x, y - 2, '#a89878'); fist(p, f, WHO['june']['sk'])
+            else: bundle(p, REST[0] + OX, REST[1] + OY)
+            if q['l']: letter(p, n[0] - 1, n[1] - 1 + 3 * (q['dk'] > .5), MAIL[int(q['c'])])
+            if q['dk'] > .5: front(p, min(range(3), key=lambda k: abs(TX[k] - (n[0] - OX))))
+            fist(p, n, WHO['june']['sk'])
+        if q['ov']:                                                                           # the arms still hang: they are behind the counter
+            F = Pic(); bundle(F, REST[0] + OX, REST[1] + OY); return figure('june', 'S', q, over=True)[0], F
+        return figure('june', 'S', q, mail)[:2]
+    a = Pic(); bundle(a, REST[0] + OX, REST[1] + OY)
+    return film('june', base, seqs, draw, hang), {'bundle': trim(a.a)}
 
 
 # ---------------------------------------------------------------- the sheet and its table

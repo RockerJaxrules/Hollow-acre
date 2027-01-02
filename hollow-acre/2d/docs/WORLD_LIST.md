@@ -354,7 +354,7 @@ none
 
 ## room home_june
 - **Old**: in_calendar 25x32 flat, hidden
-- New: po_bike 74x49 solid; po_cage 30x91 solid; po_counter 188x91 solid; po_dead 44x56 solid; po_desk 62x49 solid; po_parcels 64x44 solid; po_pigeon 96x89 solid; po_postbox 30x57 solid; po_runner 50x82 flat; po_sacks 56x38 solid; po_stove 32x122 solid
+- New: po_bike 74x49 solid; po_cage 30x91 solid; po_counter 188x69 solid; po_dead 44x56 solid; po_desk 62x49 solid; po_grille 120x59 flat; po_parcels 64x44 solid; po_pigeon 96x89 solid; po_postbox 30x57 solid; po_runner 50x82 flat; po_sacks 56x38 solid; po_stove 32x122 solid
 
 ## room home_kerrigan
 - **Old** (the whole room is the old one): in_bed_d 54x71 solid; in_candles 25x45 solid; in_chairE 18x36 solid; in_coatpegs 47x40 flat; in_nightstand 20x27 solid; in_pelts 40x42 solid; in_rocker 28x41 solid; in_rug_d 82x49 flat; in_shovels 31x56 solid; in_table 54x38 solid; in_trapchest 36x21 solid; t_candle 10x14 solid; t_plate 19x11 solid
