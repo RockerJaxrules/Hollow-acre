@@ -683,7 +683,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.split('_')[0],cl:t.split('_')[1],f,row,n,k,tip}))),got=await some(C.map(c=>['farmer'+c.t,c.f,c.k,c.cl])),bad=[];
       C.forEach((c,i)=>{const o=[];for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((c.n*SH_H+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
         const px=got[i].px,d=cmp(cut96(px),o),tp=c.t==='_can'?got[i].tip===null:JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||!tp||!got[i].at)bad.push([c.t+(c.cl||'')+' '+c.f+c.k,d,got[i].tip,c.tip]);});
-      ok(`HER: her ${SW.length} swings are the drawn frames, his tools in her own hands: ${C.length} frames, 0 px, the tips the drawn ones`,rh&&!bad.length&&SW.length===28&&C.length===224,bad.slice(0,8));}
+      ok(`HER: her ${SW.length} swings are the drawn frames, his tools in her own hands: ${C.length} frames, 0 px, the tips the drawn ones`,rh&&!bad.length&&SW.length===40&&C.length===320,bad.slice(0,8));}
     // a square with nothing on the ground round it (a rock beside it: the next lines)
     const CLEAR="const ROCKS=circles.filter(c=>Math.hypot(c.x-t.x,c.z-t.z)<3.2);for(const c of ROCKS)circles.splice(circles.indexOf(c),1);";
     r=await H.ev(`(()=>{const K=Object.assign({},keys),keep=[P.x,P.z,P.dir,S.energy,S.water,P.fx,P.fz],out=[],t=tiles.find(q=>q.i===4&&q.j===4),was=[t.tilled,t.crop];for(const k in keys)keys[k]=false;P.walkTo=null;${CLEAR}
