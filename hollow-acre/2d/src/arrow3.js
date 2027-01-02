@@ -19,7 +19,7 @@ if(AR3.on){
   // the way there: asked for once, and again when the place changes or you have left it by more than six steps
   function near(w){let b=1e9,k=0,bt=0;for(let i=0;i<w.length-1;i++){const [x0,z0]=w[i],[x1,z1]=w[i+1],dx=x1-x0,dz=z1-z0,L=dx*dx+dz*dz||1,t=clamp(((P.x-x0)*dx+(P.z-z0)*dz)/L,0,1),d=Math.hypot(P.x-x0-dx*t,P.z-z0-dz*t);if(d<b-.01){b=d;k=i;bt=t;}}return [b,k,bt];}
   function ahead(g){if(S.room||P.x>=250||g.x>=250)return g;const now=performance.now();let w=AR3.way;
-    if(!w||!AR3.to||Math.hypot(AR3.to.x-g.x,AR3.to.z-g.z)>2.5||(near(w)[0]>6&&now-AR3.t>1500)){AR3.t=now;AR3.n++;AR3.to={x:g.x,z:g.z};try{w=[[P.x,P.z]].concat(routeTo(P.x,P.z,g.x,g.z)||[[g.x,g.z]]);}catch(e){w=[[P.x,P.z],[g.x,g.z]];}AR3.way=w;AR3.ms=performance.now()-now;}
+    if(!w||!AR3.to||Math.hypot(AR3.to.x-g.x,AR3.to.z-g.z)>2.5||(near(w)[0]>6&&now-AR3.t>1500)){AR3.t=now;AR3.n++;AR3.to={x:g.x,z:g.z};try{const r=routeTo(P.x,P.z,g.x,g.z);w=[[P.x,P.z]].concat(r&&r.length?r:[[g.x,g.z]]);}catch(e){w=[[P.x,P.z],[g.x,g.z]];}AR3.way=w;AR3.ms=performance.now()-now;}
     // ten steps on along it
     let [,k,t]=near(w),x=w[k][0]+(w[k+1][0]-w[k][0])*t,z=w[k][1]+(w[k+1][1]-w[k][1])*t,left=10;
     for(k++;k<w.length;k++){const d=Math.hypot(w[k][0]-x,w[k][1]-z);if(d>=left)return {x:x+(w[k][0]-x)*left/d,z:z+(w[k][1]-z)*left/d};left-=d;x=w[k][0];z=w[k][1];}return g;}

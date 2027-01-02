@@ -268,6 +268,9 @@ const st3Will=()=>{if(!st3Cut('the_will'))return ST3_P.porch();const o=st3At('fa
 const st3Stove=()=>st3Obj('cabin','in_stove','in_stove2','in_range')||st3Rm('cabin',4.9,.95);
 const st3Table=()=>st3Obj('cabin','in_table')||st3Rm('cabin',4.2,3.4);
 const st3Bed=()=>{const o=st3Obj('cabin','in_bed','in_bedbrass');return o?{x:o.x,z:o.z+.3}:st3Rm('cabin',1.3,2.9);};
+// no marker for bed when you're home already; nor where it would lie over your own head: you're there, and the button says what it is
+const st3ToBed=g=>{if(S.room!=='cabin')return false;const b=st3Bed();return Math.hypot(g.x-b.x,g.z-b.z)<.9;};
+const st3OnYou=g=>{const dx=sx(g.x)-sx(P.x),y=sz(g.z)-(g.sp?60:44)-sz(P.z);return Math.abs(dx)<28&&y+15>-58&&y-3<0;};
 const st3LampAt=()=>{if(v3Has('keep3')&&st3Mark('farmhouse','lamp'))return st3At('farmhouse','lamp');const o=st3Obj('cabin','in_desk');return o?{x:o.x-.2,z:o.z+.35}:st3Rm('cabin',3,1.35);};   // on the desk, under the window, till the Keeper's lamp says where
 
 function st3Save(){try{if(S.mode==='play'&&!S.room)saveGame(true);else if(S.mode==='play')saveGame(true);}catch(e){}}
@@ -508,7 +511,7 @@ if(V3.on){
         for(const k of ST3.crows)D.push({z:k.z+40,mind:1,draw(){const X=Math.round(sx(k.x)),Y=Math.round(sz(k.z)-k.h),u=Math.floor(t*12+k.ph)%2;px(X-1,Y,4,2,'#0c0a10');px(X-(u?5:4),Y-(u?3:-1),4,2,'#0c0a10');px(X+3,Y-(u?3:-1),4,2,'#0c0a10');}});}
       const dt=1/60;for(let i=ST3.crows.length-1;i>=0;i--){const k=ST3.crows[i];k.x+=k.vx*dt;k.z+=k.vz*dt;k.h+=k.vh*dt;if((k.t+=dt)>5)ST3.crows.splice(i,1);}
       // the marker over the place the goal means
-      if(S.mode==='play'&&!S.paused&&!ST3.busy&&SET7.v3prompts!==false){const g=ST3.goal()[2];if(g&&onScreen(g.x,g.z,-8))D.push({z:1e6,mind:1,draw(){nightUI(()=>{const per=!!g.sp,X=Math.round(sx(g.x)),Y=Math.round(sz(g.z))-(per?60:44)+Math.round(Math.sin(t*4)*3);for(let i=0;i<6;i++){px(X-6+i,Y+i*2,13-i*2,2,'#1a0e06');}for(let i=0;i<5;i++)px(X-4+i,Y+1+i*2-(i?1:0),9-i*2,2,i<2?'#ffe9a8':'#f0a040');});}});}};}
+      if(S.mode==='play'&&!S.paused&&!ST3.busy&&SET7.v3prompts!==false){const g=ST3.goal()[2];if(g&&onScreen(g.x,g.z,-8)&&!st3ToBed(g)&&!st3OnYou(g))D.push({z:1e6,mind:1,draw(){nightUI(()=>{const per=!!g.sp,X=Math.round(sx(g.x)),Y=Math.round(sz(g.z))-(per?60:44)+Math.round(Math.sin(t*4)*3);for(let i=0;i<6;i++){px(X-6+i,Y+i*2,13-i*2,2,'#1a0e06');}for(let i=0;i<5;i++)px(X-4+i,Y+1+i*2-(i?1:0),9-i*2,2,i<2?'#ffe9a8':'#f0a040');});}});}};}
   {const _ll=lifeLight;lifeLight=function(t,L){_ll.apply(this,arguments);if(!st3Has()||S.room||L<.08)return;
       if(!v3Has('keep3')&&st3Lit()){const w=ST3_P.window();glowAt(sx(w.x),sz(w.z)-26,46+Math.sin(t*7)*1.5,[255,196,112],.95*L);}};}
   v3Part('story3');window.__st3={S:st3S,go:st3Go,b:()=>ST3.b&&ST3.b.id,goal:()=>ST3.goal(),P:ST3_P,beats:ST3_BEATS.map(b=>b.id),T:ST3};}

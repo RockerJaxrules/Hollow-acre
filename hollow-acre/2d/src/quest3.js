@@ -24,7 +24,7 @@ const QS3_RM={cabin:'farmhouse',greenhouse:'farm_yard',mine:'quarry',hall:['at t
   home_harlow:['at the Lantern Inn','Wickham, over the bridge',/\b(inn|Lantern Inn)\b/i],home_quinn:['in Wickham Chapel','Wickham, over the bridge',/\bchapel\b/i],home_dunn:['in the sheriff’s house','middle of town, by the square',/\bsheriff/i],home_cora:['at Cora’s house','east end of town',/\bCora’s house\b/i],
   home_june:['in the post office','middle of town, past Coyle’s',/\bpost office\b/i],home_vale:['upstairs at the post office','middle of town, past Coyle’s',/\bpost office\b/i],home_silas:['at Silas’s house','north side of town',/\bSilas’s house\b/i],home_ward:['in the schoolhouse','middle of town',/\bschool/i],home_lusk:['at the gas station','far out west, on Route 9',/\bgas station\b/i],priv_lusk:['at the gas station','far out west, on Route 9',/\bgas station\b/i],
   shop_feed:['in Bell’s Feed','east end of town',/\bBell’s\b/i],shop_forge:['in the forge','south side of town',/\bforge\b/i],store:['in Coyle’s store','middle of town',/\b(Coyle|store|till|corkboard)/i],home_pike:['at Nan’s house','by the Black Lake, far south-east',/\b(Nan’s|ferry)\b/i],home_quill:'orchard',home_fenn:'mill',home_thorne:['in Maud’s hut','the quarry, far up north',/\b(quarry|hut)\b/i],home_hale:'parsonage',home_agnes:'agnes_house'};
-CP3_AT.me=()=>({x:P.x,z:P.z});CP3_AT.anyone=()=>{let b=null,d=1e9;for(const n of npcs){if(n.vis===false||(n.loc==='in')!==!!S.room||!PEOPLE[n.def.id])continue;const e=Math.hypot(n.x-P.x,n.z-P.z);if(e<d){d=e;b=n;}}return b?{x:b.x,z:b.z}:ST3_P.store();};
+CP3_AT.me=()=>null;CP3_AT.anyone=()=>{let b=null,d=1e9;for(const n of npcs){if(n.vis===false||(n.loc==='in')!==!!S.room||!PEOPLE[n.def.id])continue;const e=Math.hypot(n.x-P.x,n.z-P.z);if(e<d){d=e;b=n;}}return b?{x:b.x,z:b.z}:ST3_P.store();};
 for(const k of ['me','anyone'])Object.defineProperty(CP3_RM,k,{enumerable:true,get:()=>S.room||undefined});
 const qs3Cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const QS3_NM={hale:'Pastor Hale',dunn:'Sheriff Dunn',lyle:'Dr. Ashby',quinn:'Brother Quinn',pip:'Everett',mae:'Caitlyn'};
@@ -90,6 +90,8 @@ function qs3Next(e){const p=e.p,q=e.q,st=e.st,H=cp3Hs(e);let g=cp3Fill(e),w=null
     const B=qs3Bench(e);if(B){g=B[0];w=B[1]||w;}
     if(!w&&p.at&&/^rg_/.test(p.at.r||''))w=Object.assign({room:null},qs3M('greyfield','door'));
     if(!w&&p.at&&p.at.is==='lampbench')w=Object.assign({room:null},qs3M('farm_yard','view'));if(!w&&p.at&&p.at.is==='ripe')w=Object.assign({room:null},qs3Field());
+    if(B&&/^Wait /.test(B[0]))w=null;   // (waited for anywhere)
+    if(!w&&/\bat home\b/.test(g)&&!(S.room==='cabin'))w=Object.assign({room:null},ST3_P.door());
     if(k==='now'&&H.length&&!cp3Hr(p.h))k=H.some(h=>h[0]>S.hour)?'later':'tomorrow';if(k==='now'&&p.if&&!cp3Is(p.if,q)&&p.if.after)k='tomorrow';}
   const tail=k==='lack'||k==='idle'?(k==='lack'&&w&&!w.any?(()=>{const L=qs3Where(w);return L&&!(L[2]&&L[2].test(g))&&L[1]!=='your farm'?qs3Cap(L[0])+', '+L[1]+'.':'';})():''):qs3Tail(e,w,g);
   return {g,w,tail,st:k,who:p.do==='talk'?p.who:null,d:w?Math.round(cp3Far(w)):0};}
@@ -118,9 +120,10 @@ const QS3_CSS=`#noteText .cp3q{position:relative}#noteText .qs3i{float:left;widt
 #noteText .cp3q small{overflow:hidden}#noteText .cp3q small.qs3s{color:#8a6a45!important;margin-top:0!important}#noteText .cp3q.wait :is(b,small){color:#8d7350!important}#noteText .qs3auto{min-height:36px!important;color:#3a2420!important}#noteText .qs3d{margin-top:14px;border-top:1px solid #b89a6c}#noteText .qs3d summary{cursor:pointer;min-height:44px;line-height:44px;color:#a23a30!important}#noteText .qs3d summary:focus-visible{outline:2px solid #a23a30}`;
 function qs3Faces(){for(const c of document.querySelectorAll('#noteText canvas[data-who]')){const id=c.dataset.who;delete c.dataset.who;try{if(typeof SK3!=='undefined'&&SK3.port)SK3.port(c,id,64,64);}catch(e){console.warn('quest3',e);}}}
 // ---- the one line, and the one place. [title, line, place, 0, where and when]
-const qs3Chair=()=>st3To(st3At('farmhouse','chair',-1.2,-9.4));
+// what's done anywhere (reading the book, waiting) has no place, and then there's no marker and no arrow. The porch has its own only where the line says so
+const qs3Chair=g=>/\bon (the|your) porch\b/.test(g)&&!/any bench/.test(g)?st3To(st3At('farmhouse','chair',-1.2,-9.4)):null;
 function qs3Row(e,n){const s=cp3S();s.cur=e.q.id;CP3.cur=n.st==='lack'?null:e;CP3.wait=null;if(n.st==='later'){const h=cp3Hs(e).filter(h=>h[0]>S.hour).sort((a,b)=>a[0]-b[0])[0];CP3.wait={h:h[0],e};}else if(n.st==='lack')CP3.wait={h:18};
-  return [e.q.t,n.g,qs3Mark(n.w)||qs3Chair(),0,n.tail];}
+  return [e.q.t,n.g,n.st==='idle'?null:qs3Mark(n.w)||qs3Chair(n.g),0,n.tail];}
 if(QS3.on){
   const _g=cp3Goal;cp3Goal=function(){const D=cp3D(),s=cp3S(),book=D&&s.start?cp3Open().find(e=>e.p.book):null;
     if(!D||!s.start||CP3.kn)return _g.apply(this,arguments);
@@ -131,9 +134,9 @@ if(QS3.on){
     if(!s.trip)for(const e of O){if(!e.q.until||e.q.night||!(e.q.gate&&(e.q.gate.day||e.q.gate.mday)))continue;const n=qs3Next(e),H=cp3Hs(e),h=H.find(h=>S.hour<h[1]);if(h&&n.st==='now'&&S.hour+n.d/90<h[1]-.2)return hint(qs3Row(e,n));}
     const r=_g.apply(this,arguments);if(!r)return r;const e=CP3.cur||O.find(x=>x.q.id===s.cur&&x.q.t===r[0]);
     if(e&&!e.p.book&&r[0]===e.q.t){const n=qs3Next(e);if(CP3.cur)return hint(qs3Row(e,n));
-      if(CP3.wait&&CP3.wait.e===e)return hint([r[0],n.g+(n.d>60?' Sit on any bench till then, or on your porch.':''),n.d>60||!n.w?r[2]:qs3Mark(n.w),0,n.tail]);}
+      if(CP3.wait&&CP3.wait.e===e)return hint([r[0],n.g+(n.d>60?' Sit on any bench till then, or on your porch.':''),n.d>60||!n.w?null:qs3Mark(n.w),0,n.tail]);}
     // an errand that lacks something: what to get, and where that is
-    if(!r[2]){const f=O.find(x=>x.q.t===r[0])||(s.trip&&O.filter(x=>!x.p.idle).sort((a,b)=>cp3Main(b)-cp3Main(a))[0]);if(f){const n=qs3Next(f),w=CP3.wait,o=qs3Row(f,n);CP3.wait=CP3.wait||w;return hint(o);}r[2]=qs3Chair();}
+    if(!r[2]){const f=O.find(x=>x.q.t===r[0])||(s.trip&&O.filter(x=>!x.p.idle).sort((a,b)=>cp3Main(b)-cp3Main(a))[0]);if(f){const n=qs3Next(f),w=CP3.wait,o=qs3Row(f,n);CP3.wait=CP3.wait||w;return hint(o);}}
     if(!r[1]&&O.length)r[1]=qs3Next(O[0]).g;return hint(r);};
   // the line on the screen: the goal, and under it where that is and till when
   {const _o=objective;objective=function(){const r=_o.apply(this,arguments);if(!st3Has()||!ST3.b||SET7.v3prompts===false)return r;const g=ST3.goal();return g[4]?[r[0],`${r[1]} <small class="qs3w">${cp3Esc(g[4])}</small>`,r[2]]:r;};}
@@ -144,5 +147,6 @@ if(QS3.on){
     if(d0===S.day&&h0&&S.hour-h0>.2){tk=3;ui.time.classList.add('qs3tick');}h0=S.hour;d0=S.day;if(tk>0&&(tk-=dt)<=0)ui.time.classList.remove('qs3tick');return r;};}
   cp3BookHtml=qs3Page;{const c=document.createElement('style');c.textContent=QS3_CSS;document.head.appendChild(c);}
   {const _n=openNote;openNote=function(){const r=_n.apply(this,arguments);qs3Faces();return r;};}
+  if(typeof AR3!=='undefined'&&AR3.place){const _a=AR3.place;AR3.place=()=>{const g=ST3.goal()[2];return g&&st3ToBed(g)?null:_a();};}
   v3Part('quest3');window.__qs3={next:id=>{const e=cp3Open().find(e=>e.q.id===id);return e&&qs3Next(e);},where:qs3Where};
 }
