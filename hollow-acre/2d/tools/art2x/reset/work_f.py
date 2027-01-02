@@ -348,6 +348,215 @@ def june():
     return film('june', base, seqs, draw, hang), {'bundle': trim(a.a)}
 
 
+# ---------------------------------------------------------------- Abel: in the yard before the mill, facing E, two sacks off the ground onto the tail of the flour cart (town2_f.py: flourcart)
+BAG = ('#8a6c44', '#b89a68', '#dcc08c')
+def sack(p, x, y):
+    """a full sack, tied with red, its middle and its foot"""
+    x, y = round(x), round(y); p.ell(x + .5, y - 6, 7, 7.2, BAG[1]); p.r(x - 6, y - 5, x + 6, y - 1, O); p.r(x - 5, y - 6, x + 5, y - 2, BAG[1]); p.r(x - 5, y - 9, x - 4, y - 4, BAG[2]); p.r(x - 2, y - 11, x + 1, y - 10, BAG[2]); p.r(x + 4, y - 8, x + 5, y - 3, BAG[0]); p.r(x - 4, y - 2, x + 5, y - 2, BAG[0])
+    p.r(x - 2, y - 14, x + 3, y - 12, O); p.r(x - 1, y - 13, x + 2, y - 13, '#a8402e'); p.r(x - 3, y - 17, x - 1, y - 14, O); p.r(x + 2, y - 17, x + 4, y - 14, O); p.r(x - 2, y - 16, x - 2, y - 14, BAG[2]); p.r(x + 3, y - 16, x + 3, y - 14, BAG[1])
+
+
+def cart(p):
+    """the flour cart, its tail to him: a bed on two wheels, a board along its side, two sacks up in front already, its leg down"""
+    OK = ('#5c3a20', '#8a5c34', '#b07c48', '#d0a066'); X, Y = OX, OY
+    p.a[(((XX - 67 - X) / 27) ** 2 + ((YY - 60.5 - Y) / 3.4) ** 2 <= 1)] = (24, 18, 30, 70)
+    p.ell(78 + X, 50 + Y, 8.5, 8.5, OK[0]); p.ell(78 + X, 50 + Y, 6.5, 6.5, '#2e2018', None)                      # the far wheel
+    sack(p, 62 + X, 44 + Y); sack(p, 75 + X, 44 + Y); sack(p, 69 + X, 40 + Y)
+    p.box(56 + X, 35 + Y, 90 + X, 43 + Y, OK[1], OK[2], OK[0]); p.r(57 + X, 39 + Y, 89 + X, 39 + Y, OK[0]); [p.box(x + X, 33 + Y, x + 3 + X, 46 + Y, OK[2], OK[3], OK[1]) for x in (57, 72, 87)]
+    p.box(41 + X, 43 + Y, 91 + X, 48 + Y, OK[1], OK[3], OK[0]); [p.r(x + X, 45 + Y, x + 5 + X, 45 + Y, OK[2]) for x in (46, 60, 80)]; p.r(41 + X, 44 + Y, 42 + X, 47 + Y, IR[2])
+    p.rod((90 + X, 46 + Y), (94 + X, 58 + Y), OK[1], OK[2], 2); p.box(44 + X, 48 + Y, 47 + X, 60 + Y, OK[1], OK[2])
+    w = (67 + X, 51 + Y); p.ell(*w, 9.5, 9.5, OK[1]); p.ell(*w, 7.5, 7.5, '#3a2a1e', O); [p.line(w, (w[0] + 7 * math.cos(a), w[1] + 7 * math.sin(a)), OK[2], 2) for a in [k * math.pi / 4 + .3 for k in range(8)]]; p.ell(*w, 3, 3, OK[2])
+
+
+@work
+def abel():
+    G = ((41., 61.), (37., 58.)); K_ = ((48., 45.), (49., 34.))                                 # where the two sacks stand on the ground, and where they lie on the cart
+    base = dict(n=(20, 52), f=(26, 52), tip=0, up=0, nod=0, h=0, s=(41., 61.)); hang = dict(base)
+
+    def load(k):
+        g, c = G[k], K_[k]; a, b = g[0] - 5, g[0] + 1; d = 0 if k == 0 else -10
+        return [(420, 'io', dict(n=(a, g[1] - 7), f=(b, g[1] - 12), tip=6, up=5, nod=1, s=g)), (140, 'lin', {}), (70, 'lin', dict(h=1), 'take%d' % k), (420, 'in', dict(n=(33, 51), f=(38, 47), tip=3, up=4, s=(38., 57.))), (280, 'out', dict(n=(30, 47), f=(34, 44), tip=-2, up=0, nod=0, s=(35., 50.))), (210, 'io', dict(tip=-3, up=1, s=(34., 51.), n=(29, 48))),
+                (350, 'io', dict(n=(35.5, 43 + d * .6), f=(37, 41 + d * .6), tip=7.5 if k else 4, up=0, s=(42., 44. + d * .9))), (140, 'out', dict(up=1 if not k else 0, n=(36, 41 + d * .6), s=(c[0] - 4, c[1] - .5))), (280, 'io', dict(n=(37.5, 40 + d * .6), f=(40, 39 + d * .6), tip=7 if not k else 8, s=c)), (70, 'lin', {}, 'put%d' % k), (70, 'lin', dict(h=0)),
+                (280, 'io', dict(n=(28, 45), f=(32, 44), tip=1, up=0))] + dust[:3] + [(280, 'io', dict(n=(20, 52), f=(26, 52), tip=0)), (210, 'lin', dict(s=(41., 61.)))]
+    dust = [(140, 'lin', dict(n=(30, 43), f=(30, 46))), (140, 'lin', dict(n=(28, 46), f=(32, 43))), (140, 'lin', dict(n=(30, 43), f=(30, 46)))]
+    seqs = {'in': [(70, 'lin', {})], 'load0': load(0), 'load1': load(1),
+            # his forearm over his brow; a breath, his back straight
+            'brow': [(350, 'io', dict(n=(25.5, 31.5), nod=3, tip=1)), (210, 'io', dict(n=(29, 32))), (210, 'io', dict(n=(25.5, 31.5))), (350, 'io', dict(n=(20, 52), nod=0, tip=0)), (420, 'lin', {})],
+            # the top one pressed down where it lies, and a push against the lot
+            'press': [(350, 'io', dict(f=(41, 38.5), n=(41, 43), tip=9, nod=1)), (140, 'hit', dict(tip=10, up=1)), (210, 'out', dict(tip=9, up=0)), (140, 'hit', dict(tip=10, up=1)), (210, 'out', dict(tip=9, up=0)), (420, 'io', dict(n=(20, 52), f=(26, 52), tip=0, nod=0)), (210, 'lin', {})],
+            # flour off his hands, off his apron
+            'flour': [(280, 'io', dict(n=(28, 46), f=(32, 43), nod=1))] + dust + dust[1:] + [(280, 'io', dict(n=(20, 52), f=(26, 52), nod=0)), (350, 'lin', {})],
+            'look': [(350, 'io', dict(nod=-1)), (1050, 'lin', {}), (280, 'io', dict(nod=1)), (700, 'lin', {}), (280, 'io', dict(nod=0))]}
+
+    def draw(q, t, name):
+        return whole(*figure('abel', 'E', q, (lambda p, n, f: sack(p, q['s'][0] + OX, q['s'][1] + OY)) if q['h'] else None)[:2])[::-1]
+    pr = {}
+    for k in range(2):
+        a, b = Pic(), Pic(); sack(a, G[k][0] + OX, G[k][1] + OY); sack(b, K_[k][0] + OX, K_[k][1] + OY); pr['g%d' % k], pr['c%d' % k] = trim(a.a), trim(b.a)
+    a = Pic(); cart(a); pr['cart'] = trim(a.a)
+    return film('abel', base, seqs, draw, hang), pr
+
+
+# ---------------------------------------------------------------- Agnes: on the grass by her house, facing E, the leaves that come down raked onto the heap at her feet; the rake lies in the grass when she goes
+LEAF = ('#c8642e', '#d89a3a', '#a8402e', '#8a5a34', '#e0b450')
+@work
+def agnes():
+    import random; R = random.Random(4); G = 60                                              # the ground, in her frame
+    LF = [(R.uniform(52, 66), G + R.uniform(-3, 2), R.choice(LEAF), R.uniform(0, 6)) for _ in range(15)]; HP = [(43 + R.gauss(0, 3.4), R.random(), R.choice(LEAF)) for _ in range(44)]
+    OUT = dict(n=(30, 38.5), f=(36, 42.5), tip=4, up=0, nod=0, lift=0.); IN_ = dict(n=(23.5, 42), f=(29.5, 46.5), tip=-1, up=1, nod=1, lift=0.)
+    base = dict(OUT, h=1, pull=0., fall=0., st=0); LAY = dict(n=(30, 58.5), f=(37, 58.5), tip=8, up=6, nod=1); hang = dict(base, n=(22, 52), f=(28, 52), tip=0, h=0)
+    one = lambda k: [(490, 'io', dict(IN_, pull=k + 1.)), (140, 'out', dict(lift=6., up=0)), (350, 'io', dict(OUT, lift=6.)), (140, 'in', dict(lift=0.))]
+    seqs = {'in': [(70, 'lin', {}), (420, 'io', dict(LAY)), (140, 'lin', {}), (70, 'lin', dict(h=.5)), (490, 'io', dict(base, h=.999)), (70, 'lin', dict(h=1))],
+            # a few come down off the tree while she waits for them; three long pulls, and they're on the heap; then the next ones come
+            'rake': one(0) + one(1) + one(2) + [(280, 'io', dict(nod=-1, tip=2)), (1400, 'lin', dict(fall=1.)), (280, 'io', dict(nod=0, tip=4)), (210, 'lin', {}), (70, 'lin', dict(pull=0., fall=0.))],
+            'slow': [(700, 'io', dict(IN_, pull=1.)), (140, 'out', dict(lift=5., up=0)), (420, 'io', dict(OUT, lift=5.)), (140, 'in', dict(lift=0.)), (420, 'lin', {})] + one(1) + one(2) + [(210, 'io', dict(nod=-1)), (1400, 'lin', dict(fall=1.)), (210, 'io', dict(nod=0)), (70, 'lin', dict(pull=0., fall=0.))],
+            # the heap patted together with the rake's back, from its far side
+            'pat': [(350, 'io', dict(IN_, up=0, nod=0, lift=10.)), (140, 'hit', dict(lift=2.5, up=1, nod=1)), (210, 'out', dict(lift=9., up=0, nod=0)), (140, 'hit', dict(lift=2.5, up=1, nod=1)), (140, 'lin', {}), (280, 'out', dict(lift=9., up=0, nod=0)), (350, 'io', dict(OUT)), (210, 'lin', {})],
+            # a hand in the small of her back, a look up into the tree, and how much there is still up there
+            'rest': [(420, 'io', dict(tip=0, n=(26, 41), f=(32, 45), nod=-1)), (980, 'lin', {}), (280, 'io', dict(nod=1)), (560, 'lin', {}), (420, 'io', dict(OUT))]}
+
+    def leaf(p, x, y, c): x, y = round(x), round(y); p.r(x - 1, y, x + 1, y, O); p.r(x - 1, y - 1, x + 1, y - 1, c)
+    def rake(p, n, f, q):
+        g0 = G + OY; u = (f[0] - n[0], f[1] - n[1]); k = (g0 - f[1]) / max(u[1], .5); hd = (f[0] + u[0] * k, g0 - q['lift']); d = math.dist(n, hd) or 1; v = ((hd[0] - n[0]) / d, (hd[1] - n[1]) / d)
+        m = min(d, 34.); hd = (n[0] + v[0] * m, n[1] + v[1] * m)                                                         # (a rake has one length)
+        p.rod((n[0] - v[0] * 5, n[1] - v[1] * 5), (hd[0] - v[0] * 3, hd[1] - v[1] * 3 - 1), '#8a5c34', '#b07c48'); comb(p, hd, v); return hd
+    def comb(p, hd, v):
+        g = (hd[0] - v[0] * 7, hd[1] - v[1] * 7 - 1); T = [(hd[0] + a * 1.1, hd[1] - abs(a) * .1 + a * .35) for a in (-5, -2.5, 0, 2.5, 5)]
+        for e in T: p.line(g, e, O, 3)
+        for e in T: p.line(g, e, '#e0b868', 1); p.r(e[0] - 1, e[1], e[0] - 1, e[1] + 1, O)
+        p.line((g[0] + (T[0][0] - g[0]) * .55, g[1] + (T[0][1] - g[1]) * .55), (g[0] + (T[4][0] - g[0]) * .55, g[1] + (T[4][1] - g[1]) * .55), '#8a5c34', 1)
+    def laid(p): p.rod((27 + OX, G + 1 + OY), (57 + OX, G + 1 + OY), '#8a5c34', '#b07c48'); comb(p, (64 + OX, G + 1 + OY), (1., 0.))
+    def loose(p, q, hx_=None):
+        for x, y, c, a in LF:
+            if q['fall'] and q['pull'] > 2.9:                                                  # coming down, each in its own time and sway
+                t = q['fall'] * 1.5 - a / 12; 
+                if t <= 0: continue
+                t = min(1., t); X = x + (1 - t) * 9 * math.sin(a + t * 7); Y_ = y - (1 - t) * 92
+            else:
+                X = x - sum(min(1., max(0., q['pull'] - i)) for i in range(3)) * (x - 45) / 3; Y_ = y
+                if X < 50.5: continue                                                          # on the heap
+            leaf(p, X + OX, Y_ + OY, c)
+    def heap(p):
+        for x, r, c in sorted(HP, key=lambda h: -h[1]): y = G + 1 - r * max(0, 9 - abs(x - 43) * 1.1); leaf(p, x + OX, y + OY, c)
+
+    def draw(q, t, name):
+        def tool(p, n, f):
+            if q['h'] == 1: rake(p, n, f, q)
+            elif q['h'] >= .5: k = (q['h'] - .5) * 2; rake(p, n, f, dict(q, lift=0.)) if k > .3 else laid(p)
+            else: laid(p)                                                                     # it lies there until she has it, and when she has put it down
+        B, F, _ = figure('agnes', 'E', q, tool)
+        L = Pic(); q['st'] = 0
+        if name in ('rake', 'slow'): loose(L, q)
+        L.img(Image.fromarray(F.a), 0, 0); return B, L
+    a, b, c = Pic(), Pic(), Pic(); heap(a); loose(b, dict(pull=0., fall=0.)); laid(c)
+    return film('agnes', base, seqs, draw, hang), {'heap': trim(a.a), 'loose': trim(b.a), 'rake': trim(c.a)}
+
+
+# ---------------------------------------------------------------- Otto: behind his net rail, facing S; three meshes to a hole, and then the net drawn along to the next one
+@work
+def otto():
+    Y = 46; X0, X1 = -6, 54; TW = '#f0e8cc'; RST = ((18 + OX, 43.5 + OY), (25 + OX, 49 + OY))
+    base = dict(n=(17, 44), f=(33, 47), tip=0, up=0, nod=1, side=(1, -1), k=0, kx=16.5, tw=0., h=1, o=0., w=0, ov=0); hang = dict(base, n=(10, 53), f=(38, 53), nod=0, h=0, ov=1)
+
+    def mend(i):
+        x = 16.5 + 3 * i; return [(280, 'io', dict(n=(x - 3, 42), nod=2, kx=x)), (210, 'in', dict(n=(x - 1, 48))), (140, 'lin', dict(tw=1.)), (420, 'io', dict(n=(8, 37), nod=1)), (110, 'out', dict(n=(6.5, 36))), (140, 'io', dict(n=(8, 37.5))), (110, 'out', dict(n=(6.5, 36))), (210, 'io', dict(n=(x - 1, 46), nod=2)), (70, 'lin', dict(tw=0., w=1), 'put%d' % i), (210, 'io', dict(base, k=0, w=1, kx=x))]
+    pull = lambda a: [(280, 'io', dict(n=(25, 45), f=(37, 46), nod=1)), (560, 'io', dict(n=(9, 45), f=(25, 46), o=a, tip=-2)), (210, 'io', dict(tip=0))]
+    seqs = {'in': [(70, 'lin', {}), (210, 'io', dict(n=(6, 45), f=(41, 46), nod=1)), (70, 'lin', dict(ov=0)), (280, 'io', dict(n=(21, 46.5), f=(33, 47))), (70, 'lin', dict(h=1)), (210, 'io', dict(base))], 'mend0': mend(0), 'mend1': mend(1), 'mend2': mend(2),
+            'shift': pull(18.) + pull(36.) + [(70, 'lin', {}, 'shift'), (70, 'lin', dict(o=0., w=2)), (350, 'io', dict(base, w=2)), (210, 'lin', {})],
+            # a look out over the water; the weather, and where the float would be
+            'look': [(420, 'io', dict(nod=-1)), (1120, 'lin', {}), (350, 'io', dict(tip=-1)), (840, 'lin', {}), (350, 'io', dict(tip=0, nod=1)), (210, 'lin', {})],
+            # the knot tried between his two hands
+            'try': [(280, 'io', dict(n=(18, 47), f=(28, 48), nod=2)), (140, 'hit', dict(n=(15.5, 47), f=(30.5, 48))), (210, 'io', dict(n=(18, 47), f=(28, 48))), (140, 'hit', dict(n=(15.5, 47), f=(30.5, 48))), (420, 'lin', {}), (350, 'io', dict(base))]}
+
+    def net(p, k, o=0.):
+        o = round(o)
+        for y in range(Y + 2, 62):
+            for x in range(X0 + 3, X1 - 1):
+                u = x + o; a, b = (u + y) % 6 == 0, (u - y) % 6 == 0
+                if y > Y + 11 + 2.5 * math.sin(u * 2 * math.pi / 18) or not (a or b): continue
+                m = (u - 14) // 36; c = (u - 14) % 36
+                if c < 13 and y < Y + 9:
+                    if m > 0 or m == 0 and c / 4.4 >= k: continue
+                    p.r(x + OX, y + OY, x + OX, y + OY, TW); continue
+                p.r(x + OX, y + OY, x + OX, y + OY, '#d8cfae' if a and b else '#b0a684')
+        for x in range(X0 + 2, X1 - 1):
+            u = x + o
+            if u % 9 == 0: p.r(x + OX, Y - 1 + OY, x + 1 + OX, Y + 2 + OY, '#d8cfae')
+            if u % 18 == 4: p.ell(x + .5 + OX, Y + 3 + OY, 2.6, 2.2, '#c8642e')
+        for x0, w in ((X0 + 2, 5), (X1 - 9, 8)):                                               # what's done hangs gathered at the one end, what isn't at the other
+            for j in range(12 + (w > 5) * 2):
+                for i in range(w): (i * 2 + j) % 5 and p.r(x0 + i + OX, Y + 1 + j + OY, x0 + i + OX, Y + 1 + j + OY, ('#b0a684', '#d8cfae', '#8a8264', '#b0a684', '#5c5644')[(i * 3 + j) % 5])
+            p.r(x0 - 1 + OX, Y + 1 + OY, x0 - 1 + OX, Y + 11 + OY, O); p.r(x0 + w + OX, Y + 1 + OY, x0 + w + OX, Y + 11 + OY, O)
+    def rail(p):
+        for x in (X0 - 4, X1): p.box(x + OX, Y - 5 + OY, x + 4 + OX, 62 + OY, '#8a5c34', '#b07c48', '#5c3a20')
+        p.rod((X0 - 5 + OX, Y + OY), (X1 + 5 + OX, Y + OY), '#b07c48', '#d0a066', 2)
+    def stick(p, a, b): p.rod(a, b, '#f0dca0')
+
+    def draw(q, t, name):
+        def needle(p, n, f):
+            if name == 'shift' and q['w'] != 2: net(p, 3, q['o']); 
+            if not q['h']: stick(p, *RST); return
+            kx = (OX + q['kx'], OY + Y + 5)
+            if q['tw'] > .5: p.line((n[0] + 1, n[1]), kx, TW, 1)
+            dn = n[1] > OY + 42; e = (n[0] + 4, n[1] + 5) if dn or q['tw'] < .5 else (n[0] - 5, n[1] - 4); stick(p, (n[0] - (e[0] - n[0]) * .6, n[1] - (e[1] - n[1]) * .6), e); fist(p, n, WHO['otto']['sk'], True)
+        def under(p, *_):
+            if name == 'shift' and q['w'] != 2: net(p, 3, q['o'])
+        if q['ov']: F = Pic(); stick(F, *RST); return figure('otto', 'S', q, over=True)[0], F
+        return figure('otto', 'S', q, lambda p, n, f: needle(p, n, f) if not (name == 'shift' and q['w'] != 2) else None, under)[:2]
+    pr = {}; a = Pic(); rail(a); pr['rail'] = trim(a.a); a = Pic(); stick(a, *RST); pr['needle'] = trim(a.a)
+    for k in range(4): a = Pic(); net(a, k); pr['net%d' % k] = trim(a.a)
+    return film('otto', base, seqs, draw, hang), pr
+
+
+# ---------------------------------------------------------------- Orla: by the cider house, facing E, apple butter in the copper kettle on its iron stand, a low fire under it; she stirs, and she tastes
+@work
+def orla():
+    KX, KY, GR = 47, 39, 61; c = (43., 39.5); COP = ('#7a3a22', '#a85a30', '#d48a50', '#f4c48c'); BUT = ('#5c2216', '#8a3c22', '#b85c32')
+    n_ = lambda a: dict(n=(32.4 + 2. * math.cos(a), 36.5 + 1.3 * math.sin(a)), s=(c[0] + 5 * math.cos(a), c[1] + 1.5 * math.sin(a)), tip=1.5 + .5 * math.cos(a), nod=1 if math.sin(a) > .5 else 0)
+    TURN = [n_(k * math.pi / 3) for k in range(1, 7)]; base = dict(f=(31, 45), up=0, ta=0., h=1, **n_(0)); hang = dict(base, n=(22, 52), f=(28, 52), tip=0, nod=0, h=0)
+    turn = lambda ms: [(ms, 'lin', q) for q in TURN]
+    seqs = {'in': [(70, 'lin', {}), (350, 'io', dict(n=(34, 39), f=(31, 45), tip=2, nod=1)), (70, "lin", dict(h=1, n=(34, 39), s=(46., 38.))), (350, 'io', dict(base))], 'stir': turn(140) * 2, 'long': turn(210) * 2 + [(280, 'lin', {})] + turn(210),
+            # along the bottom, so that it doesn't catch: to and fro
+            'scrape': ([(350, 'io', dict(n=(35, 37), s=(50., 40.), tip=3, nod=1)), (350, 'io', dict(n=(30.5, 37.5), s=(38.5, 40.), tip=0))] * 2) + [(280, 'io', dict(base))],
+            # a taste: up out of it, blown on, tasted, thought about; a nod
+            'taste': [(280, 'out', dict(n=(33, 33), s=(40., 31.5), tip=0, nod=0)), (420, 'lin', {}), (280, 'io', dict(n=(33, 36.5), s=(33.5, 32.2), tip=1, nod=1)), (420, 'lin', dict(ta=1.)), (210, 'out', dict(nod=0, tip=0)), (560, 'lin', {}), (210, 'io', dict(nod=1)), (140, 'io', dict(nod=0)), (420, 'io', dict(base))],
+            # the back of her hand over her brow; it's warm work
+            'rest': [(350, 'io', dict(f=(30.5, 31.5), nod=3, tip=1)), (210, 'io', dict(f=(33, 32))), (210, 'io', dict(f=(30.5, 31.5))), (350, 'io', dict(f=(31, 45), nod=0, tip=0)), (560, 'lin', {}), (210, 'io', dict(base))]}
+
+    def spoon(p, n, s):
+        d = math.dist(n, s) or 1; e = (n[0] - (s[0] - n[0]) / d * 5, n[1] - (s[1] - n[1]) / d * 5); p.rod(e, s, '#b07c48', '#d0a066')
+        if s[1] < KY - 3 + OY: p.ell(s[0], s[1] + .5, 2.6, 2.2, '#d0a066'); p.r(s[0] - 1, s[1], s[0], s[1], BUT[2])
+        elif s[1] >= KY - .9 + OY: p.r(s[0] - 1, s[1], s[0] + 1, s[1] + 1, BUT[1]); p.r(s[0] - 2, s[1] + 1, s[0] + 2, s[1] + 1, BUT[2])
+    REST = ((34. + OX, 39.5 + OY), (50. + OX, 36.5 + OY))
+
+    def kettle(p, t, lit):
+        X, Y, g = KX + OX, KY + OY, GR + OY
+        for dx, dy, rx, ry, cc in ((0, .5, 27, 6.6, '#7a5f40'), (0, 0, 21, 4.6, '#5a4838'), (0, 0, 15, 3.2, '#3c3028')): p.put((((XX - X) / rx) ** 2 + ((YY - g) / ry) ** 2 <= 1) & ((XX.astype(int) + YY.astype(int)) % 2 == 0) | (((XX - X) / (rx - 2)) ** 2 + ((YY - g) / (ry - 1)) ** 2 <= 1), cc)     # bare trodden ground, ash in the middle
+        for a, b, w in (((X - 11, g + 1), (X + 8, g - 2), 3), ((X + 11, g + 1), (X - 8, g - 2), 3)): p.line(a, b, O, w + 1); p.line(a, b, '#5c3a26', w - 1); p.line((a[0], a[1] - 1), (b[0], b[1] - 1), '#7a5236', 1)
+        if lit:
+            for i, x in enumerate((-8, -4, 0, 4, 8)):
+                h = (3, 5, 5, 4, 3)[i] + (0, 1, 2, 1, -1, 0)[(t + i * 2) % 6]; w = 2 if i in (1, 2, 3) else 1
+                for j in range(h): q = j / h; ww = round(w * (1 - q ** 1.5)); p.r(X + x - ww + (j > h * .6 and (t + i) % 2), g - 1 - j, X + x + ww + (j > h * .6 and (t + i) % 2), g - 1 - j, '#ffe08a' if q < .3 and abs(x) < 6 else '#ffac3a' if q < .62 else '#e0641e')
+        else: [p.r(X + x, g - 1 - (x % 2), X + x + 1, g - 1 - (x % 2), cc) for x, cc in ((-7, '#a83c1e'), (-3, '#d8602a'), (1, '#a83c1e'), (4, '#e88a3a'), (7, '#8a3018'))]
+        for x in (-13, 12): p.rod((X + x, Y + 6), (X + x + (2 if x > 0 else -2), g + 1), IR[0], IR[1])                  # the stand: two legs seen, the third behind
+        p.line((X, Y + 14), (X, g - 2), O, 1)
+        W = lambda y, rx: rx * np.clip(1 - np.clip((y - Y - 3) / 15., 0, 1) ** 2.6, 0, 1) ** .5                         # a deep round belly
+        m = (YY > Y) & (YY < Y + 18) & (abs(XX - X - .5) <= W(YY, 13.5)); p.put(m, O); i = (YY > Y) & (YY < Y + 17) & (abs(XX - X - .5) <= W(YY + 1, 12.5)); u = (XX - X - .5) / np.maximum(W(YY + 1, 12.5), 1)
+        p.put(i, COP[1]); p.put(i & (u < -.35), COP[2]); p.put(i & (u > -.72) & (u < -.5) & (YY < Y + 13), COP[3]); p.put(i & (u > .45), COP[0]); p.put(i & (YY > Y + 13), '#5c3222'); p.put(i & (YY > Y + 15), '#3a221a')
+        if lit: p.put(i & (YY > Y + 15) & (abs(XX - X) < 6), '#a84a22')
+        p.r(X - 15, Y + 4, X + 15, Y + 6, O); p.r(X - 14, Y + 5, X + 14, Y + 5, IR[2]); p.r(X - 14, Y + 5, X - 6, Y + 5, IR[3])                                   # the iron ring it hangs in
+        p.ell(X + .5, Y + .5, 14.5, 4.2, COP[2]); p.ell(X + .5, Y + .8, 12, 3, BUT[0]); p.ell(X + .5, Y + 1.2, 11.2, 2.4, BUT[1], None)
+        for x, k in ((-6, 0), (3, 2), (7, 4), (-1, 5)): lit and (t + k) % 6 < 2 and p.r(X + x, Y + (k % 3) - .5, X + x + 1, Y + (k % 3) - .5, BUT[2])      # it blips
+        p.box(X - 17, Y + 1, X - 14, Y + 4, IR[1]); p.box(X + 15, Y + 1, X + 18, Y + 4, IR[1])
+
+    def draw(q, t, name):
+        B, _, h = figure('orla', 'E', dict(q, side=(1, 1)), (lambda p, n, f: spoon(p, n, (q['s'][0] + OX, q['s'][1] + OY))) if q['h'] else None, over=True); return B, None
+    pr = {}
+    for k in range(6): a = Pic(); kettle(a, k, True); pr['k%d' % k] = trim(a.a)
+    a = Pic(); kettle(a, 0, False); pr['cold'] = trim(a.a); a = Pic(); spoon(a, *REST); pr['spoon'] = trim(a.a)
+    return film('orla', base, seqs, draw, hang), pr
+
+
 # ---------------------------------------------------------------- the sheet and its table
 def trim(a):
     m = a[..., 3] > 0
