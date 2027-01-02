@@ -6609,3 +6609,162 @@ FINN_ARM_T_W = R("""
 50 11 oo322lnmmo
 51 13 ooooooo
 """)
+# ---- Ezra's right arm, for what he holds out (people_t.posed): the plaid sleeve to the wrist; from the shoulder to the hand never longer than the arm that hangs
+EZRA_P_HOLD_S = R("""
+37 13 oooo
+38 12 oqqnn
+39 12 oqllnm
+40 11 oqllnmo
+41 10 oqqnnmo
+42 10 onqqlmo
+43 10 oqnllnoooooo
+44 10 oqqnnm44332o
+45 10 ollqnm43322o
+46 10 ollnnm33222o
+47 11 oommm32221o
+48 13 ooooooooo
+""")
+EZRA_P_HOLD_N = R("""
+37 31 oooo
+38 31 nnmmo
+39 32 llmmo
+40 32 llnmmo
+41 32 onnnmmo
+42 32 onnqlmo
+43 33 oqllmo
+44 33 ollnmmo
+45 32 ollnnmmo
+46 32 onnmmmoo
+47 33 ooooooo
+""")
+EZRA_P_HOLD_E = R("""
+37 19 oooooo
+38 18 oqqnnmo
+39 18 oqllnmo
+40 18 oqllnnmo
+41 17 oqqqnnmo
+42 17 onqqllmo
+43 17 oqnqllnoooooo
+44 17 oqqnnnnm44332o
+45 17 ollnnllm43322o
+46 18 olnnllm33222o
+47 18 oommmmm32221o
+48 20 ooooooooooo
+""")
+EZRA_P_HOLD_W = R("""
+41 11 ooooooooo
+42 10 o4432mllmm
+43 10 o4332mllmm
+44 10 o3322mmlmm
+45 10 oo221mmmmm
+46 11 ooooooooo
+""")
+EZRA_P_LIFT_S = R("""
+35 5 ooooo
+36 4 o44332o
+37 4 o43322o 13 oooo
+38 4 o33222o 12 oqqnn
+39 4 o32221o 11 oqllnn
+40 4 ommmmmooqllnnm
+41 4 oqqnnnoqqnnnnm
+42 4 oqnllnnnnnnnmo
+43 5 oonllnnllnnmo
+44 6 ooommmllmmoo
+45 9 oooooooo
+""")
+EZRA_P_LIFT_E = R("""
+37 19 oooooo 28 ooooo
+38 18 oqqnnmo 27 o44332o
+39 18 oqllnmo 27 o43322o
+40 17 oqqllnmo 27 o33222o
+41 17 oqqqnnmo 26 oo32221o
+42 17 onqqllnmooommmmo
+43 17 oqnqllnnnnnnnmo
+44 17 ooqnnnnllnnnmo
+45 18 ooommmmllmmoo
+46 21 oooooooo
+""")
+EZRA_P_RAISE_S = R("""
+28 5 ooooo
+29 4 o44332o
+30 4 o43322o
+31 4 o33222o
+32 4 o32221o
+33 4 ommmmmo
+34 4 oqqnnmoo
+35 4 oqllnnnnoo
+36 5 oollnnnnoo
+37 6 oonnnllnnoo
+38 7 oonnnllnnn
+39 8 oonnnnnnnm
+40 9 ooonnllnm
+41 11 ooonnmm
+42 13 ooooo
+""")
+EZRA_P_RAISE_E = R("""
+31 31 ooooo
+32 30 o44332o
+33 30 o43322o
+34 30 o33222o
+35 29 oo32221o
+36 28 oqmmmmo
+37 19 oooooooooqnnllmo
+38 18 oqqqnnnllnnnllmo
+39 17 oqqllnnnllnnnnmo
+40 17 oqqllnnnnnnnnmo
+41 17 ooqnnnnllnnmmo
+42 18 ooommmmmmmooo
+43 21 oooooooo
+""")
+EZRA_P_GIVE_S = R("""
+37 13 oooo
+38 12 oqqnn
+39 12 oqllnm
+40 11 oqllnmo
+41 10 oqqnnmo
+42 10 onqqlmo
+43 10 oqnllnmo
+44 10 oqqnnmoooooo
+45 10 ollqnm444444oo
+46 11 oonmm4433343o
+47 12 ooom433433oo
+48 15 oo43o43oo
+49 17 oooooo
+""")
+EZRA_P_GIVE_N = R("""
+28 36 ooooo
+29 35 o44332o
+30 35 o43322o
+31 35 o33222o
+32 35 ommmmmo
+33 35 oqqnmo
+34 35 oqllmo
+35 34 oqqllmo
+36 33 ooqnnnmo
+37 32 ooqnnnnmo
+38 31 qnnnllmmo
+39 31 nnnnllmmo
+40 31 nnnnnnmmo
+41 32 nnnnmmoo
+42 33 ooooooo
+""")
+EZRA_P_GIVE_E = R("""
+37 19 oooooo
+38 18 oqqnnmo
+39 17 oqqllnnoo
+40 17 oqqllnnnmoo
+41 17 ooqnnnllnnmoo
+42 18 oonnnllnnm44oo
+43 19 oonnnnmmm4433ooo
+44 21 ooommmmm4333332o
+45 24 ooooooo33221o
+46 31 ooooo
+""")
+EZRA_P_GIVE_W = R("""
+41 15 ooooo
+42 13 o4mllmm
+43 11 ooo3mllmm
+44 10 o4333mmlmm
+45 10 o3322ooooo
+46 11 oooo
+""")

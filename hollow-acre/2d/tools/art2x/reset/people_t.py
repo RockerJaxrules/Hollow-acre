@@ -555,7 +555,10 @@ FIST = {('gideon', 'hold'): {'S': (12, 40, 19, 46), 'E': (28, 40, 35, 46), 'N': 
         ('hale', 'give'): {'S': (17, 48, 26, 50), 'E': (38, 39, 45, 44), 'N': (35, 24, 40, 28)}, ('hale', 'lamp'): {'S': (1, 18, 6, 22), 'E': (41, 22, 46, 26)},
         ('abel', 'hold'): {'S': (17, 45, 23, 50), 'E': (31, 45, 37, 50), 'N': (28, 45, 33, 50), 'W': (7, 43, 12, 48)},
         ('abel', 'lift'): {'S': (2, 27, 8, 31), 'E': (39, 27, 45, 31)}, ('abel', 'raise'): {'S': (2, 19, 8, 23), 'E': (40, 20, 46, 24)},
-        ('abel', 'give'): {'S': (18, 50, 27, 52), 'E': (37, 40, 44, 45), 'N': (35, 26, 41, 30)}, ('abel', 'lamp'): {'S': (1, 20, 7, 24), 'E': (40, 24, 46, 28)}}
+        ('abel', 'give'): {'S': (18, 50, 27, 52), 'E': (37, 40, 44, 45), 'N': (35, 26, 41, 30)}, ('abel', 'lamp'): {'S': (1, 20, 7, 24), 'E': (40, 24, 46, 28)},
+        ('ezra', 'hold'): {'S': (16, 43, 21, 48), 'E': (25, 43, 30, 48), 'N': (28, 42, 33, 47), 'W': (10, 41, 14, 46)},
+        ('ezra', 'lift'): {'S': (4, 35, 10, 39), 'E': (27, 37, 33, 41)}, ('ezra', 'raise'): {'S': (4, 28, 10, 32), 'E': (30, 31, 36, 35)},
+        ('ezra', 'give'): {'S': (16, 45, 23, 49), 'E': (28, 41, 36, 46), 'N': (35, 28, 41, 32), 'W': (11, 41, 15, 46)}}
 PAIR = {'gideon': {'S': ((17, 43, 23, 49),), 'E': ((28, 43, 35, 49), (33, 41, 40, 46))},
         'hollis': {'S': ((18, 46, 23, 51),), 'E': ((29, 45, 34, 50), (34, 42, 39, 47))},
         'hale': {'S': ((18, 44, 23, 48),), 'E': ((30, 44, 35, 48), (35, 42, 40, 47))},
@@ -564,9 +567,9 @@ ARM_OF = {'S': 'ARM_L', 'N': 'ARM_L', 'E': 'ARM', 'W': 'ARM_FAR'}            # h
 NOD = {'give': 1}                                             # how far his head goes with it, facing E or W
 
 
-PALM = {('gideon', 'give', 'S'): (22, 47), ('hollis', 'give', 'S'): (22, 47), ('silas', 'give', 'S'): (21, 47), ('hale', 'give', 'S'): (21, 45), ('abel', 'give', 'S'): (22, 47)}                     # an open hand, palm up: where what lies on it stands
+PALM = {('gideon', 'give', 'S'): (22, 47), ('hollis', 'give', 'S'): (22, 47), ('silas', 'give', 'S'): (21, 47), ('hale', 'give', 'S'): (21, 45), ('abel', 'give', 'S'): (22, 47), ('ezra', 'give', 'S'): (19, 45)}                     # an open hand, palm up: where what lies on it stands
 BEHIND = {('hold', 'N'), ('hold', 'W'), ('give', 'N'), ('both', 'N')}
-POSED = ['gideon', 'hollis', 'silas', 'abel', 'hale']                                                    # whose poses go on their sheets: rows use N W S E, then (who has a sit) sup N W S E
+POSED = ['gideon', 'hollis', 'silas', 'abel', 'hale', 'ezra']                                                    # whose poses go on their sheets: rows use N W S E, then (who has a sit) sup N W S E
 
 
 def pages(who):
