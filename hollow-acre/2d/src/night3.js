@@ -329,7 +329,7 @@ decApply=dc3Apply;
 /* ================= chapter 2, "Eleven foot four" (docs/script/CH02.md, ch2_nell_mend): Nell mends the house, and Decorate opens. nt3S().mend = {s,n}
    s 0 she measures your wall (from day 4, every other morning)  1 twenty planks by the ladder  2 she works, two nights  3 the scaffold's down
    4 put something on the wall  5 done. Notices: house {k:'mend', s}. It never gets worse for waiting ================= */
-const NM3={at:[2.5,-8.55],pile:[5.15,-8.75],lad:[4.45,-9.2],n:20};
+const NM3={at:[2.5,-8.55],pile:[5.3,-8.62],lad:[3.95,-8.5],scaf:[2.75,-8.72],n:20};
 function nm3S(){const s=nt3S();if(!s.mend)s.mend={s:0,n:0};return s.mend;}
 const nm3Story=()=>typeof st3Has==='function'&&st3Has();
 const nm3Here=()=>{const m=nm3S();return S.hour>=(m.s===3?6:7)&&S.hour<17.5&&(m.s===0?S.day>=4&&S.day%2===0&&(!nm3Story()||st3Is('ch2'))&&houseTier()<1:m.s===3);};
@@ -363,10 +363,15 @@ interact.unshift({x:NM3.pile[0],z:NM3.pile[1]+.3,r:1.3,v3:1,on:()=>!S.room&&nm3S
 if(typeof ST3_CH2!=='undefined'){const _c=ST3_CH2;ST3_CH2=()=>{const m=nm3S(),to=(q,rm)=>typeof st3To==='function'?st3To({x:q[0],z:q[1]},rm):{x:q[0],z:q[1]};
   if(m.s===1)return ['Eleven foot four',`Twenty planks for Nell. Stack them by the ladder. (${m.n} of ${NM3.n})`,to(NM3.pile)];if(m.s===2)return ['Eleven foot four','Let Nell work. The order book says who else is waiting.',null];if(m.s===3&&NM3.on)return ['Eleven foot four','The scaffold’s down. See what Nell says.',to(NM3.at)];
   if(m.s===4)return ['Eleven foot four','Put something on the wall. Decorate, in the house.',to([ROOMS.cabin.ox+3,ROOMS.cabin.oz+2],'cabin')];return _c();};}
-// ---------------------------------------------------------------- the ladder, the planks as you stack them, and the scaffold while she works (drawn here until the art comes)
-{const _d=lifeDrawables;lifeDrawables=function(D){_d.apply(this,arguments);if(S.room||S.mode==='title')return;const m=nm3S(),B=S.house&&S.house.build;if(!(m.s===1||m.s===2&&B)||!onScreen(3,-9,260))return;const F=(x,y,w,h,c)=>{ctx2.fillStyle=c;ctx2.fillRect(x|0,y|0,w,h);};
-  D.push({z:NM3.pile[1],mind:1,draw(){const X=Math.round(sx(NM3.pile[0]))-22,Y=Math.round(sz(NM3.pile[1]));F(X-1,Y-2,46,3,'rgba(20,12,6,.35)');for(let i=0;i<m.n;i++){const r=i>>2,c=i%4,x=X+c*11+(r%2?1:0),y=Y-4-r*4;F(x,y,11,4,NT3_K);F(x+1,y,9,3,i%3?'#b8824a':'#a8733e');F(x+1,y,9,1,'#d8a868');F(x+3+(i*3)%4,y+1,3,1,'#8a5a30');}if(!m.n)for(let i=0;i<2;i++){F(X+6+i*24,Y-3,7,4,NT3_K);F(X+7+i*24,Y-3,5,3,NT3_A);}}});
-  D.push({z:NM3.lad[1]+.02,mind:1,draw(){const X=Math.round(sx(NM3.lad[0])),Y=Math.round(sz(NM3.lad[1])),H=118,px=(y,o)=>X+o-Math.round(y*.1);for(let y=0;y<H;y+=2)for(const o of [0,13]){F(px(y,o)-1,Y-y-2,5,2,NT3_K);F(px(y,o),Y-y-2,3,2,NT3_B);}for(let y=8;y<H-4;y+=10){F(px(y,3),Y-y-1,11,4,NT3_K);F(px(y,3),Y-y,11,2,'#c89a5c');}}});
-  if(m.s===2&&B&&S.day>B.done-2)D.push({z:-9.32,mind:1,draw(){const X0=Math.round(sx(1.15)),X1=Math.round(sx(4.35)),Y=Math.round(sz(-9.25)),H=146;for(let i=0;i<4;i++){const x=Math.round(X0+(X1-X0)*i/3);F(x-2,Y-H,6,H,NT3_K);F(x-1,Y-H,4,H,NT3_A);F(x-1,Y-H,1,H,NT3_B);}
-    for(const y of [Y-62,Y-116]){F(X0-7,y-1,X1-X0+16,7,NT3_K);F(X0-6,y,X1-X0+14,5,NT3_B);F(X0-6,y,X1-X0+14,1,'#e0b478');for(let x=X0+8;x<X1;x+=22)F(x,y,1,5,NT3_C);}for(let s=0;s<54;s++){F(X0+2+s*.55,Y-62-s,2,2,NT3_C);F(X1-2-s*.55,Y-62-s,2,2,NT3_C);}}});};}
+// ---------------------------------------------------------------- the ladder, the planks as you stack them, and the scaffold while she works (tools/art2x/reset/ladders_f.py). The ladder's foot is
+// set out from the wall on its shoes, its top lies on the roof's edge, later on the upper deck; the planks lie beside it. You walk round all three
+art3('nell_ladder',[29,156,14,151]);art3('nell_scaffold',[124,178,61,172]);
+{const nm3Ups=()=>!!(S.house&&S.house.build)&&(nm3S().s!==2||S.day>S.house.build.done-2),nm3Lad=()=>nm3S().s===1||!!(S.house&&S.house.build);
+  const box=[[NM3.lad[0]-.4,NM3.lad[1]-.2,NM3.lad[0]+.4,NM3.lad[1]],[NM3.scaf[0]-1.85,NM3.scaf[1]-.4,NM3.scaf[0]+1.75,NM3.scaf[1]+.02],[NM3.pile[0]-.72,NM3.pile[1]-.14,NM3.pile[0]+.72,NM3.pile[1]]].map(q=>({q,r:null}));
+  const solid=(b,on)=>{if(on===!!b.r)return;const [x0,z0,x1,z1]=b.q;if(on){if(P.x>x0-.32&&P.x<x1+.32&&P.z>z0-.32&&P.z<z1+.32)return;rects.push(b.r={x0,z0,x1,z1});}else{const k=rects.indexOf(b.r);if(k>=0)rects.splice(k,1);b.r=null;}CGRID.dirty=true;if(typeof NAV!=='undefined')NAV.sig='';};
+  const shade=(X,Y,w,h)=>{ctx2.fillStyle='rgba(20,12,6,.3)';ctx2.beginPath();ctx2.ellipse(Math.round(X),Math.round(Y),w,h,0,0,Math.PI*2);ctx2.fill();};
+  const _d=lifeDrawables;lifeDrawables=function(D){_d.apply(this,arguments);if(S.mode==='title')return;const L=nm3Lad(),U=nm3Ups(),m=nm3S();solid(box[0],L);solid(box[1],U);solid(box[2],L&&!!m.n&&m.s<3);if(S.room||!L||!onScreen(3,-9,260))return;const F=(x,y,w,h,c)=>{ctx2.fillStyle=c;ctx2.fillRect(x|0,y|0,w,h);};
+  if(m.s<3)D.push({z:NM3.pile[1],mind:1,draw(){const X=Math.round(sx(NM3.pile[0]))-22,Y=Math.round(sz(NM3.pile[1]));F(X-1,Y-2,46,3,'rgba(20,12,6,.35)');for(let i=0;i<m.n;i++){const r=i>>2,c=i%4,x=X+c*11+(r%2?1:0),y=Y-4-r*4;F(x,y,11,4,NT3_K);F(x+1,y,9,3,i%3?'#b8824a':'#a8733e');F(x+1,y,9,1,'#d8a868');F(x+3+(i*3)%4,y+1,3,1,'#8a5a30');}if(!m.n)for(let i=0;i<2;i++){F(X+6+i*24,Y-3,7,4,NT3_K);F(X+7+i*24,Y-3,5,3,NT3_A);}}});
+  D.push({z:NM3.lad[1],mind:1,draw(){const X=sx(NM3.lad[0]),Y=sz(NM3.lad[1]);shade(X+3,Y-1,15,3);drawSpr('v3_nell_ladder',X,Y);}});
+  if(U)D.push({z:NM3.scaf[1],mind:1,draw(){const X=sx(NM3.scaf[0]),Y=sz(NM3.scaf[1]);shade(X+4,Y-7,60,10);drawSpr('v3_nell_scaffold',X,Y);}});};}
 v3Part('night');}
