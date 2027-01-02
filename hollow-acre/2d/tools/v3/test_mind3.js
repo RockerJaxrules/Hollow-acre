@@ -46,7 +46,10 @@ await once('tune',async()=>{await at('promises',4,20.4,null,6,8);await ev("kp3S(
 // ---- never while something else is going on
 await away();await at('promises',6,8,null,6,8);await ev("md3S().done={};MIND3.only='';MIND3.log.length=0;1");await ev("tk3Say([{t:'…'}]);S.room='store';P.x=ROOMS.store.ox+3;1");await sleep(900);ok(!(await cur())&&!(await ev("MIND3.log.length")),'nothing begins while somebody talks');await ev("tk3End(true);S.room=null;1");
 await ev("openBag('items');1");await sleep(900);ok(!(await cur()),'nor in the bag');await ev("m66Close&&m66Close();1");
+// a day with nothing in each chapter, and the night after it
+await away();await ev("md3S().last=undefined;MIND3.only='';1");await cabin()();await sleep(900);ok(!(await cur())&&await ev("[2,6,11].every(d=>MIND3.restDay(d))&&![1,3,4,5,7,10,12].some(d=>MIND3.restDay(d))&&MIND3.restDay()"),'day 6 has nothing');
+ok(await ev("(()=>{const d=S.day,h=S.hour;S.day=7;S.hour=3;const a=MIND3.restDay();S.hour=6.1;const b=MIND3.restDay();S.day=d;S.hour=h;return a&&!b;})()"),'nor has the night after it, until six');await ev("S.room=null;1");
 // one a day, in chapter two: the first visit has one, the second that morning hasn't
-await away();await ev("md3S().last=undefined;MIND3.only='';1");await cabin()();await sleep(700);const a1=await cur();await ev("S.room=null;P.x=6;P.z=8;1");await sleep(500);await cabin()();await sleep(700);ok(!!a1&&!(await cur()),`one in a morning (${a1}), not two`);await ev("S.room=null;1");
+await away();await at('promises',7,8,null,6,8);await ev("md3S().done={};md3S().last=undefined;MIND3.only='';1");await cabin()();await sleep(700);const a1=await cur();await ev("S.room=null;P.x=6;P.z=8;1");await sleep(500);await cabin()();await sleep(700);ok(!!a1&&!(await cur()),`one in a morning (${a1}), not two`);await ev("S.room=null;1");
 const sv=await ev("JSON.stringify(S.v3.mind)");ok(/^\{"v":1,"done":\{[^{}]*\},"last":[\d.]+\}$/.test(sv)||/"done"/.test(sv)&&sv.length<220,'the save holds '+sv);
 ok(E.length===0,'no error '+JSON.stringify(E.slice(0,4)));await b.close();console.log(bad?'RED '+bad:'GREEN');process.exit(bad?1:0);})().catch(e=>{console.log('STOPPED',String(e).slice(0,500));process.exit(1);});

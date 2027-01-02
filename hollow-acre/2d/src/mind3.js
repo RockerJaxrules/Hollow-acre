@@ -5,11 +5,14 @@
              in:'cabin' (or another room): it may only begin as you come through that room's door, before the dark has lifted
    MIND3.cur the one that is going on     MIND3.only an id, or '-' for none (the tests)     md3Done(id)
              sign:{t,at(e)}: md3Leaf(), t seconds after it has begun, from there     stay:1 with in: it isn't over when you leave the room
+   MIND3.restDay(day) true for the days on which nothing of this kind begins, neither by day nor in the night after it, whoever has it to give; without a day: now
    What is heard with them is music3.js's: mus3Mood('still'|'hush'|'dread'|'wrong', seconds).
    ONE: a step too many, his chair, three knocks, a handful of earth, the word in the book, the bell at Coyle's. TWO: the chair by the bed, the wet boards,
    the glass that is late, the man by the corn, two sugars, the tune through the wall. ================= */
 const MIND3={on:V3.on,cur:null,only:'',room:undefined,inT:0,walk:0,px:0,pz:0,still:0,err:0,log:[],refl:[]};
 const md3S=()=>{const v=v3S();let m=v.mind;if(!m||typeof m!=='object')m=v.mind={v:1};if(!m.done)m.done={};return m;};
+// one whole day and night in each chapter with nothing, from six in the morning to six the next. The story's scenes come as ever; what would have come then comes later, or not at all
+MIND3.restDay=d=>[2,6,11].includes(d===undefined?S.hour<6?S.day-1:S.day:d);
 const md3Done=id=>!!(S.v3&&S.v3.mind&&S.v3.mind.done&&S.v3.mind.done[id]);
 // the sign: one dry corn leaf drawn over another, once, hardly louder than the stove, from the side where it will be. It comes before what the Hollow does, and before nothing else in the game
 function md3Leaf(x,z){if(!A.ok)return;const pan=clamp((x-P.x)/6,-.8,.8),far=clamp(1.15-Math.hypot(x-P.x,z-P.z)/26,.4,1);MIND3.leaf=(MIND3.leaf||0)+1;
@@ -81,7 +84,7 @@ if(MIND3.on){
 
   // ---- which, and when
   const spaced=e=>{const l=md3S().last;return l===undefined||l>now()||now()-l>=Math.max(.34,e.gap||0);};
-  const may=e=>!(e.shut&&MIND3.only!==e.id)&&!md3Done(e.id)&&(MIND3.only?MIND3.only===e.id:spaced(e))&&(()=>{try{return !!e.when();}catch(x){return false;}})();
+  const may=e=>!(e.shut&&MIND3.only!==e.id)&&!md3Done(e.id)&&(MIND3.only?MIND3.only===e.id:!MIND3.restDay()&&spaced(e))&&(()=>{try{return !!e.when();}catch(x){return false;}})();
   const mark=e=>{const m=md3S();m.done[e.id]=S.day;m.last=+now().toFixed(2);MIND3.log.push(e.id);};
   const begin=q=>{const e=Object.assign({},q,{t:0,lt:0});if(e.set&&e.set(e)===false)return false;MIND3.cur=e;mark(e);return true;};
   const end=why=>{const e=MIND3.cur;if(!e)return;MIND3.cur=null;if(e.off)try{e.off(e);}catch(x){console.error(x);}if(why==='later'){delete md3S().done[e.id];MIND3.log.pop();MIND3.wait=performance.now()+20000;}};
