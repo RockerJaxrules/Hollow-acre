@@ -17,7 +17,19 @@ def parts(who, f):
     if who in T.REST: L = [(n, [(p[2], p[0], p[1]) for p in [T.part(who, n, f)]]) for n in (T.REST[who][f]).split()]; pal = T.P.palette(who, False)
     elif who == 'hollis': L = [(q[0], [(q[1][2], q[1][0], q[1][1])] if len(q) == 2 else [tuple(q[1:])]) for q in H.parts(who, f)]; pal = H.P.palette(who, False)
     else: L = [(q[0], q[3]) for q in W.parts(who, f)]; pal = W.palette(who)
-    return [('B' if n in ('body', 'BODY', 'hip') else 'H', Image.fromarray(C.render(C.compose(g), pal))) for n, g in L if n not in ARMS]
+    L = [('B' if n in ('body', 'BODY', 'hip') else 'H', Image.fromarray(C.render(C.compose(g), pal))) for n, g in L if n not in ARMS]
+    return [(k, bare(im, *BARE[who, f]) if k == 'B' and (who, f) in BARE else im) for k, im in L]
+
+
+# Agnes's standing side has her folded arm painted into the body: without this she works with three hands. Her cardigan, no arm on it: (x, y, rows, colours)
+BARE = {('agnes', 'E'): (16, 42, ('ABBCCCCCCCCAA.', 'ABBCCCCCCCCEFA', 'ABBCCCCCCCCGCDA', 'ABCCCCCCCCCCCDA', 'ABCCCCCCCCCCDDA', 'ABCCCCCCCCCCDDA', 'ABCCCCCCCCCDDA.', 'ABCCCCDCCCCDDA.', 'ABDCCCDDCCDDDA.', '.AADDDDDDDDAA..', '.ALLMMMNMMMNAA.'),
+        dict(A='#2e1a01', B='#a0d0c6', C='#5f9e9a', D='#39696c', E='#ffffff', F='#e8e2ea', G='#f6cc5c', L='#9270b8', M='#66438e', N='#452a66'))}
+def bare(im, x, y, rows, col):
+    a = np.asarray(im).copy(); a[y:y + len(rows), x - 2:x + 16] = 0
+    for j, r in enumerate(rows):
+        for i, c in enumerate(r):
+            if c != '.': a[y + j, x + i] = hx(col[c])
+    return Image.fromarray(a)
 
 
 SK = {'pale': ('#dd8f78', '#f6c6aa', '#ffe2cc'), 'warm': ('#b06a56', '#e3ab8a', '#fed298')}
@@ -403,7 +415,7 @@ LEAF = ('#c8642e', '#d89a3a', '#a8402e', '#8a5a34', '#e0b450')
 def agnes():
     import random; R = random.Random(4); G = 60                                              # the ground, in her frame
     LF = [(R.uniform(52, 66), G + R.uniform(-3, 2), R.choice(LEAF), R.uniform(0, 6)) for _ in range(15)]; HP = [(43 + R.gauss(0, 3.4), R.random(), R.choice(LEAF)) for _ in range(44)]
-    OUT = dict(n=(30, 38.5), f=(36, 42.5), tip=4, up=0, nod=0, lift=0.); IN_ = dict(n=(23.5, 42), f=(29.5, 46.5), tip=-1, up=1, nod=1, lift=0.)
+    OUT = dict(n=(29.5, 46), f=(36, 48.95), tip=4, up=0, nod=0, lift=0.); IN_ = dict(n=(18.5, 49), f=(25, 51.2), tip=-1, up=1, nod=1, lift=0.)   # (at her waist; the teeth on the ground, the same 34 px away in both)
     base = dict(OUT, h=1, pull=0., fall=0., st=0); LAY = dict(n=(30, 58.5), f=(37, 58.5), tip=8, up=6, nod=1); hang = dict(base, n=(22, 52), f=(28, 52), tip=0, h=0)
     one = lambda k: [(490, 'io', dict(IN_, pull=k + 1.)), (140, 'out', dict(lift=6., up=0)), (350, 'io', dict(OUT, lift=6.)), (140, 'in', dict(lift=0.))]
     seqs = {'in': [(70, 'lin', {}), (420, 'io', dict(LAY)), (140, 'lin', {}), (70, 'lin', dict(h=.5)), (490, 'io', dict(base, h=.999)), (70, 'lin', dict(h=1))],
@@ -413,13 +425,13 @@ def agnes():
             # the heap patted together with the rake's back, from its far side
             'pat': [(350, 'io', dict(IN_, up=0, nod=0, lift=10.)), (140, 'hit', dict(lift=2.5, up=1, nod=1)), (210, 'out', dict(lift=9., up=0, nod=0)), (140, 'hit', dict(lift=2.5, up=1, nod=1)), (140, 'lin', {}), (280, 'out', dict(lift=9., up=0, nod=0)), (350, 'io', dict(OUT)), (210, 'lin', {})],
             # a hand in the small of her back, a look up into the tree, and how much there is still up there
-            'rest': [(420, 'io', dict(tip=0, n=(26, 41), f=(32, 45), nod=-1)), (980, 'lin', {}), (280, 'io', dict(nod=1)), (560, 'lin', {}), (420, 'io', dict(OUT))]}
+            'rest': [(420, 'io', dict(tip=0, n=(26, 45), f=(32.3, 48.1), nod=-1)), (980, 'lin', {}), (280, 'io', dict(nod=1)), (560, 'lin', {}), (420, 'io', dict(OUT))]}
 
     def leaf(p, x, y, c): x, y = round(x), round(y); p.r(x - 1, y, x + 1, y, O); p.r(x - 1, y - 1, x + 1, y - 1, c)
     def rake(p, n, f, q):
         g0 = G + OY; u = (f[0] - n[0], f[1] - n[1]); k = (g0 - f[1]) / max(u[1], .5); hd = (f[0] + u[0] * k, g0 - q['lift']); d = math.dist(n, hd) or 1; v = ((hd[0] - n[0]) / d, (hd[1] - n[1]) / d)
-        m = min(d, 34.); hd = (n[0] + v[0] * m, n[1] + v[1] * m)                                                         # (a rake has one length)
-        p.rod((n[0] - v[0] * 5, n[1] - v[1] * 5), (hd[0] - v[0] * 3, hd[1] - v[1] * 3 - 1), '#8a5c34', '#b07c48'); comb(p, hd, v); return hd
+        m = 34.; hd = (n[0] + v[0] * m, n[1] + v[1] * m)                                                                 # (a rake has one length)
+        p.rod((n[0] - v[0] * 3, n[1] - v[1] * 3), (hd[0] - v[0] * 3, hd[1] - v[1] * 3 - 1), '#8a5c34', '#b07c48'); comb(p, hd, v); return hd
     def comb(p, hd, v):
         g = (hd[0] - v[0] * 7, hd[1] - v[1] * 7 - 1); T = [(hd[0] + a * 1.1, hd[1] - abs(a) * .1 + a * .35) for a in (-5, -2.5, 0, 2.5, 5)]
         for e in T: p.line(g, e, O, 3)
