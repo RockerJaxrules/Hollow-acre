@@ -625,7 +625,7 @@ function val3Lake(){val3PathTo([[180,111],[184,112.3],[188,112.7],[192,111.2],[1
 function val3Heights(){const C=val3Cross(T3.ways.filter(w=>w[0]==='stair')[0][1]);const rf=PLACE_MARKS.falls_stair.rock,q=C.sort((a,b)=>Math.hypot(a[0]-rf[0],a[1]+2-rf[1])-Math.hypot(b[0]-rf[0],b[1]+2-rf[1]))[0]||[118,-174];VAL3.rockAt=q;
   val3Gate('stair',q[0]-3.8,q[1]-.4,q[0]+3.4,q[1]+2,[obj('rg_outcrop',q[0]-1.1,q[1]+2,{kind:'prop',noCol:1}),obj('rg_outcrop',q[0]+1.5,q[1]+1.9,{kind:'prop',noCol:1,flip:true}),obj('rg_outcrop',q[0]+.2,q[1]+2.5,{kind:'prop',noCol:1}),obj('rock_1',q[0]-2.6,q[1]+2.7,{kind:'prop',noCol:1}),obj('rock_0',q[0]+2.7,q[1]+2.8,{kind:'prop',noCol:1})],'Look','The stair is under the rock from here up. It would take two of you, and a week.');
   val3Put('signpost',99.4,-137,.2,{label:'THORNE’S QUARRY · THE FALLS'});
-  val3Box('lumber',41.4,-167);val3Box('barrel',39.8,-168.6);val3Put('clothesline',25.6,-166.4);val3Box('firewood',30.2,-169);val3Box('cart',70,-139.4);val3Box('crate',63.4,-141.4);val3Box('crate',64.8,-141);val3Box('drum',38.6,-153.4);
+  val3Box('lumber',41.4,-167);val3Box('barrel',39.8,-168.6);val3Put('clothesline',25.6,-166.4);val3Box('firewood',30.2,-169);val3Box('cart',70,-139.4);val3Box('crate',72.4,-139);val3Box('crate',73.6,-138.6);val3Box('drum',38.6,-153.4);
   {let z=-172;while(z<-140&&!t3Rock(50,z))z+=.25;while(z<-140&&t3Rock(50,z))z+=.25;val3Put('mineportal',50,z+.5);addRect(48.8,z-.2,51.2,z+.5);VAL3.mineAt=[50,z+.5];val3Box('mine_lift',54.2,z+.7);val3Say(50,z+1,1.3,'Look','Cold air comes out of it in long, slow breaths.');}
   // the falls' foot
   val3Box('parkbench',94.6,-141.6);val3Box('rg_outcrop',100.6,-150.8);
