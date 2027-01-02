@@ -33,10 +33,11 @@ function oskKeyChar(k){if(k.length!==1)return k;const up=OSK.shift!==OSK.caps;if
 #osk7 .ok-hint[hidden]{display:none}#osk7 .ok-hint .gpg{height:22px;vertical-align:middle}
 @media (max-height:520px){#osk7{padding:6px 8px 5px}#osk7 .ok-g button{min-height:30px;font-size:14px}#osk7 .ok-v{padding:3px 8px;margin-bottom:5px;font-size:15px}#osk7 .ok-hd{margin-bottom:3px}#osk7 .ok-x{width:28px;height:28px}#osk7 .ok-hint{margin-top:3px}}
 `;document.head.appendChild(css);}
+const oskW=(g,w)=>document.documentElement.classList.contains('ui3')?w:g+' '+w;   // the new letters have no arrow for these
 function oskBuild(){let p=OSK.el;if(p)return p;p=OSK.el=document.createElement('div');p.id='osk7';p.hidden=true;p.setAttribute('data-modal','');p.setAttribute('role','dialog');p.setAttribute('aria-label','Keyboard');
   const key=(k,cls,lab)=>`<button type="button" data-ok="${k}"${cls?` class="${cls}"`:''}>${lab}</button>`;
   p.innerHTML=`<div class="ok-hd"><span class="ok-lab"></span><button type="button" class="ok-x" data-ok="cancel" aria-label="Close the keyboard, keep the box as it was">✕</button></div><div class="ok-v"></div>
-    <div class="ok-g">${OSK_ROWS.map(R=>R.map(k=>key(k,'',k)).join('')).join('')}${key('shift','s2','⇧ Shift')}${key('space','s4','Space')}${key('bksp','s2','⌫ Delete')}${key('done','s2 ok-done','Done')}</div><div class="ok-hint"></div>`;
+    <div class="ok-g">${OSK_ROWS.map(R=>R.map(k=>key(k,'',k)).join('')).join('')}${key('shift','s2',oskW('⇧','Shift'))}${key('space','s4','Space')}${key('bksp','s2',oskW('⌫','Delete'))}${key('done','s2 ok-done','Done')}</div><div class="ok-hint"></div>`;
   // (a key doesn't take the focus from the box: the cursor stays in it)
   p.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
   p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ok]');if(!b)return;const k=b.dataset.ok;const rc=oskRC(k);if(rc){OSK.r=rc[0];OSK.c=rc[1];}oskKey(k);});
@@ -51,7 +52,7 @@ function oskShow(){const p=OSK.el;if(!p||!OSK.open)return;const pw=OSK.inp&&OSK.
   const ve=p.querySelector('.ok-v');if(ve._h!==vh){ve._h=vh;ve.innerHTML=vh;const c=ve.querySelector('i');if(c&&c.offsetLeft>ve.clientWidth-14)ve.scrollLeft=c.offsetLeft-ve.clientWidth+20;else ve.scrollLeft=0;}
   for(const b of p.querySelectorAll('.ok-g [data-ok]')){const k=b.dataset.ok;if(k.length===1){const t=oskKeyChar(k);if(b.textContent!==t)b.textContent=t;}
     const on=oskAt(OSK.r,OSK.c)===k;if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
-    if(k==='shift'){const lit=OSK.shift||OSK.caps;if(b.classList.contains('lit')!==lit)b.classList.toggle('lit',lit);const t=OSK.caps?'⇧ CAPS':'⇧ Shift';if(b.textContent!==t)b.textContent=t;}}
+    if(k==='shift'){const lit=OSK.shift||OSK.caps;if(b.classList.contains('lit')!==lit)b.classList.toggle('lit',lit);const t=oskW('⇧',OSK.caps?'Caps':'Shift');if(b.textContent!==t)b.textContent=t;}}
   const pad=typeof GP!=='undefined'&&GP.mode==='pad';const hv=(pad?1:0)+':'+(typeof GP!=='undefined'?GP.ver:0);
   if(OSK.ver!==hv){OSK.ver=hv;const he=p.querySelector('.ok-hint');const H=pad?[['{A}','type'],['{B}','delete'],['{X}','space'],['{Y}','shift'],['{LB} {RB}','move'],['{START}','done'],['{BACK}','cancel']]:[];
     he.innerHTML=H.map(([k,t])=>`<span>${gpFmt(k)} ${t}</span>`).join('');he.hidden=!pad;}

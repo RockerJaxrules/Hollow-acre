@@ -214,14 +214,14 @@ function tk3Map(cv){const W=cv.width=320,H=cv.height=208,g=cv.getContext('2d');l
   const ln=(P_,c,w,j)=>{for(let k=1;k<P_.length;k++){const [a,b]=P_[k-1],[d,e]=P_[k],n=Math.ceil(Math.hypot(d-a,e-b));for(let i=0;i<=n;i++){const u=i/n;px(a+(d-a)*u+(R()-.5)*(j||1),b+(e-b)*u+(R()-.5)*(j||1),w||1,w||1,c);}}};
   const K='#4a3a2c',tx=(s,x,y,c)=>{g.fillStyle=c||K;g.font='10px "Hollow Pixel",monospace';g.textAlign='center';g.fillText(s,x,y);};
   // the railway goes all the way round, and off nowhere
-  const ring=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;ring.push([160+Math.cos(a)*147+Math.sin(a*3)*3,103+Math.sin(a)*91+Math.cos(a*4)*3]);}ln(ring,'#6a5a4a',1);for(let i=0;i<40;i+=1){const [x,y]=ring[i];px(x-1,y-1,3,3,'#6a5a4a');}tx('train (I only hear it)',168,186,'#6a5a4a');
+  const ring=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;ring.push([160+Math.cos(a)*147+Math.sin(a*3)*3,103+Math.sin(a)*91+Math.cos(a*4)*3]);}ln(ring,'#6a5a4a',1);for(let i=0;i<40;i+=1){const [x,y]=ring[i];px(x-1,y-1,3,3,'#6a5a4a');}tx('train (I only hear it)',145,177,'#6a5a4a');
   ln([[14,112],[70,110],[130,113],[200,111],[262,114]],'#8a6a44',3,2);ln([[262,20],[256,60],[263,112],[250,150],[256,190]],'#4a86b0',4,2);px(214,150,40,26,'#4a86b0');ln([[212,152],[256,150],[254,178],[214,176],[212,152]],K,1);tx('lake',234,166,'#e8f0f4');
   const house=(x,y,w,h,c)=>{px(x,y,w,h,c);ln([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],K);ln([[x-2,y],[x+w/2,y-7],[x+w+2,y]],K);px(x+w/2-1,y+h-5,3,5,K);};
-  house(172,92,14,11,'#c8503a');tx('US',179,117);house(152,93,10,10,'#d8b060');house(194,93,10,10,'#7a9a5a');house(196,58,12,13,'#e8e2d0');ln([[202,51],[202,38]],K);ln([[199,42],[205,42]],K);tx('church',202,83);
-  house(62,82,17,12,'#d89a4a');px(75,85,3,3,'#ffe27a');tx('YOU',70,107);ln([[70,95],[70,110]],'#8a6a44',2);
+  house(172,92,14,11,'#c8503a');tx('US',179,128);house(152,93,10,10,'#d8b060');house(194,93,10,10,'#7a9a5a');house(196,58,12,13,'#e8e2d0');ln([[202,51],[202,38]],K);ln([[199,42],[205,42]],K);tx('church',202,83);
+  house(62,82,17,12,'#d89a4a');px(75,85,3,3,'#ffe27a');tx('YOU',70,126);ln([[70,95],[70,110]],'#8a6a44',2);
   // the hill, and who stands on it
   ln([[84,82],[94,70],[106,66],[118,71],[126,82]],'#5a7a3a',2);for(const [x,y] of [[88,82],[98,74],[112,73],[122,81]])px(x,y,3,2,'#8a8478');
   ln([[105,66],[105,30]],'#2a2018',1,.4);ln([[106,66],[106,30]],'#2a2018',1,.4);ln([[94,42],[117,41]],'#2a2018',1,.6);ln([[94,42],[92,54]],'#2a2018',1,.4);ln([[117,41],[119,55]],'#2a2018',1,.4);ln([[104,66],[101,74]],'#2a2018',1,.4);ln([[107,66],[110,74]],'#2a2018',1,.4);px(103,24,6,7,'#2a2018');
   for(let i=0;i<46;i++){const x=20+R()*46,y=40+R()*34;ln([[x,y+5],[x+2,y],[x+4,y+5]],i%5?'#4f7a3a':'#b8622a',1);}
-  for(let i=0;i<70;i++){const x=130+R()*20,y=44+R()*40;ln([[x,y],[x,y+4]],'#b8902a',1);}tx('corn (no)',142,40,'#8a6a1a');tx('by Everett Coyle',52,198,'#6a5a4a');return cv;}
+  for(let i=0;i<70;i++){const x=130+R()*20,y=44+R()*40;ln([[x,y],[x,y+4]],'#b8902a',1);}tx('corn (no)',149,39,'#8a6a1a');tx('by Everett Coyle',54,202,'#6a5a4a');return cv;}
 if(V3.on)v3Part('talk3');

@@ -169,11 +169,11 @@ setInterval(u37FitBag,250);
 .u37about{margin-top:10px;font-size:11px;color:#c8b898;opacity:.85}
 `;document.head.appendChild(css);}
 // the code console lives in Settings now (Display), and the build line moves there too
-setInterval(()=>{const d=$('dispPick');if(!d||d.querySelector('.u37code'))return;const done=d.querySelector('#dispClose')||[...d.querySelectorAll('button')].pop();if(!done)return;
+const u37Codes=()=>{const d=$('dispPick');if(!d||d.querySelector('.u37code'))return;const done=d.querySelector('#dispClose')||[...d.querySelectorAll('button')].pop();if(!done)return;
   const sec=document.createElement('div');sec.className='dsec';sec.textContent='Codes';const row=document.createElement('div');row.className='drow u37code';
   const b=document.createElement('button');b.className='dopt';b.innerHTML='<b>Enter a code</b><small>from a friend</small>';b.addEventListener('click',e=>{e.stopPropagation();d.style.display='none';try{const c=$('dispClose');c&&c.click();}catch(_){}setTimeout(()=>{try{cheatOpen();}catch(_){}},80);});
   row.appendChild(b);const ab=document.createElement('div');ab.className='u37about';ab.textContent='Hollow Acre · '+(($('buildStamp')||{}).textContent||'').trim();
-  done.before(sec,row,ab);},500);
+  (done.closest('.u37dfoot')||done).before(sec,row,ab);};setInterval(u37Codes,500);   // (never into the pinned foot: there they lay over the row above)
 // ---------------------------------------------------------------- 3 one type family: canvas text in Hollow Pixel at its own crisp sizes, map labels too
 {const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');if(d&&d.set)Object.defineProperty(CanvasRenderingContext2D.prototype,'font',{configurable:true,get(){return d.get.call(this);},
   set(v){const m=/^(bold |italic |600 |700 )?(\d+(?:\.\d+)?)px (?:monospace|serif|sans-serif|Georgia,serif)$/.exec(v);if(m){const n=+m[2],b=(m[1]==='bold '||m[1]==='700 '||m[1]==='600 ')?'bold ':'';
@@ -367,8 +367,8 @@ setInterval(()=>{for(const [id,k] of [['mpHost','host'],['mpJoin','join']]){cons
 #crSide .btn.make[disabled] .u37ico{width:16px;height:16px;image-rendering:pixelated}
 `;document.head.appendChild(css);}
 // "your screen" said twice in a row: once is enough
-setInterval(()=>{const d=$('dispPick');if(!d||getComputedStyle(d).display==='none')return;const sm=[...d.querySelectorAll('.dopt small')].filter(x=>/your screen/i.test(x.textContent));if(sm.length>1)sm.slice(1).forEach(x=>x.remove());
-  for(const b of d.querySelectorAll('.dopt'))if(!b.querySelector('small')&&!b.dataset.u37){b.dataset.u37=1;}},400);
+const u37Once=()=>{const d=$('dispPick');if(!d||getComputedStyle(d).display==='none')return;const sm=[...d.querySelectorAll('.dopt small')].filter(x=>/your screen/i.test(x.textContent));if(sm.length>1)sm.slice(1).forEach(x=>x.remove());
+  for(const b of d.querySelectorAll('.dopt'))if(!b.querySelector('small')&&!b.dataset.u37){b.dataset.u37=1;}};setInterval(u37Once,400);
 // the co-op "open this farm" link is a button the size of "Join a farm"
 setInterval(()=>{const b=[...document.querySelectorAll('#bagBody button')].find(x=>/Open this farm to friends/.test(x.textContent));if(b&&!b.dataset.u37){b.dataset.u37=1;b.classList.add('btn');b.style.cssText+='min-height:30px;padding:4px 12px;margin-top:6px';}},400);
 // hearts as drawn hearts
@@ -722,9 +722,8 @@ setInterval(()=>{const b=document.getElementById('bagBody');if(b&&b.offsetParent
 {const _rs=renderShop;renderShop=function(){_rs.apply(this,arguments);try{const h=document.querySelector('#shop>h2');if(!h)return;let p=h.querySelector('.u37purse');
     if(!p){p=document.createElement('span');p.className='u37purse';h.appendChild(p);}const html=U37_ICON.coin+'<span>'+S.coins+'</span>';if(p.innerHTML!==html)p.innerHTML=html;}catch(e){}};}
 setInterval(()=>{const p=document.querySelector('#shop:not([hidden]) .u37purse span');if(p&&p.textContent!==String(S.coins))p.textContent=S.coins;},400);
-// the backpack: Wardrobe and Dye join the bin and Sort in one row; on a phone the help line names the toolbar slots
-setInterval(()=>{const bar=document.querySelector('#bagBody .invbar');if(!bar)return;for(const id of ['bagWard','bagDye']){const b=document.getElementById(id);if(b&&b.parentElement!==bar){const host=b.parentElement;bar.appendChild(b);if(host&&host!==bar&&!host.children.length&&!host.textContent.trim())host.remove();}}
-  if(innerWidth<600)for(const t of document.querySelectorAll('#bagBody *')){if(t.children.length===0&&/the top row is your toolbar/.test(t.textContent))t.textContent=t.textContent.replace('the top row is your toolbar','the light slots are your toolbar');}},250);
+// the backpack on a phone: the help line names the toolbar slots
+setInterval(()=>{if(innerWidth<600)for(const t of document.querySelectorAll('#bagBody *')){if(t.children.length===0&&/the top row is your toolbar/.test(t.textContent))t.textContent=t.textContent.replace('the top row is your toolbar','the light slots are your toolbar');}},250);
 // the low-fields map slides sideways on a phone
 // the leave-full-screen X sits below the HUD's coin box, and steps aside while a panel fills the phone
 setInterval(()=>{const x=document.getElementById('fsX');if(!x||x.style.display==='none')return;if(innerWidth>=600){if(x.style.top)x.style.removeProperty('top');const v=typeof u37XHide==='function'&&u37XHide()?'hidden':'';if(x.style.visibility!==v)x.style.visibility=v;return;}
@@ -738,9 +737,9 @@ setInterval(()=>{const d=document.getElementById('dispPick');if(!d||d.offsetPare
 // "more below" above a pinned way out (settings, the creator)
 function u37MoreCue(scroller,foot){if(!scroller||!foot)return;let c=foot.querySelector(':scope>.u37mcue');if(!c){c=document.createElement('div');c.className='u37mcue';c.innerHTML='<span>more below</span>'+U37_ARROW;foot.prepend(c);}
   c.classList.toggle('on',scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight>12);}
-setInterval(()=>{const d=document.getElementById('dispPick');if(d&&getComputedStyle(d).display!=='none'&&innerWidth<600){const f=d.querySelector('#dispClose')||[...d.querySelectorAll('.btn')].pop();if(f&&f.parentElement){let w=f.parentElement.classList.contains('u37dfoot')?f.parentElement:f.parentElement.querySelector(':scope>.u37dfoot');
+const u37Foot=()=>{const d=document.getElementById('dispPick');if(d&&getComputedStyle(d).display!=='none'&&innerWidth<600){const f=d.querySelector('#dispClose')||[...d.querySelectorAll('.btn')].pop();if(f&&f.parentElement){let w=f.parentElement.classList.contains('u37dfoot')?f.parentElement:f.parentElement.querySelector(':scope>.u37dfoot');
       if(!w){w=document.createElement('div');w.className='u37dfoot';w.style.cssText='position:sticky;bottom:0;z-index:3;background:#2c1a0e;padding-top:4px';f.before(w);w.appendChild(f);}u37MoreCue(d,w);}}
-  const cr=document.getElementById('creator');if(cr&&cr.offsetParent!==null&&innerWidth<600)u37MoreCue(cr,cr.querySelector('.cbtns'));},300);
+  const cr=document.getElementById('creator');if(cr&&cr.offsetParent!==null&&innerWidth<600)u37MoreCue(cr,cr.querySelector('.cbtns'));};setInterval(u37Foot,300);
 // festival results: a place with no medal still lines up with the medalled names
 setInterval(()=>{const n=document.getElementById('noteText');if(!n||n.offsetParent===null||!n.querySelector('.u37g svg[viewBox="0 0 7 9"]'))return;
   for(const p of n.querySelectorAll('p')){const t=p.firstChild;if(t&&t.nodeType===3&&/^·\s/.test(t.nodeValue)){t.nodeValue=t.nodeValue.replace(/^·\s/,'');p.insertAdjacentHTML('afterbegin','<span class="u37g" aria-hidden="true" style="display:inline-block;width:7px;height:9px;margin:0 4px 0 1px"></span>');}}},300);
@@ -757,13 +756,15 @@ setInterval(()=>{const n=document.getElementById('noteText');if(!n||n.offsetPare
 }`;document.head.appendChild(css);}
 setInterval(()=>{if(innerWidth>=600)return;const b=document.getElementById('bagBody');if(!b||!b.offsetParent)return;const grids=[...b.querySelectorAll('div[style*="repeat(7"]')];if(!grids.length)return;
   const p=grids[0].parentElement;if(p.classList.contains('u37calwrap')||!grids.every(g=>g.parentElement===p))return;const w=document.createElement('div');w.className='u37calwrap';grids[0].before(w);for(const g of grids)w.appendChild(g);},300);
-// the backpack's bar: Wardrobe and Dye sit right after Sort, before the coin line
-setInterval(()=>{const sort=document.getElementById('invSort');if(!sort)return;let at=sort;for(const id of ['bagWard','bagDye']){const b=document.getElementById(id);if(!b)continue;if(at.nextElementSibling!==b)at.after(b);at=b;}},250);
+// the backpack's bar: Wardrobe and Dye stand right after Sort, before the coin line, from the first picture on (they used to come up below it and jump), and a page that is written again keeps them
+{const had={},bar=()=>{const sort=document.getElementById('invSort');if(!sort)return;let at=sort;for(const id of ['bagWard','bagDye']){const b=document.getElementById(id)||had[id];if(!b)continue;had[id]=b;
+    if(at.nextElementSibling!==b){const host=b.parentElement;at.after(b);if(host&&host!==at.parentElement&&host.isConnected&&host.id!=='bagBody'&&!host.children.length&&!host.textContent.trim())host.remove();}at=b;}};
+  const B=document.getElementById('bagBody');if(B)new MutationObserver(bar).observe(B,{childList:true});setInterval(bar,250);}
 // settings: the Codes row comes before Done, and the wording fits a phone
-setInterval(()=>{const d=document.getElementById('dispPick');if(!d||getComputedStyle(d).display==='none')return;const foot=d.querySelector('.u37dfoot');const code=d.querySelector('.drow.u37code');
+const u37CodeAt=()=>{const d=document.getElementById('dispPick');if(!d||getComputedStyle(d).display==='none')return;const foot=d.querySelector('.u37dfoot');const code=d.querySelector('.drow.u37code');
   if(foot&&code&&(foot.compareDocumentPosition(code)&Node.DOCUMENT_POSITION_FOLLOWING)){const lab=code.previousElementSibling&&code.previousElementSibling.classList.contains('dsec')?code.previousElementSibling:null;if(lab)foot.before(lab);foot.before(code);}
   if(!(innerWidth<600||matchMedia('(pointer:coarse)').matches))return;
-  for(const t of d.querySelectorAll('small,.dnote')){let v=t.textContent;const o=v;v=v.replace(/\(Windows\/Mac scaling (\d+)%\)/,(m,p)=>`(${Math.round(p/100)}× sharp screen)`).replace(/older computer/g,'older phone').replace(/scaled to fill the window/g,'scaled to fill the screen').replace(/^A browser can’t change your screen, so a/,'A');if(v!==o)t.textContent=v;}},300);
+  for(const t of d.querySelectorAll('small,.dnote')){let v=t.textContent;const o=v;v=v.replace(/\(Windows\/Mac scaling (\d+)%\)/,(m,p)=>`(${Math.round(p/100)}× sharp screen)`).replace(/older computer/g,'older phone').replace(/scaled to fill the window/g,'scaled to fill the screen').replace(/^A browser can’t change your screen, so a/,'A');if(v!==o)t.textContent=v;}};setInterval(u37CodeAt,300);
 // a message card already up when a panel fills the phone steps out and comes back when the panel shuts
 
 // ================================================================ round 7 (judge r6)
@@ -883,9 +884,11 @@ function u37FitMaps(){if(innerWidth>=600)return;for(const sv of document.querySe
   #noteText button{min-height:48px!important}
 }`;document.head.appendChild(css);}
 // settings: the pinned foot covers the panel's bottom padding too, so nothing scrolls out under Done; a little wider than the rows
-setInterval(()=>{if(innerWidth>=600)return;const d=document.getElementById('dispPick');if(!d||getComputedStyle(d).display==='none')return;const w=d.querySelector('.u37dfoot');if(!w)return;
+const u37FootPad=()=>{if(innerWidth>=600)return;const d=document.getElementById('dispPick');if(!d||getComputedStyle(d).display==='none')return;const w=d.querySelector('.u37dfoot');if(!w)return;
   const pb=Math.round(parseFloat(getComputedStyle(d).paddingBottom)||0);if(w.dataset.pb===String(pb))return;w.dataset.pb=pb;
-  w.style.bottom=(-pb)+'px';w.style.paddingBottom=pb+'px';w.style.marginLeft='-4px';w.style.marginRight='-4px';w.style.paddingLeft='4px';w.style.paddingRight='4px';},300);
+  w.style.bottom=(-pb)+'px';w.style.paddingBottom=pb+'px';w.style.marginLeft='-4px';w.style.marginRight='-4px';w.style.paddingLeft='4px';w.style.paddingRight='4px';};setInterval(u37FootPad,300);
+// (the panel is written anew each time it opens: all of this is in it before it is first seen, so no row jumps)
+{const d=document.getElementById('dispPick');if(d)new MutationObserver(()=>{try{u37Codes();u37Foot();u37CodeAt();u37FootPad();u37Once();}catch(e){}}).observe(d,{childList:true});}
 // the backpack hint names the toolbar exactly: the first N slots, N from the toolbar itself
 setInterval(()=>{if(innerWidth>=600)return;const n=document.querySelectorAll('#hotbar .slot').length;if(!n)return;
   for(const t of document.querySelectorAll('#bagBody *')){if(t.children.length===0&&/the light slots are your toolbar/.test(t.textContent))t.textContent=t.textContent.replace('the light slots are your toolbar',`the first ${n} slots are your toolbar`);}},300);
