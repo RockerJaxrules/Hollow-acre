@@ -1301,6 +1301,9 @@ def write(outdir, b, install=False):
         # scarf, hoops, bow, eyepatch (head_lay.py)
         import act_her
         act_her.overlay(outdir)
+        # her side view (sideher.py, decision 220): face, chest, waist, back, the arm at rest, on all her sheets at once
+        import sideher
+        sideher.overlay(outdir)
         import head_lay
         names += [n for n in head_lay.overlay(outdir) if n not in names]
     return names

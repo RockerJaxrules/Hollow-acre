@@ -115,7 +115,7 @@ const IDX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','spr','sh','i
 // tool plays by itself (12-15) stand in the same list as the rod's locks, all four facings; the low and the tall swings are part h's (HERL: them for part c's stump, and without the tool for part a).
 // SH1_SWINGS=<folder>: sw.png, sb.png and sw.json made beforehand by `farm_her.py swings <folder>/sw.png <folder>/sb.png hoe,can,axe,axe_low,axe_tall,pick,pick_low,rod,rod_low,rod_tall`
 // (the can gives the engine no tip: its water is shPour's, from body_f.json's pour)
-const HERL=[],HERT=PART==='h'?[]:(()=>{const os=require('os'),K=process.env.SH1_SWINGS,a=K?path.join(K,'sw.png'):path.join(os.tmpdir(),'her_sw_'+process.pid+'.png'),b=K?path.join(K,'sb.png'):path.join(os.tmpdir(),'her_sb_'+process.pid+'.png');
+const HERL=[],HERT=PART==='h'&&process.env.SH1_WHO==='m'?[]:(()=>{const os=require('os'),K=process.env.SH1_SWINGS,a=K?path.join(K,'sw.png'):path.join(os.tmpdir(),'her_sw_'+process.pid+'.png'),b=K?path.join(K,'sb.png'):path.join(os.tmpdir(),'her_sb_'+process.pid+'.png');
   const L=JSON.parse(K?fs.readFileSync(path.join(K,'sw.json'),'utf8'):require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','farm_her.py'),'swings',a,b,'hoe,can,axe,axe_low,axe_tall,pick,pick_low,rod,rod_low,rod_tall'],{encoding:'utf8',maxBuffer:1<<26})),A=png(a),B=png(b);if(!K){fs.unlinkSync(a);fs.unlinkSync(b);}
   const cutP=(K,x0,y0,w,h)=>{const o=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*K.w+x0+x)*4;o.push(K.d[i],K.d[i+1],K.d[i+2],K.d[i+3]);}return o;},out=[];
   L.forEach(([clip,f,row,tips],n)=>{for(let k=0;k<8;k++)(clip.includes('_')?HERL:out).push({t:'_'+clip,f,row,col:k,tip:clip==='can'?null:tips[k],pour:clip==='can'?tips[k]:null,z:'top',body:cutP(B,k*48,n*64,48,64),comp:cutP(A,k*96,n*88,96,88),cw:96,ch:88});});return out;})();
@@ -126,6 +126,19 @@ const HITK=KINDS.filter(k=>k!=='can'&&k!=='rod');
 const METALK=KINDS.filter(k=>k!=='rod');
 const TLATE=[...new Set(INST_T.filter(c=>!KINDS.includes(c[0].slice(1))).map(c=>c[0].slice(1)+' '+c[1]))];
 const TCELLS=INST_T.filter(c=>KINDS.includes(c[0].slice(1))).map(([t,f,row,col,body,comp,tip,z])=>{const K=lockPng(comp);return {t,f,row,col,tip,z,body:lockPng(body).d,comp:K.d,cw:K.w,ch:K.h};}).concat(HERT.filter(c=>KINDS.includes(c.t.slice(1))));   // (cw, ch: the lock's own cell, a tool kind's wider or taller one: sheet.py, index.json "cell")
+// her side view was drawn again after those locks (decision 220, reset/sideher.py): facing E and W the truth is reset/locked/side_f.png, a frame after another
+// (side_f.json: [tool sheet, row, col]). With a tool in her hands only what is hers changes: where the tool covers her it stays, and where she gave up a
+// pixel its back part shows
+const SIDEN=(()=>{const D=path.join(__dirname,'reset','locked'),J=JSON.parse(fs.readFileSync(path.join(D,'side_f.json'),'utf8')),K=png(path.join(D,'side_f.png')),M=new Map(),TB={},T_=nm=>TB[nm]||(TB[nm]=png(path.join(__dirname,'..','..','spr','sh','pl',nm+'.png')));
+  J.cells.forEach((c,n)=>{const x0=n%J.across*48,y0=Math.floor(n/J.across)*64,o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((y0+y)*K.w+x0+x)*4;o.push(K.d[i],K.d[i+1],K.d[i+2],K.d[i+3]);}M.set(c.join(),o);});
+  let n=0;for(const c of CELLS){const d=M.get(['',c[1],c[2]].join());if(d){c[3]={w:48,h:64,d};n++;}}
+  for(const c of TCELLS.concat(HERL)){const k='_'+c.t.split('_')[1],now=M.get([k,c.row,c.col].join());if(!now)continue;const old=c.body,nm='pl_tool'+k+'_back_f',E=IDX[nm],[cw]=E.cell||[48,64],at=[];
+    for(let i=0;i<E.rows.length;i+=2)for(let r=E.rows[i];r<E.rows[i+1];r++)at.push(r);const B=T_(nm),FR=T_('pl_tool'+k+'_front_f'),h=E.cell[1],y0=at.indexOf(c.row)*h,x0=c.col*cw,px=(d,i)=>d.slice(i,i+4),eq=(a,b)=>!a[3]&&!b[3]||a.join()===b.join();
+    for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=(y*48+x)*4,a=px(old,i),b=px(now,i);if(eq(a,b))continue;const j=(y*c.cw+x+((c.cw-48)>>1))*4,t=px(c.comp,j),q=px(B.d,((y0+y)*B.w+x0+x+((cw-48)>>1))*4);
+      if(FR.d[((y0+y)*FR.w+x0+x+((cw-48)>>1))*4+3])continue;
+      if(a[3]?eq(t,a):eq(t,q))c.comp.splice(j,4,...(b[3]?b:q));}
+    c.body=now;n++;}
+  return n;})();
 // (the tools drawn facing S and N too: their thrust rows 12 and 14 are installed beside E's and W's)
 const SNK=['axe','can','hoe','pick','rod'].filter(k=>KINDS.includes(k)),SNT=SNK.map(k=>'the '+k).join(' and ');
 const TROWS={};for(const c of TCELLS)(TROWS[c.t]=TROWS[c.t]||[]).includes(c.row)||TROWS[c.t].push(c.row);
@@ -681,7 +694,8 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     if(who==='f'){await fresh();await H.ev(`__sh.set(shSampleLook('f'),'f')`);const rh=await H.ev('__sh.ready(true)'),sf=path.join(require('os').tmpdir(),'her_swings_'+process.pid+'.png');
       const SW=JSON.parse(require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','farm_her.py'),'swings',sf],{encoding:'utf8',maxBuffer:1<<26})),TS=png(sf);fs.unlinkSync(sf);
       const C=SW.flatMap(([t,f,row,tips],n)=>tips.map((tip,k)=>({t:'_'+t.split('_')[0],cl:t.split('_')[1],f,row,n,k,tip}))),got=await some(C.map(c=>['farmer'+c.t,c.f,c.k,c.cl])),bad=[];
-      C.forEach((c,i)=>{const o=[];for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((c.n*SH_H+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
+      const SD=TCELLS.concat(HERL);   // (from the side as drawn again: SIDEN)
+      C.forEach((c,i)=>{const sd='EW'.includes(c.f)&&SD.find(q=>q.t===c.t+(c.cl?'_'+c.cl:'')&&q.row===c.row&&q.col===c.k),o=sd?sd.comp:[];if(!sd)for(let y=0;y<SH_H;y++)for(let x=0;x<96;x++){const q=((c.n*SH_H+y)*TS.w+c.k*96+x)*4;o.push(TS.d[q],TS.d[q+1],TS.d[q+2],TS.d[q+3]);}
         const px=got[i].px,d=cmp(cut96(px),o),tp=c.t==='_can'?got[i].tip===null:JSON.stringify(got[i].tip)===JSON.stringify(c.tip);if(d||!tp||!got[i].at)bad.push([c.t+(c.cl||'')+' '+c.f+c.k,d,got[i].tip,c.tip]);});
       ok(`HER: her ${SW.length} swings are the drawn frames, his tools in her own hands: ${C.length} frames, 0 px, the tips the drawn ones`,rh&&!bad.length&&SW.length===40&&C.length===320,bad.slice(0,8));}
     // a square with nothing on the ground round it (a rock beside it: the next lines)

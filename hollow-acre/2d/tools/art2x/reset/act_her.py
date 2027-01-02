@@ -216,8 +216,27 @@ def check(d):
     return bad
 
 
+def hairs(d):
+    """bent down and facing away her hair falls unbroken over her back: the standing cut, lowered, as his is (it was cut in two along a shoulder line). The bob has frames of its own"""
+    import glob, re
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import head_lay as H
+    S = H.Sheets(d); P, _ = H.cells(S, 'f'); skin = [rgb(c) for c in SKIN.values()] if isinstance(SKIN, dict) else [rgb(c) for c in SKIN if c]
+    for p in sorted(glob.glob(f'{d}/pl_hair_*_f.png')):
+        n = os.path.basename(p)[:-4]
+        if re.search('_(hoe|can|pick|axe|rod)_', n) or '_bob_' in n: continue
+        a = S(n)[0].copy(); st = H.cut(a, 8, 0).copy()
+        for at, r, c, f, dx, dy, fr in P['']:
+            if r != 16 or not 1 <= c <= 4: continue
+            q = H.cut(a, 16, c); m = H.moved(st, dx, dy); m[59:] = 0; e = (m[58, :, 3] > 127) & (st[59 - dy, :, 3] > 127); m[58, e] = (*LINE[:3], 255)
+            nape = np.zeros((64, 48), bool)
+            for k in skin: nape |= (m[..., :3] == k[:3]).all(2)
+            m[nape & (q[..., 3] < 128)] = 0; q[:] = m                    # (the nape goes under her collar)
+        Image.fromarray(a).save(p)
+
+
 def overlay(outdir):
-    main(outdir, outdir); return []
+    main(outdir, outdir); hairs(outdir); return []
 
 
 if __name__ == '__main__':
