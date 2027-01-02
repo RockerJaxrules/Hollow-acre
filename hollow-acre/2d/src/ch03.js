@@ -16,6 +16,8 @@ const lm3Pic=id=>lm3Own(id)&&!!(PLACE_MARKS[LM3_P[id][0]]||{}).porch_lamp;   // 
 const lm3Own=id=>id==='mae'||id==='agnes';   // these two have been lit all along
 const lm3Lit=id=>lm3Own(id)||!!lm3S().lit[id];
 const lm3N=()=>Object.keys(lm3S().lit).length;
+// the porches that burn this evening, hers and Agnes's with them. A number somebody says aloud is the one you can count: Cora's four, Everett's four new ones and his nine are said when it's so, or not at all
+const lm3Burn=()=>lm3All().filter(id=>lm3Lit(id)&&!(id==='ida'&&typeof lm3Windy==='function'&&lm3Windy())).length;
 // they'd light theirs off yours if you've kept their promise, or done them a job off the board. If that makes too few to get by on, or two days have gone, all of Main Street would
 const lm3Did=id=>id==='abel'&&!!(st3S().kept.della||cp3S().seen.job_della)||!!st3S().kept[id]||!!cp3S().seen['job_'+id]||!!cp3S().done[{iris:'ch3_iris',nell:'ch3_nell_kitchen',maud:'ch3_maud'}[id]||'-'];
 function lm3Ok(id){if(lm3Did(id))return true;if(!LM3_ST.includes(id))return false;const q=cp3S().q.ch3_relight,c=lm3All().filter(i=>!lm3Own(i)&&(lm3Did(i)||lm3S().lit[i])).length;return c<4||!!(q&&S.day>=q.d+2);}
@@ -33,7 +35,7 @@ function lm3Out(why){const k=lm3S();if(!k.fl)return;k.fl=null;k.out=S.day;LM3.g=
 function lm3Light(id){const p=lm3Stand(id),k=lm3S();if(!k.fl||CP3.busy)return;CP3.busy=true;kp3Say('Hold still.',1.1);startAnim('grab',1.3,lm3At(id),()=>{CP3.busy=false;if(!k.fl||lm3Lit(id))return;k.lit[id]=S.day;SFX.ignite&&SFX.ignite();if(A.ok){A.tone(523,1.4,'sine',.03,{verb:true});A.tone(659,1.8,'sine',.026,{verb:true,delay:.16});}
     try{addFriend(id,100);}catch(e){}CP3.gt=0;KP3.wl=null;v3Tell('porch',{who:id,n:lm3N()});try{saveGame(true);}catch(e){}
     // they come to the door to look at it
-    const D=cp3D(),R=D&&D.b.ch3_lit&&D.b.ch3_lit[2].filter(r=>r[0]===id),n=npcById(id);if(n&&!ST3.cast[id]&&lm3Out3(id,p.x-1.3,p.z-.15))LM3.step[id]=performance.now()+14000;if(R&&R.length)setTimeout(()=>{if(S.mode==='play'&&!TK3.on)cp3Say(cp3Rows(R.slice(0,1)));},650);});}
+    const D=cp3D(),R=D&&D.b.ch3_lit&&D.b.ch3_lit[2].filter(r=>r[0]===id&&(id!=='cora'||lm3Burn()===4)),n=npcById(id);if(n&&!ST3.cast[id]&&lm3Out3(id,p.x-1.3,p.z-.15))LM3.step[id]=performance.now()+14000;if(R&&R.length)setTimeout(()=>{if(S.mode==='play'&&!TK3.on)cp3Say(cp3Rows(R.slice(0,1)));},650);});}
 // out of their own door, to the lamp, and in at it again; nobody's put down or taken away in front of you
 const lm3Door=id=>{const L=LM3_P[id],d=L&&(PLACE_MARKS[L[0]]||{})[L[3]||'door'];return d?{x:d[0],z:d[1]+.3}:null;};
 const lm3Seen=(x,z)=>S.mode==='play'&&!S.room&&onScreen(x,z,64);
@@ -59,7 +61,7 @@ const lm3EggOn=()=>cp3Ch()===3&&!S.room&&S.hour>=6&&(lm3S().egg!==S.day||lm3EggB
 Object.assign(CP3_IS,{lamplit:()=>lm3Dusk()&&!!kp3S().lamp.lit,laid:()=>!!kp3Share().laid,haspick:()=>S.basket.length>0,kept1:()=>!!cp3F('kept1'),
   gift:()=>!!gf3S().cur||gf3Done('gift_button'),giftgot:()=>gf3Done('gift_button')||!!(gf3S().cur&&gf3S().cur.i===0&&gf3S().cur.got),gifthome:()=>gf3Done('gift_button'),
   flame:()=>!!lm3S().fl||lm3N()>0,porches:()=>lm3N()>=3,faced:()=>!!kp3S().seen.face&&!KP3.f&&S.day>kp3S().seen.face,chores:()=>lm3LampOut()||kp3Owed(),
-  gate3:()=>!!cp3F('gate3'),pages:()=>gf3Has(1),pagesread:()=>!!kp3S().seen.pages,litporch:()=>lm3Lit(LM3.who),shelf:()=>S.hour>=6});
+  gate3:()=>!!cp3F('gate3'),pages:()=>gf3Has(1),pagesread:()=>!!kp3S().seen.pages,litporch:()=>lm3Lit(LM3.who),nine:()=>S.hour>=17&&lm3Burn()===9,four:()=>lm3Burn()===6,shelf:()=>S.hour>=6});
 Object.assign(CP3_AT,{lamp3:()=>kp3LampAt(),stone3:()=>KP3P.share(),bed3:()=>st3Bed(),
   pick3:()=>CP3_AT.ripe()||lm3Egg(),gift3:()=>gf3Where()||gf3Spot('step1'),
   chore3:()=>lm3LampOut()?kp3LampAt():CP3_AT.stone3(),

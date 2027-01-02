@@ -1,7 +1,7 @@
 {
 "t": "The Lamp in the Window",
 "card": ["Three", "The Lamp in the Window", "ch3_16_hat"],
-"when": {"lit": {"is": "litporch"}},
+"when": {"lit": {"is": "litporch"}, "nine": {"is": "nine"}, "four": {"is": "four"}},
 "hours": {"hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]], "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18.5, "store"]], "pip": [[15, 18, "store"]], "agnes": [[9, 16, "home"]]},
 "quests": [
 {"id": "ch3_every_night", "first": 1, "mine": "Six people, and a field. What did he do up there every night?", "steps": [{"do": "until", "is": {"any": [{"flag": "lastline"}, {"begun": ["ch3_keeping"]}]}, "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "g": "Read the order book on your table. You left it shut, and it’s open."}]},
