@@ -160,7 +160,7 @@ function cp3Give(o){for(const k in o||{}){if(k==='P:fish')for(let i=0;i<o[k];i++
 function cp3Fx(f,q){if(!f)return;const s=cp3S();if(f.days)cp3Gone(f.days);for(const k of f.flag||[])s.f[k]=S.day;if(f.mark)s.f['@'+f.mark]=S.day;if(f.coins){S.coins+=f.coins;SFX.coin&&SFX.coin();}if(f.energy)S.energy=S.energyMax;if(f.give)cp3Give(f.give);
   for(const k in f.heart||{})try{addFriend(k,f.heart[k]);}catch(e){}if(f.teach)bn3Teach(f.teach);if(f.odd)st3Odd(f.odd);if(f.fear)try{fearAdd(f.fear,'dark');}catch(e){}if(f.kept)cp3Keep(q);if(f.call&&CP3_FX[f.call])CP3_FX[f.call](q);if(f.names)s.names=f.names;if(f.date!==undefined){s.date=Math.max(0,f.date);if(f.date<0)s.d0=S.day+1;}for(const k in f.open||{})k==='bridge'?val3Bridge(f.open[k]):val3Open(k);
   if(f.trip!==undefined)s.trip=f.trip;
-  if(f.sleep)cp3Sleep(f.sleep);else if(f.hour)S.hour=f.hour;if(f.to&&!f.sleep)cp3Goto(f.to,f.card||f.chapter);if(f.say)st3Say(f.say,3);try{updateHud();}catch(e){}if(f.card){if(s.page)s.page=2;else cp3Card();}if(f.chapter)setTimeout(()=>cp3Chapter(f.chapter),60);}
+  if(f.sleep)cp3Sleep(f.sleep);else if(f.hour)cp3Clk(f.hour,f);if(f.to&&!f.sleep)cp3Goto(f.to,f.card||f.chapter);if(f.say)st3Say(f.say,3);try{updateHud();}catch(e){}if(f.card){if(s.page)s.page=2;else cp3Card();}if(f.chapter)setTimeout(()=>cp3Chapter(f.chapter),60);}
 function cp3Keep(q){if(q&&q.keep&&!st3S().kept[q.keep]){st3S().kept[q.keep]=S.day;SFX.page&&SFX.page();}}
 // to another place, or into a room: in the dark, never in sight
 function cp3Goto(at,now){const p=cp3Pos(at),go=()=>{S.room=cp3Room(at);P.x=p.x;P.z=p.z;P.anim=null;CP3.gt=0;};if(!p)return;if(now||typeof wk3Dark==='function'&&wk3Dark()){go();fade(1);setTimeout(()=>fade(0),260);return;}
@@ -173,6 +173,8 @@ function cp3Gone(n){const h=S.hour,m=S.mode,r=S.room,x=P.x,z=P.z;S.mode='trans';
 function cp3Aboard(){const t=cp3S().trip;if(!t)return;const cap=t%1?25.9:21.5;if(S.hour>cap)S.hour=cap;S.bellRung=S.dusk=true;
   if(typeof N9C_UOF!=='undefined')for(const [k] of cp3Cars()){const u=N9C_UOF[k];if(!u)continue;if(!ROOMS[k]){if(!N9K.kitReady){n9cKitFetch();break;}n9cBuild(u);}n9cShellTick(u);}}   // (the cars n9consist.js puts together by itself are asked for as you come aboard)
 // its cars, from the front: a table's `cars` [[room, name], ...]. You go from one to the next by the doors at their ends; the front is to the right
+// the clock goes on to an hour, never back to one. Back to an early hour is the next morning: after a night, or days away
+function cp3Clk(h,f){if(h>=S.hour||h<9&&(S.hour>=17||f&&(f.days||f.trip!==undefined)))S.hour=h;}
 const cp3Cars=()=>{const D=cp3D();return (D&&D.cars)||[];},cp3Car=k=>cp3Cars().findIndex(c=>c[0]===k);
 const cp3Beyond=d=>{const i=cp3Car(S.room),c=i>=0&&cp3Cars()[i-d];return c&&ROOMS[c[0]]?c:null;};
 const cp3End=(k,d)=>{const R=ROOMS[k];return {x:d>0?R.ox+R.w-.75:R.ox+.75,z:R.oz+1.8};};   // d 1: the end nearer the front
@@ -197,7 +199,8 @@ function cp3Touch(q,p,k){const s=cp3S(),st=s.q[q.id];if(!st||CP3.busy)return;if(
   s.cur=q.id;if(p.do==='tug'){cp3Tug(q,p);return;}
   if(p.do==='game'){CP3.busy=true;mg4Run({scene:p.scene,steps:p.steps,reveal:m4ico(p.icon||'wood')},p.name,sc=>{CP3.busy=false;if(sc<.35&&p.low&&(st.n=(st.n||0)+1)<3){cp3Say(cp3Rows(p.low));return;}cp3Do(q,p);},p.icon);return;}
   if(p.real&&CP3_REAL[p.real]){let over=false;CP3.busy=true;try{CP3_REAL[p.real](x=>{if(over)return;over=true;CP3.busy=false;CP3.gt=0;if(s.q[q.id]===st&&/^(miss|fair|good)$/.test(x))cp3Do(q,p,(p.tells||{})[x]);},{q:q.id,i:st.i});return;}catch(e){console.error('chap3 '+p.real,e);over=true;CP3.busy=false;}}
-  const go=()=>{if(s.q[q.id]!==st)return;st.n+=p.by||1;st.m|=1<<k;if(p.by&&k)st.n=Math.min(st.n,p.n);if(p.sfx&&SFX[p.sfx])p.sfx==='thud'?SFX.thud(0,.3):SFX[p.sfx]();cp3Give(p.each);const at=cp3Pos(cp3Spots(p)[k]);if(at&&p.anim)burst(at.x,at.z-.1,8,'#c8a468',1,.7,2);CP3.gt=0;if(st.n>=(p.n||1))cp3Do(q,p);};
+  const go=()=>{if(s.q[q.id]!==st)return;if(p.till>S.hour)S.hour+=(p.till-S.hour)/Math.max(1,(p.n||1)-st.n);st.n+=p.by||1;   // (till: a day's work takes the day: with every piece of it the clock goes on, and it stays there)
+    st.m|=1<<k;if(p.by&&k)st.n=Math.min(st.n,p.n);if(p.sfx&&SFX[p.sfx])p.sfx==='thud'?SFX.thud(0,.3):SFX[p.sfx]();cp3Give(p.each);const at=cp3Pos(cp3Spots(p)[k]);if(at&&p.anim)burst(at.x,at.z-.1,8,'#c8a468',1,.7,2);CP3.gt=0;if(st.n>=(p.n||1))cp3Do(q,p);};
   const at=cp3Pos(cp3Spots(p)[k]);if(at)faceTo(at.x,at.z);if(p.anim)startAnim(p.anim,.7,at,go);else go();}
 // the third tug: the first two are only manners
 function cp3Tug(q,p){const T=CP3.tug;if(!T){const a=cp3Pos(cp3Spots(p)[0]);CP3.tug={q,p,n:0,t:0,at:1.6+Math.random()*1.4,x:a.x+2.6,z:a.z+1.2};SFX.splash&&SFX.splash(.4);st3Say('Out past the lilies.',1.6);return;}
@@ -236,7 +239,8 @@ function cp3Chapter(n){const s=cp3S(),o=s.ch;for(const id in s.q){const t=s.q[id
 
 // ---------------------------------------------------------------- talking: a quest's own words, then what they say after it, then a line while they wait, then their day
 function cp3Talk(n){const D=cp3D();if(!D||CP3.busy)return false;const id=n.def.id,s=cp3S(),K=CP3.kn;if(K&&K.who===id){cp3Knocked();return true;}const O=cp3Open().sort((a,b)=>(b.q.id===s.cur)-(a.q.id===s.cur));
-  for(const e of O)if(e.p.do==='talk'&&e.p.who===id&&cp3Is(e.p.if,e.q)&&cp3Need(e.q,e.p)){s.cur=e.q.id;cp3Do(e.q,e.p);return true;}
+  const ev=p=>{const H=cp3Hs({p});return !H.length||H.some(h=>S.hour>=h[0]-.01&&S.hour<h[1]);};   // what's said of an evening isn't said at noon
+  for(const e of O)if(e.p.do==='talk'&&e.p.who===id&&(ev(e.p)||!e.q.night)&&cp3Is(e.p.if,e.q)&&cp3Need(e.q,e.p)){s.cur=e.q.id;cp3Do(e.q,e.p);return true;}
   for(const q of [].concat(...cp3Ds().map(D=>D.q||[]))){const k='L_'+q.id+'_'+id;if(q.later&&q.later[id]&&s.done[q.id]&&!s.seen[k]){s.seen[k]=S.day;cp3Play(q.later[id]);return true;}}
   for(const e of O){const w=e.q.wait&&e.q.wait[id],R=w&&cp3B(w)&&cp3B(w)[2].filter(r=>r[0]===id);if(!R||!R.length)continue;const k='W_'+w+'_'+id,i=s.seen[k]|0;if(i<R.length){s.seen[k]=i+1;cp3Say(cp3Rows([R[i]]));return true;}}
   return cp3Own(n);}
@@ -313,7 +317,8 @@ function cp3Slow(){const s=cp3S();if(ST3.b&&ST3.b.id==='promises'&&!s.ch){cp3Cha
 function cp3Tick(dt){if(CUT3.cur)return;   // a staged scene moves everybody itself
   cp3Aboard();
   CP3.t-=dt;if(CP3.t<=0){CP3.t=.35;try{cp3Slow();}catch(e){if(!CP3.err){CP3.err=1;console.error('chap3',e);}}}cp3Dog(dt);cp3TugTick(dt);const C=CP3.cur;if(!C||S.mode!=='play'||CP3.busy||S.paused)return;
-  if(C.p.hold&&S.hour>C.p.hold&&S.hour<C.p.hold+2)S.hour=C.p.hold;
+  // the hour waits for you while you're at it: at the hour it has to be, or at the one it was when you came
+  if(C.p.hold&&S.hour>C.p.hold&&S.hour<C.p.hold+2)S.hour=Math.max(C.p.hold,Math.min(S.hour,CP3.hold&&CP3.hold[0]===C.p?CP3.hold[1]:S.hour));CP3.hold=[C.p,S.hour];
   // they come while your back's turned: anywhere near, as long as you aren't looking at the place. A glance back only makes them wait, it takes nothing away
   if(C.p.do==='away'&&!S.room){const a=cp3Pos(C.p.at),d=Math.max(.01,Math.hypot(a.x-P.x,a.z-P.z)),st=C.st,K=CP3.eye=CP3.eye||{t:0,q:0},look=((a.x-P.x)*P.fx+(a.z-P.z)*P.fz)/d>.5;K.q-=dt;
     const hint=(t,s)=>{K.t+=dt;if(K.t>s&&K.q<=0){K.t=0;K.q=9;st3Say(t,3);}};

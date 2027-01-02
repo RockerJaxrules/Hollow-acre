@@ -146,7 +146,7 @@ const cut3Nought=()=>{};
 function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';ui.toast.style.visibility='hidden';const T=$('tut');if(T)T.style.visibility='hidden';}catch(e){}   // (nor does a line of the game's own show through)
   cut3Big();if(CUT3.glBack){CUT3.glBack=0;CUT3.glm=undefined;}if(cut3Gl())cut3GlSize();   // (the large canvases are made in the dark, not with the first picture that moves)
   C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
-  if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
+  if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=cut3Ahead(S.hour,C.def.hour);
     S.room=C.real.room||null;   // (a scene out of doors may start while you're in a house)
     for(const L of [typeof WILD!=='undefined'&&WILD,typeof WEYES!=='undefined'&&WEYES])if(L){const w=L.splice(0);(C.save.undo=C.save.undo||[]).push(()=>{L.length=0;L.push(...w);});}   // the valley's animals stand still while a scene runs: they are out of it, and where they were when it ends
     if(!CUT3.crow&&typeof kp3CrowDraw==='function'){CUT3.crow=1;const _k=kp3CrowDraw;kp3CrowDraw=function(D){if(!(CUT3.cur&&CUT3.cur.def.post))_k(D);};}   // a scene with a `post` of its own puts the scarecrow there itself (cut3Post)
@@ -216,7 +216,9 @@ function cut3Cam(C,q){C.still=q.up===0;const p=cut3Tall(),x=p&&q.xp!==undefined?
 // where a shot is going: a spot, or (on:'you', with x and z counted from them) somebody who is walking. Once there, the camera goes on with them (C.fol)
 const cut3To=(C,q)=>{const a=q.on&&C.act[q.on];return a?{x:a.x+q.x,z:a.z+q.z}:{x:q.x,z:q.z};};
 const CUT3_HR={dusk:18.3,late:18.9,night:19.55,dark:21,day:12,noon:12,gold:17.2,dawn:6.1,morn:8};   // the real place has the real hour's light: a light is a time of day there
-function cut3Light(C,l,T){if(typeof l==='string')C.ltn=l;if(C.real){const h=typeof l==='string'?CUT3_HR[l]:null;if(h)C.hr=T?{a:S.hour,b:h,t:0,T}:(S.hour=h,null);return;}C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
+// the hour a scene asks for, from the hour it is: on, never back (only out of the night into the morning that follows it)
+const cut3Ahead=(h,to)=>to>=h||to<9&&h>=17?to:h;
+function cut3Light(C,l,T){if(typeof l==='string')C.ltn=l;if(C.real){const h=typeof l==='string'&&CUT3_HR[l]?cut3Ahead(S.hour,CUT3_HR[l]):null;if(h)C.hr=T?{a:S.hour,b:h,t:0,T}:(S.hour=h,null);return;}C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
 // the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
 function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W);W.used=1;const v=cut3Tall()&&W.tall||W.rest;
     C.wide={W,n:b.wide,dir:1,t:0,T:b.t||0,from:b.from||[0,0],k0:C.cam.k,v:Object.assign({},v,{z:cut3SnapW(v.z,W)}),w:b.w||{},pan:null};if(!b.t)C.wide.t=C.wide.T=1e-6;}
@@ -359,7 +361,7 @@ function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true)
 function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(!sk&&C.def.cutOut&&C.phase==='play'){C.phase='out';cut3Hush(C);cut3Mus(C,'',.05);cut3Quiet(C);cut3Close(C,false);return;}if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
 function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
 function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=W.J=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
-  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;for(const f of sv.undo||[])f();H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform=view.style.transformOrigin=view.style.imageRendering='';
+  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;for(const f of sv.undo||[])f();H.vis=sv.H;S.hour=C.real&&!C.def.past?C.hr?C.hr.b:S.hour:sv.hour;S.storm=sv.storm;view.style.transform=view.style.transformOrigin=view.style.imageRendering='';
   cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
   for(const [e,h] of sv.hid)e.hidden=h;try{ui.toast.style.visibility='';ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];const T=$('tut');if(T)T.style.visibility='';}catch(e){}
   try{keysClear();joy.x=joy.y=0;}catch(e){}

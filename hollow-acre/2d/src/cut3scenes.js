@@ -639,7 +639,7 @@ CUT3.scenes['ch2_10b_feed']={real:1,room:'shop_feed',mark:[0,0],mus:'valley',fad
   {walk:{ezra:[[7.9,4.9],[7.8,6.6],[7.75,7.35]],you:[[9.05,7.3]]},sp:2.2,face:{ezra:'W',you:'W'},wait:.4},
   {ask:[['“What’s his name?”',[{say:['ezra','“Max. He knows it’s his. He’s just not answering to it at the moment.”','happy']},{run(C){C.act.tuck.wag=C.t;},wait:.9}]],
     ['“He looks well fed.”',[{say:['ezra','“That’s fur.”','worried']},{pose:{ezra:'kneel'},wait:.7},{say:['ezra','“Isn’t it, Max. That’s all fur.”','worried']},{run(C){C.act.tuck.wag=C.t;},wait:.9},{pose:{ezra:null},wait:.2}]]]},
-  {dir:{ezra:'E'},cam:{x:8,z:6.7,k:2,t:.9,kp:1.5},wait:.6},{say:['ezra','“Take the cart. Mind the wheel. It’s got opinions.”','neutral']},{wait:.4}]};
+  {dir:{ezra:'E'},cam:{x:8,z:6.7,k:2,t:.9,kp:1.5},wait:.6},{say:['ezra','“Take the two sacks. Mind the seam. It’s got opinions.”','neutral']},{wait:.4}]};
 
 // 10c. Gideon, who never looks up. Before the bellows, and after
 // (the hammer is on the iron at .44 s, and there it sounds; between the blows he holds the iron up and looks at it)
@@ -661,7 +661,7 @@ CUT3.scenes['ch2_10c_forge']={real:1,tick:cut3Smith,room:'shop_forge',mark:[0,0]
   {flash:'#000',ft:.1,card:'forge_day',run(C){cut3PanTo(C,{x:380,y:268,z:1,t:3,e:'lin'});},wait:1.9},{flash:'#000',ft:.1,card:'',cam:{x:4.7,z:2.4,k:1.5,t:0},wait:.4},
   {run:cut3Hammer,wait:.8},{say:['gideon','“Bellows.”','neutral']},{dir:{you:'E'},wait:.4},{dir:{you:'S'},wait:.4},{emo:{you:'?'},wait:.7},{run:cut3Hammer,wait:.8},{say:['gideon','“You.”','neutral']},{dir:{you:'W'},wait:.5}]};
 CUT3.scenes['ch2_10c_forge/2']={real:1,tick:cut3Smith,room:'shop_forge',mark:[0,0],mus:'',fadeIn:.5,cast:{you:{at:[3.5,1.95,'W']},gideon:{at:[3-26/32,3.9-26/32,'E']}},beats:[
-  {fx:[CUT3_IRON,CUT3_LAID],run(C){C.heat=1;cut3Pose(C.act.you,['thrust',[1,2,3,4,3,2],.13]);},sfx:'bellows',cam:{x:4.2,z:2.4,k:1.5,t:0},wait:1.5},{sfx:'bellows',wait:.6},{say:['gideon','“Good. Stop. Good.”','neutral']},
+  {fx:[CUT3_IRON,CUT3_LAID],run(C){C.heat=1;cut3Pose(C.act.you,['thrust',[1,2,3,4,3,2],.13]);},sfx:'bellows',cam:{x:4.2,z:2.4,k:1.5,t:0},wait:1.5},{sfx:'bellows',wait:.6},{say:['gideon','“Good. Stop. They’ll be done tomorrow. That’s Tuesday.”','neutral']},
   {pose:{you:null},run(C){C.heat=.4;},dir:{you:'S'},wait:.6},{run:cut3Hammer,wait:.64},{run:cut3Hammer,wait:.8}]};
 
 // 10d. Ida's kitchen: the rack fills, six pumpkins come in over the step, and one loaf of the twelve is put by
@@ -686,7 +686,7 @@ CUT3.scenes['ch2_10d_kitchen']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HOUT
   {ask:[['“I’m not angry.”',[{dir:{ida:'W'},say:['ida','“You came for a funeral and you can’t get home. Give it a minute.”','happy']}]],['“I’ve been saving it up.”',[{dir:{ida:'W'},say:['ida','“There we are! Not the table, dear. Just the dough.”','happy']}]]]},{wait:.3}]};
 CUT3.scenes['ch2_10d_kitchen/2']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HOUT,mus:'valley',fadeIn:.5,cast:{you:{at:[12.35,4.5,'N']},ida:{at:[11,2.75,'S']}},beats:[
   {fx:CUT3_KIT.concat(cut3SixP()),run(C){C.pk=6;C.knead=1;cut3Pose(C.act.you,'push');cut3Pose(C.act.ida,'push');},sfx:'hum',cam:{x:10.8,z:3,k:2,t:0,kp:1.5,xp:11.2},wait:2.2},
-  {fade:[1,.5],wait:.7},{sfx:['creak',['latch']],run(C){C.loaves=12;C.pl=1;C.knead=0;C.act.you.pose=C.act.ida.pose=null;},at:{you:[9.5,3.5,'E'],ida:[14.4,5,'N']},light:'gold',cam:{x:12.6,z:3.2,k:1.5,t:0,xp:13.1},wait:.4},{fade:[0,.6],wait:.8},
+  {fade:[1,.5],wait:.7},{sfx:['creak',['latch']],run(C){S.hour=Math.min(18,S.hour+1.5);C.loaves=12;C.pl=1;C.knead=0;C.act.you.pose=C.act.ida.pose=null;},at:{you:[9.5,3.5,'E'],ida:[14.4,5,'N']},cam:{x:12.6,z:3.2,k:1.5,t:0,xp:13.1},wait:.4},{fade:[0,.6],wait:.8},
   {dir:{ida:'S'},say:['ida','“That’s bread. You can do that at home now, on that wicked stove.”','happy']},
   {dir:{ida:'N'},wait:.7},{walk:{ida:[[13.62,4.5],[13.62,2.7],[11.75,2.75]]},sp:1.8,face:{ida:'S'},wait:'walk'},
   // one of the twelve, by itself, on a plate; and then with a cloth over it. We never see it carried
@@ -747,7 +747,7 @@ const cut3Rodf=(who,s)=>({key:'rod_'+who,x:0,z:.9,dz:.02,life:1e9,draw(g,X,Y,t,C
     else if(f){const FX=C.px(f[0]),FY=C.py(f[1])+Math.round(Math.sin(t*1.6+s)*1.2);g.strokeStyle='rgba(240,236,220,.55)';g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo((px+FX)/2,(py+FY)/2+8,FX,FY-4);g.stroke();
       cut3P(g,FX-5,FY+1,11,1,'rgba(255,240,210,.4)');cut3P(g,FX-2,FY-3,4,4,'#efe6d4');cut3P(g,FX-2,FY-5,4,3,'#c03a2a');}}});
 const CUT3_RODS=[cut3Rodf('otto',-1),cut3Rodf('you',1)];
-const cut3LowSun=()=>{S.hour=S.hour<12?6.7:17.3;};   // whichever end of the day he's there, the sun is low on the water
+const cut3LowSun=()=>{S.hour=cut3Ahead(S.hour,S.hour<12?6.7:17.3);};   // whichever end of the day he's there, the sun is low on the water
 const cut3Bkt=(k,x,z)=>({key:k,x,z,life:1e9,draw(g,X,Y,t,C){Y+=k==='bk2'?Math.round(cut3Slid(C,'bk')*9)-9:0;g.fillStyle='rgba(6,6,10,.4)';g.beginPath();g.ellipse(X+1,Y,12,4,0,0,7);g.fill();for(let j=0;j<16;j++){const w=8+Math.round(j*.22);cut3P(g,X-w-1,Y-16+j,w*2+2,1,'#160e0a');for(let i=-w;i<w;i++)cut3P(g,X+i,Y-16+j,1,1,(i+40)%5===0?'#3e2818':i<-w*.3?'#a0744a':i<w*.45?'#7e5634':'#5a3a22');}for(const j of [-13,-4])cut3P(g,X-9-(j>-9?2:0),Y+j,18+(j>-9?4:0),2,'#6a7280');cut3P(g,X-8,Y-19,16,5,'#160e0a');cut3P(g,X-7,Y-18,14,3,'#b88a58');}});
 const CUT3_BKT=[cut3Bkt('bk1',-.62,-.1),cut3Bkt('bk2',.55,-.12)];
 // the water under the dock, with the two of you in it. w.w.hf: when the third one is there; it is there for a tenth of a second, and it makes no sound
@@ -841,7 +841,7 @@ CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,mus
   {run(C){cut3Lay(C);cut3SitAll(C);cut3Pose(C.act.you,'sit');cut3Chat(C);C.act.hollis.dir=C.act.agnes.dir='S';C.fx.push(Object.assign({t:0},cut3Pass([[-.22,0,.5],[-1.2,0,1],[-3.46,0,.7],[-4.6,0,.7],[-5.56,0,.7],[-5.44,14,1]])));},pre:['supper_sky'],cam:{x:-1.6,z:2.1,k:2,t:0},wait:.5},
   {cam:{x:-5.6,z:2.35,k:2,t:2.8,e:'io'},dir:{mae:'W'},wait:1},{dir:{silas:'W',mae:'S'},wait:.7},{dir:{agnes:'W',silas:'S'},wait:.7},{dir:{hollis:'W',agnes:'S'},wait:1.1},{run(C){C.saltSet=1;C.fx=C.fx.filter(f=>f.key!=='salt');},dir:{hollis:'E',agnes:'W'},sfx:'clink',wait:1.3},
   {flash:'#000',ft:.1,dir:{pip:'S',you:'E'},cam:{x:.2,z:1.75,k:2,t:0},wait:.5},{say:['pip','“Nobody’s in that chair. They still pass it the salt.”','think']},
-  {flash:'#000',ft:.1,run(C){C.hr={a:S.hour,b:17.35,t:0,T:26};const h=C.act.hale;h.x=6.7;h.z=2.9;},cam:{x:4.6,z:1.6,k:1.5,t:0},sfx:'creak',hold:{hale:CUT3_H.mug},dir:{hale:'W'},wait:.8},{dir:{you:'E',mae:'E',pip:'E',june:'E',ezra:'E'},sfx:[['creak'],'clink'],wait:.6},
+  {flash:'#000',ft:.1,run(C){C.hr={a:S.hour,b:Math.max(S.hour,17.35),t:0,T:26};const h=C.act.hale;h.x=6.7;h.z=2.9;},cam:{x:4.6,z:1.6,k:1.5,t:0},sfx:'creak',hold:{hale:CUT3_H.mug},dir:{hale:'W'},wait:.8},{dir:{you:'E',mae:'E',pip:'E',june:'E',ezra:'E'},sfx:[['creak'],'clink'],wait:.6},
   {pose:{hale:'raise'},say:['hale','“To a good harvest.”','happy']},   // (up from the chair with his glass in his hand already, in the cut; it goes up when his arm can: cut3.js, cut3Able)
   // nobody lifts anything. They all look the one way: at the chair. And along the candles, to a plate somebody has filled
   {flash:'#000',ft:.05,hold:{hale:null},pose:{hale:null},run(C){for(const id in CUT3_SEAT){const q=C.act[id];if(q)q.dir='W';}},sfx:'heads',cam:{x:0,z:1,k:1,t:0},wait:.9},{say:['all','“A good harvest.”']},
@@ -858,11 +858,11 @@ CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,mus
   {say:['cora','“Coats, children. I make it nineteen. I’ll make it nineteen at the door.”','happy']},{dir:{tobias:'E'},wait:.3},{say:['tobias','“But there’s pie.”','sad']},
   {say:['mae','“The pie’s going with you. Look. It’s got its own box.”','happy']},{sfx:'cloth',dir:{pip:'E'},wait:.6},{say:['pip','“It’s eight stones. Don’t lose count.”','think']},
   // two by two up Main Street, and in, while it is still light
-  {flash:'#000',ft:.15,run(C){C.kids=1;C.fx=C.fx.filter(f=>f.key!=='piebox');const p=(id,x,z,s,b)=>{const a=C.act[id]||cut3Actor(C,id,{at:[x,z,'W'],s,skin:b});a.x=x;a.z=z;a.dir='W';a.pose=null;};p('cora',-28.4,-18.4);p('tobias',-27.2,-18.9);p('pip',-27,-18.05);p('k3',-21.9,-18.9,'finn');p('bram',-21.7,-18.05);p('k5',-20.3,-18.9,'pip','black');p('k6',-20.1,-18.05,'finn','black');p('wes',-18.8,-18.4);cut3Go(C,-30.6,-22.4,1);S.hour=16.9;
+  {flash:'#000',ft:.15,run(C){C.kids=1;C.fx=C.fx.filter(f=>f.key!=='piebox');const p=(id,x,z,s,b)=>{const a=C.act[id]||cut3Actor(C,id,{at:[x,z,'W'],s,skin:b});a.x=x;a.z=z;a.dir='W';a.pose=null;};p('cora',-28.4,-18.4);p('tobias',-27.2,-18.9);p('pip',-27,-18.05);p('k3',-21.9,-18.9,'finn');p('bram',-21.7,-18.05);p('k5',-20.3,-18.9,'pip','black');p('k6',-20.1,-18.05,'finn','black');p('wes',-18.8,-18.4);cut3Go(C,-30.6,-22.4,1);S.hour=Math.max(S.hour,16.9);
       for(const f of [cut3Panes('v3_post',-22,-21.4,[[34,130,44,40,2.5],[174,130,28,34,3.1]]),cut3Panes('v3_store',-34,-22.4,[[34,146,72,64,5.2],[107,146,75,46,5.2],[183,146,72,64,5.7],[114,70,24,28,6.7]])])C.fx.push(Object.assign({t:0},f));},cam:{x:-30.6,z:-22.4,k:1,t:0,xp:-32,zp:-22},mus:'',mt:2.5,wait:.05},
   {walk:{cora:[[-32.6,-18.4]],tobias:[[-33.6,-18.9],[-34,-21.3],[-34,-22.2]],pip:[[-34.3,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k3:[[-33.8,-18.9],[-34,-21.3],[-34,-22.2]],bram:[[-34.4,-18.05],[-34.1,-21.3],[-34.1,-22.2]],k5:[[-21.9,-18.9],[-22,-21.2]],k6:[[-21.8,-18.05],[-22,-21.2]],wes:[[-23.4,-18.4]]},exit:{k5:'latch',k6:1,tobias:'latch',pip:1,k3:1,bram:'latch'},sp:2.5,face:{cora:'N',wes:'N'},wait:'walk'},{wait:1.4},
   // and the plate from the empty place
-  {flash:'#000',ft:.15,mus:'held',run(C){S.hour=17.75;for(const id of ['cora','wes'])delete C.act[id];const a=C.act.ida;a.x=-6.72;a.z=3.62;a.dir='E';a.pose=null;cut3Strs(C,[3,4,5]);cut3Go(C,-6.2,2.5,2);for(const [id,d] of [['hollis','E'],['agnes','E'],['silas','E']])if(C.act[id])C.act[id].dir=d;},cam:{x:-6.2,z:2.5,k:2,t:0},wait:1.2},
+  {flash:'#000',ft:.15,mus:'held',run(C){S.hour=Math.max(S.hour,17.75);for(const id of ['cora','wes'])delete C.act[id];const a=C.act.ida;a.x=-6.72;a.z=3.62;a.dir='E';a.pose=null;cut3Strs(C,[3,4,5]);cut3Go(C,-6.2,2.5,2);for(const [id,d] of [['hollis','E'],['agnes','E'],['silas','E']])if(C.act[id])C.act[id].dir=d;},cam:{x:-6.2,z:2.5,k:2,t:0},wait:1.2},
   {flash:'#000',ft:.12,run(C){C.headGone=1;},sfx:'clink',walk:{ida:[[-8,5.2],[-15,5.4]]},sp:1.5,cam:{x:-7.6,z:2.9,k:1,t:0},wait:3.4},
   {flash:'#000',ft:.15,light:'dusk',run(C){const p=(id,x,z,d)=>{const a=C.act[id];a.x=x;a.z=z;a.dir=d;a.pose=null;};p('mae',.95,5.5,'W');p('you',-.2,5.55,'E');},hold:{mae:CUT3_H.lantern},cam:{x:.35,z:4.7,k:3,t:0,kp:2},wait:1.2},
   // it changes hands while we look at the chair
@@ -1126,7 +1126,7 @@ const cut3Can=(g,X,Y,tip)=>{if(!tip){cut3P(g,X-6,Y-13,12,14,'#1c120c');cut3P(g,X
 const CUT3_AGOIL=[cut3AgDoor].concat([{key:'oilt',x:2.5,z:.12,dz:.1,life:1e9,draw(g,X,Y,t,C){for(const i of [-17,14]){cut3P(g,X+i,Y-7,4,8,'#1c100a');cut3P(g,X+i+1,Y-7,1,7,'#8a6a48');}cut3P(g,X-20,Y-11,41,6,'#1c100a');cut3P(g,X-19,Y-10,39,3,'#b08a5c');cut3P(g,X-19,Y-10,39,1,'#d8b480');
     if(!C.pour){cut3Can(g,X+11,Y-9);cut3P(g,X-1,Y-14,9,2,'#4a4a52');cut3P(g,X,Y-13,7,2,'#9aa0a8');cut3P(g,X+2,Y-11,3,2,'#6a7078');}   // the can, the funnel
     if(C.onb)cut3Lan(g,X-10,Y-9,C.lit);},glow(C,t){if(C.onb&&C.lit){const f=cut3Flick(t);cut3Glow(C,2.19,.12,16,30,[255,200,130],.7*f);}}}]);   // (while she pours, the can and the funnel are in front of her, and she's in front of them)
-CUT3.scenes['ch3_14_keeping']={real:1,place:'agnes_house',mark:'porch',out:CUT3_POUT,hour:12.5,mus:'valley',fadeIn:.9,cast:{you:{at:[.3,3.4,'N'],hold:CUT3_H.lantern},agnes:{at:[1.05,.18,'S']}},beats:[
+CUT3.scenes['ch3_14_keeping']={real:1,place:'agnes_house',mark:'porch',out:CUT3_POUT,mus:'valley',fadeIn:.9,cast:{you:{at:[.3,3.4,'N'],hold:CUT3_H.lantern},agnes:{at:[1.05,.18,'S']}},beats:[
   {fx:CUT3_AGOIL,run(C){C.act.you.lamp=0;},cam:{x:1.2,z:-.3,k:1.25,t:0,kp:1.5,xp:1},walk:{you:[[.25,1.1]]},sp:1.5,face:{you:'N'},wait:1.2},{wait:'walk'},{dir:{agnes:'W',you:'E'},cam:{x:1.3,z:-.75,k:1.5,t:1.8,e:'io',xp:1.1},say:['agnes','“Give me that.”','neutral']},
   // it's on her table, and she's at it with her back to us
   {flash:'#000',ft:.15,hold:{you:null},run(C){C.onb=1;C.pour=1;const a=C.act.agnes;a.x=2.24;a.z=.5;a.dir='N';},sfx:'clink',wait:.8},{sfx:'glug',wait:1.3},

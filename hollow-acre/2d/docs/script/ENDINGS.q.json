@@ -30,7 +30,7 @@
 
 {"id": "end_last_train", "night": 1, "gate": {"flag": "train12"}, "mine": "You can see the hill from there. They’d lit it. They were all stood round it, waiting.",
  "steps": [
-  {"do": "use", "at": ["marrow_halt", "platform"], "hold": 22, "label": "Find a seat", "g": "The doors are open. There’s a seat by the window.", "play": "end_last_train_scene", "fx": {"hour": 6.3, "call": "ending", "card": 1}}]}
+  {"do": "use", "at": ["marrow_halt", "platform"], "hold": 22, "label": "Find a seat", "g": "Get on. The doors are open, and there’s a seat by the window.", "play": "end_last_train_scene", "fx": {"hour": 6.3, "call": "ending", "card": 1}}]}
 ],
 "cast": [
  {"who": "mae", "at": ["the_acre", "post", -6, 0.4], "dir": "E", "hold": "lamp", "if": {"step": ["end_keeper", 0]}},

@@ -17,13 +17,13 @@
 {"id": "ep_page", "gate": {"done": "ch12_tea"}, "mine": "It’s got a picture of a hill with snow on it. It’d been under there the whole time.",
  "steps": [
   {"do": "until", "is": {"since": ["ep", 1]}, "wake": true, "idle": 1},
-  {"do": "go", "at": {"r": "cabin", "spr": "in_bed"}, "r": 6, "wake": true, "g": "It’s quiet.", "play": "ep_39_page"},
+  {"do": "go", "at": {"r": "cabin", "spr": "in_bed"}, "r": 6, "wake": true, "g": "Listen. It’s quiet.", "play": "ep_39_page"},
   {"do": "use", "at": {"is": "wall"}, "label": "Turn it over", "sfx": "page", "g": "Turn the page.", "play": "ep_39_page/2", "fx": {"date": 0, "mark": "nov"}}]},
 
 {"id": "ep_letter_out", "gate": {"done": "ep_page"}, "mine": "He put one line at the bottom. It took him all afternoon.",
  "steps": [
   {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Read them to him", "sfx": "page", "g": "Read Grandpa her letters. There are three.", "play": "ep_her_letters"},
-  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "n": 3, "label": ["Start it", "Cross that out", "Sign it"], "sfx": "page", "g": "Write to Coldwater.", "tell": ["You tell her about the stove. It’s two pages before you get to anything else. You leave room at the bottom, and he’s used it."], "fx": {"give": {"I:letter_to_coldwater": 1}}},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "n": 3, "label": ["Start it", "Cross that out", "Sign it"], "sfx": "page", "g": "Write to Coldwater, at your table. {n} of 3.", "tell": ["You tell her about the stove. It’s two pages before you get to anything else. You leave room at the bottom, and he’s used it."], "fx": {"give": {"I:letter_to_coldwater": 1}}},
   {"do": "talk", "who": "june", "h": [8, 18], "need": {"I:letter_to_coldwater": 1}, "take": {"I:letter_to_coldwater": 1}, "one": 1, "g": "Take the letters to June.", "play": "ep_first_bag", "fx": {"heart": {"june": 250, "mae": 100}}}]},
 
 {"id": "ep_first_train", "gate": {"done": "ep_page"}, "mine": "Rook read out where it stops. He’d never had to. He’d a bit of trouble with the third one.",
@@ -35,18 +35,18 @@
 
 {"id": "ep_silas", "until": {"not": {"past": ["ep_cup", 0]}}, "gate": {"since": ["nov", 1]}, "mine": "He said it was the best funeral he’d ever been to.",
  "steps": [
-  {"do": "use", "at": ["churchyard", "grave"], "h": [7, 18], "if": {"since": ["nov", 1]}, "label": "Take a spade", "g": "Silas has a hole to fill in. Grandpa’s come to watch.", "play": "ep_the_hole"},
+  {"do": "use", "at": ["churchyard", "grave"], "h": [7, 18], "if": {"since": ["nov", 1]}, "label": "Take a spade", "g": "Meet Silas in the churchyard. He’s got a hole to fill in, and Grandpa’s come to watch.", "play": "ep_the_hole"},
   {"do": "use", "at": ["churchyard", "grave"], "n": 10, "h": [7, 18], "label": "Shovel", "anim": "hoe", "sfx": "plant", "g": "Help Silas fill in the hole. {n} of 10.", "play": "ep_the_hole/2", "fx": {"heart": {"silas": 250}}}]},
 
 {"id": "ep_with_grandpa", "until": {"not": {"past": ["ep_cup", 0]}}, "gate": {"since": ["nov", 1]}, "mine": "He didn’t teach me anything. He just did it slowly, next to me.",
  "steps": [
-  {"do": "use", "at": ["the_acre", "stile"], "h": [6, 18], "label": "Take the plow", "g": "Grandpa’s going up to plow the hill. He’d like the company.", "play": "ep_the_jobs"},
+  {"do": "use", "at": ["the_acre", "stile"], "h": [6, 18], "label": "Take the plow", "g": "Go up the hill with Grandpa. He’s going to plow it.", "play": "ep_the_jobs"},
   {"do": "use", "at": [["the_acre", "post", -5.4, -3], ["the_acre", "post", -1.8000000000000003, -3], ["the_acre", "post", 1.7999999999999998, -3], ["the_acre", "post", 5.4, -3], ["the_acre", "post", -5.4, 0], ["the_acre", "post", -1.8000000000000003, 0], ["the_acre", "post", 1.7999999999999998, 0], ["the_acre", "post", 5.4, 0], ["the_acre", "post", -5.4, 3], ["the_acre", "post", -1.8000000000000003, 3], ["the_acre", "post", 1.7999999999999998, 3], ["the_acre", "post", 5.4, 3]], "n": 12, "h": [6, 18], "label": "Plow", "anim": "hoe", "sfx": "plant", "g": "Plow the hill with Grandpa. {n} of 12."},
   {"do": "use", "at": ["farm_yard", "barn"], "h": [6, 18], "label": "Pick up the bench", "sfx": "thud", "g": "There’s a bench by the barn, for two. Carry it up the hill.", "tell": ["It’s heavier than it looks. Nell’s put a ruler mark on the leg, and then crossed it out."]},
   {"do": "use", "at": ["the_acre", "post"], "h": [6, 18], "label": "Put it down here", "sfx": "thud", "g": "Put the bench at the top, where it used to stand.", "tell": ["It covers the hole exactly. Nobody measured that."]},
   {"do": "use", "at": ["the_acre", "stand"], "h": [6, 18], "label": "Sit down", "g": "Sit down.", "play": "ep_the_bench", "fx": {"flag": ["bench2"]}},
   {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Go over the order book", "sfx": "page", "g": "Go over the order book with him, at the kitchen table.", "play": "ep_the_book"},
-  {"do": "talk", "who": "pip", "h": [8, 17.8], "g": "Everett’s got something to say to Grandpa.", "play": "ep_elias_shelf", "fx": {"heart": {"pip": 100}}}]},
+  {"do": "talk", "who": "pip", "h": [8, 17.8], "g": "Hear what Everett’s got to say to Grandpa.", "play": "ep_elias_shelf", "fx": {"heart": {"pip": 100}}}]},
 
 {"id": "ep_only_dark", "until": {"not": {"past": ["ep_cup", 0]}}, "gate": {"since": ["nov", 3]},
  "steps": [
@@ -55,18 +55,18 @@
 {"id": "ep_cup", "gate": {"all": [{"done": "ep_first_train"}, {"since": ["nov", 3]}]}, "mine": "It was still warm. I drank it. I don’t know why. It seemed rude not to.",
  "steps": [
   {"do": "until", "is": {"since": ["nov", 4]}, "wake": true, "idle": 1},
-  {"do": "go", "at": {"r": "cabin", "spr": "in_bed"}, "r": 6, "wake": true, "g": "The stove’s lit.", "play": "ep_the_cup"},
-  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Sit down", "sfx": "plant", "g": "There’s a cup on the table.", "play": "ep_the_cup/2", "fx": {"give": {"I:elias_hat": 1}}},
+  {"do": "go", "at": {"r": "cabin", "spr": "in_bed"}, "r": 6, "wake": true, "g": "Go in. The stove’s lit.", "play": "ep_the_cup"},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Sit down", "sfx": "plant", "g": "Look at the cup on the table.", "play": "ep_the_cup/2", "fx": {"give": {"I:elias_hat": 1}}},
   {"do": "until", "is": {}, "idle": 1, "play": "ep_39_everybody", "fx": {"mark": "credits", "flag": ["storydone"], "call": "credits"}}]},
 
 {"id": "ep_map", "gate": {"done": "ep_cup"}, "mine": "There’s nothing on the hill. He’d left it white. He said I could put something.",
  "steps": [
-  {"do": "talk", "who": "pip", "h": [7, 17.8], "g": "Have a look at Everett’s map. He’s got it out at the store.", "play": "ep_the_map"},
+  {"do": "talk", "who": "pip", "h": [7, 17.8], "g": "Look at Everett’s map, in the store.", "play": "ep_the_map"},
   {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_counter"]}, "h": [7, 17.8], "label": "Say what goes on the hill", "g": "Say what goes on the hill.", "before": [{}, [["?", [["A tree.", [["!", "flag", "hill_tree"], ["pip", "n", "A big one, or one that’s going to be?"]]], ["A pumpkin.", [["!", "flag", "hill_pumpkin"], ["pip", "n", "A smiling one. They’ve got to be able to tell."]]], ["A bench.", [["!", "flag", "hill_bench"], ["pip", "n", "For two. I’ll do the road in it."]]], ["Nothing, thanks.", [["!", "flag", "hill_white"], ["pip", "n", "I’ll just go round it once, so it’s on purpose."]]]]]]], "play": "ep_the_map/2", "fx": {"give": {"I:everett_map": 1}, "heart": {"pip": 250}}}]},
 
 {"id": "ep_board", "gate": {"done": "ep_cup"}, "mine": "It says LOST: ONE CAT. Somebody’s written under it, ‘It’s in our kitchen.’",
  "steps": [
-  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [7, 19.4], "label": "Hang it back up", "sfx": "thud", "g": "Caitlyn wants the corkboard back up. It’s behind the counter.", "tell": ["She’s washed it. There’s more hole than cork, and she’s got one pin."]},
+  {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [7, 19.4], "label": "Hang it back up", "sfx": "thud", "g": "Put the corkboard back up for Caitlyn. It’s behind the counter.", "tell": ["She’s washed it. There’s more hole than cork, and she’s got one pin."]},
   {"do": "use", "at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "h": [7, 19.4], "label": "Pin something up", "sfx": "page", "g": "Pin something on the board.", "play": [["?", [["EGGS. FORTY THE DOZEN.", [["mae", "l", "Forty! I’ll take two. Don’t tell anybody."]]], ["FOUND: ONE CAT.", [["mae", "l", "There’s only the one cat! It’s got four homes!"]]]]], ["", "By dinnertime there’s nine more. One says LOST: ONE CAT. Somebody’s written under it. It’s in our kitchen."]], "fx": {"flag": ["board2"], "heart": {"mae": 100}}}]},
 
 {"id": "ep_hollis_drive", "gate": {"done": "ep_cup"}, "mine": "The back of the sign’s blank. He’d brought paint.",
@@ -77,7 +77,7 @@
  "steps": [
   {"do": "talk", "who": "corwin", "h": [7, 18], "g": "Wave Corwin off. He’s got the keys in his hand.", "play": "ep_fallow_bridge", "fx": {"mark": "gone2", "heart": {"corwin": 200}}},
   {"do": "until", "is": {"since": ["gone2", 9]}, "idle": 1},
-  {"do": "talk", "who": "corwin", "h": [7, 18], "g": "Corwin’s back. He’s got something for you.", "tell": ["It’s a crate of peaches, from a yellow porch. He’s eaten two. He tells you about the road for half an hour. It was straight."], "fx": {"give": {"I:peaches2": 6}}}]},
+  {"do": "talk", "who": "corwin", "h": [7, 18], "g": "Talk to Corwin. He’s back, with something for you.", "tell": ["It’s a crate of peaches, from a yellow porch. He’s eaten two. He tells you about the road for half an hour. It was straight."], "fx": {"give": {"I:peaches2": 6}}}]},
 
 {"id": "ep_letter_in", "first": 1, "gate": {"any": [{"flag": "letter40"}, {"flag": "burning"}, {"flag": "train12"}]},
  "steps": [
