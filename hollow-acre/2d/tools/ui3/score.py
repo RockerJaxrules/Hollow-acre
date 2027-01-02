@@ -166,4 +166,40 @@ def chase(out):
         for i in range(8):s.put(fiddle([76,75][i%2]-(b-28),.5*s.B),s.at(b,i/2),.09,.4*(-1)**i,.8)
     for b,q,n in ((27,0,83),(27,1,84),(27,2,86),(27,3,85)):s.put(box(n),s.at(b,q),.05,-.4,1.2)
     s.write(out,.105,.0012,1.6,3.4)
-{'morning':morning,'night':night,'evening':evening,'town':town,'rain':rain,'chase':chase}[sys.argv[1]](sys.argv[2])
+# ---------------- what stands under a thing that isn't right (src/mind3.js, decisions 200 and 208). Four small pieces, and the fourth is hardly one
+def sag(x,c):            # the same sound, c cents flat, and sinking a little as it goes
+    n=len(x);q=2**(c/1200);return np.interp(np.arange(n)*q*(1+.0000001*np.arange(n)/SR),np.arange(n),x,right=0)
+def breath(d,fc):        # air through a gap
+    t=np.arange(int(d*SR))/SR;return lp(R.normal(size=len(t)),fc)*np.sin(np.pi*np.minimum(1,t/d))**2
+# dread: two low strings a hair apart, so that they beat; now and then a piano a long way down. Nothing in it is a tune, and nothing in it arrives
+def dread(out):
+    s=Song(40,4,14)
+    for b,k,l in ((0,28,8),(4,35,6),(7,28,7),(9,34,5)):
+        for c,pan in ((0,-.4),(13,.4)):s.put(sag(strings(k,s.BAR*l,.35),c),s.at(b,0),.15 if k<30 else .07,pan,.6)
+    for b,q,n in ((2,1,24),(5,2.5,25),(8,0,24),(10,3,30),(12,1,24)):s.put(piano(n,6.5),s.at(b,q)+hum(.05),.30,0,.9)
+    for b,n in ((3,64),(8,63),(11,64)):s.put(sag(strings(n,s.BAR*2,.3),28),s.at(b,2),.014,.6 if b%2 else -.6,1.5)
+    for b,q in ((1,2),(6,0),(10,1)):s.put(breath(4.5,520),s.at(b,q),.5,.5 if b%4 else -.5,.9)
+    s.write(out,.075,.004,4.6,1.2)
+# wrong: the morning's own tune at less than half its pace, on the music box and an old piano. The note it climbs to is never there, and it goes flat as it goes on
+def wrong(out):
+    s=Song(38,4,18);A=[(0,0,71),(0,1.5,72),(0,2,74),(1,0,None),(1,2,74),(1,3,71),(2,0,71),(2,1.5,69),(2,2,67),(3,0,69),(4,0,71),(4,1.5,72),(4,2,74),(4,3,79),(5,0,None),(5,2,76),(6,0,76),(6,1.5,74),(6,2,72),(7,0,None)]
+    for rep,off in ((0,1),(1,9)):
+        for b,q,n in A:
+            if n is None:continue
+            c=8+3*(b+8*rep)+R.uniform(-5,5);s.put(sag(box(n+12),c),s.at(off+b,q)+hum(.05),.085,-.35,1.2)
+            if rep and q==0:s.put(sag(piano(n-12,5),c*1.6),s.at(off+b,q)+hum(.06),.16,.25,.9)
+    for b,k in ((0,43),(4,40),(8,43),(12,39)):s.put(sag(strings(k,s.BAR*4,.35),18),s.at(b,0),.05,.3,.9)
+    s.write(out,.055,.0035,4.4,1.3)
+# hush: the room with everything taken out of it but one thing. A tick, like a watch's in another room; each comes a little later than the last, and the last one doesn't come
+def hush(out):
+    s=Song(60,4,13);t=1.5;k=0
+    while t<46:
+        x=knock(1850 if k%2 else 1620,.05)+np.pad(knock(330,.05)*.4,(0,0));s.put(lp(x,3200),t,.05,.25,1.4);t+=2.1*1.055**k;k+=1
+    s.write(out,.006,.00035,3.0,1.6)
+# sting: not a bang. Everything breathes in, and is cut off (three times in the whole game, and no more)
+def sting(out):
+    s=Song(60,4,1);n=int(3.1*SR);t=np.arange(n)/n;e=t**2.6
+    for k,c,pan in ((40,0,-.5),(41,0,.5),(52,20,-.2),(59,-15,.3),(64,30,0),(65,0,.6)):s.put(sag(strings(k,4.2,1.1),c)[:n]*e,.1,.20,pan,.5)
+    s.put(piano(24,3.5),3.2,.45,0,1.1);s.put(piano(25,3.5),3.2,.40,0,1.1)
+    s.write(out,.10,.0005,2.4,2.4)
+{'morning':morning,'night':night,'evening':evening,'town':town,'rain':rain,'chase':chase,'dread':dread,'wrong':wrong,'hush':hush,'sting':sting}[sys.argv[1]](sys.argv[2])
