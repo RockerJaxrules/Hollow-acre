@@ -71,7 +71,7 @@ PAST_BOX = ('scarf', 'bow')       # may stand past her head part's box: the scar
 # into the look when it is picked (wardui378.js: the eyepatch's frame, the hoops' metal), that default, so the item as
 # picked draws as drawn. The outline never recolours
 KEYS = {
-    'round': {'frame': ('frame', 'cloth', 'O', {'L': 2, 'O': 3, 'P': 4}), 'lens': ('lens', 'cloth', 'S', {'S': 5})},
+    'round': {'frame': ('frame', 'cloth', 'O', {'I': 1, 'L': 2, 'O': 3, 'P': 4}), 'lens': ('lens', 'cloth', 'S', {'S': 5})},
     'shades': {'frame': ('frame', 'cloth', 'I', {'I': 1}), 'lens': ('lens', 'cloth', 'd', {'a': 1, 'd': 3, 'f': 4, 'S': 5})},
     'eyepatch': {'frame': ('frame', 'cloth', '#1e1a1c', {'L': 2, 'O': 3, 'P': 4})},
     'hoops': {'metal': ('metal', 'cloth', 'O', {'I': 1, 'L': 2, 'O': 3, 'P': 4, 'S': 5})},

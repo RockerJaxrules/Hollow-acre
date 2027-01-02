@@ -1,0 +1,20 @@
+/* Whose small figure is still an old drawing (decision 216): everybody who can appear in the new game, by the sheet they are really drawn from.
+     node tools/v3/test_oldfolk.js <url of the build, no query> [list]
+   - the town: everyone in npcs, by src/people3.js (PE3.on: the new figure, in use);
+   - the train and the later chapters (src/chap8.js): their own sheet under spr/v3/people, or one of spr/v3/train, which are town sheets washed over;
+   - the player, her and him: every clip and facing of the plain sheet the game can play, from the reset sheets (shNeed, shPlan).
+   (tools/v3/test_figures.js goes through the scenes: who is drawn there.) KNOWN names those that are waiting to be drawn, with the chapter they are met in: an old figure that isn't named there fails, and so does a name that has
+   been drawn since (take it out). tools/v3/oldart.js goes through the places and scenes and names every other old picture. */
+const {chromium}=require('playwright');const [,,BASE,LIST]=process.argv;let bad=0,n=0;const ok=(w,v,got)=>{n++;if(!v)bad++;console.log((v?'ok   ':'FAIL ')+w+(v?'':'  '+JSON.stringify(got).slice(0,900)));};
+const KNOWN={town:{vera:5,ada:5},train:{rook:8,emmanuel:8,stroud:8,horace:8,bellweather:8,gedge:8,hargis:8,fell:8,lyman:8,bastien:8},
+  // (row: the clip) what her plain sheet has no drawing of her own for: the game shows another of her new rows there (test_figures.js holds it to that) until it is drawn
+  her:{'hurt S':1,'spellcast N':1,'spellcast W':1,'spellcast S':1,'spellcast E':1,'sit N':1,'sit W':1,'sit S':1,'sit E':1,'thrust N':1,'thrust W':1,'thrust S':1,'thrust E':1},him:{}};
+const same=(w,got,known)=>{const g=new Set(got),k=Object.keys(known);ok(w+': nobody and nothing old but what is known ('+k.length+')',!got.some(x=>!(x in known)),got.filter(x=>!(x in known)));ok(w+': the list of the known is up to date',k.every(x=>g.has(x)),k.filter(x=>!g.has(x)));};
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1280,height:720},serviceWorkers:'block'});await c.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+  const p=await c.newPage(),E=[];p.on('pageerror',e=>E.push(String(e.stack||e).slice(0,240)));await p.goto(BASE+'?v3=1&sh=1',{timeout:90000,waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:120000});
+  const ev=s=>p.evaluate(s=>__game.ev(s),s);await p.click('#begin');for(let i=0;i<80&&!await ev("WDU.on&&!!SH.idx&&Object.keys(PEOPLE3).every(k=>PE3.on[k]!==undefined)");i++)await p.waitForTimeout(150);await p.waitForTimeout(2500);
+  const town=JSON.parse(await ev("JSON.stringify(npcs.map(n=>[n.def.id,n.def.name,!!PE3.on[n.def.id]]))"));if(LIST)for(const [i,nm,on] of town)console.log(`     ${i} ${nm}: ${on?'new':'old'}`);ok('the town is there',town.length>20,town.length);same('the town',town.filter(t=>!t[2]).map(t=>t[0]),KNOWN.town);
+  const train=JSON.parse(await ev("JSON.stringify(Object.keys(CP8_NAME))")),old=[];for(const i of train)if(!await ev(`!!PE3.on['${i}']`)){const r=await p.evaluate(async i=>(await fetch('spr/v3/people/'+i+'.png',{method:'HEAD'})).ok,i).catch(()=>false);if(!r)old.push(i);}
+  if(LIST)console.log('     later chapters: '+train.map(i=>i+' '+(old.includes(i)?'old':'new')).join(', '));same('the train and the later chapters',old,KNOWN.train);
+  for(const bd of ['f','m']){const who=bd==='f'?'her':'him',L=JSON.parse(await ev(`(()=>{const w=shSampleLook('${bd}');w.body='${bd}';const P=shPlan(w),o=[];for(const [k,F] of Object.entries(SPR.farmer.clips))for(const [d,v] of Object.entries(F))if(Array.isArray(v)&&v[0]<29&&!P.per[''][v[0]])o.push(k+' '+d);return JSON.stringify(o);})()`));same('the player, '+who,L,KNOWN[who]);}
+  ok('no errors',!E.length,E);await b.close();console.log(bad?`${bad} of ${n} FAILED`:`${n} passed`);process.exit(bad?1:0);})().catch(e=>{console.log('FAIL stopped: '+String(e.stack||e).slice(0,400));process.exit(1);});

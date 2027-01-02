@@ -17,7 +17,7 @@ walking sheet's rows there). Each sheet is checked:
   - the feet: a shoe layer's frame ends on the row today's shoe layer's frame ends on (the soles on row 61, the anchor
     on row 60);
   - its colours: only the layer's keys, its fixed and derived colours and the outline;
-  - #ff00ff (a hat's cut mark) only in hats;
+  - #ff00ff (a hat's cut mark) and the hat's "brim" colour (its brim's shade) only in hats;
   - no soft alpha.
 The index lists each sheet with its source, its rows, the frames it draws (a 9-bit mask per row) and its keys, and each
 body's data file (body_<f|m>.json). The loader (src/sh1.js) reads only the index; with no sheets listed nothing changes.
@@ -168,6 +168,8 @@ def check_sheet(n, strict):
     cols = {tuple(int(v) for v in p) for p in a[op][:, :3]}
     if part == 'hat':
         ok.add((255, 0, 255))
+        if js.get('brim'):
+            ok.add(hexrgb(js['brim']))      # the brim's shade, a mark the composer never draws (src/sh1.js shRows)
     elif (255, 0, 255) in cols:
         errs.append('%s: #ff00ff (the hat cut mark) outside a hat' % n)
     bad = cols - ok - {(255, 0, 255)}
@@ -215,6 +217,8 @@ def check_sheet(n, strict):
     entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': rows or [0, 29], 'frames': {str(r): v for r, v in sorted(fr.items())},
              'keys': js.get('keys', {}), 'outline': js.get('outline', '#2e1a01'), 'fixed': js.get('fixed', []),
              'derive': js.get('derive', [])}
+    if js.get('brim'):
+        entry['brim'] = js['brim']
     return entry, errs, notes
 
 

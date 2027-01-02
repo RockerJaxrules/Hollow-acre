@@ -1297,6 +1297,12 @@ def write(outdir, b, install=False):
         import farm_her
         names = [n for n in names if n != 'pl_tool_axe_bite_f']
         names += [n for n in farm_her.overlay(outdir) if n not in names]
+        # what she takes up, in every garment (rows 16-19: act_her.py, decision 219), and what both wear on their heads: the hats that passed, glasses,
+        # scarf, hoops, bow, eyepatch (head_lay.py)
+        import act_her
+        act_her.overlay(outdir)
+        import head_lay
+        names += [n for n in head_lay.overlay(outdir) if n not in names]
     return names
 
 

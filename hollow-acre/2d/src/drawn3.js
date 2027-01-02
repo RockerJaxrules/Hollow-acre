@@ -9,7 +9,7 @@
    (sh1Drawn). The look itself, and so the save, is never changed.
    Makeup and marks have no sheet of their own, they are painted on the face. D3_BLANK names the ones that leave not one pixel on the new face yet: they are grey as
    well. When a mark of its own comes for the new face (SH.face) its piece comes alive; tools/v3/test_drawn.js checks that every one offered shows. ================= */
-const D3_BLANK=/^(shadow|blush|mole|scar|tattoo):|^brows:none$|^paint:(grin|tears|mask|half)$/;
+const D3_BLANK=/^(shadow|blush|mole|scar|tattoo|socks|hand|wrist):|^brows:none$|^paint:(grin|tears|mask|half)$/;
 const D3={ver:-1,has:new Map(),look:new Map(),raw:0,rnd:false,at:'',words:'Not drawn yet'};
 let sh1Has=()=>true,sh1Miss=()=>[],sh1Rows=()=>[],sh1Drawn=w=>w;
 if(V3.on&&typeof SH!=='undefined'&&SH.on&&SH.base&&SH.base.wdLayers){
