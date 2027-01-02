@@ -55,8 +55,8 @@ if(MIND3.on){
       look:{at:e=>e.p,r:.9,say:'The hook’s empty. The boards under it are wet.'}},
     // your own face, half a second behind you
     {id:'late',gap:8,when:()=>two()&&glass()&&MIND3.still>1.1,set(e){e.t=0;mood('still',12);},tick(dt,e){if(S.room!=='cabin')return true;e.t+=dt;const m=thing(/^in_mirror$/);if(!m)return true;const d=Math.abs(P.x-m.x);if(MIND3.still<.05)e.went=1;return e.t>10||(e.went&&MIND3.still>.9);},late:.62},
-    // somebody by the corn with his back to you. By day there's a post there, with a coat on it
-    {id:'corn',gap:8,when(){if(!two()||S.day<4||S.room||S.hour<17.5||S.hour>19.4||hunt()||typeof cut3Elias!=='function')return false;const c=PLACE_MARKS.deep_corn&&PLACE_MARKS.deep_corn.coat;if(!c)return false;const x=c[0]-1.15,z=c[1]-.35,d=Math.hypot(P.x-x,P.z-z);return d<26&&!onScreen(x,z,80);},
+    // somebody by the corn with his back to you. By day there's a post there, with a coat on it (shut: it doesn't begin in the game until he has a figure of his own)
+    {id:'corn',shut:1,gap:8,when(){if(!two()||S.day<4||S.room||S.hour<17.5||S.hour>19.4||hunt()||typeof cut3Elias!=='function')return false;const c=PLACE_MARKS.deep_corn&&PLACE_MARKS.deep_corn.coat;if(!c)return false;const x=c[0]-1.15,z=c[1]-.35,d=Math.hypot(P.x-x,P.z-z);return d<26&&!onScreen(x,z,80);},
       set(e){const c=PLACE_MARKS.deep_corn.coat;e.x=c[0]-1.15;e.z=c[1]-.35;e.a=0;e.seen=0;},
       tick(dt,e){const on=!S.room&&onScreen(e.x,e.z-1,44),d=Math.hypot(P.x-e.x,P.z-e.z);if(on){if(!e.seen)mood('still',30);e.seen+=dt;}if(e.seen>.5&&!on)return true;if(!e.seen)return S.room||S.hour>20.2||S.hour<12?'later':false;
         if(!e.go&&(d<6.4||e.seen>14))e.go=1;if(e.go){const v=Math.min(2.9,(e.v=(e.v||0)+dt*2.4));e.z-=v*dt;e.a+=v*dt;}return false;},off(){mood('');},
@@ -69,7 +69,7 @@ if(MIND3.on){
 
   // ---- which, and when
   const spaced=e=>{const l=md3S().last;return l===undefined||l>now()||now()-l>=Math.max(.34,e.gap||0);};
-  const may=e=>!md3Done(e.id)&&(MIND3.only?MIND3.only===e.id:spaced(e))&&(()=>{try{return !!e.when();}catch(x){return false;}})();
+  const may=e=>!(e.shut&&MIND3.only!==e.id)&&!md3Done(e.id)&&(MIND3.only?MIND3.only===e.id:spaced(e))&&(()=>{try{return !!e.when();}catch(x){return false;}})();
   const mark=e=>{const m=md3S();m.done[e.id]=S.day;m.last=+now().toFixed(2);MIND3.log.push(e.id);};
   const begin=q=>{const e=Object.assign({},q,{t:0});if(e.set&&e.set(e)===false)return false;MIND3.cur=e;mark(e);return true;};
   const end=why=>{const e=MIND3.cur;if(!e)return;MIND3.cur=null;if(e.off)try{e.off(e);}catch(x){console.error(x);}if(why==='later'){delete md3S().done[e.id];MIND3.log.pop();MIND3.wait=performance.now()+20000;}};
