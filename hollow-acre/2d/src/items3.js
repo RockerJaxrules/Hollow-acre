@@ -22,7 +22,7 @@ if(V3.on){
   for(const k of ['kindling','watch3'])if(ITEMS[k]&&ITM3.list.includes(k))ITEMS[k].icon=k;   // they borrowed the wood's and the iron's
   img3('spr/v3/items.png',im=>{ITM3.list.forEach((k,i)=>{const s=/_s$/.test(k),w=/_w$/.test(k),n=s?16:32,c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(im,i%8*32,(i>>3)*32,n,n,0,0,n,n);
       const id='mem:item3_'+k,q=s?'icon_'+k.slice(0,-2):w?k:'icon32_'+k;ITM3.cv[k]=IMG[id]=c;
-      SPR[q]=Object.assign({foot:[0,0,0,0]},SPR[q]||{},s?{src:id,fw:16,fh:16,ax:8,ay:15}:w?{src:id,fw:32,fh:32,ax:16,ay:29}:{src:id,fw:32,fh:32,ax:16,ay:32});if(!s)ICON[k]=c.toDataURL();
+      SPR[q]=Object.assign({foot:[0,0,0,0]},SPR[q]||{},s?{src:id,fw:16,fh:16,ax:8,ay:15}:w?{src:id,fw:32,fh:32,ax:16,ay:29}:{src:id,fw:32,fh:32,ax:16,ay:32});if(!s)ICON[k]=icMid(c).toDataURL();
       const f=/^fish_(.+)$/.exec(k);if(f&&typeof FISH_LOOK!=='undefined'&&FISH_LOOK[f[1]]){FISH_ICV[f[1]]=c;ICON['fish~'+f[1]]=ICON[k];}});   // the ten fish by kind: bag, reel, catch and card
     for(const o in ITM3.as)if(ITM3.cv[ITM3.as[o]])ICON[o]=ICON[ITM3.as[o]];
     try{if(S.mode==='play')renderHotbar();}catch(e){}});

@@ -191,7 +191,7 @@ function gradeIcon(kind){const grade=kind==='rod'?'rod'+(S.rod||1):toolGrade(kin
     const fr=METAL_V2[kind==='can'?'tin':'iron'],to=METAL_V2[grade];
     if(to&&to!==fr){const map=new Map(['s','b','m','l','e','p'].map(k=>[(fr[k][0]<<16)|(fr[k][1]<<8)|fr[k][2],to[k]]));
       for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const t=map.get((D[i]<<16)|(D[i+1]<<8)|D[i+2]);if(t){D[i]=t[0];D[i+1]=t[1];D[i+2]=t[2];}}}
-    g.putImageData(d,0,0);return GRADE_ICON[key]=c.toDataURL();}
+    g.putImageData(d,0,0);return GRADE_ICON[key]=icMid(c).toDataURL();}
   // which pixels change: metal (grey) for blades and heads, green for the can, the wood of the rod
   const pick=(r,gg,b)=>{const [h,sat,v]=rgbHsv(r,gg,b);if(kind==='can')return h>80&&h<170&&sat>.15&&v>.05;   /* the can's darkest greens too: they stayed green on the copper can (owner: upgrades get their own colours) */if(kind==='rod')return h>15&&h<45&&sat>.3&&v>.2;return sat<.21&&v>.28;};
   const cols=new Map();for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;if(!pick(D[i],D[i+1],D[i+2]))continue;const k=(D[i]<<16)|(D[i+1]<<8)|D[i+2];cols.set(k,.3*D[i]+.59*D[i+1]+.11*D[i+2]);}
@@ -199,9 +199,9 @@ function gradeIcon(kind){const grade=kind==='rod'?'rod'+(S.rod||1):toolGrade(kin
   const M=Object.assign({},METAL[grade]||{},h2&&METAL2[grade]||{});const ramp=kind==='rod'?ROD_RAMP(S.rod||1):[M.s||TOOL_PAL.s,M.b||TOOL_PAL.b,M.m||TOOL_PAL.m,M.l||TOOL_PAL.l,M.e||TOOL_PAL.e];
   const map=new Map(sorted.map(([k,L])=>[k,ramp[Math.max(0,Math.min(4,Math.round((L-lo)/Math.max(1,hi-lo)*4)))]]));
   if(grade!=='iron'&&!(kind==='can'&&grade==='tin')&&true)for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const to=map.get((D[i]<<16)|(D[i+1]<<8)|D[i+2]);if(to){D[i]=to[0];D[i+1]=to[1];D[i+2]=to[2];}}
-  g.putImageData(d,0,0);return GRADE_ICON[key]=c.toDataURL();}
+  g.putImageData(d,0,0);return GRADE_ICON[key]=icMid(c).toDataURL();}
 {const _io=iconOf;iconOf=function(spr){if(spr==='hoe'||spr==='can'||spr==='pick'||spr==='axe'||spr==='rod'){const u=gradeIcon(spr);if(u)return u;}
-  const hk='icon32_'+spr,h2=typeof HD!=='undefined'&&HD.on&&HD.spr&&HD.spr[hk],im=h2&&HD.img[h2.src];if(im&&im.width){if(GRADE_ICON[hk])return GRADE_ICON[hk];const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);return GRADE_ICON[hk]=c.toDataURL();}   /* the weapons' 2x icons */
+  const hk='icon32_'+spr,h2=typeof HD!=='undefined'&&HD.on&&HD.spr&&HD.spr[hk],im=h2&&HD.img[h2.src];if(im&&im.width){if(GRADE_ICON[hk])return GRADE_ICON[hk];const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);return GRADE_ICON[hk]=icMid(c).toDataURL();}   /* the weapons' 2x icons */
   return _io.apply(this,arguments);};}
 
 // ---- when a tool comes back upgraded, say so, and make its slot shine

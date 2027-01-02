@@ -54,8 +54,8 @@ function fishIconCanvas(sp){if(FISH_ICV[sp])return FISH_ICV[sp];const L=FISH_LOO
 // the rusted harmonica is junk you can still sell
 function junkIcon(){const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');g.fillStyle='#1a1410';g.fillRect(5,11,22,10);g.fillStyle='#8a8478';g.fillRect(6,12,20,8);g.fillStyle='#b8b2a4';g.fillRect(6,12,20,2);g.fillStyle='#7a4a2a';g.fillRect(6,15,20,2);
   g.fillStyle='#2a201a';for(let i=0;i<6;i++)g.fillRect(8+i*3,15,2,2);g.fillStyle='#a0582a';g.fillRect(19,13,4,2);return c;}
-for(const sp in FISH_LOOK){const k='fish~'+sp;ICON[k]=fishIconCanvas(sp).toDataURL();PRODUCE_NAMES[k]=FISH_BY_SP[sp][0];if(typeof SHIP_CAT!=='undefined')SHIP_CAT[k]='Fish';if(typeof GIFTS!=='undefined')GIFTS[k]=FISH_BY_SP[sp][0];}
-ICON.harmonica=junkIcon().toDataURL();PRODUCE_NAMES.harmonica='Rusted harmonica';if(typeof SHIP_CAT!=='undefined')SHIP_CAT.harmonica='Other';
+for(const sp in FISH_LOOK){const k='fish~'+sp;ICON[k]=icMid(fishIconCanvas(sp)).toDataURL();PRODUCE_NAMES[k]=FISH_BY_SP[sp][0];if(typeof SHIP_CAT!=='undefined')SHIP_CAT[k]='Fish';if(typeof GIFTS!=='undefined')GIFTS[k]=FISH_BY_SP[sp][0];}
+ICON.harmonica=icMid(junkIcon()).toDataURL();PRODUCE_NAMES.harmonica='Rusted harmonica';if(typeof SHIP_CAT!=='undefined')SHIP_CAT.harmonica='Other';
 // the backpack, the shipping bin and gifts see each kind of fish separately
 {const _ak=allItemKeys;allItemKeys=function(){const ks=_ak().filter(k=>k!=='P:fish');const seen=new Set();for(const b of S.basket){if(b.kind!=='fish')continue;const k='P:'+bkey(b);if(!seen.has(k)){seen.add(k);ks.push(k);}}return ks;};}
 {const _ii=itemInfo;itemInfo=function(key){if(key&&key.startsWith('P:fish~')){const id=key.slice(2),sp=id.slice(5),f=FISH_BY_SP[sp];const its=S.basket.filter(b=>bkey(b)===id);const n=its.length,v=its.reduce((a,b)=>a+b.value,0),raw=RAW.fish;

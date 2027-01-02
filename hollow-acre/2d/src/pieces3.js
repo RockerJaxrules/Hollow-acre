@@ -32,7 +32,7 @@ if(V3.on){
 for(const k in PC3.T){const T=PC3.T[k],names=Object.keys(T);if(!names.length)continue;
   for(const n of names){const [,,w,h,ax,ay]=T[n];if(n.includes('+'))continue;SPR[n]={src:'mem:'+n,fw:w,fh:h,ax,ay,foot:[0,0,0,0]};if(T[n+'+moon'])SPR[n].moon='mem:'+n+'+moon';}
   img3('spr/v3/pieces_'+k+'.png',im=>{for(const n of names){const [x,y,w,h]=T[n],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);IMG['mem:'+n]=c;
-      if(n.endsWith('+i')){const b=n.slice(0,-2);SPR['icon32_'+b]={src:'mem:'+n,fw:32,fh:32,ax:16,ay:32,foot:[0,0,0,0]};ICON[b]=c.toDataURL();BN3.img[b]=null;}}
+      if(n.endsWith('+i')){const b=n.slice(0,-2);SPR['icon32_'+b]={src:'mem:'+n,fw:32,fh:32,ax:16,ay:32,foot:[0,0,0,0]};ICON[b]=icMid(c).toDataURL();BN3.img[b]=null;}}
     PC3.in[k]=1;pc3Painted();try{if(S.mode==='play')renderHotbar();}catch(e){}});}
 // what stands in the valley is told its size; a list its picture
 const icon=(v,k,i)=>{for(const d of BN3.R[v]||[])if(d.k===k)d.icon=i;CRAFT_ICON[k]=i;};

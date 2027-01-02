@@ -136,7 +136,7 @@ function liIcon(id){if(LI_ICON[id])return LI_ICON[id];const c=document.createEle
   g.fillStyle='rgba(20,14,10,.95)';for(const [x,y] of out)g.fillRect(x,y,1,1);
   return LI_ICON[id]=c;}
 // as an item icon the rest of the game can show
-for(const k of ['tin','walt','flash','hood','cell'])try{ICON['li_'+k]=liIcon(k).toDataURL();}catch(e){}
+for(const k of ['tin','walt','flash','hood','cell'])try{ICON['li_'+k]=icMid(liIcon(k)).toDataURL();}catch(e){}
 // ---------------------------------------------------------------- owning, carrying, switching
 const liText=k=>({tin:'the tin lantern',walt:'Walt’s lantern',flash:'Dunn’s flashlight'}[k]);
 function liChanged(){try{lastHud='';updateHud();}catch(e){}try{renderHotbar();}catch(e){}try{liChip(true);}catch(e){}try{if(typeof coopSend==='function')coopSend(true);}catch(e){}}

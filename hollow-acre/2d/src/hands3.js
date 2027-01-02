@@ -9,6 +9,7 @@
      press shows it). Closed, it goes to the pocket or back to its shelf, unless you walk off.
    - At a door you knock: three raps, the hand down, a look up, and then the door answers. A press cuts it short.
    - A lantern that fills itself is seen filled; walking off breaks it off, the oil is in.
+   - The menu opens at once; on its Items page your figure takes the journal out and reads, and when it closes you put the journal away.
    ================= */
 const HN={on:false,T:null,sig:'',job:null,ok:null,cur:null,still:0,want:9,last:'',t:0,hold:0,at:null,open:0,oil:null,rest:0,test:0,eat:0,pad:0,pd:0};
 const HN_IM='hn:farmer';
@@ -84,6 +85,7 @@ function hnPad(){if(typeof GP==='undefined'||GP.mode!=='pad'||typeof gpDown!=='f
 // ---- once a frame, from where the player is drawn: what the hands do now, or null
 function hnTick(){const now=performance.now(),dt=Math.min(.1,(now-(HN.t||now))/1000);HN.t=now;if(!HN.on)return null;hnPad();
   if(!P.anim||HN.job&&HN.job.go)hnBuild();
+  hnFig(now);
   // the lantern filled itself, or you filled it from the flask
   {const f=S.flasks|0,u=S.fuel,o=HN.oil;HN.oil=[f,u];if(o&&f===o[0]-1&&u-o[1]>4&&u>=99)HN.oilT=now+2500;
     if(HN.oilT){if(now>HN.oilT||LI_ON&&liS().cur==='flash')HN.oilT=0;else if(hnCan()&&!S.paused&&P.clip==='idle'&&!P.walkTo&&!hnTalk()){HN.oilT=0;hnStart('oil',hnOil());}}}
@@ -98,7 +100,7 @@ function hnTick(){const now=performance.now(),dt=Math.min(.1,(now-(HN.t||now))/1
     return c.seq[c.i];}
   // standing about
   if(S.paused||!hnCan()||P.clip!=='idle'||P.walkTo||hnTalk()||hnHunted()||hnTorch()||(P.weaponSwingT||0)>now||typeof panelUp==='function'&&panelUp()){HN.still=0;return null;}
-  if(P.x!==HN.px||P.z!==HN.pz||P.dir!==HN.pd){HN.px=P.x;HN.pz=P.z;HN.pd=P.dir;HN.still=0;}
+  if(P.x!==HN.px||P.z!==HN.pz||P.dir!==HN.pf){HN.px=P.x;HN.pz=P.z;HN.pf=P.dir;HN.still=0;}
   if((HN.still+=dt)<HN.want||frameOf('farmer','idle',now/1000))return null;
   const L=Object.keys(HN_IDLE).filter(k=>k!==HN.last&&HN.ok.C[k]&&HN.ok.C[k][P.dir]);if(!L.length)return null;
   const k=HN.test&&L.includes(HN.test)?HN.test:L[hnRd(L.length)|0];HN.last=k;hnStart('idle',HN_IDLE[k](P.dir));return HN.cur.seq[0];}
@@ -120,6 +122,28 @@ function hnPaper(h,b){if(typeof h!=='string'||typeof M66!=='undefined'&&(M66.jrO
 {const _o=openNote;openNote=function(h,b){const was=hnOpen()||S.paused,k=!was&&hnCan()&&!hnTalk()&&!hnTorch()&&performance.now()-HN.open>600?hnPaper(h,b):null,r=_o.apply(this,arguments);HN.open=performance.now();
   if(k&&hnOpen()&&S.paused)try{const m=HN_UP[k]();hnStop();HN.rest=0;P.clip='idle';P.walkTo=null;hnStart('page',m.go,m);$('note').classList.add('hnhold');clearTimeout(HN.hold);HN.hold=setTimeout(hnShow,2600);}catch(e){hnShow();}
   return r;};}
+
+// ---- the journal with the menu: it opens at once, as ever, and in the free lower right corner of the Items page (not on a phone held upright, where there is none)
+// your figure takes the journal out, opens it and reads in it, turning a page now and then. When the menu closes, you put it away in the world, in .4 s
+const HNF={c:null,seq:null,i:0,t0:0,open:0,at:0,k:0,key:''};
+function hnFigK(){const b=$('bag'),c=HNF.c,no=[...b.querySelectorAll('button,#invGrid,#invTip,.invstats,.trash,#bagBody h3,#bagBody p')].map(e=>e.getBoundingClientRect()).filter(q=>q.width>2&&q.height>2);
+  const acts=b.querySelector('.acts'),B=b.getBoundingClientRect(),z=B.height/(b.offsetHeight||1)||1,up=acts&&acts.offsetWidth?Math.ceil((B.bottom-acts.getBoundingClientRect().top)/z)+2:14;   // (on a phone held sideways the buttons lie in the corner: over them, under the paper)
+  for(const k of [3,2])for(const y of [14,up]){c.style.width=36*k+'px';c.style.height=54*k+'px';c.style.bottom=y+'px';c.style.display='block';const a=c.getBoundingClientRect(),t=a.top+3*k*z;
+    if(t>B.top+8&&!no.some(q=>q.left<a.right+4&&q.right>a.left-4&&q.top<a.bottom&&q.bottom>t))return k;}
+  c.style.display='none';return 0;}
+function hnFig(now){const b=$('bag'),menu=!!b&&!b.hidden||typeof M66!=='undefined'&&M66.jr&&hnOpen();
+  if(menu&&!HNF.open){HNF.open=now;HNF.seq=null;}
+  if(!menu&&HNF.open){const long=now-HNF.open>300;HNF.open=0;HNF.seq=null;if(HNF.c)HNF.c.style.display='none';
+    if(long&&hnCan()&&!S.paused&&!hnTalk()&&!hnTorch()&&!hnHunted()&&!HN.cur&&!hnOpen()&&P.clip==='idle'&&!P.walkTo&&HN.ok.C.journal[P.dir])hnStart('off',hnSeq('journal',P.dir,[[2,110],[1,150],[0,140]]));}
+  if(!menu||!HN.ok||!b||b.hidden||GM_TAB!=='items'||innerWidth<innerHeight*1.15){if(HNF.c&&HNF.c.style.display!=='none'){HNF.c.style.display='none';HNF.k=0;}return;}
+  if(!HNF.c){const c=HNF.c=document.createElement('canvas');c.id='hnFig';c.width=36;c.height=54;c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;right:44px;bottom:14px;pointer-events:none;image-rendering:pixelated;display:none';}
+  if(HNF.c.parentNode!==b)b.appendChild(HNF.c);
+  if(!HNF.seq){HNF.seq=hnSeq('journal','S',[[0,150],[1,190],[2,130]]);HNF.i=0;HNF.t0=now;HNF.at=0;}
+  if(now-HNF.at>400||!HNF.k){HNF.at=now;HNF.k=hnFigK();}if(!HNF.k)return;
+  while(now-HNF.t0>=HNF.seq[HNF.i][3]){HNF.t0+=HNF.seq[HNF.i][3];if(now-HNF.t0>4000)HNF.t0=now;if(++HNF.i>=HNF.seq.length){HNF.seq=hnRead('S',2);HNF.i=0;}}
+  const f=HN.ok.C.journal.S[HNF.seq[HNF.i][2]],key=f.join()+HN.sig;if(HNF.key===key)return;HNF.key=key;const g=HNF.c.getContext('2d'),T=HN.T,im=IMG[hnThing(HN.ok.bd)];g.clearRect(0,0,36,54);
+  g.fillStyle='rgba(0,0,0,.34)';for(const [x,y,w] of [[8,50,20],[6,51,24],[6,52,24],[9,53,18]])g.fillRect(x,y,w,1);
+  g.drawImage(IMG[HN_IM],f[0]%9*48,(f[0]/9|0)*64,48,64,-6,-8,48,64);if(im&&f[1]>=0)g.drawImage(im,f[1]%9*T.tw,(f[1]/9|0)*T.th,T.tw,T.th,-6-T.tx,-8,T.tw,T.th);}
 
 // ---- a door
 function hnRap(){try{A.tone(172,.07,'sine',.2,{slide:96});A.hiss(.035,.13,'lowpass',1300);}catch(e){}}

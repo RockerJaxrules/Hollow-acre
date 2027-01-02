@@ -324,7 +324,7 @@ Object.assign(ITEMS,{
   mc_grease:{name:'Tin of axle grease',icon:'mc_grease',sell:5,desc:'Black, thick, and it gets everywhere. One tin keeps the windmill turning seven mornings.'},
   mc_feed:{name:'Sack of laying mash',icon:'mc_feed',sell:9,desc:'Ground grain for the hens. Keep the hen feeder full and they lay half as many eggs again.'},
   mc_flour:{name:'Sack of flour',icon:'mc_flour',sell:46,desc:'Barley flour from your own mill, ground fine. Worth more than the barley ever was.'}});
-for(const k of ['kero','grease','feed','flour']){try{const c=mc34Icon(k),key='icon32_mc_'+k;IMG['mem:'+key]=c;SPR[key]={src:'mem:'+key,fw:32,fh:32,ax:16,ay:16};ICON['mc_'+k]=c.toDataURL();}catch(e){}}
+for(const k of ['kero','grease','feed','flour']){try{const c=mc34Icon(k),key='icon32_mc_'+k;IMG['mem:'+key]=c;SPR[key]={src:'mem:'+key,fw:32,fh:32,ax:16,ay:16};ICON['mc_'+k]=icMid(c).toDataURL();}catch(e){}}
 {const _r=vendors.hollis.rows;vendors.hollis.rows=()=>{const r=_r();
   r.push({k:'mc_kero',name:'Kerosene ×5',desc:`Five cans from the pumps, for the feed mill and the milking machine. You have ${inv('mc_kero')}.`,price:30,can:true,buy(){addInv('mc_kero',5);updateHud&&updateHud();}});
   r.push({k:'mc_grease',name:'Tin of axle grease',desc:`Keeps a windmill turning seven mornings. You have ${inv('mc_grease')}.`,price:12,can:true,buy(){addInv('mc_grease',1);updateHud&&updateHud();}});return r;};}

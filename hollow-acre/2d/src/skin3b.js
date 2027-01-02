@@ -62,9 +62,9 @@ html.ui3:not(.sk3port) #bag#bag[data-tab=settings]>.acts{position:absolute;right
 SK3.win('note');
 // ---- a face: out of the big talking picture where there is one, else the head of the walking figure
 const PQ={w:128};function face(cv,id,w,h){const g=cv.getContext('2d');cv.width=w;cv.height=h;g.imageSmoothingEnabled=false;const im=typeof port3Im==='function'?port3Im(id,''):null;
-  const old=()=>{const c=mk('canvas');c.width=c.height=40;try{headIcon(id,c);}catch(e){}g.clearRect(0,0,w,h);const k=2,W=c.width*k,H=c.height*k;g.drawImage(c,Math.round((w-W)/2),h-H,W,H);};
+  const old=()=>{const c=mk('canvas');c.width=c.height=40;try{headIcon(id,c);}catch(e){}g.clearRect(0,0,w,h);const k=h>80?3:2,d=c.getContext('2d').getImageData(0,0,40,40).data,row=y=>{let a=-1,b=-1;for(let i=0;i<40;i++)if(d[(y*40+i)*4+3]>40){if(a<0)a=i;b=i+1;}return a<0?null:(a+b)/2;};let top=0,m=0,n=0;while(top<39&&row(top)==null)top++;for(let y=top+6;y<Math.min(40,top+26);y+=2){const r=row(y);if(r!=null){m+=r;n++;}}g.drawImage(c,Math.round(w/2-(n?m/n:20)*k),3-top*k,40*k,40*k);};   // (the crown on everybody's line, the head in the middle)
   const cut=()=>{const c=mk('canvas');c.width=128;c.height=200;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,128,200,0,0,128,200);const d=x.getImageData(0,0,128,200).data;let top=0;const row=y=>{let a=-1,b=-1;for(let i=0;i<128;i++)if(d[(y*128+i)*4+3]>40){if(a<0)a=i;b=i;}return a<0?null:[a,b];};while(top<199&&!row(top))top++;
-    let a=0,n=0;for(let y=top+12;y<top+52;y+=4){const r=row(y);if(r){a+=(r[0]+r[1])/2;n++;}}const mid=n?Math.round(a/n):64;g.clearRect(0,0,w,h);g.drawImage(c,mid-(w>>1),Math.max(0,top-3),w,h,0,0,w,h);};
+    let a=0,n=0;for(let y=top+12;y<top+52;y+=4){const r=row(y);if(r){a+=(r[0]+r[1])/2;n++;}}const mid=n?Math.round(a/n):64;g.clearRect(0,0,w,h);const L=Math.max(0,mid-(w>>1)),M=Math.min(128,mid+(w>>1)),seen=y=>{for(let i=L;i<M;i++)if(d[(y*128+i)*4+3]>40)return true;};while(top<199&&!seen(top))top++;g.drawImage(c,mid-(w>>1),top-3,w,h,0,0,w,h);};
   if(!im||im.bad){old();return;}if(im.complete&&im.naturalWidth){cut();return;}old();im.addEventListener('load',()=>cv.isConnected&&cut(),{once:true});}
 SK3.port=face;
 // ---- people

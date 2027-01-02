@@ -8,7 +8,7 @@ function cicoMake(key,draw){if(SPR['icon32_'+key])return key;const c=document.cr
     for(let y=Math.floor(y0);y<=y1;y++)for(let x=Math.floor(x0);x<=x1;x++){let ins=false;for(let a=0,b=pts.length-1;a<pts.length;b=a++){const [xa,ya]=pts[a],[xb,yb]=pts[b];if((ya>y+.5)!==(yb>y+.5)&&x+.5<(xb-xa)*(y+.5-ya)/(yb-ya)+xa)ins=!ins;}if(ins){const c2=fn(x,y);if(c2)p(x,y,1,1,c2);}}};
   draw(p,poly,H,g);
   const d=g.getImageData(0,0,32,32),D=d.data,out=[];for(let y=0;y<32;y++)for(let x=0;x<32;x++){if(D[(y*32+x)*4+3])continue;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<32&&Y<32&&D[(Y*32+X)*4+3]>40){out.push([x,y]);break;}}}
-  g.fillStyle='rgba(20,14,10,.92)';for(const [x,y] of out)g.fillRect(x,y,1,1);ICON[key]=c.toDataURL();CICO[key]=c;return key;}
+  g.fillStyle='rgba(20,14,10,.92)';for(const [x,y] of out)g.fillRect(x,y,1,1);ICON[key]=icMid(c).toDataURL();CICO[key]=c;return key;}
 {const W=CA_P.wood,O=CA_P.oak,I=CA_P.iron,C=CA_P.copper,B=CA_P.brass,L=CA_P.leather;
   cicoMake('it_flask',(p,poly)=>{poly([[9,29],[23,29],[23,15],[19,11],[19,7],[13,7],[13,11],[9,15]],(x,y)=>y>16?(x<12?'#e8c060':x>20?'#a8802c':'#c8a040'):x<12?'rgba(232,244,252,.75)':'rgba(170,200,220,.55)');
     p(10,15,1,13,'#ffffff');p(13,3,6,5,'#a87850');p(13,3,6,1,'#c89870');p(11,19,10,6,'#efe2b8');p(12,21,8,1,'#5a3a1a');p(13,23,6,1,'#8a6a3a');});
@@ -30,4 +30,4 @@ function cicoMake(key,draw){if(SPR['icon32_'+key])return key;const c=document.cr
 Object.assign(CRAFT_ICON,{flask:'it_flask',spr:'it_sprinkler',sprinkler:'it_sprinkler',club:'it_club',sickle:'it_sickle',machete:'it_machete',jacket:'it_jacket',coat:'it_coat',mail:'it_mail'});
 // the oil lamp's picture is the lit lamp and the table top, not the whole stand shrunk down
 if(!SPR.icon32_in_oillamp){const mk=()=>{const m=SPR.in_oillamp_n,im=m&&IMG[m.src];if(!im||!im.complete||!im.naturalWidth){setTimeout(mk,400);return;}const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  g.drawImage(im,0,0,m.fw,30,(32-m.fw)>>1,1,m.fw,30);ICON.in_oillamp=c.toDataURL();};mk();}
+  g.drawImage(im,0,0,m.fw,30,(32-m.fw)>>1,1,m.fw,30);ICON.in_oillamp=icMid(c).toDataURL();};mk();}

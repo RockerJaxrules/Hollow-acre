@@ -198,7 +198,7 @@ function shIcon(k){const i=SH_ICON.indexOf(k),im=IMG[SH_ICONS];if(i<0||!SH.on||!
   const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true}),M=new Map(),to=METAL[lv]||{};g.drawImage(im,i*32,0,32,32,0,0,32,32);
   if(rod)ROD_COL[0].forEach((q,j)=>M.set(wdKey(q),ROD_COL[lv-1][j]));else for(const q of 'sbmle')if(to[q])M.set(wdKey(TOOL_PAL[q]),to[q]);
   const d=g.getImageData(0,0,32,32),D=d.data;for(let p=0;p<D.length;p+=4){const t=D[p+3]&&M.get(wdKey([D[p],D[p+1],D[p+2]]));if(t){D[p]=t[0];D[p+1]=t[1];D[p+2]=t[2];}}
-  g.putImageData(d,0,0);return GRADE_ICON[key]=c.toDataURL();}
+  g.putImageData(d,0,0);return GRADE_ICON[key]=icMid(c).toDataURL();}
 function shIcons(){const im=new Image();im.onload=()=>{IMG[SH_ICONS]=im;const hb=$('hotbar');if(hb)for(const q of hb.querySelectorAll('img[data-ic]'))q.removeAttribute('src');try{renderHotbar();}catch(e){}};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[SH_ICONS]&&im.src!==PACK[SH_ICONS])im.src=PACK[SH_ICONS];};im.src=SH_ICONS+'?b='+BUILD_ID;
   const _g=gradeIcon;gradeIcon=function(k){return shIcon(k)||_g.apply(this,arguments);};}
 // ---- what an axe or a pick strikes (OWNER_QUEUE 152): how high it stands ('': on the ground, 'low': up to his knee, 'tall': above his belt) and what
