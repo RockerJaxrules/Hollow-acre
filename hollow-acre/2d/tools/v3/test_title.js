@@ -31,8 +31,10 @@ const COL="(id=>{const c=document.getElementById(id),g=c.getContext('2d'),s=new 
   {const d=await night("'You fell asleep on your feet.'",true);ok(dev+': a night that went wrong stays black',!d.on,d);}
   // the car: not at once, but when the black lasts
   await ev("(S.mode='trans',fade(1),1)");await sleep(1500);ok(dev+': no car for a short black',await ev("!document.getElementById('car3')"));ok(dev+': the car when it lasts',await till("!!document.getElementById('car3')",8000));await sleep(500);await G.shot('car');await ev("(fade(0),S.mode='play',1)");ok(dev+': and it is gone with the black',await till("!document.getElementById('car3')",4000));
-  // the bag's piece, by day; and the switch
-  if(dev==='d'){await ev("(S.hour=10,S.weather='clear',1)");await p.keyboard.press('KeyI');ok('d: the bag has its own quiet piece',await till("TITLE3.mus.now==='menu'",20000),await J("({n:TITLE3.mus.now,bag:!$('bag').hidden,h:S.hour})"));await p.keyboard.press('Escape');ok('d: and it ends with the bag',await till("!TITLE3.mus.now",9000));}
+  // the bag's piece: by day the valley has music of its own (music3.js), and while that plays the bag adds none to it; in the quiet between two pieces the bag has its own
+  if(dev==='d'){const M="({bag3:TITLE3.mus.now,valley:typeof MUS3==='undefined'?'':MUS3.now,bag:!$('bag').hidden,h:S.hour})";await ev("(S.hour=10,S.weather='clear',1)");ok('d: by day the valley has music',await till("!!MUS3.now",30000),await J(M));
+    await p.keyboard.press('KeyI');await sleep(3500);{const z=await J(M);ok('d: while it plays, the bag adds no piece of its own',z.bag&&!!z.valley&&!z.bag3,z);}
+    await ev("(MUS3.o&&MUS3.o.s.stop(),1)");ok('d: in the quiet between, the bag has its own piece',await till("TITLE3.mus.now==='menu'",20000),await J(M));await p.keyboard.press('Escape');ok('d: and it ends with the bag',await till("!TITLE3.mus.now",9000));}
   ok(dev+': no page error',!G.E.length,G.E);
  }catch(e){ok(dev+' ran to its end',false,String(e.stack||e).slice(0,400));}await b.close();}
  console.log(`${n-bad} of ${n} passed`);process.exit(bad?1:0);})();
