@@ -62,7 +62,7 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   v3Marks('black_lake',{house:[186,111],step:[186,111.7],dock:[196,111.4],dock_end:[196,116.4],ferry:[197.4,114.4],shore:[206,104.4],stand1:[202,104.6],stand2:[204,105.4],stand3:[208,105.4],stand4:[210.4,104.6],stand5:[212.6,103.6],dam:[228,256.4],view:[206,107]});v3Marks('drowned',{spire:[216,124.4],view:[214,116]});
   v3Marks('falls_stair',{foot:[100,-140.4],rock:[118,-172],stand:[117,-168.6],top:[118,-209],view:[110,-166]});v3Marks('quarry',{hut:[35,-168.4],step:[35,-167.7],ramp:[84,-139],mine:[50,-160],floor:[54,-150],view:[48,-154]});
   v3Marks('old_marrow',{stone:[18,-243.6],stand:[18,-242.4],hearth:[.4,-250.4],spring:[48,-275],lookout:[19,-195],tower:[26,-196],view:[18,-243]});v3Marks('rim_road',{gate:[280,-12],stand:[279,-9.6],view:[280,-14]});
-  v3Marks('marrow_halt',{door:[296,-69.6],step:[296,-68.9],platform:[298,-61.6],box:[290.6,-55.4],line:[303,-60],view:[297,-64]});v3Marks('rim_line',{view:[18,-289.4]});v3Marks('unlit_halt',{platform:[311,261.6],lamp:[313.6,261.6],view:[311,262]});
+  v3Marks('marrow_halt',{door:[296,-69.6],step:[296,-68.9],platform:[298,-61.6],box:[290.6,-55.4],line:[303,-60],view:[297,-64]});v3Marks('rim_line',{view:[18,-289.4]});v3Marks('unlit_halt',{platform:[307,261.6],lamp:[309.7,261.5],view:[307,262]});
   v3Marks('orchard',{door:[74,83],step:[74,83.7],scale:[80,85.2],gate:[58,88.6],view:[74,84]});
   // what the scripts of chapters 2 to 5 ask for besides
   v3Marks('farmhouse',{back:[-1.2,-12.2]});v3Marks('the_acre',{stile:[2.6,-1.4]});v3Marks('farm_yard',Object.assign({patch7:[-9.6,-14.4],scaffold:[-19.8,-14]},val3Named('patch',[[-18.6,-19.4],[-16.4,-20],[-14.2,-19.2],[-17.6,-21.2],[-15.2,-21.4],[-12.8,-20.8]])));
@@ -457,7 +457,7 @@ function val3Street2(){const O={porch:false,lit:false,night:null,noSteps:1},put3
 const V3PA={x:142,z:-30.2},V3FO={x:122,z:43};
 function val3Street3(){const wall=(x,z,L)=>{for(const [a,b,c,d] of L)addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);},put3=(n,x,z,...b)=>{wall(x,z,[b]);return val3Obj('v3_'+n,x,z,{noCol:1});},
     home=(spr,q,dz,w)=>{const e=val3Obj(spr,q.x,q.z+dz/PPM,{kind:'bld',noCol:1,noSteps:1});HOUSES.push({e,x:q.x,z:q.z,lit:false,w});reserve(q.x-6,q.z-5,q.x+6,q.z+1.6);return e;};
-  VAL3.pars=home('v3_parsonage',V3PA,-22,6.2);wall(V3PA.x,V3PA.z,[[-98,-60,135,-14]]);VAL3.parsF=val3Obj('v3_parsonage_front',V3PA.x,V3PA.z-14/PPM,{noCol:1,shw:0});put3('clothesline',132.65,-31.7,-66,-4,64,0);put3('herbs',139.25,-29.75,-39,-12,37,0);VAL3.barrow=put3('barrow_empty',148.3,-31.5,-34,-12,18,0);
+  VAL3.pars=home('v3_parsonage',V3PA,-22,6.2);wall(V3PA.x,V3PA.z,[[-98,-60,135,-14]]);VAL3.parsF=val3Obj('v3_parsonage_front',V3PA.x,V3PA.z-14/PPM,{noCol:1,shw:0});put3('clothesline',129.9,-26.7,-66,-4,64,0);put3('herbs',139.25,-29.75,-39,-12,37,0);VAL3.barrow=put3('barrow_empty',148.3,-31.5,-34,-12,18,0);
   VAL3.forge=home('v3_forge',V3FO,-60,7);wall(V3FO.x,V3FO.z,[[-112,-60,130,0],[-73,0,-50,8],[50,0,73,8]]);
   put3('cartwheel',117.25,43.31,-24,-8,28,0);put3('tub',124.06,43.41,-16,-10,16,0);put3('coal',126.7,43.1,-35,-14,34,0);put3('anvil',125.81,44.19,-13,-10,13,0);put3('grindstone',119.12,44,-24,-10,24,0);}
 // the forge's day: the doors back and the fire up while he's at it, banked when he's out; shut from half past five, the fire still showing between the doors till eleven. val3Forge('low'|'up'|'blown'|'shut') holds it
@@ -485,7 +485,7 @@ function val3Square(){val3Obj('v3_fountain_ring',150,38.2,{kind:'flat'});val3Obj
   val3Obj('v3_chalkboard',144.91,38.01,{noCol:1});addSeg(143.9,37.9,145.92,37.9,.12);val3Say(144.91,38.6,1.3,'Read','The Harvest Supper. Six tables, every name in town chalked against a seat. One place has a ring round it, and no name.');
   for(const [n,x,z] of [['stall_apples',140.91,40.39],['stall_squash',158.91,40.01],['stall_squash',140.59,46.39],['stall_apples',160,46.61]]){val3Obj('v3_'+n,x,z,{noCol:1});addRect(x-1.5,z-.7,x+1.5,z);}
   for(const [n,x,z,r] of [['barrel_apples',157.91,40.7,.34],['crate_potatoes',142.09,41.01,.42],['memorial',162.4,37.6,.72]]){val3Obj('v3_'+n,x,z,{noCol:1});addRect(x-r,z-.36,x+r,z);}
-  val3Box('parkbench',153.83,37.39);for(const [x,z] of [[139,36.61],[161,36.61],[139,49.01],[161,49.01]])val3Lamp3(x,z,1);val3Tree('v3_oak_2',141,36.51);val3Tree('v3_oak_6',157.59,36.2);
+  val3Box('parkbench',153.83,37.39);for(const [x,z] of [[139,36.61],[161,36.61],[139,49.01],[162.2,49.01]])val3Lamp3(x,z,1);val3Tree('v3_oak_2',141,36.51);val3Tree('v3_oak_6',157.59,36.2);
   VAL3.stalls=OBJ.filter(o=>/^v3_stall_/.test(o.spr));
   // the Harvest Market, on the 7th: Caitlyn's stall pays half again, and the barrel by the squash is the one you bob in
   const mk=(x,z,label,act)=>interact.push({x,z,r:1.25,v3:1,on:()=>{const f=fOn();return !!(f&&f.k==='market')&&!S.room;},label,ok:()=>true,act});
@@ -525,14 +525,14 @@ function val3FestSet(){if(!VAL3.feC)return;const f=fToday(),k=f?f.k:'';if(VAL3.f
 // ---------------------------------------------------------------- Marrow Hollow: Main Street, the square, the lanes, the pond
 function val3Town(){
   val3Store();val3Agnes();val3PostOff();val3Put('trashcan',141.95,20.4,.22);for(const x of [134.75,144.2,160.4,176.6,190])val3Lamp3(x,22.5,1);for(const x of [128.6,140,157.4,169.6,182])val3Lamp3(x,27.2,1);
-  val3Put('trashcan',176,21.4,.22);for(const x of [150.6,157.4,164,176.4])val3Box('planter',x,21.4);val3Put('st_main',144.4,29.8,.12);val3Put('signpost',77.9,28.5,.2,{label:'MARROW HOLLOW'});
+  val3Put('trashcan',176,21.4,.22);for(const x of [150.6,157.4,164,173.4])val3Box('planter',x,21.4);val3Put('st_main',144.4,29.8,.12);val3Put('signpost',77.9,28.5,.2,{label:'MARROW HOLLOW'});
   // Agnes's step; the hall's lawn; the tavern's tables
   val3Rail(164.6,20.2,174.6,20.2,'b');val3Tree('maple_gold',167.4,14.6);val3Tree('oak_green',172.8,16.2);val3Box('cart',179.6,16.8);
   val3Rail(188,19.5,194,19.5);val3Rail(194,14.4,194,19.5);val3Rail(188,14.4,194,14.4);val3Obj('cow_1',191.6,18.4,{kind:'cow'});addRect(190.8,18,192.4,18.4);
   // Pruitt's: a pump, tyres, a car up on its blocks
   val3Street2();val3Street3();
   val3Square();
-  for(const [x,z] of [[131.8,34],[131.8,45.4],[167.4,38],[168,52],[164.6,56],[156.4,61.2],[133.4,51.6],[118,57.6],[180.2,55]])val3Lamp3(x,z,1);val3Box('parkbench',136.8,41);
+  for(const [x,z] of [[131.8,34],[131.8,45.4],[167.4,38],[168,52],[164.6,56],[156.4,61.2],[133.4,51.6],[119.7,57.6],[180.2,55]])val3Lamp3(x,z,1);val3Box('parkbench',136.8,41);
   {const w=val3Put('watertower',171.4,42.4,0,{night:'watertower_n',kind:'prop',glow:1});addRect(w.x-1.5,w.z-1.1,w.x+1.5,w.z);}
   // the trades: the forge, Nell's yard, the school
   val3Box('lumber',158.6,64.6);val3Box('lumber',159.6,66.2);val3Box('firewood',168.6,64.8);val3Box('cart',169.8,68);
@@ -654,7 +654,7 @@ function val3Rim(){let q=[280,-14];{const W=T3.ways.filter(w=>w[0]==='stair')[1]
     for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<l;s+=.5){const x=lerp(a[0],b[0],s/l),z=lerp(a[1],b[1],s/l);if(!up(x,z))hit=0;else if(!hit){q=[x,z];hit=1;}}}}VAL3.rimAt=q;
   val3Gate('rim',q[0]-2.6,q[1]+1.2,q[0]+2.6,q[1]+1.8,[],'Try the gate','MARROW COUNTY RAILWAY COMPANY. Locked. There’s a wheel on the padlock.');{const g=VAL3.gates.rim;for(let i=0;i<3;i++)g.objs.push(obj('rgiron_h',q[0]-2.4+i*1.6,q[1]+1.8,{kind:'prop',noCol:1,clipw:1.7}));}val3Put('v3_fingerpost',q[0]-4.75,q[1]+2.3,.2);
   t3Patch(292,-74.4,301,-61.6,T3W.gravel,.4);building('house_c2',296,-70,{porch:false,lit:false});for(const z of [-60.6,-57.6])obj('deck',297.6,z,{kind:'flat'});val3L0(293.4,-62);val3L0(301,-55.6);for(const l of lamps.slice(-2))l.dead=true;val3Box('parkbench',294,-63);val3Box('parkbench',299,-63.2);val3Box('cart',291,-67);val3Put('signpost',300.6,-66,.2,{label:'MARROW HALT'});val3Box('crate',290.8,-61.6);val3Box('barrel',292,-60.8);
-  obj('deck',311,264,{kind:'flat'});val3L0(313.6,261.6);lamps[lamps.length-1].dead=true;val3Box('parkbench',309.4,260.4);}
+  obj('deck',307,264,{kind:'flat'});val3L0(309.7,261.5);lamps[lamps.length-1].dead=true;val3Box('parkbench',305.4,260.4);}
 // ---- the orchard, the Low Fields, the Rot
 function val3South(){building('barn_c',74,82.6,{porch:false,lit:false});val3Box('f_scale',80.4,83.8);val3Box('cart',60.2,84.2);val3Box('barrel',82.6,82.6);val3Box('barrel',83.8,82.9);val3Obj('applespill',70.4,84.8,{kind:'flat'});val3Box('crate',85.6,83.4);val3Box('crate',87,83.8);val3PathTo([[58,88.6],[66,86.4],[74,84.8],[78,86.6],[84,87]]);val3Put('signpost',57,86.4,.2,{label:'QUILL ORCHARD'});
   for(let i=0;i<6;i++)for(let j=0;j<3;j++){const x=56+i*6.6+(hash(i,j)-.5)*1.6,z=64+j*6+(hash(j,i)-.5)*1.4;if(t3Free(x,z,1.6)&&hash(i*3,j*7)>.14){val3Tree(hash(i,j*5)<.7?'apple_tree':'apple_gold',x,z);if(hash(i,j*9)<.4)val3Obj('applespill',x+.8,z+.9,{kind:'flat'});}}
@@ -807,6 +807,7 @@ function val3HandPics(L){const A=[],G=VAL3.hpic=new Map();VAL3.t3=new Map();for(
 // is there a trunk within rx, rz of a spot
 function val3Trunk(x,z,rx,rz){const A=Math.round(x/V3TS),B=Math.round(z/V3TS);for(let b=B-2;b<=B+2;b++)for(let a=A-2;a<=A+2;a++){const q=val3Tr(a,b);if(q&&Math.abs(q[0]-x)<rx&&Math.abs(q[1]-z)<rz)return true;}return false;}
 // a tree or a bush set down by hand that breaks the rule moves to the nearest free ground (its leaves and its round go with it); what isn't a plant stays where it was put
+const V3DOCKS=[[126,60.6],[196,112.6],[196,116]];   // the landing stages: no reeds grow up through their planks
 function val3Replant(){const cell=new Map(),K=(a,b)=>a*4096+b,put=(f,o)=>{for(let a=Math.floor(f[0]/4);a<=Math.floor(f[2]/4);a++)for(let b=Math.floor(f[1]/4);b<=Math.floor(f[3]/4);b++){const k=K(a,b);if(!cell.has(k))cell.set(k,[]);cell.get(k).push([f,o]);}};
   const pk=o=>/^(pumpkin|pumpkin_b|jack|v3p_pumpkin(white)?_[abc])$/.test(o.spr),plant=o=>o.kind==='tree'||o.kind==='pine'||o.kind==='bush'||pk(o),half=o=>pk(o)?.52:o.kind==='bush'?.5:V3BROAD.test(o.spr)?.95:.62,small=o=>o.grass||o.kind==='flat'||o.kind==='anim'||o.kind==='corn',box=(o,x,z)=>[x-half(o),z-.42,x+half(o),z+.06],L=[];
   for(const o of OBJ){if(o.room||o.x>=600)continue;if(plant(o)){L.push(o);continue;}if(small(o))continue;const f=/^v3_fence_h/.test(o.spr)?[o.x-.1,o.z-.62,o.x+2.1,o.z+.06]:footBox(o);if(f)put(f,o);}for(const h of HOUSES)if(h.x<600)put([h.x-h.w/2-.3,h.z-4,h.x+h.w/2+.3,h.z+1],h);for(const q of rects)if(q.x0<600)put([q.x0,q.z0,q.x1,q.z1],q);
@@ -827,12 +828,12 @@ function val3Occ(){VAL3.veil=null;const mine=new Set(),mit=new Set();for(const p
   for(const o of OBJ)if(!o.room&&o.x<600&&/windpump|silo|barn|watertower|water_tower/.test(o.spr)){const m=SPR[o.spr],w=Math.min(5,Math.max(2.6,(m?m.fw:64)/PPM/2+.4));F2.push([o.x-w,o.z-(/barn/.test(o.spr)?4:.5),o.x+w,o.z+6.2]);}
   for(const n of interact){const d=Object.getOwnPropertyDescriptor(n,'x');if(!d||!('value' in d)||mit.has(n)||!(n.x<600))continue;front(n.x,n.z,2.2,6.6,3.5,7.6);}for(const M of Object.values(PLACE_MARKS))for(const k of ['door','step'])if(M[k]&&M[k][0]<600)front(M[k][0],M[k][1],1.8,4.8,3.5,6.4);
   for(const o of OBJ)if(!o.room&&o.x<600&&!mine.has(o)&&/marker|milestone|_bound|chest|_parked_|rg_car_/.test(o.spr))F2.push([o.x-3,o.z-1,o.x+3,o.z+6.4]);
-  F2.push([291,-55,304,-48.4],[304,267,318,273.8]);   // (the two halts' platforms)
+  F2.push([291,-55,304,-48.4],[300.4,267,314,273.8]);   // (the two halts' platforms)
   const vw=VAL3.view=new Uint8Array(T3.w*T3.h);for(const q of F2){box(g,...q,2);box(vw,...q,1);}
   for(const o of OBJ){if(o.room||o.x>=600||mine.has(o))continue;const f=footBox(o),m=SPR[o.spr],mf=m&&m.foot||[0,0,0,0];if(f&&m&&!mf[0]&&!mf[2]&&/outcrop|rock_|sign|tarp|car_|heap/.test(o.spr)){const w=Math.min(2.6,m.fw/PPM*.46);f[0]=Math.min(f[0],o.x-w);f[2]=Math.max(f[2],o.x+w);}if(f){box(g,f[0]-1.1,f[1]-1.4,f[2]+1.1,f[3]+(/rg_car_|_parked_/.test(o.spr)?2.4:1.1),1);wide.push([f[0]-2.1,f[1]-1.6,f[2]+2.1,f[3]+1.5]);}}
   for(const [a,b,c,d] of wide)for(let z=Math.ceil(b);z<=Math.floor(d);z++)for(let x=Math.ceil(a);x<=Math.floor(c);x++){const k=t3I(x,z);if(k>=0&&!g[k])g[k]=3;}   // (an oak's roots reach two paces)
   for(const h of HOUSES)box(g,h.x-h.w/2-1.6,h.z-7,h.x+h.w/2+1.6,h.z+2.4,1);
-  for(const [a,b,c,d] of [[198,28,206,38],[218,30,228,41],[292,-64,303,-54],[305,258,317,268]])box(g,a,b,c,d,1);box(g,10,-195,28,-184,2);   // the bridge's ends, the two halts' platforms
+  for(const [a,b,c,d] of [[198,28,206,38],[218,30,228,41],[292,-64,303,-54],[301,258,313,268]])box(g,a,b,c,d,1);box(g,10,-195,28,-184,2);   // the bridge's ends, the two halts' platforms
   for(const q of rects)if(q.x0<600)box(g,q.x0-.7,q.z0-.7,q.x1+.7,q.z1+1,1);
   const R=.34;for(const q of rects)if(q.x0<600)box(nv,q.x0-R,q.z0-R,q.x1+R,q.z1+R,1);for(const c of circles)if(c.x<600)box(nv,c.x-c.r-R,c.z-c.r-R,c.x+c.r+R,c.z+c.r+R,1);
   for(const s of segs)if(s.x1<600){const n=Math.max(1,Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)*2));for(let i=0;i<=n;i++){const x=lerp(s.x1,s.x2,i/n),z=lerp(s.z1,s.z2,i/n),m=(s.r||.15)+R,h=Math.abs(s.z2-s.z1)<Math.abs(s.x2-s.x1),u=h?x:Math.round(x),v=h?Math.round(z):z;box(nv,Math.min(x-m,u),Math.min(z-m,v),Math.max(x+m,u),Math.max(z+m,v),1);box(g,x-1,z-1,x+1,z+1,1);}}
@@ -855,7 +856,7 @@ function val3Grow(i,j){const W=VAL3.W,x0=i*W,z0=j*W,o0=OBJ.length,c0=circles.len
     const wood=LAYERS.dark(Math.round(x),Math.round(z)),wat=wetBy(x,z);if(!wat&&(!wood||x>160&&x<190&&z>-48&&z<-37)&&!(even&&h>.9))continue;   // (the ground draws its own grass, stones and leaves)
     const dr=fbm(x*.13+7,z*.13+21),an=s=>{if(SPR[s]&&val3Fits(x,z,.66,s==='reeds')&&val3Whole(s,x,z,s==='reeds')&&!val3Trunk(x,z,.75,.4))obj(s,x,z,{kind:'anim',grass:1,fps:1.4,ph:q*2});};
     const big=(s,kind,r,o)=>{if(!even||!SPR[s])return;for(const [u,v] of [[0,0],[.45,.1],[-.45,-.1],[.1,.45],[-.1,-.45]]){const X=x+u,Z=z+v;if(val3Hit(X,Z)||!val3Fits(X,Z,r,0,kind==='bush'?1.15:.8)||!val3Whole(s,X,Z)||val3Trunk(X,Z,r+1.2,.84))continue;val3Obj(s,X,Z,Object.assign({kind},o||{}));if(kind==='bush')circles.push({x:X,z:Z-.15,r:.5});return;}};
-    if(wat){if(h<(val3Shoal(x,z)?.42:.012))an('reeds');else if(h<.5)big(q<.5?'rock_0':'rock_1','deco2',.6);continue;}
+    if(wat){if(h<(val3Shoal(x,z)?.42:.012)){if(!V3DOCKS.some(([a,b])=>Math.abs(x-a)<1.6&&Math.abs(z-b)<2.6))an('reeds');}else if(h<.5)big(q<.5?'rock_0':'rock_1','deco2',.6);continue;}
     if(wood){if(d==='pine'||d==='rim'){if(h<.05)an('fern_green');else if(h<.074)big(val3Oak('juniper',x,z),'bush',.55);else if(h<.09)big('rock_1','deco2',.6);}
       else if(h<.09*(dr>.5?1.5:.5))an(q<.5?'fern':'fern_green');else if(h<.12&&dr>.45)big(val3Oak(['bush_green','bush_red','bush_gold','elder','sumac'][(q*5)|0],x,z),'bush',.55);else if(h<.134)big(['stump_oak','stump_maple','rock_1'][(q*3)|0],'deco2',.45);continue;}
     if(d==='ash'){if(h>.96)big(q<.6?'stump_oak':'rock_1','deco2',.45);continue;}if(d==='rot'){if(h>.94)big(q<.5?'mushroom_b':'stump_oak','deco2',.4);continue;}
