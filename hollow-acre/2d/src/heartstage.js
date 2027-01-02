@@ -554,7 +554,7 @@ function hsTheGuest(done){const R=ROOMS.home_harlow||ROOMS.store,ox=R.ox,oz=R.oz
 
 // ---------- 12. Nell — "The box is finished": the carpentry, a box carved with your house and a figure in the window ----------
 function hsNellBox(done){const R=ROOMS.shop_carp||ROOMS.store,ox=R.ox,oz=R.oz;
-  const nell={x:ox+5,z:oz+2.5},you={x:ox+5,z:oz+4.6},box={x:ox+5,z:oz+3.55};let show=0;const CAM={x:ox+5,z:oz+3.5};
+  const nell={x:ox+8.4,z:oz+2.55},you={x:ox+8.4,z:oz+4.65},box={x:ox+8.4,z:oz+3.6};let show=1;const CAM={x:ox+8.4,z:oz+3.55};   // on the free floor by the stove: the trestles hid it; and it stands there from the first picture
   stage({room:ROOMS.shop_carp?'shop_carp':'store',hour:Math.min(Math.max(S.hour,10),16),player:{x:you.x,z:you.z,dir:'N'},cast:{nell:{x:nell.x,z:nell.z,dir:'S'}},cam:CAM,lead:750,
     light(L){glowAt(sx(box.x),sz(box.z)-18,34,[255,214,140],.26);hsVignette(.22);},
     props:[{x:box.x,z:box.z,draw(X,Y){if(show>0){ctx2.save();ctx2.globalAlpha=Math.min(1,show);shadow(X,Y,16);drawSpr('in_hopechest',X,Y);ctx2.restore();}}}],   // the real carved hope-chest, grounded

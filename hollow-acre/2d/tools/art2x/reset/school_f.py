@@ -169,7 +169,7 @@ def desk3(v=0):
 
 
 def hers():
-    """Miss Vance's desk: cherry, three panels to the front of it, turned feet, squared by herself every morning. The register, a brass bell with a black handle, an inkstand, and one red
+    """Miss Vance's desk: cherry, three panels to the front of it, turned feet, squared by herself every morning. The register, shut, a brass bell with a black handle, an ink pad, an inkstand, and one red
     apple that is never the same apple. Canvas 76 x 64, foot (38, 58)"""
     c = Cv(76, 64)
     F = 58
@@ -194,19 +194,17 @@ def hers():
     c.on(i, CHR[3]); c.on(i & (ys == 14), CHR[4]); c.on(i & (ys == 26), CHR[4]); c.on(i & (ys > 26), CHR[1]); c.on(i & (xs > 66) & (ys < 26), CHR[2])
     for (x, y, n) in ((8, 23, 11), (36, 24, 18), (57, 17, 7)):
         c.r(x, y, x + n, y, CHR[2])
-    # the register, open, a ribbon in it
-    b = poly(76, 64, [(25, 14), (36, 13), (37, 14), (48, 14), (51, 23), (38, 23), (37, 24), (22, 23)]); c.on(b, OUT); i = b & ~edge(b); c.on(i, PAP[3]); c.on(i & (xs > 34) & (xs < 38), PAP[1]); c.on(i & (ys == 22), PAP[1])
-    for y in (16, 18, 20):
-        c.r(27, y, 33, y, '#8a8070'); c.r(40, y, 46, y, '#8a8070')
-    c.r(37, 15, 37, 26, '#b03a34'); c.px(38, 27, '#b03a34')
-    # the bell
-    c.r(12, 1, 16, 10, OUT); c.r(13, 2, 15, 9, '#2a2024'); c.r(13, 2, 13, 8, '#6a5a58'); c.r(12, 7, 16, 9, OUT); c.r(13, 8, 15, 8, BRS[3])
-    b = poly(76, 64, [(12, 9), (16, 9), (18, 15), (20, 19), (20, 21), (8, 21), (8, 19), (10, 15)]); c.on(b, OUT); i = b & ~edge(b); c.on(i, BRS[2]); c.on(i & (xs < 13), BRS[3]); c.r(11, 13, 11, 18, '#fff0b0'); c.on(i & (xs > 16), BRS[1]); c.r(9, 20, 19, 20, BRS[3]); c.r(10, 22, 20, 22, CHR[1])
+    # the bell, behind; before it the ink pad for her stamp (she stands at the other side and stamps the library books: work_f.py cora, who has the books and the stamp)
+    c.r(24, 0, 28, 9, OUT); c.r(25, 1, 27, 8, '#2a2024'); c.r(25, 1, 25, 7, '#6a5a58'); c.r(24, 6, 28, 8, OUT); c.r(25, 7, 27, 7, BRS[3])
+    b = poly(76, 64, [(24, 8), (28, 8), (30, 14), (32, 18), (32, 20), (20, 20), (20, 18), (22, 14)]); c.on(b, OUT); i = b & ~edge(b); c.on(i, BRS[2]); c.on(i & (xs < 25), BRS[3]); c.r(23, 12, 23, 17, '#fff0b0'); c.on(i & (xs > 28), BRS[1]); c.r(21, 19, 31, 19, BRS[3]); c.r(22, 21, 32, 21, CHR[1])
+    c.r(23, 22, 31, 25, OUT); c.r(24, 23, 30, 24, '#7a2a3a'); c.r(24, 23, 30, 23, '#3a3c44')
     # the inkstand and a pen in it
-    c.r(50, 13, 58, 19, OUT); c.r(51, 14, 57, 18, '#3c5a72'); c.r(51, 14, 57, 14, '#8ab0c0'); c.r(51, 15, 51, 18, '#8ab0c0'); c.r(52, 13, 56, 14, '#141a26'); c.r(51, 20, 59, 20, CHR[1])
+    c.r(50, 13, 58, 19, OUT); c.r(51, 14, 57, 18, '#3c5a72'); c.r(51, 14, 57, 14, '#8ab0c0'); c.r(51, 15, 51, 18, '#8ab0c0'); c.r(52, 13, 56, 14, '#141a26')
     c.grid(53, 1, '......kkk.\n....kkwwwk\n...kwwwwk.\n..kwwwpwk.\n..kwwpwk..\n.kwwpwwk..\n.kwpwwk...\n.kpwkk....\n.kpk......\n.kk.......\nkpk.......\nkpk.......\n.k........', {'k': OUT, 'w': PAP[3], 'p': PAP[0]})          # the quill, bent over by its own weight
+    # the register, shut, its ribbon out of it: what is done goes on top of it
+    c.r(51, 20, 63, 25, OUT); c.r(52, 21, 62, 23, '#5a3a22'); c.r(52, 21, 62, 21, '#8a5c34'); c.r(52, 24, 62, 24, PAP[3]); c.r(60, 24, 61, 26, '#b03a34')
     # the apple
-    c.r(62, 23, 69, 23, CHR[1]); disc(c, 65, 18.6, 3.2, 3.2, '#c23a30'); c.r(63, 17, 64, 18, '#f0a088'); c.r(66, 20, 67, 21, '#8a2224'); c.r(65, 13, 65, 15, OUT); c.r(66, 12, 68, 14, OUT); c.r(66, 13, 67, 13, '#6f9a4c')
+    c.r(64, 24, 70, 24, CHR[1]); disc(c, 67, 20.6, 3.2, 3.2, '#c23a30'); c.r(65, 19, 66, 20, '#f0a088'); c.r(68, 22, 69, 23, '#8a2224'); c.r(67, 15, 67, 17, OUT); c.r(68, 14, 70, 16, OUT); c.r(68, 15, 69, 15, '#6f9a4c')
     return c
 
 

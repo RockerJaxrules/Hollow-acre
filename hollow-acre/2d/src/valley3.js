@@ -466,7 +466,7 @@ const val3Forge=k=>{val3St().forge=k||0;},val3Barrow=full=>{val3St().barrow=full
 const val3FoNow=()=>{const k=S.v3&&S.v3.val&&S.v3.val.forge;if(k)return k;if(S.hour>=7&&S.hour<17.5){const g=npcById('gideon');return g&&g.loc==='in'&&g.inWant!=='forge'?'low':'up';}return S.hour>=17.5&&S.hour<23?'glow':'shut';};
 function val3St3Set(){if(!VAL3.forge)return;val3FestSet();const n=val3Dark(),V=(S.v3&&S.v3.val)||{},c=S.v3&&S.v3.chap,l=n?'_lit':'',k='v3_forge_'+val3FoNow();VAL3.pars.spr='v3_parsonage'+l;VAL3.parsF.spr='v3_parsonage'+l+'_front';VAL3.forge.spr=SPR[k]?k:'v3_forge';
   VAL3.barrow.spr='v3_barrow'+((V.barrow?V.barrow>0:c&&c.done&&c.done.ch2_pumpkins)?'':'_empty');}
-function val3St2Set(){if(!VAL3.garage)return;val3Clock();val3St3Set();const V=(S.v3&&S.v3.val)||{},n=val3Dark(),h=npcById('hollis'),work=h&&h.loc==='in'&&(h.inWant==='garage'||h.homeKey==='pruitt')&&S.hour>=8&&S.hour<17.5;
+function val3St2Set(){if(!VAL3.garage)return;val3Clock();val3St3Set();const V=(S.v3&&S.v3.val)||{},n=val3Dark(),h=npcById('hollis'),work=h&&h.loc==='in'&&h.inWant==='truck';
   VAL3.garage.spr='v3_garage'+(n?'_lit':'');VAL3.pump.spr='v3_pump'+(n?'_lit':'');VAL3.feed.spr='v3_feed'+(n?'_lit':'');VAL3.truck.spr='v3_towtruck'+(work?'':'_alone');VAL3.cart.spr='v3_feedcart'+(V.cart?'_empty':'');VAL3.dogbed.spr='v3_dogbed'+(V.dogbed?'_empty':'');}
 const val3Cart=taken=>{val3St().cart=taken?1:0;},val3DogBed=empty=>{val3St().dogbed=empty?1:0;};   // the two sacks taken home; the bowl by the feed shop's door empty
 function val3PostOff(){const {x,z}=V3PO;VAL3.post=building('v3_post',x,z,{porch:false,lit:false,night:null,noSteps:1});val3Obj('v3_slabs',128,20.48,{kind:'flat'});

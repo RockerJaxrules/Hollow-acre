@@ -222,6 +222,91 @@ def mae():
     return out, {'gap0': (gap, 2 - 24, 24 - 60), 'gap1': (gap, 10 - 24, 24 - 60), 'can0': (can[0], -4 - 24, 42 - 60), 'can1': (can[1], 5 - 24, 42 - 60)}
 
 
+IR = ('#3a3c44', '#6c707a', '#a4a8b0', '#dfe2e6')
+def whole(B, F):
+    """one layer: he leans over the thing he works on, all of him is before it"""
+    B.img(Image.fromarray(F.a), 0, 0); return None, B
+
+
+# ---------------------------------------------------------------- Hollis: before the cruiser's nose, facing E, the spanner on the bolt by the radiator; it stays on the bolt when he goes
+@work
+def hollis():
+    b = (46., 41.); L = 9.6; P = lambda th, **k: dict(n=(b[0] - L * math.sin(math.radians(th)), b[1] - L * math.cos(math.radians(th))), th=float(th), **k)
+    R0 = 104; base = P(R0, f=(36, 44.5), tip=6, up=0, nod=0, off=0., held=1); hang = dict(base, n=(20, 52), f=(25, 52), tip=0, held=0)
+    # off the bolt, up, on again, a pull down to where it bites, the last bit with his weight: the ring turns only while it is on
+    up = [(70, 'lin', dict(off=1.)), (350, 'io', P(68, tip=6, nod=0, up=0)), (140, 'lin', dict(off=0.))]; pull = [(420, 'in', P(92, tip=7, nod=1, up=1)), (140, 'hit', P(112, tip=7.4, nod=2, up=2), 'bite'), (210, 'out', dict(tip=7))]
+    home = [(70, 'lin', dict(off=1.)), (210, 'io', P(R0, tip=6, nod=0, up=0)), (140, 'lin', dict(off=0.))]
+    seqs = {'in': [(70, 'lin', {}), (350, 'io', dict(base, held=0)), (70, 'lin', dict(held=1))], 'turn': up + pull + home, 'twice': (up + pull) * 2 + home,
+            # it sits: he leans on it, twice, and it gives a hair
+            'hard': up + [(350, 'in', P(80, tip=7, nod=1, up=1)), (210, 'hit', P(84, tip=7.6, nod=2, up=2), 'bite'), (280, 'lin', {}), (140, 'out', P(81, tip=7, up=1)), (210, 'hit', P(92, tip=7.8, up=2), 'bite'), (350, 'lin', {})] + home,
+            # down with his head to see the far side of it, and a while of that
+            'look': [(350, 'io', dict(tip=7.5, nod=2, up=3)), (700, 'lin', {}), (210, 'io', dict(tip=8, nod=1)), (490, 'lin', {}), (420, 'io', dict(tip=6, nod=0, up=0))],
+            # upright, the hand off the spanner, his back straight; then he bends to it again
+            'rest': [(70, 'lin', dict(held=0)), (490, 'io', dict(n=(20, 52), tip=0, nod=-1)), (840, 'lin', {}), (280, 'io', dict(nod=1)), (420, 'lin', {}), (420, 'io', dict(n=base['n'], tip=6, nod=0)), (70, 'lin', dict(held=1))]}
+    B_ = lambda v: (v[0] + OX, v[1] + OY)
+
+    def spanner(p, q):
+        o = q['off'] * 2; c = (b[0] + OX - o, b[1] + OY - o); t = math.radians(q['th']); u = (math.sin(t), math.cos(t)); h = (c[0] - u[0] * L, c[1] - u[1] * L)
+        p.rod((h[0] - u[0] * 2, h[1] - u[1] * 2), c, IR[3], None, 1); p.ell(c[0] + .5, c[1] + .5, 3.2, 3.2, IR[3]); p.r(c[0], c[1] - 1, c[0] + 1, c[1], O)
+
+    def draw(q, t, name):
+        if not q['held']: q = dict(q, th=float(R0))
+        return whole(*figure('hollis', 'E', q, lambda p, n, f: spanner(p, q))[:2])
+    part, rest = Pic(), Pic(); x, y = B_(b); part.box(x - 3, y + 1, x + 4, y + 7, IR[1], IR[2]); part.box(x - 1, y - 1, x + 2, y + 2, IR[2]); spanner(rest, dict(off=0., th=float(R0)))
+    return film('hollis', base, seqs, draw, hang), {'part': trim(part.a), 'spanner': trim(rest.a)}
+
+
+# ---------------------------------------------------------------- Miss Vance: behind her desk in the school, facing S; three library books to the left of her, the register to her right
+@work
+def cora():
+    # a desk picture's px is (frame x + 15, frame y - 27): D, where things lie, is its row 21. The left pile's middle is 0, the right one's 42, on the register
+    D = 48; CS = ('#7a3a3a', '#3f5a6e', '#5f6a3a'); ly = lambda k: D - 3 * k; ry = lambda k: D - 3 * (k + 1)
+    base = dict(n=(12.5, 47.5), f=(33, 47.5), tip=0, up=0, nod=0, side=(1, -1), st=0, bx=0., by=float(D), b=0, op=0., ink=0); hang = dict(base, n=(12, 51), f=(36, 51))
+
+    def one(i):
+        k, l = 2 - i, i                                                                         # from the top of the left pile to the top of the right one
+        return [(350, 'io', dict(n=(7.5, ly(k) + .5), tip=-3, nod=1)), (70, 'lin', dict(b=1, bx=0., by=float(ly(k))), 'take%d' % i), (140, 'out', dict(n=(8.5, ly(k) - 2.), by=ly(k) - 2.5, bx=1.)), (420, 'io', dict(n=(18, 49.5), f=(31, 49.5), bx=24., by=float(D), tip=0)),
+                (140, 'io', dict(op=.4, n=(19, 46.5))), (140, 'lin', dict(op=1., n=(16, 49.5))), (210, 'lin', dict(f=(33, 49.5))),
+                (280, 'io', dict(n=(13.5, 44.5), nod=0)), (70, 'lin', dict(st=1)), (140, 'out', dict(n=(13.5, 42))), (110, 'hit', dict(n=(13.5, 45), up=1, nod=1)), (280, 'io', dict(n=(19, 37), up=0, nod=0)), (110, 'hit', dict(n=(20, 46.5), up=1, nod=2), 'stamp'), (140, 'lin', dict(ink=1)),
+                (210, 'out', dict(n=(18, 39), up=0, nod=1)), (280, 'io', dict(n=(13.5, 44.5))), (70, 'lin', dict(st=0)), (210, 'lin', dict(n=(13.5, 47.5))),
+                (210, 'io', dict(op=.4, f=(30, 46.5), nod=0)), (140, 'lin', dict(op=0., f=(28, 49), ink=0)), (420, 'io', dict(bx=42., by=float(ry(l) - 1), f=(36.5, ry(l) - .5), tip=3)), (70, 'lin', dict(by=float(ry(l)), f=(36.5, ry(l) + .5)), 'put%d' % i), (70, 'lin', dict(b=0)), (350, 'io', dict(base, b=0, bx=0., by=float(D)))]
+    seqs = {'in': [(70, 'lin', {}), (280, 'io', dict(base))], 'book0': one(0), 'book1': one(1), 'book2': one(2),
+            # over her glasses at the benches, along the one side and the other
+            'look': [(280, 'io', dict(nod=-1, tip=-1)), (700, 'lin', {}), (280, 'io', dict(tip=1)), (700, 'lin', {}), (280, 'io', dict(tip=0, nod=0)), (210, 'lin', {})],
+            # the pile to her right put square with both hands
+            'square': [(280, 'io', dict(tip=3, nod=1, f=(37, 46.5))), (140, 'lin', {}), (110, 'io', dict(f=(36, 46.5))), (110, 'io', dict(f=(37, 46.5))), (350, 'io', dict(f=base['f'], tip=0, nod=0)), (210, 'lin', {})],
+            # nothing left to stamp: her hands on the desk, a breath
+            'rest': [(420, 'io', dict(nod=1)), (560, 'lin', {}), (420, 'io', dict(nod=0)), (560, 'lin', {})]}
+
+    def book(p, x, y, op, c):
+        x, y = round(x) + OX, round(y) + OY
+        if op > .5: p.box(x - 8, y - 2, x + 8, y + 3, '#efe6cc', '#fff8e4'); p.r(x, y - 1, x, y + 2, '#b8a884'); [p.r(x + a, y + d, x + a + 4, y + d, '#b8a884') for a in (-6, 2) for d in (0, 2)]
+        elif op > .15: p.box(x - 1, y - 2, x + 8, y + 3, '#efe6cc', '#fff8e4'); p.box(x - 3, y - 8, x + 1, y + 3, c)
+        else: p.box(x - 5, y - 1, x + 5, y + 3, c); p.r(x - 4, y + 2, x + 4, y + 2, '#efe6cc'); p.r(x - 2, y, x + 2, y, '#d8b060')
+
+    def stamp(p, x, y): x, y = round(x), round(y); p.box(x - 1, y - 5, x + 1, y, '#a8662e'); p.box(x - 2, y + 1, x + 2, y + 4, IR[1], IR[2])
+    REST = (13.5 + OX, 44.5 + OY)
+
+    def draw(q, t, name):
+        c = CS[2 - int(name[-1])] if name.startswith('book') else CS[0]
+
+        def front(p, *_):
+            if q['b']: book(p, q['bx'], q['by'], q['op'], c)
+            if q['ink'] and q['op'] > .5: p.r(OX + 18, D + OY, OX + 21, D + 1 + OY, '#a8304a')
+            if not q['st']: stamp(p, *REST)
+
+        def tool(p, n, f):
+            if q['st']: stamp(p, *n); fist(p, (n[0], n[1] - .5), WHO['cora']['sk'])
+        if not q['b'] and min(q['n'][1], q['f'][1]) > 49.8:                                      # the arms still hang: they are behind the desk
+            F = Pic(); front(F); return figure('cora', 'S', q, over=True)[0], F
+        return figure('cora', 'S', q, tool, front)[:2]
+    pr = {}
+    for k in range(3):
+        a, b = Pic(), Pic(); book(a, 0, ly(k), 0, CS[k]); book(b, 42, ry(k), 0, CS[2 - k]); pr['l%d' % k], pr['r%d' % k] = trim(a.a), trim(b.a)
+    a = Pic(); stamp(a, *REST); pr['stamp'] = trim(a.a)
+    return film('cora', base, seqs, draw, hang), pr
+
+
 # ---------------------------------------------------------------- the sheet and its table
 def trim(a):
     m = a[..., 3] > 0
@@ -240,7 +325,7 @@ def pack(who):
     for n, L in seqs.items():
         o = []
         for B, F, ms, ev in L:
-            q = (json.dumps(box(trim(B.a))), json.dumps(box(trim(F.a)) if F is not None and F is not B else 0))
+            q = (json.dumps(box(trim(B.a)) if B is not None else 0), json.dumps(box(trim(F.a)) if F is not None and F is not B else 0))
             if q not in fk: fk[q] = len(fr); fr.append([json.loads(v) for v in q])
             if o and o[-1][0] == fk[q] and not ev and not o[-1][2:]: o[-1][1] += ms
             else: o.append([fk[q], ms] + ([ev] if ev else []))
