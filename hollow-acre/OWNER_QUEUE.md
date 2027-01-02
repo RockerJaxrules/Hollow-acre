@@ -1112,3 +1112,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
      what one loves and trusts is the fuel, so the kind, funny days come first and matter as much; what was done by an ordinary person is worse than any creature; the player's own hand does it; rules are never explained; after the fright the
      farm is kind again at once; nothing to win and nothing lost by it. New for us: the friendly yeses of chapter 2 turn out to have been vows; twice in the whole game your person will not go at the first press; the valley's tune loses one
      instrument at a time; a third look at the chair when nothing has changed. It is judged by playing a whole evening with sound, not by a short clip.
+232. THE NEW SITTING IS GOOD AND GOES IN. The owner, on the sheet of four seats (park bench, porch step, chair from the side, bench from behind; her and him, before and after): "Sitting is good". So the pose and the lower furniture of 229 are
+     settled: hips on the board, knees at its front edge, feet down, a seat of the wrong height drawn again and never the legs. The same look goes to every other seat and to every townsperson, in play and in scenes; it goes in once the test has
+     measured every seat with everybody who can sit there and I have looked at every kind of seat enlarged, and the owner gets a sheet of them all.
