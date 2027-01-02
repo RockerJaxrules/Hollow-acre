@@ -19,7 +19,7 @@ none
 
 ## agnes_house
 - Not passed: agnes 246x235 solid; agnes_porch 140x84 solid; outhouse 43x85 solid; v3p_weeds_b ×7 33x33 through; v3p_weeds_c 39x27 through
-- New: house_a2 232x215 solid; tarp 76x40 solid; bush_gold_a 53x39 through; lamp_post ×2 20x85 solid; oak_2 157x153 partly; oak_3 156x153 partly; oak_4 158x151 partly; parked_coupe 132x78 solid; pots 42x36 solid; pots_b 41x33 solid; slabs 53x22 flat
+- New: agp_box_low 36x22 solid; agp_door_eve 28x50 solid; agp_lamp 11x21 solid; agp_oil 20x19 partly; agp_table 44x34 solid; bush_gold_a 53x39 through; house_a2 232x215 solid; lamp_post ×2 20x85 solid; oak_2 157x153 partly; oak_3 156x153 partly; oak_4 158x151 partly; parked_coupe 132x78 solid; pots 42x36 solid; pots_b 41x33 solid; slabs 53x22 flat; tarp 76x40 solid
 - Growing: 10 hedgev, 1 oak_green.
 
 ## black_lake
@@ -389,7 +389,7 @@ none
 
 ## square
 - **Old**: f_ringtoss 55x42 solid, hidden; f2_bell 41x109 through, hidden; f2_gallery 96x82 solid, hidden; f2_prizes 98x79 solid, hidden; f2_tent 69x86 solid, hidden
-- New: f_scale 56x75 through, hidden; parkbench ×2 68x43 solid; barrel_apples 28x35 solid; chalkboard 69x75 solid; crate_potatoes 36x30 solid; form ×12 102x19 solid; fountain 123x112 solid; fountain_ring 167x83 flat; lamp_post ×5 20x85 solid; lanterns ×2 156x119 1 solid, 1 through; lanterns_b ×3 156x119 2 through, 1 solid; memorial 50x108 solid; oak_2 157x153 partly; oak_5 160x152 partly; oak_6 160x151 partly; stall_apples ×2 104x101 solid; stall_squash ×2 104x101 solid; table_bare_a ×2 110x55 solid; table_bare_b ×2 110x55 solid; table_bare_c ×2 110x55 solid; w52_hay 28x15 through, hidden; w52_pumpheap 36x22 through, hidden; w52_ribbons 22x35 through, hidden
+- New: barrel_apples 28x35 solid; chalkboard 69x75 solid; crate_potatoes 36x30 solid; f_scale 56x75 through, hidden; form ×12 102x19 solid; fountain 123x112 solid; fountain_ring 167x83 flat; lamp_post ×5 20x85 solid; lanterns ×2 156x119 1 solid, 1 through; lanterns_b ×3 156x119 2 through, 1 solid; memorial 50x108 solid; nh_chair_E 34x52 partly; oak_2 157x153 partly; oak_5 160x152 partly; oak_6 160x151 partly; parkbench ×2 68x43 solid; stall_apples ×2 104x101 solid; stall_squash ×2 104x101 solid; table_bare_a ×2 110x55 solid; table_bare_b ×2 110x55 solid; table_bare_c ×2 110x55 solid; w52_hay 28x15 through, hidden; w52_pumpheap 36x22 through, hidden; w52_ribbons 22x35 through, hidden
 - Growing: 2 maple_gold.
 
 ## the_acre

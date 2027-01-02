@@ -186,7 +186,6 @@
  {"spr": "st37_car_clean", "at": ["farm_lane", "gate", -3.4, 1.8], "dy": 18, "if": {"step": ["ch2_car_1", 2]}},
  {"spr": "ladder", "at": ["farmhouse", "door", -3.6, 0.6], "if": {"step": ["ch2_nell_mend", 1, 2]}},
  {"spr": "lumber", "at": ["farmhouse", "door", -2.6, 1], "if": {"step": ["ch2_nell_mend", 2]}},
- {"spr": "in_oillamp", "at": ["agnes_house", "light", 0, 0.3], "if": {"step": ["ch2_promise_agnes", 1, 2]}},
  {"spr": "bucket", "at": ["pond", "dock_end", 0.9, -0.3], "if": {"step": ["ch2_promise_otto", 0, 1]}},
  {"spr": "sacks", "at": ["farm_yard", "barn", -1.6, 0.4], "if": {"past": ["ch2_promise_ezra", 3]}},
  {"spr": "f2_board", "at": ["square", "board"], "if": {"nomark": ["square", "plan"], "step": ["ch2_supper", 0, 1]}},

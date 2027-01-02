@@ -578,8 +578,8 @@ CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day
 // goes on looking at you from her own open door. No music. [0,0]: her porch
 // a bundle of sticks, tied twice, standing where you put it down
 const cut3Stx=(x,z)=>({key:'stx',x,z,life:1e9,draw(g,X,Y){cut3P(g,X-10,Y-1,21,3,'rgba(10,10,8,.35)');for(let i=0;i<8;i++)cut3P(g,X-10+(i%3),Y-8+i,20-((i*5)%4),1,['#4a3020','#7a5232','#a8794c','#5c3c24','#94683e','#86603a','#6a4628','#3a2418'][i]);for(const i of [-5,4]){cut3P(g,X+i,Y-9,2,10,'#d8c08a');cut3P(g,X+i+1,Y-9,1,10,'#a08a5c');}for(const i of [1,4,6])cut3P(g,X+9+(i%3),Y-8+i,2,1,'#d8b888');}});
-CUT3.scenes.after_harvest={tick(C){if(C.frz)C.act.agnes.t=0;},hall:1,place:'agnes_house',mark:'porch',out:[['pumpkin_b',101.6,21.15]],set:'yard',light:'day',mus:'',fadeIn:.8,cast:{you:{at:[.05,1.45,'N']},agnes:{at:[0,0,'S']}},beats:[
-  {run(C){C.fx.push(Object.assign({t:0},cut3Stx(.72,.42)),Object.assign({t:0},cut3AgDoor));},cam:{x:.6,z:-.2,k:1,t:0},sfx:'wood',wait:.8},
+CUT3.scenes.after_harvest={tick(C){if(C.frz)C.act.agnes.t=0;},hall:1,place:'agnes_house',mark:'porch',set:'yard',light:'day',mus:'',fadeIn:.8,cast:{you:{at:[.05,1.45,'N']},agnes:{at:[0,0,'S']}},beats:[
+  {run(C){C.fx.push(Object.assign({t:0},cut3Stx(.72,.42)));},cam:{x:.6,z:-.2,k:1,t:0},sfx:'wood',wait:.8},
   {cam:{x:.2,z:-.8,k:2,t:2.6,e:'io'},wait:1.5},{dir:{agnes:'E'},wait:1.3},{dir:{agnes:'S'},wait:.4},   // she looks at the string
   {say:['agnes','“Oh. You tied it the way he did.”','cry']},
   {dir:{agnes:'E'},wait:1},   // along the road
@@ -713,31 +713,22 @@ CUT3.scenes['ch2_10e_nine']={real:1,room:'store',mark:[0,0],mus:'valley',fadeIn:
 
 // 10f. Agnes, and the two lamps. The light over her door, and the new one waiting on the rail
 const cut3Lp=(g,X,Y,on,t)=>{cut3P(g,X-1,Y-17,3,2,'#14100e');cut3P(g,X-3,Y-15,1,5,'#14100e');cut3P(g,X+3,Y-15,1,5,'#14100e');cut3P(g,X-4,Y-12,9,3,'#2a2018');cut3P(g,X-4,Y-9,9,8,'#14100e');cut3P(g,X-3,Y-9,7,8,on?'#ffb84a':'#4a505c');if(on){cut3P(g,X-1,Y-7,3,5,'#ffe9a8');cut3P(g,X,Y-6-(Math.sin(t*11)>0?1:0),1,4,'#fffbe6');}else cut3P(g,X-3,Y-9,2,5,'#8a92a0');cut3P(g,X-4,Y-1,9,3,'#2a2018');};
-const CUT3_PORCH=[{key:'kbox',x:3.15,z:-.85,life:1e9,draw(g,X,Y){cut3P(g,X-17,Y-15,34,16,'#1c100a');cut3P(g,X-16,Y-14,32,14,'#6a4426');cut3P(g,X-16,Y-14,32,2,'#946038');cut3P(g,X-16,Y-7,32,1,'#3e2616');for(let i=0;i<13;i++){const h=5+(cut3Hn(i,51)*8|0);cut3P(g,X-15+i*2.4,Y-15-h,3,h+1,'#24140c');cut3P(g,X-14+i*2.4,Y-14-h,1,h,['#a87848','#8a5c34','#c49a64'][i%3]);}cut3P(g,X-16,Y-18,32,1,'#d8c49a');}},
-  {key:'lamprail',x:2.88,z:-1.2,life:1e9,draw(g,X,Y,t,C){Y-=2;cut3Lp(g,X,Y-26,0,t);
-    if(C.lm===2)for(let i=0;i<7;i++){const u=(t*.3+i/7)%1;cut3P(g,X+Math.round(Math.sin(u*7+i)*3*u),Y-45-Math.round(u*26),2,2,`rgba(190,188,196,${(.6*(1-u)).toFixed(2)})`);}}}];
-// two bottles of oil with their necks tied together, on the boards by the door
-const CUT3_BOTL=['..ooo..','..oko..','.sssss.','..ogo..','.oogoo.','ogGgyao','oGyyyao','oGyyyao','owwwwWo','owwwwWo','oGyyyao','oyyyyao','oaaaaao','.ooooo.'];
-const cut3Oil={key:'oil2',x:.66,z:-1.42,life:1e9,draw(g,X,Y){const P={o:'#1c120c',k:'#c08a4c',s:'#e4d8bc',g:'#9ab0a8',G:'#fff0b8',y:'#e0a040',a:'#a86a20',w:'#ece0c0',W:'#bcae8c'};cut3P(g,X-9,Y-1,19,3,'rgba(8,8,12,.4)');cut3Rows(g,X-8,Y-13,CUT3_BOTL,P);cut3Rows(g,X+1,Y-13,CUT3_BOTL,P);cut3P(g,X-2,Y-11,4,1,'#e4d8bc');}};
-const CUT3_POUT=[['parkbench',101.6,21.6],['pumpkin_b',101.6,21.15],['jack',106.4,21.15]];
-// her front door, standing open. def.hall: at dusk, with the hall behind it and the shut door at its end; by day that door's open as well
-const cut3AgDoor={key:'agdoor',x:1,z:-1.87,life:1e9,draw(g,X,Y,t,C){const x0=X-13,y0=Y-47,w=27,h=48,D=C.def.hall;cut3P(g,x0,y0,w,h,D?'#0e0b14':'#8c9ca4');
-    if(D){for(let i=0;i<6;i++){cut3P(g,x0+5+i,y0+h-2-i*3,1,2+i*3,'#17121e');cut3P(g,x0+w-2-i,y0+h-2-i*3,1,2+i*3,'#17121e');}cut3P(g,x0+10,y0+10,12,23,'#241c26');cut3P(g,x0+11,y0+11,10,21,'#30262e');cut3P(g,x0+11,y0+32,10,1,cut3Flick(t)>.96?'#ffe2a0':'#ffd688');cut3P(g,x0+10,y0+33,12,2,'#8a5a30');cut3P(g,x0+9,y0+35,14,3,'#4a2e1e');cut3P(g,x0+8,y0+38,16,5,'#2a1a16');}
-    else{for(let i=0;i<w;i+=5)for(let j=0;j<26;j+=6)cut3P(g,x0+i+(j%12?2:0),y0+j+3,1,2,'#b47880');cut3P(g,x0,y0+27,w,13,'#cabc9c');cut3P(g,x0,y0+27,w,1,'#ece2c8');cut3P(g,x0,y0+40,w,8,'#9a6a3e');cut3P(g,x0+7,y0+42,12,2,'#e0b478');cut3P(g,x0+8,y0+8,11,14,'#f0e8d0');cut3P(g,x0+9,y0+9,9,12,'#cfe2ea');cut3P(g,x0+13,y0+9,1,12,'#f0e8d0');cut3P(g,x0+15,y0+16,2,5,'#d8a040');cut3P(g,x0+15,y0+13,2,3,'#ffe9a8');cut3P(g,x0+20,y0+17,6,15,'#263254');cut3P(g,x0+21,y0+18,1,13,'#506090');}
-    cut3P(g,x0,y0,w,1,'#2a1a08');cut3P(g,x0,y0,1,h,'#2a1a08');cut3P(g,x0+1,y0+1,4,h-1,'#3f6a74');cut3P(g,x0+2,y0+3,2,h-6,'#5c8a92');cut3P(g,x0+5,y0+1,1,h-1,'#1c1208');cut3P(g,x0+4,y0+25,1,3,'#e0b040');cut3P(g,x0+w-1,y0,1,h,'#2a1a08');},glow(C,t){if(C.def.hall)cut3Glow(C,1,-1.87,20,30,[255,190,110],.5*cut3Flick(t));}};
+// the wood box, the lamp on the rail, the bottles, her open door and her oil table are the valley's own (porch3.js, decision 209). A scene only says what is done with
+// them: C.wood, the box is full; C.oil, the bottles are still there; C.pour, she has the can in her hands. C.lm 2: the lamp on the rail is the old one, just blown out
+const cut3Smoke={key:'railsmoke',x:2.875,z:-1.19,life:1e9,draw(g,X,Y,t,C){if(C.lm===2)for(let i=0;i<7;i++){const u=(t*.3+i/7)%1;cut3P(g,X+Math.round(Math.sin(u*7+i)*3*u),Y-48-Math.round(u*26),2,2,`rgba(190,188,196,${(.6*(1-u)).toFixed(2)})`);}}};
 const cut3AgChair=C=>{const a=C.act.agnes;a.x=2.28;a.z=-1.76;};   // on her own boards, by her own chair, behind the rail
-CUT3.scenes['ch2_10f_lamps']={hall:1,real:1,place:'agnes_house',mark:'porch',out:CUT3_POUT,hour:17.2,mus:'valley',fadeIn:.9,cast:{you:{at:[3.15,.05,'N']},agnes:{at:[2.28,-1.76,'S']}},beats:[
-  {fx:CUT3_PORCH.concat(cut3AgDoor),run:cut3AgChair,cam:{x:1.8,z:0,k:1,t:0},sfx:'wood',wait:.7},{pose:{you:'give'},cam:{x:2.2,z:-.75,k:1.5,t:2.2,e:'io'},wait:.4},{sfx:'wood',wait:.5},{pose:{you:null},wait:.5},{walk:{you:[[2,.1]]},sp:1.4,face:{you:'N'},wait:'walk'},
+CUT3.scenes['ch2_10f_lamps']={hall:1,real:1,place:'agnes_house',mark:'porch',hour:17.2,mus:'valley',fadeIn:.9,stay:[2,.1,'N'],cast:{you:{at:[.35,1.15,'N']},agnes:{at:[0,0,'S']}},beats:[
+  {cam:{x:1.4,z:0,k:1,t:0},walk:{you:[[1.5,1],[3.15,.05]],agnes:[[1,-.35],[1,-1.72],[2.28,-1.76]]},sp:1.45,face:{you:'N',agnes:'S'},wait:'walk'},{pose:{you:'give'},cam:{x:2.2,z:-.75,k:1.5,t:2.2,e:'io'},wait:.4},{run(C){C.wood=1;},sfx:'wood',wait:.5},{pose:{you:null},wait:.5},{walk:{you:[[2,.1]]},sp:1.4,face:{you:'N'},wait:'walk'},
   {say:['agnes','“Listen to that.”','happy']},{sfx:'wood',wait:.55},{sfx:'wood',wait:.7},{dir:{agnes:'S'},say:['agnes','“Full. It’s a different note.”','happy']},
   {say:['agnes','“My hands aren’t much tonight. Would you see to the light for me?”','neutral']},{dir:{agnes:'E',you:'E'},cam:{x:2.5,z:-.85,k:1.5,t:1.2,e:'io',xp:2.3},wait:.7},
   {say:['agnes','“There’s a fresh lamp on the rail. Light it off the old one. Then blow the old one out.”','neutral']},{dir:{you:'N',agnes:'S'},wait:.3},
   {ask:[['“Couldn’t I use a match?”',[{say:['agnes','“You could. Then it’d be a different light.”','neutral']}]],['“How long has this been going on?”',[{say:['agnes','“Thirty years. It’ll be longer tomorrow.”','neutral']}]]]},
   {wait:.4},{say:['agnes','“Never let it go out. Not once.”','neutral']},{wait:.4}]};
-CUT3.scenes['ch2_10f_lamps/2']={hall:1,real:1,place:'agnes_house',mark:'porch',out:CUT3_POUT,hour:17.7,mus:'',fadeIn:.6,cast:{you:{at:[1,-.4,'E']},agnes:{at:[2.28,-1.76,'W']}},beats:[
-  {fx:CUT3_PORCH.concat(cut3AgDoor,cut3Oil),run(C){C.lm=2;cut3AgChair(C);},cam:{x:2.2,z:-.85,k:1.5,t:0},pre:['ag_hall'],sfx:'snuff',wait:2},
+CUT3.scenes['ch2_10f_lamps/2']={hall:1,real:1,place:'agnes_house',mark:'porch',stay:[1.25,-1.6,'S'],hour:17.7,mus:'',fadeIn:.6,cast:{you:{at:[1,-.4,'E']},agnes:{at:[2.28,-1.76,'W']}},beats:[
+  {fx:[cut3Smoke],run(C){C.lm=2;C.wood=1;C.oil=1;cut3AgChair(C);},cam:{x:2.2,z:-.85,k:1.5,t:0},pre:['ag_hall'],sfx:'snuff',wait:2},
   {card:'ag_hall',run(C){cut3PanTo(C,{y:cut3Tall()?290:276,t:5,e:'lin'});},wait:2.4},{card:'',wait:.3},{mus:'valley',mt:2,dir:{you:'N'},wait:.4},{say:['agnes','“There. It doesn’t know the difference.”','happy']},
   {walk:{you:[[1,-1],[1.25,-1.6]]},sp:1.3,face:{you:'E'},cam:{x:1.9,z:-1.35,k:2,t:1.6,e:'io',kp:1.5},wait:'walk'},{dir:{agnes:'W',you:'W'},wait:.5},
-  {pose:{you:'give'},sfx:'clink',wait:.6},{pose:{you:null},dir:{you:'E'},say:['agnes','“Take those. A house with one lamp is a house with no lamp.”','happy']},{dir:{you:'S'},wait:.9}]};
+  {pose:{you:'give'},run(C){C.oil=0;},sfx:'clink',wait:.6},{pose:{you:null},dir:{you:'E'},say:['agnes','“Take those. A house with one lamp is a house with no lamp.”','happy']},{dir:{you:'S'},wait:.9}]};
 
 // 10g. Otto, on the dock, twelve years of next weeks on
 // the rods stand in forked sticks at the dock's end, as they do when one man has two of them. s: -1 his, on the left; 1 yours. C.float[who]: where its line goes
@@ -798,7 +789,6 @@ const CUT3_SALT=(g,x,y)=>{cut3P(g,x-2,y-7,5,8,'#2a1810');cut3P(g,x-1,y-5,3,5,'#f
 // her fork, on the board by her plate; it goes over when she sees your name on the list
 const cut3Fork={key:'fork',x:-.72,z:3.62,dz:.05,life:1e9,draw(g,X,Y,t,C){const u=C.fork===undefined?-1:C.t-C.fork,j=u>=0&&u<.3?[-2,1,-1,0][Math.floor(u/.08)]:0;Y+=j-42;cut3P(g,X-6,Y-1,12,3,'#2a1810');cut3P(g,X-5,Y,7,1,'#d8dce4');cut3P(g,X+1,Y-1,4,1,'#d8dce4');cut3P(g,X+1,Y+1,4,1,'#9aa2b0');}};
 // the empty chair, pushed in close
-const cut3Chair={key:'chair',x:-6.6,z:3.2,life:1e9,draw(g,X,Y){cut3P(g,X-9,Y-3,20,4,'rgba(8,6,12,.3)');drawSpr('in_chairE',X,Y,null,null,0,{ctx:g});}};
 // the pie's own box, on the grass by Mae
 const cut3PieBox={key:'piebox',x:.72,z:6.1,life:1e9,draw(g,X,Y){cut3P(g,X-10,Y-1,21,3,'rgba(8,8,12,.4)');cut3P(g,X-10,Y-9,20,10,'#24140c');cut3P(g,X-9,Y-8,18,8,'#e8dcc0');cut3P(g,X-9,Y-2,18,2,'#c4b698');cut3P(g,X-9,Y-14,18,6,'#24140c');cut3P(g,X-8,Y-13,16,5,'#c07a38');for(let i=0;i<8;i++)cut3P(g,X-8+i*2,Y-13+(i&1),2,1,'#e8b060');for(let i=0;i<4;i++)cut3P(g,X-6+i*4,Y-11,2,2,'#a83a2c');cut3P(g,X-1,Y-8,2,8,'#a83a2c');}};
 // one thing pushed along a table, from place to place: L is the places, [x, z, seconds to the next]
@@ -807,7 +797,7 @@ const cut3Pass=L=>({key:'salt',x:L[0][0],z:3.62,dz:.05,life:1e9,draw(g,X,Y){let 
 // the square made ready: its tables held lit for as long as the scene lasts, the strings of lamps on our side out of the picture (they'd hang across it), and the head's place laid
 const cut3Strs=(C,L)=>{for(const o of OBJ)if(o.v3string)o.hide=L.includes(o.v3string);};
 const cut3Bow={key:'bow',x:0,z:0,life:1e9,tick(q,dt,C){const a=C.act.abel,p=C.mus==='supper'?'play':'fiddle';if(a&&(!a.pose||a.pose.n!==p))cut3Pose(a,p);}};   // Abel plays while the tune does, and holds the fiddle still when it stops
-const cut3Lay=C=>{for(const f of [cut3Bow,cut3Head,...CUT3_MUGS,cut3Flames,cut3Chair])C.fx.push(Object.assign({t:0},f));
+const cut3Lay=C=>{for(const f of [cut3Bow,cut3Head,...CUT3_MUGS,cut3Flames])C.fx.push(Object.assign({t:0},f));
   if(typeof val3Tables==='function'){val3Tables('lit');(C.save.undo=C.save.undo||[]).push(()=>val3Tables());}for(const o of OBJ)if(o.v3string&&!o.hide)C.save.out.push(o);cut3Strs(C,[3,4,5]);};
 CUT3.scenes['ch2_11_supper']={real:1,place:'square',mark:'view',hour:17,mus:'supper',fadeIn:1.4,cast:cut3Sup({you:{at:[-2.25,6.4,'N']},hale:{at:[-5.1,-3.72,'N']},ida:{at:[2.35,1.6,'W']},abel:{at:[1.74,-2.3,'S']}}),beats:[
   {run(C){cut3Lay(C);C.fx.push(Object.assign({t:0},cut3Fork));cut3SitAll(C);},cam:{x:0,z:-2.4,k:1,t:0},wait:.5},{cam:{x:0,z:1.2,k:1,t:4.4,e:'io'},wait:2.4},
@@ -1126,22 +1116,21 @@ const cut3Can=(g,X,Y,tip)=>{if(!tip){cut3P(g,X-6,Y-13,12,14,'#1c120c');cut3P(g,X
   for(let j=0;j<14;j++)for(let i=0;i<12;i++){const x=Math.round(X+i*.82-j*.56),y=Math.round(Y+j*.82+i*.56);cut3P(g,x,y,2,2,i<1||i>10||j<1||j>12?'#1c120c':j>4&&j<8?'#e0c890':i<4?'#c4643c':'#8a3a22');}for(let i=0;i<8;i++)cut3P(g,X-1-i,Y+3+(i>>1),2,2,'#a89c88');};
 
 // 14. Agnes fills the lantern, and tells you how to live
-const CUT3_AGOIL=[cut3AgDoor].concat([{key:'oilt',x:2.5,z:.12,dz:.1,life:1e9,draw(g,X,Y,t,C){for(const i of [-17,14]){cut3P(g,X+i,Y-7,4,8,'#1c100a');cut3P(g,X+i+1,Y-7,1,7,'#8a6a48');}cut3P(g,X-20,Y-11,41,6,'#1c100a');cut3P(g,X-19,Y-10,39,3,'#b08a5c');cut3P(g,X-19,Y-10,39,1,'#d8b480');
-    if(!C.pour){cut3Can(g,X+11,Y-9);cut3P(g,X-1,Y-14,9,2,'#4a4a52');cut3P(g,X,Y-13,7,2,'#9aa0a8');cut3P(g,X+2,Y-11,3,2,'#6a7078');}   // the can, the funnel
-    if(C.onb)cut3Lan(g,X-10,Y-9,C.lit);},glow(C,t){if(C.onb&&C.lit){const f=cut3Flick(t);cut3Glow(C,2.19,.12,16,30,[255,200,130],.7*f);}}}]);   // (while she pours, the can and the funnel are in front of her, and she's in front of them)
-CUT3.scenes['ch3_14_keeping']={real:1,place:'agnes_house',mark:'porch',out:CUT3_POUT,mus:'valley',fadeIn:.9,cast:{you:{at:[.3,3.4,'N'],hold:CUT3_H.lantern},agnes:{at:[1.05,.18,'S']}},beats:[
-  {fx:CUT3_AGOIL,run(C){C.act.you.lamp=0;},cam:{x:1.2,z:-.3,k:1.25,t:0,kp:1.5,xp:1},walk:{you:[[.25,1.1]]},sp:1.5,face:{you:'N'},wait:1.2},{wait:'walk'},{dir:{agnes:'W',you:'E'},cam:{x:1.3,z:-.75,k:1.5,t:1.8,e:'io',xp:1.1},say:['agnes','“Give me that.”','neutral']},
+// (her table with the oil can stands under her window, left of the steps: porch3.js. Here is only your lantern on it)
+const CUT3_AGOIL=[{key:'oilt',x:-1.5,z:-.1,dz:.02,life:1e9,draw(g,X,Y,t,C){if(C.onb)cut3Lan(g,X-10,Y-17,C.lit);},glow(C,t){if(C.onb&&C.lit){const f=cut3Flick(t);cut3Glow(C,-1.81,-.1,24,30,[255,200,130],.7*f);}}}];
+CUT3.scenes['ch3_14_keeping']={real:1,place:'agnes_house',mark:'porch',stay:[-.5,.8,'W'],mus:'valley',fadeIn:.9,cast:{you:{at:[.3,3.4,'N'],hold:CUT3_H.lantern},agnes:{at:[0,0,'S']}},beats:[
+  {fx:CUT3_AGOIL,run(C){C.act.you.lamp=0;},cam:{x:-.2,z:-.3,k:1.25,t:0,kp:1.5,xp:0},walk:{you:[[.75,1.1]]},sp:1.5,face:{you:'N'},wait:1.2},{wait:'walk'},{dir:{agnes:'E',you:'W'},cam:{x:-.3,z:-.75,k:1.5,t:1.8,e:'io',xp:-.1},say:['agnes','“Give me that.”','neutral']},
   // it's on her table, and she's at it with her back to us
-  {flash:'#000',ft:.15,hold:{you:null},run(C){C.onb=1;C.pour=1;const a=C.act.agnes;a.x=2.24;a.z=.5;a.dir='N';},sfx:'clink',wait:.8},{sfx:'glug',wait:1.3},
+  {flash:'#000',ft:.15,hold:{you:null},run(C){C.onb=1;C.pour=1;const a=C.act.agnes;a.x=-1.24;a.z=.5;a.dir='N';},sfx:'clink',wait:.8},{sfx:'glug',wait:1.3},
   {say:['agnes','“Hold still, it drips.”','neutral']},{sfx:'glug',wait:1.2},
   {ask:[['“What did he do up there every night?”',[{say:['agnes','“The same as the night before. That was all there was to it.”','neutral']}]],['“I can fill my own lantern.”',[{say:['agnes','“I’m sure you can, dear.”','worried']},{sfx:'glug',wait:1.1}]]]},
-  {run(C){C.pour=0;},sfx:'clink',wait:.4},{dir:{agnes:'W',you:'E'},say:['agnes','“The lamp in your window. Lit by dusk, and it burns till morning.”','neutral']},{say:['agnes','“The first thing you pick of a day isn’t yours. It goes on the flat stone, by the post.”','neutral']},
+  {run(C){C.pour=0;},sfx:'clink',wait:.4},{dir:{agnes:'E',you:'W'},say:['agnes','“The lamp in your window. Lit by dusk, and it burns till morning.”','neutral']},{say:['agnes','“The first thing you pick of a day isn’t yours. It goes on the flat stone, by the post.”','neutral']},
   {say:['agnes','“And round the stones, if your legs are up to it. He did it in all weathers.”','neutral']},
-  {ask:[['“What is it for?”',[{dir:{agnes:'N'},sfx:'cap',wait:1},{dir:{agnes:'W'},wait:.3},{say:['agnes','“Every night.”','neutral']}]],['“And if I don’t?”',[{say:['agnes','“I couldn’t tell you. He never didn’t.”','neutral']}]]]},
+  {ask:[['“What is it for?”',[{dir:{agnes:'N'},sfx:'cap',wait:1},{dir:{agnes:'E'},wait:.3},{say:['agnes','“Every night.”','neutral']}]],['“And if I don’t?”',[{say:['agnes','“I couldn’t tell you. He never didn’t.”','neutral']}]]]},
   {dir:{agnes:'N',you:'N'},cam:{x:1,z:-1.75,k:2.5,t:1.1,e:'io',kp:2},pre:['ag_room'],wait:1},
   {card:'ag_room',mus:'',mt:.8,sfx:'low1',run(C){cut3PanTo(C,cut3Tall()?{x:470,y:270,z:1.06,t:6,e:'lin'}:{x:412,y:262,z:1.08,t:6,e:'lin'});},wait:2.6},
-  {card:'',cam:{x:1.3,z:-.75,k:1.5,t:0,xp:1.1},dir:{agnes:'W',you:'N'},wait:.8},{dir:{you:'E'},say:['agnes','“I air it, of an afternoon.”','neutral']},{mus:'valley',mt:2.5,say:['agnes','“Talk to it if you want. He used to. Just don’t tell it who you are.”','neutral']},
-  {dir:{agnes:'N'},wait:.4},{run(C){C.lit=1;},sfx:'match',wait:.8},{walk:{agnes:[[3.1,.62]]},sp:1.2,face:{agnes:'W'},wait:'walk'},{say:['agnes','“There.”','worried']},{walk:{you:[[1.5,.8]]},sp:1.4,face:{you:'E'},wait:'walk'},
+  {card:'',cam:{x:-.3,z:-.75,k:1.5,t:0,xp:-.1},dir:{agnes:'E',you:'N'},wait:.8},{dir:{you:'W'},say:['agnes','“I air it, of an afternoon.”','neutral']},{mus:'valley',mt:2.5,say:['agnes','“Talk to it if you want. He used to. Just don’t tell it who you are.”','neutral']},
+  {dir:{agnes:'N'},wait:.4},{run(C){C.lit=1;},sfx:'match',wait:.8},{walk:{agnes:[[-2.1,.62]]},sp:1.2,face:{agnes:'E'},wait:'walk'},{say:['agnes','“There.”','worried']},{walk:{you:[[-.5,.8]]},sp:1.4,face:{you:'W'},wait:'walk'},
   {flash:'#000',ft:.12,hold:{you:CUT3_H.lantern},run(C){C.onb=0;C.act.you.lamp=1;},sfx:'clink',wait:.6},{say:['agnes','“Now you’re not going home in the dark.”','worried']},{say:['agnes','“There’s soup. I made for two.”','worried']},{wait:.7}]};
 
 // 15. The face. Nobody says a word, and nothing in it hurries
