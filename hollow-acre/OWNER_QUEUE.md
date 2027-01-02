@@ -1107,3 +1107,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
      stays: the cursed faces, the Hollow, the night eyes. My calls from the study (craft only, nothing of that game goes into ours): one night errand in every chapter, done alone and by the player's own hand, that can be left alone; a knock has
      three answers; one quiet sign that always belongs to the Hollow, a dry corn leaf; things planted by day and met again at night; not every farm gets the same small ones; never a loud bang. The first two errands (the door, the wood) are
      shown to the owner as a film from the real game before they go in.
+231. HORROR IS BUILT FROM WHY IT FRIGHTENS, NOT FROM HOW IT LOOKS. The owner: "You can't just look at screenshots of Omari to analyze it look up what makes it scary what techniques it uses". Read for it: papers, a review from a game makers'
+     conference, essays, players' own accounts, and what makers of other horror games say. My calls from it (craft only, 230 stands): every frightening thing names its cause and its technique before it is built, "it is creepy" is not a cause;
+     what one loves and trusts is the fuel, so the kind, funny days come first and matter as much; what was done by an ordinary person is worse than any creature; the player's own hand does it; rules are never explained; after the fright the
+     farm is kind again at once; nothing to win and nothing lost by it. New for us: the friendly yeses of chapter 2 turn out to have been vows; twice in the whole game your person will not go at the first press; the valley's tune loses one
+     instrument at a time; a third look at the chair when nothing has changed. It is judged by playing a whole evening with sound, not by a short clip.
