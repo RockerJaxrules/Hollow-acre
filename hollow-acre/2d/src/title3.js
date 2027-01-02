@@ -37,11 +37,13 @@ html.ui3.sk3port #title.tfx{background:linear-gradient(rgba(14,9,14,.42),rgba(14
   let i=0;const key='hollowTitle3',STAY=48,FADE=2.6,q=new URLSearchParams(location.search).get('bg');try{const n=localStorage.getItem(key);i=n===null?0:(+n+1)%P.length;localStorage.setItem(key,i);}catch(e){}
   if(q!==null&&P.some(p=>p.id===q))i=P.findIndex(p=>p.id===q);TITLE3.at=()=>P[i].id;TITLE3.go=id=>{const n=P.findIndex(p=>p.id===id);if(n>=0){i=n;ts=performance.now()/1000;}return i;};
   const loading=()=>{const L=$('loadScr');return !!L&&L.style.opacity!=='0';},still=matchMedia('(prefers-reduced-motion:reduce)').matches;let t0=0,ts=0,last=0;
-  function frame(n){requestAnimationFrame(frame);if(T.hidden||S.mode!=='title'){if(!cv.hidden)cv.hidden=true;t0=0;return;}if(cv.hidden)cv.hidden=false;const wait=loading();if(document.hidden||(wait&&TITLE3.n)||n-last<30)return;last=n;if(!ready(P[i]))return;n/=1000;if(!t0){t0=ts=n;}
+  // (the pages that follow the title, friends and the maker, have its picture behind them too: it goes on as it was)
+  TITLE3.up=()=>S.mode==='title'&&(!T.hidden||seen('mpScr')||seen('creator'));
+  function frame(n){requestAnimationFrame(frame);if(!TITLE3.up()){if(!cv.hidden)cv.hidden=true;t0=0;return;}if(cv.hidden)cv.hidden=false;const wait=loading();if(document.hidden||(wait&&TITLE3.n)||n-last<30)return;last=n;if(!ready(P[i]))return;n/=1000;if(!t0){t0=ts=n;}
     size();const t=still?7:n-t0+4,u=n-ts,j=(i+1)%P.length;g.setTransform(1,0,0,1,0,0);
     if(q===null&&!still&&u>STAY&&ready(P[j])){place(P[i],t,1);const k=Math.min(1,(u-STAY)/FADE);place(P[j],t,k*k*(3-2*k));if(k>=1){i=j;ts=n;try{localStorage.setItem(key,i);}catch(e){}}}else place(P[i],t,1);TITLE3.n=(TITLE3.n||0)+1;}
   requestAnimationFrame(frame);
-  {const _rd=render;render=function(){if(S.mode==='title'&&!T.hidden&&!loading())return;return _rd.apply(this,arguments);};}
+  {const _rd=render;render=function(){if(TITLE3.up()&&!loading())return;return _rd.apply(this,arguments);};}
   {const HA=old;HA.remove();}   // the old night: its loop ends with its canvas
   // ---- music: one piece at a time, on its own gain; it goes round between two points inside the file, so that the seam is never heard
   const N={title:{v:.62,len:73.846},menu:{v:.3,len:43.636}},MUS={now:'',src:null,g:null,at:{}},buf={};TITLE3.mus=MUS;

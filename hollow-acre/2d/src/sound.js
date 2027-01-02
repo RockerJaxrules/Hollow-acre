@@ -44,7 +44,7 @@ function sndPick(){const p=$('sndPick');const m=sndMode();
 #sndPick .sndopt.on{border-color:#e0b070;background:#5a3a1c}#sndPick .sndopt.on b::after{content:'  ✓';color:#ffd27a}
 #sndPick #sndClose{display:block;margin:4px auto 0}`;document.head.appendChild(st);
   // in the HUD's corner panel during play, on the title screen at the top left, hidden while a menu or scene is up
-  const sync=()=>{const onTitle=!$('title').hidden||($('creator')&&!$('creator').hidden);const stat=$('stat');
+  const sync=()=>{const onTitle=!$('title').hidden||($('creator')&&!$('creator').hidden&&S.mode==='title')||($('mpScr')&&!$('mpScr').hidden&&S.mode==='title');const stat=$('stat');
     if(onTitle){b.className='title';if(b.parentElement!==document.body)document.body.appendChild(b);b.style.display='flex';return;}
     if(b.className!=='inhud')b.className='inhud';if(stat&&b.parentElement!==stat)stat.appendChild(b);{const _d=(S.paused||S.mode!=='play')&&$('sndPick').style.display!=='block'?'none':'flex';if(b.style.display!==_d)b.style.display=_d;}};  /* (t349) write only on change */
   setInterval(sync,300);sync();}

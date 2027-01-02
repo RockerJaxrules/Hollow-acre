@@ -81,7 +81,7 @@ function dispPick(){const p=$('dispPick');const s=dispScreen(),d=window.devicePi
    (3 x 3 = 9 on a 4K screen, off both edges) */
 #buttons>#hotbar,#buttons>#btnBag{zoom:1!important}`;document.head.appendChild(st);
   // on the title screen beside Sound; in the HUD's corner beside the speaker during play
-  const sync=()=>{const onTitle=!$('title').hidden||($('creator')&&!$('creator').hidden);const stat=$('stat');
+  const sync=()=>{const onTitle=!$('title').hidden||($('creator')&&!$('creator').hidden&&S.mode==='title')||($('mpScr')&&!$('mpScr').hidden&&S.mode==='title');const stat=$('stat');
     if(onTitle){b.className='title';if(b.parentElement!==document.body)document.body.appendChild(b);b.style.display='flex';
       const sb=$('sndBtn'),tu=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tu'))||1;
       const r=sb&&sb.style.display!=='none'?sb.getBoundingClientRect():null;b.style.left=r&&r.width>0?Math.round((r.right+8*tu)/tu)+'px':'12px';return;}   // (offsetParent is always null for a fixed button)

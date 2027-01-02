@@ -60,7 +60,7 @@ function fsHelp(){const t=$('fsTip');const ios=/iPhone|iPod/.test(navigator.user
   b.addEventListener('click',e=>{e.stopPropagation();fsToggle();});b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});document.body.appendChild(b);
   const t=document.createElement('div');t.id='fsTip';document.body.appendChild(t);
   // already full screen as an installed app: no button needed
-  const sync=()=>{const onTitle=!$('title').hidden||!$('creator')||!$('creator').hidden;b.classList.toggle('title',onTitle);const busy=!onTitle&&(S.paused||S.mode!=='play');b.style.display=standalone()||busy?'none':'flex';};
+  const sync=()=>{const onTitle=!!(!$('title').hidden||!$('creator')||(!$('creator').hidden&&S.mode==='title')||($('mpScr')&&!$('mpScr').hidden&&S.mode==='title'));b.classList.toggle('title',onTitle);const busy=!onTitle&&(S.paused||S.mode!=='play');b.style.display=standalone()||busy?'none':'flex';};
   setInterval(sync,250);sync();}
 // ---- turning the phone: give the canvas a moment, then make sure nothing is left off screen
 addEventListener('orientationchange',()=>setTimeout(()=>{dispatchEvent(new Event('resize'));},350));
