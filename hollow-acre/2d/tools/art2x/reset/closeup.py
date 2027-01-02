@@ -157,12 +157,12 @@ def door_near():
             if .06 < c < .97 and Y + k < H and lay.a[Y + k, X] in (L + 2, L + 3, L + 4): lay.a[Y + k, X] -= 1
     return lay.rgba(P.l)
 # ================= at the wheel (the drive in): the red car from the side you look down at the card on (vehicles.py's red, near to: its paint, its chrome, its window), and nobody in it. Who sits there is
-# the player's own sheet, pixel for pixel, laid between the two plates by close3.js. Shown twice as large, like the dock's water. Behind it the wood goes by: a strip that closes on itself
+# the player's own sheet, twice as large, laid between the two plates by close3.js. Shown twice as large, like the dock's water. Behind it the wood goes by: a strip that closes on itself
 CAR = ramp('1c0f14 5c1522 8a1e29 b32b2d cd4336 db5643 f0866a'); CHR = ramp('4a5064 7f8899 b3bcc2 dfe4de fffaf0'); GLS = ramp('1d2c3d 263849 6d9aa0 c4e4da'); LEA = ramp('12080c 1f0d12 2e1318 42191d 5a2526'); DSH = ramp('120e14 1f1a24 262735 3a3a4a')
 VW_, VH_ = 420, 330
 NWIN = [(104, 186), (112, 110), (236, 110), (306, 186)]                                                                   # the near window, and through it the far one
 FWIN = [(112, 166), (119, 113), (228, 113), (276, 166)]
-QC = .6                    # it is measured as if it were larger, and drawn at this much of that: so that whoever sits in it fills the window
+QC = .84; PX = 1 / QC        # it is measured as if it were larger, and drawn at this much of that: whoever sits in it, twice their sheet's size, fills the window. PX: one pixel in that measure
 def poly(P, w=VW_, h=VH_): im = Image.new('L', (w, h)); ImageDraw.Draw(im).polygon([((a - 185) * QC + 200, (b - 150) * QC + 150) for a, b in P], fill=255); return np.asarray(im) > 0
 def grid(): y, x = np.mgrid[0:VH_, 0:VW_].astype(float); return (y + .5 - 150) / QC + 150, (x + .5 - 200) / QC + 185
 def grow(m, n):
@@ -170,18 +170,18 @@ def grow(m, n):
     return m
 def car_in():
     """inside: the far door, its window, the far pillar, the dash, the wheel, and the back of the bench"""
-    a = np.zeros((VH_, VW_, 4), np.uint8); y, x = grid(); p = Hn.put; nw = grow(poly(NWIN), 2); fw = poly(FWIN); m = nw & ~fw; p(a, m, LEA[2]); p(a, m & (y < 113), LEA[1]); p(a, m & (y < 112) & (x % 9 < 1.7), LEA[0])
+    a = np.zeros((VH_, VW_, 4), np.uint8); y, x = grid(); p = Hn.put; nw = grow(poly(NWIN), 2); fw = poly(FWIN); m = nw & ~fw; p(a, m, LEA[2]); p(a, m & (y < 113), LEA[1]); p(a, m & (y < 112) & (x % 9 < PX), LEA[0])
     p(a, nw & grow(fw, 2) & ~fw, DSH[1]); p(a, nw & grow(fw, 1) & ~fw & (y > 150), CHR[1])                                 # the far window's frame
-    d = m & (y > 168); p(a, d, LEA[2]); p(a, d & (y < 172), LEA[3]); p(a, d & (y < 170), LEA[4]); p(a, d & ((x - (y - 168) // 3) % 23 < 1.7), LEA[1]); p(a, d & (y > 180), LEA[1])
+    d = m & (y > 168); p(a, d, LEA[2]); p(a, d & (y < 172), LEA[3]); p(a, d & (y < 170), LEA[4]); p(a, d & ((x - (y - 168) // 3) % 23 < PX), LEA[1]); p(a, d & (y > 180), LEA[1])
     fp = poly([(228, 110), (236, 110), (306, 186), (292, 186)]) & nw; p(a, fp, DSH[1]); p(a, fp & ~np.roll(fp, 1, 1), DSH[3])       # the pillar of the windscreen
     ds = poly([(252, 172), (262, 165), (290, 164), (306, 184), (306, 192), (248, 192)]) & nw; p(a, ds, DSH[1]); p(a, ds & ~np.roll(ds, 1, 0), DSH[3]); p(a, ds & np.roll(ds, 1, 0) & ~np.roll(ds, 2, 0), DSH[2]); p(a, ds & (np.abs(y - 177) < 1) & (x > 258) & (x < 292), DSH[0])
-    bk = poly([(112, 190), (132, 152), (138, 144), (156, 143), (161, 148), (166, 190)]) & nw; p(a, bk, LEA[2]); p(a, bk & ~np.roll(bk, 2, 0), LEA[4]); p(a, bk & np.roll(bk, 2, 0) & ~np.roll(bk, 5, 0), LEA[3]); p(a, bk & (np.abs((x - 125 - (y - 140) * .1) % 9) < 1.7), LEA[1]); p(a, bk & ~np.roll(bk, -2, 1), LEA[0]); return Image.fromarray(a)
+    bk = poly([(112, 190), (132, 152), (138, 144), (156, 143), (161, 148), (166, 190)]) & nw; p(a, bk, LEA[2]); p(a, bk & ~np.roll(bk, 2, 0), LEA[4]); p(a, bk & np.roll(bk, 2, 0) & ~np.roll(bk, 5, 0), LEA[3]); p(a, bk & (np.abs((x - 125 - (y - 140) * .1) % 9) < PX), LEA[1]); p(a, bk & ~np.roll(bk, -2, 1), LEA[0]); return Image.fromarray(a)
 def car_wheel():
-    """the steering wheel, from its side, in six turns of its one spoke; the hand on it is the player's"""
+    """the steering wheel, from its side, in three turns of its one spoke; the hands on it are the player's"""
     F = []
     for i in range(3):
-        a = np.zeros((28, 18, 4), np.uint8); y, x = np.mgrid[0:28, 0:18] + .5; u = (x - 8) * np.cos(.34) + (y - 14) * np.sin(.34); v = -(x - 8) * np.sin(.34) + (y - 14) * np.cos(.34); r = np.hypot(u / 3.9, v / 11.5); rim = (np.abs(r - .9) < .17)
-        o = (i - 1) * 1.6; Hn.put(a, (np.abs(v - o) < .9) & (r < .9), DSH[2]); q = (u > 0) & (np.abs(v) < 1.7) & (u < 9); Hn.put(a, q, DSH[1]); Hn.put(a, q & (v < -.6), DSH[3]); Hn.put(a, rim, DSH[1]); Hn.put(a, rim & (u < 0), DSH[3]); Hn.put(a, rim & (u < -2) & (np.abs(v + 3 - o) < 3), CHR[1]); F.append(Image.fromarray(a))
+        a = np.zeros((56, 36, 4), np.uint8); y, x = np.mgrid[0:56, 0:36] + .5; u = (x - 16) * np.cos(.34) + (y - 28) * np.sin(.34); v = -(x - 16) * np.sin(.34) + (y - 28) * np.cos(.34); r = np.hypot(u / 7.4, v / 23); rim = (np.abs(r - .9) < .13) | ((np.abs(r - .9) < .2) & (np.abs(u) > 4))
+        o = (i - 1) * 3; Hn.put(a, (np.abs(v - o) < 1.5) & (r < .9), DSH[2]); Hn.put(a, (np.abs(v - o + 1) < .6) & (r < .9), DSH[3]); q = (u > 0) & (np.abs(v) < 3.2) & (u < 18); Hn.put(a, q, DSH[1]); Hn.put(a, q & (v < -1.6), DSH[3]); Hn.put(a, q & (v > 1.8), DSH[0]); Hn.put(a, rim, DSH[1]); Hn.put(a, rim & (u < 0), DSH[2]); Hn.put(a, rim & (u < 0) & (r > .94), DSH[3]); Hn.put(a, rim & (u < -3) & (np.abs(v + 6 - o) < 5), CHR[0]); F.append(Image.fromarray(a))
     return _sheet(F, 3)
 def car_out():
     """outside: the near door and its window, the roof, the mirror. The window is open to what is in there; its glass is drawn on top of them by close3.js"""

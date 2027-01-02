@@ -107,25 +107,30 @@ setTimeout(CL3.faceGot,4000);
 }
 if(V3.on&&typeof CUT3!=='undefined'&&CUT3.scenes.drive_in){
 const cl3T=(C,w)=>{const q=w.w||(w.w={});return C.t-(q.t0===undefined?q.t0=C.t:q.t0);};
-// the drive in. First you, at the wheel, as you were made: your own sheet, seen through the car's near window, twice as large like the dock's water. The wood goes by behind, the sun comes through it in bars,
+// the drive in. First you, at the wheel, as you were made: your own sheet, seen through the car's near window, near to: twice your own size, so that you fill your place in it. The wood goes by behind, the sun comes through it in bars,
 // you steer a little, and look down at the seat beside you. Then the seat: the card with the black edge, that slides a little when the road bends
 const cl3Bars=(g,t,v,X0,X1,Y0,Y1,f)=>{for(let i=0;i<5;i++){const w=[26,70,18,44,30][i],x0=Math.round(X1+120-((t*v+[0,.21,.43,.64,.82][i]*(X1-X0+260))%(X1-X0+260)));for(let y=Y0;y<Y1;y+=3){const a=Math.max(X0,x0+Math.round((y-Y0)*.4)),b=Math.min(X1,x0+w+Math.round((y-Y0)*.4));if(b>a)f(a,y,b-a,Math.min(3,Y1-y));}}};
+// a figure's cell twice as large, its stairs smoothed the way pixels are (every new one takes the colour of a neighbour, none is mixed)
+const cl3Two=(s,m)=>{const w=s.width,h=s.height,I=m.getImageData(0,0,w,h),a=new Uint32Array(I.data.buffer),c=cut3Buf('whtwo',w*2,h*2),O=c.g.createImageData(w*2,h*2),o=new Uint32Array(O.data.buffer),P=(x,y)=>x<0||y<0||x>=w||y>=h?0:(a[y*w+x]>>>24)?a[y*w+x]:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=P(x,y),b=P(x,y-1),d=P(x-1,y),f=P(x+1,y),v=P(x,y+1),q=b!==v&&d!==f&&[P(x-1,y-1),P(x+1,y-1),P(x-1,y+1),P(x+1,y+1),b,d,f,v].includes(e),i=y*4*w+x*2;o[i]=q&&d===b?d:e;o[i+1]=q&&b===f?f:e;o[i+w*2]=q&&d===v?d:e;o[i+w*2+1]=q&&v===f?f:e;}
+  c.g.putImageData(O,0,0);return c.g.canvas;};
 CUT3.wides.at_wheel={w:420,h:330,anchor:[210,150],rest:{x:206,y:146,z:2},tall:{x:204,y:150,z:2},vig:.3,pics:['drive_sky','drive_wood','drive_in','drive_out','drive_wheel'],make:()=>[{p:1,draw(g,t,C,w){
   const T=cl3T(C,w),v=168,b=Math.floor(t*9)%7===0?1:0,b2=Math.floor(t*9-.6)%7===0?1:0,wood=cut3Im('drive_wood'),W=1120;
   g.drawImage(cut3Im('drive_sky'),-Math.round(40+T*3),10);for(let x=-Math.round((T*v+300)%W);x<420;x+=W)g.drawImage(wood,x,66);
   g.fillStyle='#8c7a3a';g.fillRect(0,195,420,24);g.fillStyle='#5b5146';g.fillRect(0,214,420,116);
-  const q=cut3Buf('whl',420,330),c=q.g;c.clearRect(0,0,420,330);c.drawImage(cut3Im('drive_in'),0,0);
+  const Q=.84,cx=u=>Math.round((u-185)*Q+200),cy=u=>Math.round((u-150)*Q+150),q=cut3Buf('whl',420,330),c=q.g;c.clearRect(0,0,420,330);c.drawImage(cut3Im('drive_in'),0,0);
   // she looks at the road, at the seat, at the road again; her hands never leave the wheel
-  const st=Math.sin(T*1.1)+.5*Math.sin(T*2.3),s=st>.5?2:st<-.5?0:1,look=T>1.7&&T<2.75,X=192,Y=178+b2;c.drawImage(cut3Im('drive_wheel'),s*18,0,18,28,199,146,18,28);
+  const st=Math.sin(T*1.1)+.5*Math.sin(T*2.3),s=st>.5?2:st<-.5?0:1,look=T>1.7&&T<2.75,X=190,Y=209+b2,wheel=k=>k.drawImage(cut3Im('drive_wheel'),s*36,0,36,56,X+14,Y-b2-64,36,56);wheel(c);
   const cell=cut3Buf('whm',48,64),m=cell.g;m.clearRect(0,0,48,64);drawSpr('farmer',24,60,'thrust','E',s===2?4:2,{ctx:m});
-  if(look){const d=T>1.82&&T<2.62?0:1;if(!d){m.clearRect(0,0,48,37);m.save();m.beginPath();m.rect(0,0,48,37);m.clip();drawSpr('farmer',25,60+(T>2&&T<2.5?1:0),'idle','S',0,{ctx:m});m.restore();}}
+  // down to the seat beside you: the head goes forward and down with the neck it stands on
+  if(look){const d=T>1.82&&T<2.62,h=cut3Buf('whhd',48,64),n=h.g;n.clearRect(0,0,48,64);n.drawImage(cell,0,0,48,37,0,0,48,37);m.clearRect(0,0,48,36);m.drawImage(h,0,0,48,37,d?1:0,1,48,37);}
   // the light of the wood on all that is inside
-  c.drawImage(cell,0,0,48,64,X-24,Y-60,48,64);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(20,14,30,.34)';c.fillRect(0,0,420,330);c.globalCompositeOperation='source-over';
-  const l=cut3Buf('whx',420,330),k=l.g;k.clearRect(0,0,420,330);k.drawImage(cut3Im('drive_in'),0,0);k.drawImage(cut3Im('drive_wheel'),s*18,0,18,28,199,146,18,28);k.drawImage(cell,0,0,48,64,X-24,Y-60,48,64);k.globalCompositeOperation='source-atop';k.fillStyle='rgba(255,214,140,.16)';k.fillRect(0,0,420,330);k.globalCompositeOperation='source-over';
-  g.drawImage(c.canvas,0,0,420,330,0,b,420,330);cl3Bars(g,t,v,130,290,120,176,(x,y,w_,h_)=>g.drawImage(k.canvas,x,y,w_,h_,x,y+b,w_,h_));
+  const you=cl3Two(cell,m);c.drawImage(you,X-48,Y-120);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(20,14,30,.34)';c.fillRect(0,0,420,330);c.globalCompositeOperation='source-over';
+  const l=cut3Buf('whx',420,330),k=l.g;k.clearRect(0,0,420,330);k.drawImage(cut3Im('drive_in'),0,0);wheel(k);k.drawImage(you,X-48,Y-120);k.globalCompositeOperation='source-atop';k.fillStyle='rgba(255,214,140,.16)';k.fillRect(0,0,420,330);k.globalCompositeOperation='source-over';
+  g.drawImage(c.canvas,0,0,420,330,0,b,420,330);cl3Bars(g,t,v,cx(100),cx(312),cy(106),cy(190),(x,y,w_,h_)=>g.drawImage(k.canvas,x,y,w_,h_,x,y+b,w_,h_));
   g.drawImage(cut3Im('drive_out'),0,b);
   // the glass, and the wood that goes by in the paint
-  g.save();g.beginPath();g.moveTo(151,172+b);g.lineTo(156,126+b);g.lineTo(230,126+b);g.lineTo(272,172+b);g.closePath();g.clip();g.fillStyle='rgba(196,228,218,.13)';for(const [o,w_] of [[0,12],[18,5]])for(let y=126;y<172;y+=2)g.fillRect(150+o+Math.round((172-y)*.55),y+b,w_,2);g.restore();
+  g.save();g.beginPath();g.moveTo(cx(104),cy(186)+b);g.lineTo(cx(112),cy(110)+b);g.lineTo(cx(236),cy(110)+b);g.lineTo(cx(306),cy(186)+b);g.closePath();g.clip();g.fillStyle='rgba(196,228,218,.13)';for(const [o,w_] of [[0,16],[24,6]])for(let y=cy(110),e=cy(186);y<e;y+=2)g.fillRect(cx(104)+62+o+Math.round((e-y)*.55),y+b,w_,2);g.restore();
   {const d=cut3Buf('whd',420,330),e=d.g;e.clearRect(0,0,420,330);e.drawImage(cut3Im('drive_out'),0,0);e.globalCompositeOperation='source-atop';e.fillStyle='rgba(60,8,26,.17)';e.fillRect(0,0,420,330);e.globalCompositeOperation='source-over';cl3Bars(g,t,v,0,420,98,330,(x,y,w_,h_)=>g.drawImage(d,x,y,w_,h_,x,y+b,w_,h_));}
   for(let x=-Math.round((T*v*1.9)%640);x<420;x+=640){cut3P(g,x+600,60,11,270,'#1a1014');cut3P(g,x+601,60,2,270,'#6a4430');cut3P(g,x+603,60,4,270,'#3a2420');}}}]};
 // the seat. The card lies on it; the road bends, and it slides a hand's breadth on the leather and back
