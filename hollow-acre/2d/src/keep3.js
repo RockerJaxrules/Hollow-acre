@@ -353,21 +353,7 @@ function kp3Dark(v){const e=$('fade');e.style.transition='none';e.style.opacity=
 function kp3GlowIn(L){const h=KP3.hs;if(!h||!h.g||S.room!=='cabin')return;const R=ROOMS.cabin,u=(h.t-h.g)/6;if(u>1.2)return;const W=((SPR[R.shell||'room_cabin']||{}).room||{}).windows||[],s=kp3Sill();for(const w of W.length?W:[[s.x-R.ox,0]]){const x=R.ox+w[0],k=Math.max(0,1-Math.abs((R.ox+R.w)-(R.w+1)*u-x)/1.6);if(k>0){glowAt(sx(x),sz(R.oz)-52,30,[255,170,70],.9*k*L);glowAt(sx(x),sz(R.oz)-20,90,[255,130,50],.4*k*L);}}}
 
 const KP3F={cv:null,face:null};
-// the face, big: the same carved pumpkin, with its candle as a thing that can be turned up and down
-function kp3FaceCv(){if(KP3F.face)return KP3F.face;const {W,H}=SC,b=scareBase(),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};const base=mk(),lit=mk(),mask=mk();const g=base.getContext('2d');
-  const d=g.createImageData(W,H);d.data.set(b.data);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=(x+.5-96)/86,v=(y+.5-126)/96;if(u*u+v*v>1&&!(y<46&&x>84&&x<112&&b.data[(y*W+x)*4]>30))d.data[(y*W+x)*4+3]=0;}g.putImageData(d,0,0);
-  const cx=96,cy=126,rx=86,ry=96,poly=(q,P_)=>{q.beginPath();P_.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill();};
-  // two uneven eyes, one a little lower than the other, a nose, and a grin with the teeth somebody cut
-  const E=[[[34,80],[50,86],[85,115],[66,127],[45,125]],[[158,90],[143,96],[109,120],[128,133],[149,132]]],N=[[97,127],[88,143],[95,146],[103,144]];
-  const M=[[25,143],[41,157],[55,160],[59,173],[68,174],[72,164],[88,168],[91,181],[101,182],[104,168],[120,164],[123,175],[132,173],[136,159],[150,155],[167,140],[160,160],[148,177],[135,190],[132,178],[121,181],[119,198],[104,205],[90,206],[77,199],[74,182],[63,180],[60,190],[47,179],[33,161]],all=[...E,N,M];
-  // the knife's cut, seen on the edges the light doesn't reach
-  g.fillStyle='#7c4420';all.forEach(q=>{for(const [i,j] of [[-2,-1],[2,-1],[0,-3],[-1,2],[1,2]])poly(g,q.map(([x,y])=>[x+i,y+j]));});g.fillStyle='#160706';all.forEach(q=>poly(g,q));
-  g.fillStyle='#cdbf94';for(const [x,y,l] of [[62,190,13],[80,201,20],[99,206,11],[113,202,24],[137,188,9]]){g.fillRect(x,y,3,l);g.fillRect(x-1,y,5,3);g.fillRect(x,y+l,3,2);g.fillStyle='#e8dcb4';g.fillRect(x,y,1,l);g.fillStyle='#cdbf94';}   // wax, run down off the lip
-  const m=mask.getContext('2d');m.fillStyle='#fff';all.forEach(q=>poly(m,q));
-  // lit: the thickness of the shell first, then the light through it
-  const l=lit.getContext('2d'),w2=l.createRadialGradient(96,176,6,96,150,100);w2.addColorStop(0,'#e88a2c');w2.addColorStop(.5,'#b4531a');w2.addColorStop(1,'#6a240c');const gr=l.createRadialGradient(96,178,5,96,152,98);gr.addColorStop(0,'#fff8d4');gr.addColorStop(.25,'#ffdc70');gr.addColorStop(.6,'#f89a28');gr.addColorStop(1,'#c4480e');
-  all.forEach(q=>{l.save();l.beginPath();q.forEach(([x,y],i)=>i?l.lineTo(x,y):l.moveTo(x,y));l.closePath();l.clip();l.fillStyle=w2;l.fillRect(0,0,W,H);l.fillStyle=gr;poly(l,q.map(([x,y])=>[x+(x<96?3:-3),y+(q===M?4:5)]));l.restore();});
-  return KP3F.face={base,lit,mask,all};}
+// (his face behind the glass is the head of his own sheet, near to: close3.js, CL3.face)
 // (its edges close in by themselves, so the page's own dark ring for a high fear waits: the two together would cover its eyes)
 function kp3Face(o){o=o||{};if(S.mode!=='play'&&!o.force)return false;const k=kp3S(),short=typeof fearMode==='function'&&fearMode()!=='full';k.seen.face=k.seen.face||S.day;KP3.hs=null;k.lamp.lit=0;KP3.chipK='';
   const F=KP3.f={t:o.t||0,T:o.T||(short?30:70),short,n:o.n||0,ph:o.again||o.cut?'stare':'in',pt:0,L:[0,0],off:0,imm:0,wet:0,lid:[0,0],lidAt:[-9,-9],eye:[0,0],cand:1,near:0,vx:0,vy:0,dx:0,dy:0,h0:o.again?k.face.h0:S.hour,shk:0,crk:[],ptr:null,kb:0,pi:0,msg:'',msgT:0,done:o.done,save:0,blk:0,pad:[]};
@@ -433,15 +419,11 @@ function kp3FaceDraw(g0){const F=KP3.f;if(!F){g0.fillStyle='#000';g0.fillRect(0,
     if(F.tap){const q=Math.max(0,1-(F.pt-3.1)*2),bx=x0+ww*.63|0,by=y0+wh*.46+q*2|0;g.fillStyle='rgba(14,8,6,.9)';g.fillRect(bx,by,3,17);g.fillRect(bx-1,by+5,5,2);g.fillRect(bx+1,by+17,3,wh);}}
   else if(gone){// the hill, and it on its post, head down
     const hy=y0+wh*.62;g.fillStyle='#fff0c8';g.beginPath();g.arc(cx+ww*.24,hy-6,7,0,7);g.fill();g.fillStyle='#5a5a3c';g.beginPath();g.moveTo(x0,y0+wh);g.lineTo(x0,hy+12);g.quadraticCurveTo(cx,hy-14,x0+ww,hy+14);g.lineTo(x0+ww,y0+wh);g.fill();for(let i=0;i<150;i++){const u=hash(i,3),v=hash(i,8);g.fillStyle=i%3?'#6c6a42':'#4a4c34';g.fillRect(x0+u*ww|0,hy+6+v*(y0+wh-hy)|0,2,2+(v*3|0));}const cr=kp3CrowCv('S',0);if(cr){g.globalAlpha=.95;g.drawImage(cr,0,0,96,176,Math.round(cx-ww*.08)-14,Math.round(hy-46),28,51);g.globalAlpha=1;}g.fillStyle='rgba(230,226,232,.5)';for(let i=0;i<14;i++)g.fillRect(x0+ww*.86+Math.sin(i*.7)*1.5|0,hy-6-i*4|0,2,4);}
-  else{const fc=kp3FaceCv(),sc=(tall?ww/146:wh/172)*[1,1.17,1.38,2.1][Math.min(3,Math.round(near))]*(F.ph==='lost'?1+F.pt*1.4:1),fw=192*sc,fh=256*sc,fx=Math.round(cx-fw/2),fy=Math.round(cy-fh*.5),br=.2+.4*Math.min(1,cn)+.45*dawn;
-    g.save();g.beginPath();g.ellipse(cx,cy,fw*.45+ww*.05,fh*.38+ww*.05,0,0,7);g.fillStyle=`rgba(4,3,5,${.5*(1-dawn*.6)})`;g.fill();g.restore();
-    // the shell, lit only from inside and by the morning behind it
-    const tmp=KP3F.t||(KP3F.t=document.createElement('canvas'));tmp.width=192;tmp.height=256;const q=tmp.getContext('2d');q.globalCompositeOperation='source-over';q.drawImage(fc.base,0,0);q.globalCompositeOperation='source-atop';q.fillStyle=`rgba(5,4,8,${clamp(1-br,0,.9)})`;q.fillRect(0,0,192,256);if(cn>.02){const gl=q.createRadialGradient(96,150,20,96,150,104);gl.addColorStop(0,`rgba(255,120,30,${.34*Math.min(1,cn)})`);gl.addColorStop(1,'rgba(255,80,10,0)');q.fillStyle=gl;q.fillRect(0,0,192,256);}
-    g.drawImage(tmp,fx,fy,fw,fh);
-    if(F.ph!=='lost'){g.globalAlpha=clamp(cn*1.15,0,1);g.drawImage(fc.lit,fx,fy,fw,fh);g.globalAlpha=1;
-      // its candle: tall and pleased when you look away, a blue bead by the end
-      const ch=Math.max(2,34*cn)*sc,lx=Math.sin(now*3.3)*(1.4-Math.min(1,cn))*2.4*sc,bx=cx-2*sc,by=fy+178*sc;g.save();g.beginPath();for(const P_ of fc.all){P_.forEach(([x,y],i)=>i?g.lineTo(fx+x*sc,fy+y*sc):g.moveTo(fx+x*sc,fy+y*sc));g.closePath();}g.clip();g.fillStyle='#d8caa0';g.fillRect(bx-3*sc,by,7*sc,30*sc);const blue=cn<.16;for(const [rw,k,col] of [[6,1,blue?'#2a4a9a':'#ffb030'],[4,.76,blue?'#5a86e0':'#ffe070'],[2,.44,blue?'#c0d8ff':'#fffbe8']]){g.fillStyle=col;g.beginPath();g.moveTo(bx-rw*sc*.5,by);g.quadraticCurveTo(bx-rw*sc*.7,by-ch*k*.5,bx+lx*k,by-ch*k);g.quadraticCurveTo(bx+rw*sc*.7,by-ch*k*.5,bx+rw*sc*.5,by);g.fill();}g.restore();}
-    if(F.ph==='dawn'&&F.pt>.4)for(let i=0;i<16;i++){const a=clamp(F.pt-.4-i*.06,0,1)*(1-i/16)*.5;g.fillStyle=`rgba(220,214,224,${a})`;g.fillRect(cx-ww*.13+Math.sin(i*.6+now)*2.4|0,fy+fh*.42-i*5|0,3,5);}}
+  else{const sc=(tall?ww/146:wh/172)*[1,1.17,1.38,2.1][Math.min(3,Math.round(near))]*(F.ph==='lost'?1+F.pt*1.4:1),n=typeof CL3!=='undefined'&&CL3.faceN?CL3.faceN(172*sc):0,k=CL3.faceK?CL3.faceK[n]:5,hy=cy+Math.round(wh*.02),br=.2+.4*Math.min(1,cn)+.45*dawn;
+    g.save();g.beginPath();g.ellipse(cx,hy,k*20+ww*.05,k*17+ww*.05,0,0,7);g.fillStyle=`rgba(4,3,5,${.5*(1-dawn*.6)})`;g.fill();g.restore();
+    // lit from inside, and by the morning behind it. His head goes over to one side while you look, a little at a time; the candle stands tall when you look away, a blue bead by the end
+    if(CL3.face)CL3.face(g,cx,hy,{n,t:now,pose:[0,0,1,2,2,1][Math.floor((F.ph==='lost'?3:F.pt/3.4)+F.n*2)%6],dark:clamp(1-br,0,.9),lit:F.ph==='lost'?0:clamp(cn*1.15,0,1),flame:F.ph==='lost'?0:Math.min(1,cn)});
+    if(F.ph==='dawn'&&F.pt>.4)for(let i=0;i<16;i++){const a=clamp(F.pt-.4-i*.06,0,1)*(1-i/16)*.5;g.fillStyle=`rgba(220,214,224,${a})`;g.fillRect(cx+k*2+Math.sin(i*.6+now)*2.4|0,hy-k*17-i*5|0,3,5);}}
   // cold on the glass, and what it does to it
   g.fillStyle=`rgba(190,210,235,${.05+.05*dawn})`;for(let i=0;i<4;i++){const a=x0+ww*(.1+i*.27);g.beginPath();g.moveTo(a,y0);g.lineTo(a+ww*.07,y0);g.lineTo(a-ww*.12,y0+wh);g.lineTo(a-ww*.19,y0+wh);g.fill();}
   if(!gone&&F.ph!=='in')F.crk.forEach((n,i)=>{const ax=x0+ww*(n?.72:.26),ay=y0+wh*(n?.68:.3);g.strokeStyle='rgba(225,235,245,.75)';g.lineWidth=1;for(let j=0;j<7;j++){let X=ax,Y=ay,A_=j*.9+n;g.beginPath();g.moveTo(X,Y);for(let z=0;z<4;z++){A_+=(hash(j+n*7,z)-.5)*.9;X+=Math.cos(A_)*ww*.05;Y+=Math.sin(A_)*ww*.05;g.lineTo(X,Y);}g.stroke();}});

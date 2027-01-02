@@ -278,7 +278,7 @@ def install(_=None):
     valley()
     for f in (forge, hall, pond, doors):
         for n, lay, p in f(): save(lay.rgba(p.l), n)
-    q = seat(); save(q.rgba(seat_lut('shade')), 'seat_card'); save(q.rgba(seat_lut('light')), 'seat_card_lit')
+    # (the seat in the car, and its card: closeup.py, seat_parts)
 
 def acre(out):
     os.makedirs(out, exist_ok=True)
@@ -328,7 +328,7 @@ def put_mask(s, X, Y, m, v):
     for j, i in zip(*np.nonzero(m)): s.dot(X + i, Y + j, v)
 Lay.put_mask = put_mask
 
-def seat():
+def seat(card=1):
     lay = Lay(W, H); y, x = np.mgrid[0:H, 0:W]; L = SX['lea']; back = y < 196                       # the backrest above, the seat below, sewn in channels
     sp = np.where(back, 58, 66); xx = np.where(back, x + 8., (x - 380) * (1 - (y - 196) / 1500) + 388); u = (xx % sp) / sp; ch = (xx // sp).astype(int)
     wob = (noise(W, H, 9, 46, 3, 2) - .5) * .12; lump = noise(W, H, 34, 60, 6, 2) - .5
@@ -373,6 +373,7 @@ def seat():
         X, Y = 150 + k, 372 + int(k * .42)
         c = (SX['pap'] if k < 5 else E); 
         for b, vv in enumerate((2, 1, 1, 0)): lay.dot(X, Y + b, (SX['ink'] + 1 if k < 2 else SX['pap'] + min(2, vv)) if k < 7 else E + vv if k < 57 else SX['met'] + 1 + vv if k < 60 else SX['road'] + min(1, vv))
+    if not card: return lay
     # the card: black-edged, a cross, two lines, and nothing else as bright
     C = Sheet(lay, 262, 208, 22, -26); w, h = 280, 176; shadow(C, w, h, 9, 9); j, i = np.mgrid[0:h, 0:w]; m = np.minimum(np.minimum(i, j), np.minimum(w - 1 - i, h - 1 - j)); K = SX['ink']; Q = SX['pap']
     lit = i * .55 + j * .9 + (noise(w, h, 60, 40, 4, 2) - .5) * 40; F = np.where(lit < 196, Q + 2, Q + 1); F = np.where(m < 11, K + 1, F); F = np.where((m < 11) & ((j < 2) | (i < 2)), K + 2, F); F = np.where((j > h - 3) | (i > w - 3), K, F); F = np.where(m == 11, Q, F); F = np.where(m == 14, K + 2, F); C.field(w, h, F)
@@ -742,7 +743,7 @@ BD = (300, 104, 462, 432)
 NOON = Pal(wall='#1c100c #34200f #523418 #724c26 #946a38 #b88c50', frame='#2a1a10 #4a3220 #745434 #a07c50 #caa674 #f0d6a0', leaf='#0e201c #1c3a34 #2c564c #407468 #5c9484 #84b8a2', sky='#5a94c4 #78acd2 #9cc6de #c4dce2 #f4f0dc', grass='#46501e #66702a #8a8a38 #ae9f48 #d0ba62 #e8d684', trunk='#2c1c14 #4a3020 #6a4a30 #8c6a44 #a8845a', red='#4e2010 #7a3a1a #a85a26 #d08638 #f0b45c', oak='#22301a #3a5024 #587034 #7c8e46 #a8b05e', straw='#6a4a18 #a87c2c #dcae4c #f8dc88')
 DAWN = Pal(wall='#05060a #0a0b13 #11131e #191c2a #232838 #303648', frame='#0b0c14 #171a26 #262b3a #3a4152 #566072 #7c8794', leaf='#05080c #0a1017 #101a23 #182631 #233542 #34495a', sky='#66707e #7c8691 #949ea4 #b0b8b6 #cfd1c9', grass='#474f50 #5a6260 #6e7571 #848a83 #979c92 #a8aba1', trunk='#666f76 #6e777d #767f84 #7e868a #868e91', red='#6c757c #758087 #7e898e #889295 #929c9d', oak='#6c757c #747e85 #7c868c #848e92 #8c9698', straw='#66707e #7c8691 #949ea4 #b0b8b6',
   coat='#07050b #0d0a13 #15111d #1f1a2a #2c2638 #453d5a #7f7a98', stick='#0b0706 #1d120d #352218 #523826 #7a5a40', bone='#1a1618 #48403f #7c7269 #a89d8c #ccc3b0 #e6dfcd', pump='#0c0505 #1f0c0b #351411 #4e2016 #69301b #844526 #a8774c', rim='#8f9692 #b0b4b2', stem='#12180c #24301a #3c4c28 #5c6c42', blood='#18080e #2c0e1a #3a1422', dark='#040204')
-def opendoor(noon, who=1):
+def opendoor(noon):
     P = NOON if noon else DAWN; lay = Lay(W, H); y, x = np.mgrid[0:H, 0:W]; x0, y0, x1, y1 = BD; A, F, L, S, G = (P[k] for k in ('wall', 'frame', 'leaf', 'sky', 'grass')); inn = (x >= x0) & (x < x1) & (y >= y0) & (y < y1)
     gl = 318 + np.round((noise(W, 1, 50, 2, 7, 2)[0] - .5) * 12).astype(int)[x]; v = (y - y0) / (gl - y0) * 4.4 + (noise(W, H, 90, 12, 5, 2) - .5) * (1.6 if noon else 2.4); lay.put(inn & (y < gl), S + sweep(np.clip(v, 0, 4).astype(int), 40))
     n = noise(W, H, 34, 9, 6, 2); lay.put(inn & (y >= gl), G + sweep((np.where(n > .7, 4, np.where(n > .36, 3, 2)) if noon else np.clip(5 - (y - gl) / 32 + (n - .5) * 1.4, 1, 5)).astype(int), 20))
@@ -783,49 +784,8 @@ def opendoor(noon, who=1):
             for m in range(l): lay.dot(X + np.cos(a) * m, Y + 1 + np.sin(a) * m * .42, P['straw']); 
             for m in range(l): lay.dot(X + np.cos(a) * m, Y + np.sin(a) * m * .42, P['straw'] + (3 if m < l * .3 else k))
         fr = Lay(W, H); fr.a = lay.a.copy(); fr.a[y0:y1 - 12, x0:x1] = 0; return [('back_noon', lay, P), ('back_noon_front', fr, P)]
-    for X in (366, 401): step(lay, (d >= 0) & (d < 60) & (np.abs(x - X - (X - 384) * d * .02) < 4 + d * .05), A, 6, -2)
-    step(lay, (d > 24) & (d < 116) & (np.abs(x - 384 - d * .1) < 30 + d * .3), A, 6, -1); who and hollow1(lay, P); return  [('back_dawn', lay, P)]
-def hollow1(lay, P):
-    """what stands in the doorway, line for line as it was: too tall for the door, the neck folded over twice to bring the head in under the frame. The light is behind it: what you see is mostly edge"""
-    cx = 381; y1 = BD[3]; y0 = BD[1]; C, K, B, U, M = (P[k] for k in ('coat', 'stick', 'bone', 'pump', 'stem')); y, x = np.mgrid[0:H, 0:W].astype(float)
-    for a, b in ((366, 361), (396, 401)): rod(lay, a, 352, b, y1 - 5, 3.3, 2.7, K, 5, .7, -.3); m = a + (b - a) * .45; rod(lay, m - 1, 379, m + 1, 382, 4, 3.8, K, 5, .7, -.3); rod(lay, b - 1, y1 - 5, b + 1, y1 - 4, 3.8, 3.8, K, 5, .6, -.5)
-    for s in (-1, 1):
-        q = rng(9 + s); a, b, c = (cx + s * 37, 268), (cx + s * 66, 306), (cx + s * 61, 352); rod(lay, *a, *b, 11, 8, C + 1, 4, s * .2, -.8); rod(lay, *b, *c, 8.4, 7, C + 1, 4, s * .9, -.2)
-        for i_ in range(-7, 8): l = 2 + q.randint(0, 8); [lay.dot(c[0] + i_, 356 + k, C + (1 if k >= l - 2 else 3)) for k in range(l)]
-        for i_ in range(0, 61):                                                                                       # the cold line down the outside of the sleeve
-            u = i_ / 60; pt = (a[0] + (b[0] - a[0]) * u / .45 + s * 8, a[1] + (b[1] - a[1]) * u / .45 - 6 + u * 8) if u < .45 else (b[0] + (c[0] - b[0]) * (u - .45) / .55 + s * 7.6, b[1] + (c[1] - b[1]) * (u - .45) / .55); lay.box(int(pt[0]), int(pt[1]), 1, 2, C + 6)
-        hx, hy = c[0], 356; rod(lay, hx, hy - 3, hx - s, hy + 9, 3.4, 3.2, B, 6, .5, -.6)
-        for k in range(4):
-            w = (k - 1.4) * 3.1 * s; a0, b0 = hx - s + w * .7, hy + 9; a1, b1 = a0 + w * .55, b0 + 11 + (2 if k in (1, 2) else 0); a2, b2 = a1 + w * .16, b1 + 10; a3, b3 = a2 - s * 2.4, b2 + 7
-            rod(lay, a0, b0, a1, b1, 1.7, 1.3, B + 1, 5, .5, -.6); rod(lay, a1, b1 + 1, a2, b2, 1.5, 1.1, B + 1, 5, .5, -.6); rod(lay, a2, b2 + 1, a3, b3, 1.2, .5, B + 1, 5, .5, -.6, 0)
-        rod(lay, hx - s * 4, hy + 4, hx - s * 11, hy + 14, 1.9, 1.4, B + 1, 5, .5, -.6); rod(lay, hx - s * 11, hy + 15, hx - s * 12, hy + 24, 1.5, .6, B + 1, 5, .5, -.6, 0)
-    q = rng(3); jit = q.randint(0, 5, W); lens = q.randint(0, 14, W // 19 + 2)
-    for Y in range(250, 394):                                                                                         # the coat: narrow at the shoulder, long, in folds; its hem in rags
-        for X in range(306, 458):
-            dx = X - cx; u = (Y - 254) / 118; w = 0 if u < 0 else min(1, np.sqrt(u * 7)) * (36 + u * 17)
-            if abs(dx) > w: continue
-            rag = abs(((X + 6) % 19) - 9.5) / 9.5; hem = 358 + rag * (11 + lens[X // 19]) + jit[X // 2] * .8 - (16 if abs(dx) < 8 else 0)
-            if Y > hem: continue
-            f_ = np.sin(dx / (5.4 + (Y - 250) * .034) + 1.1 + np.sin(Y * .021)); e = w - abs(dx); k = 6 if e < 1.7 else 4 if e < 3.6 else 3 if f_ > .62 else 1 if f_ < -.5 else 2
-            if Y < 272 and k in (2, 3): k -= 1
-            v = C + k
-            if Y > 286 and -1 < dx < 6 - (Y - 250) * .012: v = P['blood'] + (0 if dx < 1 else 1 if dx < 3 else 2)
-            if Y > hem - 2: v = C + (5 if abs(dx) > w * .5 else 3)
-            lay.dot(X, Y, v)
-    N = ((383, 270), (393, 250), (421, 234), (426, 226), (416, 217), (388, 202)); [rod(lay, *N[k - 1], *N[k], 6.4, 6.2, K, 5, .3, -.75) for k in range(1, 6)]
-    for a, b, c, d in ((426, 230, 438, 235), (427, 226, 440, 222), (424, 222, 434, 212), (404, 246, 407, 254)): rod(lay, a, b, c, d, 2.3, .7, K, 5, .4, -.6)
-    rod(lay, 419, 230, 424, 226, 1, 1, P['dark'], 1, out=0); rod(lay, 398, 243, 412, 236, .8, .8, P['dark'], 1, out=0)
-    for Q in (((343, 280), (346, 246), (355, 262), (360, 240), (374, 268), (380, 290)), ((382, 290), (388, 268), (398, 258), (402, 250), (409, 264), (416, 244), (420, 280))):
-        m = pmask(Q); ed = m & (~np.roll(np.roll(m, 1, 1), 2, 0) | ~np.roll(np.roll(m, -2, 1), 1, 0)); lay.put(m, C + 2); lay.put(m & (np.sin(x * .7 + y * .1) > .45), C + 3); lay.put(m & (y > 274), C + 1); lay.put(ed, np.where(y < 270, C + 6, C + 5))
-    hx, hy, rx, ry, a = 370, 180, 52, 43, -.2; ca, sa = np.cos(a), np.sin(a); T = lambda p: (hx + p[0] * ca - p[1] * sa, hy + p[0] * sa + p[1] * ca)
-    HO = [[(-37, -21), (-6, 3), (-14, 8), (-34, 5)], [(33, -23), (38, 3), (15, 9), (7, 4)], [(-45, 6), (-37, 14), (-29, 14), (-27, 20), (-18, 20), (-16, 15), (-9, 15), (-7, 21), (6, 21), (8, 17), (15, 17), (17, 21), (28, 17), (43, 5), (38, 18), (28, 26), (20, 27), (18, 32), (9, 33), (7, 29), (1, 29), (-1, 34), (-15, 32), (-17, 27), (-28, 26), (-39, 18)]]
-    X = (x - hx) * ca + (y - hy) * sa; Y = -(x - hx) * sa + (y - hy) * ca; w = rx * (.62 + .38 * np.clip((Y / ry + 1.05) * 1.1, 0, 1)); rib = np.cos(np.arcsin(np.clip(X / w, -1, 1)) * 7.2); k = 1 - .055 * (1 - rib) * np.where(Y < 0, 1, .6); v0 = Y / (ry * k); r = (X / rx) ** 2 + v0 * v0; e = 1 - np.sqrt(r); m = r <= 1
-    v = 3.1 + rib * .9 - v0 * 1.3 - np.clip(X / rx - .1, 0, 1) * 2.2; lay.put(m, U + np.clip(np.round(v), 1, 5).astype(int)); lay.put(m & (rib < -.86), U + 1); lay.put(m & (e < .075) & (v0 < -.1), U + 6); lay.put(m & (e < .035) & (v0 < .25), P['rim'] + 1); lay.put(m & (e < .06) & (e >= .035) & (v0 < -.45), P['rim']); lay.put(m & (e < .035) & (v0 >= .25), U)
-    ho = np.zeros((H, W), bool)
-    for Q in HO: ho |= pmask([T(p) for p in Q])
-    ho &= m; lay.put(ho, P['dark']); lay.put(ho & (~np.roll(np.roll(ho, 1, 1), 3, 0) | ~np.roll(np.roll(ho, -1, 1), 2, 0)), U + 1); lay.put(ho & ~np.roll(ho, -2, 0), U + 3)
-    sx, sy = T((4, -39)); rod(lay, sx, sy + 3, sx + 3, y0 + 5, 6, 5, M, 4, -.4, -.6); rod(lay, sx + 3, y0 + 4, sx + 15, y0 + 4, 4.6, 4, M, 4, -.2, -.8); [rod(lay, sx, sy + 3, sx + (i_ - 3) * 6, sy + 7 + abs(i_ - 3) * 1.4, 2.2, .8, M, 4, -.3, -.7) for i_ in range(7)]
-    lay.box(BD[0] - 1, y0 - 4, BD[2] - BD[0] + 2, 4, P['frame'] + 2); lay.box(BD[0] - 1, y0 - 1, BD[2] - BD[0] + 2, 1, P['frame'] + 4)
+    for X in (368, 394): step(lay, (d >= 0) & (d < 60) & (np.abs(x - X - (X - 384) * d * .02) < 4 + d * .05), A, 6, -2)
+    step(lay, (d > 24) & (d < 116) & (np.abs(x - 384 - d * .1) < 30 + d * .3), A, 6, -1); return [('back_open', lay, P)]      # (who stands in it: closeup.py, hollow_near.py)
 NIGHT5 = Pal(wall='#04050a #080911 #0d0f1a #141725 #1d2232 #2a3042', door='#04070b #080d13 #0d151e #14202b #1e2e3a #2c4250', light='#3c4656 #66717c #a2a9a8 #e2e6de', quilt='#06060c #0c0c17 #141524 #1f2133 #2c3046 #3c425a', face='#0a0c12 #566070 #6a7484 #8c98a8')
 def nightdoor(legs=(386, 416), light=1):
     P = NIGHT5; lay = Lay(W, H); y, x = np.mgrid[0:H, 0:W]; x0, x1, y0, fy = 338, 462, 136, 356; A, D, G = P['wall'], P['door'], P['light']; boards(lay, A, 0, 0, W, fy, 43, 9, 3, 6, 3); step(lay, np.abs(x - 400) > 220 + 16 * np.sin(y * .02), A, 6, -1); lay.box(0, fy - 18, W, 18, A + 2); lay.box(0, fy - 18, W, 2, A + 4); lay.box(0, fy - 3, W, 3, A)

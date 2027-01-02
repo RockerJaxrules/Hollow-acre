@@ -1,12 +1,17 @@
 """The close-ups that move (decisions 202, 203): python3 -I closeup.py install <spr/v3/cut>   or   sheet <out.png>
 One picture pixel is one pixel of the game's sprites. Each thing that moves is a strip of drawn frames; src/close3.js plays them.
   back_shut   the back door in the night, from your bed (cutpic.py, without anybody), and Max before it: max_door.png, MAX_N frames
-  back_dawn   the same door open at first light (cutpic.py), and in it the Hollow, in the colours of its own sheet (creatures/hollow.png):
-              hollow_coat.png (the coat, the hands, the stick legs: its hem and fingers move), hollow_head.png (the head coming round), hollow_lit.png (the candle in it)"""
+  back_dawn   the same door open at first light (cutpic.py), and in it the whole of the Hollow: hollow_coat.png (the coat, the hands, the stick legs: hem and fingers move),
+              hollow_far.png (the back of its head, and how it begins to come round)
+  back_near   the same, near to (door_near): hollow_collar.png, hollow_head.png (the head coming round on its stick), hollow_cand.png (the candle in it: 1, 2, 3)
+  at_wheel    the drive in: the car from the side, near to, with a hole where its window is (drive_*.png); who sits in it is the player's own sheet
+  seat_card   the seat beside you, bare, and the card that lies on it (seat_*.png)
+  hollow_post the scarecrow on the hill as the farmhouse window sees it at dawn"""
 import sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cutpic as C
+import hollow_near as Hn
 from PIL import Image, ImageDraw
 hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
 ramp = lambda s: [hx(q) for q in s.split()]
@@ -108,75 +113,133 @@ UP = dict(eye=1, head=(37, -57), tail=.55, ear=2)
 MAX = [dict(eye=0), dict(eye=0, br=1), dict(eye=0, ear=-1), dict(eye=.5), dict(eye=1, head=(40, -27)), dict(eye=1, head=(40, -38), ear=1), dict(eye=1, head=(38, -50), ear=1, tail=.3),
        UP, dict(UP, br=1, tag=1), dict(UP, eye=0), dict(UP, head=(41, -53), ear=-1, hack=1, lip=1, tip=1), dict(UP, head=(41, -53), ear=-1, hack=1, lip=1, tip=1, sh=1, br=1, tag=1)]
 def max_strip(): return Image.fromarray(np.concatenate([maxf(o) for o in MAX], 1), 'RGBA')
-# ================= the Hollow in the doorway. The pumpkin is a real round thing here: its ribs and its face lie on it by their angle, so it can come round
-PUM = ramp('2a0f0c 451a16 6d2f1b 8c4823 ae6934 c98a4a'); RIM = ramp('b8b49a e6dcc0'); HOLE = hx('14060a'); STEM = ramp('1c2416 3c4a26 567034 6e8238'); COAT = ramp('120e18 191420 2b2535 454054 5b5467 8277b0'); STICK = ramp('1c1004 2e1a01 3b2320 63402c 93694a'); BONE = ramp('3a3238 5b5467 8d868c c0b7af e6e0d4')
-HW, HH, HX, HY = 148, 132, 74, 84
-FACE = [[(-37, -21), (-6, 3), (-14, 8), (-34, 5)], [(33, -23), (38, 3), (15, 9), (7, 4)], [(-45, 6), (-37, 14), (-29, 14), (-27, 20), (-18, 20), (-16, 15), (-9, 15), (-7, 21), (6, 21), (8, 17), (15, 17), (17, 21), (28, 17), (43, 5), (38, 18), (28, 26), (20, 27), (18, 32), (9, 33), (7, 29), (1, 29), (-1, 34), (-15, 32), (-17, 27), (-28, 26), (-39, 18)]]
-def headf(yaw, tilt, lit=0):
-    """yaw: how far round it still is, in degrees (0: it looks at you); lit: 1 to 3, only the light in it"""
-    y, x = np.mgrid[0:HH, 0:HW].astype(float); rx, ry = 52, 43; a = np.radians(tilt); ca, sa = np.cos(a), np.sin(a); X = (x - HX) * ca + (y - HY) * sa; Y = -(x - HX) * sa + (y - HY) * ca; out = np.zeros((HH, HW, 4), np.uint8)
-    w = rx * (.62 + .38 * np.clip((Y / ry + 1.05) * 1.1, 0, 1)); s = np.clip(X / w, -1, 1); lon = np.arcsin(s) - np.radians(yaw); rib = np.cos(lon * 9); k = 1 - .055 * (1 - rib) * np.where(Y < 0, 1, .6); v0 = Y / (ry * k); m = (X / rx) ** 2 + v0 * v0 <= 1; e = 1 - np.sqrt(np.minimum(1, (X / rx) ** 2 + v0 * v0))
-    im = Image.new('L', (400, 240)); d = ImageDraw.Draw(im); [d.polygon([(200 + a_ * 2, 120 + b * 2) for a_, b in Q], fill=255) for Q in FACE]; F = np.asarray(im) > 0
-    l = (lon + np.pi) % (2 * np.pi) - np.pi; front = np.abs(l) < 1.5; fx, fy = w * np.sin(l), Y; ho = m & front & F[np.clip((120 + fy * 2).astype(int), 0, 239), np.clip((200 + fx * 2).astype(int), 0, 399)]
-    if lit:
-        q = ramp('7a2c10 dd6f1e ffb83e fff0b4'); g = np.clip((fy + 6) / 30, -1, 1); v = np.clip(lit - 1 + (g > .2) + (np.roll(ho, 3, 0) & np.roll(ho, -3, 1) & np.roll(ho, 3, 1)), 0, 3).astype(int); out[ho] = [q[i] + (255,) for i in v[ho]]; return out
-    put = lambda M_, c: out.__setitem__(M_, tuple(c) + (255,))
-    t = np.clip(np.round(2.6 + rib * 1.1 - v0 * 1.2 - np.clip(X / rx - .1, 0, 1) * 1.9), 0, 5).astype(int); out[m] = [PUM[i] + (255,) for i in t[m]]; put(m & (rib < -.84), PUM[0]); put(m & (e < .05) & (v0 > .1), PUM[0]); put(m & (e < .065) & (v0 < 0), PUM[5]); put(m & (e < .035) & (v0 < .2), RIM[0]); put(m & (e < .03) & (v0 < -.5), RIM[1])
-    put(ho, HOLE); up, lf = ho & ~np.roll(ho, 2, 0), ho & ~np.roll(ho, 2 if yaw >= 0 else -2, 1); put(lf, PUM[1]); put(ho & ~np.roll(ho, -2, 0), PUM[3]); put(up, PUM[0])          # the shell's thickness in the cuts
-    for i in np.arange(0, 1, .004):                                                                                        # the stem: up, and bent over against the lintel, turning with it
-        bend = np.cos(np.radians(yaw)); sx = HX + sa * 40 + (0 if i < .62 else (i - .62) / .38 * 15 * bend) + i * 3; sy = HY - 37 - min(i, .62) / .62 * 30 - (0 if i < .62 else np.sin((i - .62) / .38 * 1.57) * 3); r = 6.4 - i * 2.4
-        for j in np.arange(-r, r + .1, .5):
-            for kk in (-.5, 0, .5, 1): XX, YY = int(round(sx + (j if i < .62 else kk))), int(round(sy + (kk if i < .62 else j))); 0 <= XX < HW and 0 <= YY < HH and out.__setitem__((YY, XX), STEM[3 if j < -r * .45 else 2 if j < r * .1 else 1 if j < r * .7 else 0] + (255,))
-    M_ = out[..., 3] > 0; o = np.zeros_like(M_)
-    for dx, dy in ((1, 0), (0, -1)): o |= np.roll(np.roll(M_, dx, 1), dy * -1, 0)
-    out[o & ~M_] = hx('1a0a0c') + (255,); return out
-YAW = [158, 150, 138, 124, 110, 97, 85, 73, 62, 51, 40, 30, 21, 13, 6, 0]; TILT = lambda y: -11.5 + 9 * np.sin(np.radians(y)) 
-def head_strip(): return Image.fromarray(np.concatenate([headf(y, TILT(y)) for y in YAW], 1), 'RGBA')
-def lit_strip(): return Image.fromarray(np.concatenate([headf(0, TILT(0), n) for n in (1, 2, 3)], 1), 'RGBA')
-CX0, CY0, CW, CH = 298, 196, 170, 236
-def coatf(i, n=6):
-    """the coat and what hangs out of it, in its own sheet's colours: six frames of a cold draught through the door; the fingers close one after the other"""
-    ph = i / n * 2 * np.pi; lay = C.Lay(C.W, C.H); P = {}; L = [(0, 0, 0, 0)]
-    for k, r in (('coat', COAT[:1] + COAT + COAT[5:]), ('stick', STICK), ('bone', BONE[:1] + BONE), ('dark', [HOLE]), ('blood', ramp('2c0f20 4a1626 6a1e2c'))): P[k] = len(L); L += [c + (255,) for c in r]
-    Cc, K, B = P['coat'], P['stick'], P['bone']; cx = 381; y1 = C.BD[3]; y, x = np.mgrid[0:C.H, 0:C.W].astype(float); rod = C.rod
-    for a, b in ((366, 361), (396, 401)): rod(lay, a, 352, b, y1 - 5, 3.3, 2.7, K, 5, .7, -.3); m = a + (b - a) * .45; rod(lay, m - 1, 379, m + 1, 382, 4, 3.8, K, 5, .7, -.3); rod(lay, b - 1, y1 - 5, b + 1, y1 - 4, 3.8, 3.8, K, 5, .6, -.5)
-    for s in (-1, 1):
-        sw = np.sin(ph + s) * .8; q = C.rng(9 + s); a, b, c = (cx + s * 37, 268), (cx + s * 66, 306), (cx + s * 61 + sw, 352); rod(lay, *a, *b, 11, 8, Cc + 1, 4, s * .2, -.8); rod(lay, *b, *c, 8.4, 7, Cc + 1, 4, s * .9, -.2)
-        for i_ in range(-7, 8): l = 2 + q.randint(0, 8); [lay.dot(c[0] + i_ + (round(np.sin(ph + i_ * .5)) if k > 4 else 0), 356 + k, Cc + (1 if k >= l - 2 else 3)) for k in range(l)]
-        for i_ in range(0, 61):
-            u = i_ / 60; pt = (a[0] + (b[0] - a[0]) * u / .45 + s * 8, a[1] + (b[1] - a[1]) * u / .45 - 6 + u * 8) if u < .45 else (b[0] + (c[0] - b[0]) * (u - .45) / .55 + s * 7.6, b[1] + (c[1] - b[1]) * (u - .45) / .55); lay.box(int(pt[0]), int(pt[1]), 1, 2, Cc + 6)
-        hx_, hy = c[0], 356; rod(lay, hx_, hy - 3, hx_ - s, hy + 9, 3.4, 3.2, B, 6, .5, -.6)
-        for k in range(4):                                                                                                 # a finger bends at its two joints; its bones keep their length
-            cu = max(0, np.sin(ph - k * .8 - (s > 0) * 1.2)) * .75; w = (k - 1.4) * 3.1 * s; a0, b0 = hx_ - s + w * .7, hy + 9; l1 = 11 + (2 if k in (1, 2) else 0); th = np.arctan2(w * .55, l1); J = [(a0, b0)]
-            for l, ad, r0, r1, n_ in ((l1, -s * cu * .5, 1.7, 1.3, 1), (10, -s * cu, 1.5, 1.1, 1), (7, -s * (.3 + cu * 1.3), 1.2, .5, 0)): th_ = th + ad; e = (J[-1][0] + np.sin(th_) * l, J[-1][1] + np.cos(th_) * l); rod(lay, *J[-1], *e, r0, r1, B + 1, 5, .5, -.6, n_); J.append(e)
-        rod(lay, hx_ - s * 4, hy + 4, hx_ - s * 11, hy + 14, 1.9, 1.4, B + 1, 5, .5, -.6); rod(lay, hx_ - s * 11, hy + 15, hx_ - s * 12, hy + 24, 1.5, .6, B + 1, 5, .5, -.6, 0)
-    q = C.rng(3); jit = q.randint(0, 5, C.W); lens = q.randint(0, 14, C.W // 19 + 2)
-    for Y in range(250, 396):
-        sh = np.sin(ph - (Y - 290) * .035) * max(0, (Y - 292) / 90) * 4.2
-        for X0 in range(300, 464):
-            X = int(round(X0 - sh)); dx = X - cx; u = (Y - 254) / 118; w = 0 if u < 0 else min(1, np.sqrt(u * 7)) * (36 + u * 17)
-            if abs(dx) > w: continue
-            rag = abs(((X + 6) % 19) - 9.5) / 9.5; hem = 358 + rag * (11 + lens[X // 19]) + jit[X // 2] * .8 - (16 if abs(dx) < 8 else 0) + np.sin(ph + X * .09) * 1.4
-            if Y > hem: continue
-            f_ = np.sin(dx / (5.4 + (Y - 250) * .034) + 1.1 + np.sin(Y * .021 + .35 * np.sin(ph))); e = w - abs(dx); k = 6 if e < 1.7 else 4 if e < 3.6 else 3 if f_ > .62 else 1 if f_ < -.5 else 2
-            if Y < 272 and k in (2, 3): k -= 1
-            v = Cc + k
-            if Y > 286 and -1 < dx < 6 - (Y - 250) * .012: v = P['blood'] + (0 if dx < 1 else 1 if dx < 3 else 2)
-            if Y > hem - 2: v = Cc + (5 if abs(dx) > w * .5 else 3)
-            lay.dot(X0, Y, v)
-    N = ((383, 270), (393, 250), (421, 234), (426, 226), (416, 217), (388, 202)); [rod(lay, *N[k - 1], *N[k], 6.4, 6.2, K, 5, .3, -.75) for k in range(1, 6)]
-    for a, b, c, d in ((426, 230, 438, 235), (427, 226, 440, 222), (424, 222, 434, 212), (404, 246, 407, 254)): rod(lay, a, b, c, d, 2.3, .7, K, 5, .4, -.6)
-    rod(lay, 419, 230, 424, 226, 1, 1, P['dark'], 1, out=0); rod(lay, 398, 243, 412, 236, .8, .8, P['dark'], 1, out=0)
-    for Q in (((343, 280), (346, 246), (355, 262), (360, 240), (374, 268), (380, 290)), ((382, 290), (388, 268), (398, 258), (402, 250), (409, 264), (416, 244), (420, 280))):
-        m = C.pmask(Q); ed = m & (~np.roll(np.roll(m, 1, 1), 2, 0) | ~np.roll(np.roll(m, -2, 1), 1, 0)); lay.put(m, Cc + 2); lay.put(m & (np.sin(x * .7 + y * .1) > .45), Cc + 3); lay.put(m & (y > 274), Cc + 1); lay.put(ed, np.where(y < 270, Cc + 6, Cc + 5))
-    return np.asarray(lay.rgba(np.array(L, np.uint8)))[CY0:CY0 + CH, CX0:CX0 + CW]
-def coat_strip(): return Image.fromarray(np.concatenate([coatf(i) for i in range(6)], 1).copy(), 'RGBA')
+# ================= the Hollow in the doorway at first light: hollow_near.py draws him (one head, one neck, one coat for every picture he is in), twice: the whole of him, and near to
+KF, KN = 2.1, 4.0                          # how many picture pixels one pixel of his sheet is: in the door; near to
+FAR, NEAR = (281, 81), (190, 80)           # where the sheet's (0, 0) lies in the picture
+def _fr(w, h, at, *pcs):
+    """pieces (picture, x, y) laid into one frame whose corner is the sheet's point `at` (in picture pixels)"""
+    im = Image.new('RGBA', (w, h))
+    for p, x, y in pcs: q = Image.new('RGBA', (w, h)); q.paste(Image.fromarray(p), (int(round(-x - at[0])), int(round(-y - at[1])))); im.alpha_composite(q)
+    return im
+def _sheet(F, n): w, h = F[0].size; im = Image.new('RGBA', (w * min(n, len(F)), h * -(-len(F) // n))); [im.paste(f, (i % n * w, i // n * h)) for i, f in enumerate(F)]; return im
+# how it comes round: from its back (180) to you (0). Slower than anything alive; it stops once, when the first eye is there, and goes on. At the end the head goes over to one side
+TURN_F = [180, 176, 171, 165, 159, 153]
+TURN_N = [(y, 0, 0) for y in (153, 146, 139, 132, 125, 118, 111, 104, 97, 91, 85, 79, 73, 67, 61, 55, 49, 43, 37, 31, 25, 19, 13, 8, 4, 0)] + [(0, -2, .6), (0, -4, 1.2), (0, -6, 1.8), (0, -8, 2.4)]
+def _head(k, yaw, roll=0, lean=0, lit=0, dim=1.0): h, x, y, _ = Hn.head(k, yaw=yaw, pitch=7 if yaw else 8, roll=roll, lean=lean, twist=yaw, lit=lit, dim=dim); return h, x, y
+def head_far(): return _sheet([_fr(112, 134, (41, 22), Hn.body(KF, parts='b'), _head(KF, y)) for y in TURN_F], 6)
+def head_near(): b = Hn.body(KN, parts='b'); return _sheet([_fr(204, 256, (82, 46), b, _head(KN, *t)) for t in TURN_N], 10)
+def head_lit(): b = Hn.body(KN, parts='b'); return _sheet([_fr(204, 256, (82, 46), b, _head(KN, *TURN_N[-1], lit=n, dim=1.0 - .25 * n)) for n in (1, 2, 3)], 3)
+def coat_far(n=6): return _sheet([_fr(144, 236, (32, 122), Hn.body(KF, i / n, parts='lcha', fing=1, even=1)) for i in range(n)], n)
+def coat_near(n=6): return _sheet([_fr(288, 220, (48, 260), Hn.body(KN, i / n, parts='ca')) for i in range(n)], n)
+def door_near():
+    """the same doorway, nearer: the lintel, both posts, the door's edge, and nothing behind him but the sky of a grey morning"""
+    P = C.DAWN; W, H = C.W, C.H; lay = C.Lay(W, H); y, x = np.mgrid[0:H, 0:W]; A, F, L, S = (P[k] for k in ('wall', 'frame', 'leaf', 'sky')); x0, x1, y0 = 227, 535, 126; inn = (x >= x0) & (x < x1) & (y >= y0)
+    v = (y - y0) / 410 * 4.4 + (C.noise(W, H, 170, 23, 5, 2) - .5) * 2.4; lay.put(inn, S + C.sweep(np.clip(v, 0, 4).astype(int), 90)); t = C.Lay(W, H); C.boards(t, A, 0, 0, W, H, 89, 17, 2, 6, 4); lay.a = np.where(~inn, t.a, lay.a)
+    near = np.maximum(np.maximum(x0 - x, x - x1), y0 - y); C.step(lay, ~inn & (near < 74 + 10 * np.sin(y * .014)), A, 6, 1)
+    for e in range(32):
+        k = 4 if e < 3 else 5 if e < 6 else 3 if e < 17 else 2 if e < 27 else 1 if e < 30 else 0; lay.box(x0 - 1 - e, y0 - 1 - e, 1, H, F + (max(0, k - 1) if e >= 6 else k)); lay.box(x1 + e, y0 - 1 - e, 1, H, F + k); lay.box(x0 - 1 - e, y0 - 1 - e, x1 - x0 + 2 + e * 2, 1, F + (max(0, k - 1) if e < 17 else k))
+    g = C.rng(5)
+    for _ in range(46):                                                                                                   # the grain of the posts and the lintel
+        e = g.randint(7, 28); n = g.randint(18, 90); q = g.randint(0, 3); k = F + (1 if e < 17 else 1)
+        if q < 2: X = (x0 - 1 - e) if q else (x1 + e); Y = g.randint(y0, H - 20); lay.box(X, Y, 1, n, k)
+        else: lay.box(g.randint(x0, x1 - 60), y0 - 1 - e, n, 1, k)
+    for X in range(0, 197):                                                                                               # the door, swung in against the wall
+        u = (196 - X) / 175; t0 = y0 - u * 38; c = (u * 3.02) % 1; base = 3 + (int(u * 3) % 2) - (u > .62)
+        for Y in range(max(0, int(round(t0))), H):
+            w = (Y - t0) / 700; k = base + (1 if u < .10 else 0)
+            if c < .035: k = 0
+            if .12 < w < .2: k = base + (2 if w < .127 else 1 if w < .194 else -2)
+            if w < .005: k = 0
+            lay.dot(X, Y, L + max(0, min(5, k)))
+    for _ in range(40):
+        X = g.randint(4, 190); c = ((196 - X) / 175 * 3.02) % 1; Y = g.randint(130, 540)
+        for k in range(g.randint(20, 86)):
+            if .06 < c < .97 and Y + k < H and lay.a[Y + k, X] in (L + 2, L + 3, L + 4): lay.a[Y + k, X] -= 1
+    return lay.rgba(P.l)
+# ================= at the wheel (the drive in): the red car from the side you look down at the card on (vehicles.py's red, near to: its paint, its chrome, its window), and nobody in it. Who sits there is
+# the player's own sheet, pixel for pixel, laid between the two plates by close3.js. Shown twice as large, like the dock's water. Behind it the wood goes by: a strip that closes on itself
+CAR = ramp('1c0f14 5c1522 8a1e29 b32b2d cd4336 db5643 f0866a'); CHR = ramp('4a5064 7f8899 b3bcc2 dfe4de fffaf0'); GLS = ramp('1d2c3d 263849 6d9aa0 c4e4da'); LEA = ramp('12080c 1f0d12 2e1318 42191d 5a2526'); DSH = ramp('120e14 1f1a24 262735 3a3a4a')
+VW_, VH_ = 420, 330
+NWIN = [(104, 186), (112, 110), (236, 110), (306, 186)]                                                                   # the near window, and through it the far one
+FWIN = [(112, 166), (119, 113), (228, 113), (276, 166)]
+QC = .6                    # it is measured as if it were larger, and drawn at this much of that: so that whoever sits in it fills the window
+def poly(P, w=VW_, h=VH_): im = Image.new('L', (w, h)); ImageDraw.Draw(im).polygon([((a - 185) * QC + 200, (b - 150) * QC + 150) for a, b in P], fill=255); return np.asarray(im) > 0
+def grid(): y, x = np.mgrid[0:VH_, 0:VW_].astype(float); return (y + .5 - 150) / QC + 150, (x + .5 - 200) / QC + 185
+def grow(m, n):
+    for _ in range(n): m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+    return m
+def car_in():
+    """inside: the far door, its window, the far pillar, the dash, the wheel, and the back of the bench"""
+    a = np.zeros((VH_, VW_, 4), np.uint8); y, x = grid(); p = Hn.put; nw = grow(poly(NWIN), 2); fw = poly(FWIN); m = nw & ~fw; p(a, m, LEA[2]); p(a, m & (y < 113), LEA[1]); p(a, m & (y < 112) & (x % 9 < 1.7), LEA[0])
+    p(a, nw & grow(fw, 2) & ~fw, DSH[1]); p(a, nw & grow(fw, 1) & ~fw & (y > 150), CHR[1])                                 # the far window's frame
+    d = m & (y > 168); p(a, d, LEA[2]); p(a, d & (y < 172), LEA[3]); p(a, d & (y < 170), LEA[4]); p(a, d & ((x - (y - 168) // 3) % 23 < 1.7), LEA[1]); p(a, d & (y > 180), LEA[1])
+    fp = poly([(228, 110), (236, 110), (306, 186), (292, 186)]) & nw; p(a, fp, DSH[1]); p(a, fp & ~np.roll(fp, 1, 1), DSH[3])       # the pillar of the windscreen
+    ds = poly([(252, 172), (262, 165), (290, 164), (306, 184), (306, 192), (248, 192)]) & nw; p(a, ds, DSH[1]); p(a, ds & ~np.roll(ds, 1, 0), DSH[3]); p(a, ds & np.roll(ds, 1, 0) & ~np.roll(ds, 2, 0), DSH[2]); p(a, ds & (np.abs(y - 177) < 1) & (x > 258) & (x < 292), DSH[0])
+    bk = poly([(112, 190), (132, 152), (138, 144), (156, 143), (161, 148), (166, 190)]) & nw; p(a, bk, LEA[2]); p(a, bk & ~np.roll(bk, 2, 0), LEA[4]); p(a, bk & np.roll(bk, 2, 0) & ~np.roll(bk, 5, 0), LEA[3]); p(a, bk & (np.abs((x - 125 - (y - 140) * .1) % 9) < 1.7), LEA[1]); p(a, bk & ~np.roll(bk, -2, 1), LEA[0]); return Image.fromarray(a)
+def car_wheel():
+    """the steering wheel, from its side, in six turns of its one spoke; the hand on it is the player's"""
+    F = []
+    for i in range(3):
+        a = np.zeros((28, 18, 4), np.uint8); y, x = np.mgrid[0:28, 0:18] + .5; u = (x - 8) * np.cos(.34) + (y - 14) * np.sin(.34); v = -(x - 8) * np.sin(.34) + (y - 14) * np.cos(.34); r = np.hypot(u / 3.9, v / 11.5); rim = (np.abs(r - .9) < .17)
+        o = (i - 1) * 1.6; Hn.put(a, (np.abs(v - o) < .9) & (r < .9), DSH[2]); q = (u > 0) & (np.abs(v) < 1.7) & (u < 9); Hn.put(a, q, DSH[1]); Hn.put(a, q & (v < -.6), DSH[3]); Hn.put(a, rim, DSH[1]); Hn.put(a, rim & (u < 0), DSH[3]); Hn.put(a, rim & (u < -2) & (np.abs(v + 3 - o) < 3), CHR[1]); F.append(Image.fromarray(a))
+    return _sheet(F, 3)
+def car_out():
+    """outside: the near door and its window, the roof, the mirror. The window is open to what is in there; its glass is drawn on top of them by close3.js"""
+    a = np.zeros((VH_, VW_, 4), np.uint8); y, x = grid(); p = Hn.put; nw = poly(NWIN); rw = poly([(-58, 186), (-26, 110), (74, 110), (76, 186)])
+    body = poly([(-180, 96), (-60, 84), (252, 84), (262, 88), (348, 172), (600, 196), (600, 470), (-180, 470)]); p(a, body, CAR[4])
+    p(a, body & (y < 104), CAR[5]); p(a, body & (y < 88), CAR[6]); p(a, body & (y > 97) & (y < 104), CAR[3]); gt = body & (y >= 100) & (y < 102) & (x < 244); p(a, gt, CHR[3]); p(a, gt & (y > 100), CHR[1])                # the roof, and the gutter over the windows
+    fr = poly([(236, 84), (262, 88), (348, 172), (324, 190), (240, 104)]) & body; p(a, fr, CAR[3]); p(a, fr & ~np.roll(fr, -2, 1), CAR[6]); p(a, fr & np.roll(fr, -2, 1) & ~np.roll(fr, -4, 1), CAR[5])      # the pillar of the windscreen
+    lo = body & (y >= 186); p(a, lo, CAR[4]); p(a, lo & (y < 189), CAR[3]); p(a, lo & (y >= 192) & (y < 202), CAR[6]); p(a, lo & (y >= 202) & (y < 207), CAR[5]); p(a, lo & (y >= 246), CAR[3]); p(a, lo & (y >= 286), CAR[2]); p(a, lo & (y >= 312), CAR[1]); dx = np.maximum(0, x - 348); hd = body & (x > 347); p(a, hd & (y < 190 + dx * .095), CAR[5]); p(a, hd & (y >= 190 + dx * .095) & (y < 202 + dx * .07), CAR[6]); p(a, hd & (y >= 202 + dx * .07) & (y < 207 + dx * .07), CAR[5]); st = lo & (y >= 231) & (y < 237); p(a, st, CHR[3]); p(a, st & (y > 234), CHR[1]); p(a, st & (y < 232), CHR[4])
+    for X in (90, 322): dl = body & (np.abs(x - X) < 1) & (y > 186 if X > 300 else y > 104); p(a, dl, CAR[1]); p(a, body & (np.abs(x - X - 1.7) < .85) & (y > 190), CAR[5])                                                       # the edges of the door
+    h = (x > 104) & (x < 134) & (y > 211) & (y < 219); p(a, h, CAR[1]); p(a, h & (y < 217) & (x < 132), CHR[2]); p(a, h & (y < 214) & (x < 132), CHR[4]); p(a, (np.hypot(x - 142, y - 215) < 3), CHR[1]); p(a, (np.hypot(x - 142, y - 215) < 2), CHR[3])      # the handle, the lock
+    for w in (nw, rw): e1, e2 = grow(w, 1), grow(w, 4); p(a, e2 & ~w & body, CAR[1]); p(a, e2 & ~e1 & body, DSH[1]); p(a, grow(w, 5) & ~e2 & (y > 186) & body, CHR[3]); a[w] = 0
+    ps = body & (x > 76) & (x < 104) & (y > 104) & (y < 186); c = ps & (np.abs(x - 90 - (186 - y) * .06) < 7); p(a, c, CAR[4]); p(a, c & (x < 87), CAR[5])
+    mr = poly([(276, 170), (300, 166), (308, 172), (308, 188), (282, 192), (276, 186)]); p(a, grow(mr, 1), CAR[0]); p(a, mr, CHR[2]); p(a, mr & (y < 173), CHR[4]); p(a, mr & (x > 300), CHR[1]); p(a, poly([(279, 174), (297, 171), (297, 185), (282, 188), (279, 184)]), GLS[2]); p(a, poly([(281, 176), (289, 174), (283, 184)]), GLS[3]); p(a, poly([(296, 188), (308, 186), (316, 196), (306, 198)]), CAR[1])      # the mirror
+    g = rw & ((x + y) % 97 < 30); q = np.zeros_like(a); p(q, rw, GLS[0]); p(q, rw & ((x * 1.0 + (186 - y) * -.9) % 90 < 20), GLS[1]); a[rw] = q[rw]; return Image.fromarray(a)
+RW, RH = 1120, 130
+def road_wood():
+    """the wood by the road, one turn of it: near trees, far ones under haze, the bank; and behind it the hills and the sky, which hardly move"""
+    L = C.lut('day')
+    def band(seed, n, y0, y1, r0, r1, hz):
+        lay = C.Lay(RW + 240, RH + 60); q = C.rng(seed); T = sorted((y0 + q.rand() * (y1 - y0), i) for i in range(n))
+        for j, (Y, i) in enumerate(T):
+            X = int((i + .5) * RW / n + q.randint(-14, 15)); r = r0 + q.rand() * (r1 - r0); k = q.rand(); m = 'gold' if k < .42 else 'tree'
+            for X2 in (X - RW, X, X + RW): (C.fir(lay, X2 + 120, int(Y) + 40, int(r * 3.2), 'tree', seed * 31 + i, hz) if k > .9 else C.tree(lay, X2 + 120, int(Y) + 40, r, m, seed * 31 + i, hz)) if -130 < X2 < RW + 130 else None
+        return lay.a[40:40 + RH, 120:120 + RW]
+    a = band(5, 30, 98, 104, 15, 22, 1); b = band(9, 16, 112, 122, 25, 34, 0); o = np.where(b > 0, b, a); im = L[o]; y, x = np.mgrid[0:RH, 0:RW]; gr = (y > 118 + 2 * np.sin(x * 2 * np.pi / RW * 9)); G = C.IX['grass']; g = L[np.where((x * 7 + y * 13) % 11 < 2, G + 4, np.where(y < 121, G + 4, G + 3))]; im = np.where((gr & (o == 0))[..., None], g, im)
+    sky = C.Lay(520, 200); Y, X = np.mgrid[0:200, 0:520]; sky.put(Y >= 0, C.IX['sky'] + np.clip((Y / 200 * 9 + (C.noise(520, 200, 80, 9, 4, 2) - .5) * 1.6).astype(int), 0, 9)); h1 = 138 + np.sin(X * .013 + 1) * 13 + (C.noise(520, 1, 60, 1, 3, 2)[0] - .5) * 16; h2 = 152 + np.sin(X * .021 + 3) * 8 + (C.noise(520, 1, 30, 1, 8, 2)[0] - .5) * 9; sky.put(Y > h1, C.IX['far']); sky.put(Y > h2, C.IX['far'] + 1); return Image.fromarray(im.astype(np.uint8)), Image.fromarray(L[sky.a].astype(np.uint8))
+def seat_parts():
+    """the seat without the card, and the card with the shadow it throws: it slides when the road bends"""
+    r = {}; A, B = C.seat(), C.seat(card=0); m = A.a != B.a; ys, xs = np.nonzero(m); box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+    for k, n in (('shade', ''), ('light', '_lit')):
+        r['seat_bare' + n] = B.rgba(C.seat_lut(k)); a = np.asarray(A.rgba(C.seat_lut(k))).copy(); a[~m] = 0; r['seat_top' + n] = Image.fromarray(a).crop(box)
+    print('the card lies at', box); return r
+def drive(): w, s = road_wood(); return dict(seat_parts(), drive_wood=w, drive_sky=s, drive_in=car_in(), drive_out=car_out(), drive_wheel=car_wheel())
 def plates():
-    d, k, o = C.nightdoor(()), C.nightdoor((), 0), C.opendoor(0, 0); r = {n: l.rgba(p.l) for n, l, p in (d[0], o[0])}
-    r['back_dark'] = k[0][1].rgba(k[0][2].l).crop((300, 350, 530, 424)); r['back_open'] = r.pop('back_dawn'); return r      # (the floor with no light on it: a shadow is cut from it)
-def install(out):
-    for n, im in dict(plates(), max_door=max_strip(), hollow_coat=coat_strip(), hollow_head=head_strip(), hollow_cand=lit_strip()).items():
+    d, k, o = C.nightdoor(()), C.nightdoor((), 0), C.opendoor(0); r = {n: l.rgba(p.l) for n, l, p in (d[0], o[0])}
+    r['back_near'] = door_near(); r['back_dark'] = k[0][1].rgba(k[0][2].l).crop((300, 350, 530, 424)); return r      # (the floor with no light on it: a shadow is cut from it)
+def hollow(): return dict(hollow_coat=coat_far(), hollow_far=head_far(), hollow_head=head_near(), hollow_cand=head_lit(), hollow_collar=coat_near(), hollow_grip=Hn.grip(), hollow_finger=Hn.finger(), **{f'hollow_face{i}': Hn.face(i) for i in range(len(Hn.FACE_K))})
+# ---------------------------------------------------------------- far off, on the hill at dawn: the post's own sheet, smaller. Each px takes the one colour of the sheet that fills most of
+# its square (never a mixture, so nothing goes soft), and the low sun lies along its left side
+def far_post(k=.6):
+    sh = np.asarray(Image.open(os.path.join(C.V3, 'creatures', 'scarecrow.png')).convert('RGBA')).astype(int); W, H = int(96 * k), int(176 * k); out = np.zeros((H, W * 4, 4), np.uint8)
+    for f in range(4):
+        a = sh[:176, f * 96:f * 96 + 96]
+        for y in range(H):
+            for x in range(W):
+                d = {}; t = 0
+                for j in range(int(y / k), min(176, int(np.ceil((y + 1) / k)))):
+                    for i in range(int(x / k), min(96, int(np.ceil((x + 1) / k)))):
+                        w = (min((y + 1) / k, j + 1) - max(y / k, j)) * (min((x + 1) / k, i + 1) - max(x / k, i)); t += w; c = a[j, i]
+                        if c[3] > 127: q = tuple(int(v) for v in c[:3]); d[q] = d.get(q, 0) + w * (1 if sum(q) < 110 else 1.25)
+                if sum(d.values()) >= .42 * max(t, 1e-6): out[y, f * W + x] = (*max(d, key=d.get), 255)
+        c = out[:, f * W:(f + 1) * W]; on = c[..., 3] > 0; L = on & ~np.roll(on, 1, 1); r = c[..., :3].astype(float); r = r * .88 + np.array([26, 20, 22]); r[L] = r[L] * .7 + np.array([88, 62, 40]); c[..., :3] = np.where(on[..., None], np.clip(r, 0, 255), 0)
+    return dict(hollow_post=Image.fromarray(out))
+def install(out, *only):
+    """all of it, or only the groups named: plates, hollow, max_, drive, post"""
+    G = dict(plates=plates, hollow=hollow, max_=lambda: dict(max_door=max_strip()), drive=drive, post=far_post)
+    for n, im in (q for g in only or G for q in G[g]().items()):
         a = np.asarray(im.convert('RGBA')); cols, ix = np.unique(a.reshape(-1, 4), axis=0, return_inverse=True); f = os.path.join(out, n + '.png'); assert len(cols) <= 256, n      # exact: every colour its own place, clear first
         q = Image.fromarray(ix.reshape(a.shape[:2]).astype(np.uint8), 'P'); q.putpalette(cols[:, :3].astype(np.uint8).tobytes()); q.save(f, optimize=True, **({'transparency': bytes(int(v) for v in cols[:, 3])} if cols[:, 3].min() < 255 else {}))
-        assert np.array_equal(np.asarray(Image.open(f).convert('RGBA'))[a[..., 3] > 0], a[a[..., 3] > 0]), n; print(n, im.size, len(cols), os.path.getsize(f))
-if __name__ == '__main__': globals()[sys.argv[1]](sys.argv[2])
+        assert np.array_equal(np.asarray(Image.open(f).convert('RGBA'))[a[..., 3] > 0], a[a[..., 3] > 0]), n; print(n, im.size, len(cols), os.path.getsize(f), flush=True)
+if __name__ == '__main__': globals()[sys.argv[1]](*sys.argv[2:])
