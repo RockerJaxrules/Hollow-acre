@@ -3,7 +3,7 @@
  "cut/acre_hill": "the hill from the porch, new; no critic has passed it yet", "cut/seat_card": "the card on the car seat, the same", "cut/night_hill": "the hill on the last night, the same",
  "cut/back_*": "the back door of the farmhouse, shut, at dawn, at noon and in the morning, new; no critic has passed it yet", "cut/front_shut": "the front door with the chair, the same",
  "outhouse": "put together from the old lean-to",
- "platform": "the crop watch's platform, put together from old boards",
+ "platform": "the crop watch's platform, drawn new (odds_f.py); no critic has passed it yet",
  "stripe": "the white line across the road",
  "coat_post": "the clean coat on its post",
  "coat_hook": "the coat on its hook",
