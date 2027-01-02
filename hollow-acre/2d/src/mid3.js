@@ -15,6 +15,6 @@ if(V3.on&&SK3.on&&SH.on){
     brows:FACE,eyes:FACE,lips:FACE,liner:FACE,shadow:FACE,pnose:FACE,pbrow:FACE,plip:FACE,top:BODY,outer:BODY,pat:BODY,bottom:LEGS,shoes:FEET,socks:FEET,
     neck:[8,30,32,26],waist:[8,36,32,26],wrist:[8,36,32,26],hand:[8,36,32,26],tattoo:[8,30,32,26],back:[0,24,48,40]});
   const st=document.createElement('style');st.id='mid3';st.textContent=`html.ui3 #creator#creator .wdr .wdi .wdT canvas{clip-path:inset(5px)}html.ui3 #creator#creator .wdr .wdi .wdT canvas[height="26"]{clip-path:inset(4px 5px)}
-html.ui3 #creator#creator .wdr .wdSlot canvas{width:96px!important;height:112px!important;object-fit:cover;object-position:50% 100%}html.ui3 #dragGhost{margin:calc(20px - 16px*var(--u)) 0 0 calc(20px - 16px*var(--u))!important}`;document.head.appendChild(st);
+html.ui3 #creator#creator .wdr .wdSlot canvas{width:96px!important;height:112px!important;object-fit:cover;object-position:50% 100%}html.ui3 #dragGhost{margin:calc(20px - 16px*var(--u)) 0 0 calc(20px - 16px*var(--u))!important}html.ui3 :is(#sto3Ghost,#sbGhost){width:calc(32px*var(--u));height:calc(32px*var(--u))}`;document.head.appendChild(st);
   // (kept without its body, every outfit was drawn on the man of before)
   const _d=wduSlotDraw;wduSlotDraw=function(cv,w){if(w&&!w.body&&S.look.body)w.body=S.look.body;return _d.apply(this,arguments);};}
